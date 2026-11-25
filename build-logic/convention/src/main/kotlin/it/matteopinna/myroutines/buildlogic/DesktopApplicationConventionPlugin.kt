@@ -1,16 +1,12 @@
 package it.matteopinna.myroutines.buildlogic
 
-import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.compose.desktop.DesktopExtension
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 /** Windows desktop app (Compose Desktop). Packaged as MSI; a portable folder comes from createDistributable. */
 class DesktopApplicationConventionPlugin : Plugin<Project> {
@@ -20,11 +16,8 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
             pluginManager.apply("org.jetbrains.compose")
             pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
 
-            extensions.configure<KotlinJvmProjectExtension> {
-                compilerOptions {
-                    jvmTarget.set(JvmTarget.fromTarget(libs.findVersion("jvm-target").get().requiredVersion))
-                }
-            }
+            // No jvmTarget here: the app ships its own JDK 21 runtime, so Java and Kotlin both use
+            // the build JDK's level. Shared modules stay on Java 17 for Android.
 
             val version = appVersion
             extensions.getByType<ComposeExtension>().extensions.configure<DesktopExtension> {
