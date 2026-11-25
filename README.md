@@ -5,7 +5,7 @@ App personale di produttività per Android e Windows: attività, routine, timer,
 ## Requisiti
 
 - JDK 21
-- Android SDK con platform 36 (per l'app Android)
+- Android SDK con platform 37 (per l'app Android)
 
 ## Comandi
 

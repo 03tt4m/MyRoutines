@@ -18,7 +18,7 @@ MyRoutines gira su Android e Windows, è local-first, funziona offline e non dev
 - Ktor e Kotlin Serialization quando arrivano sync e integrazioni.
 - Spotless con ktlint per lo stile del codice.
 
-Versioni minime: Android 15 (minSdk 35), compileSdk e targetSdk 36. Windows 10 o successivo.
+Versioni minime: Android 15 (minSdk 35), compileSdk 37 (richiesto da Compose 1.12), targetSdk 36. Windows 10 o successivo.
 
 ## Conseguenze
 

@@ -17,7 +17,7 @@ kover = "0.9.11"
 
 # Android SDK levels (ADR 0001): Android 15+ only.
 android-minSdk = "35"
-android-compileSdk = "36"
+android-compileSdk = "37"
 android-targetSdk = "36"
 jvm-target = "17"
 
