@@ -21,8 +21,9 @@ internal class SqlKeyValueStore(
             .mapToOneOrNull(dispatchers.io)
             .distinctUntilChanged()
 
-    override suspend fun put(key: String, value: String) =
+    override suspend fun put(key: String, value: String) {
         withContext(dispatchers.io) {
             database.appSettingQueries.upsert(key, value, clock.now().toEpochMilliseconds())
         }
+    }
 }
