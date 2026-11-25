@@ -1,0 +1,22 @@
+plugins {
+    alias(libs.plugins.myroutines.kmp.compose)
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.shared.core)
+            api(projects.shared.database)
+            api(projects.shared.designsystem)
+            api(libs.koin.core)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.androidx.lifecycle.viewmodel.compose)
+            implementation(libs.androidx.lifecycle.runtime.compose)
+            implementation(libs.compose.material.icons.core)
+        }
+    }
+}
+
+compose.resources {
+    packageOfResClass = "it.matteopinna.myroutines.app.resources"
+}

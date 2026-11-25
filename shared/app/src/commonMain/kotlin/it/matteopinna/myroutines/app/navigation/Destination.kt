@@ -1,0 +1,56 @@
+package it.matteopinna.myroutines.app.navigation
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.MailOutline
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.ui.graphics.vector.ImageVector
+import it.matteopinna.myroutines.app.resources.Res
+import it.matteopinna.myroutines.app.resources.destination_inbox
+import it.matteopinna.myroutines.app.resources.destination_menu
+import it.matteopinna.myroutines.app.resources.destination_settings
+import it.matteopinna.myroutines.app.resources.destination_tasks
+import it.matteopinna.myroutines.app.resources.destination_timer
+import it.matteopinna.myroutines.app.resources.destination_today
+import it.matteopinna.myroutines.app.resources.group_main
+import it.matteopinna.myroutines.app.resources.group_planning
+import it.matteopinna.myroutines.app.resources.group_tools
+import org.jetbrains.compose.resources.StringResource
+
+enum class DestinationGroup(
+    val label: StringResource,
+) {
+    MAIN(Res.string.group_main),
+    PLANNING(Res.string.group_planning),
+    TOOLS(Res.string.group_tools),
+}
+
+/**
+ * Top-level sections. Same names and order on phone and computer (style guide), so whoever
+ * switches device does not have to look for anything.
+ */
+enum class Destination(
+    val label: StringResource,
+    val icon: ImageVector,
+    val group: DestinationGroup,
+    val inMobileBar: Boolean,
+    val onDesktop: Boolean = true,
+) {
+    TODAY(Res.string.destination_today, Icons.Rounded.Home, DestinationGroup.MAIN, inMobileBar = true),
+    INBOX(Res.string.destination_inbox, Icons.Rounded.MailOutline, DestinationGroup.MAIN, inMobileBar = true),
+    TASKS(Res.string.destination_tasks, Icons.Rounded.CheckCircle, DestinationGroup.PLANNING, inMobileBar = true),
+    TIMER(Res.string.destination_timer, Icons.Rounded.PlayArrow, DestinationGroup.PLANNING, inMobileBar = false),
+    SETTINGS(Res.string.destination_settings, Icons.Rounded.Settings, DestinationGroup.TOOLS, inMobileBar = false),
+
+    /** Phone only: lists every section, in the same order as the desktop sidebar. */
+    MENU(
+        Res.string.destination_menu,
+        Icons.Rounded.Menu,
+        DestinationGroup.TOOLS,
+        inMobileBar = true,
+        onDesktop = false,
+    ),
+}

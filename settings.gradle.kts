@@ -1,0 +1,27 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+rootProject.name = "MyRoutines"
+
+include(":apps:android")
+include(":apps:desktop")
+include(":shared:core")
+include(":shared:database")
+include(":shared:designsystem")
+include(":shared:app")

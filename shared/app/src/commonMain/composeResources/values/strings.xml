@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">MyRoutines</string>
+
+    <string name="group_main">Principale</string>
+    <string name="group_planning">Pianificazione</string>
+    <string name="group_tools">Strumenti</string>
+
+    <string name="destination_today">Oggi</string>
+    <string name="destination_inbox">Inbox</string>
+    <string name="destination_tasks">Attività</string>
+    <string name="destination_timer">Timer</string>
+    <string name="destination_settings">Impostazioni</string>
+    <string name="destination_menu">Menu</string>
+
+    <string name="empty_today">Qui vedrai la giornata: cosa stai facendo, cosa viene dopo e le priorità di oggi.</string>
+    <string name="empty_inbox">L\'Inbox raccoglie tutto quello che annoti al volo, da sistemare quando hai tempo.</string>
+    <string name="empty_tasks">Qui trovi le attività, divise per progetto, scadenza e priorità.</string>
+    <string name="empty_timer">Da qui avvii cronometro, conto alla rovescia e Pomodoro.</string>
+
+    <string name="settings_appearance">Aspetto</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Chiaro</string>
+    <string name="settings_theme_dark">Scuro</string>
+    <string name="settings_amoled">Nero pieno (AMOLED)</string>
+    <string name="settings_amoled_hint">Solo lo sfondo diventa nero, le schede restano grigie.</string>
+    <string name="settings_version">Versione %1$s</string>
+</resources>
