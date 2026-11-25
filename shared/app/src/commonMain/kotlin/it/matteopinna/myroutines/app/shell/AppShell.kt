@@ -51,8 +51,9 @@ internal fun AppShell(
     when (AppTheme.platformStyle) {
         PlatformStyle.DESKTOP -> {
             BoxWithConstraints(Modifier.fillMaxSize()) {
+                val compact = maxWidth < SIDEBAR_COMPACT_BELOW
                 Row(Modifier.fillMaxSize()) {
-                    Sidebar(current = current, compact = maxWidth < SIDEBAR_COMPACT_BELOW, onSelect = { current = it })
+                    Sidebar(current = current, compact = compact, onSelect = { current = it })
                     content(Modifier.weight(1f).fillMaxSize())
                 }
             }
