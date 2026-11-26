@@ -40,7 +40,7 @@ class BackStack(
     companion object {
         val START = Destination.TODAY
 
-        val Saver: Saver<BackStack, String> =
+        val Saver: Saver<BackStack, Any> =
             listSaver(
                 save = { stack -> stack.entries.map { it.name } },
                 restore = { names ->
