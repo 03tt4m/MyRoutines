@@ -32,6 +32,7 @@ Step autonomi (non servono dati o account di Matteo):
 | 12 Promemoria e centro notifiche | §13 | promemoria multipli su attività, eventi e routine, rinvio, ore di silenzio, storico; allarmi Android e notifiche Windows riusando lo step 3b | sì, `10.sqm` (DB 11) | Opus | in corso |
 | 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | dopo il 12 |
 | 16 Impostazioni e personalizzazione | §11, §12 | hub cercabile, temi (anche AMOLED), densità, Home personalizzabile | no | Sonnet | PR in revisione (nessuna migrazione, KeyValueStore con scope DEVICE/SHARED) |
+| 18 Windows | §23 | scorciatoie globali, avvio con il sistema, chiusura, mini finestra (ADR 0005) | no | Sonnet | PR in revisione; non provato su Windows reale |
 
 Step che richiedono Matteo:
 

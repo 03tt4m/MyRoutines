@@ -46,33 +46,59 @@ fun QuickCaptureDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.capture_title)) },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    placeholder = { Text(stringResource(Res.string.capture_placeholder)) },
-                    singleLine = true,
-                    keyboardOptions =
-                        KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Sentences,
-                            imeAction = ImeAction.Done,
-                        ),
-                    keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) save() }),
-                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                )
-                Text(
-                    stringResource(Res.string.capture_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
+        text = { CaptureFields(text, { text = it }, focus, onDone = { if (text.isNotBlank()) save() }) },
         confirmButton = {
             TextButton(onClick = save, enabled = text.isNotBlank()) { Text(stringResource(Res.string.capture_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
+}
+
+/** Capture without a dialog, for the Windows mini window: Enter saves and closes. */
+@Composable
+fun QuickCapturePanel(onDone: () -> Unit, modifier: Modifier = Modifier) {
+    val viewModel = koinViewModel<QuickCaptureViewModel>()
+    var text by rememberSaveable { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Column(modifier) {
+        Text(stringResource(Res.string.capture_title), style = MaterialTheme.typography.titleMedium)
+        CaptureFields(
+            text = text,
+            onTextChange = { text = it },
+            focus = focus,
+            onDone = {
+                if (text.isNotBlank()) {
+                    viewModel.capture(text)
+                    onDone()
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun CaptureFields(text: String, onTextChange: (String) -> Unit, focus: FocusRequester, onDone: () -> Unit) {
+    Column {
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChange,
+            placeholder = { Text(stringResource(Res.string.capture_placeholder)) },
+            singleLine = true,
+            keyboardOptions =
+                KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done,
+                ),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        )
+        Text(
+            stringResource(Res.string.capture_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /** Shows the "saved, undo?" snackbar after the dialog has closed. Place it once in the shell. */

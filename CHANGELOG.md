@@ -9,6 +9,7 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Script `scripts/cloud-setup.sh` per preparare l'ambiente cloud (Android SDK, mirror Maven).
 
 ### Aggiunto
+- Windows: scorciatoie globali (Ctrl+Alt+Spazio annota, T timer, F Focus, D Oggi, P Planner, K comandi), funzionano anche con l'app in secondo piano. Si possono cambiare dalle Impostazioni; se un altro programma usa già la combinazione, lo dice. Avvio con Windows (spento, solo tray, finestra aperta), pulsante di chiusura (resta nel tray o chiude), mini finestra per annotare e usare il timer, voce "Annota al volo" nel tray. Nessuna migrazione. Dipendenza nuova: JNA (ADR 0005).
 - Impostazioni: hub con ricerca (accenti e maiuscole ignorati), sezioni Aspetto, Home, Categorie e tag, Backup. Le opzioni avanzate (nero pieno, sezioni di Oggi) compaiono con l'interruttore o cercandole. Ogni sezione ha "Ripristina i valori predefiniti".
 - Densità compatta, standard o comoda: cambia lo spazio tra schede ed elenchi.
 - Home personalizzabile: pagina iniziale Oggi o Planner, e per Oggi sezioni visibili e ordine (Inbox, Eventi, Routine, Obiettivi, Attività).

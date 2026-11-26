@@ -15,6 +15,23 @@ internal object SettingKeys {
     val todayOrder = SettingDefinition("home.today_order", SettingScope.SHARED)
     val todayHidden = SettingDefinition("home.today_hidden", SettingScope.SHARED)
 
-    val all = listOf(themeMode, amoled, density, startPage, todayOrder, todayHidden)
+    val windowsShortcuts = SettingDefinition("windows.shortcuts", SettingScope.DEVICE)
+    val windowsStartup = SettingDefinition("windows.startup", SettingScope.DEVICE)
+    val windowsClose = SettingDefinition("windows.close_behavior", SettingScope.DEVICE)
+    val windowsMiniWindow = SettingDefinition("windows.mini_window", SettingScope.DEVICE)
+
+    val all =
+        listOf(
+            themeMode,
+            amoled,
+            density,
+            startPage,
+            todayOrder,
+            todayHidden,
+            windowsShortcuts,
+            windowsStartup,
+            windowsClose,
+            windowsMiniWindow,
+        )
     val shared = all.filter { it.scope == SettingScope.SHARED }
 }

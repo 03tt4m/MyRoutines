@@ -4,6 +4,8 @@ import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
 import it.matteopinna.myroutines.app.settings.HomeSettingsRepository
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
+import it.matteopinna.myroutines.app.windows.WindowsSettingsRepository
+import it.matteopinna.myroutines.app.windows.WindowsSettingsViewModel
 import it.matteopinna.myroutines.core.di.coreModule
 import it.matteopinna.myroutines.database.di.databaseModule
 import it.matteopinna.myroutines.feature.analytics.di.analyticsModule
@@ -20,7 +22,9 @@ private val appModule =
     module {
         single { AppearanceSettingsRepository(get()) }
         single { HomeSettingsRepository(get()) }
+        single { WindowsSettingsRepository(get()) }
         viewModelOf(::AppViewModel)
+        viewModelOf(::WindowsSettingsViewModel)
         viewModelOf(::BackupViewModel)
     }
 
