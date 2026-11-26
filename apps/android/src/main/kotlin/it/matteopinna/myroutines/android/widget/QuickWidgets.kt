@@ -1,0 +1,104 @@
+package it.matteopinna.myroutines.android.widget
+
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
+import it.matteopinna.myroutines.feature.tasks.domain.todayAgenda
+import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
+import it.matteopinna.myroutines.feature.timer.domain.TimerSession
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.koin.mp.KoinPlatform
+import kotlin.time.Clock
+
+/** The home screen widgets: Today, timer and capture. */
+class TodayWidgetProvider : QuickWidgetProvider()
+
+class TimerWidgetProvider : QuickWidgetProvider()
+
+class CaptureWidgetProvider : QuickWidgetProvider()
+
+/** Any system update (period, resize, reboot) redraws every widget from the repositories. */
+abstract class QuickWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) = refresh()
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle,
+    ) = refresh()
+
+    private fun refresh() {
+        val pending = goAsync()
+        KoinPlatform.getKoin().get<WidgetRefresher>().refreshOnce { pending.finish() }
+    }
+}
+
+/**
+ * Draws the widgets. While the process lives it follows the database, so a task completed in the app or
+ * a timer paused from the notification shows up at once; the periodic update covers the rest.
+ */
+class WidgetRefresher(
+    private val context: Context,
+    private val tasks: TaskRepository,
+    private val timer: TimerRepository,
+    private val clock: Clock,
+    private val scope: CoroutineScope,
+) {
+    private val manager = AppWidgetManager.getInstance(context)
+
+    fun follow(): Job =
+        scope.launch {
+            combine(tasks.observeTopLevel(), timer.observeActive(), ::Snapshot).collect { draw(it) }
+        }
+
+    fun refreshOnce(onDone: () -> Unit) {
+        scope.launch {
+            try {
+                draw(Snapshot(tasks.observeTopLevel().first(), timer.observeActive().first()))
+            } finally {
+                onDone()
+            }
+        }
+    }
+
+    private class Snapshot(
+        val tasks: List<Task>,
+        val timer: TimerSession?,
+    )
+
+    private suspend fun draw(snapshot: Snapshot) {
+        val now = clock.now()
+        val agenda = todayAgenda(snapshot.tasks, clock.today())
+        for (id in idsOf<TodayWidgetProvider>()) {
+            manager.updateAppWidget(id, TodayWidget.views(context, agenda, rowsFor(id)))
+        }
+        val timerIds = idsOf<TimerWidgetProvider>()
+        if (timerIds.isNotEmpty()) manager.updateAppWidget(timerIds, TimerWidget.views(context, snapshot.timer, now))
+        val captureIds = idsOf<CaptureWidgetProvider>()
+        if (captureIds.isNotEmpty()) manager.updateAppWidget(captureIds, CaptureWidget.views(context))
+    }
+
+    private inline fun <reified T : AppWidgetProvider> idsOf(): IntArray =
+        manager.getAppWidgetIds(ComponentName(context, T::class.java))
+
+    /** One row is about 36dp; the header and the margins take the rest. */
+    private fun rowsFor(widgetId: Int): Int {
+        val height = manager.getAppWidgetOptions(widgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+        return ((height - HEADER_DP) / ROW_DP).coerceIn(1, MAX_ROWS)
+    }
+
+    private companion object {
+        const val HEADER_DP = 72
+        const val ROW_DP = 36
+        const val MAX_ROWS = 8
+    }
+}

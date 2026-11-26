@@ -32,6 +32,7 @@ Step autonomi (non servono dati o account di Matteo):
 | 12 Promemoria e centro notifiche | §13 | promemoria multipli su attività, eventi e routine, rinvio, ore di silenzio, storico; allarmi Android e notifiche Windows riusando lo step 3b | sì, `10.sqm` (DB 11) | Opus | in corso |
 | 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | dopo il 12 |
 | 16 Impostazioni e personalizzazione | §11, §12 | hub cercabile, temi (anche AMOLED), densità, Home personalizzabile | no | Sonnet | PR in revisione (nessuna migrazione, KeyValueStore con scope DEVICE/SHARED) |
+| 17 Widget e scorciatoie Android | §22 | widget Oggi, timer, cattura; riquadri Impostazioni rapide; scorciatoie statiche e dinamiche; condivisione verso l'Inbox | no | Sonnet | PR in revisione (RemoteViews, nessuna nuova dipendenza) |
 
 Step che richiedono Matteo:
 

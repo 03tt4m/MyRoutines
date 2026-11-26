@@ -9,6 +9,11 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Script `scripts/cloud-setup.sh` per preparare l'ambiente cloud (Android SDK, mirror Maven).
 
 ### Aggiunto
+- Android, widget: Oggi (attività da spuntare al volo, il numero di righe segue l'altezza), Timer (tempo che scorre, pausa, riprendi, ferma, avvia Focus o cronometro) e Annota. Seguono il database finché l'app è in vita e si aggiornano ogni 30 minuti.
+- Android, riquadri di Impostazioni rapide: Timer, Focus (ferma il Pomodoro in corso, altrimenti avvia l'ultimo preset) e Annota.
+- Android, scorciatoie: Annota e Cronometro sempre presenti, più un Focus per ogni preset (l'ultimo usato per primo) che segue le modifiche ai preset.
+- Android, condivisione: testo e link da altre app finiscono nell'Inbox, con l'oggetto prima del link.
+- Nessuna migrazione del database e nessuna nuova dipendenza.
 - Impostazioni: hub con ricerca (accenti e maiuscole ignorati), sezioni Aspetto, Home, Categorie e tag, Backup. Le opzioni avanzate (nero pieno, sezioni di Oggi) compaiono con l'interruttore o cercandole. Ogni sezione ha "Ripristina i valori predefiniti".
 - Densità compatta, standard o comoda: cambia lo spazio tra schede ed elenchi.
 - Home personalizzabile: pagina iniziale Oggi o Planner, e per Oggi sezioni visibili e ordine (Inbox, Eventi, Routine, Obiettivi, Attività).

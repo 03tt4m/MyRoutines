@@ -56,7 +56,7 @@ private const val STOP_TIMEOUT_MS = 5_000L
 private const val MIN_COUNTDOWN_MINUTES = 1
 private const val MAX_COUNTDOWN_MINUTES = 600
 private const val NOTES_DEBOUNCE_MS = 500L
-private const val KEY_LAST_PRESET = "timer.last_preset"
+const val KEY_LAST_PRESET = "timer.last_preset"
 private const val KEY_SHOW_SUMMARY = "timer.show_summary"
 
 enum class TimerMode { STOPWATCH, COUNTDOWN, POMODORO }

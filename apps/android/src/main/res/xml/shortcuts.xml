@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="capture"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_capture"
+        android:shortcutShortLabel="@string/shortcut_capture_short"
+        android:shortcutLongLabel="@string/shortcut_capture_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="it.matteopinna.myroutines.android.quick.CaptureActivity"
+            android:targetPackage="@string/application_id" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="stopwatch"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_timer"
+        android:shortcutShortLabel="@string/shortcut_timer_short"
+        android:shortcutLongLabel="@string/shortcut_timer_long">
+        <intent
+            android:action="it.matteopinna.myroutines.shortcut.TOGGLE_TIMER"
+            android:targetClass="it.matteopinna.myroutines.android.quick.QuickStartActivity"
+            android:targetPackage="@string/application_id" />
+    </shortcut>
+</shortcuts>
