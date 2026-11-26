@@ -21,6 +21,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 10 | Statistiche (`shared/feature/analytics`): periodi, confronto, drill-down, Focus, piano contro realtà, routine, suggerimenti | #15 | 10 |
 | CI | Job paralleli con path filter, `scripts/cloud-setup.sh` | #16 | - |
 | 15 | Obiettivi in Oggi (slot `goals` di TodayScreen) e nelle statistiche | #18 | 10 |
+| 14 | Ricerca universale e Command Palette (Ctrl+K su Windows) | #19 | 10 |
 
 ## Da fare
 
@@ -29,9 +30,8 @@ Step autonomi (non servono dati o account di Matteo):
 | Step | Spec | Ambito | Migrazione | Modello | Quando |
 |---|---|---|---|---|---|
 | 12 Promemoria e centro notifiche | §13 | modulo `shared/notifications` (ADR 0005): promemoria multipli su attività, eventi e routine, rinvio, ore di silenzio, centro notifiche; allarmi esatti Android, tray Windows | sì, `10.sqm` (DB 11) | Opus | PR in revisione |
-| 14 Ricerca e Command Palette | §11 | ricerca su attività, progetti, routine, eventi, obiettivi, registro; Ctrl+K su Windows, azioni rapide su Android | no | Sonnet | PR #19 in revisione |
 | 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | dopo il 12 |
-| 16 Impostazioni e personalizzazione | §11, §12 | hub cercabile, temi (anche AMOLED), densità, Home personalizzabile | forse | Sonnet | dopo il 14 |
+| 16 Impostazioni e personalizzazione | §11, §12 | hub cercabile, temi (anche AMOLED), densità, Home personalizzabile | no | Sonnet | PR in revisione (nessuna migrazione, KeyValueStore con scope DEVICE/SHARED) |
 
 Step che richiedono Matteo:
 

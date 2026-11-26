@@ -1,0 +1,20 @@
+package it.matteopinna.myroutines.app.settings
+
+import it.matteopinna.myroutines.core.storage.SettingDefinition
+import it.matteopinna.myroutines.core.storage.SettingScope
+
+/**
+ * Every key the app writes to the settings store, with its scope. Sync will push only [shared];
+ * the rest never leaves the device (appearance follows the screen, so it is per device).
+ */
+internal object SettingKeys {
+    val themeMode = SettingDefinition("appearance.theme_mode", SettingScope.DEVICE)
+    val amoled = SettingDefinition("appearance.amoled", SettingScope.DEVICE)
+    val density = SettingDefinition("appearance.density", SettingScope.DEVICE)
+    val startPage = SettingDefinition("home.start_page", SettingScope.SHARED)
+    val todayOrder = SettingDefinition("home.today_order", SettingScope.SHARED)
+    val todayHidden = SettingDefinition("home.today_hidden", SettingScope.SHARED)
+
+    val all = listOf(themeMode, amoled, density, startPage, todayOrder, todayHidden)
+    val shared = all.filter { it.scope == SettingScope.SHARED }
+}

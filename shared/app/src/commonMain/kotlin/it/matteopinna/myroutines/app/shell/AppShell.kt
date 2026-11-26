@@ -1,17 +1,21 @@
 package it.matteopinna.myroutines.app.shell
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -38,13 +42,20 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.app.navigation.BackStack
 import it.matteopinna.myroutines.app.navigation.Destination
+import it.matteopinna.myroutines.app.navigation.destination
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.capture
-import it.matteopinna.myroutines.app.settings.AppearanceSettings
+import it.matteopinna.myroutines.app.resources.command_capture
+import it.matteopinna.myroutines.app.resources.command_capture_keywords
+import it.matteopinna.myroutines.app.resources.search
+import it.matteopinna.myroutines.app.settings.AppSettings
+import it.matteopinna.myroutines.app.settings.SettingsActions
 import it.matteopinna.myroutines.designsystem.component.LocalSnackbarHostState
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
-import it.matteopinna.myroutines.designsystem.theme.ThemeMode
+import it.matteopinna.myroutines.feature.search.domain.SearchKind
+import it.matteopinna.myroutines.feature.search.presentation.Command
+import it.matteopinna.myroutines.feature.search.presentation.CommandPalette
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureMessages
 import it.matteopinna.myroutines.notifications.domain.LinkTarget
@@ -59,14 +70,14 @@ private val SIDEBAR_COMPACT_BELOW = 1200.dp
 @Composable
 internal fun AppShell(
     appInfo: AppInfo,
-    appearance: AppearanceSettings,
-    onThemeModeSelected: (ThemeMode) -> Unit,
-    onAmoledChanged: (Boolean) -> Unit,
+    settings: AppSettings,
+    actions: SettingsActions,
 ) {
-    val backStack = rememberSaveable(saver = BackStack.Saver) { BackStack() }
+    val backStack = rememberSaveable(saver = BackStack.Saver) { BackStack(settings.home.startPage.destination) }
     val current = backStack.current
     val navigate: (Destination) -> Unit = backStack::navigate
     var capturing by rememberSaveable { mutableStateOf(false) }
+    var searching by rememberSaveable { mutableStateOf(false) }
     var pendingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTimerTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRunId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -89,10 +100,9 @@ internal fun AppShell(
         DestinationContent(
             destination = current,
             appInfo = appInfo,
-            appearance = appearance,
+            settings = settings,
+            actions = actions,
             onNavigate = navigate,
-            onThemeModeSelected = onThemeModeSelected,
-            onAmoledChanged = onAmoledChanged,
             pendingTaskId = pendingTaskId,
             onOpenTask = { id ->
                 pendingTaskId = id
@@ -119,23 +129,75 @@ internal fun AppShell(
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
         QuickCaptureMessages()
         if (capturing) QuickCaptureDialog(onDismiss = { capturing = false })
+        if (searching) {
+            val captureTitle = stringResource(Res.string.command_capture)
+            val captureKeywords = stringResource(Res.string.command_capture_keywords)
+            val destinations = Destination.entries.filter { it.onDesktop }
+            val labels = destinations.map { stringResource(it.label) }
+            val commands =
+                remember(labels, captureTitle, captureKeywords) {
+                    listOf(
+                        Command(
+                            id = "capture",
+                            title = captureTitle,
+                            icon = Icons.Rounded.Add,
+                            keywords = captureKeywords.split(' '),
+                            run = { capturing = true },
+                        ),
+                    ) +
+                        destinations.mapIndexed { index, destination ->
+                            Command(
+                                id = "go:${destination.name}",
+                                title = labels[index],
+                                icon = destination.icon,
+                                run = { navigate(destination) },
+                            )
+                        }
+                }
+            CommandPalette(
+                commands = commands,
+                onOpenResult = { result ->
+                    if (result.kind == SearchKind.TASK) pendingTaskId = result.id
+                    navigate(result.kind.destination())
+                },
+                onDismiss = { searching = false },
+            )
+        }
 
         when (AppTheme.platformStyle) {
             PlatformStyle.DESKTOP -> {
                 BoxWithConstraints(
                     Modifier.fillMaxSize().onPreviewKeyEvent { event ->
                         // Ctrl+N: quick capture from anywhere (style guide keyboard shortcuts).
-                        val isCapture = event.type == KeyEventType.KeyDown && event.isCtrlPressed && event.key == Key.N
-                        if (isCapture) capturing = true
-                        isCapture
+                        val ctrlDown = event.type == KeyEventType.KeyDown && event.isCtrlPressed
+                        when {
+                            ctrlDown && event.key == Key.N -> {
+                                capturing = true
+                                true
+                            }
+
+                            // Ctrl+K: command palette and universal search (spec §11).
+                            ctrlDown && event.key == Key.K -> {
+                                searching = true
+                                true
+                            }
+
+                            else -> {
+                                false
+                            }
+                        }
                     },
                 ) {
                     val compact = maxWidth < SIDEBAR_COMPACT_BELOW
                     Row(Modifier.fillMaxSize()) {
                         if (!focusing) {
-                            Sidebar(current = current, compact = compact, onSelect = navigate, onCapture = {
-                                capturing = true
-                            })
+                            Sidebar(
+                                current = current,
+                                compact = compact,
+                                onSelect = navigate,
+                                onCapture = { capturing = true },
+                                onSearch = { searching = true },
+                            )
                         }
                         content(Modifier.weight(1f).fillMaxSize())
                     }
@@ -148,8 +210,16 @@ internal fun AppShell(
                     bottomBar = { if (!focusing) MobileBottomBar(current = current, onSelect = navigate) },
                     floatingActionButton = {
                         if (!focusing) {
-                            FloatingActionButton(onClick = { capturing = true }) {
-                                Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.capture))
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                SmallFloatingActionButton(onClick = { searching = true }) {
+                                    Icon(Icons.Rounded.Search, contentDescription = stringResource(Res.string.search))
+                                }
+                                FloatingActionButton(onClick = { capturing = true }) {
+                                    Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.capture))
+                                }
                             }
                         }
                     },

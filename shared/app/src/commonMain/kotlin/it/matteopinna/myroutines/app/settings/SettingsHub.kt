@@ -1,0 +1,431 @@
+package it.matteopinna.myroutines.app.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.app.AppInfo
+import it.matteopinna.myroutines.app.resources.Res
+import it.matteopinna.myroutines.app.resources.backup_title
+import it.matteopinna.myroutines.app.resources.destination_planner
+import it.matteopinna.myroutines.app.resources.destination_today
+import it.matteopinna.myroutines.app.resources.settings_advanced_hint
+import it.matteopinna.myroutines.app.resources.settings_advanced_show
+import it.matteopinna.myroutines.app.resources.settings_amoled
+import it.matteopinna.myroutines.app.resources.settings_amoled_hint
+import it.matteopinna.myroutines.app.resources.settings_appearance
+import it.matteopinna.myroutines.app.resources.settings_appearance_keywords
+import it.matteopinna.myroutines.app.resources.settings_backup_keywords
+import it.matteopinna.myroutines.app.resources.settings_clear_search
+import it.matteopinna.myroutines.app.resources.settings_density
+import it.matteopinna.myroutines.app.resources.settings_density_comfortable
+import it.matteopinna.myroutines.app.resources.settings_density_compact
+import it.matteopinna.myroutines.app.resources.settings_density_hint
+import it.matteopinna.myroutines.app.resources.settings_density_standard
+import it.matteopinna.myroutines.app.resources.settings_home
+import it.matteopinna.myroutines.app.resources.settings_home_keywords
+import it.matteopinna.myroutines.app.resources.settings_labels
+import it.matteopinna.myroutines.app.resources.settings_labels_keywords
+import it.matteopinna.myroutines.app.resources.settings_move_down
+import it.matteopinna.myroutines.app.resources.settings_move_up
+import it.matteopinna.myroutines.app.resources.settings_no_results
+import it.matteopinna.myroutines.app.resources.settings_reminders
+import it.matteopinna.myroutines.app.resources.settings_reminders_keywords
+import it.matteopinna.myroutines.app.resources.settings_reset
+import it.matteopinna.myroutines.app.resources.settings_scope_device
+import it.matteopinna.myroutines.app.resources.settings_scope_shared
+import it.matteopinna.myroutines.app.resources.settings_search
+import it.matteopinna.myroutines.app.resources.settings_start_page
+import it.matteopinna.myroutines.app.resources.settings_theme
+import it.matteopinna.myroutines.app.resources.settings_theme_dark
+import it.matteopinna.myroutines.app.resources.settings_theme_light
+import it.matteopinna.myroutines.app.resources.settings_theme_system
+import it.matteopinna.myroutines.app.resources.settings_today_sections
+import it.matteopinna.myroutines.app.resources.settings_today_sections_hint
+import it.matteopinna.myroutines.app.resources.settings_version
+import it.matteopinna.myroutines.app.resources.today_section_agenda
+import it.matteopinna.myroutines.app.resources.today_section_events
+import it.matteopinna.myroutines.app.resources.today_section_goals
+import it.matteopinna.myroutines.app.resources.today_section_inbox
+import it.matteopinna.myroutines.app.resources.today_section_routines
+import it.matteopinna.myroutines.app.settings.backup.BackupSection
+import it.matteopinna.myroutines.core.storage.SettingScope
+import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.designsystem.theme.Density
+import it.matteopinna.myroutines.designsystem.theme.ThemeMode
+import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
+import it.matteopinna.myroutines.feature.tasks.presentation.today.TodaySection
+import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsSection
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+private val CONTENT_MAX_WIDTH = 720.dp
+
+/** Searchable settings hub: basic items first, advanced on demand, defaults restorable per section. */
+@Composable
+internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: SettingsActions) {
+    val spacing = AppTheme.spacing
+    var query by rememberSaveable { mutableStateOf("") }
+    var showAdvanced by rememberSaveable { mutableStateOf(false) }
+
+    val entries = settingsEntries()
+    val visible = filterEntries(entries, query, showAdvanced)
+    val visibleIds = visible.map { it.id }.toSet()
+
+    Column(
+        modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH),
+        verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
+    ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            placeholder = { Text(stringResource(Res.string.settings_search)) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Rounded.Clear, contentDescription = stringResource(Res.string.settings_clear_search))
+                    }
+                }
+            },
+        )
+
+        if (visible.isEmpty()) {
+            Text(
+                stringResource(Res.string.settings_no_results),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = spacing.sectionGap),
+            )
+        }
+
+        SettingsSection.entries.forEach { section ->
+            if (visible.none { it.section == section }) return@forEach
+            when (section) {
+                SettingsSection.APPEARANCE -> {
+                    SectionTitle(Res.string.settings_appearance, SettingScope.DEVICE)
+                    SettingsCard {
+                        if ("theme" in
+                            visibleIds
+                        ) {
+                            ThemeModeRow(settings.appearance.themeMode, actions::onThemeModeSelected)
+                        }
+                        if ("density" in visibleIds) DensityRow(settings.appearance.density, actions::onDensitySelected)
+                        if ("amoled" in visibleIds) {
+                            SwitchRow(
+                                title = stringResource(Res.string.settings_amoled),
+                                hint = stringResource(Res.string.settings_amoled_hint),
+                                checked = settings.appearance.amoled,
+                                onChange = actions::onAmoledChanged,
+                            )
+                        }
+                        ResetButton(actions::onAppearanceReset)
+                    }
+                }
+
+                SettingsSection.HOME -> {
+                    SectionTitle(Res.string.settings_home, SettingScope.SHARED)
+                    SettingsCard {
+                        if ("start_page" in
+                            visibleIds
+                        ) {
+                            StartPageRow(settings.home.startPage, actions::onStartPageSelected)
+                        }
+                        if ("today_sections" in
+                            visibleIds
+                        ) {
+                            TodaySectionsEditor(settings.home.today, actions::onTodayLayoutChanged)
+                        }
+                        ResetButton(actions::onHomeReset)
+                    }
+                }
+
+                SettingsSection.REMINDERS -> {
+                    NotificationSettingsSection()
+                }
+
+                SettingsSection.LABELS -> {
+                    LabelsManager()
+                }
+
+                SettingsSection.BACKUP -> {
+                    BackupSection()
+                }
+
+                SettingsSection.ABOUT -> {
+                    Text(
+                        text = stringResource(Res.string.settings_version, appInfo.versionName),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = spacing.sectionGap),
+                    )
+                }
+            }
+        }
+
+        if (query.isBlank()) {
+            SwitchRow(
+                title = stringResource(Res.string.settings_advanced_show),
+                hint = stringResource(Res.string.settings_advanced_hint),
+                checked = showAdvanced,
+                onChange = { showAdvanced = it },
+                modifier = Modifier.padding(top = spacing.sectionGap, bottom = spacing.sectionGap),
+            )
+        }
+    }
+}
+
+/** All items of the hub with their search text. Titles come from the same strings the rows show. */
+@Composable
+private fun settingsEntries(): List<SettingsEntry> {
+    val appearance = stringResource(Res.string.settings_appearance)
+    val appearanceKeywords = stringResource(Res.string.settings_appearance_keywords)
+    val theme = stringResource(Res.string.settings_theme)
+    val density = stringResource(Res.string.settings_density)
+    val amoled = stringResource(Res.string.settings_amoled)
+    val home = stringResource(Res.string.settings_home)
+    val homeKeywords = stringResource(Res.string.settings_home_keywords)
+    val startPage = stringResource(Res.string.settings_start_page)
+    val sections = stringResource(Res.string.settings_today_sections)
+    val labels = stringResource(Res.string.settings_labels)
+    val labelsKeywords = stringResource(Res.string.settings_labels_keywords)
+    val reminders = stringResource(Res.string.settings_reminders)
+    val remindersKeywords = stringResource(Res.string.settings_reminders_keywords)
+    val backup = stringResource(Res.string.backup_title)
+    val backupKeywords = stringResource(Res.string.settings_backup_keywords)
+    return remember(appearance, home, reminders, labels, backup) {
+        listOf(
+            SettingsEntry("theme", SettingsSection.APPEARANCE, theme, "$appearance $appearanceKeywords"),
+            SettingsEntry("density", SettingsSection.APPEARANCE, density, "$appearance $appearanceKeywords"),
+            SettingsEntry(
+                "amoled",
+                SettingsSection.APPEARANCE,
+                amoled,
+                "$appearance $appearanceKeywords",
+                advanced = true,
+            ),
+            SettingsEntry("start_page", SettingsSection.HOME, startPage, "$home $homeKeywords"),
+            SettingsEntry("today_sections", SettingsSection.HOME, sections, "$home $homeKeywords", advanced = true),
+            SettingsEntry("reminders", SettingsSection.REMINDERS, reminders, remindersKeywords),
+            SettingsEntry("labels", SettingsSection.LABELS, labels, labelsKeywords),
+            SettingsEntry("backup", SettingsSection.BACKUP, backup, backupKeywords),
+            SettingsEntry("about", SettingsSection.ABOUT, "", ""),
+        )
+    }
+}
+
+@Composable
+private fun SectionTitle(title: StringResource, scope: SettingScope) {
+    val scopeLabel =
+        when (scope) {
+            SettingScope.DEVICE -> stringResource(Res.string.settings_scope_device)
+            SettingScope.SHARED -> stringResource(Res.string.settings_scope_shared)
+        }
+    SectionHeader(text = stringResource(title) + " · " + scopeLabel)
+}
+
+@Composable
+private fun SettingsCard(content: @Composable () -> Unit) {
+    val spacing = AppTheme.spacing
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .padding(spacing.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(spacing.sectionGap),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun ResetButton(onReset: () -> Unit) {
+    TextButton(onClick = onReset) { Text(stringResource(Res.string.settings_reset)) }
+}
+
+@Composable
+private fun SwitchRow(
+    title: String,
+    hint: String?,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (hint != null) {
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun <T> ChoiceRow(
+    title: String,
+    hint: String? = null,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelected: (T) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        if (hint != null) {
+            Text(
+                hint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = option == selected,
+                    onClick = { onSelected(option) },
+                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                    label = { Text(label(option)) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeModeRow(selected: ThemeMode, onSelected: (ThemeMode) -> Unit) {
+    ChoiceRow(
+        title = stringResource(Res.string.settings_theme),
+        options = ThemeMode.entries,
+        selected = selected,
+        label = {
+            stringResource(
+                when (it) {
+                    ThemeMode.SYSTEM -> Res.string.settings_theme_system
+                    ThemeMode.LIGHT -> Res.string.settings_theme_light
+                    ThemeMode.DARK -> Res.string.settings_theme_dark
+                },
+            )
+        },
+        onSelected = onSelected,
+    )
+}
+
+@Composable
+private fun DensityRow(selected: Density, onSelected: (Density) -> Unit) {
+    ChoiceRow(
+        title = stringResource(Res.string.settings_density),
+        hint = stringResource(Res.string.settings_density_hint),
+        options = Density.entries,
+        selected = selected,
+        label = {
+            stringResource(
+                when (it) {
+                    Density.COMPACT -> Res.string.settings_density_compact
+                    Density.STANDARD -> Res.string.settings_density_standard
+                    Density.COMFORTABLE -> Res.string.settings_density_comfortable
+                },
+            )
+        },
+        onSelected = onSelected,
+    )
+}
+
+@Composable
+private fun StartPageRow(selected: StartPage, onSelected: (StartPage) -> Unit) {
+    ChoiceRow(
+        title = stringResource(Res.string.settings_start_page),
+        options = StartPage.entries,
+        selected = selected,
+        label = {
+            stringResource(
+                when (it) {
+                    StartPage.TODAY -> Res.string.destination_today
+                    StartPage.PLANNER -> Res.string.destination_planner
+                },
+            )
+        },
+        onSelected = onSelected,
+    )
+}
+
+@Composable
+private fun TodaySectionsEditor(layout: TodayLayout, onChange: (TodayLayout) -> Unit) {
+    Column {
+        Text(stringResource(Res.string.settings_today_sections), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            stringResource(Res.string.settings_today_sections_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        layout.order.forEachIndexed { index, section ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(section.label()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { onChange(layout.moved(section, -1)) }, enabled = index > 0) {
+                    Icon(
+                        Icons.Rounded.KeyboardArrowUp,
+                        contentDescription = stringResource(Res.string.settings_move_up),
+                    )
+                }
+                IconButton(onClick = { onChange(layout.moved(section, 1)) }, enabled = index < layout.order.lastIndex) {
+                    Icon(
+                        Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = stringResource(Res.string.settings_move_down),
+                    )
+                }
+                Switch(checked = section !in layout.hidden, onCheckedChange = { onChange(layout.toggled(section)) })
+            }
+        }
+    }
+}
+
+private fun TodaySection.label(): StringResource =
+    when (this) {
+        TodaySection.INBOX -> Res.string.today_section_inbox
+        TodaySection.EVENTS -> Res.string.today_section_events
+        TodaySection.ROUTINES -> Res.string.today_section_routines
+        TodaySection.GOALS -> Res.string.today_section_goals
+        TodaySection.AGENDA -> Res.string.today_section_agenda
+    }

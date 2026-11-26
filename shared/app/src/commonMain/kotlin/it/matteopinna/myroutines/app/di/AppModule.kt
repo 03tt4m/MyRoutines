@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.app.di
 
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
+import it.matteopinna.myroutines.app.settings.HomeSettingsRepository
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
 import it.matteopinna.myroutines.core.di.coreModule
 import it.matteopinna.myroutines.database.di.databaseModule
@@ -9,6 +10,7 @@ import it.matteopinna.myroutines.feature.analytics.di.analyticsModule
 import it.matteopinna.myroutines.feature.calendar.di.calendarModule
 import it.matteopinna.myroutines.feature.goals.di.goalsModule
 import it.matteopinna.myroutines.feature.routines.di.routinesModule
+import it.matteopinna.myroutines.feature.search.di.searchModule
 import it.matteopinna.myroutines.feature.tasks.di.tasksModule
 import it.matteopinna.myroutines.feature.timer.di.timerModule
 import it.matteopinna.myroutines.notifications.di.notificationsModule
@@ -18,6 +20,7 @@ import org.koin.dsl.module
 private val appModule =
     module {
         single { AppearanceSettingsRepository(get()) }
+        single { HomeSettingsRepository(get()) }
         viewModelOf(::AppViewModel)
         viewModelOf(::BackupViewModel)
     }
@@ -34,5 +37,6 @@ val sharedModules =
         calendarModule,
         goalsModule,
         analyticsModule,
+        searchModule,
         appModule,
     )

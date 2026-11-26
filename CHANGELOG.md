@@ -16,6 +16,11 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Windows: notifica dalla tray con un suono breve; le azioni sono nel centro notifiche.
 - Impostazioni, Promemoria e notifiche: promemoria attivi su questo dispositivo, ora dei promemoria senza orario, durata del rinvio, promemoria predefinito per i nuovi eventi, ore di silenzio.
 - Database versione 11 con migrazione: promemoria e ore di silenzio (sincronizzati), storico delle notifiche (solo sul dispositivo). Il backup li copre.
+- Impostazioni: hub con ricerca (accenti e maiuscole ignorati), sezioni Aspetto, Home, Categorie e tag, Backup. Le opzioni avanzate (nero pieno, sezioni di Oggi) compaiono con l'interruttore o cercandole. Ogni sezione ha "Ripristina i valori predefiniti".
+- Densità compatta, standard o comoda: cambia lo spazio tra schede ed elenchi.
+- Home personalizzabile: pagina iniziale Oggi o Planner, e per Oggi sezioni visibili e ordine (Inbox, Eventi, Routine, Obiettivi, Attività).
+- Impostazioni marcate come "solo questo dispositivo" (aspetto) o "uguale su tutti i dispositivi" (Home); registro `SettingKeys` pronto per la sync. Nessuna migrazione del database.
+- Ricerca universale e Command Palette: Ctrl+K su Windows (anche dal pulsante Cerca nella barra laterale), pulsante lente su Android. Cerca in attività (anche note e tag), progetti, routine, eventi, obiettivi, registro e Inbox, con filtri per tipo e opzione per includere l'archivio. Insieme ai risultati offre comandi: annotare al volo e andare a ogni sezione. Frecce e Invio funzionano da tastiera. Dalle attività si apre il dettaglio, dagli altri risultati la sezione.
 - Annota al volo: pulsante + su Android, pulsante "Annota" e Ctrl+N su Windows. Salva subito nell'Inbox.
 - Inbox: trasforma una voce in attività o eliminala, con annulla.
 - Attività: elenco diviso in In ritardo, Oggi, Appena possibile, Prossime, Senza data e Completate. Su Windows elenco e dettaglio affiancati.

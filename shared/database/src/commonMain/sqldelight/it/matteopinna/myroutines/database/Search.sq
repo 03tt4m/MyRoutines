@@ -1,0 +1,65 @@
+-- Read-only queries for universal search (spec §11). No tables: search reads the other areas' data, so a new
+-- searchable field never needs a migration. Patterns are built by the caller with % and \ escaping;
+-- :prefix is the same text followed by %, used only to rank matches that start with the query first.
+-- :archived = 1 includes archived tasks, projects and goals. LIKE is case-insensitive for ASCII only.
+
+searchTasks:
+SELECT t.id, t.title, t.state, t.due_date
+FROM task t
+WHERE t.deleted_at IS NULL
+    AND (:archived = 1 OR t.state != 'ARCHIVED')
+    AND (
+        t.title LIKE :pattern ESCAPE '\' OR t.notes LIKE :pattern ESCAPE '\' OR EXISTS (
+            SELECT 1 FROM task_tag tt JOIN tag g ON g.id = tt.tag_id
+            WHERE tt.task_id = t.id AND tt.deleted_at IS NULL AND g.deleted_at IS NULL AND g.name LIKE :pattern ESCAPE '\'
+        )
+    )
+ORDER BY CASE WHEN t.title LIKE :prefix ESCAPE '\' THEN 0 ELSE 1 END, t.updated_at DESC
+LIMIT :limit;
+
+searchProjects:
+SELECT id, name, state
+FROM project
+WHERE deleted_at IS NULL
+    AND (:archived = 1 OR state != 'ARCHIVED')
+    AND (name LIKE :pattern ESCAPE '\' OR objective LIKE :pattern ESCAPE '\' OR notes LIKE :pattern ESCAPE '\')
+ORDER BY CASE WHEN name LIKE :prefix ESCAPE '\' THEN 0 ELSE 1 END, updated_at DESC
+LIMIT :limit;
+
+searchRoutines:
+SELECT id, title, kind
+FROM routine
+WHERE deleted_at IS NULL AND (title LIKE :pattern ESCAPE '\' OR notes LIKE :pattern ESCAPE '\')
+ORDER BY CASE WHEN title LIKE :prefix ESCAPE '\' THEN 0 ELSE 1 END, updated_at DESC
+LIMIT :limit;
+
+searchEvents:
+SELECT id, title, start_date, location
+FROM calendar_event
+WHERE deleted_at IS NULL
+    AND (title LIKE :pattern ESCAPE '\' OR notes LIKE :pattern ESCAPE '\' OR location LIKE :pattern ESCAPE '\')
+ORDER BY CASE WHEN title LIKE :prefix ESCAPE '\' THEN 0 ELSE 1 END, start_date DESC
+LIMIT :limit;
+
+searchGoals:
+SELECT id, title, state
+FROM goal
+WHERE deleted_at IS NULL
+    AND (:archived = 1 OR state != 'ARCHIVED')
+    AND (title LIKE :pattern ESCAPE '\' OR notes LIKE :pattern ESCAPE '\')
+ORDER BY CASE WHEN title LIKE :prefix ESCAPE '\' THEN 0 ELSE 1 END, updated_at DESC
+LIMIT :limit;
+
+searchActivity:
+SELECT id, title, started_at
+FROM activity_entry
+WHERE deleted_at IS NULL AND (title LIKE :pattern ESCAPE '\' OR notes LIKE :pattern ESCAPE '\')
+ORDER BY CASE WHEN title LIKE :prefix ESCAPE '\' THEN 0 ELSE 1 END, started_at DESC
+LIMIT :limit;
+
+searchInbox:
+SELECT id, raw_text
+FROM inbox_item
+WHERE deleted_at IS NULL AND processed_at IS NULL AND raw_text LIKE :pattern ESCAPE '\'
+ORDER BY created_at DESC
+LIMIT :limit;
