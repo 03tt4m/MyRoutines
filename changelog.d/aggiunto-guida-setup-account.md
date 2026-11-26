@@ -1,0 +1,1 @@
+- Guida passo passo per firmare e pubblicare le versioni, creare il progetto Firebase gratuito e i client Google per il calendario (`docs/setup-account.md`).
