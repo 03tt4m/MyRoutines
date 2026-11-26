@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
@@ -96,6 +97,9 @@ class CalendarViewModel(
     private val settings: KeyValueStore,
     private val clock: Clock,
 ) : ViewModel() {
+    private val queue = MessageQueue()
+    val messages = queue.messages
+    private val mover = EventMover(events, queue, viewModelScope)
     private val view = MutableStateFlow<CalendarView?>(null)
     private val anchor = MutableStateFlow(clock.today())
     private val hidden = MutableStateFlow<Set<CalendarLayer>>(emptySet())
@@ -166,6 +170,9 @@ class CalendarViewModel(
             applyStartView()
         }
     }
+
+    /** Drag, keyboard or screen-reader move of an event or block. */
+    fun moveItem(item: CalendarItem, days: Int, minutes: Int) = mover.move(item, days, minutes)
 
     /** The view to start with when the user never chose one: it depends on the window width. */
     fun setDefaultView(view: CalendarView) {

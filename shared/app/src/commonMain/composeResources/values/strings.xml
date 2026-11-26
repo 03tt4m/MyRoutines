@@ -43,6 +43,20 @@
     <string name="settings_scope_device">solo questo dispositivo</string>
     <string name="settings_scope_shared">uguale su tutti i dispositivi</string>
     <string name="settings_appearance_keywords">tema colore scuro chiaro nero schermo spaziatura</string>
+    <string name="settings_reduced_motion">Riduci movimento</string>
+    <string name="settings_reduced_motion_hint">Le liste non scorrono più per mettersi a posto: le righe saltano direttamente al loro posto.</string>
+    <string name="settings_accessibility_keywords">accessibilità animazioni movimento ridotto</string>
+    <string name="shortcuts_title">Scorciatoie da tastiera</string>
+    <string name="shortcuts_close">Chiudi</string>
+    <string name="shortcuts_list">Ctrl+N|Annota al volo
+Ctrl+K|Cerca e comandi
+Ctrl+1 … 9|Vai alla sezione
+Ctrl+Z|Annulla l\'ultima azione
+Ctrl+/|Questo elenco
+Ctrl+A|Seleziona tutte le attività
+Canc|Elimina le attività selezionate
+Esc|Chiudi la selezione o torna indietro
+Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
     <string name="settings_density">Densità</string>
     <string name="settings_density_hint">Quanto spazio c\'è tra elenchi e schede.</string>
     <string name="settings_density_compact">Compatta</string>

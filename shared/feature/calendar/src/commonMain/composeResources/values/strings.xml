@@ -86,6 +86,11 @@
     <string name="scope_all">Tutti</string>
 
     <string name="event_saved">Evento salvato</string>
+    <string name="event_moved">Evento spostato</string>
+    <string name="move_earlier">Anticipa di %1$d minuti</string>
+    <string name="move_later">Posticipa di %1$d minuti</string>
+    <string name="move_day_before">Sposta al giorno prima</string>
+    <string name="move_day_after">Sposta al giorno dopo</string>
     <string name="event_deleted">Evento eliminato</string>
     <string name="error_title">Scrivi un titolo.</string>
     <string name="error_end">La fine deve venire dopo l\'inizio.</string>

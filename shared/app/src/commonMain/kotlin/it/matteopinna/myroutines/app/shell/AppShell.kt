@@ -73,6 +73,8 @@ internal fun AppShell(
     val navigate: (Destination) -> Unit = backStack::navigate
     var capturing by rememberSaveable { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
+    var showingShortcuts by rememberSaveable { mutableStateOf(false) }
+    val desktopDestinations = remember { Destination.entries.filter { it.onDesktop } }
     var pendingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTimerTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRunId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -116,6 +118,7 @@ internal fun AppShell(
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
         QuickCaptureMessages()
         if (capturing) QuickCaptureDialog(onDismiss = { capturing = false })
+        if (showingShortcuts) ShortcutsDialog(onDismiss = { showingShortcuts = false })
         if (searching) {
             val captureTitle = stringResource(Res.string.command_capture)
             val captureKeywords = stringResource(Res.string.command_capture_keywords)
@@ -167,6 +170,23 @@ internal fun AppShell(
                             ctrlDown && event.key == Key.K -> {
                                 searching = true
                                 true
+                            }
+
+                            // Ctrl+Z: undo the action offered by the snackbar on screen.
+                            ctrlDown && event.key == Key.Z -> {
+                                snackbarHostState.currentSnackbarData?.performAction() != null
+                            }
+
+                            // Ctrl+/: list of shortcuts.
+                            ctrlDown && event.key == Key.Slash -> {
+                                showingShortcuts = true
+                                true
+                            }
+
+                            // Ctrl+1..9: sections in sidebar order.
+                            ctrlDown && event.key.sectionIndex() != null -> {
+                                val target = desktopDestinations.getOrNull(event.key.sectionIndex() ?: -1)
+                                target?.let(navigate) != null
                             }
 
                             else -> {
@@ -234,3 +254,8 @@ private fun MobileBottomBar(current: Destination, onSelect: (Destination) -> Uni
         }
     }
 }
+
+private val DIGIT_KEYS =
+    listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)
+
+private fun Key.sectionIndex(): Int? = DIGIT_KEYS.indexOf(this).takeIf { it >= 0 }

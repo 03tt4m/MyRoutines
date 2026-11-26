@@ -27,6 +27,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.minuteOfDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
+import it.matteopinna.myroutines.feature.calendar.presentation.EventMover
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_saved
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -93,6 +94,7 @@ class PlannerViewModel(
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
+    private val mover = EventMover(events, queue, viewModelScope)
     private val day = MutableStateFlow(clock.today())
     private val excluded = MutableStateFlow<Set<String>>(emptySet())
     private val zone: TimeZone get() = TimeZone.currentSystemDefault()
@@ -206,6 +208,9 @@ class PlannerViewModel(
             end = day.atTime(endMinute.toTime()),
             allDay = false,
         )
+
+    /** Drag, keyboard or screen-reader move of a stored event or block (proposals are not stored yet). */
+    fun moveItem(item: CalendarItem, days: Int, minutes: Int) = mover.move(item, days, minutes)
 
     fun shiftDay(days: Int) {
         day.value = day.value.plus(days, DateTimeUnit.DAY)
