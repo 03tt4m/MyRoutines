@@ -58,6 +58,8 @@ import it.matteopinna.myroutines.app.resources.settings_labels_keywords
 import it.matteopinna.myroutines.app.resources.settings_move_down
 import it.matteopinna.myroutines.app.resources.settings_move_up
 import it.matteopinna.myroutines.app.resources.settings_no_results
+import it.matteopinna.myroutines.app.resources.settings_overdue
+import it.matteopinna.myroutines.app.resources.settings_overdue_keywords
 import it.matteopinna.myroutines.app.resources.settings_reduced_motion
 import it.matteopinna.myroutines.app.resources.settings_reduced_motion_hint
 import it.matteopinna.myroutines.app.resources.settings_reminders
@@ -86,6 +88,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
+import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsSection
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodaySection
 import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsSection
 import org.jetbrains.compose.resources.StringResource
@@ -182,6 +185,10 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
                     }
                 }
 
+                SettingsSection.TASKS -> {
+                    OverdueSettingsSection()
+                }
+
                 SettingsSection.REMINDERS -> {
                     NotificationSettingsSection()
                 }
@@ -233,11 +240,13 @@ private fun settingsEntries(): List<SettingsEntry> {
     val sections = stringResource(Res.string.settings_today_sections)
     val labels = stringResource(Res.string.settings_labels)
     val labelsKeywords = stringResource(Res.string.settings_labels_keywords)
+    val overdue = stringResource(Res.string.settings_overdue)
+    val overdueKeywords = stringResource(Res.string.settings_overdue_keywords)
     val reminders = stringResource(Res.string.settings_reminders)
     val remindersKeywords = stringResource(Res.string.settings_reminders_keywords)
     val backup = stringResource(Res.string.backup_title)
     val backupKeywords = stringResource(Res.string.settings_backup_keywords)
-    return remember(appearance, home, reminders, labels, backup) {
+    return remember(appearance, home, overdue, reminders, labels, backup) {
         listOf(
             SettingsEntry("theme", SettingsSection.APPEARANCE, theme, "$appearance $appearanceKeywords"),
             SettingsEntry("density", SettingsSection.APPEARANCE, density, "$appearance $appearanceKeywords"),
@@ -256,6 +265,7 @@ private fun settingsEntries(): List<SettingsEntry> {
             ),
             SettingsEntry("start_page", SettingsSection.HOME, startPage, "$home $homeKeywords"),
             SettingsEntry("today_sections", SettingsSection.HOME, sections, "$home $homeKeywords", advanced = true),
+            SettingsEntry("overdue", SettingsSection.TASKS, overdue, overdueKeywords),
             SettingsEntry("reminders", SettingsSection.REMINDERS, reminders, remindersKeywords),
             SettingsEntry("labels", SettingsSection.LABELS, labels, labelsKeywords),
             SettingsEntry("backup", SettingsSection.BACKUP, backup, backupKeywords),

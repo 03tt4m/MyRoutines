@@ -8,6 +8,8 @@ internal object TableLabels {
             "task" to "Attività",
             "checklist_item" to "Voci delle checklist",
             "task_state_change" to "Storico degli stati delle attività",
+            "task_recurrence" to "Ripetizioni delle attività",
+            "task_dependency" to "Dipendenze tra attività",
             "project" to "Progetti",
             "category" to "Categorie",
             "tag" to "Tag",

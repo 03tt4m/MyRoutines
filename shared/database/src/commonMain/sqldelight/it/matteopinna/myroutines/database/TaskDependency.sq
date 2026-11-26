@@ -1,0 +1,57 @@
+-- "task_id depends on depends_on_id" (spec §3 Dependencies). kind: STRICT (blocks until the other task is
+-- closed; the Planner leaves the task out), RECOMMENDED (warns), OPTIONAL (only shown).
+CREATE TABLE task_dependency (
+    id TEXT NOT NULL PRIMARY KEY,
+    task_id TEXT NOT NULL REFERENCES task(id),
+    depends_on_id TEXT NOT NULL REFERENCES task(id),
+    kind TEXT NOT NULL DEFAULT 'STRICT',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX task_dependency_task ON task_dependency(task_id, deleted_at);
+CREATE INDEX task_dependency_blocker ON task_dependency(depends_on_id, deleted_at);
+
+selectById:
+SELECT * FROM task_dependency WHERE id = ?;
+
+-- Every live edge, for cycle detection: few rows even after years of use.
+selectActiveEdges:
+SELECT d.task_id, d.depends_on_id FROM task_dependency d
+JOIN task a ON a.id = d.task_id JOIN task b ON b.id = d.depends_on_id
+WHERE d.deleted_at IS NULL AND a.deleted_at IS NULL AND b.deleted_at IS NULL;
+
+selectExisting:
+SELECT * FROM task_dependency WHERE task_id = ? AND depends_on_id = ? AND deleted_at IS NULL;
+
+-- What a task waits for, with the state of each prerequisite.
+selectPrerequisites:
+SELECT d.id, d.kind, b.id AS other_id, b.title, b.state FROM task_dependency d
+JOIN task b ON b.id = d.depends_on_id
+WHERE d.task_id = ? AND d.deleted_at IS NULL AND b.deleted_at IS NULL
+ORDER BY d.created_at;
+
+-- The tasks waiting for this one.
+selectDependents:
+SELECT d.id, d.kind, a.id AS other_id, a.title, a.state FROM task_dependency d
+JOIN task a ON a.id = d.task_id
+WHERE d.depends_on_id = ? AND d.deleted_at IS NULL AND a.deleted_at IS NULL
+ORDER BY d.created_at;
+
+-- Open prerequisites per task and kind, for the lists.
+countOpenPrerequisites:
+SELECT d.task_id, d.kind, count(*) AS open_count FROM task_dependency d
+JOIN task b ON b.id = d.depends_on_id
+WHERE d.deleted_at IS NULL AND b.deleted_at IS NULL AND b.state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+GROUP BY d.task_id, d.kind;
+
+insert:
+INSERT INTO task_dependency(id, task_id, depends_on_id, kind, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?);
+
+setKind:
+UPDATE task_dependency SET kind = :kind, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setDeleted:
+UPDATE task_dependency SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

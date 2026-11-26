@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
@@ -56,10 +57,11 @@ class ProjectEditorViewModel(
     private val tasks: TaskRepository,
     labels: LabelRepository,
     clock: Clock,
+    dependencies: DependencyRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val actions = TaskActions(tasks, queue, viewModelScope)
+    internal val actions = TaskActions(tasks, dependencies, queue, viewModelScope)
     private val mutableDraft = MutableStateFlow<Project?>(null)
     val draft: StateFlow<Project?> = mutableDraft
     val today: LocalDate = clock.today()
