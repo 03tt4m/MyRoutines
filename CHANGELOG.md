@@ -9,6 +9,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Script `scripts/cloud-setup.sh` per preparare l'ambiente cloud (Android SDK, mirror Maven).
 
 ### Aggiunto
+- Promemoria su attività (scadenza o giorno pianificato), eventi del calendario e routine: anche più di uno per elemento, con anticipo libero fino a una settimana ("10 minuti prima", "il giorno prima alle 9:00"). Le attività completate, gli eventi eliminati e le routine già fatte o saltate quel giorno non suonano.
+- Ore di silenzio: più fasce, anche a cavallo della mezzanotte, con i giorni della settimana. In silenzio i promemoria arrivano senza suono; quelli segnati come importanti suonano comunque.
+- Centro notifiche (sezione Notifiche): storico per giorno con filtri Tutte, Da leggere e Rinviate, azioni Completa, Rinvia (tra 10 minuti, un'ora, tre ore o domani) e Apri, e l'elenco dei promemoria in arrivo nelle prossime 24 ore. Ci finiscono anche gli avvisi del timer. Lo storico resta 60 giorni.
+- Android: notifica con Completa e Rinvia, allarme esatto anche ad app chiusa, ripristino dopo riavvio, aggiornamento o cambio di ora e fuso. Un promemoria perso col telefono spento arriva fino a un giorno dopo, senza suono.
+- Windows: notifica dalla tray con un suono breve; le azioni sono nel centro notifiche.
+- Impostazioni, Promemoria e notifiche: promemoria attivi su questo dispositivo, ora dei promemoria senza orario, durata del rinvio, promemoria predefinito per i nuovi eventi, ore di silenzio.
+- Database versione 11 con migrazione: promemoria e ore di silenzio (sincronizzati), storico delle notifiche (solo sul dispositivo). Il backup li copre.
 - Annota al volo: pulsante + su Android, pulsante "Annota" e Ctrl+N su Windows. Salva subito nell'Inbox.
 - Inbox: trasforma una voce in attività o eliminala, con annulla.
 - Attività: elenco diviso in In ritardo, Oggi, Appena possibile, Prossime, Senza data e Completate. Su Windows elenco e dettaglio affiancati.

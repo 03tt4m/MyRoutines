@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 10 (ultima migrazione `9.sqm`).
+Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 11 (ultima migrazione `10.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
@@ -26,7 +26,7 @@ Step autonomi (non servono dati o account di Matteo):
 | Step | Spec | Modulo | Migrazione | Parallelizzabile |
 |---|---|---|---|---|
 | 10 Analytics | §10, C8 | nuovo `shared/feature/analytics`: periodi, confronto, drill-down, Focus, piano contro realtà, routine, suggerimenti | no | PR in corso (thread Sonnet) |
-| 12 Promemoria e notifiche di attività ed eventi | §13 | feature esistenti + piattaforme | forse | dopo 9-11 |
+| 12 Promemoria e centro notifiche | §13 | nuovo `shared/notifications` (ADR 0005) + sorgenti in tasks, calendar, routines | sì, `10.sqm` (DB 11) | PR in corso (thread Opus) |
 
 Step che richiedono Matteo:
 
