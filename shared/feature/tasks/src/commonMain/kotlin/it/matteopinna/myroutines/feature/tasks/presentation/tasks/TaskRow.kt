@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -30,6 +33,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.progress_of
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TaskRow(
     task: Task,
@@ -80,9 +84,10 @@ fun TaskRow(
                                 colors.onSurfaceVariant,
                         )
                     }
+                    task.tags.forEach { add("#${it.name}" to labelColor(it.color)) }
                 }
             if (meta.isNotEmpty() && !task.isCompleted) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     meta.forEach { (text, color) ->
                         Text(text, style = MaterialTheme.typography.bodySmall, color = color)
                     }

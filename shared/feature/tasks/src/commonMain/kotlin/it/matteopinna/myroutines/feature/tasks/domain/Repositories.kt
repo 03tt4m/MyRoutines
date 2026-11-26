@@ -53,3 +53,38 @@ interface TaskRepository {
     /** Persists a new order after a drag or an up/down move. */
     suspend fun reorderChecklist(taskId: String, orderedIds: List<String>): Outcome<Unit>
 }
+
+interface ProjectRepository {
+    fun observeAll(): Flow<List<Project>>
+
+    fun observe(id: String): Flow<Project?>
+
+    /** Top-level tasks of the project, open first. */
+    fun observeTasks(projectId: String): Flow<List<Task>>
+
+    /** Creates the project when its id is blank. Returns the id. */
+    suspend fun save(project: Project): Outcome<String>
+
+    /** Deletes the project; its tasks stay, without a project. */
+    suspend fun delete(id: String): Outcome<Unit>
+}
+
+interface LabelRepository {
+    fun observeCategories(): Flow<List<Label>>
+
+    fun observeTags(): Flow<List<Label>>
+
+    suspend fun saveCategory(label: Label): Outcome<String>
+
+    /** Deletes the category; tasks and projects keep existing without it. */
+    suspend fun deleteCategory(id: String): Outcome<Unit>
+
+    /** Returns the existing tag with the same name (any case) instead of creating a copy. */
+    suspend fun tagNamed(name: String): Outcome<String>
+
+    suspend fun saveTag(label: Label): Outcome<String>
+
+    suspend fun deleteTag(id: String): Outcome<Unit>
+
+    suspend fun setTaskTags(taskId: String, tagIds: Set<String>): Outcome<Unit>
+}

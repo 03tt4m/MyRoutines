@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.app.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MailOutline
@@ -12,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.destination_inbox
 import it.matteopinna.myroutines.app.resources.destination_menu
+import it.matteopinna.myroutines.app.resources.destination_projects
 import it.matteopinna.myroutines.app.resources.destination_routines
 import it.matteopinna.myroutines.app.resources.destination_settings
 import it.matteopinna.myroutines.app.resources.destination_tasks
@@ -44,6 +46,12 @@ enum class Destination(
     TODAY(Res.string.destination_today, Icons.Rounded.Home, DestinationGroup.MAIN, inMobileBar = true),
     INBOX(Res.string.destination_inbox, Icons.Rounded.MailOutline, DestinationGroup.MAIN, inMobileBar = true),
     TASKS(Res.string.destination_tasks, Icons.Rounded.CheckCircle, DestinationGroup.PLANNING, inMobileBar = true),
+    PROJECTS(
+        Res.string.destination_projects,
+        Icons.AutoMirrored.Rounded.List,
+        DestinationGroup.PLANNING,
+        inMobileBar = false,
+    ),
     TIMER(Res.string.destination_timer, Icons.Rounded.PlayArrow, DestinationGroup.PLANNING, inMobileBar = true),
     ROUTINES(Res.string.destination_routines, Icons.Rounded.Refresh, DestinationGroup.PLANNING, inMobileBar = false),
     SETTINGS(Res.string.destination_settings, Icons.Rounded.Settings, DestinationGroup.TOOLS, inMobileBar = false),

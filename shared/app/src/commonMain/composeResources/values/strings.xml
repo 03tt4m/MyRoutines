@@ -8,6 +8,7 @@
     <string name="destination_today">Oggi</string>
     <string name="destination_inbox">Inbox</string>
     <string name="destination_tasks">Attività</string>
+    <string name="destination_projects">Progetti</string>
     <string name="destination_timer">Timer</string>
     <string name="destination_routines">Routine</string>
     <string name="destination_settings">Impostazioni</string>

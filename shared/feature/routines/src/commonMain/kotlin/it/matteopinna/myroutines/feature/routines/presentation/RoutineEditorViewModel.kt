@@ -99,6 +99,8 @@ class RoutineEditorViewModel(
         viewModelScope.launch {
             when (val outcome = routines.save(current)) {
                 is Outcome.Success -> {
+                    // The "new" editor is reused for the next new routine: start it empty again.
+                    if (isNew) mutableDraft.value = Routine(id = "", title = "")
                     onSaved(outcome.value)
                 }
 

@@ -32,10 +32,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Serie delle routine: giorni in programma di fila, record e volte negli ultimi 7 giorni. "Salta oggi" non interrompe la serie.
 - Oggi mostra le routine in programma o in corso, con Avvia e Riprendi.
 - Database versione 5 con migrazione: routine, passi, esecuzioni e collegamento tra registro e routine.
+- Progetti: nome, colore, stato, date di inizio e fine e note, con avanzamento calcolato dalle attività. Eliminare un progetto lascia le attività, che restano senza progetto.
+- Categorie e tag per le attività, gestiti dalle Impostazioni. Un tag scritto due volte con lo stesso nome è lo stesso tag.
+- Editor dell'attività: progetto, categoria e tag. L'elenco mostra i tag di ogni attività.
+- Filtro delle attività per progetto o tag. Un'attività creata col filtro attivo finisce in quel progetto.
+- Database versione 6 con migrazione: progetti, categorie, tag e collegamenti tra attività e tag.
 
 ### Modificato
 - Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.
 - Messaggi, date e scritture su database spostati nei moduli condivisi, così li usano tutte le funzioni.
+- Dopo aver salvato una nuova routine o un nuovo progetto l'editor riparte vuoto.
 
 ## [0.1.0-alpha.1]
 

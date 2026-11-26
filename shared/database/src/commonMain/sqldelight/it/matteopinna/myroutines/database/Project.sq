@@ -1,0 +1,46 @@
+-- Projects (spec §3 Projects): light containers of tasks. Dates are local days (ISO).
+-- state: ACTIVE, ON_HOLD, COMPLETED, CANCELLED, ARCHIVED. color: index in the shared chart palette.
+CREATE TABLE project (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    objective TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    state TEXT NOT NULL DEFAULT 'ACTIVE',
+    priority INTEGER NOT NULL DEFAULT 0,
+    start_date TEXT,
+    due_date TEXT,
+    category_id TEXT,
+    color INTEGER NOT NULL DEFAULT 0,
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+selectAll:
+SELECT * FROM project WHERE deleted_at IS NULL ORDER BY position, created_at;
+
+selectById:
+SELECT * FROM project WHERE id = ?;
+
+insert:
+INSERT INTO project(id, name, objective, notes, state, priority, start_date, due_date, category_id, color, position, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE project SET
+    name = :name, objective = :objective, notes = :notes, state = :state, priority = :priority,
+    start_date = :startDate, due_date = :dueDate, category_id = :categoryId, color = :color,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setDeleted:
+UPDATE project SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+maxPosition:
+SELECT coalesce(max(position), -1) FROM project;
+
+countTasks:
+SELECT project_id, count(*) AS total, sum(CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END) AS done
+FROM task WHERE deleted_at IS NULL AND project_id IS NOT NULL AND state != 'CANCELLED' GROUP BY project_id;

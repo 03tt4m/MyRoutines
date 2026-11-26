@@ -163,6 +163,21 @@ fun TaskEditor(
             onDelete = viewModel::deleteChecklistItem,
         )
 
+        val projects by viewModel.projects.collectAsStateWithLifecycle()
+        val categories by viewModel.categories.collectAsStateWithLifecycle()
+        val tags by viewModel.tags.collectAsStateWithLifecycle()
+        EditorCard {
+            ProjectAndCategory(
+                projects = projects,
+                categories = categories,
+                projectId = current.projectId,
+                categoryId = current.categoryId,
+                onProject = { update(current.copy(projectId = it)) },
+                onCategory = { update(current.copy(categoryId = it)) },
+            )
+            TagsEditor(linked = loadedTask.tags, all = tags, onToggle = viewModel::toggleTag, onAdd = viewModel::addTag)
+        }
+
         SubtasksSection(
             subtasks = subtasks,
             today = viewModel.today,
