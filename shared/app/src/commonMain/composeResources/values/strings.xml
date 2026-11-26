@@ -11,10 +11,9 @@
     <string name="destination_timer">Timer</string>
     <string name="destination_settings">Impostazioni</string>
     <string name="destination_menu">Menu</string>
+    <string name="capture">Annota</string>
 
-    <string name="empty_today">Qui vedrai la giornata: cosa stai facendo, cosa viene dopo e le priorità di oggi.</string>
-    <string name="empty_inbox">L\'Inbox raccoglie tutto quello che annoti al volo, da sistemare quando hai tempo.</string>
-    <string name="empty_tasks">Qui trovi le attività, divise per progetto, scadenza e priorità.</string>
+    <string name="empty_inbox">L\'Inbox raccoglie tutto quello che annoti al volo. Lo trasformi in attività quando hai tempo.</string>
     <string name="empty_timer">Da qui avvii cronometro, conto alla rovescia e Pomodoro.</string>
 
     <string name="settings_appearance">Aspetto</string>

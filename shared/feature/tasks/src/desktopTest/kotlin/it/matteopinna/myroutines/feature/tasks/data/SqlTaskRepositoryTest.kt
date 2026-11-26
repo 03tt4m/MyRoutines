@@ -1,0 +1,140 @@
+package it.matteopinna.myroutines.feature.tasks.data
+
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.database.DeviceIdentityFactory
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
+import it.matteopinna.myroutines.feature.tasks.domain.Progress
+import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import java.util.Properties
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+
+class SqlTaskRepositoryTest {
+    private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), MyRoutinesDatabase.Schema)
+    private val database = MyRoutinesDatabase(driver)
+    private var counter = 0
+    private val ids = IdGenerator { "id-${++counter}" }
+    private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
+    private val outbox = DeviceIdentityFactory.outbox(database, ids, Clock.System)
+    private val tasks = SqlTaskRepository(database, outbox, ids, Clock.System, dispatchers)
+    private val inbox = SqlInboxRepository(database, outbox, ids, Clock.System, dispatchers)
+
+    private fun pendingSync() = database.syncOutboxQueries.countPending().executeAsOne()
+
+    @Test
+    fun createdTaskIsListedAndQueuedForSync() =
+        runTest {
+            val id =
+                assertIs<Outcome.Success<String>>(
+                    tasks.create(TaskDetails(title = "  Studiare  ", dueDate = LocalDate(2026, 12, 1))),
+                ).value
+            val listed = tasks.observeTopLevel().first().single()
+            assertEquals(id, listed.id)
+            assertEquals("Studiare", listed.title)
+            assertEquals(LocalDate(2026, 12, 1), listed.dueDate)
+            assertEquals(1, pendingSync())
+        }
+
+    @Test
+    fun blankTitleIsRejected() =
+        runTest {
+            assertIs<Outcome.Failure>(tasks.create(TaskDetails(title = "   ")))
+            assertTrue(tasks.observeTopLevel().first().isEmpty())
+        }
+
+    @Test
+    fun convertingInboxItemCreatesTaskAndEmptiesInbox() =
+        runTest {
+            val capture = (inbox.capture("Chiamare il medico") as Outcome.Success<InboxItem>).value
+            tasks.createFromInbox(capture.id, TaskDetails(title = capture.rawText))
+            assertTrue(inbox.observeOpen().first().isEmpty())
+            assertEquals(
+                "Chiamare il medico",
+                tasks
+                    .observeTopLevel()
+                    .first()
+                    .single()
+                    .title,
+            )
+
+            inbox.reopen(capture.id)
+            assertEquals(1, inbox.observeOpen().first().size)
+        }
+
+    @Test
+    fun completingRecordsHistoryAndTimestamp() =
+        runTest {
+            val id = (tasks.create(TaskDetails(title = "Palestra")) as Outcome.Success<String>).value
+            tasks.setState(id, TaskState.COMPLETED)
+            val task = tasks.observeTask(id).first()
+            assertNotNull(task?.completedAt)
+            assertEquals(TaskState.COMPLETED, task?.state)
+            val history =
+                database.taskStateChangeQueries
+                    .selectForTask(id)
+                    .executeAsList()
+                    .map { it.to_state }
+            assertEquals(listOf("TODO", "COMPLETED"), history)
+
+            tasks.setState(id, TaskState.TODO)
+            assertNull(tasks.observeTask(id).first()?.completedAt)
+        }
+
+    @Test
+    fun deleteHidesTaskWithSubtasksAndRestoreBringsThemBack() =
+        runTest {
+            val parent = (tasks.create(TaskDetails(title = "Tesi")) as Outcome.Success<String>).value
+            tasks.create(TaskDetails(title = "Capitolo 1"), parentId = parent)
+            tasks.delete(parent)
+            assertTrue(tasks.observeTopLevel().first().isEmpty())
+            assertNull(tasks.observeTask(parent).first())
+
+            tasks.restore(parent)
+            assertEquals(1, tasks.observeSubtasks(parent).first().size)
+        }
+
+    @Test
+    fun progressCombinesSubtasksAndChecklist() =
+        runTest {
+            val parent = (tasks.create(TaskDetails(title = "Trasloco")) as Outcome.Success<String>).value
+            val child =
+                (
+                    tasks.create(
+                        TaskDetails(title = "Scatoloni"),
+                        parentId = parent,
+                    ) as Outcome.Success<String>
+                ).value
+            tasks.addChecklistItem(parent, "Chiavi")
+            tasks.addChecklistItem(parent, "Contratto")
+            tasks.setState(child, TaskState.COMPLETED)
+            val first = tasks.observeChecklist(parent).first().first()
+            tasks.setChecklistItemDone(first.id, true)
+
+            assertEquals(Progress(done = 2, total = 3), tasks.observeTask(parent).first()?.progress)
+        }
+
+    @Test
+    fun reorderChecklistPersistsOrder() =
+        runTest {
+            val id = (tasks.create(TaskDetails(title = "Spesa")) as Outcome.Success<String>).value
+            tasks.addChecklistItem(id, "Pane")
+            tasks.addChecklistItem(id, "Latte")
+            val items = tasks.observeChecklist(id).first()
+            tasks.reorderChecklist(id, items.reversed().map { it.id })
+            assertEquals(listOf("Latte", "Pane"), tasks.observeChecklist(id).first().map { it.title })
+        }
+}

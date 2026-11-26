@@ -8,6 +8,7 @@ kotlin {
             api(projects.shared.core)
             api(projects.shared.database)
             api(projects.shared.designsystem)
+            implementation(projects.shared.feature.tasks)
             api(libs.koin.core)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.androidx.lifecycle.viewmodel.compose)

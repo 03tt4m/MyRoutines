@@ -1,0 +1,65 @@
+-- Tasks and nested subtasks (spec §3). Dates are local calendar days (ISO yyyy-MM-dd):
+-- a deadline is a day, not an instant, and must not move when the time zone changes.
+CREATE TABLE task (
+    id TEXT NOT NULL PRIMARY KEY,
+    parent_id TEXT REFERENCES task(id),
+    title TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    state TEXT NOT NULL,
+    priority INTEGER NOT NULL DEFAULT 0,
+    asap INTEGER NOT NULL DEFAULT 0,
+    due_date TEXT,
+    hard_deadline INTEGER NOT NULL DEFAULT 0,
+    planned_date TEXT,
+    estimate_minutes INTEGER,
+    position INTEGER NOT NULL DEFAULT 0,
+    source_inbox_id TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    completed_at INTEGER,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX task_active ON task(deleted_at, parent_id, state, due_date);
+CREATE INDEX task_parent ON task(parent_id);
+
+selectTopLevel:
+SELECT * FROM task WHERE deleted_at IS NULL AND parent_id IS NULL ORDER BY position, created_at;
+
+selectById:
+SELECT * FROM task WHERE id = ?;
+
+selectChildren:
+SELECT * FROM task WHERE deleted_at IS NULL AND parent_id = ? ORDER BY position, created_at;
+
+countChildren:
+SELECT parent_id, count(*) AS total, sum(CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END) AS done
+FROM task WHERE deleted_at IS NULL AND parent_id IS NOT NULL GROUP BY parent_id;
+
+maxPosition:
+SELECT coalesce(max(position), 0) FROM task WHERE parent_id IS :parentId;
+
+insert:
+INSERT INTO task(
+    id, parent_id, title, notes, state, priority, asap, due_date, hard_deadline, planned_date,
+    estimate_minutes, position, source_inbox_id, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateDetails:
+UPDATE task SET
+    title = :title, notes = :notes, priority = :priority, asap = :asap, due_date = :dueDate,
+    hard_deadline = :hardDeadline, planned_date = :plannedDate, estimate_minutes = :estimateMinutes,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+updateState:
+UPDATE task SET state = :state, completed_at = :completedAt, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setDeleted:
+UPDATE task SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1
+WHERE id = :id OR parent_id = :id;
+
+selectChildrenIncludingDeleted:
+SELECT id FROM task WHERE parent_id = ?;

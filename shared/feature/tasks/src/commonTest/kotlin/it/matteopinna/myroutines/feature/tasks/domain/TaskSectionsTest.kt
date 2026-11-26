@@ -1,0 +1,97 @@
+package it.matteopinna.myroutines.feature.tasks.domain
+
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Instant
+
+class TaskSectionsTest {
+    private val today = LocalDate(2026, 11, 26)
+
+    private fun task(
+        id: String,
+        due: LocalDate? = null,
+        planned: LocalDate? = null,
+        asap: Boolean = false,
+        priority: Priority = Priority.NONE,
+        state: TaskState = TaskState.TODO,
+    ) = Task(
+        id = id,
+        parentId = null,
+        title = id,
+        notes = "",
+        state = state,
+        priority = priority,
+        asap = asap,
+        dueDate = due,
+        hardDeadline = false,
+        plannedDate = planned,
+        estimateMinutes = null,
+        createdAt = Instant.fromEpochMilliseconds(id.hashCode().toLong()),
+        completedAt = null,
+    )
+
+    @Test
+    fun assignsEachTaskToOneSection() {
+        val sections =
+            groupTasks(
+                listOf(
+                    task("late", due = LocalDate(2026, 11, 20)),
+                    task("due-today", due = today),
+                    task("planned-today", planned = today),
+                    task("asap", asap = true),
+                    task("later", due = LocalDate(2026, 12, 3)),
+                    task("someday"),
+                    task("done", state = TaskState.COMPLETED, due = LocalDate(2026, 11, 1)),
+                ),
+                today,
+            )
+        assertEquals(listOf("late"), sections.getValue(TaskSection.OVERDUE).map { it.id })
+        assertEquals(setOf("due-today", "planned-today"), sections.getValue(TaskSection.TODAY).map { it.id }.toSet())
+        assertEquals(listOf("asap"), sections.getValue(TaskSection.ASAP).map { it.id })
+        assertEquals(listOf("later"), sections.getValue(TaskSection.UPCOMING).map { it.id })
+        assertEquals(listOf("someday"), sections.getValue(TaskSection.NO_DATE).map { it.id })
+        assertEquals(listOf("done"), sections.getValue(TaskSection.COMPLETED).map { it.id })
+    }
+
+    @Test
+    fun overdueWinsOverAsap() {
+        val late = task("late-asap", due = LocalDate(2026, 11, 1), asap = true)
+        assertEquals(TaskSection.OVERDUE, sectionOf(late, today))
+    }
+
+    @Test
+    fun sectionsComeInDisplayOrder() {
+        val sections = groupTasks(listOf(task("someday"), task("late", due = LocalDate(2026, 1, 1))), today)
+        assertEquals(listOf(TaskSection.OVERDUE, TaskSection.NO_DATE), sections.keys.toList())
+    }
+
+    @Test
+    fun higherPriorityFirstWithinSection() {
+        val sections =
+            groupTasks(
+                listOf(
+                    task("low", due = today, priority = Priority.LOW),
+                    task("high", due = today, priority = Priority.HIGH),
+                ),
+                today,
+            )
+        assertEquals(listOf("high", "low"), sections.getValue(TaskSection.TODAY).map { it.id })
+    }
+
+    @Test
+    fun todayAgendaExcludesFutureAndUndated() {
+        val agenda =
+            todayAgenda(
+                listOf(task("later", due = LocalDate(2026, 12, 3)), task("someday"), task("asap", asap = true)),
+                today,
+            )
+        assertEquals(listOf("asap"), agenda.map { it.id })
+    }
+
+    @Test
+    fun progressAddsSubtasksAndChecklist() {
+        assertEquals(Progress(3, 5), Progress(1, 2) + Progress(2, 3))
+        assertEquals(0f, Progress.NONE.fraction)
+    }
+}

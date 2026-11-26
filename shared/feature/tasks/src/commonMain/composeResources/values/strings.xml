@@ -1,0 +1,77 @@
+<resources>
+    <string name="capture_placeholder">Annota qualcosa…</string>
+    <string name="capture_title">Annota al volo</string>
+    <string name="capture_hint">Finisce nell\'Inbox. Lo sistemi quando hai tempo.</string>
+    <string name="capture_save">Salva</string>
+    <string name="capture_saved">Salvato nell\'Inbox</string>
+    <string name="capture_button">Annota</string>
+    <string name="cancel">Annulla</string>
+    <string name="undo">Annulla</string>
+    <string name="close">Chiudi</string>
+
+    <string name="inbox_to_task">Trasforma in attività</string>
+    <string name="inbox_delete">Elimina</string>
+    <string name="inbox_deleted">Voce eliminata</string>
+    <string name="inbox_converted">Spostata nelle attività</string>
+
+    <string name="tasks_new">Nuova attività</string>
+    <string name="tasks_new_placeholder">Cosa devi fare?</string>
+    <string name="tasks_completed">Attività completata</string>
+    <string name="tasks_deleted">Attività eliminata</string>
+    <string name="section_overdue">In ritardo</string>
+    <string name="section_today">Oggi</string>
+    <string name="section_asap">Appena possibile</string>
+    <string name="section_upcoming">Prossime</string>
+    <string name="section_no_date">Senza data</string>
+    <string name="section_completed">Completate</string>
+    <string name="tasks_empty">Qui trovi le attività, divise per scadenza e priorità. Aggiungine una dal campo in alto.</string>
+
+    <string name="today_empty">Niente in ritardo e niente in scadenza oggi. Le attività con scadenza oggi o segnate come urgenti compaiono qui.</string>
+    <string name="today_agenda">Da fare oggi</string>
+    <string name="today_inbox_count">Nell\'Inbox: %1$d da sistemare</string>
+
+    <string name="editor_title">Titolo</string>
+    <string name="editor_notes">Note</string>
+    <string name="editor_priority">Priorità</string>
+    <string name="priority_none">Nessuna</string>
+    <string name="priority_low">Bassa</string>
+    <string name="priority_medium">Media</string>
+    <string name="priority_high">Alta</string>
+    <string name="editor_asap">Appena possibile</string>
+    <string name="editor_asap_hint">Entra in cima alle priorità, senza occupare spazio nel calendario.</string>
+    <string name="editor_due">Scadenza</string>
+    <string name="editor_hard_deadline">Scadenza rigida</string>
+    <string name="editor_planned">Pianificata per</string>
+    <string name="editor_no_date">Nessuna data</string>
+    <string name="editor_pick_date">Scegli</string>
+    <string name="editor_clear_date">Togli</string>
+    <string name="editor_estimate">Stima (minuti)</string>
+    <string name="editor_state">Stato</string>
+    <string name="editor_checklist">Checklist</string>
+    <string name="editor_checklist_add">Aggiungi voce</string>
+    <string name="editor_subtasks">Sotto-attività</string>
+    <string name="editor_subtask_add">Aggiungi sotto-attività</string>
+    <string name="editor_delete">Elimina attività</string>
+    <string name="editor_more">Altri dettagli</string>
+    <string name="editor_move_up">Sposta su</string>
+    <string name="editor_move_down">Sposta giù</string>
+    <string name="editor_remove">Rimuovi</string>
+    <string name="editor_select_hint">Scegli un\'attività per vederne i dettagli.</string>
+    <string name="ok">OK</string>
+
+    <string name="state_TODO">Da fare</string>
+    <string name="state_PLANNED">Pianificata</string>
+    <string name="state_IN_PROGRESS">In corso</string>
+    <string name="state_WAITING">In attesa</string>
+    <string name="state_BLOCKED">Bloccata</string>
+    <string name="state_DELEGATED">Delegata</string>
+    <string name="state_SUSPENDED">Sospesa</string>
+    <string name="state_COMPLETED">Completata</string>
+    <string name="state_CANCELLED">Annullata</string>
+    <string name="state_ARCHIVED">Archiviata</string>
+
+    <string name="due_on">Scade %1$s</string>
+    <string name="planned_on">Per %1$s</string>
+    <string name="progress_of">%1$d di %2$d</string>
+    <string name="error_save">Non sono riuscito a salvare. Riprova.</string>
+</resources>

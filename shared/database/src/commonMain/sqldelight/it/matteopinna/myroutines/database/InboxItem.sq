@@ -1,0 +1,44 @@
+-- Universal capture (spec §2): raw text is kept as typed, classification happens later.
+CREATE TABLE inbox_item (
+    id TEXT NOT NULL PRIMARY KEY,
+    raw_text TEXT NOT NULL,
+    source TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    processed_at INTEGER,
+    converted_type TEXT,
+    converted_id TEXT,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX inbox_item_open ON inbox_item(processed_at, deleted_at, created_at);
+
+selectOpen:
+SELECT * FROM inbox_item WHERE processed_at IS NULL AND deleted_at IS NULL ORDER BY created_at DESC;
+
+countOpen:
+SELECT count(*) FROM inbox_item WHERE processed_at IS NULL AND deleted_at IS NULL;
+
+selectById:
+SELECT * FROM inbox_item WHERE id = ?;
+
+insert:
+INSERT INTO inbox_item(id, raw_text, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?);
+
+updateText:
+UPDATE inbox_item SET raw_text = :rawText, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+markProcessed:
+UPDATE inbox_item
+SET processed_at = :processedAt, converted_type = :convertedType, converted_id = :convertedId,
+    updated_at = :processedAt, version = version + 1
+WHERE id = :id;
+
+setDeleted:
+UPDATE inbox_item SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+reopen:
+UPDATE inbox_item
+SET processed_at = NULL, converted_type = NULL, converted_id = NULL, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;

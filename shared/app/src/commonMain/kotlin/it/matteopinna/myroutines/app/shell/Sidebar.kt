@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,13 +30,14 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.app_name
+import it.matteopinna.myroutines.app.resources.capture
 import org.jetbrains.compose.resources.stringResource
 
 private val SIDEBAR_WIDTH = 232.dp
 private val SIDEBAR_COMPACT_WIDTH = 72.dp
 
 @Composable
-internal fun Sidebar(current: Destination, compact: Boolean, onSelect: (Destination) -> Unit) {
+internal fun Sidebar(current: Destination, compact: Boolean, onSelect: (Destination) -> Unit, onCapture: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier =
@@ -51,6 +56,18 @@ internal fun Sidebar(current: Destination, compact: Boolean, onSelect: (Destinat
                 modifier = Modifier.padding(horizontal = 12.dp),
             )
             Spacer(Modifier.height(20.dp))
+        }
+        // Main action, always visible at the top (style guide).
+        if (compact) {
+            FilledIconButton(onClick = onCapture, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.capture))
+            }
+        } else {
+            Button(onClick = onCapture, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.capture))
+            }
         }
         Destination.entries.filter { it.onDesktop }.groupBy { it.group }.forEach { (group, destinations) ->
             if (!compact) {
