@@ -145,6 +145,7 @@ fun ProjectsScreen(
                 modifier = listModifier,
             )
         }
+        val listWidth = minOf(maxWidth * 0.46f, LIST_MAX_WIDTH)
         val current = selected
         val detail: @Composable (String) -> Unit = { id ->
             ProjectEditor(
@@ -156,7 +157,7 @@ fun ProjectsScreen(
         }
         if (wide) {
             Row(Modifier.fillMaxSize()) {
-                list(Modifier.width(minOf(maxWidth * 0.46f, LIST_MAX_WIDTH)).fillMaxHeight())
+                list(Modifier.width(listWidth).fillMaxHeight())
                 Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
                     if (current == null) {
                         EmptyState(stringResource(Res.string.project_select_hint), Modifier.padding(top = 72.dp))
