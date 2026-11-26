@@ -13,13 +13,20 @@ import it.matteopinna.myroutines.app.platform.LocalFileTransfer
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettings
 import it.matteopinna.myroutines.app.shell.AppShell
+import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
+import it.matteopinna.myroutines.app.windows.WindowsIntegration
 import it.matteopinna.myroutines.designsystem.theme.MyRoutinesTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Root composable shared by Android and Windows. Koin must already be started by the platform. */
 @Composable
-fun App(style: PlatformStyle, appInfo: AppInfo, fileTransfer: FileTransfer) {
+fun App(
+    style: PlatformStyle,
+    appInfo: AppInfo,
+    fileTransfer: FileTransfer,
+    windows: WindowsIntegration? = null,
+) {
     val viewModel = koinViewModel<AppViewModel>()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val appearance = settings?.appearance ?: AppearanceSettings()
@@ -31,7 +38,10 @@ fun App(style: PlatformStyle, appInfo: AppInfo, fileTransfer: FileTransfer) {
         density = appearance.density,
         reducedMotion = appearance.reducedMotion,
     ) {
-        CompositionLocalProvider(LocalFileTransfer provides fileTransfer) {
+        CompositionLocalProvider(
+            LocalFileTransfer provides fileTransfer,
+            LocalWindowsIntegration provides windows,
+        ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 // The start page depends on stored settings, so the shell waits for them (a few milliseconds).
                 settings?.let { loaded ->

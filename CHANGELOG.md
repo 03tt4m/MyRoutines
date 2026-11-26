@@ -10,6 +10,7 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Script `scripts/cloud-setup.sh` per preparare l'ambiente cloud (Android SDK, mirror Maven).
 
 ### Aggiunto
+- Windows: scorciatoie globali (Ctrl+Alt+Spazio annota, T timer, F Focus, D Oggi, P Planner, K comandi), funzionano anche con l'app in secondo piano. Si possono cambiare dalle Impostazioni; se un altro programma usa già la combinazione, lo dice. Avvio con Windows (spento, solo tray, finestra aperta), pulsante di chiusura (resta nel tray o chiude), mini finestra per annotare e usare il timer, voce "Annota al volo" nel tray. Nessuna migrazione. Dipendenza nuova: JNA (ADR 0005).
 - Attività ricorrenti: ogni giorno, settimana (anche in giorni scelti), mese o anno, ogni N. La prossima volta conta dal calendario o dal giorno in cui la finisci. Fine mai, a una data o dopo N volte. Ogni volta è un'attività a sé, con checklist (da rispuntare), tag e promemoria copiati.
 - Ripetizione, altre opzioni: crea in anticipo fino a 30 giorni, occorrenze rimaste indietro lasciate in ritardo o saltate da sole, quanto tenere le volte completate. Nell'editor: Salta questa volta e Non ripetere più. Annullare un completamento toglie la volta successiva appena creata.
 - Dipendenze tra attività: obbligatorie, consigliate o facoltative, più di una per attività. Le bloccate lo dicono nell'elenco e il Planner le lascia fuori. Completarle prima del tempo chiede conferma, con un motivo facoltativo che resta nella storia. Le dipendenze circolari vengono rifiutate.

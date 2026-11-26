@@ -30,7 +30,7 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
                         packageVersion = version.desktopPackageVersion
                         description = "MyRoutines"
                         vendor = "Matteo Pinna"
-                        modules("java.sql")
+                        modules("java.sql", "java.logging")
                         windows {
                             // Never change: Windows uses it to upgrade in place instead of installing side by side.
                             upgradeUuid = "4c1f7f0e-5d1b-4f7e-9a3e-2b6f0c9d8a71"

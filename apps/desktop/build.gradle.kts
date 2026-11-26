@@ -7,4 +7,6 @@ dependencies {
     implementation(projects.shared.feature.timer)
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutines.swing)
+    // Global shortcuts: RegisterHotKey from user32.dll, nothing else (ADR 0005).
+    implementation(libs.jna)
 }

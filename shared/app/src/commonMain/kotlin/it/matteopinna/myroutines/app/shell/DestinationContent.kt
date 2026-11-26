@@ -48,6 +48,8 @@ internal fun DestinationContent(
     onStartTimer: (String) -> Unit,
     onPendingTimerTaskHandled: () -> Unit,
     onFocusModeChange: (Boolean) -> Unit,
+    focusRequested: Boolean,
+    onFocusRequestHandled: () -> Unit,
     pendingRunId: String?,
     onOpenRun: (String) -> Unit,
     onPendingRunHandled: () -> Unit,
@@ -135,6 +137,8 @@ internal fun DestinationContent(
                 startForTaskId = pendingTimerTaskId,
                 onStartForTaskHandled = onPendingTimerTaskHandled,
                 onFocusModeChange = onFocusModeChange,
+                focusRequest = focusRequested,
+                onFocusRequestHandled = onFocusRequestHandled,
                 taskChecklist = { taskId -> TaskChecklist(taskId) },
                 modifier = modifier,
             )

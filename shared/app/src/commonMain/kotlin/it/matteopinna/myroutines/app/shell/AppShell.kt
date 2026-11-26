@@ -50,6 +50,8 @@ import it.matteopinna.myroutines.app.resources.command_capture_keywords
 import it.matteopinna.myroutines.app.resources.search
 import it.matteopinna.myroutines.app.settings.AppSettings
 import it.matteopinna.myroutines.app.settings.SettingsActions
+import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
+import it.matteopinna.myroutines.app.windows.ShortcutAction
 import it.matteopinna.myroutines.designsystem.component.LocalSnackbarHostState
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
@@ -83,6 +85,7 @@ internal fun AppShell(
     var pendingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTimerTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRunId by rememberSaveable { mutableStateOf<String?>(null) }
+    var focusRequested by remember { mutableStateOf(false) }
     // Focus hides navigation so only the running session is on screen (spec §6 Focus mode).
     var focusing by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -118,6 +121,8 @@ internal fun AppShell(
             },
             onPendingTimerTaskHandled = { pendingTimerTaskId = null },
             onFocusModeChange = { focusing = it },
+            focusRequested = focusRequested,
+            onFocusRequestHandled = { focusRequested = false },
             pendingRunId = pendingRunId,
             onOpenRun = { id ->
                 pendingRunId = id
@@ -126,6 +131,39 @@ internal fun AppShell(
             onPendingRunHandled = { pendingRunId = null },
             modifier = modifier,
         )
+    }
+
+    // Global shortcuts and tray entries of the Windows host (null on Android).
+    val windows = LocalWindowsIntegration.current
+    LaunchedEffect(windows) {
+        windows?.commands?.collect { action ->
+            when (action) {
+                ShortcutAction.CAPTURE -> {
+                    capturing = true
+                }
+
+                ShortcutAction.PALETTE -> {
+                    searching = true
+                }
+
+                ShortcutAction.TODAY -> {
+                    navigate(Destination.TODAY)
+                }
+
+                ShortcutAction.PLANNER -> {
+                    navigate(Destination.PLANNER)
+                }
+
+                ShortcutAction.TIMER -> {
+                    navigate(Destination.TIMER)
+                }
+
+                ShortcutAction.FOCUS -> {
+                    focusRequested = true
+                    navigate(Destination.TIMER)
+                }
+            }
+        }
     }
 
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
