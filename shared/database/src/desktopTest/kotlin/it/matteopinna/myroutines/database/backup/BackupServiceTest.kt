@@ -230,12 +230,12 @@ class BackupServiceTest {
             val service = service(this)
             driver.execute(
                 null,
-                "CREATE TABLE goal (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, weight REAL, cover BLOB)",
+                "CREATE TABLE future_thing (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, weight REAL, cover BLOB)",
                 0,
             )
-            driver.execute(null, "INSERT INTO goal VALUES ('g1', 'Maratona', 0.5, x'00FF10')", 0)
+            driver.execute(null, "INSERT INTO future_thing VALUES ('g1', 'Maratona', 0.5, x'00FF10')", 0)
             val bytes = (service.exportJson() as Outcome.Success).value
-            driver.execute(null, "DELETE FROM goal", 0)
+            driver.execute(null, "DELETE FROM future_thing", 0)
 
             // The new table exists in the rehearsal, so the restore refills it.
             val preview = (service.inspect(bytes) as BackupInspection.Ready).preview
@@ -243,13 +243,54 @@ class BackupServiceTest {
 
             val row =
                 driver
-                    .executeQuery(null, "SELECT title, weight, hex(cover) FROM goal", { c ->
+                    .executeQuery(null, "SELECT title, weight, hex(cover) FROM future_thing", { c ->
                         c.next()
                         app.cash.sqldelight.db.QueryResult
                             .Value(Triple(c.getString(0), c.getDouble(1), c.getString(2)))
                     }, 0)
                     .value
             assertEquals(Triple("Maratona", 0.5, "0010FF".let { "00FF10" }), row)
+        }
+
+    @Test
+    fun goalsAndMilestonesSurviveBackupAndRestore() =
+        runTest {
+            val service = service(this)
+            driver.execute(
+                null,
+                "INSERT INTO goal(id, title, kind, start_date, target_value, original_target, " +
+                    "created_at, updated_at) " +
+                    "VALUES ('g1', 'Maratona', 'TIME', '2026-01-01', 100.5, 100.5, 1, 1)",
+                0,
+            )
+            driver.execute(
+                null,
+                "INSERT INTO goal_milestone(id, goal_id, title, threshold, created_at, updated_at) " +
+                    "VALUES ('m1', 'g1', 'Meta', 50.0, 1, 1)",
+                0,
+            )
+            val bytes = (service.exportJson() as Outcome.Success).value
+            driver.execute(null, "DELETE FROM goal_milestone", 0)
+            driver.execute(null, "DELETE FROM goal", 0)
+
+            val preview = (service.inspect(bytes) as BackupInspection.Ready).preview
+            assertTrue(preview.tables.any { it.table == "goal" && it.rows == 1L })
+            assertIs<Outcome.Success<Unit>>(service.restore(preview))
+
+            assertEquals(
+                1,
+                database.goalQueries
+                    .selectAll()
+                    .executeAsList()
+                    .size,
+            )
+            assertEquals(
+                "Meta",
+                database.goalMilestoneQueries
+                    .selectById("m1")
+                    .executeAsOne()
+                    .title,
+            )
         }
 
     @Test

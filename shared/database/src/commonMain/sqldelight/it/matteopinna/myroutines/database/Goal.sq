@@ -1,0 +1,104 @@
+-- Goals (spec §9). kind: TIME (minutes), FREQUENCY (days with activity), QUANTITY (unit), COMPLETION (percent).
+-- period: NONE (from start_date to due_date, or open), DAY, WEEK, MONTH, YEAR (progress restarts each period).
+-- state: ACTIVE, PAUSED, COMPLETED, ABANDONED, ARCHIVED. Dates are local days (ISO).
+-- original_* keep the levels chosen at creation: resizing changes only the current ones (goal_event has the steps).
+CREATE TABLE goal (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL,
+    unit TEXT NOT NULL DEFAULT '',
+    period TEXT NOT NULL DEFAULT 'NONE',
+    start_date TEXT NOT NULL,
+    due_date TEXT,
+    minimum_value REAL,
+    target_value REAL NOT NULL,
+    ideal_value REAL,
+    original_minimum REAL,
+    original_target REAL NOT NULL,
+    original_ideal REAL,
+    state TEXT NOT NULL DEFAULT 'ACTIVE',
+    state_reason TEXT NOT NULL DEFAULT '',
+    color INTEGER NOT NULL DEFAULT 0,
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX goal_active ON goal(deleted_at, state);
+
+selectAll:
+SELECT * FROM goal WHERE deleted_at IS NULL ORDER BY position, created_at;
+
+selectById:
+SELECT * FROM goal WHERE id = ?;
+
+insert:
+INSERT INTO goal(
+    id, title, notes, kind, unit, period, start_date, due_date, minimum_value, target_value, ideal_value,
+    original_minimum, original_target, original_ideal, state, color, position, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateDetails:
+UPDATE goal SET
+    title = :title, notes = :notes, unit = :unit, start_date = :startDate, due_date = :dueDate, color = :color,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+updateLevels:
+UPDATE goal SET
+    minimum_value = :minimum, target_value = :target, ideal_value = :ideal, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+updateState:
+UPDATE goal SET state = :state, state_reason = :reason, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setDeleted:
+UPDATE goal SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+restore:
+UPDATE goal SET deleted_at = NULL, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+maxPosition:
+SELECT coalesce(max(position), -1) FROM goal;
+
+-- Ledger entries that count for each goal through its links: the task (or its parent), the task's project,
+-- the category of the task or of its project, the routine. One row per goal and entry even if more links match.
+selectLinkedActivity:
+SELECT DISTINCT l.goal_id, a.id, a.started_at, a.duration_ms
+FROM goal_link l
+JOIN activity_entry a ON a.deleted_at IS NULL AND a.started_at >= :from
+LEFT JOIN task t ON t.id = a.task_id
+LEFT JOIN project p ON p.id = t.project_id
+WHERE l.deleted_at IS NULL AND (
+    (l.target_type = 'TASK' AND (l.target_id = a.task_id OR l.target_id = t.parent_id)) OR
+    (l.target_type = 'PROJECT' AND l.target_id = t.project_id) OR
+    (l.target_type = 'CATEGORY' AND (l.target_id = t.category_id OR l.target_id = p.category_id)) OR
+    (l.target_type = 'ROUTINE' AND l.target_id = a.routine_id)
+);
+
+-- Tasks that count for each goal through its links, cancelled ones excluded.
+selectLinkedTasks:
+SELECT DISTINCT l.goal_id, t.id, t.completed_at
+FROM goal_link l
+JOIN task t ON t.deleted_at IS NULL AND t.state != 'CANCELLED'
+LEFT JOIN project p ON p.id = t.project_id
+WHERE l.deleted_at IS NULL AND l.target_type != 'ROUTINE' AND (
+    (l.target_type = 'TASK' AND (l.target_id = t.id OR l.target_id = t.parent_id)) OR
+    (l.target_type = 'PROJECT' AND l.target_id = t.project_id) OR
+    (l.target_type = 'CATEGORY' AND (l.target_id = t.category_id OR l.target_id = p.category_id))
+);
+
+-- What a goal can be linked to: open projects and top-level tasks, categories, routines.
+selectLinkOptions:
+SELECT 'PROJECT' AS type, id, name AS title FROM project
+WHERE deleted_at IS NULL AND state IN ('ACTIVE', 'ON_HOLD')
+UNION ALL
+SELECT 'CATEGORY', id, name FROM category WHERE deleted_at IS NULL
+UNION ALL
+SELECT 'ROUTINE', id, title FROM routine WHERE deleted_at IS NULL
+UNION ALL
+SELECT 'TASK', id, title FROM task
+WHERE deleted_at IS NULL AND parent_id IS NULL AND completed_at IS NULL AND state != 'CANCELLED';

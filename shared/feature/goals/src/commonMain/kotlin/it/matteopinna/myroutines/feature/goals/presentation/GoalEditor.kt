@@ -1,0 +1,256 @@
+package it.matteopinna.myroutines.feature.goals.presentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.LabelColorPicker
+import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.goals.domain.GoalKind
+import it.matteopinna.myroutines.feature.goals.domain.GoalPeriod
+import it.matteopinna.myroutines.feature.goals.resources.Res
+import it.matteopinna.myroutines.feature.goals.resources.close
+import it.matteopinna.myroutines.feature.goals.resources.editor_color
+import it.matteopinna.myroutines.feature.goals.resources.editor_days
+import it.matteopinna.myroutines.feature.goals.resources.editor_due
+import it.matteopinna.myroutines.feature.goals.resources.editor_hours
+import it.matteopinna.myroutines.feature.goals.resources.editor_kind
+import it.matteopinna.myroutines.feature.goals.resources.editor_kind_locked
+import it.matteopinna.myroutines.feature.goals.resources.editor_levels
+import it.matteopinna.myroutines.feature.goals.resources.editor_levels_hint
+import it.matteopinna.myroutines.feature.goals.resources.editor_none
+import it.matteopinna.myroutines.feature.goals.resources.editor_notes
+import it.matteopinna.myroutines.feature.goals.resources.editor_percent
+import it.matteopinna.myroutines.feature.goals.resources.editor_period
+import it.matteopinna.myroutines.feature.goals.resources.editor_reason
+import it.matteopinna.myroutines.feature.goals.resources.editor_save
+import it.matteopinna.myroutines.feature.goals.resources.editor_start
+import it.matteopinna.myroutines.feature.goals.resources.editor_title
+import it.matteopinna.myroutines.feature.goals.resources.editor_unit
+import it.matteopinna.myroutines.feature.goals.resources.kind_completion_hint
+import it.matteopinna.myroutines.feature.goals.resources.kind_frequency_hint
+import it.matteopinna.myroutines.feature.goals.resources.kind_quantity_hint
+import it.matteopinna.myroutines.feature.goals.resources.kind_time_hint
+import it.matteopinna.myroutines.feature.goals.resources.level_ideal
+import it.matteopinna.myroutines.feature.goals.resources.level_minimum
+import it.matteopinna.myroutines.feature.goals.resources.level_target
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+private fun GoalKind.hint(): StringResource =
+    when (this) {
+        GoalKind.TIME -> Res.string.kind_time_hint
+        GoalKind.FREQUENCY -> Res.string.kind_frequency_hint
+        GoalKind.QUANTITY -> Res.string.kind_quantity_hint
+        GoalKind.COMPLETION -> Res.string.kind_completion_hint
+    }
+
+/** New goal (blank id) or the fields of an existing one. Saved with "Salva". */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun GoalEditor(
+    goalId: String,
+    onClose: () -> Unit,
+    onSaved: (String) -> Unit,
+) {
+    val viewModel = koinViewModel<GoalEditorViewModel>(key = "goal-editor-$goalId") { parametersOf(goalId) }
+    val loaded by viewModel.form.collectAsStateWithLifecycle()
+    ShowMessages(viewModel.messages)
+    val form = loaded ?: return
+    val spacing = AppTheme.spacing
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = spacing.pageHorizontal, vertical = spacing.pageTop)
+            .widthIn(max = 760.dp),
+        verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onClose) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
+            }
+            Spacer(Modifier.weight(1f))
+            Button(onClick = { viewModel.save(onSaved) }) { Text(stringResource(Res.string.editor_save)) }
+        }
+        OutlinedTextField(
+            value = form.title,
+            onValueChange = { title -> viewModel.update { it.copy(title = title) } },
+            label = { Text(stringResource(Res.string.editor_title)) },
+            textStyle = MaterialTheme.typography.titleLarge,
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        SectionHeader(stringResource(Res.string.editor_kind))
+        if (viewModel.isNew) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GoalKind.entries.forEach { kind ->
+                    FilterChip(
+                        selected = form.kind == kind,
+                        onClick = {
+                            viewModel.update {
+                                it.copy(
+                                    kind = kind,
+                                    period =
+                                        if (kind ==
+                                            GoalKind.COMPLETION
+                                        ) {
+                                            GoalPeriod.NONE
+                                        } else {
+                                            it.period
+                                        },
+                                )
+                            }
+                        },
+                        label = { Text(stringResource(kind.label())) },
+                    )
+                }
+            }
+        }
+        Hint(stringResource(form.kind.hint()))
+        if (form.kind != GoalKind.COMPLETION) {
+            SectionHeader(stringResource(Res.string.editor_period))
+            if (viewModel.isNew) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GoalPeriod.entries.forEach { period ->
+                        FilterChip(
+                            selected = form.period == period,
+                            onClick = { viewModel.update { it.copy(period = period) } },
+                            label = { Text(stringResource(period.label())) },
+                        )
+                    }
+                }
+            } else {
+                Text(stringResource(form.period.label()), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        if (!viewModel.isNew) Hint(stringResource(Res.string.editor_kind_locked))
+        if (form.kind == GoalKind.QUANTITY) {
+            OutlinedTextField(
+                value = form.unit,
+                onValueChange = { unit -> viewModel.update { it.copy(unit = unit) } },
+                label = { Text(stringResource(Res.string.editor_unit)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        SectionHeader(stringResource(Res.string.editor_levels))
+        val suffix =
+            when (form.kind) {
+                GoalKind.TIME -> stringResource(Res.string.editor_hours)
+                GoalKind.FREQUENCY -> stringResource(Res.string.editor_days)
+                GoalKind.QUANTITY -> form.unit
+                GoalKind.COMPLETION -> stringResource(Res.string.editor_percent)
+            }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LevelField(stringResource(Res.string.level_minimum), form.minimum, suffix, Modifier.weight(1f)) { text ->
+                viewModel.update { it.copy(minimum = text) }
+            }
+            LevelField(stringResource(Res.string.level_target), form.target, suffix, Modifier.weight(1f)) { text ->
+                viewModel.update { it.copy(target = text) }
+            }
+            LevelField(stringResource(Res.string.level_ideal), form.ideal, suffix, Modifier.weight(1f)) { text ->
+                viewModel.update { it.copy(ideal = text) }
+            }
+        }
+        Hint(stringResource(Res.string.editor_levels_hint))
+
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val none = stringResource(Res.string.editor_none)
+                DateField(
+                    label = stringResource(Res.string.editor_start),
+                    date = form.startDate,
+                    today = viewModel.today,
+                    noneLabel = none,
+                    clearable = false,
+                    onChange = { date -> if (date != null) viewModel.update { it.copy(startDate = date) } },
+                )
+                DateField(
+                    label = stringResource(Res.string.editor_due),
+                    date = form.dueDate,
+                    today = viewModel.today,
+                    noneLabel = none,
+                    onChange = { date -> viewModel.update { it.copy(dueDate = date) } },
+                )
+                LabelColorPicker(stringResource(Res.string.editor_color), form.color) { color ->
+                    viewModel.update { it.copy(color = color) }
+                }
+            }
+        }
+        if (viewModel.changesPlan) {
+            OutlinedTextField(
+                value = form.reason,
+                onValueChange = { reason -> viewModel.update { it.copy(reason = reason) } },
+                label = { Text(stringResource(Res.string.editor_reason)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        OutlinedTextField(
+            value = form.notes,
+            onValueChange = { notes -> viewModel.update { it.copy(notes = notes) } },
+            label = { Text(stringResource(Res.string.editor_notes)) },
+            minLines = 3,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(48.dp))
+    }
+}
+
+@Composable
+private fun LevelField(
+    label: String,
+    value: String,
+    suffix: String,
+    modifier: Modifier,
+    onChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        suffix = suffix.takeIf { it.isNotBlank() }?.let { { Text(it) } },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun Hint(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}

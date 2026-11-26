@@ -55,6 +55,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Backup: copia automatica dei dati ogni giorno, con rotazione (ultime 7, più una a settimana), e una copia prima di ogni aggiornamento del database. Backup su file JSON completo, copia nell'app e ripristino da file o dalle copie salvate.
 - Ripristino sicuro: il file viene controllato (integrità, versione, chiavi tra le righe) e provato prima di toccare i dati. I dati di adesso vengono salvati prima di essere sostituiti, e un backup buono non viene mai sovrascritto. Backup di versioni più vecchie dell'app si aggiornano da soli.
 - Esporta in CSV a scelta: una tabella è un CSV, più tabelle uno ZIP. Si apre in Excel, le voci eliminate non ci sono.
+- Obiettivi: misurano tempo, frequenza (giorni attivi), quantità o completamento, una volta sola con scadenza facoltativa oppure ogni giorno, settimana, mese o anno. Ognuno ha un obiettivo e, se vuoi, un minimo e un ideale.
+- I progressi arrivano da soli da progetti, attività, routine e categorie collegati, attraverso il registro delle sessioni e le attività completate. Si possono aggiungere o correggere a mano, con annulla.
+- Previsione: ritmo attuale, dove arrivi alla scadenza, quanto serve al giorno, quando ci arrivi e quanto è affidabile la stima. Il rischio (in linea, a rischio, fuori strada) è spiegato a parole e porta proposte: abbassare l'obiettivo, spostare la scadenza, chiuderlo se raggiunto. Niente cambia finché non confermi.
+- Tappe con soglia che si raggiungono da sole, oppure da spuntare, con scadenza facoltativa.
+- Pausa, completamento, abbandono e archivio con motivo facoltativo, e riattivazione. Gli obiettivi iniziali restano: ogni cambio di livelli, scadenza e stato finisce nello storico. Per gli obiettivi che si ripetono ci sono i risultati dei periodi precedenti.
+- Database versione 10 con migrazione: obiettivi, collegamenti, tappe, progressi a mano e storico, sincronizzabili.
 
 ### Modificato
 - Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.
