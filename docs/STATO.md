@@ -26,6 +26,7 @@ Step autonomi (non servono dati o account di Matteo):
 | Step | Spec | Modulo | Migrazione | Parallelizzabile |
 |---|---|---|---|---|
 | 10 Analytics | §10, C8 | nuovo `shared/feature/analytics`: periodi, confronto, drill-down, Focus, piano contro realtà, routine, suggerimenti | no | PR in corso (thread Sonnet) |
+| 15 Obiettivi in Oggi e Statistiche | §9, §10 | `feature/goals` (sezione in Oggi), `feature/analytics` (sezione Obiettivi) | no | PR in corso (thread Sonnet) |
 | 12 Promemoria e notifiche di attività ed eventi | §13 | feature esistenti + piattaforme | forse | dopo 9-11 |
 
 Step che richiedono Matteo:
@@ -37,7 +38,7 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
 - Tipi consistenza, risultato, percentuale e composti; criteri AND/OR annidati; sotto-obiettivi; livelli bonus e massimo.
 - Collegamenti per tag e modelli, regole automatiche di collegamento; tappe condizionali.
-- Integrazione con Planner (blocchi per gli obiettivi a rischio), Oggi e Analytics; widget personalizzabili della dashboard.
+- Integrazione con Planner (blocchi per gli obiettivi a rischio); widget personalizzabili della dashboard.
 
 ## Modelli (regola di Matteo, 2026-11-26)
 

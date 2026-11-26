@@ -33,6 +33,7 @@ object Statistics {
                 plan = plan(period, data, today),
                 routines = routines(data.runs),
                 reviews = reviews(data.reviews),
+                goals = goals(period, data),
                 insights = emptyList(),
             )
         return draft.copy(insights = Insights.find(draft))
@@ -221,6 +222,18 @@ object Statistics {
             closedDays = reviews.count { it.closed },
             skippedDays = reviews.count { !it.closed },
             averageRatingTenths = if (ratings.isEmpty()) null else ratings.sum() * TENTHS / ratings.size,
+        )
+    }
+
+    fun goals(period: Period, data: AnalyticsData): GoalStats {
+        val events = data.goalEvents.filter { it.day in period }
+        return GoalStats(
+            active = data.activeGoals,
+            completed = events.filter { it.type == GoalEventType.COMPLETED }.map { it.title }.distinct(),
+            abandoned = events.count { it.type == GoalEventType.ABANDONED },
+            resized = events.count { it.type == GoalEventType.RESIZED },
+            paused = events.count { it.type == GoalEventType.PAUSED },
+            milestones = data.milestones.filter { it.day in period },
         )
     }
 
