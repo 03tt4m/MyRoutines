@@ -49,6 +49,9 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - "Metti nel calendario" salva il piano come blocchi. Ripianificare sostituisce solo i blocchi del Planner da adesso in poi: quelli passati e i tuoi eventi restano. Puoi lasciare fuori un'attività per oggi con "Non oggi".
 - Attività: livello nel piano della giornata (Essenziale, Normale, Facoltativa).
 - Database versione 8 con migrazione: livello delle attività e origine degli eventi del calendario.
+- Revisione della giornata: cosa era nel piano e cosa hai fatto, le attività fatte fuori dal piano, il lavoro fuori programma dal registro, tempo registrato, tempo in Focus, interruzioni, routine fatte, quanto il piano era realistico e quanto erano giuste le stime. Le attività rimaste indietro si spostano a domani o perdono la data, con annulla. Puoi scegliere il tipo di giornata di domani, dare un voto da 1 a 5, scrivere una nota, oppure saltare la revisione.
+- Pianificazione della settimana: per ogni giorno impegni, attività previste e tempo disponibile secondo il tipo di giornata, con avviso quando un giorno è troppo pieno. "Distribuisci le attività" propone i giorni per quelle che non ne hanno, tenendo conto delle scadenze e del carico; la proposta si rivede e si applica, con annulla. Ogni attività si può spostare a mano, e la settimana ha le sue note.
+- Database versione 9 con migrazione: revisioni della giornata e piani della settimana, sincronizzabili.
 
 ### Modificato
 - Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.

@@ -1,0 +1,92 @@
+package it.matteopinna.myroutines.database.task
+
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.SyncOperation
+import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.Task
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlin.time.Clock
+
+/**
+ * The task's sync payload, shared by every area that changes tasks: the tasks module and the Planner,
+ * which moves planned days (ADR 0002, like the Activity Ledger). Call it inside the change's transaction.
+ */
+class TaskSync(
+    private val database: MyRoutinesDatabase,
+    private val outbox: SyncOutbox,
+    private val clock: Clock,
+) {
+    fun record(id: String) {
+        val row = database.taskQueries.selectById(id).executeAsOne()
+        val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
+        outbox.record(ENTITY, id, row.version, operation, payload(row), PAYLOAD_VERSION)
+    }
+
+    /** Sets or clears the day a task is planned for. */
+    fun setPlannedDate(id: String, day: String?) {
+        database.taskQueries.setPlannedDate(plannedDate = day, updatedAt = clock.now().toEpochMilliseconds(), id = id)
+        record(id)
+    }
+
+    companion object {
+        const val ENTITY = "task"
+
+        /** 3: tier added. */
+        const val PAYLOAD_VERSION = 3L
+
+        private val json = Json { encodeDefaults = true }
+
+        fun payload(row: Task): String =
+            json.encodeToString(
+                TaskPayload(
+                    id = row.id,
+                    parentId = row.parent_id,
+                    title = row.title,
+                    notes = row.notes,
+                    state = row.state,
+                    priority = row.priority,
+                    asap = row.asap != 0L,
+                    dueDate = row.due_date,
+                    hardDeadline = row.hard_deadline != 0L,
+                    plannedDate = row.planned_date,
+                    estimateMinutes = row.estimate_minutes,
+                    position = row.position,
+                    sourceInboxId = row.source_inbox_id,
+                    createdAt = row.created_at,
+                    updatedAt = row.updated_at,
+                    completedAt = row.completed_at,
+                    deletedAt = row.deleted_at,
+                    version = row.version,
+                    projectId = row.project_id,
+                    categoryId = row.category_id,
+                    tier = row.tier,
+                ),
+            )
+    }
+}
+
+@Serializable
+internal data class TaskPayload(
+    val id: String,
+    val parentId: String?,
+    val title: String,
+    val notes: String,
+    val state: String,
+    val priority: Long,
+    val asap: Boolean,
+    val dueDate: String?,
+    val hardDeadline: Boolean,
+    val plannedDate: String?,
+    val estimateMinutes: Long?,
+    val position: Long,
+    val sourceInboxId: String?,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val completedAt: Long?,
+    val deletedAt: Long?,
+    val version: Long,
+    val projectId: String?,
+    val categoryId: String?,
+    val tier: String,
+)

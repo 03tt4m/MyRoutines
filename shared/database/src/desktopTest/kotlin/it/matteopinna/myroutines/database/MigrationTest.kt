@@ -80,5 +80,11 @@ class MigrationTest {
                 .executeAsList()
                 .size,
         )
+        assertEquals(
+            null,
+            database.planReviewQueries
+                .selectFor("DAY", "2026-11-26")
+                .executeAsOneOrNull(),
+        )
     }
 }

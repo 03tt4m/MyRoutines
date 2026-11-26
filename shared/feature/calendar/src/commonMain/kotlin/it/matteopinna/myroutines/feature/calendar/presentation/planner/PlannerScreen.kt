@@ -301,7 +301,7 @@ private fun Summary(state: PlannerUiState, onApply: () -> Unit) {
 }
 
 @Composable
-private fun Warning(text: String, color: androidx.compose.ui.graphics.Color) {
+internal fun Warning(text: String, color: androidx.compose.ui.graphics.Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Rounded.Warning, contentDescription = null, tint = color)
         Text(text, style = MaterialTheme.typography.bodyMedium)

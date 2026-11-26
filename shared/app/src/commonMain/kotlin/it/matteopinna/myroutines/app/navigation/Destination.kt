@@ -3,7 +3,9 @@ package it.matteopinna.myroutines.app.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Create
 import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material.icons.rounded.Menu
@@ -18,11 +20,13 @@ import it.matteopinna.myroutines.app.resources.destination_inbox
 import it.matteopinna.myroutines.app.resources.destination_menu
 import it.matteopinna.myroutines.app.resources.destination_planner
 import it.matteopinna.myroutines.app.resources.destination_projects
+import it.matteopinna.myroutines.app.resources.destination_review
 import it.matteopinna.myroutines.app.resources.destination_routines
 import it.matteopinna.myroutines.app.resources.destination_settings
 import it.matteopinna.myroutines.app.resources.destination_tasks
 import it.matteopinna.myroutines.app.resources.destination_timer
 import it.matteopinna.myroutines.app.resources.destination_today
+import it.matteopinna.myroutines.app.resources.destination_week
 import it.matteopinna.myroutines.app.resources.group_main
 import it.matteopinna.myroutines.app.resources.group_planning
 import it.matteopinna.myroutines.app.resources.group_tools
@@ -50,6 +54,8 @@ enum class Destination(
     TODAY(Res.string.destination_today, Icons.Rounded.Home, DestinationGroup.MAIN, inMobileBar = true),
     INBOX(Res.string.destination_inbox, Icons.Rounded.MailOutline, DestinationGroup.MAIN, inMobileBar = true),
     PLANNER(Res.string.destination_planner, Icons.Rounded.Star, DestinationGroup.PLANNING, inMobileBar = false),
+    WEEK(Res.string.destination_week, Icons.Rounded.Create, DestinationGroup.PLANNING, inMobileBar = false),
+    REVIEW(Res.string.destination_review, Icons.Rounded.Done, DestinationGroup.PLANNING, inMobileBar = false),
     TASKS(Res.string.destination_tasks, Icons.Rounded.CheckCircle, DestinationGroup.PLANNING, inMobileBar = true),
     PROJECTS(
         Res.string.destination_projects,

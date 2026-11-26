@@ -106,3 +106,26 @@ WHERE t.deleted_at IS NULL AND t.state IN ('TODO', 'PLANNED', 'IN_PROGRESS')
         SELECT 1 FROM task c
         WHERE c.parent_id = t.id AND c.deleted_at IS NULL AND c.state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
     );
+
+setPlannedDate:
+UPDATE task SET planned_date = :plannedDate, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+-- What the daily review looks at: tasks planned or due on :day, completed during it, or with a Planner block
+-- that day, with all the time the ledger has for each.
+selectForReview:
+SELECT t.id, t.title, t.state, t.estimate_minutes, t.planned_date, t.due_date, t.completed_at, t.tier,
+    (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_entry a WHERE a.task_id = t.id AND a.deleted_at IS NULL)
+        AS tracked_ms,
+    CASE WHEN EXISTS (
+        SELECT 1 FROM calendar_event e
+        WHERE e.deleted_at IS NULL AND e.origin = 'PLANNER' AND e.start_date = :day AND e.task_id = t.id
+    ) THEN 1 ELSE 0 END AS has_block
+FROM task t
+WHERE t.deleted_at IS NULL AND t.state NOT IN ('CANCELLED', 'ARCHIVED') AND (
+    t.planned_date = :day OR t.due_date = :day OR (t.completed_at >= :from AND t.completed_at < :to)
+    OR t.id IN (
+        SELECT e.task_id FROM calendar_event e
+        WHERE e.deleted_at IS NULL AND e.origin = 'PLANNER' AND e.start_date = :day AND e.task_id IS NOT NULL
+    )
+);
+

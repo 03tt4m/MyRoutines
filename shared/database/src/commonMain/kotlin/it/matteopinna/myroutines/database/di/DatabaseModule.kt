@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SqlKeyValueStore
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
+import it.matteopinna.myroutines.database.task.TaskSync
 import org.koin.dsl.module
 
 /** Platform modules must provide the [SqlDriver]. */
@@ -17,6 +18,7 @@ val databaseModule =
         single { DeviceIdentity(get(), get(), get()) }
         single { SyncOutbox(get(), get(), get()) }
         single { ActivityLedger(get(), get(), get(), get()) }
+        single { TaskSync(get(), get(), get()) }
     }
 
 internal const val DATABASE_FILE_NAME = "myroutines.db"
