@@ -11,6 +11,7 @@ kotlin {
             implementation(projects.shared.feature.tasks)
             implementation(projects.shared.feature.timer)
             implementation(projects.shared.feature.routines)
+            implementation(projects.shared.feature.calendar)
             api(libs.koin.core)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.androidx.lifecycle.viewmodel.compose)

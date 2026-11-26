@@ -1,0 +1,63 @@
+-- Internal calendar events (spec §8). Times are wall-clock in time_zone, the zone the event was created in,
+-- so a weekly 9:00 stays at 9:00 across DST. start_minute and end_minute are minutes after midnight, NULL
+-- for all-day events (end_date inclusive). Dates are ISO yyyy-MM-dd.
+-- kind: EVENT, BLOCK (time reserved for task_id), BUFFER, TRAVEL.
+-- recurrence: NONE, DAILY, WEEKLY, MONTHLY, YEARLY. repeat_days: bitmask Monday = 1 ... Sunday = 64, for WEEKLY.
+-- repeat_until: last day of the series, inclusive. excluded_dates: comma separated days removed from the series.
+CREATE TABLE calendar_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL DEFAULT 'EVENT',
+    start_date TEXT NOT NULL,
+    start_minute INTEGER,
+    end_date TEXT NOT NULL,
+    end_minute INTEGER,
+    time_zone TEXT NOT NULL,
+    color INTEGER NOT NULL DEFAULT 0,
+    task_id TEXT,
+    recurrence TEXT NOT NULL DEFAULT 'NONE',
+    repeat_interval INTEGER NOT NULL DEFAULT 1,
+    repeat_days INTEGER NOT NULL DEFAULT 0,
+    repeat_until TEXT,
+    excluded_dates TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX calendar_event_range ON calendar_event(deleted_at, start_date);
+
+-- Single events touching the range, plus every series that started before its end and was still running.
+selectInRange:
+SELECT * FROM calendar_event
+WHERE deleted_at IS NULL AND start_date <= :to AND (
+    (recurrence = 'NONE' AND end_date >= :from) OR
+    (recurrence != 'NONE' AND (repeat_until IS NULL OR repeat_until >= :from))
+);
+
+selectById:
+SELECT * FROM calendar_event WHERE id = ?;
+
+insert:
+INSERT INTO calendar_event(
+    id, title, notes, location, kind, start_date, start_minute, end_date, end_minute, time_zone, color, task_id,
+    recurrence, repeat_interval, repeat_days, repeat_until, excluded_dates, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE calendar_event SET
+    title = :title, notes = :notes, location = :location, kind = :kind, start_date = :startDate,
+    start_minute = :startMinute, end_date = :endDate, end_minute = :endMinute, time_zone = :timeZone,
+    color = :color, task_id = :taskId, recurrence = :recurrence, repeat_interval = :repeatInterval,
+    repeat_days = :repeatDays, repeat_until = :repeatUntil, excluded_dates = :excludedDates,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setDeleted:
+UPDATE calendar_event SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+restore:
+UPDATE calendar_event SET deleted_at = NULL, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

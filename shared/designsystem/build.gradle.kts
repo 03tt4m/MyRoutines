@@ -6,6 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.shared.core)
+            implementation(libs.compose.material.icons.core)
         }
     }
 }

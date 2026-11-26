@@ -1,0 +1,322 @@
+package it.matteopinna.myroutines.feature.calendar.data
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
+import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.database.Calendar_event
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.SyncOperation
+import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.write
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.EditScope
+import it.matteopinna.myroutines.feature.calendar.domain.EventKind
+import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.Frequency
+import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
+import it.matteopinna.myroutines.feature.calendar.domain.daysFromBits
+import it.matteopinna.myroutines.feature.calendar.domain.toBits
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlin.time.Clock
+
+internal class SqlEventRepository(
+    private val database: MyRoutinesDatabase,
+    private val outbox: SyncOutbox,
+    private val ids: IdGenerator,
+    private val clock: Clock,
+    private val dispatchers: AppDispatchers,
+) : EventRepository {
+    private val events = database.calendarEventQueries
+
+    override fun observeBetween(from: LocalDate, to: LocalDate): Flow<List<CalendarEvent>> =
+        events
+            .selectInRange(from = from.toString(), to = to.toString())
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.map { it.toDomain() } }
+
+    override fun observe(id: String): Flow<CalendarEvent?> =
+        events
+            .selectById(id)
+            .asFlow()
+            .mapToOneOrNull(dispatchers.io)
+            .map { row -> row?.takeIf { it.deleted_at == null }?.toDomain() }
+
+    override suspend fun save(event: CalendarEvent): Outcome<String> {
+        event.validate()?.let { return Outcome.Failure(it) }
+        return database.write(dispatchers) { put(event, now()) }
+    }
+
+    override suspend fun saveOccurrence(
+        seriesId: String,
+        occurrence: LocalDate,
+        edited: CalendarEvent,
+        scope: EditScope,
+    ): Outcome<String> {
+        edited.validate()?.let { return Outcome.Failure(it) }
+        return database.write(dispatchers) {
+            val now = now()
+            val series = events.selectById(seriesId).executeAsOne().toDomain()
+            when (effectiveScope(series, occurrence, scope)) {
+                EditScope.ALL -> {
+                    // The editor shows the occurrence: move the whole series by the same number of days.
+                    val shift = occurrence.daysUntil(edited.startDate)
+                    val start = series.startDate.plus(shift, DateTimeUnit.DAY)
+                    put(
+                        edited.copy(
+                            id = seriesId,
+                            startDate = start,
+                            endDate = start.plus(edited.spanDays, DateTimeUnit.DAY),
+                            excludedDates =
+                                series.excludedDates.mapTo(
+                                    mutableSetOf(),
+                                ) { it.plus(shift, DateTimeUnit.DAY) },
+                        ),
+                        now,
+                    )
+                }
+
+                EditScope.THIS -> {
+                    put(series.copy(excludedDates = series.excludedDates + occurrence), now)
+                    put(edited.copy(id = "", recurrence = Recurrence.NONE, excludedDates = emptySet()), now)
+                }
+
+                EditScope.FOLLOWING -> {
+                    put(series.endingBefore(occurrence), now)
+                    put(
+                        edited.copy(
+                            id = "",
+                            excludedDates =
+                                series.excludedDates.filterTo(mutableSetOf()) {
+                                    it >
+                                        occurrence
+                                },
+                        ),
+                        now,
+                    )
+                }
+            }
+        }
+    }
+
+    override suspend fun delete(id: String, occurrence: LocalDate?, scope: EditScope): Outcome<Unit> =
+        database.write(dispatchers) {
+            val now = now()
+            val series = events.selectById(id).executeAsOne().toDomain()
+            when (if (occurrence == null) EditScope.ALL else effectiveScope(series, occurrence, scope)) {
+                EditScope.ALL -> {
+                    events.setDeleted(deletedAt = now, updatedAt = now, id = id)
+                    record(id)
+                }
+
+                EditScope.THIS -> {
+                    put(series.copy(excludedDates = series.excludedDates + requireNotNull(occurrence)), now)
+                }
+
+                EditScope.FOLLOWING -> {
+                    put(series.endingBefore(requireNotNull(occurrence)), now)
+                }
+            }
+            Unit
+        }
+
+    override suspend fun restore(id: String): Outcome<Unit> =
+        database.write(dispatchers) {
+            events.restore(updatedAt = now(), id = id)
+            record(id)
+        }
+
+    /** A single event, or the first occurrence of a series, has no "this one only" or "from here on". */
+    private fun effectiveScope(series: CalendarEvent, occurrence: LocalDate, scope: EditScope): EditScope =
+        when {
+            !series.recurrence.repeats -> EditScope.ALL
+            scope == EditScope.FOLLOWING && occurrence <= series.startDate -> EditScope.ALL
+            else -> scope
+        }
+
+    private fun CalendarEvent.endingBefore(occurrence: LocalDate): CalendarEvent =
+        copy(
+            recurrence = recurrence.copy(until = occurrence.minus(1, DateTimeUnit.DAY)),
+            excludedDates = excludedDates.filterTo(mutableSetOf()) { it < occurrence },
+        )
+
+    /** Inserts (blank id) or updates, and queues the change for sync. Returns the id. */
+    private fun put(event: CalendarEvent, now: Long): String {
+        val existing = event.id.takeIf { it.isNotBlank() }?.let { events.selectById(it).executeAsOneOrNull() }
+        val id = existing?.id ?: ids.newId()
+        val title = event.title.trim()
+        val recurrence = event.recurrence
+        val days = if (recurrence.frequency == Frequency.WEEKLY) recurrence.days.toBits().toLong() else 0L
+        val excluded = event.excludedDates.sorted().joinToString(",")
+        if (existing == null) {
+            events.insert(
+                id = id,
+                title = title,
+                notes = event.notes,
+                location = event.location.trim(),
+                kind = event.kind.name,
+                start_date = event.startDate.toString(),
+                start_minute = event.startTime?.minuteOfDay(),
+                end_date = event.endDate.toString(),
+                end_minute = event.endTime?.minuteOfDay(),
+                time_zone = event.timeZone.id,
+                color = event.color.toLong(),
+                task_id = event.taskId,
+                recurrence = recurrence.frequency.name,
+                repeat_interval = recurrence.interval.toLong(),
+                repeat_days = days,
+                repeat_until = recurrence.until?.toString(),
+                excluded_dates = excluded,
+                created_at = now,
+                updated_at = now,
+            )
+        } else {
+            events.update(
+                title = title,
+                notes = event.notes,
+                location = event.location.trim(),
+                kind = event.kind.name,
+                startDate = event.startDate.toString(),
+                startMinute = event.startTime?.minuteOfDay(),
+                endDate = event.endDate.toString(),
+                endMinute = event.endTime?.minuteOfDay(),
+                timeZone = event.timeZone.id,
+                color = event.color.toLong(),
+                taskId = event.taskId,
+                recurrence = recurrence.frequency.name,
+                repeatInterval = recurrence.interval.toLong(),
+                repeatDays = days,
+                repeatUntil = recurrence.until?.toString(),
+                excludedDates = excluded,
+                updatedAt = now,
+                id = id,
+            )
+        }
+        record(id)
+        return id
+    }
+
+    private fun record(id: String) {
+        val row = events.selectById(id).executeAsOne()
+        outbox.record(
+            ENTITY,
+            row.id,
+            row.version,
+            SyncOperation.UPSERT,
+            json.encodeToString(row.toPayload()),
+            PAYLOAD_VERSION,
+        )
+    }
+
+    private fun now(): Long = clock.now().toEpochMilliseconds()
+
+    private companion object {
+        const val ENTITY = "calendar_event"
+        const val PAYLOAD_VERSION = 1L
+        val json = Json { encodeDefaults = true }
+    }
+}
+
+private fun LocalTime.minuteOfDay(): Long = (hour * 60 + minute).toLong()
+
+private fun Long.toTime(): LocalTime = LocalTime((this / 60).toInt().coerceIn(0, 23), (this % 60).toInt())
+
+internal fun Calendar_event.toDomain(): CalendarEvent =
+    CalendarEvent(
+        id = id,
+        title = title,
+        startDate = LocalDate.parse(start_date),
+        startTime = start_minute?.toTime(),
+        endDate = LocalDate.parse(end_date),
+        endTime = end_minute?.toTime(),
+        kind = EventKind.fromStorage(kind),
+        timeZone = zoneOrDefault(time_zone),
+        notes = notes,
+        location = location,
+        color = color.toInt(),
+        taskId = task_id,
+        recurrence =
+            Recurrence(
+                frequency = Frequency.fromStorage(recurrence),
+                interval = repeat_interval.toInt(),
+                days = daysFromBits(repeat_days.toInt()),
+                until = repeat_until?.let(LocalDate::parse),
+            ),
+        excludedDates =
+            excluded_dates
+                .split(',')
+                .filter { it.isNotBlank() }
+                .mapTo(mutableSetOf()) { LocalDate.parse(it) },
+    )
+
+/** A zone id from another device may be unknown here; the event then follows the local zone. */
+private fun zoneOrDefault(id: String): TimeZone =
+    try {
+        TimeZone.of(id)
+    } catch (_: IllegalArgumentException) {
+        TimeZone.currentSystemDefault()
+    }
+
+private fun Calendar_event.toPayload() =
+    CalendarEventPayload(
+        id,
+        title,
+        notes,
+        location,
+        kind,
+        start_date,
+        start_minute,
+        end_date,
+        end_minute,
+        time_zone,
+        color,
+        task_id,
+        recurrence,
+        repeat_interval,
+        repeat_days,
+        repeat_until,
+        excluded_dates,
+        created_at,
+        updated_at,
+        deleted_at,
+        version,
+    )
+
+/** Versioned sync DTO (spec §15). */
+@Serializable
+private data class CalendarEventPayload(
+    val id: String,
+    val title: String,
+    val notes: String,
+    val location: String,
+    val kind: String,
+    val startDate: String,
+    val startMinute: Long?,
+    val endDate: String,
+    val endMinute: Long?,
+    val timeZone: String,
+    val color: Long,
+    val taskId: String?,
+    val recurrence: String,
+    val repeatInterval: Long,
+    val repeatDays: Long,
+    val repeatUntil: String?,
+    val excludedDates: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+    val version: Long,
+)

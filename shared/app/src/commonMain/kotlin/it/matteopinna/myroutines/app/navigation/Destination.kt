@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.app.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material.icons.rounded.Menu
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import it.matteopinna.myroutines.app.resources.Res
+import it.matteopinna.myroutines.app.resources.destination_calendar
 import it.matteopinna.myroutines.app.resources.destination_inbox
 import it.matteopinna.myroutines.app.resources.destination_menu
 import it.matteopinna.myroutines.app.resources.destination_projects
@@ -49,6 +51,12 @@ enum class Destination(
     PROJECTS(
         Res.string.destination_projects,
         Icons.AutoMirrored.Rounded.List,
+        DestinationGroup.PLANNING,
+        inMobileBar = false,
+    ),
+    CALENDAR(
+        Res.string.destination_calendar,
+        Icons.Rounded.DateRange,
         DestinationGroup.PLANNING,
         inMobileBar = false,
     ),

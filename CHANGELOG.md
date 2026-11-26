@@ -37,11 +37,18 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Editor dell'attività: progetto, categoria e tag. L'elenco mostra i tag di ogni attività.
 - Filtro delle attività per progetto o tag. Un'attività creata col filtro attivo finisce in quel progetto.
 - Database versione 6 con migrazione: progetti, categorie, tag e collegamenti tra attività e tag.
+- Calendario interno con viste giorno, 3 giorni, settimana, mese e agenda. Mostra eventi, blocchi per le attività, scadenze e giorni pianificati delle attività, routine in programma e quello che hai fatto davvero dal registro, ognuno con il suo aspetto. Ogni gruppo si può nascondere, e vista e filtri restano come li hai lasciati.
+- Eventi: tutto il giorno o con orario, anche su più giorni, con luogo, note e colore. Tipi: evento, blocco per un'attività (non tocca la scadenza), margine e spostamento. Tocca uno spazio libero della griglia per crearne uno a quell'ora.
+- Eventi che si ripetono ogni giorno, settimana (nei giorni scelti), mese o anno, ogni N volte, con data di fine. Si modifica o elimina solo un'occorrenza, quella e le successive, oppure tutte. L'orario resta lo stesso anche al cambio dell'ora legale.
+- L'editor avvisa quando un evento si sovrappone ad altri.
+- Oggi mostra gli eventi e i blocchi della giornata.
+- Database versione 7 con migrazione: eventi del calendario.
 
 ### Modificato
 - Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.
 - Messaggi, date e scritture su database spostati nei moduli condivisi, così li usano tutte le funzioni.
 - Dopo aver salvato una nuova routine o un nuovo progetto l'editor riparte vuoto.
+- Selettore dei colori, scelta della data e dell'ora spostati nei componenti condivisi.
 
 ## [0.1.0-alpha.1]
 
