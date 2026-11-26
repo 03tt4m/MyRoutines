@@ -1,0 +1,492 @@
+package it.matteopinna.myroutines.feature.calendar.presentation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.time.shortDateLabel
+import it.matteopinna.myroutines.designsystem.component.DatePickDialog
+import it.matteopinna.myroutines.designsystem.component.LabelColorPicker
+import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.TimePickDialog
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.EditScope
+import it.matteopinna.myroutines.feature.calendar.domain.EventKind
+import it.matteopinna.myroutines.feature.calendar.domain.Frequency
+import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
+import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
+import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.cancel
+import it.matteopinna.myroutines.feature.calendar.resources.close
+import it.matteopinna.myroutines.feature.calendar.resources.delete
+import it.matteopinna.myroutines.feature.calendar.resources.event_all_day
+import it.matteopinna.myroutines.feature.calendar.resources.event_block_hint
+import it.matteopinna.myroutines.feature.calendar.resources.event_color
+import it.matteopinna.myroutines.feature.calendar.resources.event_end
+import it.matteopinna.myroutines.feature.calendar.resources.event_interval_less
+import it.matteopinna.myroutines.feature.calendar.resources.event_interval_more
+import it.matteopinna.myroutines.feature.calendar.resources.event_kind
+import it.matteopinna.myroutines.feature.calendar.resources.event_location
+import it.matteopinna.myroutines.feature.calendar.resources.event_notes
+import it.matteopinna.myroutines.feature.calendar.resources.event_open_task
+import it.matteopinna.myroutines.feature.calendar.resources.event_overlaps
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_clear
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_forever
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_until
+import it.matteopinna.myroutines.feature.calendar.resources.event_start
+import it.matteopinna.myroutines.feature.calendar.resources.event_task
+import it.matteopinna.myroutines.feature.calendar.resources.event_task_none
+import it.matteopinna.myroutines.feature.calendar.resources.event_title
+import it.matteopinna.myroutines.feature.calendar.resources.interval_days
+import it.matteopinna.myroutines.feature.calendar.resources.interval_months
+import it.matteopinna.myroutines.feature.calendar.resources.interval_weeks
+import it.matteopinna.myroutines.feature.calendar.resources.interval_years
+import it.matteopinna.myroutines.feature.calendar.resources.save
+import it.matteopinna.myroutines.feature.calendar.resources.scope_all
+import it.matteopinna.myroutines.feature.calendar.resources.scope_delete_title
+import it.matteopinna.myroutines.feature.calendar.resources.scope_edit_title
+import it.matteopinna.myroutines.feature.calendar.resources.scope_following
+import it.matteopinna.myroutines.feature.calendar.resources.scope_this
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+/** What the editor opens: an existing event at one of its occurrences, or a new one at a given time. */
+internal data class EditorTarget(
+    val eventId: String,
+    val occurrence: String,
+    val newStart: String,
+) {
+    fun encode(): String = "$eventId|$occurrence|$newStart"
+
+    companion object {
+        fun decode(value: String): EditorTarget {
+            val parts = value.split('|')
+            return EditorTarget(parts.getOrElse(0) { "" }, parts.getOrElse(1) { "" }, parts.getOrElse(2) { "" })
+        }
+    }
+}
+
+private enum class PendingAction { SAVE, DELETE }
+
+/** Event editor. Saved with "Salva"; for a series it asks which occurrences change. */
+@Composable
+internal fun EventEditor(
+    target: EditorTarget,
+    onClose: () -> Unit,
+    onOpenTask: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel =
+        koinViewModel<EventEditorViewModel>(key = "event-editor-${target.encode()}") {
+            parametersOf(target.eventId, target.occurrence, target.newStart)
+        }
+    val draft by viewModel.draft.collectAsStateWithLifecycle()
+    val tasks by viewModel.tasks.collectAsStateWithLifecycle()
+    val overlaps by viewModel.overlaps.collectAsStateWithLifecycle()
+    ShowMessages(viewModel.messages)
+    var pending by remember { mutableStateOf<PendingAction?>(null) }
+    val current = draft
+    val spacing = AppTheme.spacing
+
+    Column(
+        modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = spacing.pageHorizontal, vertical = spacing.pageTop)
+            .widthIn(max = 640.dp),
+        verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onClose) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
+            }
+            Row(Modifier.weight(1f)) {}
+            if (!viewModel.isNew) {
+                IconButton(onClick = {
+                    if (viewModel.isRecurring) {
+                        pending = PendingAction.DELETE
+                    } else {
+                        viewModel.delete(
+                            EditScope.ALL,
+                            onClose,
+                        )
+                    }
+                }) {
+                    Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
+                }
+            }
+            Button(
+                onClick = {
+                    if (viewModel.isRecurring) {
+                        pending = PendingAction.SAVE
+                    } else {
+                        viewModel.save(
+                            EditScope.ALL,
+                            onClose,
+                        )
+                    }
+                },
+                enabled = current != null,
+            ) { Text(stringResource(Res.string.save)) }
+        }
+        if (current != null) {
+            EditorFields(current, viewModel, tasks, overlaps, onOpenTask)
+        }
+    }
+
+    pending?.let { action ->
+        ScopeDialog(
+            title =
+                stringResource(
+                    if (action ==
+                        PendingAction.SAVE
+                    ) {
+                        Res.string.scope_edit_title
+                    } else {
+                        Res.string.scope_delete_title
+                    },
+                ),
+            onDismiss = { pending = null },
+            onScope = { scope ->
+                pending = null
+                if (action == PendingAction.SAVE) viewModel.save(scope, onClose) else viewModel.delete(scope, onClose)
+            },
+        )
+    }
+}
+
+@Composable
+private fun EditorFields(
+    event: CalendarEvent,
+    viewModel: EventEditorViewModel,
+    tasks: List<TaskTarget>,
+    overlaps: List<String>,
+    onOpenTask: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = event.title,
+        onValueChange = { text -> viewModel.update { it.copy(title = text) } },
+        label = { Text(stringResource(Res.string.event_title)) },
+        textStyle = MaterialTheme.typography.titleLarge,
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+
+    EditorCard {
+        KindSelector(event.kind, viewModel::setKind)
+        if (event.kind == EventKind.BLOCK) {
+            TaskPicker(tasks, event.taskId, onSelected = viewModel::setTask, onOpenTask = onOpenTask)
+            Hint(stringResource(Res.string.event_block_hint))
+        }
+    }
+
+    EditorCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(Res.string.event_all_day),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(checked = event.allDay, onCheckedChange = viewModel::setAllDay)
+        }
+        DateTimeRow(
+            label = stringResource(Res.string.event_start),
+            date = event.startDate,
+            time = event.startTime,
+            today = viewModel.today,
+            onChange = viewModel::setStart,
+        )
+        DateTimeRow(
+            label = stringResource(Res.string.event_end),
+            date = event.endDate,
+            time = event.endTime,
+            today = viewModel.today,
+            onChange = viewModel::setEnd,
+        )
+        if (overlaps.isNotEmpty()) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Rounded.Warning, contentDescription = null, tint = AppTheme.semanticColors.warning)
+                Text(
+                    stringResource(Res.string.event_overlaps, overlaps.joinToString(", ")),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+    }
+
+    EditorCard { RecurrenceFields(event, viewModel) }
+
+    EditorCard {
+        OutlinedTextField(
+            value = event.location,
+            onValueChange = { text -> viewModel.update { it.copy(location = text) } },
+            label = { Text(stringResource(Res.string.event_location)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (event.kind == EventKind.EVENT) {
+            LabelColorPicker(stringResource(Res.string.event_color), event.color) { color ->
+                viewModel.update { it.copy(color = color) }
+            }
+        }
+    }
+
+    OutlinedTextField(
+        value = event.notes,
+        onValueChange = { text -> viewModel.update { it.copy(notes = text) } },
+        label = { Text(stringResource(Res.string.event_notes)) },
+        minLines = 3,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun EditorCard(content: @Composable () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(AppTheme.spacing.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) { content() }
+}
+
+@Composable
+private fun Hint(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun KindSelector(kind: EventKind, onSelected: (EventKind) -> Unit) {
+    Text(stringResource(Res.string.event_kind), style = MaterialTheme.typography.bodyLarge)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        EventKind.entries.forEach { option ->
+            FilterChip(
+                selected = option == kind,
+                onClick = { onSelected(option) },
+                label = { Text(stringResource(option.label())) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TaskPicker(
+    tasks: List<TaskTarget>,
+    selectedId: String?,
+    onSelected: (TaskTarget?) -> Unit,
+    onOpenTask: (String) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    val selected = tasks.firstOrNull { it.id == selectedId }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(Res.string.event_task),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
+        )
+        Column {
+            TextButton(onClick = { open = true }) {
+                Text(selected?.title ?: stringResource(Res.string.event_task_none), maxLines = 1)
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                tasks.forEach { task ->
+                    DropdownMenuItem(
+                        text = { Text(task.title, maxLines = 1) },
+                        onClick = {
+                            open = false
+                            onSelected(task)
+                        },
+                    )
+                }
+            }
+        }
+    }
+    if (selectedId != null) {
+        TextButton(onClick = { onOpenTask(selectedId) }) { Text(stringResource(Res.string.event_open_task)) }
+    }
+}
+
+@Composable
+private fun DateTimeRow(
+    label: String,
+    date: LocalDate,
+    time: LocalTime?,
+    today: LocalDate,
+    onChange: (LocalDate, LocalTime?) -> Unit,
+) {
+    var pickingDate by remember { mutableStateOf(false) }
+    var pickingTime by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        TextButton(onClick = { pickingDate = true }) { Text(shortDateLabel(date, today)) }
+        if (time != null) {
+            TextButton(onClick = { pickingTime = true }) { Text(timeText(time)) }
+        }
+    }
+    if (pickingDate) {
+        DatePickDialog(date, onDismiss = { pickingDate = false }) {
+            pickingDate = false
+            onChange(it, time)
+        }
+    }
+    if (pickingTime && time != null) {
+        TimePickDialog(label, time, onDismiss = { pickingTime = false }) {
+            pickingTime = false
+            onChange(date, it)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecurrenceFields(event: CalendarEvent, viewModel: EventEditorViewModel) {
+    val recurrence = event.recurrence
+    Text(stringResource(Res.string.event_repeat), style = MaterialTheme.typography.bodyLarge)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Frequency.entries.forEach { option ->
+            FilterChip(
+                selected = option == recurrence.frequency,
+                onClick = { viewModel.setFrequency(option) },
+                label = { Text(stringResource(option.label())) },
+            )
+        }
+    }
+    if (!recurrence.repeats) return
+
+    fun setRecurrence(transform: (Recurrence) -> Recurrence) =
+        viewModel.update {
+            it.copy(recurrence = transform(it.recurrence))
+        }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(intervalText(recurrence), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        IconButton(
+            onClick = { setRecurrence { it.copy(interval = it.interval - 1) } },
+            enabled =
+                recurrence.interval > 1,
+        ) {
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(Res.string.event_interval_more))
+        }
+        IconButton(
+            onClick = { setRecurrence { it.copy(interval = it.interval + 1) } },
+            enabled = recurrence.interval < Recurrence.MAX_INTERVAL,
+        ) {
+            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(Res.string.event_interval_less))
+        }
+    }
+    if (recurrence.frequency == Frequency.WEEKLY) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            DayOfWeek.entries.forEach { day ->
+                val selected = day in recurrence.days
+                FilterChip(
+                    selected = selected,
+                    onClick = { setRecurrence { it.copy(days = if (selected) it.days - day else it.days + day) } },
+                    label = { Text(day.shortName()) },
+                )
+            }
+        }
+    }
+    var pickingUntil by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(Res.string.event_repeat_until),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { pickingUntil = true }) {
+            Text(
+                recurrence.until?.let { shortDateLabel(it, viewModel.today) }
+                    ?: stringResource(Res.string.event_repeat_forever),
+            )
+        }
+        if (recurrence.until != null) {
+            IconButton(onClick = { setRecurrence { it.copy(until = null) } }) {
+                Icon(Icons.Rounded.Clear, contentDescription = stringResource(Res.string.event_repeat_clear))
+            }
+        }
+    }
+    if (pickingUntil) {
+        DatePickDialog(recurrence.until ?: event.startDate, onDismiss = { pickingUntil = false }) { day ->
+            pickingUntil = false
+            setRecurrence { it.copy(until = day) }
+        }
+    }
+}
+
+@Composable
+private fun intervalText(recurrence: Recurrence): String {
+    val plural =
+        when (recurrence.frequency) {
+            Frequency.WEEKLY -> Res.plurals.interval_weeks
+            Frequency.MONTHLY -> Res.plurals.interval_months
+            Frequency.YEARLY -> Res.plurals.interval_years
+            else -> Res.plurals.interval_days
+        }
+    return pluralStringResource(plural, recurrence.interval, recurrence.interval)
+}
+
+@Composable
+private fun ScopeDialog(title: String, onDismiss: () -> Unit, onScope: (EditScope) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                TextButton(onClick = { onScope(EditScope.THIS) }) { Text(stringResource(Res.string.scope_this)) }
+                TextButton(
+                    onClick = { onScope(EditScope.FOLLOWING) },
+                ) { Text(stringResource(Res.string.scope_following)) }
+                TextButton(onClick = { onScope(EditScope.ALL) }) { Text(stringResource(Res.string.scope_all)) }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
+}

@@ -15,6 +15,8 @@ import it.matteopinna.myroutines.app.settings.SettingsScreen
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
+import it.matteopinna.myroutines.feature.calendar.presentation.CalendarScreen
+import it.matteopinna.myroutines.feature.calendar.presentation.TodayEvents
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
@@ -58,6 +60,7 @@ internal fun DestinationContent(
                 routines = {
                     TodayRoutines(onOpenRun = onOpenRun, onOpenRoutines = { onNavigate(Destination.ROUTINES) })
                 },
+                events = { TodayEvents(onOpenCalendar = { onNavigate(Destination.CALENDAR) }) },
             )
         }
 
@@ -77,6 +80,16 @@ internal fun DestinationContent(
 
         Destination.PROJECTS -> {
             ProjectsScreen(title = title, onOpenTask = onOpenTask, modifier = modifier)
+        }
+
+        Destination.CALENDAR -> {
+            CalendarScreen(
+                title = title,
+                onOpenTask = onOpenTask,
+                onOpenRoutines = { onNavigate(Destination.ROUTINES) },
+                onOpenActivity = { onNavigate(Destination.TIMER) },
+                modifier = modifier,
+            )
         }
 
         Destination.TIMER -> {

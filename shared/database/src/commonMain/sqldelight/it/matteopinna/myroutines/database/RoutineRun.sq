@@ -57,3 +57,6 @@ WHERE id = :id;
 
 touch:
 UPDATE routine_run SET updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+selectDays:
+SELECT routine_id, day, state FROM routine_run WHERE day >= :from AND day <= :to AND deleted_at IS NULL;

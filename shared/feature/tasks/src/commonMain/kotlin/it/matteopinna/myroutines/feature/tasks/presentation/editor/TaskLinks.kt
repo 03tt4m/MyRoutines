@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Project
@@ -47,12 +48,6 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_tag_add
 import it.matteopinna.myroutines.feature.tasks.resources.editor_tag_remove
 import it.matteopinna.myroutines.feature.tasks.resources.editor_tags
 import org.jetbrains.compose.resources.stringResource
-
-/** A coloured dot, the visual mark of a category, tag or project. */
-@Composable
-fun ColorDot(color: Color, modifier: Modifier = Modifier) {
-    Box(modifier.size(10.dp).clip(CircleShape).background(color))
-}
 
 /** Picks one item or none from a short list, shown as a text button with a menu. */
 @Composable

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_day">Giorno</string>
+    <string name="view_three_days">3 giorni</string>
+    <string name="view_week">Settimana</string>
+    <string name="view_month">Mese</string>
+    <string name="view_agenda">Agenda</string>
+    <string name="go_today">Oggi</string>
+    <string name="go_previous">Periodo precedente</string>
+    <string name="go_next">Periodo successivo</string>
+    <string name="new_event">Nuovo</string>
+    <string name="filters">Filtri</string>
+    <string name="filters_hide">Nascondi filtri</string>
+
+    <string name="layer_events">Eventi</string>
+    <string name="layer_blocks">Blocchi</string>
+    <string name="layer_tasks">Attività</string>
+    <string name="layer_routines">Routine</string>
+    <string name="layer_activity">Fatto davvero</string>
+
+    <string name="all_day">Tutto il giorno</string>
+    <string name="agenda_empty">Niente in programma in questi giorni.</string>
+    <string name="more_items">+%1$d</string>
+    <string name="recurring">Si ripete</string>
+
+    <string name="type_event">Evento</string>
+    <string name="type_block">Blocco</string>
+    <string name="type_buffer">Margine</string>
+    <string name="type_travel">Spostamento</string>
+    <string name="type_deadline">Scadenza</string>
+    <string name="type_hard_deadline">Scadenza rigida</string>
+    <string name="type_planned">Pianificata</string>
+    <string name="type_routine">Routine</string>
+    <string name="type_activity">Fatto</string>
+
+    <string name="event_title">Titolo</string>
+    <string name="event_kind">Tipo</string>
+    <string name="event_all_day">Tutto il giorno</string>
+    <string name="event_start">Inizio</string>
+    <string name="event_end">Fine</string>
+    <string name="event_task">Attività</string>
+    <string name="event_task_none">Scegli un\'attività</string>
+    <string name="event_open_task">Apri l\'attività</string>
+    <string name="event_location">Luogo</string>
+    <string name="event_notes">Note</string>
+    <string name="event_color">Colore</string>
+    <string name="event_repeat">Ripeti</string>
+    <string name="event_repeat_until">Fino al</string>
+    <string name="event_repeat_forever">Senza fine</string>
+    <string name="event_repeat_clear">Togli la data di fine</string>
+    <string name="event_interval_less">Meno spesso</string>
+    <string name="event_interval_more">Più spesso</string>
+    <string name="event_overlaps">Si sovrappone a: %1$s</string>
+    <string name="event_block_hint">Il blocco riserva tempo per l\'attività. Non cambia la sua scadenza.</string>
+
+    <string name="repeat_none">Mai</string>
+    <string name="repeat_daily">Ogni giorno</string>
+    <string name="repeat_weekly">Ogni settimana</string>
+    <string name="repeat_monthly">Ogni mese</string>
+    <string name="repeat_yearly">Ogni anno</string>
+    <plurals name="interval_days">
+        <item quantity="one">Ogni giorno</item>
+        <item quantity="other">Ogni %1$d giorni</item>
+    </plurals>
+    <plurals name="interval_weeks">
+        <item quantity="one">Ogni settimana</item>
+        <item quantity="other">Ogni %1$d settimane</item>
+    </plurals>
+    <plurals name="interval_months">
+        <item quantity="one">Ogni mese</item>
+        <item quantity="other">Ogni %1$d mesi</item>
+    </plurals>
+    <plurals name="interval_years">
+        <item quantity="one">Ogni anno</item>
+        <item quantity="other">Ogni %1$d anni</item>
+    </plurals>
+
+    <string name="save">Salva</string>
+    <string name="delete">Elimina</string>
+    <string name="close">Chiudi</string>
+    <string name="cancel">Annulla</string>
+    <string name="scope_edit_title">Modifichi un evento che si ripete</string>
+    <string name="scope_delete_title">Elimini un evento che si ripete</string>
+    <string name="scope_this">Solo questo</string>
+    <string name="scope_following">Questo e i successivi</string>
+    <string name="scope_all">Tutti</string>
+
+    <string name="event_saved">Evento salvato</string>
+    <string name="event_deleted">Evento eliminato</string>
+    <string name="error_title">Scrivi un titolo.</string>
+    <string name="error_end">La fine deve venire dopo l\'inizio.</string>
+    <string name="error_days">Scegli almeno un giorno della settimana.</string>
+    <string name="error_until">La ripetizione deve finire dopo l\'inizio.</string>
+    <string name="error_interval">Scegli un intervallo tra 1 e 99.</string>
+
+    <string name="today_calendar">In calendario oggi</string>
+    <string name="today_open_calendar">Apri il calendario</string>
+</resources>

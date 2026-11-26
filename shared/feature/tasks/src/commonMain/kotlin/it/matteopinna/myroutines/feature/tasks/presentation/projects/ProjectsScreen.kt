@@ -56,7 +56,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LabelColorPicker
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
@@ -66,7 +68,6 @@ import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.ColorDot
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.LinkPicker
@@ -405,35 +406,7 @@ private fun ProjectEditor(
     }
 }
 
-/** The palette shared with categories, tags and charts. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ColorPicker(selected: Int, onSelected: (Int) -> Unit) {
-    Text(stringResource(Res.string.project_color), style = MaterialTheme.typography.bodyLarge)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        repeat(LABEL_COLOR_COUNT) { index ->
-            Box(
-                Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(labelColor(index))
-                    .then(
-                        if (index ==
-                            selected
-                        ) {
-                            Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                        } else {
-                            Modifier
-                        },
-                    ).clickable { onSelected(index) },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (index ==
-                    selected
-                ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.surface)
-                }
-            }
-        }
-    }
+    LabelColorPicker(stringResource(Res.string.project_color), selected, onSelected)
 }
