@@ -32,6 +32,7 @@ fun main() {
             modules(sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule())
         }.koin
     koin.get<TimerSupervisor>().start()
+    val fileTransfer = DesktopFileTransfer()
     val appInfo = AppInfo(versionName = System.getProperty("myroutines.version") ?: "dev")
 
     application {
@@ -71,7 +72,7 @@ fun main() {
             state = windowState,
         ) {
             window.minimumSize = Dimension(MIN_WIDTH_PX, MIN_HEIGHT_PX)
-            App(style = PlatformStyle.DESKTOP, appInfo = appInfo)
+            App(style = PlatformStyle.DESKTOP, appInfo = appInfo, fileTransfer = fileTransfer)
         }
     }
 }

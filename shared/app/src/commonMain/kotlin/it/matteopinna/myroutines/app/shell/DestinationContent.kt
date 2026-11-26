@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.empty_inbox
 import it.matteopinna.myroutines.app.settings.AppearanceSettings
 import it.matteopinna.myroutines.app.settings.SettingsScreen
+import it.matteopinna.myroutines.app.settings.backup.BackupSection
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
@@ -153,6 +154,7 @@ internal fun DestinationContent(
                     Destination.SETTINGS -> {
                         SettingsScreen(appInfo, appearance, onThemeModeSelected, onAmoledChanged)
                         LabelsManager()
+                        BackupSection(Modifier.padding(bottom = AppTheme.spacing.sectionGap))
                     }
 
                     else -> {

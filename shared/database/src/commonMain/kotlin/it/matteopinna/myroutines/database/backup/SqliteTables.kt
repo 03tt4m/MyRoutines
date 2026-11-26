@@ -1,0 +1,142 @@
+package it.matteopinna.myroutines.database.backup
+
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlCursor
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlPreparedStatement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.longOrNull
+import kotlin.io.encoding.Base64
+
+/**
+ * Reads and writes any table through the raw driver, without generated queries. This is what lets
+ * backups cover tables added by later steps (goals, analytics...) with no change here.
+ */
+internal class SqliteTables(
+    private val driver: SqlDriver,
+) {
+    fun userVersion(): Long = query("PRAGMA user_version") { it.getLong(0) ?: 0 }.single()
+
+    fun setUserVersion(version: Long) {
+        driver.execute(null, "PRAGMA user_version = $version", 0)
+    }
+
+    /** Every table, index and trigger, in creation order, without SQLite and Android internals. */
+    fun schemaObjects(): List<SchemaObject> =
+        query(
+            "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL " +
+                "AND name NOT LIKE 'sqlite_%' AND name <> 'android_metadata' ORDER BY rowid",
+        ) { SchemaObject(it.getString(0)!!, it.getString(1)!!, it.getString(2)!!) }
+
+    /** Tables whose rows belong in a backup: everything except the device identity and the sync queue. */
+    fun dataTables(): List<String> =
+        schemaObjects().filter { it.type == "table" && it.name !in LOCAL_ONLY_TABLES }.map { it.name }
+
+    /** Column name to declared type, in table order. */
+    fun columns(table: String): Map<String, String> =
+        query("SELECT name, type FROM pragma_table_info(?)", 1, { bindString(0, table) }) {
+            it.getString(0)!! to it.getString(1).orEmpty().uppercase()
+        }.toMap()
+
+    fun read(table: String): TableData {
+        val columns = columns(table).keys.toList()
+        val selection = columns.joinToString { "typeof(${quote(it)}), ${quote(it)}" }
+        val rows =
+            query("SELECT $selection FROM ${quote(table)} ORDER BY rowid") { cursor ->
+                columns.indices.map { readValue(cursor, it * 2) }
+            }
+        return TableData(table, columns, rows)
+    }
+
+    fun count(table: String): Long = query("SELECT count(*) FROM ${quote(table)}") { it.getLong(0) ?: 0 }.single()
+
+    fun execute(sql: String) {
+        driver.execute(null, sql, 0)
+    }
+
+    /**
+     * Replaces every data table with [tables]. Call it inside a transaction: foreign keys are checked
+     * at commit, so rows can arrive in any order, and a failure leaves the old data untouched.
+     */
+    fun replaceAll(tables: List<TableData>) {
+        execute("PRAGMA defer_foreign_keys = ON")
+        dataTables().forEach { execute("DELETE FROM ${quote(it)}") }
+        tables.forEach(::insert)
+    }
+
+    fun insert(table: TableData) {
+        if (table.rows.isEmpty()) return
+        val types = columns(table.name)
+        val declared = table.columns.map { types[it] ?: throw BackupFormatException("${table.name}.$it") }
+        val sql =
+            "INSERT INTO ${quote(table.name)} (${table.columns.joinToString { quote(it) }}) " +
+                "VALUES (${table.columns.joinToString { "?" }})"
+        table.rows.forEach { row ->
+            if (row.size != table.columns.size) throw BackupFormatException(table.name)
+            driver.execute(sql.hashCode(), sql, row.size) {
+                row.forEachIndexed { index, value -> bindValue(index, value, declared[index]) }
+            }
+        }
+    }
+
+    /** Rows pointing at a missing parent, as "child -> parent" with how many rows are affected. */
+    fun foreignKeyViolations(): Map<String, Int> =
+        query("PRAGMA foreign_key_check") { "${it.getString(0)} -> ${it.getString(2)}" }
+            .groupingBy { it }
+            .eachCount()
+
+    private fun readValue(cursor: SqlCursor, typeIndex: Int): JsonPrimitive {
+        val valueIndex = typeIndex + 1
+        return when (cursor.getString(typeIndex)) {
+            "integer" -> JsonPrimitive(cursor.getLong(valueIndex))
+            "real" -> JsonPrimitive(cursor.getDouble(valueIndex))
+            "text" -> JsonPrimitive(cursor.getString(valueIndex))
+            "blob" -> JsonPrimitive(cursor.getBytes(valueIndex)?.let { Base64.encode(it) })
+            else -> JsonNull
+        }
+    }
+
+    private fun SqlPreparedStatement.bindValue(index: Int, value: JsonPrimitive, declaredType: String) {
+        when {
+            value is JsonNull -> bindString(index, null)
+            value.isString && "BLOB" in declaredType -> bindBytes(index, Base64.decode(value.content))
+            value.isString -> bindString(index, value.content)
+            value.longOrNull != null -> bindLong(index, value.longOrNull)
+            value.doubleOrNull != null -> bindDouble(index, value.doubleOrNull)
+            else -> bindString(index, value.content)
+        }
+    }
+
+    private fun <T> query(
+        sql: String,
+        parameters: Int = 0,
+        binders: (SqlPreparedStatement.() -> Unit)? = null,
+        map: (SqlCursor) -> T,
+    ): List<T> =
+        driver
+            .executeQuery(
+                identifier = null,
+                sql = sql,
+                mapper = { cursor ->
+                    val rows = mutableListOf<T>()
+                    while (cursor.next().value) rows += map(cursor)
+                    QueryResult.Value(rows)
+                },
+                parameters = parameters,
+                binders = binders,
+            ).value
+
+    companion object {
+        /** Device-local tables: the identity must stay unique, the queue is rebuilt by the sync. */
+        val LOCAL_ONLY_TABLES = setOf("sync_outbox", "device_info")
+
+        fun quote(identifier: String): String = "\"" + identifier.replace("\"", "\"\"") + "\""
+    }
+}
+
+/** The file is not a backup, or does not match the schema it declares. */
+internal class BackupFormatException(
+    detail: String,
+) : Exception(detail)
