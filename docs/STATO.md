@@ -24,7 +24,7 @@ Step autonomi (non servono dati o account di Matteo):
 
 | Step | Spec | Modulo | Migrazione | Parallelizzabile |
 |---|---|---|---|---|
-| 10 Analytics | §10, C8 | nuovo `shared/feature/analytics` | no | sì, thread in corso (Sonnet) |
+| 10 Analytics | §10, C8 | nuovo `shared/feature/analytics`: periodi, confronto, drill-down, Focus, piano contro realtà, routine, suggerimenti | no | PR in corso (thread Sonnet) |
 | 11 Backup ed export locali | §20 | `shared/database` + Impostazioni | no | sì, thread in corso (Sonnet) |
 | 12 Promemoria e notifiche di attività ed eventi | §13 | feature esistenti + piattaforme | forse | dopo 9-11 |
 

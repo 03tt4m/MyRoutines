@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
 import it.matteopinna.myroutines.core.di.coreModule
 import it.matteopinna.myroutines.database.di.databaseModule
+import it.matteopinna.myroutines.feature.analytics.di.analyticsModule
 import it.matteopinna.myroutines.feature.calendar.di.calendarModule
 import it.matteopinna.myroutines.feature.goals.di.goalsModule
 import it.matteopinna.myroutines.feature.routines.di.routinesModule
@@ -28,5 +29,6 @@ val sharedModules =
         routinesModule,
         calendarModule,
         goalsModule,
+        analyticsModule,
         appModule,
     )

@@ -16,7 +16,13 @@ internal class StoreInsightPreferences(
         combine(store.observe(ENABLED), store.observe(MUTED), store.observe(DISMISSED)) { enabled, muted, dismissed ->
             InsightSettings(
                 enabled = enabled != false.toString(),
-                mutedTypes = split(muted).mapNotNullTo(mutableSetOf()) { name -> InsightType.entries.find { it.name == name } },
+                mutedTypes =
+                    split(muted).mapNotNullTo(mutableSetOf()) { name ->
+                        InsightType.entries.find {
+                            it.name ==
+                                name
+                        }
+                    },
                 dismissed = split(dismissed).toSet(),
             )
         }

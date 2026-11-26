@@ -67,6 +67,7 @@ object Breakdown {
                     (path.item == null || activity.itemKey() == path.item.key)
             }
         val total = selected.sumOf { it.durationMs }
+
         fun share(ms: Long) = if (total > 0) (ms * 100 / total).toInt() else 0
 
         if (path.level == Level.SESSION) {

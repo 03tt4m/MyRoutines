@@ -37,7 +37,11 @@ internal class SqlAnalyticsSource(
 
     override fun observe(period: Period, zone: TimeZone): Flow<AnalyticsData> {
         val from = period.start.atStartOfDayIn(zone).toEpochMilliseconds()
-        val to = period.end.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone).toEpochMilliseconds()
+        val to =
+            period.end
+                .plus(1, DateTimeUnit.DAY)
+                .atStartOfDayIn(zone)
+                .toEpochMilliseconds()
         val fromDay = period.start.toString()
         val toDay = period.end.toString()
 
@@ -77,7 +81,14 @@ internal class SqlAnalyticsSource(
                         id = row.id,
                         title = row.title,
                         done = row.state == COMPLETED,
-                        completedOn = row.completed_at?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(zone).date },
+                        completedOn =
+                            row.completed_at?.let {
+                                Instant
+                                    .fromEpochMilliseconds(
+                                        it,
+                                    ).toLocalDateTime(zone)
+                                    .date
+                            },
                         plannedDate = row.planned_date?.let(LocalDate::parse),
                         dueDate = row.due_date?.let(LocalDate::parse),
                         estimateMinutes = row.estimate_minutes?.toInt(),
@@ -97,7 +108,14 @@ internal class SqlAnalyticsSource(
             }
         val runs =
             queries.routineRunsInRange(fromDay, toDay).asFlow().mapToList(dispatchers.io).map { rows ->
-                rows.map { RoutineRunRecord(it.routine_id, it.title, LocalDate.parse(it.day), RunState.fromStorage(it.state)) }
+                rows.map {
+                    RoutineRunRecord(
+                        it.routine_id,
+                        it.title,
+                        LocalDate.parse(it.day),
+                        RunState.fromStorage(it.state),
+                    )
+                }
             }
         val reviews =
             queries.dayReviewsInRange(fromDay, toDay).asFlow().mapToList(dispatchers.io).map { rows ->

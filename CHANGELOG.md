@@ -58,6 +58,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Tappe con soglia che si raggiungono da sole, oppure da spuntare, con scadenza facoltativa.
 - Pausa, completamento, abbandono e archivio con motivo facoltativo, e riattivazione. Gli obiettivi iniziali restano: ogni cambio di livelli, scadenza e stato finisce nello storico. Per gli obiettivi che si ripetono ci sono i risultati dei periodi precedenti.
 - Database versione 10 con migrazione: obiettivi, collegamenti, tappe, progressi a mano e storico, sincronizzabili.
+- Statistiche (nuova voce nel menu): periodo a scelta (giorno, settimana, mese, trimestre, anno o date tue) confrontato con quello prima. Mentre il periodo è in corso si confronta con lo stesso numero di giorni del precedente.
+- Statistiche: tempo registrato, Focus, media e mediana al giorno, attività completate, interruzioni e giorni attivi. Andamento a barre (ore, giorni, settimane o mesi secondo la lunghezza) e mappa di calore per giorno e ora, disegnati senza librerie.
+- Statistiche: dove va il tempo, scendendo da categoria a progetto, attività e singole sessioni. Una categoria o un progetto hanno lo stesso colore in tutte le liste e nei grafici.
+- Statistiche: Focus (durata tipica, sessione più lunga, interruzioni all'ora, cause, come sono finite le sessioni), piano contro realtà (blocchi del Planner, attività pianificate, in ritardo, accuratezza delle stime con mediana e sforamenti maggiori), routine e revisioni della giornata.
+- Suggerimenti spiegati: ogni frase dice se è un dato, un'ipotesi o un consiglio, quanto è affidabile e come è stata calcolata. Compaiono solo con dati sufficienti. Si possono nascondere per un periodo, per tipo o del tutto.
+- Le statistiche sono calcolate sul dispositivo, senza telemetria e senza cambiare lo schema del database. Le definizioni delle metriche hanno una versione (1).
 
 ### Modificato
 - Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.

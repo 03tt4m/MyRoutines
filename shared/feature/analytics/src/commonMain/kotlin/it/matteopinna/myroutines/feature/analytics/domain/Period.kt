@@ -36,12 +36,32 @@ data class Period(
     /** The same kind of period [steps] times later (or earlier when negative). A custom span moves by its length. */
     fun shift(steps: Int): Period =
         when (kind) {
-            PeriodKind.DAY -> of(kind, start.plus(steps, DateTimeUnit.DAY))
-            PeriodKind.WEEK -> of(kind, start.plus(steps * DAYS_IN_WEEK, DateTimeUnit.DAY))
-            PeriodKind.MONTH -> of(kind, start.plus(steps, DateTimeUnit.MONTH))
-            PeriodKind.QUARTER -> of(kind, start.plus(steps * MONTHS_IN_QUARTER, DateTimeUnit.MONTH))
-            PeriodKind.YEAR -> of(kind, start.plus(steps, DateTimeUnit.YEAR))
-            PeriodKind.CUSTOM -> custom(start.plus(steps * days, DateTimeUnit.DAY), end.plus(steps * days, DateTimeUnit.DAY))
+            PeriodKind.DAY -> {
+                of(kind, start.plus(steps, DateTimeUnit.DAY))
+            }
+
+            PeriodKind.WEEK -> {
+                of(kind, start.plus(steps * DAYS_IN_WEEK, DateTimeUnit.DAY))
+            }
+
+            PeriodKind.MONTH -> {
+                of(kind, start.plus(steps, DateTimeUnit.MONTH))
+            }
+
+            PeriodKind.QUARTER -> {
+                of(kind, start.plus(steps * MONTHS_IN_QUARTER, DateTimeUnit.MONTH))
+            }
+
+            PeriodKind.YEAR -> {
+                of(kind, start.plus(steps, DateTimeUnit.YEAR))
+            }
+
+            PeriodKind.CUSTOM -> {
+                custom(
+                    start.plus(steps * days, DateTimeUnit.DAY),
+                    end.plus(steps * days, DateTimeUnit.DAY),
+                )
+            }
         }
 
     /** The period the comparisons use: the one right before, of the same kind and length. */

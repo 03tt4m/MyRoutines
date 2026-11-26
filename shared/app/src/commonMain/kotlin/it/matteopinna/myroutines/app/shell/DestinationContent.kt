@@ -15,6 +15,7 @@ import it.matteopinna.myroutines.app.settings.SettingsScreen
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
+import it.matteopinna.myroutines.feature.analytics.presentation.StatisticsScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEvents
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerScreen
@@ -88,6 +89,10 @@ internal fun DestinationContent(
 
         Destination.GOALS -> {
             GoalsScreen(title = title, modifier = modifier)
+        }
+
+        Destination.STATISTICS -> {
+            StatisticsScreen(title = title, modifier = modifier)
         }
 
         Destination.PLANNER -> {

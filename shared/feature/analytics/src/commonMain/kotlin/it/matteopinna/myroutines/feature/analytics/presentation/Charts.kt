@@ -174,7 +174,10 @@ internal fun HeatmapChart(heatmap: Heatmap, modifier: Modifier = Modifier) {
             }
             (0 until Heatmap.HOURS step HOUR_LABEL_STEP).forEach { hour ->
                 val layout = measurer.measure(hour.toString(), labelStyle)
-                drawText(layout, topLeft = Offset(labelWidth + hour * cellWidth, Heatmap.DAYS * cellHeight + 2.dp.toPx()))
+                drawText(
+                    layout,
+                    topLeft = Offset(labelWidth + hour * cellWidth, Heatmap.DAYS * cellHeight + 2.dp.toPx()),
+                )
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

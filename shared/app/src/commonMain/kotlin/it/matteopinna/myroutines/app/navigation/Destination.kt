@@ -24,6 +24,7 @@ import it.matteopinna.myroutines.app.resources.destination_projects
 import it.matteopinna.myroutines.app.resources.destination_review
 import it.matteopinna.myroutines.app.resources.destination_routines
 import it.matteopinna.myroutines.app.resources.destination_settings
+import it.matteopinna.myroutines.app.resources.destination_statistics
 import it.matteopinna.myroutines.app.resources.destination_tasks
 import it.matteopinna.myroutines.app.resources.destination_timer
 import it.matteopinna.myroutines.app.resources.destination_today
@@ -31,6 +32,7 @@ import it.matteopinna.myroutines.app.resources.destination_week
 import it.matteopinna.myroutines.app.resources.group_main
 import it.matteopinna.myroutines.app.resources.group_planning
 import it.matteopinna.myroutines.app.resources.group_tools
+import it.matteopinna.myroutines.feature.analytics.presentation.StatisticsIcon
 import it.matteopinna.myroutines.feature.goals.presentation.GoalsIcon
 import org.jetbrains.compose.resources.StringResource
 
@@ -74,6 +76,7 @@ enum class Destination(
     ),
     TIMER(Res.string.destination_timer, Icons.Rounded.PlayArrow, DestinationGroup.PLANNING, inMobileBar = true),
     ROUTINES(Res.string.destination_routines, Icons.Rounded.Refresh, DestinationGroup.PLANNING, inMobileBar = false),
+    STATISTICS(Res.string.destination_statistics, StatisticsIcon, DestinationGroup.PLANNING, inMobileBar = false),
     SETTINGS(Res.string.destination_settings, Icons.Rounded.Settings, DestinationGroup.TOOLS, inMobileBar = false),
 
     /** Phone only: lists every section, in the same order as the desktop sidebar. */

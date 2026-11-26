@@ -91,7 +91,15 @@ class StatisticsViewModel(
     /** A custom period starts from the dates shown, so switching to it keeps what the user was looking at. */
     fun selectKind(kind: PeriodKind) {
         val current = period.value
-        setPeriod(if (kind == PeriodKind.CUSTOM) Period.custom(current.start, current.end) else Period.of(kind, anchor()))
+        setPeriod(
+            if (kind ==
+                PeriodKind.CUSTOM
+            ) {
+                Period.custom(current.start, current.end)
+            } else {
+                Period.of(kind, anchor())
+            },
+        )
     }
 
     fun shift(steps: Int) {
