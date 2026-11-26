@@ -1,0 +1,53 @@
+package it.matteopinna.myroutines.designsystem.theme
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** Radii: chips 6, fields and buttons 10, cards 14, large panels 18 (desktop) / 20 (mobile), dialogs 28. */
+internal fun shapesOf(style: PlatformStyle) =
+    Shapes(
+        extraSmall = RoundedCornerShape(6.dp),
+        small = RoundedCornerShape(10.dp),
+        medium = RoundedCornerShape(14.dp),
+        large = RoundedCornerShape(if (style == PlatformStyle.DESKTOP) 18.dp else 20.dp),
+        extraLarge = RoundedCornerShape(28.dp),
+    )
+
+@Immutable
+data class Spacing(
+    val pageHorizontal: Dp,
+    val pageTop: Dp,
+    val cardGap: Dp,
+    val sectionGap: Dp,
+    val cardPadding: Dp,
+    val denseRowGap: Dp,
+) {
+    internal companion object {
+        val desktop =
+            Spacing(
+                pageHorizontal = 28.dp,
+                pageTop = 24.dp,
+                cardGap = 12.dp,
+                sectionGap = 24.dp,
+                cardPadding = 16.dp,
+                denseRowGap = 6.dp,
+            )
+        val mobile =
+            Spacing(
+                pageHorizontal = 16.dp,
+                pageTop = 24.dp,
+                cardGap = 8.dp,
+                sectionGap = 20.dp,
+                cardPadding = 16.dp,
+                denseRowGap = 6.dp,
+            )
+
+        fun of(style: PlatformStyle) = if (style == PlatformStyle.DESKTOP) desktop else mobile
+    }
+}
+
+val LocalSpacing = staticCompositionLocalOf { Spacing.desktop }

@@ -1,0 +1,12 @@
+-- Identity of this installation. Sync uses it to attribute changes (spec §17 device registry).
+CREATE TABLE device_info (
+    singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
+    device_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+selectDeviceId:
+SELECT device_id FROM device_info WHERE singleton = 1;
+
+insertIfAbsent:
+INSERT OR IGNORE INTO device_info(singleton, device_id, created_at) VALUES (1, ?, ?);

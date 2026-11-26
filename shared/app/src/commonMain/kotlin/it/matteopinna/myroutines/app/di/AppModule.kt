@@ -1,0 +1,17 @@
+package it.matteopinna.myroutines.app.di
+
+import it.matteopinna.myroutines.app.settings.AppViewModel
+import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
+import it.matteopinna.myroutines.core.di.coreModule
+import it.matteopinna.myroutines.database.di.databaseModule
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.module
+
+private val appModule =
+    module {
+        single { AppearanceSettingsRepository(get()) }
+        viewModelOf(::AppViewModel)
+    }
+
+/** Shared modules; each platform adds its own (database driver, platform services). */
+val sharedModules = listOf(coreModule, databaseModule, appModule)
