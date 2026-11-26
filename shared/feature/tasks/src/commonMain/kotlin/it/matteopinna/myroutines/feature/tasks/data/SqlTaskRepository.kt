@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.Task
@@ -62,19 +63,36 @@ internal class SqlTaskRepository(
             }
         }
 
+    private val tagsByTask: Flow<Map<String, List<Label>>> =
+        database.labelQueries.selectTaskTags().asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.groupBy({ it.task_id }, { Label(it.id, it.name, it.color.toInt()) })
+        }
+
+    /** What a task row needs besides itself: progress and tags. */
+    private val extras: Flow<TaskExtras> = combine(progressByTask, tagsByTask, ::TaskExtras)
+
+    private fun TaskRow.withExtras(extras: TaskExtras): Task =
+        toDomain(extras.progress[id] ?: Progress.NONE, extras.tags[id].orEmpty())
+
     override fun observeTopLevel(): Flow<List<Task>> =
-        combine(tasks.selectTopLevel().asFlow().mapToList(dispatchers.io), progressByTask) { rows, progress ->
-            rows.map { it.toDomain(progress[it.id] ?: Progress.NONE) }
+        combine(tasks.selectTopLevel().asFlow().mapToList(dispatchers.io), extras) { rows, extras ->
+            rows.map { it.withExtras(extras) }
         }
 
     override fun observeTask(id: String): Flow<Task?> =
-        combine(tasks.selectById(id).asFlow().mapToOneOrNull(dispatchers.io), progressByTask) { row, progress ->
-            row?.takeIf { it.deleted_at == null }?.toDomain(progress[id] ?: Progress.NONE)
+        combine(tasks.selectById(id).asFlow().mapToOneOrNull(dispatchers.io), extras) { row, extras ->
+            row?.takeIf { it.deleted_at == null }?.withExtras(extras)
         }
 
     override fun observeSubtasks(parentId: String): Flow<List<Task>> =
-        combine(tasks.selectChildren(parentId).asFlow().mapToList(dispatchers.io), progressByTask) { rows, progress ->
-            rows.map { it.toDomain(progress[it.id] ?: Progress.NONE) }
+        combine(tasks.selectChildren(parentId).asFlow().mapToList(dispatchers.io), extras) { rows, extras ->
+            rows.map { it.withExtras(extras) }
+        }
+
+    /** Used by projects: same mapping as every other task list. */
+    internal fun observeForProject(projectId: String): Flow<List<Task>> =
+        combine(tasks.selectForProject(projectId).asFlow().mapToList(dispatchers.io), extras) { rows, extras ->
+            rows.map { it.withExtras(extras) }
         }
 
     override fun observeChecklist(taskId: String): Flow<List<ChecklistItem>> =
@@ -123,6 +141,8 @@ internal class SqlTaskRepository(
                 hardDeadline = details.hardDeadline.toLong(),
                 plannedDate = details.plannedDate?.toString(),
                 estimateMinutes = details.estimateMinutes?.toLong(),
+                projectId = details.projectId,
+                categoryId = details.categoryId,
                 updatedAt = now(),
                 id = id,
             )
@@ -215,13 +235,15 @@ internal class SqlTaskRepository(
             source_inbox_id = sourceInboxId,
             created_at = now,
             updated_at = now,
+            project_id = details.projectId,
+            category_id = details.categoryId,
         )
         history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId())
         recordTask(id)
         return id
     }
 
-    private fun recordTask(id: String) {
+    internal fun recordTask(id: String) {
         val row = tasks.selectById(id).executeAsOne()
         val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
         outbox.record(SyncPayloads.TASK, id, row.version, operation, SyncPayloads.task(row), SyncPayloads.VERSION)
@@ -264,7 +286,12 @@ internal class SqlTaskRepository(
 
 private fun Boolean.toLong(): Long = if (this) 1L else 0L
 
-internal fun TaskRow.toDomain(progress: Progress): Task =
+private class TaskExtras(
+    val progress: Map<String, Progress>,
+    val tags: Map<String, List<Label>>,
+)
+
+internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList()): Task =
     Task(
         id = id,
         parentId = parent_id,
@@ -280,4 +307,7 @@ internal fun TaskRow.toDomain(progress: Progress): Task =
         createdAt = Instant.fromEpochMilliseconds(created_at),
         completedAt = completed_at?.let(Instant::fromEpochMilliseconds),
         progress = progress,
+        projectId = project_id,
+        categoryId = category_id,
+        tags = tags,
     )

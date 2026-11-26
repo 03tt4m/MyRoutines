@@ -38,5 +38,33 @@ class MigrationTest {
                 .executeAsList()
                 .size,
         )
+        assertEquals(
+            0,
+            database.routineQueries
+                .selectAll()
+                .executeAsList()
+                .size,
+        )
+        assertEquals(
+            0,
+            database.projectQueries
+                .selectAll()
+                .executeAsList()
+                .size,
+        )
+        assertEquals(
+            0,
+            database.labelQueries
+                .selectTags()
+                .executeAsList()
+                .size,
+        )
+        assertEquals(
+            0,
+            database.labelQueries
+                .selectCategories()
+                .executeAsList()
+                .size,
+        )
     }
 }

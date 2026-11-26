@@ -2,9 +2,14 @@ package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.Label
+import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
+import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
@@ -18,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -33,6 +39,8 @@ class TaskEditorViewModel(
     val taskId: String,
     private val repository: TaskRepository,
     clock: Clock,
+    projectRepository: ProjectRepository,
+    private val labels: LabelRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -54,6 +62,18 @@ class TaskEditorViewModel(
         repository
             .observeChecklist(taskId)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** Open projects, plus the task's own project even if closed, so the selector can show it. */
+    val projects: StateFlow<List<Project>> =
+        combine(projectRepository.observeAll(), task) { all, current ->
+            all.filter { it.state.isOpen || it.id == current?.projectId }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    val categories: StateFlow<List<Label>> =
+        labels.observeCategories().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    val tags: StateFlow<List<Label>> =
+        labels.observeTags().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     private val _draft = MutableStateFlow<TaskDetails?>(null)
 
@@ -123,6 +143,39 @@ class TaskEditorViewModel(
     }
 
     fun toggleSubtask(subtask: Task) = actions.toggleCompleted(subtask)
+
+    fun toggleTag(tag: Label) {
+        val current =
+            task.value
+                ?.tags
+                .orEmpty()
+                .map { it.id }
+                .toSet()
+        val wanted = if (tag.id in current) current - tag.id else current + tag.id
+        viewModelScope.launch { queue.reportFailure(labels.setTaskTags(taskId, wanted)) }
+    }
+
+    /** Links the tag with this name, creating it when it does not exist yet. */
+    fun addTag(name: String) {
+        if (name.isBlank()) return
+        viewModelScope.launch {
+            when (val outcome = labels.tagNamed(name)) {
+                is Outcome.Success -> {
+                    val current =
+                        task.value
+                            ?.tags
+                            .orEmpty()
+                            .map { it.id }
+                            .toSet()
+                    queue.reportFailure(labels.setTaskTags(taskId, current + outcome.value))
+                }
+
+                is Outcome.Failure -> {
+                    queue.reportFailure(outcome)
+                }
+            }
+        }
+    }
 
     private companion object {
         const val SAVE_DEBOUNCE_MS = 400L

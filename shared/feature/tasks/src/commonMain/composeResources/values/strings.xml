@@ -73,4 +73,49 @@
     <string name="planned_on">Per %1$s</string>
     <string name="progress_of">%1$d di %2$d</string>
     <string name="editor_start_timer">Avvia timer</string>
+
+    <string name="delete">Elimina</string>
+    <string name="save">Salva</string>
+    <string name="filter_all">Tutte</string>
+
+    <string name="editor_project">Progetto</string>
+    <string name="editor_no_project">Nessuno</string>
+    <string name="editor_category">Categoria</string>
+    <string name="editor_no_category">Nessuna</string>
+    <string name="editor_tags">Tag</string>
+    <string name="editor_tag_add">Aggiungi un tag, nuovo o esistente</string>
+    <string name="editor_tag_remove">Togli il tag %1$s</string>
+
+    <string name="project_new">Nuovo progetto</string>
+    <string name="projects_empty">Nessun progetto. Un progetto raccoglie le attività con un obiettivo comune, come la tesi o un trasloco.</string>
+    <string name="projects_closed">Chiusi</string>
+    <string name="project_select_hint">Scegli un progetto o creane uno nuovo.</string>
+    <string name="project_name">Nome del progetto</string>
+    <string name="project_objective">Obiettivo</string>
+    <string name="project_start">Inizio</string>
+    <string name="project_due">Scadenza</string>
+    <string name="project_color">Colore</string>
+    <string name="project_save">Salva</string>
+    <string name="project_tasks">Attività del progetto</string>
+    <string name="project_tasks_after_save">Salva il progetto per aggiungere attività.</string>
+    <string name="project_delete_title">Eliminare il progetto?</string>
+    <string name="project_delete_text">Le sue attività restano, senza progetto.</string>
+    <string name="project_error_name">Dai un nome al progetto.</string>
+    <string name="project_error_dates">La scadenza viene prima dell\'inizio.</string>
+    <string name="state_project_active">Attivo</string>
+    <string name="state_project_on_hold">In pausa</string>
+    <string name="state_project_completed">Completato</string>
+    <string name="state_project_cancelled">Annullato</string>
+    <string name="state_project_archived">Archiviato</string>
+
+    <string name="label_categories">Categorie</string>
+    <string name="label_category_hint">Una per attività o progetto, con un colore che resta lo stesso anche nei grafici.</string>
+    <string name="label_new_category">Nuova categoria</string>
+    <string name="label_tags">Tag</string>
+    <string name="label_tags_hint">Quanti ne vuoi per attività. Si creano anche dall\'editor dell\'attività.</string>
+    <string name="label_new_tag">Nuovo tag</string>
+    <string name="label_add">Aggiungi</string>
+    <string name="label_edit">Modifica</string>
+    <string name="label_name">Nome</string>
+    <string name="label_delete_text">Tocca di nuovo per eliminare. Le attività restano, senza questa etichetta.</string>
 </resources>

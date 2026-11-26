@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +18,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,12 +37,15 @@ import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskSection
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.ColorDot
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditor
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.editor_select_hint
+import it.matteopinna.myroutines.feature.tasks.resources.filter_all
 import it.matteopinna.myroutines.feature.tasks.resources.section_asap
 import it.matteopinna.myroutines.feature.tasks.resources.section_completed
 import it.matteopinna.myroutines.feature.tasks.resources.section_no_date
@@ -91,6 +98,7 @@ fun TasksScreen(
                 onAdd = { viewModel.add(it) },
                 onToggle = viewModel::toggleCompleted,
                 onOpen = { selectedId = it.id },
+                onFilter = viewModel::setFilter,
                 modifier = listModifier,
             )
         }
@@ -136,6 +144,7 @@ private fun TaskList(
     onAdd: (String) -> Unit,
     onToggle: (Task) -> Unit,
     onOpen: (Task) -> Unit,
+    onFilter: (TaskFilter?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = AppTheme.spacing
@@ -158,6 +167,7 @@ private fun TaskList(
                     onSubmit = onAdd,
                     modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
                 )
+                if (state != null) FilterRow(state, onFilter)
                 Spacer(Modifier.height(spacing.cardGap))
             }
         }
@@ -208,3 +218,38 @@ internal fun TaskSection.label(): StringResource =
         TaskSection.NO_DATE -> Res.string.section_no_date
         TaskSection.COMPLETED -> Res.string.section_completed
     }
+
+/** Project and tag filters, shown only when there is something to filter by. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FilterRow(state: TasksUiState, onFilter: (TaskFilter?) -> Unit) {
+    if (state.projects.isEmpty() && state.tags.isEmpty()) return
+    FlowRow(
+        modifier = Modifier.padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        FilterChip(
+            selected = state.filter == null,
+            onClick = { onFilter(null) },
+            label = { Text(stringResource(Res.string.filter_all)) },
+        )
+        state.projects.forEach { project ->
+            val filter = TaskFilter.ByProject(project.id)
+            FilterChip(
+                selected = state.filter == filter,
+                onClick = { onFilter(if (state.filter == filter) null else filter) },
+                label = { Text(project.name) },
+                leadingIcon = { ColorDot(labelColor(project.color)) },
+            )
+        }
+        state.tags.forEach { tag ->
+            val filter = TaskFilter.ByTag(tag.id)
+            FilterChip(
+                selected = state.filter == filter,
+                onClick = { onFilter(if (state.filter == filter) null else filter) },
+                label = { Text("#${tag.name}") },
+            )
+        }
+    }
+}

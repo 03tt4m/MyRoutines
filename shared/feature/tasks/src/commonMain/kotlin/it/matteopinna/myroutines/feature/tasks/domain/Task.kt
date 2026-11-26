@@ -18,6 +18,9 @@ data class Task(
     val createdAt: Instant,
     val completedAt: Instant?,
     val progress: Progress = Progress.NONE,
+    val projectId: String? = null,
+    val categoryId: String? = null,
+    val tags: List<Label> = emptyList(),
 ) {
     val isCompleted: Boolean get() = state == TaskState.COMPLETED
 }
@@ -59,6 +62,20 @@ data class TaskDetails(
     val hardDeadline: Boolean = false,
     val plannedDate: LocalDate? = null,
     val estimateMinutes: Int? = null,
+    val projectId: String? = null,
+    val categoryId: String? = null,
 )
 
-fun Task.details() = TaskDetails(title, notes, priority, asap, dueDate, hardDeadline, plannedDate, estimateMinutes)
+fun Task.details() =
+    TaskDetails(
+        title,
+        notes,
+        priority,
+        asap,
+        dueDate,
+        hardDeadline,
+        plannedDate,
+        estimateMinutes,
+        projectId,
+        categoryId,
+    )

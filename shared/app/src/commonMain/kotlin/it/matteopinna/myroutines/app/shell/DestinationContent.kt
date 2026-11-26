@@ -19,6 +19,8 @@ import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
+import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
+import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectsScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
 import it.matteopinna.myroutines.feature.timer.presentation.TimerScreen
@@ -73,6 +75,10 @@ internal fun DestinationContent(
             )
         }
 
+        Destination.PROJECTS -> {
+            ProjectsScreen(title = title, onOpenTask = onOpenTask, modifier = modifier)
+        }
+
         Destination.TIMER -> {
             TimerScreen(
                 title = title,
@@ -96,8 +102,14 @@ internal fun DestinationContent(
         else -> {
             SimplePage(title, modifier) {
                 when (destination) {
-                    Destination.SETTINGS -> SettingsScreen(appInfo, appearance, onThemeModeSelected, onAmoledChanged)
-                    else -> MenuScreen(onNavigate)
+                    Destination.SETTINGS -> {
+                        SettingsScreen(appInfo, appearance, onThemeModeSelected, onAmoledChanged)
+                        LabelsManager()
+                    }
+
+                    else -> {
+                        MenuScreen(onNavigate)
+                    }
                 }
             }
         }
