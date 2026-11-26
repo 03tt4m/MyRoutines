@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Notification
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
@@ -40,6 +41,9 @@ import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
 import it.matteopinna.myroutines.feature.timer.platform.TimerTray
 import it.matteopinna.myroutines.feature.timer.platform.desktopTimerModule
 import it.matteopinna.myroutines.feature.timer.platform.sendStillRunningHint
+import it.matteopinna.myroutines.notifications.engine.ReminderSupervisor
+import it.matteopinna.myroutines.notifications.platform.DesktopNotificationPoster
+import it.matteopinna.myroutines.notifications.platform.desktopNotificationsModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -58,9 +62,13 @@ fun main(args: Array<String>) {
     val dataDirectory = DesktopPaths.dataDirectory()
     val koin =
         startKoin {
-            modules(sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule())
+            modules(
+                sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule() +
+                    desktopNotificationsModule(),
+            )
         }.koin
     koin.get<TimerSupervisor>().start()
+    koin.get<ReminderSupervisor>().start()
     val fileTransfer = DesktopFileTransfer()
     val appInfo = AppInfo(versionName = System.getProperty("myroutines.version") ?: "dev")
     val windowsSettings = koin.get<WindowsSettingsRepository>()
@@ -116,6 +124,10 @@ fun main(args: Array<String>) {
         LaunchedEffect(settings.startup) { withContext(Dispatchers.IO) { WindowsStartup.apply(settings.startup) } }
 
         if (isTraySupported) {
+            val poster = koin.get<DesktopNotificationPoster>()
+            LaunchedEffect(poster) {
+                poster.toasts.collect { toast -> trayState.sendNotification(Notification(toast.title, toast.text)) }
+            }
             TimerTray(
                 state = trayState,
                 surface = koin.get<DesktopTimerSurface>(),

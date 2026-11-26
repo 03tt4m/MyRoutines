@@ -31,6 +31,7 @@ import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.designsystem.theme.itemMotion
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -81,7 +82,7 @@ fun InboxScreen(title: String, emptyText: String, modifier: Modifier = Modifier)
                         item = item,
                         onConvert = { viewModel.convertToTask(item) },
                         onDelete = { viewModel.delete(item) },
-                        modifier = Modifier.animateItem().widthIn(max = 720.dp),
+                        modifier = itemMotion().widthIn(max = 720.dp),
                     )
                 }
             }

@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.android
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,11 +16,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.lifecycleScope
 import it.matteopinna.myroutines.app.App
 import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.platform.TimerSurface
+import it.matteopinna.myroutines.notifications.domain.ReminderRepository
+import it.matteopinna.myroutines.notifications.engine.NotificationActions
+import it.matteopinna.myroutines.notifications.platform.AndroidNotificationPoster
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
@@ -30,16 +35,30 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val versionName = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         val fileTransfer = AndroidFileTransfer(this)
+        openTappedNotification(intent)
         setContent {
-            NotificationPermissionForTimer()
+            NotificationPermission()
             App(style = PlatformStyle.MOBILE, appInfo = AppInfo(versionName), fileTransfer = fileTransfer)
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openTappedNotification(intent)
+    }
+
+    /** A tap on a reminder opens what it is about; the extra is removed so a rotation does not repeat it. */
+    private fun openTappedNotification(intent: Intent?) {
+        val entryId = intent?.getStringExtra(AndroidNotificationPoster.EXTRA_OPEN_ENTRY) ?: return
+        intent.removeExtra(AndroidNotificationPoster.EXTRA_OPEN_ENTRY)
+        val actions = KoinPlatform.getKoin().get<NotificationActions>()
+        lifecycleScope.launch { actions.open(entryId) }
+    }
 }
 
-/** Asks for notifications the first time a timer runs, when the user can see why. */
+/** Asks for notifications the first time a timer runs or a reminder exists, when the user can see why. */
 @Composable
-private fun NotificationPermissionForTimer() {
+private fun NotificationPermission() {
     val context = LocalContext.current
     val koin = remember { KoinPlatform.getKoin() }
     val timer = remember { koin.get<TimerRepository>() }
@@ -50,10 +69,12 @@ private fun NotificationPermissionForTimer() {
         }
     val activeTimer = remember { timer.observeActive() }
     val active by activeTimer.collectAsState(initial = null)
-    val hasActiveTimer = active != null
-    LaunchedEffect(hasActiveTimer) {
+    val reminderFlow = remember { koin.get<ReminderRepository>().observeAll() }
+    val reminders by reminderFlow.collectAsState(initial = emptyList())
+    val needed = active != null || reminders.isNotEmpty()
+    LaunchedEffect(needed) {
         val granted =
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        if (hasActiveTimer && !granted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        if (needed && !granted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 }

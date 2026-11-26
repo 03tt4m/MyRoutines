@@ -36,6 +36,7 @@ fun App(
         themeMode = appearance.themeMode,
         amoled = appearance.amoled,
         density = appearance.density,
+        reducedMotion = appearance.reducedMotion,
     ) {
         CompositionLocalProvider(
             LocalFileTransfer provides fileTransfer,

@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.designsystem.component.Selection
+import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
+import it.matteopinna.myroutines.feature.tasks.domain.BatchPreview
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
@@ -14,6 +17,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskSection
 import it.matteopinna.myroutines.feature.tasks.domain.groupTasks
+import it.matteopinna.myroutines.feature.tasks.domain.previewBatch
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,8 +46,15 @@ data class TasksUiState(
     val projects: List<Project> = emptyList(),
     val tags: List<Label> = emptyList(),
     val filter: TaskFilter? = null,
+    val selection: Selection = Selection.NONE,
+    /** A batch waiting for the user's confirmation. */
+    val preview: BatchPreview? = null,
 ) {
     val isEmpty: Boolean get() = sections.isEmpty()
+
+    val visibleTasks: List<Task> get() = sections.values.flatten()
+
+    val selectedTasks: List<Task> get() = visibleTasks.filter { selection.isSelected(it.id) }
 }
 
 class TasksViewModel(
@@ -55,8 +66,11 @@ class TasksViewModel(
     private val queue = MessageQueue()
     val messages = queue.messages
     private val actions = TaskActions(repository, queue, viewModelScope)
+    private val batches = TaskBatchRunner(repository, queue, viewModelScope)
 
     private val filter = MutableStateFlow<TaskFilter?>(null)
+    private val selection = MutableStateFlow(Selection.NONE)
+    private val preview = MutableStateFlow<BatchPreview?>(null)
 
     val state: StateFlow<TasksUiState?> =
         combine(
@@ -64,7 +78,8 @@ class TasksViewModel(
             projects.observeAll(),
             labels.observeTags(),
             filter,
-        ) { tasks, all, tags, current ->
+            combine(selection, preview, ::Pair),
+        ) { tasks, all, tags, current, (picked, pending) ->
             val today = clock.today()
             val open = all.filter { it.state.isOpen }
             // A filter on something deleted meanwhile shows everything again.
@@ -80,11 +95,57 @@ class TasksViewModel(
                     is TaskFilter.ByTag -> tasks.filter { task -> task.tags.any { it.id == valid.id } }
                     null -> tasks
                 }
-            TasksUiState(today, groupTasks(shown, today), open, tags, valid)
+            val sections = groupTasks(shown, today)
+            val visible = sections.values.flatMapTo(mutableSetOf()) { list -> list.map { it.id } }
+            TasksUiState(
+                today = today,
+                sections = sections,
+                projects = open,
+                tags = tags,
+                filter = valid,
+                // Tasks that left the list (deleted, filtered out) leave the selection too.
+                selection = picked.retainOnly(visible),
+                preview = pending?.takeIf { p -> p.affected.any { it.id in visible } },
+            )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     fun setFilter(value: TaskFilter?) {
         filter.value = value
+    }
+
+    fun startSelecting() {
+        selection.value = selection.value.enter()
+    }
+
+    fun toggleSelected(task: Task) {
+        selection.value = selection.value.toggle(task.id)
+    }
+
+    fun selectAll() {
+        val visible = state.value?.visibleTasks ?: return
+        selection.value = Selection.NONE.selectAll(visible.map { it.id })
+    }
+
+    fun clearSelection() {
+        selection.value = Selection.NONE
+        preview.value = null
+    }
+
+    /** Shows what [action] would do to the selected tasks and waits for the user to confirm. */
+    fun requestBatch(action: BatchAction) {
+        val selected = state.value?.selectedTasks ?: return
+        if (selected.isNotEmpty()) preview.value = previewBatch(action, selected)
+    }
+
+    fun dismissPreview() {
+        preview.value = null
+    }
+
+    fun confirmBatch() {
+        val pending = preview.value ?: return
+        preview.value = null
+        batches.run(pending)
+        selection.value = Selection.NONE
     }
 
     fun add(title: String, onCreated: (String) -> Unit = {}) {

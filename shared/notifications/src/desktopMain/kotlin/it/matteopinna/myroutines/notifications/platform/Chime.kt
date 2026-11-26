@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.feature.timer.platform
+package it.matteopinna.myroutines.notifications.platform
 
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
@@ -8,9 +8,9 @@ import kotlin.math.sin
 
 /**
  * A short two-note chime, synthesized so the app ships no audio file. Silent if the PC has no
- * audio output: a missing sound must never break the timer.
+ * audio output: a missing sound must never break a timer or a reminder.
  */
-internal object Chime {
+object Chime {
     private const val SAMPLE_RATE = 44_100f
     private val NOTES = listOf(880.0 to 0.18, 1318.5 to 0.42)
 
