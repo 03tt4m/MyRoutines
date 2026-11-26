@@ -6,13 +6,16 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.error.map
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.Checklist_item
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
@@ -35,6 +38,8 @@ internal class SqlTaskRepository(
     private val ids: IdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
+    private val recurrences: TaskRecurrences,
+    private val reminders: ReminderCopier,
 ) : TaskRepository {
     private val tasks = database.taskQueries
     private val checklist = database.checklistItemQueries
@@ -69,11 +74,23 @@ internal class SqlTaskRepository(
             rows.groupBy({ it.task_id }, { Label(it.id, it.name, it.color.toInt()) })
         }
 
-    /** What a task row needs besides itself: progress and tags. */
-    private val extras: Flow<TaskExtras> = combine(progressByTask, tagsByTask, ::TaskExtras)
+    /** Open prerequisites per task: strict and recommended counts. */
+    private val openPrerequisites: Flow<Map<String, Pair<Int, Int>>> =
+        database.taskDependencyQueries.countOpenPrerequisites().asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.groupBy { it.task_id }.mapValues { (_, counts) ->
+                fun of(kind: DependencyKind) = counts.filter { it.kind == kind.name }.sumOf { it.open_count }.toInt()
+                of(DependencyKind.STRICT) to of(DependencyKind.RECOMMENDED)
+            }
+        }
 
-    private fun TaskRow.withExtras(extras: TaskExtras): Task =
-        toDomain(extras.progress[id] ?: Progress.NONE, extras.tags[id].orEmpty())
+    /** What a task row needs besides itself: progress, tags and open prerequisites. */
+    private val extras: Flow<TaskExtras> = combine(progressByTask, tagsByTask, openPrerequisites, ::TaskExtras)
+
+    private fun TaskRow.withExtras(extras: TaskExtras): Task {
+        val (strict, recommended) = extras.prerequisites[id] ?: (0 to 0)
+        return toDomain(extras.progress[id] ?: Progress.NONE, extras.tags[id].orEmpty())
+            .copy(openStrict = strict, openRecommended = recommended)
+    }
 
     override fun observeTopLevel(): Flow<List<Task>> =
         combine(tasks.selectTopLevel().asFlow().mapToList(dispatchers.io), extras) { rows, extras ->
@@ -133,6 +150,7 @@ internal class SqlTaskRepository(
     override suspend fun updateDetails(id: String, details: TaskDetails): Outcome<Unit> {
         validate(details)?.let { return it }
         return writing {
+            val current = tasks.selectById(id).executeAsOneOrNull() ?: return@writing
             tasks.updateDetails(
                 title = details.title.trim(),
                 notes = details.notes,
@@ -145,6 +163,7 @@ internal class SqlTaskRepository(
                 projectId = details.projectId,
                 categoryId = details.categoryId,
                 tier = details.tier.name,
+                originalDueDate = originalDueAfter(current, details.dueDate),
                 updatedAt = now(),
                 id = id,
             )
@@ -152,30 +171,43 @@ internal class SqlTaskRepository(
         }
     }
 
-    override suspend fun setState(id: String, state: TaskState): Outcome<Unit> =
-        writing {
-            val current = tasks.selectById(id).executeAsOneOrNull() ?: return@writing
-            if (current.state == state.name) return@writing
-            val now = now()
-            tasks.updateState(
-                state = state.name,
-                completedAt = if (state == TaskState.COMPLETED) now else null,
-                updatedAt = now,
-                id = id,
-            )
-            history.insert(id, current.state, state.name, now, outbox.deviceId())
-            recordTask(id)
-        }
+    override suspend fun setState(id: String, state: TaskState, reason: String?): Outcome<Unit> {
+        val outcome =
+            writing {
+                val current = tasks.selectById(id).executeAsOneOrNull() ?: return@writing emptyList()
+                if (current.state == state.name) return@writing emptyList()
+                val now = now()
+                tasks.updateState(
+                    state = state.name,
+                    completedAt = if (state == TaskState.COMPLETED) now else null,
+                    updatedAt = now,
+                    id = id,
+                )
+                history.insert(id, current.state, state.name, now, outbox.deviceId(), reason)
+                recordTask(id)
+                val wasOpen = TaskState.fromStorage(current.state).isOpen
+                when {
+                    wasOpen && !state.isOpen -> recurrences.onClosed(current, clock.today(), clock.today())
+                    !wasOpen && state.isOpen -> emptyList<CreatedOccurrence>().also { recurrences.onReopened(current) }
+                    else -> emptyList()
+                }
+            }
+        return outcome.map { created -> created.forEach { reminders.copy(it.templateId, it.id) } }
+    }
 
     override suspend fun delete(id: String): Outcome<Unit> = setDeleted(id, now())
 
     override suspend fun restore(id: String): Outcome<Unit> = setDeleted(id, null)
 
+    /** Deleting an occurrence also stops its series: otherwise the task would come back the next day. */
     private suspend fun setDeleted(id: String, deletedAt: Long?): Outcome<Unit> =
         writing {
             val affected = listOf(id) + tasks.selectChildrenIncludingDeleted(id).executeAsList()
             tasks.setDeleted(deletedAt = deletedAt, updatedAt = now(), id = id)
             affected.forEach(::recordTask)
+            tasks.selectById(id).executeAsOneOrNull()?.recurrence_id?.let {
+                if (deletedAt != null) recurrences.stop(it) else recurrences.resume(it)
+            }
         }
 
     override suspend fun addChecklistItem(taskId: String, title: String): Outcome<Unit> {
@@ -241,7 +273,7 @@ internal class SqlTaskRepository(
             category_id = details.categoryId,
             tier = details.tier.name,
         )
-        history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId())
+        history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
         recordTask(id)
         return id
     }
@@ -263,6 +295,13 @@ internal class SqlTaskRepository(
             SyncPayloads.checklistItem(row),
             SyncPayloads.VERSION,
         )
+    }
+
+    /** Moving a deadline that has already passed keeps the first one (spec §3 Overdue). */
+    private fun originalDueAfter(current: TaskRow, newDue: LocalDate?): String? {
+        val oldDue = current.due_date ?: return current.original_due_date
+        val moved = newDue?.toString() != oldDue && LocalDate.parse(oldDue) < clock.today()
+        return current.original_due_date ?: oldDue.takeIf { moved }
     }
 
     private fun validate(details: TaskDetails): Outcome.Failure? =
@@ -292,6 +331,7 @@ private fun Boolean.toLong(): Long = if (this) 1L else 0L
 private class TaskExtras(
     val progress: Map<String, Progress>,
     val tags: Map<String, List<Label>>,
+    val prerequisites: Map<String, Pair<Int, Int>>,
 )
 
 internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList()): Task =
@@ -314,4 +354,6 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
         categoryId = category_id,
         tags = tags,
         tier = Tier.fromStorage(tier),
+        recurrenceId = recurrence_id,
+        originalDueDate = original_due_date?.let(LocalDate::parse),
     )

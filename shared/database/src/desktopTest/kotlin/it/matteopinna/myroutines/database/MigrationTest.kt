@@ -116,5 +116,26 @@ class MigrationTest {
                 .size,
         )
         assertEquals(0, database.notificationEntryQueries.countUnread().executeAsOne())
+        assertEquals(
+            0,
+            database.taskRecurrenceQueries
+                .selectActive()
+                .executeAsList()
+                .size,
+        )
+        assertEquals(
+            0,
+            database.taskDependencyQueries
+                .selectActiveEdges()
+                .executeAsList()
+                .size,
+        )
+        assertEquals(
+            0,
+            database.taskQueries
+                .selectOverdue("2026-11-26")
+                .executeAsList()
+                .size,
+        )
     }
 }

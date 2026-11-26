@@ -294,6 +294,81 @@ class BackupServiceTest {
         }
 
     @Test
+    fun repeatingTasksAndDependenciesSurviveBackupAndRestore() =
+        runTest {
+            val service = service(this)
+            database.taskRecurrenceQueries.insert(
+                "s1",
+                "WEEKLY",
+                2,
+                5,
+                "SCHEDULE",
+                "2026-11-23",
+                "2026-12-07",
+                null,
+                null,
+                1,
+                0,
+                "SKIP",
+                90,
+                1,
+                1,
+            )
+            listOf("t1" to "s1", "t2" to null).forEach { (id, series) ->
+                database.taskQueries.insertOccurrence(
+                    id,
+                    null,
+                    "Attività $id",
+                    "",
+                    "TODO",
+                    0,
+                    0,
+                    "2026-11-23",
+                    0,
+                    null,
+                    null,
+                    0,
+                    null,
+                    1,
+                    1,
+                    null,
+                    null,
+                    "TARGET",
+                    series,
+                    series?.let { "2026-11-23" },
+                )
+            }
+            database.taskDependencyQueries.insert("d1", "t2", "t1", "STRICT", 1, 1)
+            val bytes = (service.exportJson() as Outcome.Success).value
+            // Children first: the restore must cope with any order of the foreign keys.
+            driver.execute(null, "DELETE FROM task_dependency", 0)
+            driver.execute(null, "DELETE FROM task", 0)
+            driver.execute(null, "DELETE FROM task_recurrence", 0)
+
+            val preview = (service.inspect(bytes) as BackupInspection.Ready).preview
+            assertTrue(preview.tables.any { it.table == "task_recurrence" && it.rows == 1L })
+            assertIs<Outcome.Success<Unit>>(service.restore(preview))
+
+            val series = database.taskRecurrenceQueries.selectById("s1").executeAsOne()
+            assertEquals("SKIP", series.missed)
+            assertEquals(90L, series.keep_days)
+            assertEquals(
+                "s1",
+                database.taskQueries
+                    .selectById("t1")
+                    .executeAsOne()
+                    .recurrence_id,
+            )
+            assertEquals(
+                "t1",
+                database.taskDependencyQueries
+                    .selectPrerequisites("t2")
+                    .executeAsOne()
+                    .other_id,
+            )
+        }
+
+    @Test
     fun remindersQuietHoursAndNotificationHistorySurviveBackupAndRestore() =
         runTest {
             val service = service(this)

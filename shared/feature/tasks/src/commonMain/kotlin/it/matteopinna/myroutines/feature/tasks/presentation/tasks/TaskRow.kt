@@ -25,11 +25,14 @@ import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.deps_blocked_row
+import it.matteopinna.myroutines.feature.tasks.resources.deps_waiting_row
 import it.matteopinna.myroutines.feature.tasks.resources.due_on
 import it.matteopinna.myroutines.feature.tasks.resources.planned_on
 import it.matteopinna.myroutines.feature.tasks.resources.priority_high
 import it.matteopinna.myroutines.feature.tasks.resources.priority_medium
 import it.matteopinna.myroutines.feature.tasks.resources.progress_of
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_row
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -83,6 +86,15 @@ fun TaskRow(
                             stringResource(Res.string.progress_of, task.progress.done, task.progress.total) to
                                 colors.onSurfaceVariant,
                         )
+                    }
+                    if (task.isBlocked) {
+                        add(stringResource(Res.string.deps_blocked_row, task.openStrict) to semantic.warning)
+                    } else if (task.state.isOpen && task.openRecommended > 0) {
+                        val waiting = stringResource(Res.string.deps_waiting_row, task.openRecommended)
+                        add(waiting to colors.onSurfaceVariant)
+                    }
+                    if (task.isRecurring) {
+                        add(stringResource(Res.string.repeat_row) to colors.onSurfaceVariant)
                     }
                     task.tags.forEach { add("#${it.name}" to labelColor(it.color)) }
                 }

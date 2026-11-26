@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.database.backup.AutomaticBackups
 import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
+import it.matteopinna.myroutines.feature.tasks.data.TaskMaintenance
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -38,11 +39,14 @@ class AppViewModel(
     private val appearanceRepository: AppearanceSettingsRepository,
     private val homeRepository: HomeSettingsRepository,
     private val automaticBackups: AutomaticBackups,
+    private val taskMaintenance: TaskMaintenance,
 ) : ViewModel(),
     SettingsActions {
     init {
         // Daily copy of the data, taken in the background at app start.
         viewModelScope.launch { automaticBackups.runIfDue() }
+        // New occurrences of repeating tasks and late deadlines, now and after each midnight.
+        viewModelScope.launch { taskMaintenance.runDaily() }
     }
 
     /** Null until the stored values are read: the start page depends on them. */

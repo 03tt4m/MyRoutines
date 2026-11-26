@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.today_agenda
@@ -41,6 +42,7 @@ fun TodayScreen(
     val viewModel = koinViewModel<TodayViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
+    BypassDialog(viewModel.actions)
     val spacing = AppTheme.spacing
 
     LazyColumn(
@@ -76,6 +78,17 @@ fun TodayScreen(
                 }
 
                 TodaySection.AGENDA -> {
+                    if (current.overdueProposal.isNotEmpty()) {
+                        item(key = "overdue") {
+                            OverdueCard(
+                                count = current.overdueProposal.size,
+                                onMoveToday = { viewModel.moveOverdue(0) },
+                                onMoveTomorrow = { viewModel.moveOverdue(1) },
+                                onLater = viewModel::dismissOverdue,
+                                modifier = Modifier.widthIn(max = 720.dp),
+                            )
+                        }
+                    }
                     if (current.agenda.isEmpty()) {
                         item(key = "empty") { EmptyState(stringResource(Res.string.today_empty)) }
                     } else {

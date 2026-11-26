@@ -9,6 +9,11 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Script `scripts/cloud-setup.sh` per preparare l'ambiente cloud (Android SDK, mirror Maven).
 
 ### Aggiunto
+- Attività ricorrenti: ogni giorno, settimana (anche in giorni scelti), mese o anno, ogni N. La prossima volta conta dal calendario o dal giorno in cui la finisci. Fine mai, a una data o dopo N volte. Ogni volta è un'attività a sé, con checklist (da rispuntare), tag e promemoria copiati.
+- Ripetizione, altre opzioni: crea in anticipo fino a 30 giorni, occorrenze rimaste indietro lasciate in ritardo o saltate da sole, quanto tenere le volte completate. Nell'editor: Salta questa volta e Non ripetere più. Annullare un completamento toglie la volta successiva appena creata.
+- Dipendenze tra attività: obbligatorie, consigliate o facoltative, più di una per attività. Le bloccate lo dicono nell'elenco e il Planner le lascia fuori. Completarle prima del tempo chiede conferma, con un motivo facoltativo che resta nella storia. Le dipendenze circolari vengono rifiutate.
+- Attività in ritardo: in Oggi un riquadro propone di spostarle a oggi o a domani. In Impostazioni si sceglie tra solo segnate, proponi di spostarle e spostale da sole (solo le scadenze flessibili). La prima scadenza resta salvata e si vede nell'editor.
+- Database versione 12 con migrazione: ripetizioni e dipendenze (sincronizzate), motivo nei cambi di stato, prima scadenza. Backup ed export CSV le coprono.
 - Promemoria su attività (scadenza o giorno pianificato), eventi del calendario e routine: anche più di uno per elemento, con anticipo libero fino a una settimana ("10 minuti prima", "il giorno prima alle 9:00"). Le attività completate, gli eventi eliminati e le routine già fatte o saltate quel giorno non suonano.
 - Ore di silenzio: più fasce, anche a cavallo della mezzanotte, con i giorni della settimana. In silenzio i promemoria arrivano senza suono; quelli segnati come importanti suonano comunque.
 - Centro notifiche (sezione Notifiche): storico per giorno con filtri Tutte, Da leggere e Rinviate, azioni Completa, Rinvia (tra 10 minuti, un'ora, tre ore o domani) e Apri, e l'elenco dei promemoria in arrivo nelle prossime 24 ore. Ci finiscono anche gli avvisi del timer. Lo storico resta 60 giorni.
