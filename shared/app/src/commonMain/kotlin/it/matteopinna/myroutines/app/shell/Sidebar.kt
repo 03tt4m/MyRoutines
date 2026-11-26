@@ -16,10 +16,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,13 +34,21 @@ import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.app_name
 import it.matteopinna.myroutines.app.resources.capture
+import it.matteopinna.myroutines.app.resources.search
+import it.matteopinna.myroutines.app.resources.search_shortcut
 import org.jetbrains.compose.resources.stringResource
 
 private val SIDEBAR_WIDTH = 232.dp
 private val SIDEBAR_COMPACT_WIDTH = 72.dp
 
 @Composable
-internal fun Sidebar(current: Destination, compact: Boolean, onSelect: (Destination) -> Unit, onCapture: () -> Unit) {
+internal fun Sidebar(
+    current: Destination,
+    compact: Boolean,
+    onSelect: (Destination) -> Unit,
+    onCapture: () -> Unit,
+    onSearch: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier =
@@ -67,6 +78,18 @@ internal fun Sidebar(current: Destination, compact: Boolean, onSelect: (Destinat
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(Res.string.capture))
+            }
+        }
+        if (compact) {
+            IconButton(onClick = onSearch, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Icon(Icons.Rounded.Search, contentDescription = stringResource(Res.string.search))
+            }
+        } else {
+            OutlinedButton(onClick = onSearch, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.search), modifier = Modifier.weight(1f))
+                Text(stringResource(Res.string.search_shortcut), color = colors.onSurfaceVariant)
             }
         }
         Destination.entries.filter { it.onDesktop }.groupBy { it.group }.forEach { (group, destinations) ->

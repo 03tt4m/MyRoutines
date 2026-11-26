@@ -29,7 +29,7 @@ Step autonomi (non servono dati o account di Matteo):
 | Step | Spec | Ambito | Migrazione | Modello | Quando |
 |---|---|---|---|---|---|
 | 12 Promemoria e centro notifiche | §13 | promemoria multipli su attività, eventi e routine, rinvio, ore di silenzio, storico; allarmi Android e notifiche Windows riusando lo step 3b | sì, `10.sqm` (DB 11) | Opus | in corso |
-| 14 Ricerca e Command Palette | §11 | ricerca su attività, progetti, routine, eventi, obiettivi, registro; Ctrl+K su Windows, azioni rapide su Android | no | Sonnet | PR #19 in revisione |
+| 14 Ricerca e Command Palette | §11 | `shared/feature/search`, query LIKE in `Search.sq`; Ctrl+K su Windows, lente su Android. Rimandati: apertura diretta del dettaglio per i tipi diversi da attività, FTS, azioni sull'elemento | no | Sonnet | PR #19 in revisione |
 | 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | dopo il 12 |
 | 16 Impostazioni e personalizzazione | §11, §12 | hub cercabile, temi (anche AMOLED), densità, Home personalizzabile | forse | Sonnet | dopo il 14 |
 

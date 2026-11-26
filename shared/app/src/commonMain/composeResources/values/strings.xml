@@ -20,6 +20,10 @@
     <string name="destination_settings">Impostazioni</string>
     <string name="destination_menu">Menu</string>
     <string name="capture">Annota</string>
+    <string name="search">Cerca</string>
+    <string name="search_shortcut">Ctrl+K</string>
+    <string name="command_capture">Annota al volo</string>
+    <string name="command_capture_keywords">nuova attività inbox appunto</string>
 
     <string name="empty_inbox">L\'Inbox raccoglie tutto quello che annoti al volo. Lo trasformi in attività quando hai tempo.</string>
 
