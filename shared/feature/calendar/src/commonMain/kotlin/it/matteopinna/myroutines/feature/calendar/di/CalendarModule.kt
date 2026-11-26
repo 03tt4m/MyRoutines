@@ -3,14 +3,18 @@ package it.matteopinna.myroutines.feature.calendar.di
 import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
 import it.matteopinna.myroutines.feature.calendar.data.SqlEventRepository
 import it.matteopinna.myroutines.feature.calendar.data.SqlPlannerSource
+import it.matteopinna.myroutines.feature.calendar.data.SqlReviewRepository
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
+import it.matteopinna.myroutines.feature.calendar.domain.ReviewRepository
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.EventEditorViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.binds
@@ -21,8 +25,11 @@ val calendarModule =
         single<EventRepository> { SqlEventRepository(get(), get(), get(), get(), get()) }
         single { SqlCalendarFeed(get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single<PlannerSource> { SqlPlannerSource(get(), get(), get()) }
+        single<ReviewRepository> { SqlReviewRepository(get(), get(), get(), get(), get(), get()) }
         viewModelOf(::CalendarViewModel)
         viewModelOf(::PlannerViewModel)
+        viewModelOf(::DayReviewViewModel)
+        viewModelOf(::WeekPlanViewModel)
         viewModelOf(::TodayEventsViewModel)
         viewModel { (eventId: String, occurrence: String, newStart: String) ->
             EventEditorViewModel(eventId, occurrence, newStart, get(), get(), get())

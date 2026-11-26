@@ -4,6 +4,10 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
+import it.matteopinna.myroutines.feature.calendar.domain.review.LoggedActivity
+import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
+import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewKind
+import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewTask
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -73,4 +77,21 @@ interface PlannerSource {
     fun observeAvailability(profile: DayProfile): Flow<Availability>
 
     suspend fun setAvailability(profile: DayProfile, availability: Availability)
+}
+
+/** Daily review and weekly planning: what happened, the saved reviews, and moving tasks between days. */
+interface ReviewRepository {
+    fun observe(kind: ReviewKind, periodStart: LocalDate): Flow<PlanReview?>
+
+    suspend fun save(review: PlanReview): Outcome<Unit>
+
+    fun observeTasks(day: LocalDate, zone: TimeZone): Flow<List<ReviewTask>>
+
+    fun observeActivity(day: LocalDate, zone: TimeZone): Flow<List<LoggedActivity>>
+
+    /** Minutes of the Planner's blocks on [day]. */
+    fun observePlannedMinutes(day: LocalDate): Flow<Int>
+
+    /** Sets the planned day of each task (null clears it), in one transaction. */
+    suspend fun setPlannedDates(changes: Map<String, LocalDate?>): Outcome<Unit>
 }

@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
+import it.matteopinna.myroutines.feature.calendar.domain.PLAN_BUSY_TYPES
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
@@ -54,9 +55,6 @@ private const val STOP_TIMEOUT_MS = 5_000L
 private const val TICK_MS = 30_000L
 private const val MINUTES_PER_DAY = 24 * 60
 private const val ROUND_MINUTES = 5
-
-/** Commitments that take time away from the plan. Deadlines and actual activity do not. */
-private val BUSY_TYPES = setOf(ItemType.EVENT, ItemType.BLOCK, ItemType.BUFFER, ItemType.TRAVEL, ItemType.ROUTINE)
 
 data class PlannerUiState(
     val day: LocalDate,
@@ -155,7 +153,7 @@ class PlannerViewModel(
                 }.mapNotNullTo(mutableSetOf()) { it.taskId }
         val busy =
             (eventItems + data.others)
-                .filter { !it.allDay && it.type in BUSY_TYPES && it.touches(day) }
+                .filter { !it.allDay && it.type in PLAN_BUSY_TYPES && it.touches(day) }
                 .map { it.minutesOn(day) }
         val scored =
             candidates

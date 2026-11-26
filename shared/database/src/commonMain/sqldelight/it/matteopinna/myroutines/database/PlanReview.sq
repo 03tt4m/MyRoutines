@@ -1,0 +1,34 @@
+-- Daily reviews and weekly plans (spec §7). kind: DAY or WEEK. period_start: the day, or the Monday of the
+-- week, as yyyy-MM-dd. state: DONE or SKIPPED. rating: 1..5 or NULL.
+CREATE TABLE plan_review (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    period_start TEXT NOT NULL,
+    state TEXT NOT NULL,
+    rating INTEGER,
+    note TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE UNIQUE INDEX plan_review_period ON plan_review(kind, period_start);
+
+selectFor:
+SELECT * FROM plan_review WHERE kind = ? AND period_start = ? AND deleted_at IS NULL;
+
+selectByPeriod:
+SELECT * FROM plan_review WHERE kind = ? AND period_start = ?;
+
+selectById:
+SELECT * FROM plan_review WHERE id = ?;
+
+insert:
+INSERT INTO plan_review(id, kind, period_start, state, rating, note, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE plan_review SET
+    state = :state, rating = :rating, note = :note, deleted_at = NULL, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;

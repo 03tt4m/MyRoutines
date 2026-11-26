@@ -7,6 +7,9 @@ import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.ledger.ActivityLedger
+import it.matteopinna.myroutines.database.ledger.LedgerEntry
+import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
@@ -16,6 +19,11 @@ import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlanTier
+import it.matteopinna.myroutines.feature.calendar.domain.review.DayReview
+import it.matteopinna.myroutines.feature.calendar.domain.review.EstimateCheck
+import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
+import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewKind
+import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +42,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class SqlCalendarRepositoriesTest {
@@ -294,7 +303,153 @@ class SqlCalendarRepositoriesTest {
             assertEquals(DayProfile.STUDY, source.observeProfile(monday).first())
             assertEquals(shorter, source.observeAvailability(DayProfile.STUDY).first())
         }
+
+    @Test
+    fun reviewSeesPlannedDoneMissedAndSpontaneousWork() =
+        runTest {
+            val start = clock.now().toEpochMilliseconds()
+
+            fun insert(id: String, planned: String? = null, due: String? = null, estimate: Long? = null) =
+                database.taskQueries.insert(
+                    id,
+                    null,
+                    id,
+                    "",
+                    "TODO",
+                    0,
+                    0,
+                    due,
+                    0,
+                    planned,
+                    estimate,
+                    0,
+                    null,
+                    start,
+                    start,
+                    null,
+                    null,
+                    "TARGET",
+                )
+
+            fun complete(id: String) =
+                database.taskQueries.updateState(
+                    state = "COMPLETED",
+                    completedAt = start + 10 * HOUR_MS,
+                    updatedAt = start,
+                    id = id,
+                )
+            insert("planned", planned = "2026-11-02")
+            insert("done", planned = "2026-11-02", estimate = 30)
+            insert("blocked")
+            insert("due", due = "2026-11-02")
+            insert("extra")
+            insert("later", planned = "2026-11-03")
+            complete("done")
+            complete("extra")
+            events.replacePlannerBlocks(
+                monday,
+                0,
+                listOf(
+                    CalendarEvent(
+                        id = "",
+                        title = "blocked",
+                        startDate = monday,
+                        startTime = LocalTime(9, 0),
+                        endTime = LocalTime(10, 0),
+                        kind = EventKind.BLOCK,
+                        timeZone = rome,
+                        taskId = "blocked",
+                    ),
+                ),
+            )
+            val ledger = ActivityLedger(database, outbox, ids, clock)
+
+            fun log(title: String, task: String?, minutes: Int, source: String) =
+                ledger.insert(
+                    LedgerEntry(
+                        source = source,
+                        title = title,
+                        startedAt = Instant.fromEpochMilliseconds(start + 9 * HOUR_MS),
+                        endedAt = Instant.fromEpochMilliseconds(start + 9 * HOUR_MS + minutes * MINUTE_MS),
+                        duration = minutes.minutes,
+                        pause = 0.minutes,
+                        outcome = "COMPLETED",
+                        taskId = task,
+                        interruptions = 1,
+                    ),
+                )
+            log("done", "done", 45, "TIMER")
+            log("Telefonata", null, 20, "MANUAL")
+            val reviews =
+                SqlReviewRepository(database, outbox, TaskSync(database, outbox, clock), ids, clock, dispatchers)
+
+            val summary =
+                DayReview.summarize(
+                    day = monday,
+                    tasks = reviews.observeTasks(monday, rome).first(),
+                    activity = reviews.observeActivity(monday, rome).first(),
+                    plannedMinutes = reviews.observePlannedMinutes(monday).first(),
+                    routinesDone = 0,
+                    routinesExpected = 0,
+                )
+
+            assertEquals(setOf("planned", "done", "blocked"), summary.planned.mapTo(mutableSetOf()) { it.id })
+            assertEquals(setOf("planned", "blocked", "due"), summary.missed.mapTo(mutableSetOf()) { it.id })
+            assertEquals(listOf("extra"), summary.unplannedDone.map { it.id })
+            assertEquals(listOf("Telefonata"), summary.spontaneous.map { it.title })
+            assertEquals(listOf(EstimateCheck("done", 30, 45)), summary.estimates)
+            assertEquals(60, summary.plannedMinutes)
+            assertEquals(65, summary.trackedMinutes)
+            assertEquals(45, summary.focusMinutes)
+            assertEquals(2, summary.interruptions)
+        }
+
+    @Test
+    fun reviewIsSavedOncePerDayAndTasksMoveWithSync() =
+        runTest {
+            val now = clock.now().toEpochMilliseconds()
+            database.taskQueries.insert(
+                "t1",
+                null,
+                "Esercizi",
+                "",
+                "TODO",
+                0,
+                0,
+                null,
+                0,
+                "2026-11-02",
+                null,
+                0,
+                null,
+                now,
+                now,
+                null,
+                null,
+                "TARGET",
+            )
+            val reviews =
+                SqlReviewRepository(database, outbox, TaskSync(database, outbox, clock), ids, clock, dispatchers)
+
+            reviews.save(PlanReview(ReviewKind.DAY, monday, ReviewState.SKIPPED))
+            reviews.save(PlanReview(ReviewKind.DAY, monday, ReviewState.DONE, rating = 4, note = " Bene "))
+            assertEquals(
+                PlanReview(ReviewKind.DAY, monday, ReviewState.DONE, 4, "Bene"),
+                reviews.observe(ReviewKind.DAY, monday).first(),
+            )
+            assertNull(reviews.observe(ReviewKind.WEEK, monday).first())
+            assertIs<Outcome.Failure>(reviews.save(PlanReview(ReviewKind.DAY, monday, ReviewState.DONE, rating = 9)))
+
+            reviews.setPlannedDates(mapOf("t1" to LocalDate(2026, 11, 3)))
+            val task = database.taskQueries.selectById("t1").executeAsOne()
+            assertEquals("2026-11-03", task.planned_date)
+            assertEquals(2L, task.version)
+            assertEquals(3L, database.syncOutboxQueries.countPending().executeAsOne())
+        }
 }
+
+private const val MINUTE_MS = 60_000L
+private const val HOUR_MS = 60 * MINUTE_MS
 
 private class FakeSettings : KeyValueStore {
     private val values = MutableStateFlow<Map<String, String>>(emptyMap())

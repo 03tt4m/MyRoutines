@@ -33,6 +33,9 @@ enum class ItemType(
     ACTIVITY(CalendarLayer.ACTIVITY),
 }
 
+/** Commitments that take time away from a plan. Deadlines and actual activity do not. */
+val PLAN_BUSY_TYPES = setOf(ItemType.EVENT, ItemType.BLOCK, ItemType.BUFFER, ItemType.TRAVEL, ItemType.ROUTINE)
+
 /** What a calendar item opens. */
 sealed interface ItemRef {
     data class Event(

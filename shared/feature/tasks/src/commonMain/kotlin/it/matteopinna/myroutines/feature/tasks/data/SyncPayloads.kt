@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.database.Checklist_item
 import it.matteopinna.myroutines.database.Inbox_item
 import it.matteopinna.myroutines.database.Tag
 import it.matteopinna.myroutines.database.Task_tag
+import it.matteopinna.myroutines.database.task.TaskSync
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import it.matteopinna.myroutines.database.Project as ProjectRow
@@ -12,7 +13,7 @@ import it.matteopinna.myroutines.database.Task as TaskRow
 
 /** Versioned sync DTOs, kept apart from both the domain model and the local schema (spec §15). */
 internal object SyncPayloads {
-    const val TASK = "task"
+    const val TASK = TaskSync.ENTITY
     const val CHECKLIST_ITEM = "checklist_item"
     const val INBOX_ITEM = "inbox_item"
     const val PROJECT = "project"
@@ -20,37 +21,12 @@ internal object SyncPayloads {
     const val TAG = "tag"
     const val TASK_TAG = "task_tag"
 
-    /** 2: tasks carry projectId and categoryId; projects, categories and tags added. */
-    const val VERSION = 3L
+    /** 2: tasks carry projectId and categoryId; projects, categories and tags added. 3: task tier. */
+    const val VERSION = TaskSync.PAYLOAD_VERSION
 
     private val json = Json { encodeDefaults = true }
 
-    fun task(row: TaskRow): String =
-        json.encodeToString(
-            TaskPayload(
-                id = row.id,
-                parentId = row.parent_id,
-                title = row.title,
-                notes = row.notes,
-                state = row.state,
-                priority = row.priority,
-                asap = row.asap != 0L,
-                dueDate = row.due_date,
-                hardDeadline = row.hard_deadline != 0L,
-                plannedDate = row.planned_date,
-                estimateMinutes = row.estimate_minutes,
-                position = row.position,
-                sourceInboxId = row.source_inbox_id,
-                createdAt = row.created_at,
-                updatedAt = row.updated_at,
-                completedAt = row.completed_at,
-                deletedAt = row.deleted_at,
-                version = row.version,
-                projectId = row.project_id,
-                categoryId = row.category_id,
-                tier = row.tier,
-            ),
-        )
+    fun task(row: TaskRow): String = TaskSync.payload(row)
 
     fun project(row: ProjectRow): String =
         json.encodeToString(
@@ -125,31 +101,6 @@ internal object SyncPayloads {
             ),
         )
 }
-
-@Serializable
-internal data class TaskPayload(
-    val id: String,
-    val parentId: String?,
-    val title: String,
-    val notes: String,
-    val state: String,
-    val priority: Long,
-    val asap: Boolean,
-    val dueDate: String?,
-    val hardDeadline: Boolean,
-    val plannedDate: String?,
-    val estimateMinutes: Long?,
-    val position: Long,
-    val sourceInboxId: String?,
-    val createdAt: Long,
-    val updatedAt: Long,
-    val completedAt: Long?,
-    val deletedAt: Long?,
-    val version: Long,
-    val projectId: String?,
-    val categoryId: String?,
-    val tier: String,
-)
 
 @Serializable
 internal data class ProjectPayload(
