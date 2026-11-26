@@ -24,7 +24,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 14 | Ricerca universale e Command Palette (Ctrl+K su Windows) | #19 | 10 |
 | 16 | Impostazioni cercabili, temi (anche AMOLED), densità, Home personalizzabile; KeyValueStore con scope DEVICE/SHARED | #23 | 10 |
 | 12 | Promemoria su attività, eventi e routine, ore di silenzio, centro notifiche (`shared/notifications`, ADR 0005) | #21 | 11 |
-| 13 | Attività ricorrenti, dipendenze, gestione del ritardo (ADR 0006) | in revisione | 12 |
+| 13 | Attività ricorrenti, dipendenze, gestione del ritardo (ADR 0006) | #29 | 12 |
 
 ## Da fare
 
@@ -73,3 +73,4 @@ Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali
 ## Test manuali pendenti (Matteo)
 
 - Step 12: promemoria Android ad app chiusa e schermo spento, dopo un riavvio, azioni Completa e Rinvia dalla notifica; toast e suono dalla tray su Windows.
+- Step 13: ripetizione di un'attività (completa, annulla, salta, non ripetere più), conferma su un'attività bloccata, riquadro del ritardo in Oggi, impostazione "Spostale da sole" alla prima apertura del giorno.
