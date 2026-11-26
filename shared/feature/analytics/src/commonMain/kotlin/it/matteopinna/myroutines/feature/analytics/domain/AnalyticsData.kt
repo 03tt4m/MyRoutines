@@ -110,6 +110,34 @@ data class DayReviewRecord(
     val rating: Int?,
 )
 
+enum class GoalEventType {
+    COMPLETED,
+    ABANDONED,
+    RESIZED,
+    PAUSED,
+    OTHER,
+    ;
+
+    companion object {
+        fun fromStorage(value: String): GoalEventType = entries.firstOrNull { it.name == value } ?: OTHER
+    }
+}
+
+/** Something that happened to a goal (spec §9 history). */
+data class GoalEventRecord(
+    val goalId: String,
+    val title: String,
+    val type: GoalEventType,
+    val day: LocalDate,
+)
+
+/** A milestone ticked by hand. */
+data class MilestoneRecord(
+    val title: String,
+    val goalTitle: String,
+    val day: LocalDate,
+)
+
 /** Everything Statistics reads for one period. */
 data class AnalyticsData(
     val activities: List<ActivityRecord> = emptyList(),
@@ -118,4 +146,7 @@ data class AnalyticsData(
     val blocks: List<PlannedBlock> = emptyList(),
     val runs: List<RoutineRunRecord> = emptyList(),
     val reviews: List<DayReviewRecord> = emptyList(),
+    val goalEvents: List<GoalEventRecord> = emptyList(),
+    val milestones: List<MilestoneRecord> = emptyList(),
+    val activeGoals: Int = 0,
 )

@@ -17,16 +17,21 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 7 | Planner giornaliero, livelli Essenziale/Normale/Facoltativa | #9 | 8 |
 | 8 | Revisione della giornata, pianificazione della settimana | #10 | 9 |
 | 9 | Obiettivi e tappe (`shared/feature/goals`): progresso dal registro, previsione, rischio spiegato, storico | #13 | 10 |
-| 11 | Backup JSON, ripristino verificato, copie automatiche e prima delle migrazioni, export CSV (ADR 0004) | in revisione | invariato |
+| 11 | Backup JSON, ripristino verificato, copie automatiche e prima delle migrazioni, export CSV (ADR 0004) | #14 | 10 |
+| 10 | Statistiche (`shared/feature/analytics`): periodi, confronto, drill-down, Focus, piano contro realtà, routine, suggerimenti | #15 | 10 |
+| CI | Job paralleli con path filter, `scripts/cloud-setup.sh` | #16 | - |
+| 15 | Obiettivi in Oggi (slot `goals` di TodayScreen) e nelle statistiche | #18 | 10 |
 
 ## Da fare
 
 Step autonomi (non servono dati o account di Matteo):
 
-| Step | Spec | Modulo | Migrazione | Parallelizzabile |
-|---|---|---|---|---|
-| 10 Analytics | §10, C8 | nuovo `shared/feature/analytics`: periodi, confronto, drill-down, Focus, piano contro realtà, routine, suggerimenti | no | PR in corso (thread Sonnet) |
-| 12 Promemoria e centro notifiche | §13 | nuovo `shared/notifications` (ADR 0005) + sorgenti in tasks, calendar, routines | sì, `10.sqm` (DB 11) | PR in corso (thread Opus) |
+| Step | Spec | Ambito | Migrazione | Modello | Quando |
+|---|---|---|---|---|---|
+| 12 Promemoria e centro notifiche | §13 | modulo `shared/notifications` (ADR 0005): promemoria multipli su attività, eventi e routine, rinvio, ore di silenzio, centro notifiche; allarmi esatti Android, tray Windows | sì, `10.sqm` (DB 11) | Opus | PR in revisione |
+| 14 Ricerca e Command Palette | §11 | ricerca su attività, progetti, routine, eventi, obiettivi, registro; Ctrl+K su Windows, azioni rapide su Android | no | Sonnet | PR #19 in revisione |
+| 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | dopo il 12 |
+| 16 Impostazioni e personalizzazione | §11, §12 | hub cercabile, temi (anche AMOLED), densità, Home personalizzabile | forse | Sonnet | dopo il 14 |
 
 Step che richiedono Matteo:
 
@@ -37,7 +42,7 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
 - Tipi consistenza, risultato, percentuale e composti; criteri AND/OR annidati; sotto-obiettivi; livelli bonus e massimo.
 - Collegamenti per tag e modelli, regole automatiche di collegamento; tappe condizionali.
-- Integrazione con Planner (blocchi per gli obiettivi a rischio), Oggi e Analytics; widget personalizzabili della dashboard.
+- Integrazione con Planner (blocchi per gli obiettivi a rischio); widget personalizzabili della dashboard.
 
 ## Modelli (regola di Matteo, 2026-11-26)
 

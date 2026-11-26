@@ -77,6 +77,9 @@ import it.matteopinna.myroutines.feature.analytics.resources.focus_sessions
 import it.matteopinna.myroutines.feature.analytics.resources.go_next
 import it.matteopinna.myroutines.feature.analytics.resources.go_previous
 import it.matteopinna.myroutines.feature.analytics.resources.go_today
+import it.matteopinna.myroutines.feature.analytics.resources.goals_changes
+import it.matteopinna.myroutines.feature.analytics.resources.goals_completed
+import it.matteopinna.myroutines.feature.analytics.resources.goals_row
 import it.matteopinna.myroutines.feature.analytics.resources.insight_dismiss
 import it.matteopinna.myroutines.feature.analytics.resources.insight_mute
 import it.matteopinna.myroutines.feature.analytics.resources.insight_why
@@ -101,6 +104,7 @@ import it.matteopinna.myroutines.feature.analytics.resources.routine_detail
 import it.matteopinna.myroutines.feature.analytics.resources.routine_row
 import it.matteopinna.myroutines.feature.analytics.resources.section_breakdown
 import it.matteopinna.myroutines.feature.analytics.resources.section_focus
+import it.matteopinna.myroutines.feature.analytics.resources.section_goals
 import it.matteopinna.myroutines.feature.analytics.resources.section_heatmap
 import it.matteopinna.myroutines.feature.analytics.resources.section_insights
 import it.matteopinna.myroutines.feature.analytics.resources.section_plan
@@ -219,6 +223,7 @@ private fun LazyListScope.content(state: StatisticsUiState, viewModel: Statistic
     item(key = "focus") { FocusSection(report) }
     item(key = "plan") { PlanSection(report) }
     if (report.routines.isNotEmpty()) item(key = "routines") { RoutinesSection(report) }
+    if (!report.goals.isEmpty) item(key = "goals") { GoalsSection(report) }
     if (report.reviews.closedDays + report.reviews.skippedDays > 0) item(key = "reviews") { ReviewsSection(report) }
 }
 
@@ -646,6 +651,27 @@ private fun RoutinesSection(report: Report) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun GoalsSection(report: Report) {
+    SectionHeader(stringResource(Res.string.section_goals))
+    val goals = report.goals
+    Card {
+        Text(
+            stringResource(Res.string.goals_row, goals.active, goals.completed.size, goals.abandoned),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        goals.completed.forEach { Line(it, stringResource(Res.string.goals_completed)) }
+        if (goals.resized + goals.paused > 0) {
+            Text(
+                stringResource(Res.string.goals_changes, goals.resized, goals.paused),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        goals.milestones.forEach { Line(it.title, it.goalTitle) }
     }
 }
 

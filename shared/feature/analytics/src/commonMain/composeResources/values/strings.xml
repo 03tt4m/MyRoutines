@@ -36,6 +36,7 @@
     <string name="section_focus">Focus e interruzioni</string>
     <string name="section_plan">Piano e realtà</string>
     <string name="section_routines">Routine</string>
+    <string name="section_goals">Obiettivi</string>
     <string name="section_reviews">Revisioni della giornata</string>
 
     <string name="insights_hidden">Hai nascosto i suggerimenti.</string>
@@ -115,4 +116,8 @@
 
     <string name="reviews_row">Giornate chiuse %1$d, saltate %2$d</string>
     <string name="reviews_rating">Voto medio %1$s su 5</string>
+
+    <string name="goals_row">Attivi %1$d, raggiunti nel periodo %2$d, lasciati %3$d</string>
+    <string name="goals_completed">raggiunto</string>
+    <string name="goals_changes">Ridimensionati %1$d, messi in pausa %2$d</string>
 </resources>

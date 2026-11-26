@@ -181,7 +181,7 @@ private fun GoalList(
 }
 
 @Composable
-private fun GoalRow(status: GoalStatus, selected: Boolean, today: LocalDate, onOpen: () -> Unit) {
+internal fun GoalRow(status: GoalStatus, selected: Boolean, today: LocalDate, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val goal = status.goal
     val riskColor = status.risk.level.color()

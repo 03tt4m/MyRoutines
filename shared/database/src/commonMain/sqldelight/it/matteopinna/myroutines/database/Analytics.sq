@@ -49,3 +49,22 @@ dayReviewsInRange:
 SELECT period_start, state, rating
 FROM plan_review
 WHERE deleted_at IS NULL AND kind = 'DAY' AND period_start >= :fromDay AND period_start <= :toDay;
+
+-- Goal history in a range: what happened to goals (completed, abandoned, resized...). Deleted goals are left out.
+goalEventsInRange:
+SELECT e.goal_id, g.title, e.kind, e.happened_at
+FROM goal_event e
+JOIN goal g ON g.id = e.goal_id AND g.deleted_at IS NULL
+WHERE e.happened_at >= :from AND e.happened_at < :to
+ORDER BY e.happened_at;
+
+-- Milestones ticked in a range. Those reached through progress have no reached_at: they are not counted here.
+milestonesReachedInRange:
+SELECT m.title, g.title AS goal_title, m.reached_at
+FROM goal_milestone m
+JOIN goal g ON g.id = m.goal_id AND g.deleted_at IS NULL
+WHERE m.deleted_at IS NULL AND m.reached_at >= :from AND m.reached_at < :to
+ORDER BY m.reached_at;
+
+activeGoalCount:
+SELECT count(*) FROM goal WHERE deleted_at IS NULL AND state = 'ACTIVE';

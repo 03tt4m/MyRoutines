@@ -265,4 +265,28 @@ class StatisticsTest {
         estimate: Int? = null,
         trackedMin: Int = 0,
     ) = TaskRecord(id, "Task $id", done, completedOn, plannedDate, dueDate, estimate, trackedMin * minute)
+
+    @Test
+    fun goalsCountWhatHappenedInThePeriodOnly() {
+        val inside = LocalDate(2026, 11, 24)
+        val outside = LocalDate(2026, 10, 1)
+        val data =
+            AnalyticsData(
+                goalEvents =
+                    listOf(
+                        GoalEventRecord("a", "Studiare", GoalEventType.COMPLETED, inside),
+                        GoalEventRecord("b", "Correre", GoalEventType.ABANDONED, inside),
+                        GoalEventRecord("b", "Correre", GoalEventType.RESIZED, inside),
+                        GoalEventRecord("c", "Leggere", GoalEventType.COMPLETED, outside),
+                    ),
+                milestones = listOf(MilestoneRecord("Prima parte", "Studiare", inside)),
+                activeGoals = 2,
+            )
+        val stats = Statistics.goals(Period.of(PeriodKind.WEEK, inside), data)
+        assertEquals(listOf("Studiare"), stats.completed)
+        assertEquals(1, stats.abandoned)
+        assertEquals(1, stats.resized)
+        assertEquals(2, stats.active)
+        assertEquals(1, stats.milestones.size)
+    }
 }
