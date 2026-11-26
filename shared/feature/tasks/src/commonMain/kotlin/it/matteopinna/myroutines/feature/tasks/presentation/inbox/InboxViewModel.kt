@@ -1,0 +1,74 @@
+package it.matteopinna.myroutines.feature.tasks.presentation.inbox
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
+import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
+import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
+import it.matteopinna.myroutines.feature.tasks.presentation.common.MessageQueue
+import it.matteopinna.myroutines.feature.tasks.presentation.common.UserMessage
+import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.inbox_converted
+import it.matteopinna.myroutines.feature.tasks.resources.inbox_deleted
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+class InboxViewModel(
+    private val inbox: InboxRepository,
+    private val tasks: TaskRepository,
+) : ViewModel() {
+    private val queue = MessageQueue()
+    val messages = queue.messages
+
+    val items: StateFlow<List<InboxItem>?> =
+        inbox
+            .observeOpen()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    fun capture(text: String) {
+        viewModelScope.launch { queue.reportFailure(inbox.capture(text)) }
+    }
+
+    fun edit(item: InboxItem, text: String) {
+        viewModelScope.launch { queue.reportFailure(inbox.updateText(item.id, text)) }
+    }
+
+    fun convertToTask(item: InboxItem) {
+        viewModelScope.launch {
+            val outcome = tasks.createFromInbox(item.id, TaskDetails(title = item.rawText))
+            if (outcome is Outcome.Success) {
+                queue.send(UserMessage(Res.string.inbox_converted, undo = { undoConversion(item.id, outcome.value) }))
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    fun delete(item: InboxItem) {
+        viewModelScope.launch {
+            val outcome = inbox.delete(item.id)
+            if (outcome is Outcome.Success) {
+                queue.send(UserMessage(Res.string.inbox_deleted, undo = { restore(item.id) }))
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    private fun restore(id: String) {
+        viewModelScope.launch { queue.reportFailure(inbox.restore(id)) }
+    }
+
+    private fun undoConversion(inboxId: String, taskId: String) {
+        viewModelScope.launch {
+            queue.reportFailure(tasks.delete(taskId))
+            queue.reportFailure(inbox.reopen(inboxId))
+        }
+    }
+}
+
+internal const val STOP_TIMEOUT_MS = 5_000L

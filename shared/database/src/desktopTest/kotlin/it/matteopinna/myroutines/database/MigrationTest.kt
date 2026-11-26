@@ -1,0 +1,26 @@
+package it.matteopinna.myroutines.database
+
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class MigrationTest {
+    @Test
+    fun migratingFromVersion1CreatesTheTaskTables() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        // Version 1 schema as shipped in 0.1.0-alpha.1.
+        driver.execute(
+            null,
+            "CREATE TABLE app_setting (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)",
+            0,
+        )
+        driver.execute(null, "INSERT INTO app_setting VALUES ('appearance.theme_mode', 'DARK', 1)", 0)
+
+        MyRoutinesDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = MyRoutinesDatabase.Schema.version)
+        val database = MyRoutinesDatabase(driver)
+
+        database.inboxItemQueries.insert("i1", "Comprare il latte", "QUICK_CAPTURE", 1, 1)
+        assertEquals(1, database.inboxItemQueries.countOpen().executeAsOne())
+        assertEquals("DARK", database.appSettingQueries.selectValue("appearance.theme_mode").executeAsOne())
+    }
+}

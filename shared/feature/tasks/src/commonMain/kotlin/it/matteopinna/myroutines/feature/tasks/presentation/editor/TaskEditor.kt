@@ -1,0 +1,197 @@
+package it.matteopinna.myroutines.feature.tasks.presentation.editor
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.presentation.common.ShowMessages
+import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.close
+import it.matteopinna.myroutines.feature.tasks.resources.editor_asap
+import it.matteopinna.myroutines.feature.tasks.resources.editor_asap_hint
+import it.matteopinna.myroutines.feature.tasks.resources.editor_delete
+import it.matteopinna.myroutines.feature.tasks.resources.editor_due
+import it.matteopinna.myroutines.feature.tasks.resources.editor_estimate
+import it.matteopinna.myroutines.feature.tasks.resources.editor_hard_deadline
+import it.matteopinna.myroutines.feature.tasks.resources.editor_notes
+import it.matteopinna.myroutines.feature.tasks.resources.editor_planned
+import it.matteopinna.myroutines.feature.tasks.resources.editor_title
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+/** Full task editor. Every change is saved as it happens; there is no "Salva" button. */
+@Composable
+fun TaskEditor(taskId: String, onClose: () -> Unit, onOpenSubtask: (String) -> Unit, modifier: Modifier = Modifier) {
+    val viewModel = koinViewModel<TaskEditorViewModel>(key = "task-editor-$taskId") { parametersOf(taskId) }
+    val task by viewModel.task.collectAsStateWithLifecycle()
+    val draft by viewModel.draft.collectAsStateWithLifecycle()
+    val checklist by viewModel.checklist.collectAsStateWithLifecycle()
+    val subtasks by viewModel.subtasks.collectAsStateWithLifecycle()
+    ShowMessages(viewModel.messages)
+    DisposableEffect(viewModel) { onDispose { viewModel.flush() } }
+
+    val current = draft ?: return
+    val loadedTask = task ?: return
+    val spacing = AppTheme.spacing
+    val update: (TaskDetails) -> Unit = { viewModel.update(it) }
+
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.pageHorizontal, vertical = spacing.pageTop)
+                .widthIn(max = 760.dp),
+        verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onClose) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
+            }
+            Row(Modifier.weight(1f)) {}
+            IconButton(onClick = { viewModel.delete(onDeleted = onClose) }) {
+                Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.editor_delete))
+            }
+        }
+
+        OutlinedTextField(
+            value = current.title,
+            onValueChange = { viewModel.update(current.copy(title = it), debounce = true) },
+            label = { Text(stringResource(Res.string.editor_title)) },
+            textStyle = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        EditorCard {
+            StateSelector(loadedTask.state, onSelected = viewModel::setState)
+            PrioritySelector(current.priority, onSelected = { update(current.copy(priority = it)) })
+            SwitchRow(
+                title = stringResource(Res.string.editor_asap),
+                hint = stringResource(Res.string.editor_asap_hint),
+                checked = current.asap,
+                onCheckedChange = { update(current.copy(asap = it)) },
+            )
+        }
+
+        EditorCard {
+            DateRow(
+                label = stringResource(Res.string.editor_due),
+                date = current.dueDate,
+                today = viewModel.today,
+                onDateChange = {
+                    update(
+                        current.copy(dueDate = it, hardDeadline = it != null && current.hardDeadline),
+                    )
+                },
+            )
+            if (current.dueDate != null) {
+                SwitchRow(
+                    title = stringResource(Res.string.editor_hard_deadline),
+                    hint = null,
+                    checked = current.hardDeadline,
+                    onCheckedChange = { update(current.copy(hardDeadline = it)) },
+                )
+            }
+            DateRow(
+                label = stringResource(Res.string.editor_planned),
+                date = current.plannedDate,
+                today = viewModel.today,
+                onDateChange = { update(current.copy(plannedDate = it)) },
+            )
+            OutlinedTextField(
+                value = current.estimateMinutes?.toString().orEmpty(),
+                onValueChange = { text ->
+                    val digits = text.filter(Char::isDigit).take(4)
+                    viewModel.update(current.copy(estimateMinutes = digits.toIntOrNull()), debounce = true)
+                },
+                label = { Text(stringResource(Res.string.editor_estimate)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        ChecklistSection(
+            items = checklist,
+            onAdd = viewModel::addChecklistItem,
+            onToggle = viewModel::toggleChecklistItem,
+            onMove = viewModel::moveChecklistItem,
+            onDelete = viewModel::deleteChecklistItem,
+        )
+
+        SubtasksSection(
+            subtasks = subtasks,
+            today = viewModel.today,
+            onAdd = viewModel::addSubtask,
+            onToggle = viewModel::toggleSubtask,
+            onOpen = { onOpenSubtask(it.id) },
+        )
+
+        SectionHeader(stringResource(Res.string.editor_notes))
+        OutlinedTextField(
+            value = current.notes,
+            onValueChange = { viewModel.update(current.copy(notes = it), debounce = true) },
+            minLines = 4,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+internal fun EditorCard(content: @Composable () -> Unit) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .padding(AppTheme.spacing.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) { content() }
+}
+
+@Composable
+internal fun SwitchRow(title: String, hint: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (hint != null) {
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}

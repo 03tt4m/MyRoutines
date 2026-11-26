@@ -1,0 +1,51 @@
+package it.matteopinna.myroutines.feature.tasks.domain
+
+import kotlinx.datetime.LocalDate
+
+enum class TaskSection { OVERDUE, TODAY, ASAP, UPCOMING, NO_DATE, COMPLETED }
+
+/**
+ * Groups tasks for the Tasks list. A task appears once, in the first section that applies:
+ * overdue beats today, today beats ASAP. Within a section: priority first, then the nearest date.
+ */
+fun groupTasks(tasks: List<Task>, today: LocalDate): Map<TaskSection, List<Task>> {
+    val grouped = tasks.groupBy { sectionOf(it, today) }
+    // LinkedHashMap keeps the sections in display order.
+    return TaskSection.entries
+        .mapNotNull { section -> grouped[section]?.let { section to it.sortedWith(comparatorFor(section)) } }
+        .toMap()
+}
+
+fun sectionOf(task: Task, today: LocalDate): TaskSection {
+    if (!task.state.isOpen) return TaskSection.COMPLETED
+    val due = task.dueDate
+    val planned = task.plannedDate
+    return when {
+        due != null && due < today -> TaskSection.OVERDUE
+        due == today || planned == today || (planned != null && planned < today) -> TaskSection.TODAY
+        task.asap -> TaskSection.ASAP
+        due != null || planned != null -> TaskSection.UPCOMING
+        else -> TaskSection.NO_DATE
+    }
+}
+
+/** What Today shows: overdue, due or planned today, and ASAP, ordered by urgency. */
+fun todayAgenda(tasks: List<Task>, today: LocalDate): List<Task> {
+    val relevant = setOf(TaskSection.OVERDUE, TaskSection.TODAY, TaskSection.ASAP)
+    return groupTasks(tasks, today).filterKeys { it in relevant }.values.flatten()
+}
+
+private fun comparatorFor(section: TaskSection): Comparator<Task> =
+    when (section) {
+        TaskSection.COMPLETED -> {
+            compareByDescending { it.completedAt }
+        }
+
+        else -> {
+            compareByDescending<Task> { it.priority.level }
+                .thenBy { it.dueDate ?: it.plannedDate ?: FAR_FUTURE }
+                .thenBy { it.createdAt }
+        }
+    }
+
+private val FAR_FUTURE = LocalDate(9999, 12, 31)

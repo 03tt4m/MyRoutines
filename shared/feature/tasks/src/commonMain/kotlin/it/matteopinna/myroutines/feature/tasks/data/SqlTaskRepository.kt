@@ -1,0 +1,282 @@
+package it.matteopinna.myroutines.feature.tasks.data
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
+import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.database.Checklist_item
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.SyncOperation
+import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.Priority
+import it.matteopinna.myroutines.feature.tasks.domain.Progress
+import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
+import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
+import kotlin.time.Instant
+import it.matteopinna.myroutines.database.Task as TaskRow
+
+internal class SqlTaskRepository(
+    private val database: MyRoutinesDatabase,
+    private val outbox: SyncOutbox,
+    private val ids: IdGenerator,
+    private val clock: Clock,
+    private val dispatchers: AppDispatchers,
+) : TaskRepository {
+    private val tasks = database.taskQueries
+    private val checklist = database.checklistItemQueries
+    private val history = database.taskStateChangeQueries
+
+    private val childProgress: Flow<Map<String, Progress>> =
+        tasks.countChildren().asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.associate {
+                (it.parent_id ?: "") to
+                    Progress(
+                        done = (it.done ?: 0L).toInt(),
+                        total = it.total.toInt(),
+                    )
+            }
+        }
+
+    private val checklistProgress: Flow<Map<String, Progress>> =
+        checklist.countForTasks().asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.associate { it.task_id to Progress(done = (it.done ?: 0L).toInt(), total = it.total.toInt()) }
+        }
+
+    private val progressByTask: Flow<Map<String, Progress>> =
+        combine(childProgress, checklistProgress) { children, items ->
+            (children.keys + items.keys).associateWith { id ->
+                (children[id] ?: Progress.NONE) +
+                    (items[id] ?: Progress.NONE)
+            }
+        }
+
+    override fun observeTopLevel(): Flow<List<Task>> =
+        combine(tasks.selectTopLevel().asFlow().mapToList(dispatchers.io), progressByTask) { rows, progress ->
+            rows.map { it.toDomain(progress[it.id] ?: Progress.NONE) }
+        }
+
+    override fun observeTask(id: String): Flow<Task?> =
+        combine(tasks.selectById(id).asFlow().mapToOneOrNull(dispatchers.io), progressByTask) { row, progress ->
+            row?.takeIf { it.deleted_at == null }?.toDomain(progress[id] ?: Progress.NONE)
+        }
+
+    override fun observeSubtasks(parentId: String): Flow<List<Task>> =
+        combine(tasks.selectChildren(parentId).asFlow().mapToList(dispatchers.io), progressByTask) { rows, progress ->
+            rows.map { it.toDomain(progress[it.id] ?: Progress.NONE) }
+        }
+
+    override fun observeChecklist(taskId: String): Flow<List<ChecklistItem>> =
+        checklist.selectForTask(taskId).asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.map { ChecklistItem(it.id, it.task_id, it.title, it.done != 0L) }
+        }
+
+    override suspend fun create(details: TaskDetails, parentId: String?): Outcome<String> {
+        validate(details)?.let { return it }
+        return writing { insertTask(details, parentId, sourceInboxId = null) }
+    }
+
+    override suspend fun createFromInbox(inboxItemId: String, details: TaskDetails): Outcome<String> {
+        validate(details)?.let { return it }
+        return writing {
+            val id = insertTask(details, parentId = null, sourceInboxId = inboxItemId)
+            val inbox = database.inboxItemQueries
+            inbox.markProcessed(
+                processedAt = now(),
+                convertedType = SyncPayloads.TASK,
+                convertedId = id,
+                id = inboxItemId,
+            )
+            val row = inbox.selectById(inboxItemId).executeAsOne()
+            outbox.record(
+                SyncPayloads.INBOX_ITEM,
+                row.id,
+                row.version,
+                SyncOperation.UPSERT,
+                SyncPayloads.inboxItem(row),
+                SyncPayloads.VERSION,
+            )
+            id
+        }
+    }
+
+    override suspend fun updateDetails(id: String, details: TaskDetails): Outcome<Unit> {
+        validate(details)?.let { return it }
+        return writing {
+            tasks.updateDetails(
+                title = details.title.trim(),
+                notes = details.notes,
+                priority = details.priority.level.toLong(),
+                asap = details.asap.toLong(),
+                dueDate = details.dueDate?.toString(),
+                hardDeadline = details.hardDeadline.toLong(),
+                plannedDate = details.plannedDate?.toString(),
+                estimateMinutes = details.estimateMinutes?.toLong(),
+                updatedAt = now(),
+                id = id,
+            )
+            recordTask(id)
+        }
+    }
+
+    override suspend fun setState(id: String, state: TaskState): Outcome<Unit> =
+        writing {
+            val current = tasks.selectById(id).executeAsOneOrNull() ?: return@writing
+            if (current.state == state.name) return@writing
+            val now = now()
+            tasks.updateState(
+                state = state.name,
+                completedAt = if (state == TaskState.COMPLETED) now else null,
+                updatedAt = now,
+                id = id,
+            )
+            history.insert(id, current.state, state.name, now, outbox.deviceId())
+            recordTask(id)
+        }
+
+    override suspend fun delete(id: String): Outcome<Unit> = setDeleted(id, now())
+
+    override suspend fun restore(id: String): Outcome<Unit> = setDeleted(id, null)
+
+    private suspend fun setDeleted(id: String, deletedAt: Long?): Outcome<Unit> =
+        writing {
+            val affected = listOf(id) + tasks.selectChildrenIncludingDeleted(id).executeAsList()
+            tasks.setDeleted(deletedAt = deletedAt, updatedAt = now(), id = id)
+            affected.forEach(::recordTask)
+        }
+
+    override suspend fun addChecklistItem(taskId: String, title: String): Outcome<Unit> {
+        val text = title.trim()
+        if (text.isEmpty()) return Outcome.Failure(AppError.Validation("title", "Empty checklist item"))
+        return writing {
+            val id = ids.newId()
+            val position = checklist.maxPosition(taskId).executeAsOne() + 1
+            checklist.insert(id, taskId, text, position, now(), now())
+            recordChecklistItem(id)
+        }
+    }
+
+    override suspend fun setChecklistItemDone(itemId: String, done: Boolean): Outcome<Unit> =
+        writing {
+            checklist.setDone(done = done.toLong(), updatedAt = now(), id = itemId)
+            recordChecklistItem(itemId)
+        }
+
+    override suspend fun renameChecklistItem(itemId: String, title: String): Outcome<Unit> {
+        val text = title.trim()
+        if (text.isEmpty()) return Outcome.Failure(AppError.Validation("title", "Empty checklist item"))
+        return writing {
+            checklist.rename(title = text, updatedAt = now(), id = itemId)
+            recordChecklistItem(itemId)
+        }
+    }
+
+    override suspend fun deleteChecklistItem(itemId: String): Outcome<Unit> =
+        writing {
+            checklist.setDeleted(deletedAt = now(), updatedAt = now(), id = itemId)
+            recordChecklistItem(itemId)
+        }
+
+    override suspend fun reorderChecklist(taskId: String, orderedIds: List<String>): Outcome<Unit> =
+        writing {
+            orderedIds.forEachIndexed { index, itemId ->
+                checklist.setPosition(position = index.toLong() + 1, updatedAt = now(), id = itemId)
+                recordChecklistItem(itemId)
+            }
+        }
+
+    private fun insertTask(details: TaskDetails, parentId: String?, sourceInboxId: String?): String {
+        val id = ids.newId()
+        val now = now()
+        tasks.insert(
+            id = id,
+            parent_id = parentId,
+            title = details.title.trim(),
+            notes = details.notes,
+            state = TaskState.TODO.name,
+            priority = details.priority.level.toLong(),
+            asap = details.asap.toLong(),
+            due_date = details.dueDate?.toString(),
+            hard_deadline = details.hardDeadline.toLong(),
+            planned_date = details.plannedDate?.toString(),
+            estimate_minutes = details.estimateMinutes?.toLong(),
+            position = tasks.maxPosition(parentId).executeAsOne() + 1,
+            source_inbox_id = sourceInboxId,
+            created_at = now,
+            updated_at = now,
+        )
+        history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId())
+        recordTask(id)
+        return id
+    }
+
+    private fun recordTask(id: String) {
+        val row = tasks.selectById(id).executeAsOne()
+        val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
+        outbox.record(SyncPayloads.TASK, id, row.version, operation, SyncPayloads.task(row), SyncPayloads.VERSION)
+    }
+
+    private fun recordChecklistItem(id: String) {
+        val row: Checklist_item = checklist.selectById(id).executeAsOne()
+        val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
+        outbox.record(
+            SyncPayloads.CHECKLIST_ITEM,
+            id,
+            row.version,
+            operation,
+            SyncPayloads.checklistItem(row),
+            SyncPayloads.VERSION,
+        )
+    }
+
+    private fun validate(details: TaskDetails): Outcome.Failure? =
+        when {
+            details.title.isBlank() -> {
+                Outcome.Failure(AppError.Validation("title", "Title is required"))
+            }
+
+            (details.estimateMinutes ?: 0) < 0 -> {
+                Outcome.Failure(
+                    AppError.Validation("estimateMinutes", "Negative estimate"),
+                )
+            }
+
+            else -> {
+                null
+            }
+        }
+
+    private fun now(): Long = clock.now().toEpochMilliseconds()
+
+    private suspend fun <T> writing(block: () -> T): Outcome<T> = database.write(dispatchers, block)
+}
+
+private fun Boolean.toLong(): Long = if (this) 1L else 0L
+
+internal fun TaskRow.toDomain(progress: Progress): Task =
+    Task(
+        id = id,
+        parentId = parent_id,
+        title = title,
+        notes = notes,
+        state = TaskState.fromStorage(state),
+        priority = Priority.fromLevel(priority),
+        asap = asap != 0L,
+        dueDate = due_date?.let(LocalDate::parse),
+        hardDeadline = hard_deadline != 0L,
+        plannedDate = planned_date?.let(LocalDate::parse),
+        estimateMinutes = estimate_minutes?.toInt(),
+        createdAt = Instant.fromEpochMilliseconds(created_at),
+        completedAt = completed_at?.let(Instant::fromEpochMilliseconds),
+        progress = progress,
+    )

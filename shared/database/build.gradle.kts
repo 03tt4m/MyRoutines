@@ -7,7 +7,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shared.core)
-            implementation(libs.sqldelight.coroutines)
+            api(libs.sqldelight.coroutines)
             implementation(libs.koin.core)
         }
         getByName("androidMain").dependencies {

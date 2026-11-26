@@ -1,0 +1,230 @@
+package it.matteopinna.myroutines.feature.tasks.presentation.editor
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.Priority
+import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
+import it.matteopinna.myroutines.feature.tasks.presentation.common.shortDateLabel
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
+import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.cancel
+import it.matteopinna.myroutines.feature.tasks.resources.editor_checklist
+import it.matteopinna.myroutines.feature.tasks.resources.editor_checklist_add
+import it.matteopinna.myroutines.feature.tasks.resources.editor_clear_date
+import it.matteopinna.myroutines.feature.tasks.resources.editor_move_down
+import it.matteopinna.myroutines.feature.tasks.resources.editor_move_up
+import it.matteopinna.myroutines.feature.tasks.resources.editor_no_date
+import it.matteopinna.myroutines.feature.tasks.resources.editor_priority
+import it.matteopinna.myroutines.feature.tasks.resources.editor_remove
+import it.matteopinna.myroutines.feature.tasks.resources.editor_state
+import it.matteopinna.myroutines.feature.tasks.resources.editor_subtask_add
+import it.matteopinna.myroutines.feature.tasks.resources.editor_subtasks
+import it.matteopinna.myroutines.feature.tasks.resources.ok
+import it.matteopinna.myroutines.feature.tasks.resources.priority_high
+import it.matteopinna.myroutines.feature.tasks.resources.priority_low
+import it.matteopinna.myroutines.feature.tasks.resources.priority_medium
+import it.matteopinna.myroutines.feature.tasks.resources.priority_none
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
+
+@Composable
+internal fun StateSelector(state: TaskState, onSelected: (TaskState) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    LabeledRow(stringResource(Res.string.editor_state)) {
+        Box {
+            OutlinedButton(onClick = { expanded = true }) {
+                Text(stringResource(state.label()))
+                Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                TaskState.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(option.label())) },
+                        onClick = {
+                            expanded = false
+                            onSelected(option)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun PrioritySelector(priority: Priority, onSelected: (Priority) -> Unit) {
+    val labels =
+        mapOf(
+            Priority.NONE to stringResource(Res.string.priority_none),
+            Priority.LOW to stringResource(Res.string.priority_low),
+            Priority.MEDIUM to stringResource(Res.string.priority_medium),
+            Priority.HIGH to stringResource(Res.string.priority_high),
+        )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.editor_priority), style = MaterialTheme.typography.bodyLarge)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            Priority.entries.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = option == priority,
+                    onClick = { onSelected(option) },
+                    shape = SegmentedButtonDefaults.itemShape(index, Priority.entries.size),
+                    label = { Text(labels.getValue(option)) },
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun DateRow(label: String, date: LocalDate?, today: LocalDate, onDateChange: (LocalDate?) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    LabeledRow(label) {
+        TextButton(onClick = { picking = true }) {
+            Text(date?.let { shortDateLabel(it, today) } ?: stringResource(Res.string.editor_no_date))
+        }
+        if (date != null) {
+            IconButton(onClick = { onDateChange(null) }) {
+                Icon(Icons.Rounded.Clear, contentDescription = stringResource(Res.string.editor_clear_date))
+            }
+        }
+    }
+    if (picking) {
+        // DatePicker works in UTC midnight milliseconds; convert so the chosen day never shifts.
+        val state =
+            rememberDatePickerState(
+                initialSelectedDateMillis = (date ?: today).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
+            )
+        DatePickerDialog(
+            onDismissRequest = { picking = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    picking = false
+                    state.selectedDateMillis?.let { millis ->
+                        onDateChange(Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date)
+                    }
+                }) { Text(stringResource(Res.string.ok)) }
+            },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(Res.string.cancel)) } },
+        ) {
+            DatePicker(state = state)
+        }
+    }
+}
+
+@Composable
+internal fun ChecklistSection(
+    items: List<ChecklistItem>,
+    onAdd: (String) -> Unit,
+    onToggle: (ChecklistItem) -> Unit,
+    onMove: (ChecklistItem, Int) -> Unit,
+    onDelete: (ChecklistItem) -> Unit,
+) {
+    SectionHeader(stringResource(Res.string.editor_checklist))
+    EditorCard {
+        items.forEachIndexed { index, item ->
+            val colors = MaterialTheme.colorScheme
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = item.done, onCheckedChange = { onToggle(item) })
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textDecoration = if (item.done) TextDecoration.LineThrough else null,
+                    color = if (item.done) colors.onSurfaceVariant else colors.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { onMove(item, -1) }, enabled = index > 0) {
+                    Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(Res.string.editor_move_up))
+                }
+                IconButton(onClick = { onMove(item, 1) }, enabled = index < items.lastIndex) {
+                    Icon(
+                        Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = stringResource(Res.string.editor_move_down),
+                    )
+                }
+                IconButton(onClick = { onDelete(item) }) {
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.editor_remove))
+                }
+            }
+        }
+        CaptureField(
+            placeholder = stringResource(Res.string.editor_checklist_add),
+            actionLabel = stringResource(Res.string.editor_checklist_add),
+            onSubmit = onAdd,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+internal fun SubtasksSection(
+    subtasks: List<Task>,
+    today: LocalDate,
+    onAdd: (String) -> Unit,
+    onToggle: (Task) -> Unit,
+    onOpen: (Task) -> Unit,
+) {
+    SectionHeader(stringResource(Res.string.editor_subtasks))
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        subtasks.forEach { subtask ->
+            TaskRow(task = subtask, today = today, onToggle = { onToggle(subtask) }, onOpen = { onOpen(subtask) })
+        }
+        CaptureField(
+            placeholder = stringResource(Res.string.editor_subtask_add),
+            actionLabel = stringResource(Res.string.editor_subtask_add),
+            onSubmit = onAdd,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun LabeledRow(label: String, content: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        content()
+    }
+}

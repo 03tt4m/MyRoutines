@@ -4,6 +4,14 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+### Aggiunto
+- Annota al volo: pulsante + su Android, pulsante "Annota" e Ctrl+N su Windows. Salva subito nell'Inbox.
+- Inbox: trasforma una voce in attività o eliminala, con annulla.
+- Attività: elenco diviso in In ritardo, Oggi, Appena possibile, Prossime, Senza data e Completate. Su Windows elenco e dettaglio affiancati.
+- Editor dell'attività: stato, priorità, ASAP, scadenza (anche rigida), data pianificata, stima, note, checklist ordinabile e sotto-attività. Salva mentre scrivi.
+- Oggi: attività in ritardo, in scadenza o pianificate oggi e quelle ASAP, con il numero di voci da sistemare nell'Inbox.
+- Database versione 2 con migrazione dalla 1: Inbox, attività, checklist e storico degli stati. Ogni modifica entra nella coda di sync.
+
 ## [0.1.0-alpha.1]
 
 ### Aggiunto
