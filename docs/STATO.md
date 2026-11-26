@@ -23,9 +23,9 @@ Step autonomi (non servono dati o account di Matteo):
 
 | Step | Spec | Modulo | Migrazione | Parallelizzabile |
 |---|---|---|---|---|
-| 9 Obiettivi e milestone | §9, C7 | nuovo `shared/feature/goals` | sì, `9.sqm` (DB 10) | sì |
-| 10 Analytics | §10, C8 | nuovo `shared/feature/analytics` | no | sì |
-| 11 Backup ed export locali | §20 | `shared/database` + Impostazioni | no | sì |
+| 9 Obiettivi e milestone | §9, C7 | nuovo `shared/feature/goals` | sì, `9.sqm` (DB 10) | sì, thread in corso (Opus) |
+| 10 Analytics | §10, C8 | nuovo `shared/feature/analytics` | no | sì, thread in corso (Sonnet) |
+| 11 Backup ed export locali | §20 | `shared/database` + Impostazioni | no | sì, thread in corso (Sonnet) |
 | 12 Promemoria e notifiche di attività ed eventi | §13 | feature esistenti + piattaforme | forse | dopo 9-11 |
 
 Step che richiedono Matteo:
@@ -33,8 +33,15 @@ Step che richiedono Matteo:
 - Sync: progetto Firebase Spark e credenziali per il PoC (§17-18). Mai Blaze, mai Cloud Functions.
 - Google Calendar: client OAuth (§8, §14).
 
+## Modelli (regola di Matteo, 2026-11-26)
+
+- Sonnet 5.5: step a perimetro chiaro (UI, CRUD, statistiche, backup ed export, test).
+- Opus 5.5: orchestrazione e parti difficili (sync, timer multi-device, Planner, migrazioni, OAuth).
+- Ogni nuovo thread indica il modello consigliato.
+
 ## Regole per i lavori in parallelo
 
+- Ordine dei merge: prima lo step 9 (migrazione), poi gli altri dopo merge di main nel proprio branch.
 - Una sola migrazione per volta: solo lo step che la dichiara nella tabella aggiunge `N.sqm`. Gli altri non toccano lo schema; se serve, lo dicono prima di farlo.
 - File condivisi dove i conflitti sono attesi e si risolvono facendo merge di main nel branch: `CHANGELOG.md`, `Destination.kt`, `DestinationContent.kt`, strings dell'app, `AppModule`, `settings.gradle.kts`, questo file.
 - Un modulo feature non dipende da un altro (ADR 0002): legge le tabelle altrui dallo schema condiviso. Le scritture condivise stanno in `shared/database` (`ActivityLedger`, `TaskSync`).
