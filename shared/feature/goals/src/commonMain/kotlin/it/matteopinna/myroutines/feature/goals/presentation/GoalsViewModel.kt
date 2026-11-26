@@ -1,0 +1,58 @@
+package it.matteopinna.myroutines.feature.goals.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.feature.goals.domain.GoalEvaluator
+import it.matteopinna.myroutines.feature.goals.domain.GoalRepository
+import it.matteopinna.myroutines.feature.goals.domain.GoalState
+import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
+import it.matteopinna.myroutines.feature.goals.domain.RiskLevel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
+
+internal const val STOP_TIMEOUT_MS = 5_000L
+
+data class GoalsUiState(
+    val open: List<GoalStatus>,
+    val closed: List<GoalStatus>,
+    val today: LocalDate,
+)
+
+/** Open goals first the ones that need attention, so a glance tells what to look at. */
+class GoalsViewModel(
+    repository: GoalRepository,
+    clock: Clock,
+) : ViewModel() {
+    val state: StateFlow<GoalsUiState?> =
+        repository
+            .observeAll(TimeZone.currentSystemDefault())
+            .map { all ->
+                val today = clock.today()
+                val statuses = all.map { GoalEvaluator.evaluate(it, today) }
+                val (open, closed) = statuses.partition { it.goal.state.isOpen }
+                GoalsUiState(
+                    open =
+                        open.sortedWith(
+                            compareBy({ it.goal.state != GoalState.ACTIVE }, { urgency(it.risk.level) }),
+                        ),
+                    closed = closed,
+                    today = today,
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    private fun urgency(level: RiskLevel): Int =
+        when (level) {
+            RiskLevel.OFF_TRACK -> 0
+            RiskLevel.AT_RISK -> 1
+            RiskLevel.NO_DATA -> 2
+            RiskLevel.TOO_EARLY, RiskLevel.ON_TRACK, RiskLevel.OPEN_ENDED -> 3
+            RiskLevel.DONE -> 4
+            RiskLevel.INACTIVE -> 5
+        }
+}

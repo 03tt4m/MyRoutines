@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 9 (ultima migrazione `8.sqm`).
+Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 10 (ultima migrazione `9.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
@@ -16,6 +16,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 6 | Calendario interno (`shared/feature/calendar`) | #8 | 7 |
 | 7 | Planner giornaliero, livelli Essenziale/Normale/Facoltativa | #9 | 8 |
 | 8 | Revisione della giornata, pianificazione della settimana | #10 | 9 |
+| 9 | Obiettivi e tappe (`shared/feature/goals`): progresso dal registro, previsione, rischio spiegato, storico | #13 | 10 |
 
 ## Da fare
 
@@ -23,7 +24,6 @@ Step autonomi (non servono dati o account di Matteo):
 
 | Step | Spec | Modulo | Migrazione | Parallelizzabile |
 |---|---|---|---|---|
-| 9 Obiettivi e milestone | §9, C7 | nuovo `shared/feature/goals` | sì, `9.sqm` (DB 10) | sì, thread in corso (Opus) |
 | 10 Analytics | §10, C8 | nuovo `shared/feature/analytics` | no | sì, thread in corso (Sonnet) |
 | 11 Backup ed export locali | §20 | `shared/database` + Impostazioni | no | sì, thread in corso (Sonnet) |
 | 12 Promemoria e notifiche di attività ed eventi | §13 | feature esistenti + piattaforme | forse | dopo 9-11 |
@@ -32,6 +32,12 @@ Step che richiedono Matteo:
 
 - Sync: progetto Firebase Spark e credenziali per il PoC (§17-18). Mai Blaze, mai Cloud Functions.
 - Google Calendar: client OAuth (§8, §14).
+
+Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
+
+- Tipi consistenza, risultato, percentuale e composti; criteri AND/OR annidati; sotto-obiettivi; livelli bonus e massimo.
+- Collegamenti per tag e modelli, regole automatiche di collegamento; tappe condizionali.
+- Integrazione con Planner (blocchi per gli obiettivi a rischio), Oggi e Analytics; widget personalizzabili della dashboard.
 
 ## Modelli (regola di Matteo, 2026-11-26)
 
