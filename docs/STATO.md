@@ -25,6 +25,9 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 16 | Impostazioni cercabili, temi (anche AMOLED), densità, Home personalizzabile; KeyValueStore con scope DEVICE/SHARED | #23 | 10 |
 | 12 | Promemoria su attività, eventi e routine, ore di silenzio, centro notifiche (`shared/notifications`, ADR 0005) | #21 | 11 |
 | 13 | Attività ricorrenti, dipendenze, gestione del ritardo (ADR 0006) | #29 | 12 |
+| 17 | Android: widget Oggi, Timer e Annota, riquadri Impostazioni rapide (Timer, Focus, Annota), scorciatoie statiche e dinamiche, condivisione verso l'Inbox (RemoteViews, nessuna nuova dipendenza) | #25 | 12 |
+| 18 | Windows: scorciatoie globali, avvio con il sistema, chiusura configurabile, mini finestra (ADR 0005) | #26 | 12 |
+| 19 | Interazioni e accessibilità: selezione multipla e azioni in blocco, swipe su Android, drag nel calendario e nel Planner, scorciatoie da tastiera, Riduci movimento, contrasti verificati da test | #28 | 12 |
 
 ## Da fare
 
@@ -32,10 +35,7 @@ Step autonomi (non servono dati o account di Matteo):
 
 | Step | Spec | Ambito | Migrazione | Modello | Quando |
 |---|---|---|---|---|---|
-| 17 Android: widget, Quick Settings, scorciatoie | §22 | widget Oggi, timer e cattura (Glance solo con ok di Matteo, altrimenti RemoteViews), riquadri Quick Settings per timer, Focus e cattura, scorciatoie statiche e dinamiche, condivisione verso l'Inbox | no | Sonnet | PR #25 in revisione (RemoteViews, nessuna nuova dipendenza) |
-| 18 Windows | §23 | scorciatoie globali, avvio con il sistema, chiusura, mini finestra (ADR 0005) | no | Sonnet | PR #26 in revisione; non provato su Windows reale |
-| 19 Interazioni e accessibilità | §11 | selezione multipla e azioni in blocco con anteprima e annulla, swipe sulle righe, trascinamento nel calendario e nel Planner, scorciatoie da tastiera, contrasto, lettori di schermo, movimento ridotto | no | Sonnet | PR in revisione: selezione e batch nelle Attività, swipe su Android, drag di eventi e blocchi (non ricorrenti; i blocchi del Planner mossi a mano diventano dell'utente), Ctrl+1..9, Ctrl+Z, Ctrl+/, Riduci movimento, contrasti verificati da test |
-| 20 Rilascio 0.1.0-alpha.2 | §27 | workflow di release su tag: APK firmato (chiave nei secret, chiesta a Matteo) e pacchetto MSI, note dal CHANGELOG | no | Sonnet | dopo 17-19 |
+| 20 Rilascio 0.1.0-alpha.2 | §27 | workflow di release su tag: APK firmato (chiave nei secret, chiesta a Matteo) e pacchetto MSI, note dal CHANGELOG | no | Sonnet | ora |
 
 Step che richiedono Matteo:
 
@@ -74,3 +74,6 @@ Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali
 
 - Step 12: promemoria Android ad app chiusa e schermo spento, dopo un riavvio, azioni Completa e Rinvia dalla notifica; toast e suono dalla tray su Windows.
 - Step 13: ripetizione di un'attività (completa, annulla, salta, non ripetere più), conferma su un'attività bloccata, riquadro del ritardo in Oggi, impostazione "Spostale da sole" alla prima apertura del giorno.
+- Step 17 (Android): widget Oggi (spunta di un'attività, numero di righe al ridimensionamento), widget Timer (avvia Focus e cronometro, pausa, riprendi, ferma, tempo che scorre) e Annota; riquadri Timer, Focus e Annota nelle Impostazioni rapide; scorciatoie dal launcher (Annota, Cronometro, un Focus per preset, build debug compresa); condivisione di testo e link da un'altra app verso l'Inbox.
+- Step 18 (Windows): scorciatoie globali e rilevamento dei conflitti, avvio con il sistema (completo, tray, spento), chiusura configurabile, mini finestra di cattura e timer. Non provato su Windows reale.
+- Step 19: selezione multipla e azioni in blocco con annulla, swipe sulle righe su Android, drag di eventi e blocchi nel calendario e nel Planner, Ctrl+1..9, Ctrl+Z, Ctrl+/, lettore di schermo (TalkBack e Narrator), Riduci movimento.
