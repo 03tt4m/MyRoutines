@@ -86,6 +86,9 @@ import it.matteopinna.myroutines.feature.calendar.resources.scope_delete_title
 import it.matteopinna.myroutines.feature.calendar.resources.scope_edit_title
 import it.matteopinna.myroutines.feature.calendar.resources.scope_following
 import it.matteopinna.myroutines.feature.calendar.resources.scope_this
+import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
+import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
+import it.matteopinna.myroutines.notifications.presentation.RemindersField
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -259,6 +262,17 @@ private fun EditorFields(
     }
 
     EditorCard { RecurrenceFields(event, viewModel) }
+
+    val reminders by viewModel.reminders.collectAsStateWithLifecycle()
+    EditorCard {
+        RemindersField(
+            type = ReminderTargetType.EVENT,
+            reminders = reminders,
+            anchors = listOf(ReminderAnchor.START),
+            timed = { !event.allDay },
+            onChange = viewModel::setReminders,
+        )
+    }
 
     EditorCard {
         OutlinedTextField(

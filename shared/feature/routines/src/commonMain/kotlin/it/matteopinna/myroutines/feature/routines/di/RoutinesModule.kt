@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.routines.di
 
 import it.matteopinna.myroutines.feature.routines.data.RoutinePayloads
+import it.matteopinna.myroutines.feature.routines.data.RoutineReminderSource
 import it.matteopinna.myroutines.feature.routines.data.SqlRoutineRepository
 import it.matteopinna.myroutines.feature.routines.data.SqlRunRepository
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
@@ -8,8 +9,10 @@ import it.matteopinna.myroutines.feature.routines.domain.RunRepository
 import it.matteopinna.myroutines.feature.routines.presentation.RoutineEditorViewModel
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesViewModel
 import it.matteopinna.myroutines.feature.routines.presentation.RunViewModel
+import it.matteopinna.myroutines.notifications.domain.ReminderSource
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val routinesModule =
@@ -17,7 +20,8 @@ val routinesModule =
         single { RoutinePayloads(get()) }
         single<RoutineRepository> { SqlRoutineRepository(get(), get(), get(), get(), get()) }
         single<RunRepository> { SqlRunRepository(get(), get(), get(), get(), get(), get(), get()) }
+        single { RoutineReminderSource(get(), get()) } bind ReminderSource::class
         viewModelOf(::RoutinesViewModel)
-        viewModel { (routineId: String) -> RoutineEditorViewModel(routineId, get()) }
+        viewModel { (routineId: String) -> RoutineEditorViewModel(routineId, get(), get()) }
         viewModel { (runId: String) -> RunViewModel(runId, get(), get()) }
     }
