@@ -1,0 +1,197 @@
+package it.matteopinna.myroutines.feature.timer.platform
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
+import it.matteopinna.myroutines.feature.timer.domain.TimerKind
+import it.matteopinna.myroutines.feature.timer.domain.TimerSession
+import it.matteopinna.myroutines.feature.timer.resources.Res
+import it.matteopinna.myroutines.feature.timer.resources.channel_alerts
+import it.matteopinna.myroutines.feature.timer.resources.channel_running
+import it.matteopinna.myroutines.feature.timer.resources.pause
+import it.matteopinna.myroutines.feature.timer.resources.resume
+import it.matteopinna.myroutines.feature.timer.resources.start_break
+import it.matteopinna.myroutines.feature.timer.resources.stop
+import org.jetbrains.compose.resources.getString
+import kotlin.time.Clock
+
+/** What the app module supplies: the status bar icon and the screen a notification opens. */
+data class AndroidTimerConfig(
+    val smallIcon: Int,
+    val activity: Class<out Activity>,
+)
+
+/**
+ * Ongoing notification with a system chronometer, so nothing ticks in the app, plus an exact alarm
+ * for the target. No foreground service: the timer lives in the database, not in a process.
+ */
+class AndroidTimerSurface(
+    private val context: Context,
+    private val config: AndroidTimerConfig,
+    private val clock: Clock,
+) : TimerSurface {
+    private val notifications = context.getSystemService(NotificationManager::class.java)
+    private val alarms = context.getSystemService(AlarmManager::class.java)
+    private val pomodoro = PomodoroSettings()
+    private var channelsReady = false
+
+    override suspend fun show(session: TimerSession?) {
+        ensureChannels()
+        if (session == null) {
+            notifications.cancel(ONGOING_ID)
+            alarms.cancel(alarmIntent(null))
+            return
+        }
+        scheduleAlarm(session)
+        if (!canNotify()) return
+        notifications.notify(ONGOING_ID, ongoing(session))
+    }
+
+    /** Called from the alarm, also when the process was not running. */
+    suspend fun alert(kind: TimerKind, title: String, targetMinutes: Long) {
+        ensureChannels()
+        if (!canNotify()) return
+        val (headline, text) = TimerTexts.alert(kind, targetMinutes)
+        val notification =
+            Notification
+                .Builder(context, ALERT_CHANNEL)
+                .setSmallIcon(config.smallIcon)
+                .setContentTitle(if (title.isBlank()) headline else "$headline: $title")
+                .setContentText(text)
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setContentIntent(openApp())
+                .setAutoCancel(true)
+                .build()
+        notifications.notify(ALERT_ID, notification)
+    }
+
+    private suspend fun ongoing(session: TimerSession): Notification {
+        val now = clock.now()
+        val targetAt = session.targetAt()
+        val builder =
+            Notification
+                .Builder(context, ONGOING_CHANNEL)
+                .setSmallIcon(config.smallIcon)
+                .setContentTitle(TimerTexts.headline(session, pomodoro))
+                .setSubText(TimerTexts.kindLabel(session, pomodoro))
+                .setContentText(TimerTexts.status(session, now))
+                .setCategory(Notification.CATEGORY_STOPWATCH)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(!session.isPaused)
+                .setContentIntent(openApp())
+        if (!session.isPaused) {
+            // The system draws the running time: a countdown to the target, or the time spent.
+            builder.setUsesChronometer(true)
+            if (targetAt != null && targetAt > now) {
+                builder.setChronometerCountDown(true).setWhen(targetAt.toEpochMilliseconds())
+            } else {
+                builder.setWhen((now - session.elapsedAt(now)).toEpochMilliseconds())
+            }
+        }
+        if (session.isPaused) {
+            builder.addAction(action(TimerActionReceiver.RESUME, session.id, getString(Res.string.resume)))
+        } else {
+            builder.addAction(action(TimerActionReceiver.PAUSE, session.id, getString(Res.string.pause)))
+        }
+        if (session.kind == TimerKind.POMODORO_WORK) {
+            builder.addAction(action(TimerActionReceiver.START_BREAK, session.id, getString(Res.string.start_break)))
+        }
+        builder.addAction(action(TimerActionReceiver.FINISH, session.id, getString(Res.string.stop)))
+        return builder.build()
+    }
+
+    private fun scheduleAlarm(session: TimerSession) {
+        val targetAt = session.targetAt()
+        val target = session.target
+        if (targetAt == null || target == null || targetAt <= clock.now()) {
+            alarms.cancel(alarmIntent(null))
+            return
+        }
+        val intent = alarmIntent(session.copy(events = emptyList()))
+        val at = targetAt.toEpochMilliseconds()
+        if (alarms.canScheduleExactAlarms()) {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
+        } else {
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
+        }
+    }
+
+    /** One alarm at a time: the same request code replaces the previous one. */
+    private fun alarmIntent(session: TimerSession?): PendingIntent {
+        val intent =
+            Intent(context, TimerAlarmReceiver::class.java).apply {
+                if (session != null) {
+                    putExtra(TimerAlarmReceiver.EXTRA_KIND, session.kind.name)
+                    putExtra(TimerAlarmReceiver.EXTRA_TITLE, session.title)
+                    putExtra(TimerAlarmReceiver.EXTRA_TARGET_MINUTES, session.target?.inWholeMinutes ?: 0L)
+                }
+            }
+        return PendingIntent.getBroadcast(
+            context,
+            ALARM_REQUEST,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+
+    private fun action(command: String, sessionId: String, label: String): Notification.Action {
+        val intent =
+            Intent(context, TimerActionReceiver::class.java)
+                .setAction(command)
+                .putExtra(TimerActionReceiver.EXTRA_SESSION_ID, sessionId)
+        val pending =
+            PendingIntent.getBroadcast(
+                context,
+                command.hashCode(),
+                intent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        return Notification.Action.Builder(null, label, pending).build()
+    }
+
+    private fun openApp(): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, config.activity).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    private fun canNotify(): Boolean =
+        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    private suspend fun ensureChannels() {
+        if (channelsReady) return
+        val running =
+            NotificationChannel(
+                ONGOING_CHANNEL,
+                getString(Res.string.channel_running),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply { setShowBadge(false) }
+        val alerts =
+            NotificationChannel(
+                ALERT_CHANNEL,
+                getString(Res.string.channel_alerts),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply { enableVibration(true) }
+        notifications.createNotificationChannels(listOf(running, alerts))
+        channelsReady = true
+    }
+
+    private companion object {
+        const val ONGOING_CHANNEL = "timer_running"
+        const val ALERT_CHANNEL = "timer_alerts"
+        const val ONGOING_ID = 1001
+        const val ALERT_ID = 1002
+        const val ALARM_REQUEST = 2001
+    }
+}

@@ -51,8 +51,10 @@ data class TimerSession(
     fun remainingAt(now: Instant): Duration? = target?.let { it - elapsedAt(now) }
 
     /** When a self-ending timer reaches its target, if it is running. May be in the future. */
-    fun targetReachedAt(): Instant? =
-        if (kind.endsAtTarget && target != null && !isPaused) TimerMath.instantReaching(events, target) else null
+    fun targetReachedAt(): Instant? = if (kind.endsAtTarget) targetAt() else null
+
+    /** When the target is (or was) reached while running: the moment to alert the user. Null when paused. */
+    fun targetAt(): Instant? = if (target != null && !isPaused) TimerMath.instantReaching(events, target) else null
 }
 
 /** The last ended session, used to offer the next Pomodoro after a break. */

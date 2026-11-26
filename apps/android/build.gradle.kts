@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(projects.shared.app)
+    implementation(projects.shared.feature.timer)
     implementation(libs.compose.runtime)
     implementation(libs.compose.ui)
     implementation(libs.androidx.activity.compose)

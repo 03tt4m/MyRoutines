@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.feature.timer.data.SqlTimerRepository
 import it.matteopinna.myroutines.feature.timer.domain.ActivityRepository
 import it.matteopinna.myroutines.feature.timer.domain.TaskOptions
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
+import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
 import it.matteopinna.myroutines.feature.timer.presentation.ActivityLogViewModel
 import it.matteopinna.myroutines.feature.timer.presentation.TimerViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -18,6 +19,7 @@ val timerModule =
         single<TimerRepository> { SqlTimerRepository(get(), get(), get(), get(), get(), get()) }
         single<ActivityRepository> { SqlActivityRepository(get(), get(), get(), get(), get(), get()) }
         single<TaskOptions> { SqlTaskOptions(get(), get()) }
+        single { TimerSupervisor(get(), get(), get(), get()) }
         viewModelOf(::TimerViewModel)
         viewModelOf(::ActivityLogViewModel)
     }

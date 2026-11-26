@@ -67,4 +67,20 @@
     <string name="outcome_partial">Parziale</string>
     <string name="outcome_interrupted">Interrotta</string>
     <string name="outcome_abandoned">Abbandonata</string>
+    <string name="notice_ends_at">Finisce alle %1$s</string>
+    <string name="notice_target_at">Obiettivo alle %1$s</string>
+    <string name="notice_since">In corso dalle %1$s</string>
+    <string name="alert_work_done">Obiettivo raggiunto</string>
+    <string name="alert_work_done_text">%1$d minuti fatti. Avvia la pausa quando vuoi.</string>
+    <string name="alert_break_done">Pausa finita</string>
+    <string name="alert_break_done_text">Il prossimo Pomodoro parte quando vuoi tu.</string>
+    <string name="alert_countdown_done">Tempo scaduto</string>
+    <string name="alert_countdown_done_text">I %1$d minuti sono finiti.</string>
+    <string name="channel_running">Timer in corso</string>
+    <string name="channel_alerts">Avvisi del timer</string>
+    <string name="tray_open">Apri MyRoutines</string>
+    <string name="tray_exit">Esci</string>
+    <string name="tray_idle">Nessun timer attivo</string>
+    <string name="tray_still_running">MyRoutines resta nella tray</string>
+    <string name="tray_still_running_text">Il timer continua. Per chiudere davvero, usa Esci dal menu della tray.</string>
 </resources>
