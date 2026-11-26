@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.di
 
+import it.matteopinna.myroutines.feature.calendar.data.EventReminderSource
 import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
 import it.matteopinna.myroutines.feature.calendar.data.SqlEventRepository
 import it.matteopinna.myroutines.feature.calendar.data.SqlPlannerSource
@@ -15,8 +16,10 @@ import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewMo
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanViewModel
+import it.matteopinna.myroutines.notifications.domain.ReminderSource
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.module
 
@@ -24,6 +27,7 @@ val calendarModule =
     module {
         single<EventRepository> { SqlEventRepository(get(), get(), get(), get(), get()) }
         single { SqlCalendarFeed(get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
+        single { EventReminderSource(get(), get()) } bind ReminderSource::class
         single<PlannerSource> { SqlPlannerSource(get(), get(), get()) }
         single<ReviewRepository> { SqlReviewRepository(get(), get(), get(), get(), get(), get()) }
         viewModelOf(::CalendarViewModel)
@@ -32,6 +36,6 @@ val calendarModule =
         viewModelOf(::WeekPlanViewModel)
         viewModelOf(::TodayEventsViewModel)
         viewModel { (eventId: String, occurrence: String, newStart: String) ->
-            EventEditorViewModel(eventId, occurrence, newStart, get(), get(), get())
+            EventEditorViewModel(eventId, occurrence, newStart, get(), get(), get(), get(), get())
         }
     }

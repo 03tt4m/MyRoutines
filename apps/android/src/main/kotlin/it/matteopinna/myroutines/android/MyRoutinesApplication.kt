@@ -8,6 +8,9 @@ import it.matteopinna.myroutines.database.di.androidDatabaseModule
 import it.matteopinna.myroutines.feature.timer.platform.AndroidTimerConfig
 import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
 import it.matteopinna.myroutines.feature.timer.platform.androidTimerModule
+import it.matteopinna.myroutines.notifications.engine.ReminderSupervisor
+import it.matteopinna.myroutines.notifications.platform.AndroidNotificationsConfig
+import it.matteopinna.myroutines.notifications.platform.androidNotificationsModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,11 +27,16 @@ class MyRoutinesApplication : Application() {
                 androidContext(this@MyRoutinesApplication)
                 modules(
                     sharedModules + androidDatabaseModule + quickModule +
-                        androidTimerModule(AndroidTimerConfig(R.drawable.ic_stat_timer, MainActivity::class.java)),
+                        androidTimerModule(AndroidTimerConfig(R.drawable.ic_stat_timer, MainActivity::class.java)) +
+                        androidNotificationsModule(
+                            AndroidNotificationsConfig(R.drawable.ic_stat_reminder, MainActivity::class.java),
+                        ),
                 )
             }.koin
-        // Every process start (app, alarm, notification button, reboot) resumes the timer outside the UI.
+        // Every process start (app, alarm, notification button, reboot) resumes the timer and the
+        // reminders outside the UI.
         koin.get<TimerSupervisor>().start()
+        koin.get<ReminderSupervisor>().start()
         // Widgets and dynamic shortcuts follow the database for as long as the process lives.
         koin.get<WidgetRefresher>().follow()
         koin.get<FocusShortcuts>().follow(appScope)

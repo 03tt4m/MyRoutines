@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Timer notification and its end-of-target alert. -->
+    <!-- Timer notification, its end-of-target alert, reminders. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Exact alarm at the timer target; granted at install for timer apps. -->
+    <!-- Exact alarms at the timer target and at each reminder; granted at install. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    <!-- Shows a running timer again after a reboot. -->
+    <!-- Shows a running timer again and sets the reminder alarm after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
@@ -142,6 +142,19 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name="it.matteopinna.myroutines.notifications.platform.ReminderAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="it.matteopinna.myroutines.notifications.platform.ReminderActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

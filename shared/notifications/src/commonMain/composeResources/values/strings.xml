@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reminders on tasks, events and routines -->
+    <string name="reminders_title">Promemoria</string>
+    <string name="reminder_add">Aggiungi promemoria</string>
+    <string name="reminder_remove">Togli promemoria</string>
+    <string name="reminder_important">Importante</string>
+    <string name="reminder_important_hint">Suona anche nelle ore di silenzio</string>
+    <string name="reminder_dialog_title">Nuovo promemoria</string>
+    <string name="reminder_custom">Altro</string>
+    <string name="reminder_amount">Quanto prima</string>
+    <string name="reminder_unit_minutes">Minuti</string>
+    <string name="reminder_unit_hours">Ore</string>
+    <string name="reminder_unit_days">Giorni</string>
+    <string name="reminder_days_before">Giorni prima</string>
+    <string name="reminder_at">Alle %1$s</string>
+    <string name="reminder_time">Ora del promemoria</string>
+    <string name="reminder_no_date">senza data, per ora non suona</string>
+    <string name="reminder_hint_task">Aggiungi una scadenza o un giorno pianificato per impostare un promemoria.</string>
+    <string name="reminder_hint_routine">Scegli almeno un giorno per ricevere un promemoria.</string>
+    <string name="reminders_disabled">I promemoria sono disattivati su questo dispositivo: li riattivi in Impostazioni.</string>
+    <string name="add">Aggiungi</string>
+    <string name="cancel">Annulla</string>
+    <string name="save">Salva</string>
+    <string name="delete">Elimina</string>
+
+    <!-- Notification center -->
+    <string name="center_empty">Qui arrivano i promemoria e gli avvisi del timer. Per ora non c\'è niente.</string>
+    <string name="center_empty_filter">Nessuna notifica qui.</string>
+    <string name="filter_all">Tutte</string>
+    <string name="filter_unread">Da leggere</string>
+    <string name="filter_snoozed">Rinviate</string>
+    <string name="upcoming">In arrivo</string>
+    <string name="upcoming_at">%1$s, %2$s</string>
+    <string name="action_complete">Completa</string>
+    <string name="action_snooze">Rinvia</string>
+    <string name="action_open">Apri</string>
+    <string name="action_read">Segna come letta</string>
+    <string name="mark_all_read">Segna tutte come lette</string>
+    <string name="delete_read">Elimina le lette</string>
+    <string name="snoozed_until">Rinviata a %1$s</string>
+    <string name="silent">Senza suono</string>
+    <string name="completed">Fatto</string>
+    <string name="snooze_in">Tra %1$s</string>
+    <string name="snooze_tomorrow">Domani alle %1$s</string>
+    <string name="more_actions">Altre azioni</string>
+
+    <!-- Settings -->
+    <string name="settings_reminders">Promemoria e notifiche</string>
+    <string name="settings_enabled">Promemoria attivi</string>
+    <string name="settings_enabled_hint">Vale per questo dispositivo</string>
+    <string name="settings_default_time">Ora dei promemoria senza orario</string>
+    <string name="settings_default_time_hint">Per scadenze ed eventi di tutto il giorno</string>
+    <string name="settings_snooze">Durata del rinvio</string>
+    <string name="settings_event_default">Promemoria per i nuovi eventi</string>
+    <string name="settings_none">Nessuno</string>
+    <string name="settings_quiet">Ore di silenzio</string>
+    <string name="settings_quiet_hint">In queste fasce i promemoria arrivano senza suono, tranne quelli importanti.</string>
+    <string name="quiet_add">Aggiungi fascia</string>
+    <string name="quiet_dialog_title">Fascia di silenzio</string>
+    <string name="quiet_from">Dalle</string>
+    <string name="quiet_to">Alle</string>
+    <string name="quiet_days">Giorni</string>
+    <string name="quiet_every_day">tutti i giorni</string>
+    <string name="quiet_next_day">fino al giorno dopo</string>
+    <string name="error_days">Scegli almeno un giorno.</string>
+
+    <!-- System notifications -->
+    <string name="channel_reminders">Promemoria</string>
+    <string name="channel_reminders_quiet">Promemoria senza suono</string>
+</resources>

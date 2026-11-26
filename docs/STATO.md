@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 10 (ultima migrazione `9.sqm`).
+Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 11 (ultima migrazione `10.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
@@ -22,6 +22,8 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | CI | Job paralleli con path filter, `scripts/cloud-setup.sh` | #16 | - |
 | 15 | Obiettivi in Oggi (slot `goals` di TodayScreen) e nelle statistiche | #18 | 10 |
 | 14 | Ricerca universale e Command Palette (Ctrl+K su Windows) | #19 | 10 |
+| 16 | Impostazioni cercabili, temi (anche AMOLED), densità, Home personalizzabile; KeyValueStore con scope DEVICE/SHARED | #23 | 10 |
+| 12 | Promemoria su attività, eventi e routine, ore di silenzio, centro notifiche (`shared/notifications`, ADR 0005) | #21 | 11 |
 
 ## Da fare
 
@@ -29,10 +31,11 @@ Step autonomi (non servono dati o account di Matteo):
 
 | Step | Spec | Ambito | Migrazione | Modello | Quando |
 |---|---|---|---|---|---|
-| 12 Promemoria e centro notifiche | §13 | promemoria multipli su attività, eventi e routine, rinvio, ore di silenzio, storico; allarmi Android e notifiche Windows riusando lo step 3b | sì, `10.sqm` (DB 11) | Opus | in corso |
-| 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | dopo il 12 |
-| 16 Impostazioni e personalizzazione | §11, §12 | hub cercabile, temi (anche AMOLED), densità, Home personalizzabile | no | Sonnet | PR in revisione (nessuna migrazione, KeyValueStore con scope DEVICE/SHARED) |
-| 17 Widget e scorciatoie Android | §22 | widget Oggi, timer, cattura; riquadri Impostazioni rapide; scorciatoie statiche e dinamiche; condivisione verso l'Inbox | no | Sonnet | PR in revisione (RemoteViews, nessuna nuova dipendenza) |
+| 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | ora (12 unito) |
+| 17 Android: widget, Quick Settings, scorciatoie | §22 | widget Oggi, timer e cattura (Glance solo con ok di Matteo, altrimenti RemoteViews), riquadri Quick Settings per timer, Focus e cattura, scorciatoie statiche e dinamiche, condivisione verso l'Inbox | no | Sonnet | PR #25 in revisione (RemoteViews, nessuna nuova dipendenza) |
+| 18 Windows: scorciatoie globali, avvio, mini finestra | §23 | scorciatoie globali predefinite con rilevamento conflitti (libreria nativa solo con ok di Matteo), avvio con il sistema (completo, tray, spento), chiusura configurabile, mini finestra di cattura e timer | no | Sonnet | ora |
+| 19 Interazioni e accessibilità | §11 | selezione multipla e azioni in blocco con anteprima e annulla, swipe sulle righe, trascinamento nel calendario e nel Planner, scorciatoie da tastiera, contrasto, lettori di schermo, movimento ridotto | no | Sonnet | PR in revisione: selezione e batch nelle Attività, swipe su Android, drag di eventi e blocchi (non ricorrenti; i blocchi del Planner mossi a mano diventano dell'utente), Ctrl+1..9, Ctrl+Z, Ctrl+/, Riduci movimento, contrasti verificati da test |
+| 20 Rilascio 0.1.0-alpha.2 | §27 | workflow di release su tag: APK firmato (chiave nei secret, chiesta a Matteo) e pacchetto MSI, note dal CHANGELOG | no | Sonnet | dopo 17-19 |
 
 Step che richiedono Matteo:
 
@@ -64,3 +67,7 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 - CI (`.github/workflows/ci.yml`): `lint` (spotless, test di build-logic), `desktop` (desktopTest, distributable), `android` (APK debug) in parallelo. Il job `changes` salta quello che non serve nelle PR (solo `docs/`, `scripts/`, `*.md`; solo `apps/android` o solo `apps/desktop`); su main gira tutto. Il controllo da richiedere è `build`, che riassume gli altri: i job saltati contano come riusciti.
 - Cache Gradle e build cache: scritte da main, lette dalle PR.
 - Ambiente cloud: `scripts/cloud-setup.sh` va incollato in Project settings, ambiente, setup script. Installa SDK Android e un mirror Maven (`maven-central.storage-download.googleapis.com`) per i 429 di Maven Central. Dopo, `./gradlew :apps:android:assembleDebug` funziona in locale.
+
+## Test manuali pendenti (Matteo)
+
+- Step 12: promemoria Android ad app chiusa e schermo spento, dopo un riavvio, azioni Completa e Rinvia dalla notifica; toast e suono dalla tray su Windows.

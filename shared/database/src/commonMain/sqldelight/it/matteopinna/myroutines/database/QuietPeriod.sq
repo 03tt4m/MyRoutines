@@ -1,0 +1,33 @@
+-- Quiet hours (spec §13): reminders in these ranges are shown without sound, unless important.
+-- Minutes after local midnight; end before start means the range crosses midnight and belongs to the
+-- day it starts. days: bitmask Monday = 1 ... Sunday = 64. Synced, like every user preference with a table.
+CREATE TABLE quiet_period (
+    id TEXT NOT NULL PRIMARY KEY,
+    start_minute INTEGER NOT NULL,
+    end_minute INTEGER NOT NULL,
+    days INTEGER NOT NULL DEFAULT 127,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+selectActive:
+SELECT * FROM quiet_period WHERE deleted_at IS NULL ORDER BY start_minute, created_at;
+
+selectById:
+SELECT * FROM quiet_period WHERE id = ?;
+
+insert:
+INSERT INTO quiet_period(id, start_minute, end_minute, days, enabled, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE quiet_period SET
+    start_minute = :startMinute, end_minute = :endMinute, days = :days, enabled = :enabled,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setDeleted:
+UPDATE quiet_period SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

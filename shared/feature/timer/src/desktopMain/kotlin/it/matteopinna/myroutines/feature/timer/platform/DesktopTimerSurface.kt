@@ -1,6 +1,8 @@
 package it.matteopinna.myroutines.feature.timer.platform
 
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
+import it.matteopinna.myroutines.notifications.data.NotificationCenter
+import it.matteopinna.myroutines.notifications.platform.Chime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,6 +24,7 @@ data class TimerAlert(
 /** The desktop process stays alive in the tray, so an in-process wait is enough for the alert. */
 class DesktopTimerSurface(
     private val clock: Clock,
+    private val center: NotificationCenter,
 ) : TimerSurface {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val activeState = MutableStateFlow<TimerSession?>(null)
@@ -44,9 +47,9 @@ class DesktopTimerSurface(
                 delay(wait)
                 Chime.play()
                 val (headline, text) = TimerTexts.alert(session.kind, minutes)
-                alertEvents.emit(
-                    TimerAlert(if (session.title.isBlank()) headline else "$headline: ${session.title}", text),
-                )
+                val alert = TimerAlert(if (session.title.isBlank()) headline else "$headline: ${session.title}", text)
+                alertEvents.emit(alert)
+                center.record(timerNotification(alert.title, alert.text, clock.now()))
             }
     }
 }

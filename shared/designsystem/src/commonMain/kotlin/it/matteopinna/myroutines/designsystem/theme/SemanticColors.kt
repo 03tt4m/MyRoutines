@@ -21,7 +21,7 @@ data class SemanticColors(
         val desktopDark = SemanticColors(Color(0xFF7BE0B0), Color(0xFFFFAA6B), Color(0xFF9AB0CC), Color(0xFFFFD36B))
         val desktopLight = SemanticColors(Color(0xFF127A55), Color(0xFFB4441B), Color(0xFF4F6B8F), Color(0xFF9A6A00))
         val mobileDark = SemanticColors(Color(0xFF5CBF8E), Color(0xFFF07A70), Color(0xFF9AB0CC), Color(0xFFF0B54A))
-        val mobileLight = SemanticColors(Color(0xFF1E8E5A), Color(0xFFD93B3B), Color(0xFF4F6B8F), Color(0xFFB7791F))
+        val mobileLight = SemanticColors(Color(0xFF167548), Color(0xFFC42B2B), Color(0xFF4F6B8F), Color(0xFF8F5A00))
 
         fun of(style: PlatformStyle, dark: Boolean): SemanticColors =
             when (style) {

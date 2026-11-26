@@ -37,6 +37,7 @@ import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.backup_title
 import it.matteopinna.myroutines.app.resources.destination_planner
 import it.matteopinna.myroutines.app.resources.destination_today
+import it.matteopinna.myroutines.app.resources.settings_accessibility_keywords
 import it.matteopinna.myroutines.app.resources.settings_advanced_hint
 import it.matteopinna.myroutines.app.resources.settings_advanced_show
 import it.matteopinna.myroutines.app.resources.settings_amoled
@@ -57,6 +58,10 @@ import it.matteopinna.myroutines.app.resources.settings_labels_keywords
 import it.matteopinna.myroutines.app.resources.settings_move_down
 import it.matteopinna.myroutines.app.resources.settings_move_up
 import it.matteopinna.myroutines.app.resources.settings_no_results
+import it.matteopinna.myroutines.app.resources.settings_reduced_motion
+import it.matteopinna.myroutines.app.resources.settings_reduced_motion_hint
+import it.matteopinna.myroutines.app.resources.settings_reminders
+import it.matteopinna.myroutines.app.resources.settings_reminders_keywords
 import it.matteopinna.myroutines.app.resources.settings_reset
 import it.matteopinna.myroutines.app.resources.settings_scope_device
 import it.matteopinna.myroutines.app.resources.settings_scope_shared
@@ -82,6 +87,7 @@ import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodaySection
+import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsSection
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -147,6 +153,14 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
                                 onChange = actions::onAmoledChanged,
                             )
                         }
+                        if ("reduced_motion" in visibleIds) {
+                            SwitchRow(
+                                title = stringResource(Res.string.settings_reduced_motion),
+                                hint = stringResource(Res.string.settings_reduced_motion_hint),
+                                checked = settings.appearance.reducedMotion,
+                                onChange = actions::onReducedMotionChanged,
+                            )
+                        }
                         ResetButton(actions::onAppearanceReset)
                     }
                 }
@@ -166,6 +180,10 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
                         }
                         ResetButton(actions::onHomeReset)
                     }
+                }
+
+                SettingsSection.REMINDERS -> {
+                    NotificationSettingsSection()
                 }
 
                 SettingsSection.LABELS -> {
@@ -207,15 +225,19 @@ private fun settingsEntries(): List<SettingsEntry> {
     val theme = stringResource(Res.string.settings_theme)
     val density = stringResource(Res.string.settings_density)
     val amoled = stringResource(Res.string.settings_amoled)
+    val reducedMotion = stringResource(Res.string.settings_reduced_motion)
+    val accessibilityKeywords = stringResource(Res.string.settings_accessibility_keywords)
     val home = stringResource(Res.string.settings_home)
     val homeKeywords = stringResource(Res.string.settings_home_keywords)
     val startPage = stringResource(Res.string.settings_start_page)
     val sections = stringResource(Res.string.settings_today_sections)
     val labels = stringResource(Res.string.settings_labels)
     val labelsKeywords = stringResource(Res.string.settings_labels_keywords)
+    val reminders = stringResource(Res.string.settings_reminders)
+    val remindersKeywords = stringResource(Res.string.settings_reminders_keywords)
     val backup = stringResource(Res.string.backup_title)
     val backupKeywords = stringResource(Res.string.settings_backup_keywords)
-    return remember(appearance, home, labels, backup) {
+    return remember(appearance, home, reminders, labels, backup) {
         listOf(
             SettingsEntry("theme", SettingsSection.APPEARANCE, theme, "$appearance $appearanceKeywords"),
             SettingsEntry("density", SettingsSection.APPEARANCE, density, "$appearance $appearanceKeywords"),
@@ -226,8 +248,15 @@ private fun settingsEntries(): List<SettingsEntry> {
                 "$appearance $appearanceKeywords",
                 advanced = true,
             ),
+            SettingsEntry(
+                "reduced_motion",
+                SettingsSection.APPEARANCE,
+                reducedMotion,
+                "$appearance $appearanceKeywords $accessibilityKeywords",
+            ),
             SettingsEntry("start_page", SettingsSection.HOME, startPage, "$home $homeKeywords"),
             SettingsEntry("today_sections", SettingsSection.HOME, sections, "$home $homeKeywords", advanced = true),
+            SettingsEntry("reminders", SettingsSection.REMINDERS, reminders, remindersKeywords),
             SettingsEntry("labels", SettingsSection.LABELS, labels, labelsKeywords),
             SettingsEntry("backup", SettingsSection.BACKUP, backup, backupKeywords),
             SettingsEntry("about", SettingsSection.ABOUT, "", ""),

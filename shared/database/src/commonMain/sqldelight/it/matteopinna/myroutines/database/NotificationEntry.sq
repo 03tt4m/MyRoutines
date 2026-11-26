@@ -1,0 +1,77 @@
+-- Notification center (spec §13): what each device showed, with its state. Device-local, not synced:
+-- every device delivers its own reminders. kind: REMINDER, TIMER.
+-- occurrence_key ("reminder id@due instant") makes a reminder occurrence fire once even if two
+-- wake-ups race. snoozed_until: shown again at that instant. Times are epoch milliseconds UTC.
+CREATE TABLE notification_entry (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    occurrence_key TEXT UNIQUE,
+    reminder_id TEXT,
+    target_type TEXT,
+    target_id TEXT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL DEFAULT '',
+    due_at INTEGER NOT NULL,
+    delivered_at INTEGER NOT NULL,
+    silent INTEGER NOT NULL DEFAULT 0,
+    important INTEGER NOT NULL DEFAULT 0,
+    snoozed_until INTEGER,
+    read_at INTEGER,
+    completed_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+CREATE INDEX notification_entry_recent ON notification_entry(deleted_at, delivered_at);
+CREATE INDEX notification_entry_snoozed ON notification_entry(snoozed_until);
+
+selectRecent:
+SELECT * FROM notification_entry WHERE deleted_at IS NULL ORDER BY delivered_at DESC LIMIT :limit;
+
+selectById:
+SELECT * FROM notification_entry WHERE id = ?;
+
+countUnread:
+SELECT count(*) FROM notification_entry WHERE deleted_at IS NULL AND read_at IS NULL AND snoozed_until IS NULL;
+
+selectSnoozed:
+SELECT * FROM notification_entry WHERE deleted_at IS NULL AND snoozed_until IS NOT NULL ORDER BY snoozed_until;
+
+hasOccurrence:
+SELECT count(*) FROM notification_entry WHERE occurrence_key = ?;
+
+insert:
+INSERT OR IGNORE INTO notification_entry(
+    id, kind, occurrence_key, reminder_id, target_type, target_id, title, body, due_at, delivered_at,
+    silent, important, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+snooze:
+UPDATE notification_entry SET snoozed_until = :until, read_at = NULL, updated_at = :updatedAt WHERE id = :id;
+
+redeliver:
+UPDATE notification_entry SET snoozed_until = NULL, delivered_at = :deliveredAt, silent = :silent, updated_at = :deliveredAt
+WHERE id = :id;
+
+markRead:
+UPDATE notification_entry SET read_at = :readAt, updated_at = :readAt WHERE id = :id AND read_at IS NULL;
+
+markAllRead:
+UPDATE notification_entry SET read_at = :readAt, updated_at = :readAt
+WHERE deleted_at IS NULL AND read_at IS NULL AND snoozed_until IS NULL;
+
+markCompleted:
+UPDATE notification_entry SET completed_at = :at, read_at = coalesce(read_at, :at), snoozed_until = NULL, updated_at = :at
+WHERE id = :id;
+
+setDeleted:
+UPDATE notification_entry SET deleted_at = :deletedAt, updated_at = :deletedAt WHERE id = :id;
+
+deleteRead:
+UPDATE notification_entry SET deleted_at = :deletedAt, updated_at = :deletedAt
+WHERE deleted_at IS NULL AND read_at IS NOT NULL AND snoozed_until IS NULL;
+
+-- History older than the retention goes for good: it has no value after a while and is not synced.
+purgeBefore:
+DELETE FROM notification_entry WHERE delivered_at < :before OR (deleted_at IS NOT NULL AND deleted_at < :before);

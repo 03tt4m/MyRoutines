@@ -17,4 +17,7 @@ internal fun Color.mix(other: Color, fraction: Float): Color =
 internal fun Color.isLight(): Boolean = luminance() > LIGHT_ACCENT_LUMINANCE
 
 /** Text colour with enough contrast on this background. */
-internal fun Color.contentColor(): Color = if (luminance() > 0.5f) Color(0xFF121417) else Color.White
+internal fun Color.contentColor(): Color {
+    val dark = Color(0xFF121417)
+    return if (contrastRatio(this, dark) >= contrastRatio(this, Color.White)) dark else Color.White
+}

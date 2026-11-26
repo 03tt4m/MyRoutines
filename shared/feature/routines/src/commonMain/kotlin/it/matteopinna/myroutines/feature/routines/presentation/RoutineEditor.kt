@@ -81,6 +81,9 @@ import it.matteopinna.myroutines.feature.routines.resources.phase
 import it.matteopinna.myroutines.feature.routines.resources.save
 import it.matteopinna.myroutines.feature.routines.resources.step_minutes_none
 import it.matteopinna.myroutines.feature.routines.resources.step_optional
+import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
+import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
+import it.matteopinna.myroutines.notifications.presentation.RemindersField
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -137,6 +140,16 @@ internal fun RoutineEditor(
             DaysSelector(routine.days) { days -> viewModel.update { it.copy(days = days) } }
             TimeRow(routine.preferredTime) { time -> viewModel.update { it.copy(preferredTime = time) } }
             VariantSelector(routine) { variant -> viewModel.update { it.copy(defaultVariant = variant) } }
+        }
+        val reminders by viewModel.reminders.collectAsStateWithLifecycle()
+        EditorCard {
+            RemindersField(
+                type = ReminderTargetType.ROUTINE,
+                reminders = reminders,
+                anchors = if (routine.days.isEmpty()) emptyList() else listOf(ReminderAnchor.START),
+                timed = { routine.preferredTime != null },
+                onChange = viewModel::setReminders,
+            )
         }
         SectionHeader(stringResource(Res.string.editor_steps))
         Text(

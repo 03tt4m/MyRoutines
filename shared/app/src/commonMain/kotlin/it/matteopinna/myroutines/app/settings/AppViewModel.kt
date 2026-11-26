@@ -25,6 +25,8 @@ interface SettingsActions {
 
     fun onDensitySelected(density: Density)
 
+    fun onReducedMotionChanged(enabled: Boolean)
+
     fun onAppearanceReset()
 
     fun onStartPageSelected(page: StartPage)
@@ -55,6 +57,8 @@ class AppViewModel(
     override fun onAmoledChanged(enabled: Boolean) = launch { appearanceRepository.setAmoled(enabled) }
 
     override fun onDensitySelected(density: Density) = launch { appearanceRepository.setDensity(density) }
+
+    override fun onReducedMotionChanged(enabled: Boolean) = launch { appearanceRepository.setReducedMotion(enabled) }
 
     override fun onAppearanceReset() = launch { appearanceRepository.reset() }
 

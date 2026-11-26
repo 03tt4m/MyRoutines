@@ -20,6 +20,7 @@ fun MyRoutinesTheme(
     amoled: Boolean = false,
     density: Density = Density.STANDARD,
     accent: Color? = null,
+    reducedMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val dark =
@@ -36,6 +37,7 @@ fun MyRoutinesTheme(
         LocalPlatformStyle provides style,
         LocalSemanticColors provides SemanticColors.of(style, dark),
         LocalSpacing provides Spacing.of(style, density),
+        LocalReducedMotion provides reducedMotion,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

@@ -21,6 +21,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,7 +58,10 @@ import it.matteopinna.myroutines.feature.search.presentation.Command
 import it.matteopinna.myroutines.feature.search.presentation.CommandPalette
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureMessages
+import it.matteopinna.myroutines.notifications.domain.LinkTarget
+import it.matteopinna.myroutines.notifications.engine.NotificationLinks
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 private val SIDEBAR_COMPACT_BELOW = 1200.dp
 
@@ -73,12 +78,22 @@ internal fun AppShell(
     val navigate: (Destination) -> Unit = backStack::navigate
     var capturing by rememberSaveable { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
+    var showingShortcuts by rememberSaveable { mutableStateOf(false) }
+    val desktopDestinations = remember { Destination.entries.filter { it.onDesktop } }
     var pendingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTimerTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRunId by rememberSaveable { mutableStateOf<String?>(null) }
     // Focus hides navigation so only the running session is on screen (spec §6 Focus mode).
     var focusing by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    NotificationLinksHandler(
+        onOpenTask = { id ->
+            pendingTaskId = id
+            navigate(Destination.TASKS)
+        },
+        onNavigate = navigate,
+    )
 
     // System back (button, gesture, Esc on desktop) returns to the previous section instead of closing the app.
     BackHandler(enabled = backStack.canGoBack) { backStack.goBack() }
@@ -116,6 +131,7 @@ internal fun AppShell(
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
         QuickCaptureMessages()
         if (capturing) QuickCaptureDialog(onDismiss = { capturing = false })
+        if (showingShortcuts) ShortcutsDialog(onDismiss = { showingShortcuts = false })
         if (searching) {
             val captureTitle = stringResource(Res.string.command_capture)
             val captureKeywords = stringResource(Res.string.command_capture_keywords)
@@ -167,6 +183,23 @@ internal fun AppShell(
                             ctrlDown && event.key == Key.K -> {
                                 searching = true
                                 true
+                            }
+
+                            // Ctrl+Z: undo the action offered by the snackbar on screen.
+                            ctrlDown && event.key == Key.Z -> {
+                                snackbarHostState.currentSnackbarData?.performAction() != null
+                            }
+
+                            // Ctrl+/: list of shortcuts.
+                            ctrlDown && event.key == Key.Slash -> {
+                                showingShortcuts = true
+                                true
+                            }
+
+                            // Ctrl+1..9: sections in sidebar order.
+                            ctrlDown && event.key.sectionIndex() != null -> {
+                                val target = desktopDestinations.getOrNull(event.key.sectionIndex() ?: -1)
+                                target?.let(navigate) != null
                             }
 
                             else -> {
@@ -232,5 +265,29 @@ private fun MobileBottomBar(current: Destination, onSelect: (Destination) -> Uni
                 label = { Text(stringResource(destination.label)) },
             )
         }
+    }
+}
+
+private val DIGIT_KEYS =
+    listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)
+
+private fun Key.sectionIndex(): Int? = DIGIT_KEYS.indexOf(this).takeIf { it >= 0 }
+
+/** A tap on a notification (system or center) opens what it is about. */
+@Composable
+private fun NotificationLinksHandler(onOpenTask: (String) -> Unit, onNavigate: (Destination) -> Unit) {
+    val links = koinInject<NotificationLinks>()
+    val request by links.requests.collectAsState()
+    LaunchedEffect(request) {
+        val current = request ?: return@LaunchedEffect
+        val id = current.id
+        when (current.target) {
+            LinkTarget.TASK -> if (id != null) onOpenTask(id) else onNavigate(Destination.TASKS)
+            LinkTarget.EVENT -> onNavigate(Destination.CALENDAR)
+            LinkTarget.ROUTINE -> onNavigate(Destination.ROUTINES)
+            LinkTarget.TIMER -> onNavigate(Destination.TIMER)
+            null -> onNavigate(Destination.NOTIFICATIONS)
+        }
+        links.handled()
     }
 }

@@ -10,6 +10,7 @@ apps/desktop          avvio Windows, finestra, percorsi dati
 shared/core           ID (UUID v7), errori tipizzati, logging, dispatcher, interfacce di storage
 shared/database       schema SQLDelight, driver, migrazioni, outbox della sync
 shared/designsystem   tema dalle linee guida MyBudget, componenti base
+shared/notifications  promemoria, motore, centro notifiche, consegna Android e Windows (ADR 0005)
 shared/app            shell di navigazione, impostazioni di aspetto, wiring dei moduli
 shared/feature/*      un modulo per area funzionale (dallo step 2)
 build-logic           convention plugin Gradle e versioning
@@ -22,6 +23,7 @@ Regole:
 - `feature/timer` contiene timer e lettura/correzione dell'Activity Ledger. La scrittura di nuove voci (`ActivityLedger`, con il payload di sync) sta in `shared/database` dal 2026-11-26, perché la usano anche le routine e poi gli obiettivi. Un modulo ledger a parte servirà solo se cresce.
 - Il payload di sync delle attività (`TaskSync`) sta in `shared/database` dal 2026-11-26: lo usano il modulo attività e il Planner, che sposta i giorni pianificati dalla revisione e dalla settimana.
 - `feature/routines` contiene modelli, esecuzioni e serie delle routine. Oggi le mostra tramite uno slot passato dalla shell.
+- `shared/notifications` è infrastruttura come `shared/database`: le feature ne dipendono e gli forniscono i loro elementi tramite `ReminderSource`. Lui non dipende da nessuna feature.
 - Il codice specifico di piattaforma sta in `androidMain`/`desktopMain`. Diventa un modulo a sé solo se è grande (widget, tray).
 - Ogni dato ha un UUID v7 stabile. Le modifiche da sincronizzare entrano nella `sync_outbox` nella stessa transazione.
 
