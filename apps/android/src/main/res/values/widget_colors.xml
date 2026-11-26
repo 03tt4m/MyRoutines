@@ -1,0 +1,9 @@
+<resources>
+    <!-- Widget palette: same roles as the app (style guide), light variant. Dark in values-night. -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_container">#EDEFF3</color>
+    <color name="widget_on_surface">#121417</color>
+    <color name="widget_on_surface_variant">#4A5260</color>
+    <color name="widget_accent">#2F7D5B</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+</resources>

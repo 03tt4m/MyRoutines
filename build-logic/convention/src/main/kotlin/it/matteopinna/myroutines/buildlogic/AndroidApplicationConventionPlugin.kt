@@ -1,6 +1,8 @@
 package it.matteopinna.myroutines.buildlogic
 
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import com.android.build.api.variant.ResValue
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -15,6 +17,16 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
             val version = appVersion
             val javaVersion = JavaVersion.toVersion(libs.findVersion("jvm-target").get().requiredVersion)
+
+            // Static shortcuts name the app package in an XML resource, which has no manifest placeholders.
+            extensions.configure<ApplicationAndroidComponentsExtension> {
+                onVariants { variant ->
+                    variant.resValues.put(
+                        variant.makeResValueKey("string", "application_id"),
+                        ResValue(variant.applicationId.get(), null),
+                    )
+                }
+            }
 
             extensions.configure<ApplicationExtension> {
                 namespace = "it.matteopinna.myroutines.android"
@@ -43,6 +55,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 }
                 buildFeatures {
                     compose = true
+                    resValues = true
                 }
                 packaging {
                     resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
