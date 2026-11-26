@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.designsystem.theme.itemMotion
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -99,7 +100,7 @@ fun TodayScreen(
                                 today = current.today,
                                 onToggle = { viewModel.toggleCompleted(task) },
                                 onOpen = { onOpenTask(task.id) },
-                                modifier = Modifier.animateItem().widthIn(max = 720.dp),
+                                modifier = itemMotion().widthIn(max = 720.dp),
                             )
                         }
                     }

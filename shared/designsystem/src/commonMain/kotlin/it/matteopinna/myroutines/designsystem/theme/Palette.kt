@@ -30,7 +30,7 @@ internal object Palette {
             surfaceVariant = Color(0xFF252C36),
             selection = Color(0xFF222832),
             outlineVariant = Color(0xFF2A313C),
-            outline = Color(0xFF5C6672),
+            outline = Color(0xFF707B88),
             onSurface = Color(0xFFE8EAED),
             onSurfaceVariant = Color(0xFF9AA3AE),
         )

@@ -29,6 +29,7 @@ fun App(style: PlatformStyle, appInfo: AppInfo, fileTransfer: FileTransfer) {
         themeMode = appearance.themeMode,
         amoled = appearance.amoled,
         density = appearance.density,
+        reducedMotion = appearance.reducedMotion,
     ) {
         CompositionLocalProvider(LocalFileTransfer provides fileTransfer) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

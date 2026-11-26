@@ -17,6 +17,8 @@ import org.jetbrains.compose.resources.getString
 /** Short feedback after an action. With [undo], the snackbar offers "Annulla". */
 data class UserMessage(
     val text: StringResource,
+    /** Values for the placeholders of [text], for messages like "Attività completate: 5". */
+    val args: List<Any> = emptyList(),
     val undo: (() -> Unit)? = null,
 )
 
@@ -42,7 +44,7 @@ fun ShowMessages(messages: Flow<UserMessage>) {
         messages.collect { message ->
             val result =
                 snackbar.showSnackbar(
-                    message = getString(message.text),
+                    message = getString(message.text, *message.args.toTypedArray()),
                     actionLabel = message.undo?.let { getString(Res.string.undo) },
                     duration = SnackbarDuration.Short,
                 )
