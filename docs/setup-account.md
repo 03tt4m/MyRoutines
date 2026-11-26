@@ -93,13 +93,6 @@ Poi su github.com/03tt4m/MyRoutines: Settings, Secrets and variables, Actions, N
 | `ANDROID_KEY_ALIAS` | `myroutines` |
 | `ANDROID_KEY_PASSWORD` | la stessa password |
 
-Alternativa con la CLI (`winget install GitHub.cli`, poi `gh auth login`), dalla cartella della repo:
-
-```powershell
-gh secret set ANDROID_KEYSTORE_BASE64 < (stesso file in base64 su un file temporaneo)
-```
-
-La via web è più semplice: usa quella.
 
 ### 1.6 Lanciare la release
 
