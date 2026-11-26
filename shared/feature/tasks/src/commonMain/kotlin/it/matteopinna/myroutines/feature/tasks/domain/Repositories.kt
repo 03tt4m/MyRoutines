@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.domain
 
 import it.matteopinna.myroutines.core.error.Outcome
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 
 interface InboxRepository {
     fun observeOpen(): Flow<List<InboxItem>>
@@ -36,7 +37,11 @@ interface TaskRepository {
 
     suspend fun updateDetails(id: String, details: TaskDetails): Outcome<Unit>
 
-    suspend fun setState(id: String, state: TaskState): Outcome<Unit>
+    /**
+     * Closing an occurrence of a series creates the next one; reopening it takes back the next one if
+     * untouched. [reason] goes to the state history (a skip, a dependency bypassed).
+     */
+    suspend fun setState(id: String, state: TaskState, reason: String? = null): Outcome<Unit>
 
     suspend fun delete(id: String): Outcome<Unit>
 
@@ -87,4 +92,37 @@ interface LabelRepository {
     suspend fun deleteTag(id: String): Outcome<Unit>
 
     suspend fun setTaskTags(taskId: String, tagIds: Set<String>): Outcome<Unit>
+}
+
+interface RecurrenceRepository {
+    /** The rule of the series [taskId] belongs to, null when it does not repeat or the series was stopped. */
+    fun observeRule(taskId: String): Flow<RecurrenceRule?>
+
+    /** Makes the task repeat, or changes its rule. Only top-level tasks repeat. */
+    suspend fun setRule(taskId: String, rule: RecurrenceRule): Outcome<Unit>
+
+    /** Stops creating occurrences. Existing ones stay, with their history. */
+    suspend fun stop(taskId: String): Outcome<Unit>
+
+    /** Closes this occurrence as skipped, and the series moves on. */
+    suspend fun skip(taskId: String): Outcome<Unit>
+}
+
+interface DependencyRepository {
+    fun observe(taskId: String): Flow<TaskDependencies>
+
+    /** Fails with a validation error on "cycle" when [prerequisiteId] already waits for [taskId]. */
+    suspend fun add(taskId: String, prerequisiteId: String, kind: DependencyKind = DependencyKind.STRICT): Outcome<Unit>
+
+    suspend fun setKind(dependencyId: String, kind: DependencyKind): Outcome<Unit>
+
+    suspend fun remove(dependencyId: String): Outcome<Unit>
+}
+
+interface OverdueRepository {
+    /** Open top-level tasks whose deadline is before [today]. */
+    fun observeOverdue(today: LocalDate): Flow<List<Task>>
+
+    /** Moves the deadlines to [day]; the first deadline of each task is kept as the original one. */
+    suspend fun reschedule(ids: List<String>, day: LocalDate): Outcome<Unit>
 }

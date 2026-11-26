@@ -3,32 +3,67 @@ package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.needsBypass
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_completed
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_deleted
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** Completion and deletion with undo, shared by Tasks and Today. */
+/** Completing a task whose prerequisites are still open: the user confirms, and may say why (spec §3). */
+data class BypassRequest(
+    val task: Task,
+    val strict: Boolean,
+    val waitingFor: List<String>,
+)
+
+/** Completion and deletion with undo, shared by Tasks, Today, projects and the editor. */
 internal class TaskActions(
     private val repository: TaskRepository,
+    private val dependencies: DependencyRepository,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
 ) {
+    private val _bypass = MutableStateFlow<BypassRequest?>(null)
+    val bypass: StateFlow<BypassRequest?> = _bypass.asStateFlow()
+
     fun toggleCompleted(task: Task) {
-        val previous = task.state
-        val next = if (task.isCompleted) TaskState.TODO else TaskState.COMPLETED
+        if (task.isCompleted) setState(task.id, TaskState.TODO) else complete(task)
+    }
+
+    /** Completes the task, asking first when it still waits for strict or recommended prerequisites. */
+    fun complete(task: Task) {
+        if (!task.needsBypass()) return completeNow(task, reason = null)
         scope.launch {
-            val outcome = repository.setState(task.id, next)
-            if (outcome is Outcome.Success && next == TaskState.COMPLETED) {
-                queue.send(UserMessage(Res.string.tasks_completed, undo = { setState(task.id, previous) }))
-            } else {
-                queue.reportFailure(outcome)
-            }
+            val waiting =
+                dependencies
+                    .observe(task.id)
+                    .first()
+                    .prerequisites
+                    .filter { it.state.isOpen && it.kind != DependencyKind.OPTIONAL }
+                    .map { it.title }
+            _bypass.value = BypassRequest(task, strict = task.openStrict > 0, waitingFor = waiting)
         }
+    }
+
+    fun confirmBypass(reason: String) {
+        val request = _bypass.value ?: return
+        _bypass.value = null
+        val note = reason.trim()
+        completeNow(request.task, if (note.isEmpty()) REASON_BYPASS else "$REASON_BYPASS: $note")
+    }
+
+    fun dismissBypass() {
+        _bypass.value = null
     }
 
     fun delete(task: Task) {
@@ -42,11 +77,28 @@ internal class TaskActions(
         }
     }
 
+    private fun completeNow(task: Task, reason: String?) {
+        val previous = task.state
+        scope.launch {
+            val outcome = repository.setState(task.id, TaskState.COMPLETED, reason)
+            if (outcome is Outcome.Success) {
+                queue.send(UserMessage(Res.string.tasks_completed, undo = { setState(task.id, previous) }))
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
     private fun setState(id: String, state: TaskState) {
         scope.launch { queue.reportFailure(repository.setState(id, state)) }
     }
 
     private fun restore(id: String) {
         scope.launch { queue.reportFailure(repository.restore(id)) }
+    }
+
+    companion object {
+        /** State history reason of a completion that ignored open prerequisites. */
+        const val REASON_BYPASS = "BYPASS"
     }
 }

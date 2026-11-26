@@ -1,17 +1,19 @@
--- State history (spec §3 States: preserve state history/timestamps).
+-- State history (spec §3 States: preserve state history/timestamps). reason: why, when the user gave one
+-- or the app decided (a skipped occurrence, a dependency bypassed).
 CREATE TABLE task_state_change (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     task_id TEXT NOT NULL REFERENCES task(id),
     from_state TEXT,
     to_state TEXT NOT NULL,
     changed_at INTEGER NOT NULL,
-    device_id TEXT NOT NULL
+    device_id TEXT NOT NULL,
+    reason TEXT
 );
 
 CREATE INDEX task_state_change_task ON task_state_change(task_id, changed_at);
 
 insert:
-INSERT INTO task_state_change(task_id, from_state, to_state, changed_at, device_id) VALUES (?, ?, ?, ?, ?);
+INSERT INTO task_state_change(task_id, from_state, to_state, changed_at, device_id, reason) VALUES (?, ?, ?, ?, ?, ?);
 
 selectForTask:
 SELECT * FROM task_state_change WHERE task_id = ? ORDER BY changed_at;

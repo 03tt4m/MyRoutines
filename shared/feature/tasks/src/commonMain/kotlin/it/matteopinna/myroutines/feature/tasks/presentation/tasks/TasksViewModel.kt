@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.Selection
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.BatchPreview
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
@@ -62,10 +63,11 @@ class TasksViewModel(
     private val clock: Clock,
     projects: ProjectRepository,
     labels: LabelRepository,
+    dependencies: DependencyRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val actions = TaskActions(repository, queue, viewModelScope)
+    internal val actions = TaskActions(repository, dependencies, queue, viewModelScope)
     private val batches = TaskBatchRunner(repository, queue, viewModelScope)
 
     private val filter = MutableStateFlow<TaskFilter?>(null)

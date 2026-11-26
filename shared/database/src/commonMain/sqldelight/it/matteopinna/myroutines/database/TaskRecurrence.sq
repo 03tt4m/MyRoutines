@@ -1,0 +1,57 @@
+-- Repeating tasks (spec §3 Recurrence). Each occurrence is a task of its own, with its own state and history.
+-- frequency: DAILY, WEEKLY, MONTHLY, YEARLY, every `interval` units. days: weekday bitmask for WEEKLY,
+-- Monday = 1 ... Sunday = 64, as in routine.days. anchor: SCHEDULE (dates follow the rule) or COMPLETION
+-- (the next date counts from the day the previous occurrence was closed). start_date: the day the rule is
+-- aligned to (every 2 weeks from it, the 31st of each month...). next_date: the day of the next
+-- occurrence still to create, null once the series is over. generated: occurrences created so far, for max_count.
+-- horizon_days: how far ahead SCHEDULE series create occurrences. missed: KEEP (late occurrences stay open)
+-- or SKIP (a late occurrence is closed as skipped when a newer one is due). keep_days: closed occurrences
+-- older than this are removed, null keeps them all. ended_at: when the user stopped the series.
+CREATE TABLE task_recurrence (
+    id TEXT NOT NULL PRIMARY KEY,
+    frequency TEXT NOT NULL,
+    interval INTEGER NOT NULL DEFAULT 1,
+    days INTEGER NOT NULL DEFAULT 0,
+    anchor TEXT NOT NULL DEFAULT 'SCHEDULE',
+    start_date TEXT NOT NULL,
+    next_date TEXT,
+    until_date TEXT,
+    max_count INTEGER,
+    generated INTEGER NOT NULL DEFAULT 1,
+    horizon_days INTEGER NOT NULL DEFAULT 0,
+    missed TEXT NOT NULL DEFAULT 'KEEP',
+    keep_days INTEGER,
+    ended_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+selectById:
+SELECT * FROM task_recurrence WHERE id = ?;
+
+selectActive:
+SELECT * FROM task_recurrence WHERE deleted_at IS NULL AND ended_at IS NULL;
+
+insert:
+INSERT INTO task_recurrence(
+    id, frequency, interval, days, anchor, start_date, next_date, until_date, max_count, generated, horizon_days,
+    missed, keep_days, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateRule:
+UPDATE task_recurrence SET
+    frequency = :frequency, interval = :interval, days = :days, anchor = :anchor, start_date = :startDate,
+    next_date = :nextDate,
+    until_date = :untilDate, max_count = :maxCount, horizon_days = :horizonDays, missed = :missed,
+    keep_days = :keepDays, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+advance:
+UPDATE task_recurrence SET next_date = :nextDate, generated = :generated, updated_at = :updatedAt,
+    version = version + 1
+WHERE id = :id;
+
+setEnded:
+UPDATE task_recurrence SET ended_at = :endedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

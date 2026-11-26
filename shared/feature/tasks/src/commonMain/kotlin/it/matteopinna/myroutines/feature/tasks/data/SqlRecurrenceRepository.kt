@@ -1,0 +1,89 @@
+package it.matteopinna.myroutines.feature.tasks.data
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToOneOrNull
+import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.error.map
+import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.write
+import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
+import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
+import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
+import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
+
+internal class SqlRecurrenceRepository(
+    private val database: MyRoutinesDatabase,
+    private val recurrences: TaskRecurrences,
+    private val tasks: TaskRepository,
+    private val reminders: ReminderCopier,
+    private val clock: Clock,
+    private val dispatchers: AppDispatchers,
+) : RecurrenceRepository {
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observeRule(taskId: String): Flow<RecurrenceRule?> =
+        database.taskQueries
+            .selectById(taskId)
+            .asFlow()
+            .mapToOneOrNull(dispatchers.io)
+            .map { it?.recurrence_id }
+            .flatMapLatest { id ->
+                if (id == null) {
+                    flowOf(null)
+                } else {
+                    database.taskRecurrenceQueries.selectById(id).asFlow().mapToOneOrNull(dispatchers.io).map { row ->
+                        row?.takeIf { it.deleted_at == null && it.ended_at == null }?.toRule()
+                    }
+                }
+            }
+
+    override suspend fun setRule(taskId: String, rule: RecurrenceRule): Outcome<Unit> {
+        val outcome =
+            database.write(dispatchers) {
+                val task = database.taskQueries.selectById(taskId).executeAsOne()
+                if (task.parent_id !=
+                    null
+                ) {
+                    throw ValidationException(AppError.Validation("parent", "Subtasks do not repeat"))
+                }
+                val start =
+                    (task.occurrence_date ?: task.due_date ?: task.planned_date)?.let(LocalDate::parse) ?: clock.today()
+                rule.validate(start)?.let { throw ValidationException(it) }
+                recurrences.setRule(task, rule, clock.today())
+            }
+        return outcome.unwrapValidation().map { created -> created.forEach { reminders.copy(it.templateId, it.id) } }
+    }
+
+    override suspend fun stop(taskId: String): Outcome<Unit> =
+        database.write(dispatchers) {
+            database.taskQueries
+                .selectById(taskId)
+                .executeAsOneOrNull()
+                ?.recurrence_id
+                ?.let(recurrences::stop)
+            Unit
+        }
+
+    override suspend fun skip(taskId: String): Outcome<Unit> =
+        tasks.setState(taskId, TaskState.CANCELLED, TaskRecurrences.REASON_SKIPPED)
+}
+
+/** Lets a validation failure leave a transaction (rolling it back) and come out as a typed error. */
+internal class ValidationException(
+    val error: AppError.Validation,
+) : Exception(error.toString())
+
+internal fun <T> Outcome<T>.unwrapValidation(): Outcome<T> {
+    if (this !is Outcome.Failure) return this
+    val cause = (error as? AppError.Storage)?.cause as? ValidationException ?: return this
+    return Outcome.Failure(cause.error)
+}

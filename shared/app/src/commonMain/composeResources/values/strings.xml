@@ -139,4 +139,6 @@ Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
     <string name="backup_csv_export">Esporta</string>
     <string name="settings_reminders">Promemoria e notifiche</string>
     <string name="settings_reminders_keywords">promemoria notifiche avvisi ore di silenzio non disturbare rinvio sveglia allarme</string>
+    <string name="settings_overdue">Attività in ritardo</string>
+    <string name="settings_overdue_keywords">ritardo scadenza scadute in ritardo spostare riprogrammare rimandare attività</string>
 </resources>

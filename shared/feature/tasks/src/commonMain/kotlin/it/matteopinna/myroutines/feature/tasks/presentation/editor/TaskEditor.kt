@@ -31,12 +31,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.close
+import it.matteopinna.myroutines.feature.tasks.resources.due_original
 import it.matteopinna.myroutines.feature.tasks.resources.editor_asap
 import it.matteopinna.myroutines.feature.tasks.resources.editor_asap_hint
 import it.matteopinna.myroutines.feature.tasks.resources.editor_delete
@@ -69,7 +72,11 @@ fun TaskEditor(
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     val checklist by viewModel.checklist.collectAsStateWithLifecycle()
     val subtasks by viewModel.subtasks.collectAsStateWithLifecycle()
+    val rule by viewModel.rule.collectAsStateWithLifecycle()
+    val links by viewModel.links.collectAsStateWithLifecycle()
+    val candidates by viewModel.prerequisiteCandidates.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
+    BypassDialog(viewModel.actions)
     DisposableEffect(viewModel) { onDispose { viewModel.flush() } }
 
     val current = draft ?: return
@@ -133,6 +140,14 @@ fun TaskEditor(
                     )
                 },
             )
+            val original = loadedTask.originalDueDate
+            if (original != null && original != current.dueDate) {
+                Text(
+                    stringResource(Res.string.due_original, shortDateLabel(original, viewModel.today)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (current.dueDate != null) {
                 SwitchRow(
                     title = stringResource(Res.string.editor_hard_deadline),
@@ -170,12 +185,32 @@ fun TaskEditor(
             )
         }
 
+        RepeatSection(
+            rule = rule,
+            isSubtask = loadedTask.parentId != null,
+            isOpen = loadedTask.state.isOpen,
+            today = viewModel.today,
+            start = current.dueDate ?: current.plannedDate ?: viewModel.today,
+            onSave = viewModel::setRule,
+            onSkip = viewModel::skipOccurrence,
+            onStop = viewModel::stopRepeating,
+        )
+
         ChecklistSection(
             items = checklist,
             onAdd = viewModel::addChecklistItem,
             onToggle = viewModel::toggleChecklistItem,
             onMove = viewModel::moveChecklistItem,
             onDelete = viewModel::deleteChecklistItem,
+        )
+
+        DependenciesSection(
+            links = links,
+            candidates = candidates,
+            onAdd = viewModel::addPrerequisite,
+            onKindChange = viewModel::setDependencyKind,
+            onRemove = viewModel::removeDependency,
+            onOpenTask = onOpenSubtask,
         )
 
         val projects by viewModel.projects.collectAsStateWithLifecycle()

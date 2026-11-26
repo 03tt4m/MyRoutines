@@ -4,6 +4,8 @@ import it.matteopinna.myroutines.database.Category
 import it.matteopinna.myroutines.database.Checklist_item
 import it.matteopinna.myroutines.database.Inbox_item
 import it.matteopinna.myroutines.database.Tag
+import it.matteopinna.myroutines.database.Task_dependency
+import it.matteopinna.myroutines.database.Task_recurrence
 import it.matteopinna.myroutines.database.Task_tag
 import it.matteopinna.myroutines.database.task.TaskSync
 import kotlinx.serialization.Serializable
@@ -20,8 +22,13 @@ internal object SyncPayloads {
     const val CATEGORY = "category"
     const val TAG = "tag"
     const val TASK_TAG = "task_tag"
+    const val TASK_RECURRENCE = "task_recurrence"
+    const val TASK_DEPENDENCY = "task_dependency"
 
-    /** 2: tasks carry projectId and categoryId; projects, categories and tags added. 3: task tier. */
+    /**
+     * 2: tasks carry projectId and categoryId; projects, categories and tags added. 3: task tier.
+     * 4: series and dependencies.
+     */
     const val VERSION = TaskSync.PAYLOAD_VERSION
 
     private val json = Json { encodeDefaults = true }
@@ -79,6 +86,44 @@ internal object SyncPayloads {
                 done = row.done != 0L,
                 required = row.required != 0L,
                 position = row.position,
+                updatedAt = row.updated_at,
+                deletedAt = row.deleted_at,
+                version = row.version,
+            ),
+        )
+
+    fun recurrence(row: Task_recurrence): String =
+        json.encodeToString(
+            RecurrencePayload(
+                id = row.id,
+                frequency = row.frequency,
+                interval = row.interval,
+                days = row.days,
+                anchor = row.anchor,
+                startDate = row.start_date,
+                nextDate = row.next_date,
+                untilDate = row.until_date,
+                maxCount = row.max_count,
+                generated = row.generated,
+                horizonDays = row.horizon_days,
+                missed = row.missed,
+                keepDays = row.keep_days,
+                endedAt = row.ended_at,
+                createdAt = row.created_at,
+                updatedAt = row.updated_at,
+                deletedAt = row.deleted_at,
+                version = row.version,
+            ),
+        )
+
+    fun dependency(row: Task_dependency): String =
+        json.encodeToString(
+            DependencyPayload(
+                id = row.id,
+                taskId = row.task_id,
+                dependsOnId = row.depends_on_id,
+                kind = row.kind,
+                createdAt = row.created_at,
                 updatedAt = row.updated_at,
                 deletedAt = row.deleted_at,
                 version = row.version,
@@ -166,6 +211,40 @@ internal data class InboxItemPayload(
     val processedAt: Long?,
     val convertedType: String?,
     val convertedId: String?,
+    val deletedAt: Long?,
+    val version: Long,
+)
+
+@Serializable
+internal data class RecurrencePayload(
+    val id: String,
+    val frequency: String,
+    val interval: Long,
+    val days: Long,
+    val anchor: String,
+    val startDate: String,
+    val nextDate: String?,
+    val untilDate: String?,
+    val maxCount: Long?,
+    val generated: Long,
+    val horizonDays: Long,
+    val missed: String,
+    val keepDays: Long?,
+    val endedAt: Long?,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+    val version: Long,
+)
+
+@Serializable
+internal data class DependencyPayload(
+    val id: String,
+    val taskId: String,
+    val dependsOnId: String,
+    val kind: String,
+    val createdAt: Long,
+    val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
 )
