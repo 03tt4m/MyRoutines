@@ -95,4 +95,52 @@
 
     <string name="today_calendar">In calendario oggi</string>
     <string name="today_open_calendar">Apri il calendario</string>
+
+    <string name="planner_saved">Piano salvato nel calendario</string>
+    <string name="planner_apply">Metti nel calendario</string>
+    <string name="planner_applied">Già nel calendario</string>
+    <string name="planner_profile">Tipo di giornata</string>
+    <string name="planner_availability">Disponibilità</string>
+    <string name="planner_summary">Tempo libero %1$s. Ne pianifico al massimo %2$s, nel piano ce ne sono %3$s.</string>
+    <string name="planner_overload">Mancano %1$s per quello che è previsto oggi.</string>
+    <string name="planner_essential_left">Essenziali che non ci stanno: %1$s</string>
+    <string name="planner_past">Questo giorno è passato: il piano resta com\'era.</string>
+    <string name="planner_tab_plan">Piano</string>
+    <string name="planner_tab_priorities">Priorità</string>
+    <string name="planner_in_plan">Alle %1$s</string>
+    <string name="planner_left_out">Fuori dal piano</string>
+    <string name="planner_exclude">Non oggi</string>
+    <string name="planner_include">Rimetti</string>
+    <string name="planner_excluded_title">Lasciate fuori oggi</string>
+    <string name="planner_why">Perché</string>
+    <string name="planner_empty">Nessuna attività da pianificare.</string>
+    <string name="planner_score">%1$d punti</string>
+
+    <string name="profile_normal">Normale</string>
+    <string name="profile_study">Studio</string>
+    <string name="profile_workout">Allenamento</string>
+    <string name="profile_free">Libera</string>
+    <string name="profile_recovery">Recupero</string>
+    <string name="profile_low_time">Poco tempo</string>
+    <string name="profile_travel">In viaggio</string>
+
+    <string name="availability_title">Disponibilità: %1$s</string>
+    <string name="availability_from">Dalle</string>
+    <string name="availability_to">Alle</string>
+    <string name="availability_capacity">Quanto riempire il tempo libero: %1$d per cento</string>
+    <string name="availability_buffer">Margine tra un impegno e l\'altro: %1$d min</string>
+    <string name="availability_default">Durata se manca la stima: %1$d min</string>
+
+    <string name="reason_overdue">In ritardo</string>
+    <string name="reason_due_today">Scade oggi</string>
+    <string name="reason_hard_deadline">Scadenza rigida</string>
+    <string name="reason_due_soon">Scade a breve</string>
+    <string name="reason_due_this_week">Scade questa settimana</string>
+    <string name="reason_planned_today">Pianificata per oggi</string>
+    <string name="reason_planned_earlier">Era pianificata per un giorno passato</string>
+    <string name="reason_asap">Appena possibile</string>
+    <string name="reason_priority">Priorità</string>
+    <string name="reason_in_progress">Già iniziata</string>
+    <string name="reason_essential">Essenziale</string>
+    <string name="reason_optional">Facoltativa</string>
 </resources>

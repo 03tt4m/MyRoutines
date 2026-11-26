@@ -1,6 +1,9 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
+import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -36,6 +39,12 @@ interface EventRepository {
     suspend fun delete(id: String, occurrence: LocalDate? = null, scope: EditScope = EditScope.ALL): Outcome<Unit>
 
     suspend fun restore(id: String): Outcome<Unit>
+
+    /**
+     * Replaces the Planner's blocks of [day] that start at [fromMinute] or later with [blocks], in one
+     * transaction. Earlier blocks stay: what is past is history.
+     */
+    suspend fun replacePlannerBlocks(day: LocalDate, fromMinute: Int, blocks: List<CalendarEvent>): Outcome<Unit>
 }
 
 /** Everything else the calendar shows: tasks with dates, routines on their days, actual activity. */
@@ -51,4 +60,17 @@ data class TaskTarget(
 /** Open tasks a block can reserve time for. */
 interface TaskTargets {
     fun observeOpen(): Flow<List<TaskTarget>>
+}
+
+/** What the Planner needs besides the calendar: tasks it may schedule, the day's profile, availability. */
+interface PlannerSource {
+    fun observeCandidates(): Flow<List<Candidate>>
+
+    fun observeProfile(day: LocalDate): Flow<DayProfile>
+
+    suspend fun setProfile(day: LocalDate, profile: DayProfile)
+
+    fun observeAvailability(profile: DayProfile): Flow<Availability>
+
+    suspend fun setAvailability(profile: DayProfile, availability: Availability)
 }

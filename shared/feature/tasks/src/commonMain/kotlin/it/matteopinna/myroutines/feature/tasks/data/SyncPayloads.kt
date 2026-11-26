@@ -21,7 +21,7 @@ internal object SyncPayloads {
     const val TASK_TAG = "task_tag"
 
     /** 2: tasks carry projectId and categoryId; projects, categories and tags added. */
-    const val VERSION = 2L
+    const val VERSION = 3L
 
     private val json = Json { encodeDefaults = true }
 
@@ -48,6 +48,7 @@ internal object SyncPayloads {
                 version = row.version,
                 projectId = row.project_id,
                 categoryId = row.category_id,
+                tier = row.tier,
             ),
         )
 
@@ -147,6 +148,7 @@ internal data class TaskPayload(
     val version: Long,
     val projectId: String?,
     val categoryId: String?,
+    val tier: String,
 )
 
 @Serializable
