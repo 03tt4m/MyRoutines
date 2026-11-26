@@ -81,6 +81,7 @@ fun TasksScreen(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= LIST_DETAIL_FROM
+        val listWidth = minOf(maxWidth * 0.46f, LIST_MAX_WIDTH)
         val list: @Composable (Modifier) -> Unit = { listModifier ->
             TaskList(
                 title = title,
@@ -94,7 +95,7 @@ fun TasksScreen(
         }
         if (wide) {
             Row(Modifier.fillMaxSize()) {
-                list(Modifier.width(minOf(maxWidth * 0.46f, LIST_MAX_WIDTH)).fillMaxHeight())
+                list(Modifier.width(listWidth).fillMaxHeight())
                 Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
                     val id = selectedId
                     if (id == null) {
