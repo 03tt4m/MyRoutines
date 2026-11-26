@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goals_new">Nuovo obiettivo</string>
+    <string name="goals_empty">Ancora nessun obiettivo. Creane uno e collegalo a progetti, attività o routine: i progressi arrivano da soli.</string>
+    <string name="goals_open">In corso</string>
+    <string name="goals_closed">Chiusi</string>
+    <string name="goals_select_hint">Scegli un obiettivo per vedere come sta andando.</string>
+
+    <string name="kind_time">Tempo</string>
+    <string name="kind_frequency">Frequenza</string>
+    <string name="kind_quantity">Quantità</string>
+    <string name="kind_completion">Completamento</string>
+    <string name="kind_time_hint">Conta il tempo registrato sulle cose collegate.</string>
+    <string name="kind_frequency_hint">Conta i giorni in cui hai fatto qualcosa di collegato.</string>
+    <string name="kind_quantity_hint">Conta le attività collegate completate e quello che aggiungi a mano.</string>
+    <string name="kind_completion_hint">Percentuale delle attività collegate già completate.</string>
+
+    <string name="period_none">Una volta</string>
+    <string name="period_day">Ogni giorno</string>
+    <string name="period_week">Ogni settimana</string>
+    <string name="period_month">Ogni mese</string>
+    <string name="period_year">Ogni anno</string>
+
+    <string name="state_active">Attivo</string>
+    <string name="state_paused">In pausa</string>
+    <string name="state_completed">Completato</string>
+    <string name="state_abandoned">Abbandonato</string>
+    <string name="state_archived">Archiviato</string>
+
+    <string name="risk_done">Raggiunto</string>
+    <string name="risk_on_track">In linea</string>
+    <string name="risk_at_risk">A rischio</string>
+    <string name="risk_off_track">Fuori strada</string>
+    <string name="risk_too_early">Presto per dirlo</string>
+    <string name="risk_open_ended">Senza scadenza</string>
+    <string name="risk_no_data">Niente di collegato</string>
+
+    <string name="reached_minimum">Minimo raggiunto</string>
+    <string name="reached_target">Obiettivo raggiunto</string>
+    <string name="reached_ideal">Ideale raggiunto</string>
+
+    <string name="amount_minutes">%1$d min</string>
+    <string name="amount_hours">%1$d h</string>
+    <string name="amount_hours_minutes">%1$d h %2$d min</string>
+    <string name="amount_days">%1$s giorni</string>
+    <string name="amount_one_day">1 giorno</string>
+    <string name="amount_percent">%1$s%%</string>
+    <string name="rate_per_day">%1$s al giorno</string>
+    <string name="rate_per_week">%1$s a settimana</string>
+    <string name="value_of">%1$s di %2$s</string>
+
+    <string name="window_until">fino al %1$s</string>
+    <string name="window_from_to">dal %1$s al %2$s</string>
+    <string name="window_from">dal %1$s</string>
+    <string name="window_today">oggi</string>
+
+    <string name="level_minimum">Minimo</string>
+    <string name="level_target">Obiettivo</string>
+    <string name="level_ideal">Ideale</string>
+    <string name="level_original">All\'inizio: %1$s</string>
+
+    <string name="section_progress">Progressi</string>
+    <string name="section_forecast">Previsione</string>
+    <string name="section_trend">Andamento</string>
+    <string name="section_history">Periodi precedenti</string>
+    <string name="section_milestones">Tappe</string>
+    <string name="section_links">Collegato a</string>
+    <string name="section_entries">Aggiunti a mano</string>
+    <string name="section_events">Storico</string>
+
+    <string name="forecast_pace">Ritmo attuale</string>
+    <string name="forecast_projected">Alla fine arrivi a</string>
+    <string name="forecast_needed">Servono</string>
+    <string name="forecast_expected">Ci arrivi verso il</string>
+    <string name="forecast_never">Al ritmo attuale non ci arrivi</string>
+    <string name="forecast_days">%1$d giorni passati, %2$d rimasti</string>
+    <string name="forecast_days_open">%1$d giorni dall\'inizio</string>
+    <string name="forecast_confidence">Affidabilità</string>
+    <string name="confidence_low">bassa, pochi dati</string>
+    <string name="confidence_medium">media</string>
+    <string name="confidence_high">alta</string>
+    <string name="forecast_inactive">La previsione riparte quando l\'obiettivo torna attivo.</string>
+
+    <string name="reason_projection">A questo ritmo arrivi a %1$s su %2$s.</string>
+    <string name="reason_pace_gap">Ora vai a %1$s, ne servono %2$s.</string>
+    <string name="reason_idle">Nessun progresso da %1$d giorni.</string>
+    <string name="reason_hit_rate">Raggiunto in %1$d degli ultimi %2$d periodi.</string>
+    <string name="reason_overdue">La scadenza era %1$s.</string>
+    <string name="reason_reached">Ce l\'hai fatta.</string>
+    <string name="reason_nothing_linked">Collega un progetto, un\'attività, una routine o una categoria, oppure aggiungi i progressi a mano.</string>
+
+    <string name="proposal_keep_pace">Per farcela servono %1$s.</string>
+    <string name="proposal_lower">Abbassa a %1$s</string>
+    <string name="proposal_move">Sposta la scadenza a %1$s</string>
+    <string name="proposal_complete">Segna come completato</string>
+    <string name="proposal_link">Collega qualcosa</string>
+    <string name="proposal_lower_title">Abbassare l\'obiettivo?</string>
+    <string name="proposal_lower_text">Diventa %1$s. Quello iniziale resta nello storico e puoi rialzarlo quando vuoi.</string>
+    <string name="proposal_move_title">Spostare la scadenza?</string>
+    <string name="proposal_move_text">La nuova scadenza è %1$s. Lo spostamento resta nello storico.</string>
+
+    <string name="trend_days">Ultimi %1$d giorni</string>
+    <string name="trend_empty">Ancora nessun progresso in questo periodo.</string>
+
+    <string name="milestone_new">Nuova tappa</string>
+    <string name="milestone_title">Nome della tappa</string>
+    <string name="milestone_threshold">Si raggiunge da sola a (facoltativo)</string>
+    <string name="milestone_threshold_hint">Lascia vuoto per spuntarla a mano.</string>
+    <string name="milestone_due">Entro</string>
+    <string name="milestone_at">a %1$s</string>
+    <string name="milestone_reached_on">raggiunta %1$s</string>
+    <string name="milestone_reached">raggiunta</string>
+    <string name="milestone_overdue">in ritardo</string>
+    <string name="milestone_due_on">entro %1$s</string>
+    <string name="milestone_deleted">Tappa eliminata</string>
+    <string name="milestones_empty">Dividi l\'obiettivo in tappe per vedere i passi intermedi.</string>
+    <string name="milestones_manual_only">Negli obiettivi che si ripetono le tappe si spuntano a mano.</string>
+
+    <string name="link_add">Collega</string>
+    <string name="link_choose">Cosa colleghi?</string>
+    <string name="link_project">Progetto</string>
+    <string name="link_task">Attività</string>
+    <string name="link_routine">Routine</string>
+    <string name="link_category">Categoria</string>
+    <string name="link_deleted">elemento eliminato</string>
+    <string name="link_remove">Scollega</string>
+    <string name="link_removed">Collegamento tolto</string>
+    <string name="links_empty">Niente di collegato: i progressi arrivano solo da quello che aggiungi a mano.</string>
+    <string name="link_options_empty">Non c\'è niente da collegare di questo tipo.</string>
+
+    <string name="entry_add">Aggiungi progresso</string>
+    <string name="entry_amount_minutes">Minuti</string>
+    <string name="entry_amount_days">Giorni</string>
+    <string name="entry_amount">Quantità</string>
+    <string name="entry_amount_percent">Punti percentuali</string>
+    <string name="entry_negative_hint">Usa un numero negativo per correggere un conteggio sbagliato.</string>
+    <string name="entry_note">Nota (facoltativa)</string>
+    <string name="entry_day">Giorno</string>
+    <string name="entry_deleted">Progresso tolto</string>
+    <string name="entry_error">Scrivi un numero diverso da zero.</string>
+
+    <string name="event_resized">Obiettivo cambiato da %1$s a %2$s</string>
+    <string name="event_rescheduled">Scadenza cambiata da %1$s a %2$s</string>
+    <string name="event_paused">Messo in pausa</string>
+    <string name="event_resumed">Ripreso</string>
+    <string name="event_completed">Completato</string>
+    <string name="event_abandoned">Abbandonato</string>
+    <string name="event_archived">Archiviato</string>
+    <string name="event_reactivated">Riattivato</string>
+    <string name="event_reason">Motivo: %1$s</string>
+    <string name="no_deadline">nessuna</string>
+    <string name="events_empty">Qui trovi i cambi di obiettivo, scadenza e stato.</string>
+
+    <string name="action_edit">Modifica</string>
+    <string name="action_more">Altre azioni</string>
+    <string name="action_pause">Metti in pausa</string>
+    <string name="action_resume">Riprendi</string>
+    <string name="action_complete">Segna come completato</string>
+    <string name="action_abandon">Abbandona</string>
+    <string name="action_archive">Archivia</string>
+    <string name="action_reactivate">Riattiva</string>
+    <string name="action_delete">Elimina</string>
+    <string name="state_reason_title">Vuoi annotare il motivo?</string>
+    <string name="state_reason_hint">Motivo (facoltativo)</string>
+    <string name="goal_deleted">Obiettivo eliminato</string>
+    <string name="delete_title">Eliminare l\'obiettivo?</string>
+    <string name="delete_text">Spariscono anche tappe e progressi aggiunti a mano. Se vuoi conservarli, archivialo.</string>
+
+    <string name="editor_title">Nome</string>
+    <string name="editor_kind">Cosa misuri</string>
+    <string name="editor_kind_locked">Il tipo e la ripetizione non cambiano dopo la creazione, così lo storico resta confrontabile.</string>
+    <string name="editor_period">Quando</string>
+    <string name="editor_unit">Unità (es. pagine, km)</string>
+    <string name="editor_start">Inizio</string>
+    <string name="editor_due">Scadenza</string>
+    <string name="editor_none">Nessuna</string>
+    <string name="editor_levels">Livelli</string>
+    <string name="editor_levels_hint">Il minimo è il livello sotto cui non scendere, l\'ideale quello a cui puntare se va tutto bene. Sono facoltativi.</string>
+    <string name="editor_hours">ore</string>
+    <string name="editor_percent">%</string>
+    <string name="editor_days">giorni</string>
+    <string name="editor_reason">Perché cambi obiettivo o scadenza? (facoltativo)</string>
+    <string name="editor_color">Colore</string>
+    <string name="editor_notes">Note</string>
+    <string name="editor_save">Salva</string>
+    <string name="editor_error_title">Dai un nome all\'obiettivo.</string>
+    <string name="editor_error_target">Scrivi un obiettivo maggiore di zero.</string>
+    <string name="editor_error_levels">Il minimo va sotto l\'obiettivo e l\'ideale sopra.</string>
+    <string name="editor_error_dates">La scadenza non può venire prima dell\'inizio.</string>
+    <string name="editor_error_percent">Il completamento arriva al massimo al 100%.</string>
+    <string name="editor_saved">Obiettivo salvato</string>
+
+    <string name="choose_date">Scegli</string>
+    <string name="clear">Togli</string>
+    <string name="cancel">Annulla</string>
+    <string name="confirm">Conferma</string>
+    <string name="add">Aggiungi</string>
+    <string name="close">Chiudi</string>
+    <string name="delete">Elimina</string>
+</resources>

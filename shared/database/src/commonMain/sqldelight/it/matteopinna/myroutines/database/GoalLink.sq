@@ -1,0 +1,45 @@
+-- What feeds a goal's automatic progress. target_type: PROJECT, TASK, ROUTINE, CATEGORY.
+-- Removing a link sets deleted_at so sync can propagate it; adding it again restores the same row.
+CREATE TABLE goal_link (
+    id TEXT NOT NULL PRIMARY KEY,
+    goal_id TEXT NOT NULL REFERENCES goal(id),
+    target_type TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX goal_link_goal ON goal_link(goal_id, deleted_at);
+
+-- Links with the name of what they point to; null when that item was deleted.
+selectForGoal:
+SELECT l.id, l.target_type, l.target_id,
+    CASE l.target_type
+        WHEN 'PROJECT' THEN (SELECT name FROM project WHERE id = l.target_id AND deleted_at IS NULL)
+        WHEN 'CATEGORY' THEN (SELECT name FROM category WHERE id = l.target_id AND deleted_at IS NULL)
+        WHEN 'ROUTINE' THEN (SELECT title FROM routine WHERE id = l.target_id AND deleted_at IS NULL)
+        ELSE (SELECT title FROM task WHERE id = l.target_id AND deleted_at IS NULL)
+    END AS title
+FROM goal_link l
+WHERE l.goal_id = ? AND l.deleted_at IS NULL
+ORDER BY l.created_at;
+
+selectById:
+SELECT * FROM goal_link WHERE id = ?;
+
+selectExisting:
+SELECT * FROM goal_link WHERE goal_id = ? AND target_type = ? AND target_id = ?;
+
+countAll:
+SELECT goal_id, count(*) FROM goal_link WHERE deleted_at IS NULL GROUP BY goal_id;
+
+insert:
+INSERT INTO goal_link(id, goal_id, target_type, target_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?);
+
+setDeleted:
+UPDATE goal_link SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+restore:
+UPDATE goal_link SET deleted_at = NULL, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

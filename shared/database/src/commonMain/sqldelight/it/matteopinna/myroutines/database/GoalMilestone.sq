@@ -1,0 +1,39 @@
+-- Milestones of a goal. threshold: progress that reaches it on its own (goals without period);
+-- NULL means it is ticked by hand and reached_at holds when. due_date: optional local day.
+CREATE TABLE goal_milestone (
+    id TEXT NOT NULL PRIMARY KEY,
+    goal_id TEXT NOT NULL REFERENCES goal(id),
+    title TEXT NOT NULL,
+    threshold REAL,
+    due_date TEXT,
+    reached_at INTEGER,
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX goal_milestone_goal ON goal_milestone(goal_id, deleted_at);
+
+selectAll:
+SELECT * FROM goal_milestone WHERE deleted_at IS NULL ORDER BY goal_id, coalesce(threshold, 1e18), position, created_at;
+
+selectById:
+SELECT * FROM goal_milestone WHERE id = ?;
+
+insert:
+INSERT INTO goal_milestone(id, goal_id, title, threshold, due_date, position, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+setReached:
+UPDATE goal_milestone SET reached_at = :reachedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setDeleted:
+UPDATE goal_milestone SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+restore:
+UPDATE goal_milestone SET deleted_at = NULL, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+maxPosition:
+SELECT coalesce(max(position), -1) FROM goal_milestone WHERE goal_id = ?;
