@@ -26,7 +26,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.today_inbox_count
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Today: what is late, due or planned today, and ASAP, plus today's events and routines. Tapping a task opens it in Attività. */
+/** Today: what is late, due or planned today, and ASAP, plus today's events, routines and goals. Tapping a task opens it in Attività. */
 @Composable
 fun TodayScreen(
     title: String,
@@ -34,6 +34,7 @@ fun TodayScreen(
     onOpenInbox: () -> Unit,
     modifier: Modifier = Modifier,
     routines: @Composable () -> Unit = {},
+    goals: @Composable () -> Unit = {},
     events: @Composable () -> Unit = {},
 ) {
     val viewModel = koinViewModel<TodayViewModel>()
@@ -58,6 +59,7 @@ fun TodayScreen(
         // Other areas (calendar, routines) are passed in by the shell: feature modules do not depend on each other.
         item(key = "events") { events() }
         item(key = "routines") { routines() }
+        item(key = "goals") { goals() }
         if (current.agenda.isEmpty()) {
             item(key = "empty") { EmptyState(stringResource(Res.string.today_empty)) }
         } else {

@@ -29,7 +29,7 @@ Step autonomi (non servono dati o account di Matteo):
 |---|---|---|---|---|---|
 | 12 Promemoria e centro notifiche | §13 | promemoria multipli su attività, eventi e routine, rinvio, ore di silenzio, storico; allarmi Android e notifiche Windows riusando lo step 3b | sì, `10.sqm` (DB 11) | Opus | ora |
 | 14 Ricerca e Command Palette | §11 | ricerca su attività, progetti, routine, eventi, obiettivi, registro; Ctrl+K su Windows, azioni rapide su Android | no | Sonnet | ora |
-| 15 Obiettivi in Oggi e Statistiche | §9, §10 | sezione obiettivi in Oggi, statistiche degli obiettivi, parti rimandate senza schema | no | Sonnet | ora |
+| 15 Obiettivi in Oggi e Statistiche | §9, §10 | sezione obiettivi in Oggi, statistiche degli obiettivi, parti rimandate senza schema | no | Sonnet | PR in corso |
 | 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | dopo il 12 |
 | 16 Impostazioni e personalizzazione | §11, §12 | hub cercabile, temi (anche AMOLED), densità, Home personalizzabile | forse | Sonnet | dopo il 14 |
 
@@ -42,7 +42,7 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
 - Tipi consistenza, risultato, percentuale e composti; criteri AND/OR annidati; sotto-obiettivi; livelli bonus e massimo.
 - Collegamenti per tag e modelli, regole automatiche di collegamento; tappe condizionali.
-- Integrazione con Planner (blocchi per gli obiettivi a rischio), Oggi e Analytics; widget personalizzabili della dashboard.
+- Integrazione con Planner (blocchi per gli obiettivi a rischio); widget personalizzabili della dashboard.
 
 ## Modelli (regola di Matteo, 2026-11-26)
 

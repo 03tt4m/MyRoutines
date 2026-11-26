@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.analytics.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOne
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.analytics.domain.ActivityOutcome
@@ -9,9 +10,12 @@ import it.matteopinna.myroutines.feature.analytics.domain.ActivityRecord
 import it.matteopinna.myroutines.feature.analytics.domain.AnalyticsData
 import it.matteopinna.myroutines.feature.analytics.domain.AnalyticsSource
 import it.matteopinna.myroutines.feature.analytics.domain.DayReviewRecord
+import it.matteopinna.myroutines.feature.analytics.domain.GoalEventRecord
+import it.matteopinna.myroutines.feature.analytics.domain.GoalEventType
 import it.matteopinna.myroutines.feature.analytics.domain.Group
 import it.matteopinna.myroutines.feature.analytics.domain.InterruptionCause
 import it.matteopinna.myroutines.feature.analytics.domain.InterruptionRecord
+import it.matteopinna.myroutines.feature.analytics.domain.MilestoneRecord
 import it.matteopinna.myroutines.feature.analytics.domain.Period
 import it.matteopinna.myroutines.feature.analytics.domain.PlannedBlock
 import it.matteopinna.myroutines.feature.analytics.domain.RoutineRunRecord
@@ -121,7 +125,44 @@ internal class SqlAnalyticsSource(
             queries.dayReviewsInRange(fromDay, toDay).asFlow().mapToList(dispatchers.io).map { rows ->
                 rows.map { DayReviewRecord(LocalDate.parse(it.period_start), it.state == DONE, it.rating?.toInt()) }
             }
-        return combine(activities, interruptions, tasks, blocks, runs, reviews) { values ->
+        val goalEvents =
+            queries.goalEventsInRange(from, to).asFlow().mapToList(dispatchers.io).map { rows ->
+                rows.map {
+                    GoalEventRecord(
+                        it.goal_id,
+                        it.title,
+                        GoalEventType.fromStorage(it.kind),
+                        Instant.fromEpochMilliseconds(it.happened_at).toLocalDateTime(zone).date,
+                    )
+                }
+            }
+        val milestones =
+            queries.milestonesReachedInRange(from, to).asFlow().mapToList(dispatchers.io).map { rows ->
+                rows.map {
+                    MilestoneRecord(
+                        it.title,
+                        it.goal_title,
+                        Instant.fromEpochMilliseconds(it.reached_at!!).toLocalDateTime(zone).date,
+                    )
+                }
+            }
+        val activeGoals =
+            queries
+                .activeGoalCount()
+                .asFlow()
+                .mapToOne(dispatchers.io)
+                .map { it.toInt() }
+        return combine(
+            activities,
+            interruptions,
+            tasks,
+            blocks,
+            runs,
+            reviews,
+            goalEvents,
+            milestones,
+            activeGoals,
+        ) { values ->
             @Suppress("UNCHECKED_CAST")
             AnalyticsData(
                 activities = values[0] as List<ActivityRecord>,
@@ -130,6 +171,9 @@ internal class SqlAnalyticsSource(
                 blocks = values[3] as List<PlannedBlock>,
                 runs = values[4] as List<RoutineRunRecord>,
                 reviews = values[5] as List<DayReviewRecord>,
+                goalEvents = values[6] as List<GoalEventRecord>,
+                milestones = values[7] as List<MilestoneRecord>,
+                activeGoals = values[8] as Int,
             )
         }
     }
