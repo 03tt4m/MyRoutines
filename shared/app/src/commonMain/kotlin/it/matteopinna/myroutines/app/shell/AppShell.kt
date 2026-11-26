@@ -46,11 +46,11 @@ import it.matteopinna.myroutines.app.resources.capture
 import it.matteopinna.myroutines.app.resources.command_capture
 import it.matteopinna.myroutines.app.resources.command_capture_keywords
 import it.matteopinna.myroutines.app.resources.search
-import it.matteopinna.myroutines.app.settings.AppearanceSettings
+import it.matteopinna.myroutines.app.settings.AppSettings
+import it.matteopinna.myroutines.app.settings.SettingsActions
 import it.matteopinna.myroutines.designsystem.component.LocalSnackbarHostState
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
-import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.search.domain.SearchKind
 import it.matteopinna.myroutines.feature.search.presentation.Command
 import it.matteopinna.myroutines.feature.search.presentation.CommandPalette
@@ -65,11 +65,10 @@ private val SIDEBAR_COMPACT_BELOW = 1200.dp
 @Composable
 internal fun AppShell(
     appInfo: AppInfo,
-    appearance: AppearanceSettings,
-    onThemeModeSelected: (ThemeMode) -> Unit,
-    onAmoledChanged: (Boolean) -> Unit,
+    settings: AppSettings,
+    actions: SettingsActions,
 ) {
-    val backStack = rememberSaveable(saver = BackStack.Saver) { BackStack() }
+    val backStack = rememberSaveable(saver = BackStack.Saver) { BackStack(settings.home.startPage.destination) }
     val current = backStack.current
     val navigate: (Destination) -> Unit = backStack::navigate
     var capturing by rememberSaveable { mutableStateOf(false) }
@@ -88,10 +87,9 @@ internal fun AppShell(
         DestinationContent(
             destination = current,
             appInfo = appInfo,
-            appearance = appearance,
+            settings = settings,
+            actions = actions,
             onNavigate = navigate,
-            onThemeModeSelected = onThemeModeSelected,
-            onAmoledChanged = onAmoledChanged,
             pendingTaskId = pendingTaskId,
             onOpenTask = { id ->
                 pendingTaskId = id

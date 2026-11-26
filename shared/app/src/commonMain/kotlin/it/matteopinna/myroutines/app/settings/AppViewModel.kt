@@ -3,31 +3,68 @@ package it.matteopinna.myroutines.app.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.database.backup.AutomaticBackups
+import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** Both setting groups, read together so the shell can wait for them before choosing the first page. */
+data class AppSettings(
+    val appearance: AppearanceSettings,
+    val home: HomeSettings,
+)
+
+/** What the settings page can change. */
+interface SettingsActions {
+    fun onThemeModeSelected(mode: ThemeMode)
+
+    fun onAmoledChanged(enabled: Boolean)
+
+    fun onDensitySelected(density: Density)
+
+    fun onAppearanceReset()
+
+    fun onStartPageSelected(page: StartPage)
+
+    fun onTodayLayoutChanged(layout: TodayLayout)
+
+    fun onHomeReset()
+}
+
 class AppViewModel(
     private val appearanceRepository: AppearanceSettingsRepository,
+    private val homeRepository: HomeSettingsRepository,
     private val automaticBackups: AutomaticBackups,
-) : ViewModel() {
+) : ViewModel(),
+    SettingsActions {
     init {
         // Daily copy of the data, taken in the background at app start.
         viewModelScope.launch { automaticBackups.runIfDue() }
     }
 
-    val appearance: StateFlow<AppearanceSettings> =
-        appearanceRepository
-            .observe()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, AppearanceSettings())
+    /** Null until the stored values are read: the start page depends on them. */
+    val settings: StateFlow<AppSettings?> =
+        combine(appearanceRepository.observe(), homeRepository.observe(), ::AppSettings)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    fun onThemeModeSelected(mode: ThemeMode) {
-        viewModelScope.launch { appearanceRepository.setThemeMode(mode) }
-    }
+    override fun onThemeModeSelected(mode: ThemeMode) = launch { appearanceRepository.setThemeMode(mode) }
 
-    fun onAmoledChanged(enabled: Boolean) {
-        viewModelScope.launch { appearanceRepository.setAmoled(enabled) }
+    override fun onAmoledChanged(enabled: Boolean) = launch { appearanceRepository.setAmoled(enabled) }
+
+    override fun onDensitySelected(density: Density) = launch { appearanceRepository.setDensity(density) }
+
+    override fun onAppearanceReset() = launch { appearanceRepository.reset() }
+
+    override fun onStartPageSelected(page: StartPage) = launch { homeRepository.setStartPage(page) }
+
+    override fun onTodayLayoutChanged(layout: TodayLayout) = launch { homeRepository.setTodayLayout(layout) }
+
+    override fun onHomeReset() = launch { homeRepository.reset() }
+
+    private fun launch(block: suspend () -> Unit) {
+        viewModelScope.launch { block() }
     }
 }

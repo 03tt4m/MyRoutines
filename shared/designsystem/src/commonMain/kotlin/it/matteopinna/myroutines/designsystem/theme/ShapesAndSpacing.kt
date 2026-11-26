@@ -26,6 +26,15 @@ data class Spacing(
     val cardPadding: Dp,
     val denseRowGap: Dp,
 ) {
+    /** Page margins stay put: density only changes the space between and inside elements. */
+    private fun scaled(factor: Float) =
+        copy(
+            cardGap = cardGap * factor,
+            sectionGap = sectionGap * factor,
+            cardPadding = cardPadding * factor,
+            denseRowGap = denseRowGap * factor,
+        )
+
     internal companion object {
         val desktop =
             Spacing(
@@ -46,7 +55,10 @@ data class Spacing(
                 denseRowGap = 6.dp,
             )
 
-        fun of(style: PlatformStyle) = if (style == PlatformStyle.DESKTOP) desktop else mobile
+        fun of(style: PlatformStyle, density: Density = Density.STANDARD): Spacing {
+            val base = if (style == PlatformStyle.DESKTOP) desktop else mobile
+            return if (density == Density.STANDARD) base else base.scaled(density.factor)
+        }
     }
 }
 

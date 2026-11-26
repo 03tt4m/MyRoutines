@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.app.di
 
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
+import it.matteopinna.myroutines.app.settings.HomeSettingsRepository
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
 import it.matteopinna.myroutines.core.di.coreModule
 import it.matteopinna.myroutines.database.di.databaseModule
@@ -18,6 +19,7 @@ import org.koin.dsl.module
 private val appModule =
     module {
         single { AppearanceSettingsRepository(get()) }
+        single { HomeSettingsRepository(get()) }
         viewModelOf(::AppViewModel)
         viewModelOf(::BackupViewModel)
     }

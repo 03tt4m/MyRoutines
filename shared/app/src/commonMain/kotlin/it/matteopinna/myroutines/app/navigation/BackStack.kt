@@ -6,14 +6,15 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 
 /**
- * History of the sections the user visited. Back returns to the previous one; only from Oggi,
- * the start section, does back leave the app. Each section appears once, so the history never grows unbounded.
+ * History of the sections the user visited. Back returns to the previous one; only from [start]
+ * (Oggi or Planner, chosen in settings) does back leave the app. Each section appears once, so the history never grows unbounded.
  */
 @Stable
 class BackStack(
-    initial: List<Destination> = listOf(START),
+    val start: Destination = Destination.TODAY,
+    initial: List<Destination> = listOf(start),
 ) {
-    private val entries = mutableStateListOf<Destination>().apply { addAll(initial.ifEmpty { listOf(START) }) }
+    private val entries = mutableStateListOf<Destination>().apply { addAll(initial.ifEmpty { listOf(start) }) }
 
     val current: Destination get() = entries.last()
 
@@ -21,9 +22,9 @@ class BackStack(
 
     fun navigate(destination: Destination) {
         if (destination == current) return
-        if (destination == START) {
-            entries.retainAll { it == START }
-            if (entries.isEmpty()) entries.add(START)
+        if (destination == start) {
+            entries.retainAll { it == start }
+            if (entries.isEmpty()) entries.add(start)
             return
         }
         entries.remove(destination)
@@ -38,13 +39,13 @@ class BackStack(
     }
 
     companion object {
-        val START = Destination.TODAY
-
+        /** Saved as the start section followed by the history. */
         val Saver: Saver<BackStack, Any> =
             listSaver(
-                save = { stack -> stack.entries.map { it.name } },
+                save = { stack -> listOf(stack.start.name) + stack.entries.map { it.name } },
                 restore = { names ->
-                    BackStack(names.mapNotNull { name -> Destination.entries.firstOrNull { it.name == name } })
+                    val all = names.mapNotNull { name -> Destination.entries.firstOrNull { it.name == name } }
+                    BackStack(start = all.firstOrNull() ?: Destination.TODAY, initial = all.drop(1))
                 },
             )
     }

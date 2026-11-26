@@ -55,4 +55,22 @@ class BackStackTest {
         stack.goBack()
         assertEquals(Destination.MENU, stack.current)
     }
+
+    @Test
+    fun customStartIsTheRootAndBackLeavesFromIt() {
+        val stack = BackStack(start = Destination.PLANNER)
+        assertEquals(Destination.PLANNER, stack.current)
+        stack.navigate(Destination.TODAY)
+        assertTrue(stack.goBack())
+        assertEquals(Destination.PLANNER, stack.current)
+        assertFalse(stack.goBack())
+    }
+
+    @Test
+    fun navigatingToCustomStartClearsHistory() {
+        val stack = BackStack(start = Destination.PLANNER)
+        stack.navigate(Destination.TASKS)
+        stack.navigate(Destination.PLANNER)
+        assertFalse(stack.canGoBack)
+    }
 }
