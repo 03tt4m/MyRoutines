@@ -9,6 +9,10 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Script `scripts/cloud-setup.sh` per preparare l'ambiente cloud (Android SDK, mirror Maven).
 
 ### Aggiunto
+- Impostazioni: hub con ricerca (accenti e maiuscole ignorati), sezioni Aspetto, Home, Categorie e tag, Backup. Le opzioni avanzate (nero pieno, sezioni di Oggi) compaiono con l'interruttore o cercandole. Ogni sezione ha "Ripristina i valori predefiniti".
+- Densità compatta, standard o comoda: cambia lo spazio tra schede ed elenchi.
+- Home personalizzabile: pagina iniziale Oggi o Planner, e per Oggi sezioni visibili e ordine (Inbox, Eventi, Routine, Obiettivi, Attività).
+- Impostazioni marcate come "solo questo dispositivo" (aspetto) o "uguale su tutti i dispositivi" (Home); registro `SettingKeys` pronto per la sync. Nessuna migrazione del database.
 - Ricerca universale e Command Palette: Ctrl+K su Windows (anche dal pulsante Cerca nella barra laterale), pulsante lente su Android. Cerca in attività (anche note e tag), progetti, routine, eventi, obiettivi, registro e Inbox, con filtri per tipo e opzione per includere l'archivio. Insieme ai risultati offre comandi: annotare al volo e andare a ogni sezione. Frecce e Invio funzionano da tastiera. Dalle attività si apre il dettaglio, dagli altri risultati la sezione.
 - Annota al volo: pulsante + su Android, pulsante "Annota" e Ctrl+N su Windows. Salva subito nell'Inbox.
 - Inbox: trasforma una voce in attività o eliminala, con annulla.

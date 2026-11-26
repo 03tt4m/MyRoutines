@@ -36,6 +36,7 @@ fun TodayScreen(
     routines: @Composable () -> Unit = {},
     goals: @Composable () -> Unit = {},
     events: @Composable () -> Unit = {},
+    sections: List<TodaySection> = TodaySection.default,
 ) {
     val viewModel = koinViewModel<TodayViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -49,29 +50,47 @@ fun TodayScreen(
     ) {
         item(key = "header") { PageHeader(title = title) }
         val current = state ?: return@LazyColumn
-        if (current.inboxCount > 0) {
-            item(key = "inbox") {
-                TextButton(onClick = onOpenInbox) {
-                    Text(stringResource(Res.string.today_inbox_count, current.inboxCount))
-                }
-            }
-        }
         // Other areas (calendar, routines) are passed in by the shell: feature modules do not depend on each other.
-        item(key = "events") { events() }
-        item(key = "routines") { routines() }
-        item(key = "goals") { goals() }
-        if (current.agenda.isEmpty()) {
-            item(key = "empty") { EmptyState(stringResource(Res.string.today_empty)) }
-        } else {
-            item(key = "agenda") { SectionHeader(stringResource(Res.string.today_agenda)) }
-            items(current.agenda, key = { it.id }) { task ->
-                TaskRow(
-                    task = task,
-                    today = current.today,
-                    onToggle = { viewModel.toggleCompleted(task) },
-                    onOpen = { onOpenTask(task.id) },
-                    modifier = Modifier.animateItem().widthIn(max = 720.dp),
-                )
+        sections.forEach { section ->
+            when (section) {
+                TodaySection.INBOX -> {
+                    if (current.inboxCount > 0) {
+                        item(key = "inbox") {
+                            TextButton(onClick = onOpenInbox) {
+                                Text(stringResource(Res.string.today_inbox_count, current.inboxCount))
+                            }
+                        }
+                    }
+                }
+
+                TodaySection.EVENTS -> {
+                    item(key = "events") { events() }
+                }
+
+                TodaySection.ROUTINES -> {
+                    item(key = "routines") { routines() }
+                }
+
+                TodaySection.GOALS -> {
+                    item(key = "goals") { goals() }
+                }
+
+                TodaySection.AGENDA -> {
+                    if (current.agenda.isEmpty()) {
+                        item(key = "empty") { EmptyState(stringResource(Res.string.today_empty)) }
+                    } else {
+                        item(key = "agenda") { SectionHeader(stringResource(Res.string.today_agenda)) }
+                        items(current.agenda, key = { it.id }) { task ->
+                            TaskRow(
+                                task = task,
+                                today = current.today,
+                                onToggle = { viewModel.toggleCompleted(task) },
+                                onOpen = { onOpenTask(task.id) },
+                                modifier = Modifier.animateItem().widthIn(max = 720.dp),
+                            )
+                        }
+                    }
+                }
             }
         }
     }

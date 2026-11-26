@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.app.platform.FileTransfer
 import it.matteopinna.myroutines.app.platform.LocalFileTransfer
 import it.matteopinna.myroutines.app.settings.AppViewModel
+import it.matteopinna.myroutines.app.settings.AppearanceSettings
 import it.matteopinna.myroutines.app.shell.AppShell
 import it.matteopinna.myroutines.designsystem.theme.MyRoutinesTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
@@ -20,17 +21,21 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun App(style: PlatformStyle, appInfo: AppInfo, fileTransfer: FileTransfer) {
     val viewModel = koinViewModel<AppViewModel>()
-    val appearance by viewModel.appearance.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val appearance = settings?.appearance ?: AppearanceSettings()
 
-    MyRoutinesTheme(style = style, themeMode = appearance.themeMode, amoled = appearance.amoled) {
+    MyRoutinesTheme(
+        style = style,
+        themeMode = appearance.themeMode,
+        amoled = appearance.amoled,
+        density = appearance.density,
+    ) {
         CompositionLocalProvider(LocalFileTransfer provides fileTransfer) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                AppShell(
-                    appInfo = appInfo,
-                    appearance = appearance,
-                    onThemeModeSelected = viewModel::onThemeModeSelected,
-                    onAmoledChanged = viewModel::onAmoledChanged,
-                )
+                // The start page depends on stored settings, so the shell waits for them (a few milliseconds).
+                settings?.let { loaded ->
+                    AppShell(appInfo = appInfo, settings = loaded, actions = viewModel)
+                }
             }
         }
     }

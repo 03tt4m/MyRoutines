@@ -18,6 +18,7 @@ fun MyRoutinesTheme(
     style: PlatformStyle,
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     amoled: Boolean = false,
+    density: Density = Density.STANDARD,
     accent: Color? = null,
     content: @Composable () -> Unit,
 ) {
@@ -34,7 +35,7 @@ fun MyRoutinesTheme(
     CompositionLocalProvider(
         LocalPlatformStyle provides style,
         LocalSemanticColors provides SemanticColors.of(style, dark),
-        LocalSpacing provides Spacing.of(style),
+        LocalSpacing provides Spacing.of(style, density),
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

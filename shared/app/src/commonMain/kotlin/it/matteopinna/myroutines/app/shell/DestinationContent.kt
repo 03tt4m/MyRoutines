@@ -10,12 +10,11 @@ import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.empty_inbox
-import it.matteopinna.myroutines.app.settings.AppearanceSettings
-import it.matteopinna.myroutines.app.settings.SettingsScreen
-import it.matteopinna.myroutines.app.settings.backup.BackupSection
+import it.matteopinna.myroutines.app.settings.AppSettings
+import it.matteopinna.myroutines.app.settings.SettingsActions
+import it.matteopinna.myroutines.app.settings.SettingsHub
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.analytics.presentation.StatisticsScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEvents
@@ -28,7 +27,6 @@ import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
-import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
 import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectsScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
@@ -39,10 +37,9 @@ import org.jetbrains.compose.resources.stringResource
 internal fun DestinationContent(
     destination: Destination,
     appInfo: AppInfo,
-    appearance: AppearanceSettings,
+    settings: AppSettings,
+    actions: SettingsActions,
     onNavigate: (Destination) -> Unit,
-    onThemeModeSelected: (ThemeMode) -> Unit,
-    onAmoledChanged: (Boolean) -> Unit,
     pendingTaskId: String?,
     onOpenTask: (String) -> Unit,
     onPendingTaskHandled: () -> Unit,
@@ -69,6 +66,7 @@ internal fun DestinationContent(
                 },
                 goals = { TodayGoals(onOpenGoals = { onNavigate(Destination.GOALS) }) },
                 events = { TodayEvents(onOpenCalendar = { onNavigate(Destination.CALENDAR) }) },
+                sections = settings.home.today.visible,
             )
         }
 
@@ -150,20 +148,12 @@ internal fun DestinationContent(
             )
         }
 
-        else -> {
-            SimplePage(title, modifier) {
-                when (destination) {
-                    Destination.SETTINGS -> {
-                        SettingsScreen(appInfo, appearance, onThemeModeSelected, onAmoledChanged)
-                        LabelsManager()
-                        BackupSection(Modifier.padding(bottom = AppTheme.spacing.sectionGap))
-                    }
+        Destination.SETTINGS -> {
+            SimplePage(title, modifier) { SettingsHub(appInfo, settings, actions) }
+        }
 
-                    else -> {
-                        MenuScreen(onNavigate)
-                    }
-                }
-            }
+        else -> {
+            SimplePage(title, modifier) { MenuScreen(onNavigate) }
         }
     }
 }
