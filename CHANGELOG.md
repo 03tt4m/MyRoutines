@@ -4,6 +4,10 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+### Modificato
+- CI più veloce: lint, test desktop e build Android girano in parallelo, e i job che non servono (solo documentazione, o solo l'altra piattaforma) vengono saltati nelle PR.
+- Script `scripts/cloud-setup.sh` per preparare l'ambiente cloud (Android SDK, mirror Maven).
+
 ### Aggiunto
 - Annota al volo: pulsante + su Android, pulsante "Annota" e Ctrl+N su Windows. Salva subito nell'Inbox.
 - Inbox: trasforma una voce in attività o eliminala, con annulla.
