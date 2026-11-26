@@ -81,7 +81,8 @@ fun LevelsBar(
         drawRoundRect(track, cornerRadius = radius)
         val fill = (value / scale).coerceIn(0.0, 1.0).toFloat()
         if (fill > 0f) drawRoundRect(color, size = Size(size.width * fill, size.height), cornerRadius = radius)
-        listOfNotNull(levels.minimum?.takeIf { it > 0 }, levels.target.takeIf { levels.ideal != null }).forEach { mark ->
+        val marks = listOfNotNull(levels.minimum?.takeIf { it > 0 }, levels.target.takeIf { levels.ideal != null })
+        marks.forEach { mark ->
             val x = (mark / scale).toFloat().coerceIn(0f, 1f) * size.width
             drawLine(notch, Offset(x, -2f), Offset(x, size.height + 2f), strokeWidth = 2.dp.toPx())
         }
@@ -150,11 +151,19 @@ fun DateField(
     var picking by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(date?.let { dateLabel(it, today) } ?: noneLabel, style = MaterialTheme.typography.bodyLarge)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (clearable && date != null) TextButton(onClick = { onChange(null) }) { Text(stringResource(Res.string.clear)) }
+            if (clearable &&
+                date != null
+            ) {
+                TextButton(onClick = { onChange(null) }) { Text(stringResource(Res.string.clear)) }
+            }
             TextButton(onClick = { picking = true }) { Text(stringResource(Res.string.choose_date)) }
         }
     }

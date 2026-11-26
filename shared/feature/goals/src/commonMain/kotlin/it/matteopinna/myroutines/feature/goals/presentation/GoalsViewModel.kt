@@ -37,7 +37,10 @@ class GoalsViewModel(
                 val statuses = all.map { GoalEvaluator.evaluate(it, today) }
                 val (open, closed) = statuses.partition { it.goal.state.isOpen }
                 GoalsUiState(
-                    open = open.sortedWith(compareBy({ it.goal.state != GoalState.ACTIVE }, { urgency(it.risk.level) })),
+                    open =
+                        open.sortedWith(
+                            compareBy({ it.goal.state != GoalState.ACTIVE }, { urgency(it.risk.level) }),
+                        ),
                     closed = closed,
                     today = today,
                 )

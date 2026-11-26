@@ -106,7 +106,19 @@ internal fun ProposalDialog(
     var reason by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (lower != null) Res.string.proposal_lower_title else Res.string.proposal_move_title)) },
+        title = {
+            Text(
+                stringResource(
+                    if (lower !=
+                        null
+                    ) {
+                        Res.string.proposal_lower_title
+                    } else {
+                        Res.string.proposal_move_title
+                    },
+                ),
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -217,14 +229,34 @@ internal fun MilestoneDialog(
                     )
                     Hint(stringResource(Res.string.milestone_threshold_hint))
                 }
-                DateField(stringResource(Res.string.milestone_due), due, today, stringResource(Res.string.editor_none), onChange = { due = it })
+                DateField(
+                    stringResource(
+                        Res.string.milestone_due,
+                    ),
+                    due,
+                    today,
+                    stringResource(Res.string.editor_none),
+                    onChange = {
+                        due =
+                            it
+                    },
+                )
             }
         },
         confirmButton = {
             TextButton(
                 enabled = title.isNotBlank(),
                 onClick = {
-                    val value = parseNumber(threshold)?.let { if (goal.kind == GoalKind.TIME) it * MINUTES_PER_HOUR else it }
+                    val value =
+                        parseNumber(threshold)?.let {
+                            if (goal.kind ==
+                                GoalKind.TIME
+                            ) {
+                                it * MINUTES_PER_HOUR
+                            } else {
+                                it
+                            }
+                        }
                     onConfirm(title, value?.takeIf { automatic && it > 0 }, due)
                 },
             ) { Text(stringResource(Res.string.add)) }
@@ -260,7 +292,14 @@ internal fun EntryDialog(
                     value = amount,
                     onValueChange = { amount = it },
                     label = { Text(stringResource(label)) },
-                    suffix = goal.unit.takeIf { goal.kind == GoalKind.QUANTITY && it.isNotBlank() }?.let { { Text(it) } },
+                    suffix =
+                        goal.unit.takeIf { goal.kind == GoalKind.QUANTITY && it.isNotBlank() }?.let {
+                            {
+                                Text(
+                                    it,
+                                )
+                            }
+                        },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
@@ -273,7 +312,13 @@ internal fun EntryDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                DateField(stringResource(Res.string.entry_day), day, today, "", clearable = false, onChange = { if (it != null) day = it })
+                DateField(stringResource(Res.string.entry_day), day, today, "", clearable = false, onChange = {
+                    if (it !=
+                        null
+                    ) {
+                        day = it
+                    }
+                })
             }
         },
         confirmButton = {

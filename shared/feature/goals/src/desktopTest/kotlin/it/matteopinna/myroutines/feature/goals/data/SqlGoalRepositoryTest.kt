@@ -61,7 +61,10 @@ class SqlGoalRepositoryTest {
             dueDate = LocalDate(2026, 11, 30),
         )
 
-    private suspend fun create(goal: Goal = this.goal): String = assertIs<Outcome.Success<String>>(repository.create(goal)).value
+    private suspend fun create(goal: Goal = this.goal): String =
+        assertIs<Outcome.Success<String>>(
+            repository.create(goal),
+        ).value
 
     private suspend fun data(id: String): GoalData = repository.observeAll(rome).first().single { it.goal.id == id }
 
@@ -74,10 +77,31 @@ class SqlGoalRepositoryTest {
                 0,
             ).value
 
-    private fun insertTask(id: String, projectId: String? = null, categoryId: String? = null, completedAt: Long? = null) {
+    private fun insertTask(
+        id: String,
+        projectId: String? = null,
+        categoryId: String? = null,
+        completedAt: Long? = null,
+    ) {
         database.taskQueries.insert(
-            id, null, id, "", if (completedAt == null) "TODO" else "COMPLETED", 0, 0, null, 0, null, null, 0, null, 1, 1,
-            projectId, categoryId, "TARGET",
+            id,
+            null,
+            id,
+            "",
+            if (completedAt == null) "TODO" else "COMPLETED",
+            0,
+            0,
+            null,
+            0,
+            null,
+            null,
+            0,
+            null,
+            1,
+            1,
+            projectId,
+            categoryId,
+            "TARGET",
         )
         if (completedAt != null) database.taskQueries.updateState("COMPLETED", completedAt, 1, id)
     }
@@ -132,13 +156,26 @@ class SqlGoalRepositoryTest {
             val loaded = data(id)
             assertEquals(4, loaded.linkCount)
             // t1 matches three links but counts once; t3 is not linked; October is before the start.
-            val minutes = loaded.facts.activity.filter { it.day >= goal.startDate }.sumOf { it.minutes }
+            val minutes =
+                loaded.facts.activity
+                    .filter { it.day >= goal.startDate }
+                    .sumOf { it.minutes }
             assertEquals(110.0, minutes)
-            assertEquals(setOf("t1", "t2"), loaded.facts.tasks.map { it.id }.toSet())
+            assertEquals(
+                setOf("t1", "t2"),
+                loaded.facts.tasks
+                    .map { it.id }
+                    .toSet(),
+            )
 
             val links = repository.observeLinks(id).first()
             assertEquals(
-                mapOf(LinkType.PROJECT to "Esami", LinkType.CATEGORY to null, LinkType.TASK to "t1", LinkType.ROUTINE to null),
+                mapOf(
+                    LinkType.PROJECT to "Esami",
+                    LinkType.CATEGORY to null,
+                    LinkType.TASK to "t1",
+                    LinkType.ROUTINE to null,
+                ),
                 links.associate { it.type to it.title },
             )
             repository.removeLink(links.first { it.type == LinkType.ROUTINE }.id)
@@ -151,7 +188,8 @@ class SqlGoalRepositoryTest {
     fun completedLinkedTasksCarryTheirDay() =
         runTest {
             val id = create(goal.copy(kind = GoalKind.COMPLETION, levels = Levels(null, 100.0, null)))
-            insertTask("t1", projectId = "p1", completedAt = LocalDate(2026, 11, 10).atStartOfDayIn(rome).toEpochMilliseconds())
+            val done = LocalDate(2026, 11, 10).atStartOfDayIn(rome).toEpochMilliseconds()
+            insertTask("t1", projectId = "p1", completedAt = done)
             insertTask("t2", projectId = "p1")
             repository.addLink(id, LinkType.PROJECT, "p1")
             val tasks = data(id).facts.tasks.sortedBy { it.id }
@@ -197,7 +235,12 @@ class SqlGoalRepositoryTest {
             repository.setState(id, GoalState.ABANDONED)
             repository.setState(id, GoalState.ACTIVE)
             repository.updateDetails(data(id).goal.copy(dueDate = LocalDate(2026, 12, 15)), "Più tempo")
-            val kinds = repository.observeHistory(id).first().map { it.kind }.toSet()
+            val kinds =
+                repository
+                    .observeHistory(id)
+                    .first()
+                    .map { it.kind }
+                    .toSet()
             assertEquals(
                 setOf(
                     GoalEventKind.PAUSED,
@@ -243,7 +286,9 @@ class SqlGoalRepositoryTest {
             assertTrue(repository.observeAll(rome).first().isEmpty())
             repository.restore(id)
             assertEquals(1, repository.observeAll(rome).first().size)
-            assertIs<AppError.NotFound>(assertIs<Outcome.Failure>(repository.setState("missing", GoalState.PAUSED)).error)
+            assertIs<AppError.NotFound>(
+                assertIs<Outcome.Failure>(repository.setState("missing", GoalState.PAUSED)).error,
+            )
         }
 
     @Test

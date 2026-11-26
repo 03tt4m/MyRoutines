@@ -17,7 +17,7 @@ CREATE TABLE goal_milestone (
 CREATE INDEX goal_milestone_goal ON goal_milestone(goal_id, deleted_at);
 
 selectAll:
-SELECT * FROM goal_milestone WHERE deleted_at IS NULL ORDER BY goal_id, coalesce(threshold, 1e18), position, created_at;
+SELECT * FROM goal_milestone WHERE deleted_at IS NULL ORDER BY goal_id, threshold IS NULL, threshold, position, created_at;
 
 selectById:
 SELECT * FROM goal_milestone WHERE id = ?;

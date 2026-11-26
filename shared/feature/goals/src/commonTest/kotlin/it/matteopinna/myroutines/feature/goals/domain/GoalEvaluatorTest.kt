@@ -74,7 +74,13 @@ class GoalEvaluatorTest {
         val status =
             evaluate(
                 goal(GoalKind.COMPLETION, levels = Levels(null, 100.0, null)),
-                tasks = listOf(LinkedTask("a", LocalDate(2026, 10, 1)), LinkedTask("b", day(10)), LinkedTask("c", null), LinkedTask("d", null)),
+                tasks =
+                    listOf(
+                        LinkedTask("a", LocalDate(2026, 10, 1)),
+                        LinkedTask("b", day(10)),
+                        LinkedTask("c", null),
+                        LinkedTask("d", null),
+                    ),
             )
         assertEquals(50.0, status.value)
     }

@@ -233,11 +233,16 @@ fun GoalDetail(
     }
 
     when (val open = dialog) {
-        null -> Unit
+        null -> {
+            Unit
+        }
 
         is DetailDialog.StateReason -> {
             ReasonDialog(
-                title = stringResource(if (open.state == GoalState.ABANDONED) Res.string.action_abandon else Res.string.action_archive),
+                title =
+                    stringResource(
+                        if (open.state == GoalState.ABANDONED) Res.string.action_abandon else Res.string.action_archive,
+                    ),
                 onDismiss = { dialog = null },
                 onConfirm = { reason ->
                     dialog = null
@@ -277,7 +282,10 @@ fun GoalDetail(
 
         DetailDialog.AddLink -> {
             LinkDialog(
-                options = options.filter { option -> links.none { it.type == option.type && it.targetId == option.id } },
+                options =
+                    options.filter { option ->
+                        links.none { it.type == option.type && it.targetId == option.id }
+                    },
                 onDismiss = { dialog = null },
                 onPick = { option ->
                     dialog = null
@@ -408,9 +416,21 @@ private fun ProgressCard(status: GoalStatus, today: LocalDate, onProposal: (Prop
         }
         LevelsBar(goal.levels, status.value, color)
         Hint(levelsText(goal.kind, goal.unit, goal.levels))
-        status.reached.label()?.let { Text(stringResource(it), style = MaterialTheme.typography.labelLarge, color = color) }
-        if (goal.isResized) Hint(stringResource(Res.string.level_original, levelsText(goal.kind, goal.unit, goal.original)))
-        status.risk.reasons.forEach { reason -> Text(reasonText(reason, goal, today), style = MaterialTheme.typography.bodyMedium) }
+        status.reached.label()?.let {
+            Text(
+                stringResource(it),
+                style = MaterialTheme.typography.labelLarge,
+                color = color,
+            )
+        }
+        if (goal.isResized) {
+            Hint(
+                stringResource(Res.string.level_original, levelsText(goal.kind, goal.unit, goal.original)),
+            )
+        }
+        status.risk.reasons.forEach { reason ->
+            Text(reasonText(reason, goal, today), style = MaterialTheme.typography.bodyMedium)
+        }
         val proposals = status.risk.proposals
         proposals.filterIsInstance<Proposal.KeepPace>().forEach {
             Text(
@@ -426,7 +446,10 @@ private fun ProgressCard(status: GoalStatus, today: LocalDate, onProposal: (Prop
                     val label =
                         when (proposal) {
                             is Proposal.LowerTarget -> {
-                                stringResource(Res.string.proposal_lower, formatAmount(goal.kind, goal.unit, proposal.to))
+                                stringResource(
+                                    Res.string.proposal_lower,
+                                    formatAmount(goal.kind, goal.unit, proposal.to),
+                                )
                             }
 
                             is Proposal.MoveDeadline -> {
@@ -519,8 +542,15 @@ private fun ForecastSection(status: GoalStatus, today: LocalDate) {
             },
         )
         InfoRow(stringResource(Res.string.forecast_pace), formatRate(goal.kind, goal.unit, forecast.pacePerDay))
-        forecast.projected?.let { InfoRow(stringResource(Res.string.forecast_projected), formatAmount(goal.kind, goal.unit, it)) }
-        forecast.neededPerDay?.let { InfoRow(stringResource(Res.string.forecast_needed), formatRate(goal.kind, goal.unit, it)) }
+        forecast.projected?.let {
+            InfoRow(stringResource(Res.string.forecast_projected), formatAmount(goal.kind, goal.unit, it))
+        }
+        forecast.neededPerDay?.let {
+            InfoRow(
+                stringResource(Res.string.forecast_needed),
+                formatRate(goal.kind, goal.unit, it),
+            )
+        }
         if (status.value < goal.levels.target && goal.period == GoalPeriod.NONE) {
             val expected = forecast.expectedDate
             if (expected == null) {
@@ -536,7 +566,12 @@ private fun ForecastSection(status: GoalStatus, today: LocalDate) {
 @Composable
 private fun InfoRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
         Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
     }
 }
@@ -550,7 +585,11 @@ private fun TrendSection(status: GoalStatus) {
             Hint(stringResource(Res.string.trend_empty))
         } else {
             val length = status.window.length
-            val dailyTarget = length?.let { status.goal.levels.target / it }?.takeIf { status.goal.period != GoalPeriod.DAY }
+            val dailyTarget =
+                length?.let { status.goal.levels.target / it }?.takeIf {
+                    status.goal.period !=
+                        GoalPeriod.DAY
+                }
             TrendChart(status.trend, dailyTarget, labelColorFor(status))
             Hint(stringResource(Res.string.trend_days, status.trend.size))
         }
@@ -558,7 +597,8 @@ private fun TrendSection(status: GoalStatus) {
 }
 
 @Composable
-private fun labelColorFor(status: GoalStatus) = MaterialTheme.colorScheme.primary.takeIf { status.goal.state.isOpen } ?: MaterialTheme.colorScheme.outline
+private fun labelColorFor(status: GoalStatus) =
+    if (status.goal.state.isOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
 
 @Composable
 private fun PeriodsSection(status: GoalStatus, today: LocalDate) {
@@ -568,10 +608,25 @@ private fun PeriodsSection(status: GoalStatus, today: LocalDate) {
     Card {
         status.history.forEach { period ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(windowLabel(period.window, goal.period, today).takeIf { goal.period != GoalPeriod.DAY } ?: dateLabel(period.window.start, today), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                Text(formatAmount(goal.kind, goal.unit, period.value), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                val label =
+                    if (goal.period == GoalPeriod.DAY) {
+                        dateLabel(period.window.start, today)
+                    } else {
+                        windowLabel(period.window, goal.period, today)
+                    }
+                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(
+                    formatAmount(goal.kind, goal.unit, period.value),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                )
             }
-            LevelsBar(goal.levels, period.value, if (period.value >= goal.levels.target) AppTheme.semanticColors.positive else AppTheme.semanticColors.neutral)
+            val semantic = AppTheme.semanticColors
+            LevelsBar(
+                goal.levels,
+                period.value,
+                if (period.value >= goal.levels.target) semantic.positive else semantic.neutral,
+            )
         }
     }
 }
@@ -587,9 +642,20 @@ private fun MilestonesSection(
     val goal = status.goal
     SectionTitle(stringResource(Res.string.section_milestones), stringResource(Res.string.milestone_new), onAdd)
     if (status.milestones.isEmpty()) {
-        Hint(stringResource(if (goal.period == GoalPeriod.NONE) Res.string.milestones_empty else Res.string.milestones_manual_only))
+        Hint(
+            stringResource(
+                if (goal.period ==
+                    GoalPeriod.NONE
+                ) {
+                    Res.string.milestones_empty
+                } else {
+                    Res.string.milestones_manual_only
+                },
+            ),
+        )
         return
     }
+    val colorScheme = MaterialTheme.colorScheme
     status.milestones.forEach { item ->
         val milestone = item.milestone
         val automatic = milestone.threshold != null && goal.period == GoalPeriod.NONE
@@ -601,23 +667,12 @@ private fun MilestonesSection(
                     style = MaterialTheme.typography.bodyLarge,
                     textDecoration = if (item.reached) TextDecoration.LineThrough else null,
                 )
-                val meta =
-                    listOfNotNull(
-                        milestone.threshold?.takeIf { automatic }?.let { stringResource(Res.string.milestone_at, formatAmount(goal.kind, goal.unit, it)) },
-                        when {
-                            item.reachedOn != null -> stringResource(Res.string.milestone_reached_on, dateLabel(item.reachedOn, today))
-                            item.reached && milestone.reachedAt != null -> stringResource(Res.string.milestone_reached_on, dateLabel(milestone.reachedAt.localDate(), today))
-                            item.reached -> stringResource(Res.string.milestone_reached)
-                            else -> null
-                        },
-                        milestone.dueDate?.takeIf { !item.reached }?.let { stringResource(Res.string.milestone_due_on, dateLabel(it, today)) },
-                        stringResource(Res.string.milestone_overdue).takeIf { item.overdue },
-                    )
+                val meta = milestoneMeta(item, goal, automatic, today)
                 if (meta.isNotEmpty()) {
                     Text(
                         meta.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (item.overdue) AppTheme.semanticColors.negative else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (item.overdue) AppTheme.semanticColors.negative else colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -626,6 +681,26 @@ private fun MilestonesSection(
             }
         }
     }
+}
+
+@Composable
+private fun milestoneMeta(item: MilestoneStatus, goal: Goal, automatic: Boolean, today: LocalDate): List<String> {
+    val milestone = item.milestone
+    val reachedDay = item.reachedOn ?: milestone.reachedAt?.localDate()
+    return listOfNotNull(
+        milestone.threshold
+            ?.takeIf { automatic }
+            ?.let { stringResource(Res.string.milestone_at, formatAmount(goal.kind, goal.unit, it)) },
+        when {
+            !item.reached -> null
+            reachedDay != null -> stringResource(Res.string.milestone_reached_on, dateLabel(reachedDay, today))
+            else -> stringResource(Res.string.milestone_reached)
+        },
+        milestone.dueDate
+            ?.takeIf { !item.reached }
+            ?.let { stringResource(Res.string.milestone_due_on, dateLabel(it, today)) },
+        stringResource(Res.string.milestone_overdue).takeIf { item.overdue },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -642,14 +717,15 @@ private fun LinksSection(links: List<GoalLink>, onAdd: () -> Unit, onRemove: (Go
                 selected = false,
                 onClick = { onRemove(link) },
                 label = {
+                    val name = link.title ?: stringResource(Res.string.link_deleted)
                     Text(
-                        stringResource(link.type.label()) + ": " + (link.title ?: stringResource(Res.string.link_deleted)),
+                        stringResource(link.type.label()) + ": " + name,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
                 trailingIcon = {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.link_remove), modifier = Modifier.padding(start = 2.dp))
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.link_remove))
                 },
             )
         }
@@ -669,7 +745,10 @@ private fun EntriesSection(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
                 val sign = if (entry.amount > 0) "+" else ""
-                Text(sign + formatAmount(goal.kind, goal.unit, entry.amount), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    sign + formatAmount(goal.kind, goal.unit, entry.amount),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
                 Hint(listOf(dateLabel(entry.day, today), entry.note).filter { it.isNotBlank() }.joinToString(" · "))
             }
             IconButton(onClick = { onDelete(entry) }) {
@@ -707,18 +786,36 @@ private fun EventsSection(goal: Goal, events: List<GoalEvent>, today: LocalDate)
                         )
                     }
 
-                    GoalEventKind.PAUSED -> stringResource(Res.string.event_paused)
-                    GoalEventKind.RESUMED -> stringResource(Res.string.event_resumed)
-                    GoalEventKind.COMPLETED -> stringResource(Res.string.event_completed)
-                    GoalEventKind.ABANDONED -> stringResource(Res.string.event_abandoned)
-                    GoalEventKind.ARCHIVED -> stringResource(Res.string.event_archived)
-                    GoalEventKind.REACTIVATED -> stringResource(Res.string.event_reactivated)
+                    GoalEventKind.PAUSED -> {
+                        stringResource(Res.string.event_paused)
+                    }
+
+                    GoalEventKind.RESUMED -> {
+                        stringResource(Res.string.event_resumed)
+                    }
+
+                    GoalEventKind.COMPLETED -> {
+                        stringResource(Res.string.event_completed)
+                    }
+
+                    GoalEventKind.ABANDONED -> {
+                        stringResource(Res.string.event_abandoned)
+                    }
+
+                    GoalEventKind.ARCHIVED -> {
+                        stringResource(Res.string.event_archived)
+                    }
+
+                    GoalEventKind.REACTIVATED -> {
+                        stringResource(Res.string.event_reactivated)
+                    }
                 }
             Text(text, style = MaterialTheme.typography.bodyMedium)
             Hint(
-                listOf(dateLabel(event.at.localDate(), today), event.reason.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.event_reason, it) }.orEmpty())
-                    .filter { it.isNotBlank() }
-                    .joinToString(" · "),
+                listOfNotNull(
+                    dateLabel(event.at.localDate(), today),
+                    event.reason.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.event_reason, it) },
+                ).joinToString(" · "),
             )
         }
     }

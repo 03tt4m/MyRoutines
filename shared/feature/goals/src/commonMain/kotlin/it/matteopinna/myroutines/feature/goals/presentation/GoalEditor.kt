@@ -122,7 +122,17 @@ fun GoalEditor(
                         selected = form.kind == kind,
                         onClick = {
                             viewModel.update {
-                                it.copy(kind = kind, period = if (kind == GoalKind.COMPLETION) GoalPeriod.NONE else it.period)
+                                it.copy(
+                                    kind = kind,
+                                    period =
+                                        if (kind ==
+                                            GoalKind.COMPLETION
+                                        ) {
+                                            GoalPeriod.NONE
+                                        } else {
+                                            it.period
+                                        },
+                                )
                             }
                         },
                         label = { Text(stringResource(kind.label())) },
@@ -182,12 +192,21 @@ fun GoalEditor(
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val none = stringResource(Res.string.editor_none)
-                DateField(stringResource(Res.string.editor_start), form.startDate, viewModel.today, none, clearable = false, onChange = { date ->
-                    if (date != null) viewModel.update { it.copy(startDate = date) }
-                })
-                DateField(stringResource(Res.string.editor_due), form.dueDate, viewModel.today, none, onChange = { date ->
-                    viewModel.update { it.copy(dueDate = date) }
-                })
+                DateField(
+                    label = stringResource(Res.string.editor_start),
+                    date = form.startDate,
+                    today = viewModel.today,
+                    noneLabel = none,
+                    clearable = false,
+                    onChange = { date -> if (date != null) viewModel.update { it.copy(startDate = date) } },
+                )
+                DateField(
+                    label = stringResource(Res.string.editor_due),
+                    date = form.dueDate,
+                    today = viewModel.today,
+                    noneLabel = none,
+                    onChange = { date -> viewModel.update { it.copy(dueDate = date) } },
+                )
                 LabelColorPicker(stringResource(Res.string.editor_color), form.color) { color ->
                     viewModel.update { it.copy(color = color) }
                 }

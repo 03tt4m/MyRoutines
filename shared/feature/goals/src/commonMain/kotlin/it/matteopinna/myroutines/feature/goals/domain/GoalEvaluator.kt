@@ -169,8 +169,20 @@ object GoalEvaluator {
                 val periodValue = valueIn(data, daily, previous, previous.end ?: today)
                 PeriodResult(previous, periodValue, reachedLevel(goal.levels, periodValue))
             }
-        val lastActive = daily.filterValues { it > 0 }.keys.filter { it <= today }.maxOrNull()
-        val forecast = if (goal.state == GoalState.ACTIVE) forecast(goal, window, daily, value, today, history) else null
+        val lastActive =
+            daily
+                .filterValues { it > 0 }
+                .keys
+                .filter { it <= today }
+                .maxOrNull()
+        val forecast =
+            if (goal.state ==
+                GoalState.ACTIVE
+            ) {
+                forecast(goal, window, daily, value, today, history)
+            } else {
+                null
+            }
         return GoalStatus(
             data = data,
             window = window,
@@ -207,7 +219,12 @@ object GoalEvaluator {
             }
 
             GoalKind.FREQUENCY -> {
-                (facts.activity.map { it.day } + facts.tasks.mapNotNull { it.completedOn }).toSet().forEach { add(it, 1.0) }
+                (facts.activity.map { it.day } + facts.tasks.mapNotNull { it.completedOn }).toSet().forEach {
+                    add(
+                        it,
+                        1.0,
+                    )
+                }
             }
 
             GoalKind.QUANTITY -> {

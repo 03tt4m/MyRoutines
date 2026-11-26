@@ -70,7 +70,11 @@ internal class SqlGoalRepository(
             combine(
                 goals
                     .selectLinkedActivity(from) { goalId, _, startedAt, durationMs ->
-                        goalId to LoggedTime(Instant.fromEpochMilliseconds(startedAt).localDate(zone), durationMs / MS_PER_MINUTE)
+                        goalId to
+                            LoggedTime(
+                                Instant.fromEpochMilliseconds(startedAt).localDate(zone),
+                                durationMs / MS_PER_MINUTE,
+                            )
                     }.asFlow()
                     .mapToList(dispatchers.io),
                 goals
@@ -98,7 +102,9 @@ internal class SqlGoalRepository(
 
     override fun observeLinks(goalId: String): Flow<List<GoalLink>> =
         links
-            .selectForGoal(goalId) { id, type, targetId, title -> GoalLink(id, LinkType.fromStorage(type), targetId, title) }
+            .selectForGoal(
+                goalId,
+            ) { id, type, targetId, title -> GoalLink(id, LinkType.fromStorage(type), targetId, title) }
             .asFlow()
             .mapToList(dispatchers.io)
 

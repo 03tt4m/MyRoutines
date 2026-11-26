@@ -135,10 +135,24 @@ fun dateLabel(date: LocalDate, today: LocalDate): String = shortDateLabel(date, 
 fun windowLabel(window: GoalWindow, period: GoalPeriod, today: LocalDate): String {
     val end = window.end
     return when {
-        period == GoalPeriod.DAY -> stringResource(Res.string.window_today)
-        end == null -> stringResource(Res.string.window_from, dateLabel(window.start, today))
-        period == GoalPeriod.NONE && window.start <= today -> stringResource(Res.string.window_until, dateLabel(end, today))
-        else -> stringResource(Res.string.window_from_to, dateLabel(window.start, today), dateLabel(end, today))
+        period == GoalPeriod.DAY -> {
+            stringResource(Res.string.window_today)
+        }
+
+        end == null -> {
+            stringResource(Res.string.window_from, dateLabel(window.start, today))
+        }
+
+        period == GoalPeriod.NONE && window.start <= today -> {
+            stringResource(
+                Res.string.window_until,
+                dateLabel(end, today),
+            )
+        }
+
+        else -> {
+            stringResource(Res.string.window_from_to, dateLabel(window.start, today), dateLabel(end, today))
+        }
     }
 }
 

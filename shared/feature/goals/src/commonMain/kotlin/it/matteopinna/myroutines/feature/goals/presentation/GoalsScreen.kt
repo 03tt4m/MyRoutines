@@ -153,7 +153,11 @@ private fun GoalList(
         item {
             PageHeader(title = title) {
                 FilledTonalButton(onClick = onNew) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
                     Text(stringResource(Res.string.goals_new), Modifier.padding(start = ButtonDefaults.IconSpacing))
                 }
             }

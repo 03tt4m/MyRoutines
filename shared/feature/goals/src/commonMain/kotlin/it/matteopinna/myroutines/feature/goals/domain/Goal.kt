@@ -61,10 +61,24 @@ data class Levels(
 ) {
     fun validate(): AppError.Validation? =
         when {
-            target <= 0 -> AppError.Validation("target", "The target must be positive")
-            minimum != null && (minimum < 0 || minimum > target) -> AppError.Validation("minimum", "Minimum above target")
-            ideal != null && ideal < target -> AppError.Validation("ideal", "Ideal below target")
-            else -> null
+            target <= 0 -> {
+                AppError.Validation("target", "The target must be positive")
+            }
+
+            minimum != null && (minimum < 0 || minimum > target) -> {
+                AppError.Validation(
+                    "minimum",
+                    "Minimum above target",
+                )
+            }
+
+            ideal != null && ideal < target -> {
+                AppError.Validation("ideal", "Ideal below target")
+            }
+
+            else -> {
+                null
+            }
         }
 }
 
@@ -88,13 +102,25 @@ data class Goal(
 
     fun validate(): AppError.Validation? =
         when {
-            title.isBlank() -> AppError.Validation("title", "A goal needs a title")
-            dueDate != null && dueDate < startDate -> AppError.Validation("dueDate", "Deadline before start")
-            kind == GoalKind.COMPLETION && period != GoalPeriod.NONE ->
+            title.isBlank() -> {
+                AppError.Validation("title", "A goal needs a title")
+            }
+
+            dueDate != null && dueDate < startDate -> {
+                AppError.Validation("dueDate", "Deadline before start")
+            }
+
+            kind == GoalKind.COMPLETION && period != GoalPeriod.NONE -> {
                 AppError.Validation("period", "Completion goals have no period")
-            kind == GoalKind.COMPLETION && levels.target > PERCENT ->
+            }
+
+            kind == GoalKind.COMPLETION && levels.target > PERCENT -> {
                 AppError.Validation("target", "Completion is at most 100%")
-            else -> levels.validate()
+            }
+
+            else -> {
+                levels.validate()
+            }
         }
 
     companion object {

@@ -15,10 +15,28 @@ internal class GoalSync(
         val row = database.goalQueries.selectById(id).executeAsOne()
         val payload =
             GoalPayload(
-                row.id, row.title, row.notes, row.kind, row.unit, row.period, row.start_date, row.due_date,
-                row.minimum_value, row.target_value, row.ideal_value, row.original_minimum, row.original_target,
-                row.original_ideal, row.state, row.state_reason, row.color, row.position, row.created_at,
-                row.updated_at, row.deleted_at, row.version,
+                row.id,
+                row.title,
+                row.notes,
+                row.kind,
+                row.unit,
+                row.period,
+                row.start_date,
+                row.due_date,
+                row.minimum_value,
+                row.target_value,
+                row.ideal_value,
+                row.original_minimum,
+                row.original_target,
+                row.original_ideal,
+                row.state,
+                row.state_reason,
+                row.color,
+                row.position,
+                row.created_at,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
             )
         put("goal", row.id, row.version, json.encodeToString(payload))
     }
@@ -27,8 +45,14 @@ internal class GoalSync(
         val row = database.goalLinkQueries.selectById(id).executeAsOne()
         val payload =
             GoalLinkPayload(
-                row.id, row.goal_id, row.target_type, row.target_id, row.created_at, row.updated_at,
-                row.deleted_at, row.version,
+                row.id,
+                row.goal_id,
+                row.target_type,
+                row.target_id,
+                row.created_at,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
             )
         put("goal_link", row.id, row.version, json.encodeToString(payload))
     }
@@ -37,8 +61,17 @@ internal class GoalSync(
         val row = database.goalMilestoneQueries.selectById(id).executeAsOne()
         val payload =
             MilestonePayload(
-                row.id, row.goal_id, row.title, row.threshold, row.due_date, row.reached_at, row.position,
-                row.created_at, row.updated_at, row.deleted_at, row.version,
+                row.id,
+                row.goal_id,
+                row.title,
+                row.threshold,
+                row.due_date,
+                row.reached_at,
+                row.position,
+                row.created_at,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
             )
         put("goal_milestone", row.id, row.version, json.encodeToString(payload))
     }
@@ -47,8 +80,15 @@ internal class GoalSync(
         val row = database.goalEntryQueries.selectById(id).executeAsOne()
         val payload =
             EntryPayload(
-                row.id, row.goal_id, row.day, row.amount, row.note, row.created_at, row.updated_at,
-                row.deleted_at, row.version,
+                row.id,
+                row.goal_id,
+                row.day,
+                row.amount,
+                row.note,
+                row.created_at,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
             )
         put("goal_entry", row.id, row.version, json.encodeToString(payload))
     }
@@ -58,8 +98,19 @@ internal class GoalSync(
         val row = database.goalEventQueries.selectById(id).executeAsOne()
         val payload =
             EventPayload(
-                row.id, row.goal_id, row.kind, row.old_minimum, row.old_target, row.old_ideal, row.new_minimum,
-                row.new_target, row.new_ideal, row.old_due_date, row.new_due_date, row.reason, row.happened_at,
+                row.id,
+                row.goal_id,
+                row.kind,
+                row.old_minimum,
+                row.old_target,
+                row.old_ideal,
+                row.new_minimum,
+                row.new_target,
+                row.new_ideal,
+                row.old_due_date,
+                row.new_due_date,
+                row.reason,
+                row.happened_at,
             )
         put("goal_event", row.id, 1, json.encodeToString(payload))
     }

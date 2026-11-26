@@ -124,14 +124,15 @@ class GoalEditorViewModel(
                     repository.create(goal)
                 } else {
                     val previous = stored ?: return@launch
-                    val edited = previous.copy(
-                        title = goal.title,
-                        startDate = goal.startDate,
-                        dueDate = goal.dueDate,
-                        unit = goal.unit,
-                        notes = goal.notes,
-                        color = goal.color,
-                    )
+                    val edited =
+                        previous.copy(
+                            title = goal.title,
+                            startDate = goal.startDate,
+                            dueDate = goal.dueDate,
+                            unit = goal.unit,
+                            notes = goal.notes,
+                            color = goal.color,
+                        )
                     // Check the whole goal first, so a bad level does not leave half the change saved.
                     val invalid = edited.copy(levels = levels).validate()
                     when {

@@ -15,14 +15,12 @@ CREATE INDEX goal_link_goal ON goal_link(goal_id, deleted_at);
 
 -- Links with the name of what they point to; null when that item was deleted.
 selectForGoal:
-SELECT l.id, l.target_type, l.target_id,
-    CASE l.target_type
-        WHEN 'PROJECT' THEN (SELECT name FROM project WHERE id = l.target_id AND deleted_at IS NULL)
-        WHEN 'CATEGORY' THEN (SELECT name FROM category WHERE id = l.target_id AND deleted_at IS NULL)
-        WHEN 'ROUTINE' THEN (SELECT title FROM routine WHERE id = l.target_id AND deleted_at IS NULL)
-        ELSE (SELECT title FROM task WHERE id = l.target_id AND deleted_at IS NULL)
-    END AS title
+SELECT l.id, l.target_type, l.target_id, coalesce(p.name, c.name, r.title, t.title) AS title
 FROM goal_link l
+LEFT JOIN project p ON l.target_type = 'PROJECT' AND p.id = l.target_id AND p.deleted_at IS NULL
+LEFT JOIN category c ON l.target_type = 'CATEGORY' AND c.id = l.target_id AND c.deleted_at IS NULL
+LEFT JOIN routine r ON l.target_type = 'ROUTINE' AND r.id = l.target_id AND r.deleted_at IS NULL
+LEFT JOIN task t ON l.target_type = 'TASK' AND t.id = l.target_id AND t.deleted_at IS NULL
 WHERE l.goal_id = ? AND l.deleted_at IS NULL
 ORDER BY l.created_at;
 
