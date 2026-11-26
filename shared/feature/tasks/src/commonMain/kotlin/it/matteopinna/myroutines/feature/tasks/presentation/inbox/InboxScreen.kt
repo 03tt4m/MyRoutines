@@ -29,10 +29,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.PageHeader
+import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
-import it.matteopinna.myroutines.feature.tasks.presentation.common.ShowMessages
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.capture_button
 import it.matteopinna.myroutines.feature.tasks.resources.capture_placeholder

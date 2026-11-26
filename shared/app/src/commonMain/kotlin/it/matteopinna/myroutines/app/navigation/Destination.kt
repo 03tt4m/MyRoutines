@@ -42,7 +42,7 @@ enum class Destination(
     TODAY(Res.string.destination_today, Icons.Rounded.Home, DestinationGroup.MAIN, inMobileBar = true),
     INBOX(Res.string.destination_inbox, Icons.Rounded.MailOutline, DestinationGroup.MAIN, inMobileBar = true),
     TASKS(Res.string.destination_tasks, Icons.Rounded.CheckCircle, DestinationGroup.PLANNING, inMobileBar = true),
-    TIMER(Res.string.destination_timer, Icons.Rounded.PlayArrow, DestinationGroup.PLANNING, inMobileBar = false),
+    TIMER(Res.string.destination_timer, Icons.Rounded.PlayArrow, DestinationGroup.PLANNING, inMobileBar = true),
     SETTINGS(Res.string.destination_settings, Icons.Rounded.Settings, DestinationGroup.TOOLS, inMobileBar = false),
 
     /** Phone only: lists every section, in the same order as the desktop sidebar. */

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_stopwatch">Cronometro</string>
+    <string name="mode_countdown">Countdown</string>
+    <string name="mode_pomodoro">Pomodoro</string>
+    <string name="kind_break">Pausa</string>
+    <string name="kind_long_break">Pausa lunga</string>
+    <string name="pomodoro_cycle">Pomodoro %1$d di %2$d</string>
+    <string name="pomodoro_summary">%1$d min di lavoro e %2$d di pausa. Ogni %3$d giri una pausa lunga di %4$d min.</string>
+    <string name="countdown_minutes">%1$d min</string>
+    <string name="less_time">Meno 5 minuti</string>
+    <string name="more_time">Più 5 minuti</string>
+    <string name="what_are_you_doing">Su cosa lavori?</string>
+    <string name="link_task">Collega a un\'attività</string>
+    <string name="no_task">Nessuna attività collegata</string>
+    <string name="linked_task_closed">Attività chiusa</string>
+    <string name="start">Avvia</string>
+    <string name="pause">Pausa</string>
+    <string name="resume">Riprendi</string>
+    <string name="stop">Ferma</string>
+    <string name="discard">Scarta</string>
+    <string name="start_break">Inizia la pausa</string>
+    <string name="skip_break">Salta la pausa</string>
+    <string name="paused">In pausa</string>
+    <string name="overtime">Oltre l\'obiettivo</string>
+    <string name="next_pomodoro">Pausa finita. Quando vuoi, parte il Pomodoro %1$d di %2$d.</string>
+    <string name="start_next_pomodoro">Inizia il Pomodoro</string>
+    <string name="end_series">Chiudi la serie</string>
+    <string name="timer_discarded">Timer scartato. Non finisce nel registro.</string>
+    <string name="timer_saved">Salvato nel registro</string>
+    <string name="conflict_title">C\'è già un timer attivo</string>
+    <string name="conflict_text">Per avviarne uno nuovo devo fermare \"%1$s\". Il tempo fatto finisce nel registro.</string>
+    <string name="conflict_stop_and_start">Ferma e avvia</string>
+    <string name="conflict_busy">C\'è già un timer attivo. Fermalo prima di avviarne un altro.</string>
+    <string name="cancel">Annulla</string>
+    <string name="ok">OK</string>
+    <string name="save">Salva</string>
+    <string name="delete">Elimina</string>
+
+    <string name="log_title">Registro</string>
+    <string name="log_today">oggi</string>
+    <string name="log_total">%1$s in totale</string>
+    <string name="log_empty">Nessuna sessione registrata in questa giornata.</string>
+    <string name="log_add">Aggiungi sessione</string>
+    <string name="log_previous_day">Giorno prima</string>
+    <string name="log_next_day">Giorno dopo</string>
+    <string name="log_manual">a mano</string>
+    <string name="log_corrected">corretta</string>
+    <string name="log_paused">%1$s di pausa</string>
+    <string name="activity_deleted">Sessione eliminata</string>
+
+    <string name="dialog_new">Nuova sessione</string>
+    <string name="dialog_edit">Modifica sessione</string>
+    <string name="field_title">Cosa hai fatto</string>
+    <string name="field_start">Inizio</string>
+    <string name="field_end">Fine</string>
+    <string name="field_pause">Pausa (minuti)</string>
+    <string name="field_outcome">Esito</string>
+    <string name="field_notes">Note</string>
+    <string name="field_reason">Perché la correggi (facoltativo)</string>
+    <string name="field_duration">Tempo effettivo: %1$s</string>
+    <string name="error_end_before_start">La fine deve venire dopo l\'inizio.</string>
+    <string name="error_pause_too_long">La pausa è più lunga della sessione.</string>
+    <string name="error_title">Scrivi cosa hai fatto.</string>
+
+    <string name="outcome_completed">Completata</string>
+    <string name="outcome_partial">Parziale</string>
+    <string name="outcome_interrupted">Interrotta</string>
+    <string name="outcome_abandoned">Abbandonata</string>
+</resources>

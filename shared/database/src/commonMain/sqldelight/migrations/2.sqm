@@ -1,0 +1,73 @@
+CREATE TABLE timer_session (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    task_id TEXT REFERENCES task(id),
+    target_ms INTEGER,
+    series_id TEXT,
+    cycle INTEGER,
+    state TEXT NOT NULL CHECK (state IN ('RUNNING', 'PAUSED', 'ENDED')),
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    outcome TEXT,
+    activity_id TEXT,
+    device_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX timer_session_state ON timer_session(state, deleted_at);
+CREATE INDEX timer_session_series ON timer_session(series_id, started_at);
+
+CREATE TABLE timer_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    session_id TEXT NOT NULL REFERENCES timer_session(id),
+    kind TEXT NOT NULL CHECK (kind IN ('START', 'PAUSE', 'RESUME', 'END')),
+    at INTEGER NOT NULL,
+    device_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX timer_event_session ON timer_event(session_id, at);
+
+CREATE TABLE activity_entry (
+    id TEXT NOT NULL PRIMARY KEY,
+    source TEXT NOT NULL,
+    title TEXT NOT NULL,
+    task_id TEXT REFERENCES task(id),
+    session_id TEXT,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    pause_ms INTEGER NOT NULL DEFAULT 0,
+    outcome TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    device_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX activity_entry_time ON activity_entry(deleted_at, started_at);
+CREATE INDEX activity_entry_task ON activity_entry(task_id);
+
+CREATE TABLE activity_correction (
+    id TEXT NOT NULL PRIMARY KEY,
+    activity_id TEXT NOT NULL REFERENCES activity_entry(id),
+    old_started_at INTEGER NOT NULL,
+    old_ended_at INTEGER NOT NULL,
+    old_duration_ms INTEGER NOT NULL,
+    old_outcome TEXT NOT NULL,
+    new_started_at INTEGER NOT NULL,
+    new_ended_at INTEGER NOT NULL,
+    new_duration_ms INTEGER NOT NULL,
+    new_outcome TEXT NOT NULL,
+    reason TEXT,
+    corrected_at INTEGER NOT NULL,
+    device_id TEXT NOT NULL
+);
+
+CREATE INDEX activity_correction_activity ON activity_correction(activity_id, corrected_at);

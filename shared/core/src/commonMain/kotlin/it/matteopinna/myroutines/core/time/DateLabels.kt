@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.feature.tasks.presentation.common
+package it.matteopinna.myroutines.core.time
 
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate

@@ -11,6 +11,15 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Editor dell'attività: stato, priorità, ASAP, scadenza (anche rigida), data pianificata, stima, note, checklist ordinabile e sotto-attività. Salva mentre scrivi.
 - Oggi: attività in ritardo, in scadenza o pianificate oggi e quelle ASAP, con il numero di voci da sistemare nell'Inbox.
 - Database versione 2 con migrazione dalla 1: Inbox, attività, checklist e storico degli stati. Ogni modifica entra nella coda di sync.
+- Timer: Pomodoro, cronometro e countdown, uno attivo alla volta. Il tempo si calcola dagli eventi salvati, quindi il timer prosegue anche ad app chiusa e dopo un riavvio. Un countdown o una pausa scaduti mentre l'app era chiusa finiscono all'istante giusto.
+- Pomodoro: il lavoro prosegue oltre i 25 minuti finché non avvii la pausa, la pausa finisce da sola, ogni 4 giri una pausa lunga. Il giro successivo aspetta te.
+- Registro delle sessioni (Activity Ledger): ogni timer chiuso ci finisce con tempo effettivo e pause. Si possono aggiungere sessioni a mano e correggerle; le correzioni conservano i valori originali.
+- "Avvia timer" dall'editor dell'attività. Se c'è già un timer attivo, l'app chiede se fermarlo.
+- Timer nella barra in basso su Android.
+- Database versione 3 con migrazione: sessioni timer, eventi, registro e correzioni.
+
+### Modificato
+- Messaggi, date e scritture su database spostati nei moduli condivisi, così li usano tutte le funzioni.
 
 ## [0.1.0-alpha.1]
 

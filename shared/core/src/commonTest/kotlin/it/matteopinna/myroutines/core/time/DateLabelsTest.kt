@@ -1,6 +1,6 @@
-package it.matteopinna.myroutines.feature.tasks.presentation
+package it.matteopinna.myroutines.core.time
 
-import it.matteopinna.myroutines.feature.tasks.presentation.common.shortDateLabel
+import it.matteopinna.myroutines.core.time.shortDateLabel
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,0 +1,21 @@
+-- Timer commands as they happened (spec §6). The id doubles as the command id, so a command
+-- replayed by sync is applied once.
+CREATE TABLE timer_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    session_id TEXT NOT NULL REFERENCES timer_session(id),
+    kind TEXT NOT NULL CHECK (kind IN ('START', 'PAUSE', 'RESUME', 'END')),
+    at INTEGER NOT NULL,
+    device_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX timer_event_session ON timer_event(session_id, at);
+
+selectForSession:
+SELECT * FROM timer_event WHERE session_id = ? ORDER BY at, created_at;
+
+insert:
+INSERT OR IGNORE INTO timer_event(id, session_id, kind, at, device_id, created_at) VALUES (?, ?, ?, ?, ?, ?);
+
+selectById:
+SELECT * FROM timer_event WHERE id = ?;

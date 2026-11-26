@@ -1,11 +1,11 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
-import it.matteopinna.myroutines.feature.tasks.presentation.common.MessageQueue
-import it.matteopinna.myroutines.feature.tasks.presentation.common.UserMessage
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_completed
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_deleted

@@ -63,3 +63,8 @@ WHERE id = :id OR parent_id = :id;
 
 selectChildrenIncludingDeleted:
 SELECT id FROM task WHERE parent_id = ?;
+
+selectOpenTitles:
+SELECT id, title, parent_id FROM task
+WHERE deleted_at IS NULL AND state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+ORDER BY parent_id IS NOT NULL, position, created_at;
