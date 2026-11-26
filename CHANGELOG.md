@@ -26,6 +26,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Riepilogo a fine sessione: tempo lavorato, pause, interruzioni, esito e note. Si può disattivare.
 - Timer dimenticato: dopo 4 ore di fila, 8 ore in pausa o un'ora oltre l'obiettivo l'app lo segnala e ti fa scegliere quando hai smesso davvero. Non lo chiude mai da sola.
 - Database versione 4 con migrazione: preset, interruzioni, note della sessione.
+- Routine: modelli con fasi e passi, tipo, giorni della settimana, orario indicativo e note. Ogni passo può essere facoltativo, avere una durata stimata e comparire solo in alcune varianti (breve, standard, completa).
+- Esecuzione delle routine guidata, un passo alla volta con il tempo previsto, oppure come lista da spuntare. Si può mettere in pausa, saltare i passi facoltativi e aggiungere passi solo per quella volta. A fine routine il tempo effettivo, pause escluse, va nel registro.
+- Le esecuzioni copiano i passi all'avvio: modificare un modello non cambia mai lo storico.
+- Serie delle routine: giorni in programma di fila, record e volte negli ultimi 7 giorni. "Salta oggi" non interrompe la serie.
+- Oggi mostra le routine in programma o in corso, con Avvia e Riprendi.
+- Database versione 5 con migrazione: routine, passi, esecuzioni e collegamento tra registro e routine.
 
 ### Modificato
 - Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.

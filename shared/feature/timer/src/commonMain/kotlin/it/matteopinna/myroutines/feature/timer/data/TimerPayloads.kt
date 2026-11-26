@@ -1,7 +1,6 @@
 package it.matteopinna.myroutines.feature.timer.data
 
 import it.matteopinna.myroutines.database.Activity_correction
-import it.matteopinna.myroutines.database.Activity_entry
 import it.matteopinna.myroutines.database.Timer_event
 import it.matteopinna.myroutines.database.Timer_interruption
 import it.matteopinna.myroutines.database.Timer_preset
@@ -13,7 +12,6 @@ import kotlinx.serialization.json.Json
 internal object TimerPayloads {
     const val TIMER_SESSION = "timer_session"
     const val TIMER_EVENT = "timer_event"
-    const val ACTIVITY = "activity_entry"
     const val ACTIVITY_CORRECTION = "activity_correction"
     const val TIMER_PRESET = "timer_preset"
     const val TIMER_INTERRUPTION = "timer_interruption"
@@ -53,29 +51,6 @@ internal object TimerPayloads {
 
     fun event(row: Timer_event): String =
         json.encodeToString(TimerEventPayload(row.id, row.session_id, row.kind, row.at, row.device_id))
-
-    fun activity(row: Activity_entry): String =
-        json.encodeToString(
-            ActivityPayload(
-                id = row.id,
-                source = row.source,
-                title = row.title,
-                taskId = row.task_id,
-                sessionId = row.session_id,
-                startedAt = row.started_at,
-                endedAt = row.ended_at,
-                durationMs = row.duration_ms,
-                pauseMs = row.pause_ms,
-                outcome = row.outcome,
-                notes = row.notes,
-                deviceId = row.device_id,
-                createdAt = row.created_at,
-                updatedAt = row.updated_at,
-                deletedAt = row.deleted_at,
-                version = row.version,
-                interruptions = row.interruptions,
-            ),
-        )
 
     fun preset(row: Timer_preset): String =
         json.encodeToString(
@@ -189,27 +164,6 @@ internal data class TimerEventPayload(
     val kind: String,
     val at: Long,
     val deviceId: String,
-)
-
-@Serializable
-internal data class ActivityPayload(
-    val id: String,
-    val source: String,
-    val title: String,
-    val taskId: String?,
-    val sessionId: String?,
-    val startedAt: Long,
-    val endedAt: Long,
-    val durationMs: Long,
-    val pauseMs: Long,
-    val outcome: String,
-    val notes: String,
-    val deviceId: String,
-    val createdAt: Long,
-    val updatedAt: Long,
-    val deletedAt: Long?,
-    val version: Long,
-    val interruptions: Long = 0,
 )
 
 @Serializable

@@ -17,7 +17,7 @@ import org.koin.dsl.module
 
 val timerModule =
     module {
-        single { LedgerWriter(get(), get(), get(), get()) }
+        single { LedgerWriter(get()) }
         single { SqlPresetRepository(get(), get(), get(), get(), get()) }
         single<PresetRepository> { get<SqlPresetRepository>() }
         single<TimerRepository> {

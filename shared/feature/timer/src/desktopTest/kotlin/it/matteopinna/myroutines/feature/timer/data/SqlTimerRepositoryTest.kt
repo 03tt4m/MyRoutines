@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.ledger.ActivityLedger
 import it.matteopinna.myroutines.feature.timer.domain.ActivityOutcome
 import it.matteopinna.myroutines.feature.timer.domain.FocusMode
 import it.matteopinna.myroutines.feature.timer.domain.InterruptionCategory
@@ -48,7 +49,7 @@ class SqlTimerRepositoryTest {
     private val clock = FakeClock(Instant.fromEpochMilliseconds(1_800_000_000_000))
     private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
-    private val ledger = LedgerWriter(database, outbox, ids, clock)
+    private val ledger = LedgerWriter(ActivityLedger(database, outbox, ids, clock))
     private val presets = SqlPresetRepository(database, outbox, ids, clock, dispatchers)
     private val timer = SqlTimerRepository(database, outbox, ledger, presets, ids, clock, dispatchers)
     private val activities = SqlActivityRepository(database, outbox, ledger, ids, clock, dispatchers)

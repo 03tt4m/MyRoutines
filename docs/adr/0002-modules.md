@@ -19,7 +19,8 @@ Regole:
 - Un modulo feature contiene domain, data e UI della sua area. Si divide in sottomoduli solo quando cresce.
 - Le dipendenze vanno in una direzione: app → feature → database/designsystem → core.
 - Un modulo feature non dipende da un altro modulo feature. Se gli servono dati di un'altra area li legge dallo schema condiviso (es. `feature/timer` legge i titoli dei task da `Task.sq`), e la navigazione tra aree passa dalla shell in `shared/app`.
-- `feature/timer` contiene timer e Activity Ledger. Il ledger diventa un modulo a sé quando lo useranno anche routine e obiettivi.
+- `feature/timer` contiene timer e lettura/correzione dell'Activity Ledger. La scrittura di nuove voci (`ActivityLedger`, con il payload di sync) sta in `shared/database` dal 2026-11-26, perché la usano anche le routine e poi gli obiettivi. Un modulo ledger a parte servirà solo se cresce.
+- `feature/routines` contiene modelli, esecuzioni e serie delle routine. Oggi le mostra tramite uno slot passato dalla shell.
 - Il codice specifico di piattaforma sta in `androidMain`/`desktopMain`. Diventa un modulo a sé solo se è grande (widget, tray).
 - Ogni dato ha un UUID v7 stabile. Le modifiche da sincronizzare entrano nella `sync_outbox` nella stessa transazione.
 

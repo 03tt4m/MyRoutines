@@ -1,0 +1,39 @@
+-- Routine templates (spec §4). days: bitmask Monday = 1 ... Sunday = 64, 0 = only when started by hand.
+-- kind: MORNING, EVENING, STUDY, WORKOUT, PREPARATION, REVIEW, WORK, HABIT, CHECKLIST, CUSTOM.
+-- default_variant: SHORT, STANDARD, FULL. preferred_minute: minutes after midnight, local time.
+CREATE TABLE routine (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    days INTEGER NOT NULL DEFAULT 0,
+    preferred_minute INTEGER,
+    default_variant TEXT NOT NULL DEFAULT 'STANDARD',
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+selectAll:
+SELECT * FROM routine WHERE deleted_at IS NULL ORDER BY coalesce(preferred_minute, 100000), position, created_at;
+
+selectById:
+SELECT * FROM routine WHERE id = ?;
+
+insert:
+INSERT INTO routine(id, title, kind, notes, days, preferred_minute, default_variant, position, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE routine SET
+    title = :title, kind = :kind, notes = :notes, days = :days, preferred_minute = :preferredMinute,
+    default_variant = :defaultVariant, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setDeleted:
+UPDATE routine SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+maxPosition:
+SELECT coalesce(max(position), -1) FROM routine;

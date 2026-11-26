@@ -36,6 +36,7 @@ import it.matteopinna.myroutines.feature.timer.resources.log_manual
 import it.matteopinna.myroutines.feature.timer.resources.log_next_day
 import it.matteopinna.myroutines.feature.timer.resources.log_paused
 import it.matteopinna.myroutines.feature.timer.resources.log_previous_day
+import it.matteopinna.myroutines.feature.timer.resources.log_routine
 import it.matteopinna.myroutines.feature.timer.resources.log_title
 import it.matteopinna.myroutines.feature.timer.resources.log_total
 import org.jetbrains.compose.resources.stringResource
@@ -129,6 +130,7 @@ private fun details(activity: Activity): String {
     if (activity.outcome != ActivityOutcome.COMPLETED) parts += stringResource(activity.outcome.label())
     if (activity.pause >= 1.minutes) parts += stringResource(Res.string.log_paused, durationText(activity.pause))
     if (activity.source == ActivitySource.MANUAL) parts += stringResource(Res.string.log_manual)
+    if (activity.source == ActivitySource.ROUTINE) parts += stringResource(Res.string.log_routine)
     if (activity.corrected) parts += stringResource(Res.string.log_corrected)
     return parts.joinToString(" · ")
 }

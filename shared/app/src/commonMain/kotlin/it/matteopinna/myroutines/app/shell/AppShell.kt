@@ -64,6 +64,7 @@ internal fun AppShell(
     var capturing by rememberSaveable { mutableStateOf(false) }
     var pendingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTimerTaskId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingRunId by rememberSaveable { mutableStateOf<String?>(null) }
     // Focus hides navigation so only the running session is on screen (spec §6 Focus mode).
     var focusing by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -92,6 +93,12 @@ internal fun AppShell(
             },
             onPendingTimerTaskHandled = { pendingTimerTaskId = null },
             onFocusModeChange = { focusing = it },
+            pendingRunId = pendingRunId,
+            onOpenRun = { id ->
+                pendingRunId = id
+                navigate(Destination.ROUTINES)
+            },
+            onPendingRunHandled = { pendingRunId = null },
             modifier = modifier,
         )
     }

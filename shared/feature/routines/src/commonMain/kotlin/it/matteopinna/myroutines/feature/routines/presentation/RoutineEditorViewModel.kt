@@ -1,0 +1,127 @@
+package it.matteopinna.myroutines.feature.routines.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.routines.domain.Routine
+import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
+import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
+import it.matteopinna.myroutines.feature.routines.resources.Res
+import it.matteopinna.myroutines.feature.routines.resources.error_step_title
+import it.matteopinna.myroutines.feature.routines.resources.error_step_variants
+import it.matteopinna.myroutines.feature.routines.resources.error_title
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * Edits a routine template ([routineId] blank for a new one). Changes stay in a draft until "Salva":
+ * a half-edited routine must never be what a run starts from.
+ */
+class RoutineEditorViewModel(
+    private val routineId: String,
+    private val routines: RoutineRepository,
+) : ViewModel() {
+    private val queue = MessageQueue()
+    val messages = queue.messages
+    private val mutableDraft = MutableStateFlow<Routine?>(null)
+    val draft: StateFlow<Routine?> = mutableDraft
+    private var newSteps = 0
+
+    val isNew: Boolean get() = routineId.isBlank()
+
+    init {
+        viewModelScope.launch {
+            mutableDraft.value =
+                if (isNew) {
+                    Routine(id = "", title = "")
+                } else {
+                    routines.observe(routineId).first()
+                }
+        }
+    }
+
+    fun update(transform: (Routine) -> Routine) = mutableDraft.update { it?.let(transform) }
+
+    fun addStep(title: String, isPhase: Boolean) {
+        val clean = title.trim()
+        if (clean.isEmpty()) return
+        // Temporary id: the repository gives a real one to steps it does not know.
+        val step = RoutineStep(id = "new-${++newSteps}", title = clean, isPhase = isPhase)
+        update { it.copy(steps = it.steps + step) }
+    }
+
+    fun updateStep(step: RoutineStep) =
+        update { routine ->
+            routine.copy(
+                steps =
+                    routine.steps.map {
+                        if (it.id ==
+                            step.id
+                        ) {
+                            step
+                        } else {
+                            it
+                        }
+                    },
+            )
+        }
+
+    fun moveStep(step: RoutineStep, offset: Int) =
+        update { routine ->
+            val index = routine.steps.indexOfFirst { it.id == step.id }
+            val target = index + offset
+            if (index < 0 || target !in routine.steps.indices) {
+                routine
+            } else {
+                routine.copy(steps = routine.steps.toMutableList().apply { add(target, removeAt(index)) })
+            }
+        }
+
+    fun removeStep(step: RoutineStep) =
+        update { routine ->
+            routine.copy(
+                steps =
+                    routine.steps.filterNot {
+                        it.id ==
+                            step.id
+                    },
+            )
+        }
+
+    fun save(onSaved: (String) -> Unit) {
+        val current = mutableDraft.value ?: return
+        viewModelScope.launch {
+            when (val outcome = routines.save(current)) {
+                is Outcome.Success -> {
+                    onSaved(outcome.value)
+                }
+
+                is Outcome.Failure -> {
+                    val error = outcome.error
+                    val message =
+                        when {
+                            error !is AppError.Validation -> null
+                            error.field == "title" -> Res.string.error_title
+                            error.field == "variants" -> Res.string.error_step_variants
+                            else -> Res.string.error_step_title
+                        }
+                    if (message != null) queue.send(UserMessage(message)) else queue.reportFailure(outcome)
+                }
+            }
+        }
+    }
+
+    fun delete(onDeleted: () -> Unit) {
+        if (isNew) return onDeleted()
+        viewModelScope.launch {
+            val outcome = routines.delete(routineId)
+            if (outcome is Outcome.Success) onDeleted() else queue.reportFailure(outcome)
+        }
+    }
+}

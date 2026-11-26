@@ -1,0 +1,38 @@
+-- The steps of one run, copied from the template at start and editable only for that run.
+-- state: PENDING, DONE, SKIPPED. step_id is null for steps added during the run.
+CREATE TABLE routine_run_step (
+    id TEXT NOT NULL PRIMARY KEY,
+    run_id TEXT NOT NULL REFERENCES routine_run(id),
+    step_id TEXT,
+    title TEXT NOT NULL,
+    is_phase INTEGER NOT NULL DEFAULT 0,
+    requirement TEXT NOT NULL,
+    minutes INTEGER,
+    position INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'PENDING',
+    done_at INTEGER,
+    updated_at INTEGER NOT NULL,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX routine_run_step_run ON routine_run_step(run_id, position);
+
+selectForRun:
+SELECT * FROM routine_run_step WHERE run_id = ? ORDER BY position;
+
+selectForRuns:
+SELECT * FROM routine_run_step WHERE run_id IN ? ORDER BY run_id, position;
+
+selectById:
+SELECT * FROM routine_run_step WHERE id = ?;
+
+insert:
+INSERT INTO routine_run_step(id, run_id, step_id, title, is_phase, requirement, minutes, position, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+setState:
+UPDATE routine_run_step SET state = :state, done_at = :doneAt, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+maxPosition:
+SELECT coalesce(max(position), -1) FROM routine_run_step WHERE run_id = ?;

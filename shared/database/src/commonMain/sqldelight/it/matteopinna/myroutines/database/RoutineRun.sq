@@ -1,0 +1,59 @@
+-- One execution of a routine (spec §4 Instance/history). Steps are copied at start, so later template
+-- changes never rewrite history. source: PLANNED (on a scheduled day), SPONTANEOUS.
+-- state: RUNNING, PAUSED, COMPLETED, PARTIAL, SKIPPED, ABANDONED. day: local date (ISO) it counts for.
+CREATE TABLE routine_run (
+    id TEXT NOT NULL PRIMARY KEY,
+    routine_id TEXT NOT NULL REFERENCES routine(id),
+    title TEXT NOT NULL,
+    variant TEXT NOT NULL,
+    source TEXT NOT NULL,
+    day TEXT NOT NULL,
+    state TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    paused_at INTEGER,
+    pause_ms INTEGER NOT NULL DEFAULT 0,
+    activity_id TEXT,
+    notes TEXT NOT NULL DEFAULT '',
+    device_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX routine_run_routine ON routine_run(routine_id, day);
+CREATE INDEX routine_run_state ON routine_run(state);
+
+selectActive:
+SELECT * FROM routine_run WHERE state IN ('RUNNING', 'PAUSED') AND deleted_at IS NULL ORDER BY started_at;
+
+selectSince:
+SELECT * FROM routine_run WHERE day >= ? AND deleted_at IS NULL ORDER BY started_at DESC;
+
+selectForRoutine:
+SELECT * FROM routine_run WHERE routine_id = ? AND deleted_at IS NULL ORDER BY started_at DESC LIMIT :limit;
+
+selectById:
+SELECT * FROM routine_run WHERE id = ?;
+
+insert:
+INSERT INTO routine_run(id, routine_id, title, variant, source, day, state, started_at, ended_at, device_id, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+setPaused:
+UPDATE routine_run SET state = 'PAUSED', paused_at = :pausedAt, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setResumed:
+UPDATE routine_run SET state = 'RUNNING', paused_at = NULL, pause_ms = :pauseMs, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setEnded:
+UPDATE routine_run SET
+    state = :state, ended_at = :endedAt, paused_at = NULL, pause_ms = :pauseMs, activity_id = :activityId,
+    notes = :notes, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+touch:
+UPDATE routine_run SET updated_at = :updatedAt, version = version + 1 WHERE id = :id;

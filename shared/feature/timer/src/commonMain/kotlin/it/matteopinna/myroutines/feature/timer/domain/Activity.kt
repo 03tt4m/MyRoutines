@@ -4,7 +4,16 @@ import it.matteopinna.myroutines.core.error.AppError
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-enum class ActivitySource { TIMER, MANUAL }
+enum class ActivitySource {
+    TIMER,
+    MANUAL,
+    ROUTINE,
+    ;
+
+    companion object {
+        fun fromStorage(value: String): ActivitySource = entries.firstOrNull { it.name == value } ?: TIMER
+    }
+}
 
 enum class ActivityOutcome {
     COMPLETED,

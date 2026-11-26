@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
 import it.matteopinna.myroutines.core.di.coreModule
 import it.matteopinna.myroutines.database.di.databaseModule
+import it.matteopinna.myroutines.feature.routines.di.routinesModule
 import it.matteopinna.myroutines.feature.tasks.di.tasksModule
 import it.matteopinna.myroutines.feature.timer.di.timerModule
 import org.koin.core.module.dsl.viewModelOf
@@ -16,4 +17,4 @@ private val appModule =
     }
 
 /** Shared modules; each platform adds its own (database driver, platform services). */
-val sharedModules = listOf(coreModule, databaseModule, tasksModule, timerModule, appModule)
+val sharedModules = listOf(coreModule, databaseModule, tasksModule, timerModule, routinesModule, appModule)
