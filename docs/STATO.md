@@ -17,16 +17,21 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 7 | Planner giornaliero, livelli Essenziale/Normale/Facoltativa | #9 | 8 |
 | 8 | Revisione della giornata, pianificazione della settimana | #10 | 9 |
 | 9 | Obiettivi e tappe (`shared/feature/goals`): progresso dal registro, previsione, rischio spiegato, storico | #13 | 10 |
-| 11 | Backup JSON, ripristino verificato, copie automatiche e prima delle migrazioni, export CSV (ADR 0004) | in revisione | invariato |
+| 11 | Backup JSON, ripristino verificato, copie automatiche e prima delle migrazioni, export CSV (ADR 0004) | #14 | 10 |
+| 10 | Statistiche (`shared/feature/analytics`): periodi, confronto, drill-down, Focus, piano contro realtà, routine, suggerimenti | #15 | 10 |
+| CI | Job paralleli con path filter, `scripts/cloud-setup.sh` | #16 | - |
 
 ## Da fare
 
 Step autonomi (non servono dati o account di Matteo):
 
-| Step | Spec | Modulo | Migrazione | Parallelizzabile |
-|---|---|---|---|---|
-| 10 Analytics | §10, C8 | nuovo `shared/feature/analytics`: periodi, confronto, drill-down, Focus, piano contro realtà, routine, suggerimenti | no | PR in corso (thread Sonnet) |
-| 12 Promemoria e notifiche di attività ed eventi | §13 | feature esistenti + piattaforme | forse | dopo 9-11 |
+| Step | Spec | Ambito | Migrazione | Modello | Quando |
+|---|---|---|---|---|---|
+| 12 Promemoria e centro notifiche | §13 | promemoria multipli su attività, eventi e routine, rinvio, ore di silenzio, storico; allarmi Android e notifiche Windows riusando lo step 3b | sì, `10.sqm` (DB 11) | Opus | ora |
+| 14 Ricerca e Command Palette | §11 | ricerca su attività, progetti, routine, eventi, obiettivi, registro; Ctrl+K su Windows, azioni rapide su Android | no | Sonnet | ora |
+| 15 Obiettivi in Oggi e Statistiche | §9, §10 | sezione obiettivi in Oggi, statistiche degli obiettivi, parti rimandate senza schema | no | Sonnet | ora |
+| 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | dopo il 12 |
+| 16 Impostazioni e personalizzazione | §11, §12 | hub cercabile, temi (anche AMOLED), densità, Home personalizzabile | forse | Sonnet | dopo il 14 |
 
 Step che richiedono Matteo:
 
