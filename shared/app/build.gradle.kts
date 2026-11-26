@@ -14,6 +14,7 @@ kotlin {
             implementation(projects.shared.feature.calendar)
             implementation(projects.shared.feature.goals)
             implementation(projects.shared.feature.analytics)
+            implementation(projects.shared.feature.search)
             api(libs.koin.core)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.androidx.lifecycle.viewmodel.compose)

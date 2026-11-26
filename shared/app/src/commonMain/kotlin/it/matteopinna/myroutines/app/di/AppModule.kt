@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.feature.analytics.di.analyticsModule
 import it.matteopinna.myroutines.feature.calendar.di.calendarModule
 import it.matteopinna.myroutines.feature.goals.di.goalsModule
 import it.matteopinna.myroutines.feature.routines.di.routinesModule
+import it.matteopinna.myroutines.feature.search.di.searchModule
 import it.matteopinna.myroutines.feature.tasks.di.tasksModule
 import it.matteopinna.myroutines.feature.timer.di.timerModule
 import org.koin.core.module.dsl.viewModelOf
@@ -32,5 +33,6 @@ val sharedModules =
         calendarModule,
         goalsModule,
         analyticsModule,
+        searchModule,
         appModule,
     )
