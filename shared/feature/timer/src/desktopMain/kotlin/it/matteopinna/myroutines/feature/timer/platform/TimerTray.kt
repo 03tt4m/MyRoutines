@@ -16,7 +16,6 @@ import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Notification
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.TrayState
-import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.resources.Res
@@ -50,7 +49,6 @@ fun ApplicationScope.TimerTray(
 ) {
     val session by surface.active.collectAsState()
     val scope = rememberCoroutineScope()
-    val pomodoro = PomodoroSettings()
     val idle = stringResource(Res.string.tray_idle)
     val tooltip by produceState(idle, session, idle) {
         val current = session
@@ -58,7 +56,7 @@ fun ApplicationScope.TimerTray(
             if (current == null) {
                 idle
             } else {
-                "${TimerTexts.headline(current, pomodoro)} · ${TimerTexts.status(current, clock.now())}"
+                "${TimerTexts.headline(current)} · ${TimerTexts.status(current, clock.now())}"
             }
     }
 
@@ -84,7 +82,7 @@ fun ApplicationScope.TimerTray(
             if (current.kind == TimerKind.POMODORO_WORK) {
                 Item(
                     stringResource(Res.string.start_break),
-                    onClick = { scope.launch { timer.startBreak(current.id, pomodoro) } },
+                    onClick = { scope.launch { timer.startBreak(current.id) } },
                 )
             }
             Item(stringResource(Res.string.stop), onClick = { scope.launch { timer.finish(current.id) } })

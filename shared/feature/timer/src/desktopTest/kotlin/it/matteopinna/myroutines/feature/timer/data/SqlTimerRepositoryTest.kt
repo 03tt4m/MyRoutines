@@ -8,8 +8,11 @@ import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.timer.domain.ActivityOutcome
+import it.matteopinna.myroutines.feature.timer.domain.FocusMode
+import it.matteopinna.myroutines.feature.timer.domain.InterruptionCategory
 import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
+import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import it.matteopinna.myroutines.feature.timer.domain.TimerRequest
 import it.matteopinna.myroutines.feature.timer.domain.toDraft
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +49,8 @@ class SqlTimerRepositoryTest {
     private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
     private val ledger = LedgerWriter(database, outbox, ids, clock)
-    private val timer = SqlTimerRepository(database, outbox, ledger, ids, clock, dispatchers)
+    private val presets = SqlPresetRepository(database, outbox, ids, clock, dispatchers)
+    private val timer = SqlTimerRepository(database, outbox, ledger, presets, ids, clock, dispatchers)
     private val activities = SqlActivityRepository(database, outbox, ledger, ids, clock, dispatchers)
     private val start = clock.current
 
@@ -103,7 +107,7 @@ class SqlTimerRepositoryTest {
         runTest {
             val id = startTimer(TimerRequest(TimerKind.STOPWATCH, "Codice", null, null))
             clock.advance(42.minutes)
-            val reopened = SqlTimerRepository(database, outbox, ledger, ids, clock, dispatchers)
+            val reopened = SqlTimerRepository(database, outbox, ledger, presets, ids, clock, dispatchers)
             val active = reopened.observeActive().first()!!
             assertEquals(id, active.id)
             assertEquals(42.minutes, active.elapsedAt(clock.now()))
@@ -115,7 +119,7 @@ class SqlTimerRepositoryTest {
             val settings = PomodoroSettings()
             val work = startTimer(TimerRequest(TimerKind.POMODORO_WORK, "Tesi", null, settings.work, "series", 1))
             clock.advance(27.minutes)
-            timer.startBreak(work, settings)
+            timer.startBreak(work)
 
             val active = timer.observeActive().first()!!
             assertEquals(TimerKind.POMODORO_BREAK, active.kind)
@@ -174,5 +178,135 @@ class SqlTimerRepositoryTest {
             val updated = dayEntries().single()
             assertEquals("capitolo 3", updated.notes)
             assertEquals(false, updated.corrected)
+        }
+
+    private suspend fun autoPreset(autoBreak: Boolean, autoWork: Boolean): TimerPreset {
+        val id =
+            assertIs<Outcome.Success<String>>(
+                presets.save(TimerPreset("", "Prova", FocusMode.CUSTOM, 25, 5, 15, 4, autoBreak, autoWork)),
+            ).value
+        return presets.get(id)
+    }
+
+    private fun pomodoro(preset: TimerPreset) =
+        TimerRequest(
+            kind = TimerKind.POMODORO_WORK,
+            title = "Tesi",
+            taskId = null,
+            target = preset.settings.work,
+            seriesId = "series",
+            cycle = 1,
+            presetId = preset.id,
+            autoEnd = preset.autoStartBreak,
+        )
+
+    @Test
+    fun builtInPresetsAreSeededOnceAndTheLastCannotBeDeleted() =
+        runTest {
+            val seeded = presets.observeAll().first()
+            assertEquals(TimerPreset.BUILT_IN.map { it.id }, seeded.map { it.id })
+            assertEquals(seeded.size, presets.observeAll().first().size)
+
+            seeded.dropLast(1).forEach { assertIs<Outcome.Success<Unit>>(presets.delete(it.id)) }
+            val last = presets.delete(seeded.last().id)
+            assertIs<AppError.Conflict>(assertIs<Outcome.Failure>(last).error)
+        }
+
+    @Test
+    fun invalidPresetIsRejected() =
+        runTest {
+            val outcome = presets.save(TimerPreset("", " ", FocusMode.STUDY, 25, 5, 15, 4))
+            assertIs<AppError.Validation>(assertIs<Outcome.Failure>(outcome).error)
+        }
+
+    @Test
+    fun automaticBreakStartsExactlyWhenWorkEnds() =
+        runTest {
+            val preset = autoPreset(autoBreak = true, autoWork = false)
+            startTimer(pomodoro(preset))
+            clock.advance(27.minutes)
+            timer.settle(clock.now())
+
+            val pause = timer.observeActive().first()!!
+            assertEquals(TimerKind.POMODORO_BREAK, pause.kind)
+            assertEquals(start + 25.minutes, pause.startedAt)
+            assertEquals(2.minutes, pause.elapsedAt(clock.now()))
+            assertEquals(25.minutes, dayEntries().single().duration)
+        }
+
+    @Test
+    fun automaticNextWorkStartsOnlyWhenNoticedInTime() =
+        runTest {
+            val preset = autoPreset(autoBreak = true, autoWork = true)
+            startTimer(pomodoro(preset))
+            // Noticed right away: work, break and next work chain without gaps.
+            clock.advance(31.minutes)
+            timer.settle(clock.now())
+            val next = timer.observeActive().first()!!
+            assertEquals(TimerKind.POMODORO_WORK, next.kind)
+            assertEquals(start + 30.minutes, next.startedAt)
+            assertEquals(2, next.cycle)
+
+            // Noticed hours later: the break ends but no work is invented.
+            clock.advance(3 * 60.minutes)
+            timer.settle(clock.now())
+            assertNull(timer.observeActive().first())
+            assertEquals(2, dayEntries().size)
+        }
+
+    @Test
+    fun interruptionsAreCountedInTheLedger() =
+        runTest {
+            val id = startTimer(TimerRequest(TimerKind.STOPWATCH, "Studio", null, null))
+            clock.advance(10.minutes)
+            timer.pause(id)
+            timer.markInterruption(id, InterruptionCategory.PHONE, null)
+            // Changing the answer during the same pause edits the same interruption.
+            timer.markInterruption(id, InterruptionCategory.PEOPLE, null)
+            clock.advance(2.minutes)
+            timer.resume(id)
+            clock.advance(5.minutes)
+            timer.pause(id)
+            timer.markInterruption(id, InterruptionCategory.NOTIFICATIONS, null)
+            timer.resume(id)
+
+            val active = timer.observeActive().first()!!
+            assertEquals(
+                listOf(InterruptionCategory.PEOPLE, InterruptionCategory.NOTIFICATIONS),
+                active.interruptions.map { it.category },
+            )
+            assertTrue(active.interruptions.all { it.endedAt != null })
+
+            timer.updateNotes(id, "capitolo 2")
+            timer.finish(id)
+            val entry = dayEntries().single()
+            assertEquals(2, entry.interruptions)
+            assertEquals("capitolo 2", entry.notes)
+        }
+
+    @Test
+    fun forgottenTimerEndsAtTheChosenTime() =
+        runTest {
+            val id = startTimer(TimerRequest(TimerKind.STOPWATCH, "Lettura", null, null))
+            clock.advance(5 * 60.minutes)
+            assertTrue(timer.observeActive().first()!!.looksForgotten(clock.now()))
+
+            val tooEarly = timer.finishAt(id, start - 1.minutes)
+            assertIs<Outcome.Failure>(tooEarly)
+            val inFuture = timer.finishAt(id, clock.now() + 1.minutes)
+            assertIs<Outcome.Failure>(inFuture)
+
+            val activityId = assertIs<Outcome.Success<String?>>(timer.finishAt(id, start + 45.minutes)).value
+            val entry = dayEntries().single()
+            assertEquals(activityId, entry.id)
+            assertEquals(45.minutes, entry.duration)
+        }
+
+    @Test
+    fun shortSessionsDoNotLookForgotten() =
+        runTest {
+            startTimer(TimerRequest(TimerKind.STOPWATCH, "Codice", null, null))
+            clock.advance(3 * 60.minutes)
+            assertEquals(false, timer.observeActive().first()!!.looksForgotten(clock.now()))
         }
 }

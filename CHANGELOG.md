@@ -19,8 +19,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Android: notifica del timer con il tempo che scorre e i pulsanti Pausa, Riprendi, Inizia la pausa e Ferma. Un allarme esatto avvisa a fine countdown, a fine pausa e quando il Pomodoro raggiunge l'obiettivo, anche ad app chiusa. Dopo un riavvio la notifica torna. Il permesso per le notifiche viene chiesto la prima volta che avvii un timer.
 - Windows: icona nella tray con lo stato del timer e i controlli. Chiudere la finestra lascia l'app nella tray, e per uscire si usa Esci. A fine timer arrivano una notifica e un suono breve.
 - Database versione 3 con migrazione: sessioni timer, eventi, registro e correzioni.
+- Preset del Pomodoro per tipo di attività: Studio, Programmazione, Lettura, Scrittura e Lavoro già pronti, modificabili, più quelli che crei tu. Ogni preset sceglie durate, giri prima della pausa lunga, pausa automatica e ripresa automatica.
+- Con la ripresa automatica il Pomodoro successivo parte da solo a fine pausa, ma solo se l'app se ne accorge entro 2 minuti: non inventa tempo di lavoro.
+- Focus: schermata intera con orologio, avanzamento, controlli, note della sessione e checklist dell'attività collegata. La navigazione sparisce finché non esci.
+- Interruzioni: in pausa puoi dire cosa ti ha interrotto (persone, telefono, notifiche, pausa personale, altro). Il registro conta le interruzioni di ogni sessione.
+- Riepilogo a fine sessione: tempo lavorato, pause, interruzioni, esito e note. Si può disattivare.
+- Timer dimenticato: dopo 4 ore di fila, 8 ore in pausa o un'ora oltre l'obiettivo l'app lo segnala e ti fa scegliere quando hai smesso davvero. Non lo chiude mai da sola.
+- Database versione 4 con migrazione: preset, interruzioni, note della sessione.
 
 ### Modificato
+- Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.
 - Messaggi, date e scritture su database spostati nei moduli condivisi, così li usano tutte le funzioni.
 
 ## [0.1.0-alpha.1]

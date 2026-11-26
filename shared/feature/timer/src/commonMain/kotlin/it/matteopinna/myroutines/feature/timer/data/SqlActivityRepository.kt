@@ -2,10 +2,12 @@ package it.matteopinna.myroutines.feature.timer.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.database.Activity_entry
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectBetween
 import it.matteopinna.myroutines.database.SyncOperation
@@ -116,6 +118,25 @@ internal class SqlActivityRepository(
             ledger.recordActivity(id)
         }
 
+    override fun observe(id: String): Flow<Activity?> =
+        entries
+            .selectById(id)
+            .asFlow()
+            .mapToOneOrNull(dispatchers.io)
+            .map { row -> row?.takeIf { it.deleted_at == null }?.toDomain() }
+
+    override suspend fun annotate(id: String, outcome: ActivityOutcome, notes: String): Outcome<Unit> =
+        database.write(dispatchers) {
+            if (entries.selectById(id).executeAsOneOrNull() == null) return@write
+            entries.annotate(
+                outcome = outcome.name,
+                notes = notes,
+                updatedAt = clock.now().toEpochMilliseconds(),
+                id = id,
+            )
+            ledger.recordActivity(id)
+        }
+
     private fun notFound(id: String) = Outcome.Failure(AppError.NotFound("activity", id))
 }
 
@@ -132,4 +153,21 @@ private fun SelectBetween.toDomain() =
         outcome = ActivityOutcome.fromStorage(outcome),
         notes = notes,
         corrected = corrections > 0,
+        interruptions = interruptions.toInt(),
+    )
+
+private fun Activity_entry.toDomain() =
+    Activity(
+        id = id,
+        source = if (source == ActivitySource.MANUAL.name) ActivitySource.MANUAL else ActivitySource.TIMER,
+        title = title,
+        taskId = task_id,
+        startedAt = Instant.fromEpochMilliseconds(started_at),
+        endedAt = Instant.fromEpochMilliseconds(ended_at),
+        duration = duration_ms.milliseconds,
+        pause = pause_ms.milliseconds,
+        outcome = ActivityOutcome.fromStorage(outcome),
+        notes = notes,
+        corrected = false,
+        interruptions = interruptions.toInt(),
     )

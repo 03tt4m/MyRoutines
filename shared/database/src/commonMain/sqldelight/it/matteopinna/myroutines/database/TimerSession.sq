@@ -2,6 +2,8 @@
 -- timer_event timestamps, so a closed app, a restart or a slow UI cannot change it.
 -- kind: STOPWATCH, COUNTDOWN, POMODORO_WORK, POMODORO_BREAK, POMODORO_LONG_BREAK.
 -- outcome when ENDED: COMPLETED, PARTIAL, DISCARDED.
+-- auto_end: ends by itself at the target (countdowns, breaks, Pomodoro with automatic break).
+-- auto_next: when it ends, the next Pomodoro phase starts by itself. Both are copied from the preset at start.
 CREATE TABLE timer_session (
     id TEXT NOT NULL PRIMARY KEY,
     kind TEXT NOT NULL,
@@ -19,7 +21,11 @@ CREATE TABLE timer_session (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    preset_id TEXT,
+    auto_end INTEGER NOT NULL DEFAULT 0,
+    auto_next INTEGER NOT NULL DEFAULT 0,
+    notes TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX timer_session_state ON timer_session(state, deleted_at);
@@ -40,8 +46,12 @@ WHERE series_id = ? AND kind = 'POMODORO_WORK' AND coalesce(outcome, '') != 'DIS
 
 insert:
 INSERT INTO timer_session(
-    id, kind, title, task_id, target_ms, series_id, cycle, state, started_at, device_id, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    id, kind, title, task_id, target_ms, series_id, cycle, state, started_at, device_id, created_at, updated_at,
+    preset_id, auto_end, auto_next
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateNotes:
+UPDATE timer_session SET notes = :notes, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 
 updateState:
 UPDATE timer_session SET state = :state, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

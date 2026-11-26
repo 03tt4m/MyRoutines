@@ -15,6 +15,7 @@ import it.matteopinna.myroutines.app.settings.SettingsScreen
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
@@ -35,6 +36,7 @@ internal fun DestinationContent(
     pendingTimerTaskId: String?,
     onStartTimer: (String) -> Unit,
     onPendingTimerTaskHandled: () -> Unit,
+    onFocusModeChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(destination.label)
@@ -68,6 +70,8 @@ internal fun DestinationContent(
                 title = title,
                 startForTaskId = pendingTimerTaskId,
                 onStartForTaskHandled = onPendingTimerTaskHandled,
+                onFocusModeChange = onFocusModeChange,
+                taskChecklist = { taskId -> TaskChecklist(taskId) },
                 modifier = modifier,
             )
         }

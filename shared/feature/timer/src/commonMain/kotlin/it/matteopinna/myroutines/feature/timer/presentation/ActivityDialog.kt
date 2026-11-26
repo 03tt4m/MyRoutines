@@ -222,7 +222,6 @@ internal fun ActivityDialog(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeField(
     label: StringResource,
@@ -236,27 +235,37 @@ private fun TimeField(
         Text("${stringResource(label)} ${timeText(value, timeZone)}")
     }
     if (picking) {
-        val current = value.toLocalDateTime(timeZone).time
-        val state = rememberTimePickerState(initialHour = current.hour, initialMinute = current.minute, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { picking = false },
-            title = { Text(stringResource(label)) },
-            text = { TimeInput(state = state) },
-            confirmButton = {
-                TextButton(onClick = {
-                    picking = false
-                    onChange(LocalTime(state.hour, state.minute))
-                }) { Text(stringResource(Res.string.ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { picking = false }) { Text(stringResource(Res.string.cancel)) }
+        TimePickDialog(
+            title = stringResource(label),
+            initial = value.toLocalDateTime(timeZone).time,
+            onDismiss = { picking = false },
+            onConfirm = {
+                picking = false
+                onChange(it)
             },
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun OutcomeSelector(outcome: ActivityOutcome, onSelected: (ActivityOutcome) -> Unit) {
+internal fun TimePickDialog(title: String, initial: LocalTime, onDismiss: () -> Unit, onConfirm: (LocalTime) -> Unit) {
+    val state = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = true)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { TimeInput(state = state) },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(LocalTime(state.hour, state.minute)) },
+            ) { Text(stringResource(Res.string.ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
+}
+
+@Composable
+internal fun OutcomeSelector(outcome: ActivityOutcome, onSelected: (ActivityOutcome) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {

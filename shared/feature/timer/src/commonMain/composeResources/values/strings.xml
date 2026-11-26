@@ -83,4 +83,54 @@
     <string name="tray_idle">Nessun timer attivo</string>
     <string name="tray_still_running">MyRoutines resta nella tray</string>
     <string name="tray_still_running_text">Il timer continua. Per chiudere davvero, usa Esci dal menu della tray.</string>
+
+    <string name="mode_study">Studio</string>
+    <string name="mode_programming">Programmazione</string>
+    <string name="mode_reading">Lettura</string>
+    <string name="mode_writing">Scrittura</string>
+    <string name="mode_work">Lavoro</string>
+    <string name="mode_gym">Palestra</string>
+    <string name="mode_routine">Routine</string>
+    <string name="mode_custom">Personalizzato</string>
+
+    <string name="preset_edit">Modifica</string>
+    <string name="preset_new">Nuovo preset</string>
+    <string name="preset_new_title">Nuovo preset</string>
+    <string name="preset_edit_title">Modifica preset</string>
+    <string name="preset_name">Nome</string>
+    <string name="preset_mode">Tipo di attività</string>
+    <string name="preset_work">Lavoro</string>
+    <string name="preset_short_break">Pausa breve</string>
+    <string name="preset_long_break">Pausa lunga</string>
+    <string name="preset_cycles">Pomodori prima della pausa lunga</string>
+    <string name="preset_auto_break">Pausa automatica</string>
+    <string name="preset_auto_break_hint">Allo scadere del lavoro la pausa parte da sola.</string>
+    <string name="preset_auto_work">Ripresa automatica</string>
+    <string name="preset_auto_work_hint">Finita la pausa, il Pomodoro successivo parte da solo.</string>
+    <string name="preset_keep_one">Serve almeno un preset: creane un altro prima di eliminare questo.</string>
+
+    <string name="focus_open">Focus</string>
+    <string name="focus_exit">Esci dal Focus</string>
+    <string name="focus_notes_hint">Idee, cose da fare dopo, a che punto sei</string>
+
+    <string name="interruption_question">Cosa ti ha interrotto?</string>
+    <string name="interruption_people">Persone</string>
+    <string name="interruption_phone">Telefono</string>
+    <string name="interruption_notifications">Notifiche</string>
+    <string name="interruption_personal">Pausa personale</string>
+    <string name="interruption_other">Altro</string>
+    <plurals name="interruptions_count">
+        <item quantity="one">%1$d interruzione</item>
+        <item quantity="other">%1$d interruzioni</item>
+    </plurals>
+
+    <string name="summary_title">Com\'è andata?</string>
+    <string name="summary_worked">Hai lavorato %1$s</string>
+    <string name="summary_hide">Non chiedermelo più</string>
+
+    <string name="forgotten_title">Timer dimenticato?</string>
+    <string name="forgotten_text">È partito alle %1$s, %2$s fa. Se l\'hai lasciato acceso, scegli quando hai smesso davvero.</string>
+    <string name="forgotten_pick_end">Scegli quando ho finito</string>
+    <string name="forgotten_fine">Va bene così</string>
+    <string name="error_forgotten_time">Quell\'orario non va bene: deve stare tra l\'ultima azione sul timer e adesso.</string>
 </resources>

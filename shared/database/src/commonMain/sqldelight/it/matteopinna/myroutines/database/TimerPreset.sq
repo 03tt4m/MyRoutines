@@ -1,0 +1,47 @@
+-- Pomodoro presets per mode (spec §6 Modes). Built-in presets have fixed ids so every device
+-- creates the same rows and sync never duplicates them.
+-- mode: STUDY, PROGRAMMING, READING, WRITING, WORK, GYM, ROUTINE, CUSTOM.
+CREATE TABLE timer_preset (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    mode TEXT NOT NULL,
+    work_minutes INTEGER NOT NULL,
+    short_break_minutes INTEGER NOT NULL,
+    long_break_minutes INTEGER NOT NULL,
+    cycles INTEGER NOT NULL,
+    auto_start_break INTEGER NOT NULL DEFAULT 0,
+    auto_start_work INTEGER NOT NULL DEFAULT 0,
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+selectAll:
+SELECT * FROM timer_preset WHERE deleted_at IS NULL ORDER BY position, created_at;
+
+selectById:
+SELECT * FROM timer_preset WHERE id = ?;
+
+countAll:
+SELECT count(*) FROM timer_preset;
+
+insertOrIgnore:
+INSERT OR IGNORE INTO timer_preset(
+    id, name, mode, work_minutes, short_break_minutes, long_break_minutes, cycles, auto_start_break,
+    auto_start_work, position, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE timer_preset SET
+    name = :name, mode = :mode, work_minutes = :workMinutes, short_break_minutes = :shortBreakMinutes,
+    long_break_minutes = :longBreakMinutes, cycles = :cycles, auto_start_break = :autoStartBreak,
+    auto_start_work = :autoStartWork, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setDeleted:
+UPDATE timer_preset SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+maxPosition:
+SELECT coalesce(max(position), 0) FROM timer_preset;

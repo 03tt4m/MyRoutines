@@ -10,7 +10,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.resources.Res
@@ -40,7 +39,6 @@ class AndroidTimerSurface(
 ) : TimerSurface {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val alarms = context.getSystemService(AlarmManager::class.java)
-    private val pomodoro = PomodoroSettings()
     private var channelsReady = false
 
     override suspend fun show(session: TimerSession?) {
@@ -80,8 +78,8 @@ class AndroidTimerSurface(
             Notification
                 .Builder(context, ONGOING_CHANNEL)
                 .setSmallIcon(config.smallIcon)
-                .setContentTitle(TimerTexts.headline(session, pomodoro))
-                .setSubText(TimerTexts.kindLabel(session, pomodoro))
+                .setContentTitle(TimerTexts.headline(session))
+                .setSubText(TimerTexts.kindLabel(session))
                 .setContentText(TimerTexts.status(session, now))
                 .setCategory(Notification.CATEGORY_STOPWATCH)
                 .setOngoing(true)
