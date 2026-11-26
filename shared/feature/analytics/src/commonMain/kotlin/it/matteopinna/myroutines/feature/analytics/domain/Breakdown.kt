@@ -1,0 +1,97 @@
+package it.matteopinna.myroutines.feature.analytics.domain
+
+/** Drill-down levels (spec §10): Category, then Project, then Task or activity, then its sessions. */
+enum class Level {
+    CATEGORY,
+    PROJECT,
+    ITEM,
+    SESSION,
+}
+
+/**
+ * One row of the breakdown. [key] is the id it is grouped by (empty for "none"); [name] is null for the
+ * rows without a category or project, which the UI names. [color] indexes the chart palette.
+ */
+data class Slice(
+    val key: String,
+    val name: String?,
+    val color: Int?,
+    val durationMs: Long,
+    val sessions: Int,
+    val sharePercent: Int,
+    val activity: ActivityRecord? = null,
+)
+
+/** The choices made so far while drilling down; each one narrows the next level. */
+data class DrillPath(
+    val category: Slice? = null,
+    val project: Slice? = null,
+    val item: Slice? = null,
+) {
+    val level: Level
+        get() =
+            when {
+                item != null -> Level.SESSION
+                project != null -> Level.ITEM
+                category != null -> Level.PROJECT
+                else -> Level.CATEGORY
+            }
+
+    fun select(slice: Slice): DrillPath =
+        when (level) {
+            Level.CATEGORY -> copy(category = slice)
+            Level.PROJECT -> copy(project = slice)
+            Level.ITEM -> copy(item = slice)
+            Level.SESSION -> this
+        }
+
+    /** One level up. */
+    fun back(): DrillPath =
+        when (level) {
+            Level.SESSION -> copy(item = null)
+            Level.ITEM -> copy(project = null)
+            Level.PROJECT -> copy(category = null)
+            Level.CATEGORY -> this
+        }
+}
+
+object Breakdown {
+    /** Tasks group by id; activities without a task (spontaneous, routines) group by their title. */
+    private fun ActivityRecord.itemKey(): String = taskId?.let { "task:$it" } ?: "title:${title.lowercase()}"
+
+    fun slices(activities: List<ActivityRecord>, path: DrillPath): List<Slice> {
+        val selected =
+            activities.filter { activity ->
+                (path.category == null || (activity.category?.id ?: "") == path.category.key) &&
+                    (path.project == null || (activity.project?.id ?: "") == path.project.key) &&
+                    (path.item == null || activity.itemKey() == path.item.key)
+            }
+        val total = selected.sumOf { it.durationMs }
+        fun share(ms: Long) = if (total > 0) (ms * 100 / total).toInt() else 0
+
+        if (path.level == Level.SESSION) {
+            return selected
+                .sortedByDescending { it.start }
+                .map { Slice(it.id, it.title, null, it.durationMs, 1, share(it.durationMs), activity = it) }
+        }
+        return selected
+            .groupBy { activity ->
+                when (path.level) {
+                    Level.CATEGORY -> activity.category?.id ?: ""
+                    Level.PROJECT -> activity.project?.id ?: ""
+                    else -> activity.itemKey()
+                }
+            }.map { (key, list) ->
+                val first = list.first()
+                val group =
+                    when (path.level) {
+                        Level.CATEGORY -> first.category
+                        Level.PROJECT -> first.project
+                        else -> null
+                    }
+                val name = if (path.level == Level.ITEM) first.taskTitle ?: first.title else group?.name
+                val ms = list.sumOf { it.durationMs }
+                Slice(key, name, group?.color, ms, list.size, share(ms))
+            }.sortedByDescending { it.durationMs }
+    }
+}

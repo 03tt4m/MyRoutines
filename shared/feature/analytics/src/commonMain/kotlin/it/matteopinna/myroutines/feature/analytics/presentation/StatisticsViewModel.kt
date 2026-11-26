@@ -1,0 +1,145 @@
+package it.matteopinna.myroutines.feature.analytics.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.feature.analytics.domain.ActivityRecord
+import it.matteopinna.myroutines.feature.analytics.domain.AnalyticsSource
+import it.matteopinna.myroutines.feature.analytics.domain.Breakdown
+import it.matteopinna.myroutines.feature.analytics.domain.DrillPath
+import it.matteopinna.myroutines.feature.analytics.domain.Insight
+import it.matteopinna.myroutines.feature.analytics.domain.InsightPreferences
+import it.matteopinna.myroutines.feature.analytics.domain.InsightSettings
+import it.matteopinna.myroutines.feature.analytics.domain.InsightType
+import it.matteopinna.myroutines.feature.analytics.domain.Period
+import it.matteopinna.myroutines.feature.analytics.domain.PeriodKind
+import it.matteopinna.myroutines.feature.analytics.domain.Report
+import it.matteopinna.myroutines.feature.analytics.domain.Slice
+import it.matteopinna.myroutines.feature.analytics.domain.Statistics
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
+
+private const val STOP_TIMEOUT_MS = 5_000L
+
+data class StatisticsUiState(
+    val period: Period,
+    val today: LocalDate,
+    val report: Report,
+    val activities: List<ActivityRecord>,
+    val path: DrillPath,
+    val slices: List<Slice>,
+    val insights: List<Insight>,
+    val settings: InsightSettings,
+) {
+    /** Moving past today would only show empty periods. */
+    val canGoForward: Boolean get() = period.end < today
+}
+
+private data class Computed(
+    val period: Period,
+    val today: LocalDate,
+    val report: Report,
+    val activities: List<ActivityRecord>,
+)
+
+/** Statistics (spec §10): one period at a time, compared with the one before, everything computed locally. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class StatisticsViewModel(
+    private val source: AnalyticsSource,
+    private val preferences: InsightPreferences,
+    private val clock: Clock,
+    dispatchers: AppDispatchers,
+) : ViewModel() {
+    private val period = MutableStateFlow(Period.of(PeriodKind.WEEK, clock.today()))
+    private val path = MutableStateFlow(DrillPath())
+
+    private val computed =
+        period
+            .flatMapLatest { selected ->
+                val zone = TimeZone.currentSystemDefault()
+                combine(source.observe(selected, zone), source.observe(selected.previous(), zone)) { now, before ->
+                    val today = clock.today(zone)
+                    Computed(selected, today, Statistics.report(selected, now, before, today), now.activities)
+                }
+            }.flowOn(dispatchers.default)
+
+    val state: StateFlow<StatisticsUiState?> =
+        combine(computed, path, preferences.observe()) { data, drill, settings ->
+            StatisticsUiState(
+                period = data.period,
+                today = data.today,
+                report = data.report,
+                activities = data.activities,
+                path = drill,
+                slices = Breakdown.slices(data.activities, drill),
+                insights = settings.visible(data.report.insights, data.period),
+                settings = settings,
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** A custom period starts from the dates shown, so switching to it keeps what the user was looking at. */
+    fun selectKind(kind: PeriodKind) {
+        val current = period.value
+        setPeriod(if (kind == PeriodKind.CUSTOM) Period.custom(current.start, current.end) else Period.of(kind, anchor()))
+    }
+
+    fun shift(steps: Int) {
+        val next = period.value.shift(steps)
+        if (next.start <= clock.today()) setPeriod(next)
+    }
+
+    fun goToday() = setPeriod(Period.of(period.value.kind, clock.today()))
+
+    fun setCustom(start: LocalDate, end: LocalDate) = setPeriod(Period.custom(start, end))
+
+    fun drill(slice: Slice) {
+        path.value = path.value.select(slice)
+    }
+
+    fun drillBack() {
+        path.value = path.value.back()
+    }
+
+    fun drillReset() {
+        path.value = DrillPath()
+    }
+
+    fun dismiss(insight: Insight) {
+        val key = InsightSettings.dismissKey(insight, period.value)
+        viewModelScope.launch { preferences.dismiss(key) }
+    }
+
+    fun mute(type: InsightType) {
+        viewModelScope.launch { preferences.setMuted(type, true) }
+    }
+
+    fun unmuteAll(types: Set<InsightType>) {
+        viewModelScope.launch { types.forEach { preferences.setMuted(it, false) } }
+    }
+
+    fun setInsightsEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferences.setEnabled(enabled) }
+    }
+
+    /** The day a new kind of period is built around: today when it falls in the shown period, else its start. */
+    private fun anchor(): LocalDate {
+        val today = clock.today()
+        return if (today in period.value) today else period.value.start
+    }
+
+    private fun setPeriod(next: Period) {
+        if (next != period.value) path.value = DrillPath()
+        period.value = next
+    }
+}
