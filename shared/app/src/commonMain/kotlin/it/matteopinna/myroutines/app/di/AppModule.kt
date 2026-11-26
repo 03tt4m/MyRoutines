@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.app.di
 
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
+import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
 import it.matteopinna.myroutines.core.di.coreModule
 import it.matteopinna.myroutines.database.di.databaseModule
 import it.matteopinna.myroutines.feature.calendar.di.calendarModule
@@ -15,6 +16,7 @@ private val appModule =
     module {
         single { AppearanceSettingsRepository(get()) }
         viewModelOf(::AppViewModel)
+        viewModelOf(::BackupViewModel)
     }
 
 /** Shared modules; each platform adds its own (database driver, platform services). */
