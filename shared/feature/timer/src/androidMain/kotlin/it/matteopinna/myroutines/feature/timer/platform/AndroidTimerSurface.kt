@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.feature.timer.resources.pause
 import it.matteopinna.myroutines.feature.timer.resources.resume
 import it.matteopinna.myroutines.feature.timer.resources.start_break
 import it.matteopinna.myroutines.feature.timer.resources.stop
+import it.matteopinna.myroutines.notifications.data.NotificationCenter
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 
@@ -36,6 +37,7 @@ class AndroidTimerSurface(
     private val context: Context,
     private val config: AndroidTimerConfig,
     private val clock: Clock,
+    private val center: NotificationCenter,
 ) : TimerSurface {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val alarms = context.getSystemService(AlarmManager::class.java)
@@ -56,8 +58,9 @@ class AndroidTimerSurface(
     /** Called from the alarm, also when the process was not running. */
     suspend fun alert(kind: TimerKind, title: String, targetMinutes: Long) {
         ensureChannels()
-        if (!canNotify()) return
         val (headline, text) = TimerTexts.alert(kind, targetMinutes)
+        center.record(timerNotification(if (title.isBlank()) headline else "$headline: $title", text, clock.now()))
+        if (!canNotify()) return
         val notification =
             Notification
                 .Builder(context, ALERT_CHANNEL)

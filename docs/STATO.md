@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 10 (ultima migrazione `9.sqm`).
+Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 11 (ultima migrazione `10.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
@@ -30,7 +30,7 @@ Step autonomi (non servono dati o account di Matteo):
 
 | Step | Spec | Ambito | Migrazione | Modello | Quando |
 |---|---|---|---|---|---|
-| 12 Promemoria e centro notifiche | §13 | promemoria multipli su attività, eventi e routine, rinvio, ore di silenzio, storico; allarmi Android e notifiche Windows riusando lo step 3b | sì, `10.sqm` (DB 11) | Opus | PR #21 in CI |
+| 12 Promemoria e centro notifiche | §13 | modulo `shared/notifications` (ADR 0005): promemoria multipli su attività, eventi e routine, rinvio, ore di silenzio, centro notifiche; allarmi esatti Android, tray Windows | sì, `10.sqm` (DB 11) | Opus | PR in revisione |
 | 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | dopo il 12 |
 | 17 Android: widget, Quick Settings, scorciatoie | §22 | widget Oggi, timer e cattura (Glance solo con ok di Matteo, altrimenti RemoteViews), riquadri Quick Settings per timer, Focus e cattura, scorciatoie statiche e dinamiche, condivisione verso l'Inbox | no | Sonnet | ora |
 | 18 Windows: scorciatoie globali, avvio, mini finestra | §23 | scorciatoie globali predefinite con rilevamento conflitti (libreria nativa solo con ok di Matteo), avvio con il sistema (completo, tray, spento), chiusura configurabile, mini finestra di cattura e timer | no | Sonnet | ora |

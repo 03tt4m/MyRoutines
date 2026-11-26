@@ -294,6 +294,55 @@ class BackupServiceTest {
         }
 
     @Test
+    fun remindersQuietHoursAndNotificationHistorySurviveBackupAndRestore() =
+        runTest {
+            val service = service(this)
+            database.reminderQueries.insert("r1", "TASK", "t1", "DUE", 1440, 540, 1, 1, 1)
+            database.quietPeriodQueries.insert("q1", 1320, 420, 127, 1, 1, 1)
+            database.notificationEntryQueries.insert(
+                "n1",
+                "REMINDER",
+                "r1@5",
+                "r1",
+                "TASK",
+                "t1",
+                "Pagare la bolletta",
+                "Scade oggi",
+                5,
+                6,
+                0,
+                1,
+                6,
+                6,
+            )
+            val bytes = (service.exportJson() as Outcome.Success).value
+            driver.execute(null, "DELETE FROM reminder", 0)
+            driver.execute(null, "DELETE FROM quiet_period", 0)
+            driver.execute(null, "DELETE FROM notification_entry", 0)
+
+            val preview = (service.inspect(bytes) as BackupInspection.Ready).preview
+            assertIs<Outcome.Success<Unit>>(service.restore(preview))
+
+            val reminder = database.reminderQueries.selectById("r1").executeAsOne()
+            assertEquals(540L, reminder.at_minute)
+            assertEquals(1L, reminder.important)
+            assertEquals(
+                420L,
+                database.quietPeriodQueries
+                    .selectById("q1")
+                    .executeAsOne()
+                    .end_minute,
+            )
+            assertEquals(
+                "Pagare la bolletta",
+                database.notificationEntryQueries
+                    .selectById("n1")
+                    .executeAsOne()
+                    .title,
+            )
+        }
+
+    @Test
     fun backupFilesNeverOverwriteAndFailedVerificationLeavesNothing() =
         runTest {
             val service = service(this)

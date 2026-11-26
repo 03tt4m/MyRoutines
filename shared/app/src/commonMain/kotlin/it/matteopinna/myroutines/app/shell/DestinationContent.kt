@@ -31,6 +31,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectsScr
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
 import it.matteopinna.myroutines.feature.timer.presentation.TimerScreen
+import it.matteopinna.myroutines.notifications.presentation.NotificationCenterScreen
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -137,6 +138,10 @@ internal fun DestinationContent(
                 taskChecklist = { taskId -> TaskChecklist(taskId) },
                 modifier = modifier,
             )
+        }
+
+        Destination.NOTIFICATIONS -> {
+            NotificationCenterScreen(title = title, modifier = modifier)
         }
 
         Destination.ROUTINES -> {

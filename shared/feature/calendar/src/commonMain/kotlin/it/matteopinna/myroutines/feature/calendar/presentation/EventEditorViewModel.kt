@@ -22,6 +22,13 @@ import it.matteopinna.myroutines.feature.calendar.resources.error_interval
 import it.matteopinna.myroutines.feature.calendar.resources.error_title
 import it.matteopinna.myroutines.feature.calendar.resources.error_until
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
+import it.matteopinna.myroutines.notifications.data.ReminderSettings
+import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
+import it.matteopinna.myroutines.notifications.domain.ReminderRepository
+import it.matteopinna.myroutines.notifications.domain.ReminderSpec
+import it.matteopinna.myroutines.notifications.domain.ReminderTarget
+import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
+import it.matteopinna.myroutines.notifications.domain.fitTo
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -61,6 +68,8 @@ class EventEditorViewModel(
     private val events: EventRepository,
     targets: TaskTargets,
     clock: Clock,
+    private val reminderRepository: ReminderRepository,
+    reminderSettings: ReminderSettings,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -74,6 +83,10 @@ class EventEditorViewModel(
     val draft: StateFlow<CalendarEvent?> = mutableDraft
 
     val isRecurring: Boolean get() = series?.recurrence?.repeats == true
+
+    /** Kept with the draft and saved with it: a new event has no id until "Salva". */
+    private val mutableReminders = MutableStateFlow<List<ReminderSpec>>(emptyList())
+    val reminders: StateFlow<List<ReminderSpec>> = mutableReminders
 
     val tasks: StateFlow<List<TaskTarget>> =
         targets.observeOpen().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
@@ -114,6 +127,19 @@ class EventEditorViewModel(
                     series = stored
                     stored?.atOccurrence(occurrenceDay)
                 }
+            mutableReminders.value =
+                if (isNew) {
+                    reminderSettings
+                        .current()
+                        .eventDefaultMinutes
+                        ?.let {
+                            listOf(
+                                ReminderSpec(ReminderAnchor.START, it),
+                            )
+                        }.orEmpty()
+                } else {
+                    reminderRepository.observe(ReminderTarget(ReminderTargetType.EVENT, eventId)).first()
+                }
         }
     }
 
@@ -139,6 +165,10 @@ class EventEditorViewModel(
     }
 
     fun update(transform: (CalendarEvent) -> CalendarEvent) = mutableDraft.update { it?.let(transform) }
+
+    fun setReminders(specs: List<ReminderSpec>) {
+        mutableReminders.value = specs
+    }
 
     fun setAllDay(allDay: Boolean) =
         update {
@@ -225,8 +255,17 @@ class EventEditorViewModel(
                     }
                 }
             when (outcome) {
-                is Outcome.Success -> onSaved()
-                is Outcome.Failure -> report(outcome)
+                is Outcome.Success -> {
+                    // The id now holding the edit: a detached occurrence or a split series gets the reminders.
+                    val timed = !current.allDay
+                    val target = ReminderTarget(ReminderTargetType.EVENT, outcome.value)
+                    queue.reportFailure(reminderRepository.replace(target, reminders.value.map { it.fitTo(timed) }))
+                    onSaved()
+                }
+
+                is Outcome.Failure -> {
+                    report(outcome)
+                }
             }
         }
     }

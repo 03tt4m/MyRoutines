@@ -21,6 +21,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,7 +58,10 @@ import it.matteopinna.myroutines.feature.search.presentation.Command
 import it.matteopinna.myroutines.feature.search.presentation.CommandPalette
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureMessages
+import it.matteopinna.myroutines.notifications.domain.LinkTarget
+import it.matteopinna.myroutines.notifications.engine.NotificationLinks
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 private val SIDEBAR_COMPACT_BELOW = 1200.dp
 
@@ -79,6 +84,14 @@ internal fun AppShell(
     // Focus hides navigation so only the running session is on screen (spec §6 Focus mode).
     var focusing by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    NotificationLinksHandler(
+        onOpenTask = { id ->
+            pendingTaskId = id
+            navigate(Destination.TASKS)
+        },
+        onNavigate = navigate,
+    )
 
     // System back (button, gesture, Esc on desktop) returns to the previous section instead of closing the app.
     BackHandler(enabled = backStack.canGoBack) { backStack.goBack() }
@@ -232,5 +245,24 @@ private fun MobileBottomBar(current: Destination, onSelect: (Destination) -> Uni
                 label = { Text(stringResource(destination.label)) },
             )
         }
+    }
+}
+
+/** A tap on a notification (system or center) opens what it is about. */
+@Composable
+private fun NotificationLinksHandler(onOpenTask: (String) -> Unit, onNavigate: (Destination) -> Unit) {
+    val links = koinInject<NotificationLinks>()
+    val request by links.requests.collectAsState()
+    LaunchedEffect(request) {
+        val current = request ?: return@LaunchedEffect
+        val id = current.id
+        when (current.target) {
+            LinkTarget.TASK -> if (id != null) onOpenTask(id) else onNavigate(Destination.TASKS)
+            LinkTarget.EVENT -> onNavigate(Destination.CALENDAR)
+            LinkTarget.ROUTINE -> onNavigate(Destination.ROUTINES)
+            LinkTarget.TIMER -> onNavigate(Destination.TIMER)
+            null -> onNavigate(Destination.NOTIFICATIONS)
+        }
+        links.handled()
     }
 }

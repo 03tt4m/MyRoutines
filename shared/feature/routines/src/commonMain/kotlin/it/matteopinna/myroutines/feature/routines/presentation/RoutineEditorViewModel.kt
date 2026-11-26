@@ -13,6 +13,11 @@ import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.error_step_title
 import it.matteopinna.myroutines.feature.routines.resources.error_step_variants
 import it.matteopinna.myroutines.feature.routines.resources.error_title
+import it.matteopinna.myroutines.notifications.domain.ReminderRepository
+import it.matteopinna.myroutines.notifications.domain.ReminderSpec
+import it.matteopinna.myroutines.notifications.domain.ReminderTarget
+import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
+import it.matteopinna.myroutines.notifications.domain.fitTo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -26,6 +31,7 @@ import kotlinx.coroutines.launch
 class RoutineEditorViewModel(
     private val routineId: String,
     private val routines: RoutineRepository,
+    private val reminderRepository: ReminderRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -35,6 +41,10 @@ class RoutineEditorViewModel(
 
     val isNew: Boolean get() = routineId.isBlank()
 
+    /** Saved with the routine on "Salva", like the rest of the draft. */
+    private val mutableReminders = MutableStateFlow<List<ReminderSpec>>(emptyList())
+    val reminders: StateFlow<List<ReminderSpec>> = mutableReminders
+
     init {
         viewModelScope.launch {
             mutableDraft.value =
@@ -43,10 +53,17 @@ class RoutineEditorViewModel(
                 } else {
                     routines.observe(routineId).first()
                 }
+            if (!isNew) mutableReminders.value = reminderRepository.observe(target(routineId)).first()
         }
     }
 
     fun update(transform: (Routine) -> Routine) = mutableDraft.update { it?.let(transform) }
+
+    fun setReminders(specs: List<ReminderSpec>) {
+        mutableReminders.value = specs
+    }
+
+    private fun target(id: String) = ReminderTarget(ReminderTargetType.ROUTINE, id)
 
     fun addStep(title: String, isPhase: Boolean) {
         val clean = title.trim()
@@ -99,6 +116,11 @@ class RoutineEditorViewModel(
         viewModelScope.launch {
             when (val outcome = routines.save(current)) {
                 is Outcome.Success -> {
+                    val timed = current.preferredTime != null
+                    queue.reportFailure(
+                        reminderRepository.replace(target(outcome.value), reminders.value.map { it.fitTo(timed) }),
+                    )
+                    if (isNew) mutableReminders.value = emptyList()
                     // The "new" editor is reused for the next new routine: start it empty again.
                     if (isNew) mutableDraft.value = Routine(id = "", title = "")
                     onSaved(outcome.value)
