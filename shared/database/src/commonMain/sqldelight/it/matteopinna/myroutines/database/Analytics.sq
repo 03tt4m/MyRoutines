@@ -1,0 +1,51 @@
+-- Read-only queries for Statistics (spec §10). No tables here: analytics are always derived from the
+-- data of the other areas, so a changed definition never needs a migration. Times are epoch ms, days ISO.
+
+-- Ledger entries in a range, with the task, project and category they count for. A task without its own
+-- category takes the one of its project.
+activityInRange:
+SELECT a.id, a.source, a.title, a.task_id, a.routine_id, a.started_at, a.duration_ms, a.interruptions, a.outcome,
+    t.title AS task_title,
+    p.id AS project_id, p.name AS project_name, p.color AS project_color,
+    c.id AS category_id, c.name AS category_name, c.color AS category_color
+FROM activity_entry a
+LEFT JOIN task t ON t.id = a.task_id
+LEFT JOIN project p ON p.id = t.project_id AND p.deleted_at IS NULL
+LEFT JOIN category c ON c.id = coalesce(t.category_id, p.category_id) AND c.deleted_at IS NULL
+WHERE a.deleted_at IS NULL AND a.started_at >= :from AND a.started_at < :to
+ORDER BY a.started_at;
+
+-- Interruptions of timer sessions started in a range. ended_at is NULL while the pause is still open.
+interruptionsInRange:
+SELECT i.category, i.started_at, i.ended_at
+FROM timer_interruption i
+JOIN timer_session s ON s.id = i.session_id
+WHERE s.deleted_at IS NULL AND i.started_at >= :from AND i.started_at < :to;
+
+-- Tasks finished in the range, or planned or due inside it, with all the ledger time they have.
+tasksInRange:
+SELECT t.id, t.title, t.state, t.estimate_minutes, t.planned_date, t.due_date, t.completed_at,
+    (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_entry a WHERE a.task_id = t.id AND a.deleted_at IS NULL)
+        AS tracked_ms
+FROM task t
+WHERE t.deleted_at IS NULL AND t.state NOT IN ('CANCELLED', 'ARCHIVED') AND (
+    (t.completed_at >= :from AND t.completed_at < :to)
+    OR (t.planned_date >= :fromDay AND t.planned_date <= :toDay)
+    OR (t.due_date >= :fromDay AND t.due_date <= :toDay)
+);
+
+-- Blocks the Planner put in the calendar (planned time), by day.
+plannerBlocksInRange:
+SELECT start_date, start_minute, end_minute, task_id
+FROM calendar_event
+WHERE deleted_at IS NULL AND origin = 'PLANNER' AND start_date >= :fromDay AND start_date <= :toDay;
+
+routineRunsInRange:
+SELECT routine_id, title, day, state
+FROM routine_run
+WHERE deleted_at IS NULL AND day >= :fromDay AND day <= :toDay;
+
+dayReviewsInRange:
+SELECT period_start, state, rating
+FROM plan_review
+WHERE deleted_at IS NULL AND kind = 'DAY' AND period_start >= :fromDay AND period_start <= :toDay;

@@ -10,6 +10,7 @@
     <string name="destination_tasks">Attività</string>
     <string name="destination_projects">Progetti</string>
     <string name="destination_goals">Obiettivi</string>
+    <string name="destination_statistics">Statistiche</string>
     <string name="destination_calendar">Calendario</string>
     <string name="destination_planner">Planner</string>
     <string name="destination_week">Settimana</string>
