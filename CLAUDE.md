@@ -6,7 +6,7 @@ Regole fisse del progetto:
 - NESSUN COSTO: solo servizi gratuiti. Firebase solo piano Spark, mai billing, mai Cloud Functions. Dimensiona letture e scritture sulle quote gratuite.
 - Funzionalità complete, design curato, app fluida.
 - SOLID e Clean Code. Soluzioni semplici, niente moduli o astrazioni senza motivo.
-- Versioning secondo `docs/adr/0003-versioning.md`, commit Conventional Commits, CHANGELOG aggiornato.
+- Versioning secondo `docs/adr/0003-versioning.md`, commit Conventional Commits, voce di changelog come frammento in `changelog.d/` (mai `CHANGELOG.md` nelle PR, vedi `docs/release.md`).
 - UI secondo `docs/design/linee-guida-stile.md`: icone Material Rounded, niente emoji, testi in italiano parlato.
 - Android 15+ (minSdk 35), Windows 10+.
 - Local-first: ogni scrittura va in SQLite subito. Le modifiche da sincronizzare entrano in `sync_outbox` nella stessa transazione.

@@ -4,10 +4,9 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
-### Modificato
-- Colori più scuri per i testi con significato su Android chiaro e bordo dei campi su Windows scuro, per raggiungere il contrasto AA.
-- CI più veloce: lint, test desktop e build Android girano in parallelo, e i job che non servono (solo documentazione, o solo l'altra piattaforma) vengono saltati nelle PR.
-- Script `scripts/cloud-setup.sh` per preparare l'ambiente cloud (Android SDK, mirror Maven).
+Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
+
+## [0.1.0-alpha.2] - 2026-11-26
 
 ### Aggiunto
 - Android, widget: Oggi (attività da spuntare al volo, il numero di righe segue l'altezza), Timer (tempo che scorre, pausa, riprendi, ferma, avvia Focus o cronometro) e Annota. Seguono il database finché l'app è in vita e si aggiornano ogni 30 minuti.
@@ -104,12 +103,15 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Statistiche: sezione Obiettivi con obiettivi attivi, raggiunti e lasciati nel periodo, ridimensionamenti, pause e tappe segnate a mano. Le tappe raggiunte dal progresso non compaiono perché non hanno una data salvata.
 
 ### Modificato
+- Colori più scuri per i testi con significato su Android chiaro e bordo dei campi su Windows scuro, per raggiungere il contrasto AA.
+- CI più veloce: lint, test desktop e build Android girano in parallelo, e i job che non servono (solo documentazione, o solo l'altra piattaforma) vengono saltati nelle PR.
+- Script `scripts/cloud-setup.sh` per preparare l'ambiente cloud (Android SDK, mirror Maven).
 - Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.
 - Messaggi, date e scritture su database spostati nei moduli condivisi, così li usano tutte le funzioni.
 - Dopo aver salvato una nuova routine o un nuovo progetto l'editor riparte vuoto.
 - Selettore dei colori, scelta della data e dell'ora spostati nei componenti condivisi.
 
-## [0.1.0-alpha.1]
+## [0.1.0-alpha.1] - 2026-11-25
 
 ### Aggiunto
 - Progetto Kotlin Multiplatform con app Android (15+) e Windows (10+).

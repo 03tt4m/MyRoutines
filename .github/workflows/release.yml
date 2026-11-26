@@ -1,0 +1,126 @@
+name: Release
+
+# Si lancia a mano da main (Actions, Release, Run workflow). La versione è quella di gradle.properties;
+# il tag vX.Y.Z[-stadio.N] lo crea la release. Procedura completa in docs/release.md.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Il rilascio parte solo da main"; exit 1; }
+          version=$(sed -n 's/^myroutines.version=//p' gradle.properties)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$version" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
+          git fetch --tags -q
+          git rev-parse -q --verify "refs/tags/v$version" >/dev/null && { echo "::error::Il tag v$version esiste già"; exit 1; }
+          grep -q "^## \[$version\]" CHANGELOG.md || { echo "::error::CHANGELOG.md non ha la sezione $version"; exit 1; }
+          [ -z "$(ls changelog.d/*.md 2>/dev/null | grep -v README.md)" ] || { echo "::error::Ci sono frammenti non uniti in changelog.d/"; exit 1; }
+      - name: Note di rilascio
+        run: |
+          version='${{ steps.v.outputs.version }}'
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          cat docs/release-footer.md >> notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: notes.md
+          retention-days: 1
+
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MYROUTINES_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      MYROUTINES_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      MYROUTINES_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+
+      - name: Chiave di firma
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] || { echo "::error::Manca il secret ANDROID_KEYSTORE_BASE64 (vedi docs/release.md)"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "MYROUTINES_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - run: ./gradlew spotlessCheck desktopTest
+      - run: ./gradlew :apps:android:assembleRelease
+
+      - name: Verifica la firma e prepara l'APK
+        run: |
+          version='${{ needs.verify.outputs.version }}'
+          apk=$(ls apps/android/build/outputs/apk/release/*.apk)
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk"
+          mkdir -p out
+          cp "$apk" "out/MyRoutines-$version.apk"
+          (cd out && sha256sum "MyRoutines-$version.apk" > "MyRoutines-$version.apk.sha256")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: out/*
+          retention-days: 1
+
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: ./gradlew :apps:desktop:packageMsi :apps:desktop:createDistributable
+
+      - name: Prepara MSI e versione portatile
+        run: |
+          version='${{ needs.verify.outputs.version }}'
+          mkdir out
+          cp apps/desktop/build/compose/binaries/main/msi/*.msi "out/MyRoutines-$version.msi"
+          (cd apps/desktop/build/compose/binaries/main/app && 7z a -tzip "$GITHUB_WORKSPACE/out/MyRoutines-$version-portable.zip" MyRoutines >/dev/null)
+          cd out && sha256sum * > "SHA256SUMS-windows.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/*
+          retention-days: 1
+
+  publish:
+    needs: [verify, android, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - name: Crea la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          flag=""; [ "$PRERELEASE" = "true" ] && flag="--prerelease"
+          gh release create "v$VERSION" dl/android/* dl/windows/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "MyRoutines $VERSION" --notes-file dl/release-notes/notes.md $flag
