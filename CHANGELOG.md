@@ -5,10 +5,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 ## [Unreleased]
 
 ### Modificato
+- Colori più scuri per i testi con significato su Android chiaro e bordo dei campi su Windows scuro, per raggiungere il contrasto AA.
 - CI più veloce: lint, test desktop e build Android girano in parallelo, e i job che non servono (solo documentazione, o solo l'altra piattaforma) vengono saltati nelle PR.
 - Script `scripts/cloud-setup.sh` per preparare l'ambiente cloud (Android SDK, mirror Maven).
 
 ### Aggiunto
+- Attività: selezione multipla (pulsante Seleziona, pressione lunga, Ctrl+clic o Ctrl+A) e azioni in blocco: completa, riapri, elimina, scadenza, priorità, progetto, livello nel piano. Prima di scrivere si vede l'anteprima di cosa cambia e cosa è già a posto; dopo c'è un solo Annulla per tutto il gruppo.
+- Android: scorri una riga a destra per completarla o a sinistra per eliminarla, con Annulla.
+- Calendario e Planner: trascina un evento o un blocco (pressione lunga) per spostarlo di giorno e orario, a passi di 15 minuti, con Annulla. Alt+frecce da tastiera e azioni di spostamento per i lettori di schermo. Gli eventi ricorrenti non si trascinano. Un blocco del Planner spostato a mano diventa tuo e il Planner non lo sostituisce.
+- Windows: Ctrl+1..9 per le sezioni, Ctrl+Z annulla l'ultima azione, Ctrl+/ mostra le scorciatoie, Canc elimina la selezione.
+- Accessibilità: impostazione "Riduci movimento", contrasto dei testi e dei colori con significato verificato da test (WCAG AA), etichette per lettori di schermo su caselle e righe delle attività.
 - Promemoria su attività (scadenza o giorno pianificato), eventi del calendario e routine: anche più di uno per elemento, con anticipo libero fino a una settimana ("10 minuti prima", "il giorno prima alle 9:00"). Le attività completate, gli eventi eliminati e le routine già fatte o saltate quel giorno non suonano.
 - Ore di silenzio: più fasce, anche a cavallo della mezzanotte, con i giorni della settimana. In silenzio i promemoria arrivano senza suono; quelli segnati come importanti suonano comunque.
 - Centro notifiche (sezione Notifiche): storico per giorno con filtri Tutte, Da leggere e Rinviate, azioni Completa, Rinvia (tra 10 minuti, un'ora, tre ore o domani) e Apri, e l'elenco dei promemoria in arrivo nelle prossime 24 ore. Ci finiscono anche gli avvisi del timer. Lo storico resta 60 giorni.

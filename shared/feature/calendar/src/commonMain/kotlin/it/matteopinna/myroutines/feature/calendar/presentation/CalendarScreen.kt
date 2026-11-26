@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.PageHeader
+import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
@@ -72,6 +73,7 @@ fun CalendarScreen(
 ) {
     val viewModel = koinViewModel<CalendarViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    ShowMessages(viewModel.messages)
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
 
     val openItem: (CalendarItem) -> Unit = { item ->
@@ -149,6 +151,7 @@ private fun CalendarPane(
                         onSlotClick = onNew,
                         onDayClick = viewModel::openDay,
                         modifier = content,
+                        onItemMove = viewModel::moveItem,
                     )
                 }
 

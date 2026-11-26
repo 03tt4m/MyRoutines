@@ -11,10 +11,11 @@ internal object SettingKeys {
     val themeMode = SettingDefinition("appearance.theme_mode", SettingScope.DEVICE)
     val amoled = SettingDefinition("appearance.amoled", SettingScope.DEVICE)
     val density = SettingDefinition("appearance.density", SettingScope.DEVICE)
+    val reducedMotion = SettingDefinition("appearance.reduced_motion", SettingScope.DEVICE)
     val startPage = SettingDefinition("home.start_page", SettingScope.SHARED)
     val todayOrder = SettingDefinition("home.today_order", SettingScope.SHARED)
     val todayHidden = SettingDefinition("home.today_hidden", SettingScope.SHARED)
 
-    val all = listOf(themeMode, amoled, density, startPage, todayOrder, todayHidden)
+    val all = listOf(themeMode, amoled, density, reducedMotion, startPage, todayOrder, todayHidden)
     val shared = all.filter { it.scope == SettingScope.SHARED }
 }

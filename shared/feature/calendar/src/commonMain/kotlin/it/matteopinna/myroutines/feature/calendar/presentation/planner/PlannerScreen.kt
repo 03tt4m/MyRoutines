@@ -171,6 +171,7 @@ fun PlannerScreen(
                         onSlotClick = {},
                         onDayClick = {},
                         modifier = paneModifier,
+                        onItemMove = viewModel::moveItem,
                     )
                 }
                 val priorities: @Composable (Modifier) -> Unit = { paneModifier ->

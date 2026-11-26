@@ -34,7 +34,7 @@ Step autonomi (non servono dati o account di Matteo):
 | 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | ora (12 unito) |
 | 17 Android: widget, Quick Settings, scorciatoie | §22 | widget Oggi, timer e cattura (Glance solo con ok di Matteo, altrimenti RemoteViews), riquadri Quick Settings per timer, Focus e cattura, scorciatoie statiche e dinamiche, condivisione verso l'Inbox | no | Sonnet | ora |
 | 18 Windows: scorciatoie globali, avvio, mini finestra | §23 | scorciatoie globali predefinite con rilevamento conflitti (libreria nativa solo con ok di Matteo), avvio con il sistema (completo, tray, spento), chiusura configurabile, mini finestra di cattura e timer | no | Sonnet | ora |
-| 19 Interazioni e accessibilità | §11 | selezione multipla e azioni in blocco con anteprima e annulla, swipe sulle righe, trascinamento nel calendario e nel Planner, scorciatoie da tastiera, contrasto, lettori di schermo, movimento ridotto | no | Sonnet | ora |
+| 19 Interazioni e accessibilità | §11 | selezione multipla e azioni in blocco con anteprima e annulla, swipe sulle righe, trascinamento nel calendario e nel Planner, scorciatoie da tastiera, contrasto, lettori di schermo, movimento ridotto | no | Sonnet | PR in revisione: selezione e batch nelle Attività, swipe su Android, drag di eventi e blocchi (non ricorrenti; i blocchi del Planner mossi a mano diventano dell'utente), Ctrl+1..9, Ctrl+Z, Ctrl+/, Riduci movimento, contrasti verificati da test |
 | 20 Rilascio 0.1.0-alpha.2 | §27 | workflow di release su tag: APK firmato (chiave nei secret, chiesta a Matteo) e pacchetto MSI, note dal CHANGELOG | no | Sonnet | dopo 17-19 |
 
 Step che richiedono Matteo:

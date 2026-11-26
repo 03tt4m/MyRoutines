@@ -18,18 +18,30 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Done
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ColorDot
@@ -37,13 +49,19 @@ import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.SwipeAction
+import it.matteopinna.myroutines.designsystem.component.SwipeActionRow
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
+import it.matteopinna.myroutines.designsystem.theme.itemMotion
 import it.matteopinna.myroutines.designsystem.theme.labelColor
+import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskSection
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditor
 import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.action_select
 import it.matteopinna.myroutines.feature.tasks.resources.editor_select_hint
 import it.matteopinna.myroutines.feature.tasks.resources.filter_all
 import it.matteopinna.myroutines.feature.tasks.resources.section_asap
@@ -99,6 +117,15 @@ fun TasksScreen(
                 onToggle = viewModel::toggleCompleted,
                 onOpen = { selectedId = it.id },
                 onFilter = viewModel::setFilter,
+                onPick = viewModel::toggleSelected,
+                onStartSelecting = viewModel::startSelecting,
+                onSelectAll = viewModel::selectAll,
+                onClearSelection = viewModel::clearSelection,
+                onBatch = viewModel::requestBatch,
+                onConfirmBatch = viewModel::confirmBatch,
+                onDismissBatch = viewModel::dismissPreview,
+                onSwipeToggle = viewModel::toggleCompleted,
+                onDelete = viewModel::delete,
                 modifier = listModifier,
             )
         }
@@ -136,6 +163,7 @@ fun TasksScreen(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun TaskList(
     title: String,
@@ -145,9 +173,92 @@ private fun TaskList(
     onToggle: (Task) -> Unit,
     onOpen: (Task) -> Unit,
     onFilter: (TaskFilter?) -> Unit,
+    onPick: (Task) -> Unit,
+    onStartSelecting: () -> Unit,
+    onSelectAll: () -> Unit,
+    onClearSelection: () -> Unit,
+    onBatch: (BatchAction) -> Unit,
+    onConfirmBatch: () -> Unit,
+    onDismissBatch: () -> Unit,
+    onSwipeToggle: (Task) -> Unit,
+    onDelete: (Task) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val selecting = state?.selection?.active == true
+    // Esc / back leaves selection mode first, before leaving the page.
+    BackHandler(enabled = selecting, onBack = onClearSelection)
+    Box(
+        modifier.onPreviewKeyEvent { event ->
+            // Windows shortcuts of the list: Ctrl+A selects all, Delete asks to delete the selection.
+            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            when {
+                event.isCtrlPressed && event.key == Key.A -> {
+                    onSelectAll()
+                    true
+                }
+
+                selecting && event.key == Key.Delete -> {
+                    onBatch(BatchAction.Delete)
+                    true
+                }
+
+                else -> {
+                    false
+                }
+            }
+        },
+    ) {
+        TaskListContent(
+            title = title,
+            state = state,
+            selectedId = selectedId,
+            onAdd = onAdd,
+            onToggle = onToggle,
+            onOpen = onOpen,
+            onFilter = onFilter,
+            onPick = onPick,
+            onStartSelecting = onStartSelecting,
+            onSwipeToggle = onSwipeToggle,
+            onDelete = onDelete,
+            modifier = Modifier.fillMaxSize(),
+        )
+        if (state != null && selecting) {
+            TaskSelectionBar(
+                count = state.selection.count,
+                today = state.today,
+                projects = state.projects,
+                onAction = onBatch,
+                onSelectAll = onSelectAll,
+                onClose = onClearSelection,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+        val preview = state?.preview
+        if (state != null && preview != null) {
+            BatchPreviewDialog(preview, state.today, state.projects, onConfirmBatch, onDismissBatch)
+        }
+    }
+}
+
+@Composable
+private fun TaskListContent(
+    title: String,
+    state: TasksUiState?,
+    selectedId: String?,
+    onAdd: (String) -> Unit,
+    onToggle: (Task) -> Unit,
+    onOpen: (Task) -> Unit,
+    onFilter: (TaskFilter?) -> Unit,
+    onPick: (Task) -> Unit,
+    onStartSelecting: () -> Unit,
+    onSwipeToggle: (Task) -> Unit,
+    onDelete: (Task) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = AppTheme.spacing
+    val swipeEnabled = AppTheme.platformStyle == PlatformStyle.MOBILE && state?.selection?.active != true
+    val positive = AppTheme.semanticColors.positive
+    val negative = AppTheme.semanticColors.negative
     LazyColumn(
         modifier = modifier,
         contentPadding =
@@ -160,7 +271,11 @@ private fun TaskList(
     ) {
         item(key = "header") {
             Column {
-                PageHeader(title = title)
+                PageHeader(title = title) {
+                    if (state != null && !state.isEmpty && !state.selection.active) {
+                        TextButton(onClick = onStartSelecting) { Text(stringResource(Res.string.action_select)) }
+                    }
+                }
                 CaptureField(
                     placeholder = stringResource(Res.string.tasks_new_placeholder),
                     actionLabel = stringResource(Res.string.tasks_new),
@@ -194,14 +309,29 @@ private fun TaskList(
                         )
                     }
                     items(tasks, key = { it.id }) { task ->
-                        TaskRow(
-                            task = task,
-                            today = state.today,
-                            onToggle = { onToggle(task) },
-                            onOpen = { onOpen(task) },
-                            selected = task.id == selectedId,
-                            modifier = Modifier.animateItem(),
-                        )
+                        SwipeActionRow(
+                            modifier = itemMotion(),
+                            enabled = swipeEnabled,
+                            start =
+                                SwipeAction(
+                                    icon = if (task.isCompleted) Icons.Rounded.Refresh else Icons.Rounded.Done,
+                                    color = positive,
+                                    onTrigger = { onSwipeToggle(task) },
+                                ),
+                            end = SwipeAction(Icons.Rounded.Delete, negative) { onDelete(task) },
+                        ) {
+                            TaskRow(
+                                task = task,
+                                today = state.today,
+                                onToggle = { onToggle(task) },
+                                onOpen = { onOpen(task) },
+                                selected = task.id == selectedId,
+                                selecting = state.selection.active,
+                                picked = state.selection.isSelected(task.id),
+                                onPick = { onPick(task) },
+                                onDelete = { onDelete(task) },
+                            )
+                        }
                     }
                 }
             }
