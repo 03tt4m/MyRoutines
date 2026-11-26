@@ -38,6 +38,16 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     versionCode = version.androidVersionCode
                     versionName = version.name
                 }
+                // Release key from the environment (CI secrets or a local shell). Without it the release APK stays unsigned.
+                val releaseSigning =
+                    System.getenv("MYROUTINES_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }?.let { keystore ->
+                        signingConfigs.create("release") {
+                            storeFile = file(keystore)
+                            storePassword = System.getenv("MYROUTINES_KEYSTORE_PASSWORD")
+                            keyAlias = System.getenv("MYROUTINES_KEY_ALIAS")
+                            keyPassword = System.getenv("MYROUTINES_KEY_PASSWORD")
+                        }
+                    }
                 buildTypes {
                     getByName("debug") {
                         applicationIdSuffix = ".debug"
@@ -47,6 +57,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                         isMinifyEnabled = true
                         isShrinkResources = true
                         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+                        releaseSigning?.let { signingConfig = it }
                     }
                 }
                 compileOptions {

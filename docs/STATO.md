@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 12 (ultima migrazione `11.sqm`).
+Aggiornato: 2026-11-26. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 12 (ultima migrazione `11.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
@@ -28,14 +28,11 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 17 | Android: widget Oggi, Timer e Annota, riquadri Impostazioni rapide (Timer, Focus, Annota), scorciatoie statiche e dinamiche, condivisione verso l'Inbox (RemoteViews, nessuna nuova dipendenza) | #25 | 12 |
 | 18 | Windows: scorciatoie globali, avvio con il sistema, chiusura configurabile, mini finestra (ADR 0005) | #26 | 12 |
 | 19 | Interazioni e accessibilità: selezione multipla e azioni in blocco, swipe su Android, drag nel calendario e nel Planner, scorciatoie da tastiera, Riduci movimento, contrasti verificati da test | #28 | 12 |
+| 20 | Rilascio: workflow `release.yml` (APK firmato, MSI, zip portatile, note dal CHANGELOG), frammenti di changelog (`changelog.d/`), `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
 
-Step autonomi (non servono dati o account di Matteo):
-
-| Step | Spec | Ambito | Migrazione | Modello | Quando |
-|---|---|---|---|---|---|
-| 20 Rilascio 0.1.0-alpha.2 | §27 | workflow di release su tag: APK firmato (chiave nei secret, chiesta a Matteo) e pacchetto MSI, note dal CHANGELOG | no | Sonnet | ora |
+Step autonomi: nessuno. Il prossimo rilascio (alpha.2) parte quando Matteo crea i secret della firma (`docs/release.md`).
 
 Step che richiedono Matteo:
 
@@ -60,9 +57,10 @@ Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali
 
 - Ordine dei merge: prima lo step 9 (migrazione), poi gli altri dopo merge di main nel proprio branch.
 - Una sola migrazione per volta: solo lo step che la dichiara nella tabella aggiunge `N.sqm`. Gli altri non toccano lo schema; se serve, lo dicono prima di farlo.
-- File condivisi dove i conflitti sono attesi e si risolvono facendo merge di main nel branch: `CHANGELOG.md`, `Destination.kt`, `DestinationContent.kt`, strings dell'app, `AppModule`, `settings.gradle.kts`, questo file.
+- File condivisi dove i conflitti sono attesi e si risolvono facendo merge di main nel branch: `Destination.kt`, `DestinationContent.kt`, strings dell'app, `AppModule`, `settings.gradle.kts`.
+- `CHANGELOG.md` e questo file non si toccano nelle PR di funzionalità (erano la fonte dei conflitti): la voce di changelog è un frammento in `changelog.d/<tipo>-<argomento>.md`; questo file lo aggiorna chi coordina dopo il merge.
 - Un modulo feature non dipende da un altro (ADR 0002): legge le tabelle altrui dallo schema condiviso. Le scritture condivise stanno in `shared/database` (`ActivityLedger`, `TaskSync`).
-- Prima del merge: CI verde (`spotlessCheck`, `desktopTest`, build Android e desktop), voce nel CHANGELOG, riga aggiornata qui.
+- Prima del merge: CI verde (`spotlessCheck`, `desktopTest`, build Android e desktop), frammento in `changelog.d/`.
 
 ## CI e verifica locale
 
