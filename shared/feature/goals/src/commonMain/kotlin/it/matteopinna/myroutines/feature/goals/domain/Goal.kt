@@ -1,0 +1,239 @@
+package it.matteopinna.myroutines.feature.goals.domain
+
+import it.matteopinna.myroutines.core.error.AppError
+import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
+
+/** What a goal measures (spec §9). Each kind has its own unit and its own automatic source. */
+enum class GoalKind {
+    /** Minutes of linked activity in the Ledger. */
+    TIME,
+
+    /** Days with linked activity or a linked task completed. */
+    FREQUENCY,
+
+    /** Linked tasks completed, plus what is added by hand in the goal's own unit. */
+    QUANTITY,
+
+    /** Percent of the linked tasks that are done. */
+    COMPLETION,
+    ;
+
+    companion object {
+        fun fromStorage(value: String): GoalKind = entries.firstOrNull { it.name == value } ?: QUANTITY
+    }
+}
+
+/** NONE runs from the start date to the deadline (or forever); the others restart every period. */
+enum class GoalPeriod {
+    NONE,
+    DAY,
+    WEEK,
+    MONTH,
+    YEAR,
+    ;
+
+    companion object {
+        fun fromStorage(value: String): GoalPeriod = entries.firstOrNull { it.name == value } ?: NONE
+    }
+}
+
+enum class GoalState(
+    val isOpen: Boolean,
+) {
+    ACTIVE(isOpen = true),
+    PAUSED(isOpen = true),
+    COMPLETED(isOpen = false),
+    ABANDONED(isOpen = false),
+    ARCHIVED(isOpen = false),
+    ;
+
+    companion object {
+        fun fromStorage(value: String): GoalState = entries.firstOrNull { it.name == value } ?: ACTIVE
+    }
+}
+
+/** Minimum and ideal are optional; when present they sit around the target. */
+data class Levels(
+    val minimum: Double?,
+    val target: Double,
+    val ideal: Double?,
+) {
+    fun validate(): AppError.Validation? =
+        when {
+            target <= 0 -> {
+                AppError.Validation("target", "The target must be positive")
+            }
+
+            minimum != null && (minimum < 0 || minimum > target) -> {
+                AppError.Validation(
+                    "minimum",
+                    "Minimum above target",
+                )
+            }
+
+            ideal != null && ideal < target -> {
+                AppError.Validation("ideal", "Ideal below target")
+            }
+
+            else -> {
+                null
+            }
+        }
+}
+
+data class Goal(
+    val id: String,
+    val title: String,
+    val kind: GoalKind,
+    val levels: Levels,
+    val startDate: LocalDate,
+    val period: GoalPeriod = GoalPeriod.NONE,
+    val dueDate: LocalDate? = null,
+    val unit: String = "",
+    val notes: String = "",
+    /** The levels chosen at creation, kept when the goal is resized. */
+    val original: Levels = levels,
+    val state: GoalState = GoalState.ACTIVE,
+    val stateReason: String = "",
+    val color: Int = 0,
+) {
+    val isResized: Boolean get() = original != levels
+
+    fun validate(): AppError.Validation? =
+        when {
+            title.isBlank() -> {
+                AppError.Validation("title", "A goal needs a title")
+            }
+
+            dueDate != null && dueDate < startDate -> {
+                AppError.Validation("dueDate", "Deadline before start")
+            }
+
+            kind == GoalKind.COMPLETION && period != GoalPeriod.NONE -> {
+                AppError.Validation("period", "Completion goals have no period")
+            }
+
+            kind == GoalKind.COMPLETION && levels.target > PERCENT -> {
+                AppError.Validation("target", "Completion is at most 100%")
+            }
+
+            else -> {
+                levels.validate()
+            }
+        }
+
+    companion object {
+        const val PERCENT = 100.0
+    }
+}
+
+enum class LinkType {
+    PROJECT,
+    TASK,
+    ROUTINE,
+    CATEGORY,
+    ;
+
+    companion object {
+        fun fromStorage(value: String): LinkType = entries.firstOrNull { it.name == value } ?: TASK
+    }
+}
+
+/** [title] is null when the linked item was deleted: the link stays, but feeds nothing new. */
+data class GoalLink(
+    val id: String,
+    val type: LinkType,
+    val targetId: String,
+    val title: String?,
+)
+
+data class LinkOption(
+    val type: LinkType,
+    val id: String,
+    val title: String,
+)
+
+/** With a [threshold] the milestone is reached by progress; without, it is ticked by hand. */
+data class Milestone(
+    val id: String,
+    val goalId: String,
+    val title: String,
+    val threshold: Double? = null,
+    val dueDate: LocalDate? = null,
+    val reachedAt: Instant? = null,
+)
+
+/** Progress added by hand, or a correction (negative too) of the automatic one. */
+data class ManualEntry(
+    val id: String,
+    val goalId: String,
+    val day: LocalDate,
+    val amount: Double,
+    val note: String = "",
+)
+
+enum class GoalEventKind {
+    RESIZED,
+    RESCHEDULED,
+    PAUSED,
+    RESUMED,
+    COMPLETED,
+    ABANDONED,
+    ARCHIVED,
+    REACTIVATED,
+    ;
+
+    companion object {
+        fun fromStorage(value: String): GoalEventKind = entries.firstOrNull { it.name == value } ?: RESIZED
+
+        /** The event that records a move to [state]; null when nothing changes. */
+        fun forState(from: GoalState, to: GoalState): GoalEventKind? =
+            when {
+                from == to -> null
+                to == GoalState.PAUSED -> PAUSED
+                to == GoalState.COMPLETED -> COMPLETED
+                to == GoalState.ABANDONED -> ABANDONED
+                to == GoalState.ARCHIVED -> ARCHIVED
+                from == GoalState.PAUSED -> RESUMED
+                else -> REACTIVATED
+            }
+    }
+}
+
+/** One step of the goal's history. Levels for RESIZED, deadlines for RESCHEDULED. */
+data class GoalEvent(
+    val id: String,
+    val kind: GoalEventKind,
+    val at: Instant,
+    val oldLevels: Levels? = null,
+    val newLevels: Levels? = null,
+    val oldDueDate: LocalDate? = null,
+    val newDueDate: LocalDate? = null,
+    val reason: String = "",
+)
+
+/** What actually happened on linked items, already turned into local days. */
+data class GoalFacts(
+    val activity: List<LoggedTime> = emptyList(),
+    val tasks: List<LinkedTask> = emptyList(),
+)
+
+data class LoggedTime(
+    val day: LocalDate,
+    val minutes: Double,
+)
+
+data class LinkedTask(
+    val id: String,
+    val completedOn: LocalDate?,
+)
+
+/** Everything needed to evaluate one goal. */
+data class GoalData(
+    val goal: Goal,
+    val facts: GoalFacts = GoalFacts(),
+    val entries: List<ManualEntry> = emptyList(),
+    val milestones: List<Milestone> = emptyList(),
+    val linkCount: Int = 0,
+)

@@ -86,5 +86,19 @@ class MigrationTest {
                 .selectFor("DAY", "2026-11-26")
                 .executeAsOneOrNull(),
         )
+        assertEquals(
+            0,
+            database.goalQueries
+                .selectAll()
+                .executeAsList()
+                .size,
+        )
+        assertEquals(
+            0,
+            database.goalQueries
+                .selectLinkedActivity(0)
+                .executeAsList()
+                .size,
+        )
     }
 }

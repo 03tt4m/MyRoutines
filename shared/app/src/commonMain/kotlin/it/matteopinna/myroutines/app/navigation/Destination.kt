@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.destination_calendar
+import it.matteopinna.myroutines.app.resources.destination_goals
 import it.matteopinna.myroutines.app.resources.destination_inbox
 import it.matteopinna.myroutines.app.resources.destination_menu
 import it.matteopinna.myroutines.app.resources.destination_planner
@@ -30,6 +31,7 @@ import it.matteopinna.myroutines.app.resources.destination_week
 import it.matteopinna.myroutines.app.resources.group_main
 import it.matteopinna.myroutines.app.resources.group_planning
 import it.matteopinna.myroutines.app.resources.group_tools
+import it.matteopinna.myroutines.feature.goals.presentation.GoalsIcon
 import org.jetbrains.compose.resources.StringResource
 
 enum class DestinationGroup(
@@ -63,6 +65,7 @@ enum class Destination(
         DestinationGroup.PLANNING,
         inMobileBar = false,
     ),
+    GOALS(Res.string.destination_goals, GoalsIcon, DestinationGroup.PLANNING, inMobileBar = false),
     CALENDAR(
         Res.string.destination_calendar,
         Icons.Rounded.DateRange,

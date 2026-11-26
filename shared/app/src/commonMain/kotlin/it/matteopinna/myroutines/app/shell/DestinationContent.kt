@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.feature.calendar.presentation.TodayEvents
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanScreen
+import it.matteopinna.myroutines.feature.goals.presentation.GoalsScreen
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
@@ -83,6 +84,10 @@ internal fun DestinationContent(
 
         Destination.PROJECTS -> {
             ProjectsScreen(title = title, onOpenTask = onOpenTask, modifier = modifier)
+        }
+
+        Destination.GOALS -> {
+            GoalsScreen(title = title, modifier = modifier)
         }
 
         Destination.PLANNER -> {

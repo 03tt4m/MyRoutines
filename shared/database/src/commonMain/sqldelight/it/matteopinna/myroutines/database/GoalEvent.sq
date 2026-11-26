@@ -1,0 +1,31 @@
+-- History of a goal, never rewritten. kind: RESIZED, RESCHEDULED, PAUSED, RESUMED, COMPLETED, ABANDONED,
+-- ARCHIVED, REACTIVATED. old_* and new_* hold the levels (RESIZED) or the deadline (RESCHEDULED).
+CREATE TABLE goal_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    goal_id TEXT NOT NULL REFERENCES goal(id),
+    kind TEXT NOT NULL,
+    old_minimum REAL,
+    old_target REAL,
+    old_ideal REAL,
+    new_minimum REAL,
+    new_target REAL,
+    new_ideal REAL,
+    old_due_date TEXT,
+    new_due_date TEXT,
+    reason TEXT NOT NULL DEFAULT '',
+    happened_at INTEGER NOT NULL
+);
+
+CREATE INDEX goal_event_goal ON goal_event(goal_id, happened_at);
+
+selectForGoal:
+SELECT * FROM goal_event WHERE goal_id = ? ORDER BY happened_at DESC;
+
+selectById:
+SELECT * FROM goal_event WHERE id = ?;
+
+insert:
+INSERT INTO goal_event(
+    id, goal_id, kind, old_minimum, old_target, old_ideal, new_minimum, new_target, new_ideal,
+    old_due_date, new_due_date, reason, happened_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);

@@ -52,6 +52,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Revisione della giornata: cosa era nel piano e cosa hai fatto, le attività fatte fuori dal piano, il lavoro fuori programma dal registro, tempo registrato, tempo in Focus, interruzioni, routine fatte, quanto il piano era realistico e quanto erano giuste le stime. Le attività rimaste indietro si spostano a domani o perdono la data, con annulla. Puoi scegliere il tipo di giornata di domani, dare un voto da 1 a 5, scrivere una nota, oppure saltare la revisione.
 - Pianificazione della settimana: per ogni giorno impegni, attività previste e tempo disponibile secondo il tipo di giornata, con avviso quando un giorno è troppo pieno. "Distribuisci le attività" propone i giorni per quelle che non ne hanno, tenendo conto delle scadenze e del carico; la proposta si rivede e si applica, con annulla. Ogni attività si può spostare a mano, e la settimana ha le sue note.
 - Database versione 9 con migrazione: revisioni della giornata e piani della settimana, sincronizzabili.
+- Obiettivi: misurano tempo, frequenza (giorni attivi), quantità o completamento, una volta sola con scadenza facoltativa oppure ogni giorno, settimana, mese o anno. Ognuno ha un obiettivo e, se vuoi, un minimo e un ideale.
+- I progressi arrivano da soli da progetti, attività, routine e categorie collegati, attraverso il registro delle sessioni e le attività completate. Si possono aggiungere o correggere a mano, con annulla.
+- Previsione: ritmo attuale, dove arrivi alla scadenza, quanto serve al giorno, quando ci arrivi e quanto è affidabile la stima. Il rischio (in linea, a rischio, fuori strada) è spiegato a parole e porta proposte: abbassare l'obiettivo, spostare la scadenza, chiuderlo se raggiunto. Niente cambia finché non confermi.
+- Tappe con soglia che si raggiungono da sole, oppure da spuntare, con scadenza facoltativa.
+- Pausa, completamento, abbandono e archivio con motivo facoltativo, e riattivazione. Gli obiettivi iniziali restano: ogni cambio di livelli, scadenza e stato finisce nello storico. Per gli obiettivi che si ripetono ci sono i risultati dei periodi precedenti.
+- Database versione 10 con migrazione: obiettivi, collegamenti, tappe, progressi a mano e storico, sincronizzabili.
 
 ### Modificato
 - Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.
