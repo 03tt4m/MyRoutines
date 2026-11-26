@@ -17,6 +17,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 7 | Planner giornaliero, livelli Essenziale/Normale/Facoltativa | #9 | 8 |
 | 8 | Revisione della giornata, pianificazione della settimana | #10 | 9 |
 | 9 | Obiettivi e tappe (`shared/feature/goals`): progresso dal registro, previsione, rischio spiegato, storico | #13 | 10 |
+| 11 | Backup JSON, ripristino verificato, copie automatiche e prima delle migrazioni, export CSV (ADR 0004) | in revisione | invariato |
 
 ## Da fare
 
@@ -25,7 +26,6 @@ Step autonomi (non servono dati o account di Matteo):
 | Step | Spec | Modulo | Migrazione | Parallelizzabile |
 |---|---|---|---|---|
 | 10 Analytics | §10, C8 | nuovo `shared/feature/analytics` | no | sì, thread in corso (Sonnet) |
-| 11 Backup ed export locali | §20 | `shared/database` + Impostazioni | no | sì, thread in corso (Sonnet) |
 | 12 Promemoria e notifiche di attività ed eventi | §13 | feature esistenti + piattaforme | forse | dopo 9-11 |
 
 Step che richiedono Matteo:

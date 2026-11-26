@@ -31,3 +31,6 @@ SELECT count(*) FROM sync_outbox WHERE state IN ('PENDING', 'FAILED');
 
 deleteById:
 DELETE FROM sync_outbox WHERE id = ?;
+
+deleteAll:
+DELETE FROM sync_outbox;

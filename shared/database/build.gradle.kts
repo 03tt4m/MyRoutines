@@ -6,17 +6,26 @@ plugins {
 
 kotlin {
     sourceSets {
+        // Android and desktop are both JVM: backup files and ZIP export share java.io code here.
+        val jvmShared by creating {
+            dependsOn(commonMain.get())
+        }
         commonMain.dependencies {
             implementation(projects.shared.core)
             api(libs.sqldelight.coroutines)
             implementation(libs.koin.core)
             implementation(libs.kotlinx.serialization.json)
         }
-        getByName("androidMain").dependencies {
-            implementation(libs.sqldelight.android.driver)
+        getByName("androidMain") {
+            dependsOn(jvmShared)
+            dependencies { implementation(libs.sqldelight.android.driver) }
         }
-        getByName("desktopMain").dependencies {
-            implementation(libs.sqldelight.sqlite.driver)
+        getByName("desktopMain") {
+            dependsOn(jvmShared)
+            dependencies { implementation(libs.sqldelight.sqlite.driver) }
+        }
+        getByName("desktopTest").dependencies {
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

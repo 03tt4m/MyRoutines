@@ -30,4 +30,35 @@
     <string name="settings_amoled">Nero pieno (AMOLED)</string>
     <string name="settings_amoled_hint">Solo lo sfondo diventa nero, le schede restano grigie.</string>
     <string name="settings_version">Versione %1$s</string>
+    <string name="ok">Ok</string>
+    <string name="cancel">Annulla</string>
+
+    <string name="backup_title">Backup e esportazione</string>
+    <string name="backup_auto_hint">Ogni giorno l\'app salva da sola una copia dei tuoi dati e tiene le più recenti. Prima di un aggiornamento che cambia il database ne fa una in più.</string>
+    <string name="backup_save_file">Salva un backup su file</string>
+    <string name="backup_in_app">Salva una copia nell\'app</string>
+    <string name="backup_choose_file">Ripristina da file</string>
+    <string name="backup_restore_from_app">Copie salvate nell\'app</string>
+    <string name="backup_restore">Ripristina</string>
+    <string name="backup_kind_manual">Fatta da te</string>
+    <string name="backup_kind_automatic">Automatica</string>
+    <string name="backup_kind_pre_migration">Prima di un aggiornamento</string>
+    <string name="backup_kind_pre_restore">Prima di un ripristino</string>
+    <string name="backup_done">Fatto.</string>
+    <string name="backup_failed">Non è andata a buon fine. I tuoi dati non sono stati toccati.</string>
+    <string name="backup_restored">Dati ripristinati.</string>
+    <string name="backup_restore_title">Ripristinare il backup del %1$s?</string>
+    <string name="backup_restore_totals">%1$d righe in %2$d elenchi.</string>
+    <string name="backup_restore_other_device">Questo backup arriva da un altro dispositivo.</string>
+    <string name="backup_restore_safety">Tutti i dati di adesso vengono sostituiti. Prima ne salvo una copia nell\'app, così puoi tornare indietro.</string>
+    <string name="backup_restore_confirm">Ripristina</string>
+    <string name="backup_reject_title">Backup non utilizzabile</string>
+    <string name="backup_reject_not_a_backup">Il file non è un backup di MyRoutines.</string>
+    <string name="backup_reject_damaged">Il file è danneggiato o è stato modificato. Non lo uso: i tuoi dati restano com\'erano.</string>
+    <string name="backup_reject_newer">Il backup viene da una versione più recente dell\'app. Aggiorna l\'app e riprova.</string>
+    <string name="backup_reject_inconsistent">I dati nel file sono incoerenti. Non lo uso: i tuoi dati restano com\'erano.</string>
+    <string name="backup_csv">Esporta in CSV</string>
+    <string name="backup_csv_hint">Scegli cosa esportare. Il file si apre direttamente in Excel. Le voci eliminate non sono incluse.</string>
+    <string name="backup_csv_all">Seleziona tutto</string>
+    <string name="backup_csv_export">Esporta</string>
 </resources>

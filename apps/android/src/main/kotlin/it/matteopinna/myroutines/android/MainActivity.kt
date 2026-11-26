@@ -29,9 +29,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val versionName = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        val fileTransfer = AndroidFileTransfer(this)
         setContent {
             NotificationPermissionForTimer()
-            App(style = PlatformStyle.MOBILE, appInfo = AppInfo(versionName))
+            App(style = PlatformStyle.MOBILE, appInfo = AppInfo(versionName), fileTransfer = fileTransfer)
         }
     }
 }

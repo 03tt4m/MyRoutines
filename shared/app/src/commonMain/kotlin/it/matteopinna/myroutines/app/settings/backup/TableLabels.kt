@@ -1,0 +1,31 @@
+package it.matteopinna.myroutines.app.settings.backup
+
+/** Spoken-Italian names for the tables people may export. Tables added later show their own name until listed. */
+internal object TableLabels {
+    private val labels =
+        mapOf(
+            "inbox_item" to "Inbox",
+            "task" to "Attività",
+            "checklist_item" to "Voci delle checklist",
+            "task_state_change" to "Storico degli stati delle attività",
+            "project" to "Progetti",
+            "category" to "Categorie",
+            "tag" to "Tag",
+            "task_tag" to "Tag assegnati alle attività",
+            "calendar_event" to "Eventi del calendario",
+            "plan_review" to "Revisioni",
+            "timer_session" to "Sessioni del timer",
+            "timer_event" to "Eventi del timer",
+            "timer_interruption" to "Interruzioni",
+            "timer_preset" to "Preset del timer",
+            "activity_entry" to "Registro delle attività",
+            "activity_correction" to "Correzioni del registro",
+            "routine" to "Routine",
+            "routine_step" to "Passi delle routine",
+            "routine_run" to "Esecuzioni delle routine",
+            "routine_run_step" to "Passi eseguiti",
+            "app_setting" to "Impostazioni",
+        )
+
+    fun of(table: String): String = labels[table] ?: table.replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
