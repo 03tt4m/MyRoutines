@@ -13,3 +13,7 @@ Regole fisse del progetto:
 - Ogni nuova tabella: UUID v7 come ID, timestamp in millisecondi UTC, soft delete dove serve.
 
 Prima di consegnare: `./gradlew spotlessApply desktopTest`, poi build Android e desktop.
+
+Verifica in locale (ambiente cloud): se `ANDROID_HOME` è vuoto, esegui `scripts/cloud-setup.sh` (installa l'SDK Android e un mirror Maven contro i 429 di Maven Central; idempotente, `--warm` scarica anche le dipendenze). Poi:
+`./gradlew spotlessApply desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable --max-workers=2`.
+Se Maven risponde 429, ripeti il comando: la cache si riempie a ogni tentativo.

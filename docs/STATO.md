@@ -52,3 +52,9 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 - File condivisi dove i conflitti sono attesi e si risolvono facendo merge di main nel branch: `CHANGELOG.md`, `Destination.kt`, `DestinationContent.kt`, strings dell'app, `AppModule`, `settings.gradle.kts`, questo file.
 - Un modulo feature non dipende da un altro (ADR 0002): legge le tabelle altrui dallo schema condiviso. Le scritture condivise stanno in `shared/database` (`ActivityLedger`, `TaskSync`).
 - Prima del merge: CI verde (`spotlessCheck`, `desktopTest`, build Android e desktop), voce nel CHANGELOG, riga aggiornata qui.
+
+## CI e verifica locale
+
+- CI (`.github/workflows/ci.yml`): `lint` (spotless, test di build-logic), `desktop` (desktopTest, distributable), `android` (APK debug) in parallelo. Il job `changes` salta quello che non serve nelle PR (solo `docs/`, `scripts/`, `*.md`; solo `apps/android` o solo `apps/desktop`); su main gira tutto. Il controllo da richiedere è `build`, che riassume gli altri: i job saltati contano come riusciti.
+- Cache Gradle e build cache: scritte da main, lette dalle PR.
+- Ambiente cloud: `scripts/cloud-setup.sh` va incollato in Project settings, ambiente, setup script. Installa SDK Android e un mirror Maven (`maven-central.storage-download.googleapis.com`) per i 429 di Maven Central. Dopo, `./gradlew :apps:android:assembleDebug` funziona in locale.
