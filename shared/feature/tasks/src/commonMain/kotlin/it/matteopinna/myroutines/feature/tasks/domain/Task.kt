@@ -22,8 +22,18 @@ data class Task(
     val categoryId: String? = null,
     val tags: List<Label> = emptyList(),
     val tier: Tier = Tier.TARGET,
+    /** Set when the task is one occurrence of a repeating series. */
+    val recurrenceId: String? = null,
+    /** The deadline before the first rescheduling, kept for history (spec §3 Overdue). */
+    val originalDueDate: LocalDate? = null,
+    val openStrict: Int = 0,
+    val openRecommended: Int = 0,
 ) {
     val isCompleted: Boolean get() = state == TaskState.COMPLETED
+    val isRecurring: Boolean get() = recurrenceId != null
+
+    /** A strict prerequisite is still open. */
+    val isBlocked: Boolean get() = state.isOpen && openStrict > 0
 }
 
 /** Derived from subtasks and checklist together; partial progress never forces completion (spec §3). */

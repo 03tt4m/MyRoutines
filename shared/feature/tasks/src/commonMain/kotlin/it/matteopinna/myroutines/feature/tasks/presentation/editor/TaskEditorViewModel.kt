@@ -2,21 +2,35 @@ package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
+import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
+import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.details
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
+import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.deps_cycle
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_error
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_skipped
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_stopped
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,10 +55,12 @@ class TaskEditorViewModel(
     clock: Clock,
     projectRepository: ProjectRepository,
     private val labels: LabelRepository,
+    private val dependencies: DependencyRepository,
+    private val recurrence: RecurrenceRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val actions = TaskActions(repository, queue, viewModelScope)
+    internal val actions = TaskActions(repository, dependencies, queue, viewModelScope)
 
     val today: LocalDate = clock.today()
 
@@ -75,6 +91,21 @@ class TaskEditorViewModel(
     val tags: StateFlow<List<Label>> =
         labels.observeTags().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
+    val rule: StateFlow<RecurrenceRule?> =
+        recurrence.observeRule(taskId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    val links: StateFlow<TaskDependencies> =
+        dependencies
+            .observe(taskId)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TaskDependencies())
+
+    /** Open tasks this one could wait for: not itself and not those it already waits for. */
+    val prerequisiteCandidates: StateFlow<List<Task>> =
+        combine(repository.observeTopLevel(), links) { all, current ->
+            val linked = current.prerequisites.map { it.taskId }.toSet()
+            all.filter { it.state.isOpen && it.id != taskId && it.id !in linked }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
     private val _draft = MutableStateFlow<TaskDetails?>(null)
 
     /** What the editor shows: the user's pending edits, or the stored task once loaded. */
@@ -103,8 +134,66 @@ class TaskEditorViewModel(
         if (pendingSave?.isActive == true) update(details, debounce = false)
     }
 
+    /** Completing goes through the same confirmation as the lists when prerequisites are open. */
     fun setState(state: TaskState) {
+        val current = task.value
+        if (state == TaskState.COMPLETED && current != null) return actions.complete(current)
         viewModelScope.launch { queue.reportFailure(repository.setState(taskId, state)) }
+    }
+
+    fun setRule(rule: RecurrenceRule, onSaved: () -> Unit) {
+        viewModelScope.launch {
+            when (val outcome = recurrence.setRule(taskId, rule)) {
+                is Outcome.Success -> onSaved()
+                is Outcome.Failure -> queue.send(UserMessage(Res.string.repeat_error))
+            }
+        }
+    }
+
+    fun stopRepeating() {
+        viewModelScope.launch {
+            val outcome = recurrence.stop(taskId)
+            if (outcome is Outcome.Success) {
+                queue.send(
+                    UserMessage(Res.string.repeat_stopped),
+                )
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    fun skipOccurrence() {
+        viewModelScope.launch {
+            val outcome = recurrence.skip(taskId)
+            if (outcome is Outcome.Success) {
+                queue.send(
+                    UserMessage(Res.string.repeat_skipped),
+                )
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    fun addPrerequisite(prerequisite: Task) {
+        viewModelScope.launch {
+            val outcome = dependencies.add(taskId, prerequisite.id)
+            val error = (outcome as? Outcome.Failure)?.error
+            if (error is AppError.Validation && error.field == SqlDependencyRepository.FIELD_CYCLE) {
+                queue.send(UserMessage(Res.string.deps_cycle))
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    fun setDependencyKind(link: DependencyLink, kind: DependencyKind) {
+        viewModelScope.launch { queue.reportFailure(dependencies.setKind(link.id, kind)) }
+    }
+
+    fun removeDependency(link: DependencyLink) {
+        viewModelScope.launch { queue.reportFailure(dependencies.remove(link.id)) }
     }
 
     fun delete(onDeleted: () -> Unit) {

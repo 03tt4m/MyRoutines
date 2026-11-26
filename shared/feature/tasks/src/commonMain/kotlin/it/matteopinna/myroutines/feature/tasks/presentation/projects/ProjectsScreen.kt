@@ -72,6 +72,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.LinkPicker
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.PrioritySelector
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
@@ -278,6 +279,7 @@ private fun ProjectEditor(
     val tasks by viewModel.projectTasks.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
+    BypassDialog(viewModel.actions)
     var confirmDelete by remember { mutableStateOf(false) }
     val project = loaded ?: return
     val spacing = AppTheme.spacing

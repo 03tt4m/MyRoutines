@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 11 (ultima migrazione `10.sqm`).
+Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 12 (ultima migrazione `11.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
@@ -24,6 +24,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 14 | Ricerca universale e Command Palette (Ctrl+K su Windows) | #19 | 10 |
 | 16 | Impostazioni cercabili, temi (anche AMOLED), densità, Home personalizzabile; KeyValueStore con scope DEVICE/SHARED | #23 | 10 |
 | 12 | Promemoria su attività, eventi e routine, ore di silenzio, centro notifiche (`shared/notifications`, ADR 0005) | #21 | 11 |
+| 13 | Attività ricorrenti, dipendenze, gestione del ritardo (ADR 0006) | in revisione | 12 |
 
 ## Da fare
 
@@ -31,7 +32,6 @@ Step autonomi (non servono dati o account di Matteo):
 
 | Step | Spec | Ambito | Migrazione | Modello | Quando |
 |---|---|---|---|---|---|
-| 13 Attività ricorrenti e dipendenze | §3 | ricorrenze (anche dopo il completamento), dipendenze bloccanti, gestione del ritardo | sì, `11.sqm` (DB 12) | Opus | ora (12 unito) |
 | 17 Android: widget, Quick Settings, scorciatoie | §22 | widget Oggi, timer e cattura (Glance solo con ok di Matteo, altrimenti RemoteViews), riquadri Quick Settings per timer, Focus e cattura, scorciatoie statiche e dinamiche, condivisione verso l'Inbox | no | Sonnet | ora |
 | 18 Windows: scorciatoie globali, avvio, mini finestra | §23 | scorciatoie globali predefinite con rilevamento conflitti (libreria nativa solo con ok di Matteo), avvio con il sistema (completo, tray, spento), chiusura configurabile, mini finestra di cattura e timer | no | Sonnet | ora |
 | 19 Interazioni e accessibilità | §11 | selezione multipla e azioni in blocco con anteprima e annulla, swipe sulle righe, trascinamento nel calendario e nel Planner, scorciatoie da tastiera, contrasto, lettori di schermo, movimento ridotto | no | Sonnet | PR in revisione: selezione e batch nelle Attività, swipe su Android, drag di eventi e blocchi (non ricorrenti; i blocchi del Planner mossi a mano diventano dell'utente), Ctrl+1..9, Ctrl+Z, Ctrl+/, Riduci movimento, contrasti verificati da test |
@@ -47,6 +47,8 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 - Tipi consistenza, risultato, percentuale e composti; criteri AND/OR annidati; sotto-obiettivi; livelli bonus e massimo.
 - Collegamenti per tag e modelli, regole automatiche di collegamento; tappe condizionali.
 - Integrazione con Planner (blocchi per gli obiettivi a rischio); widget personalizzabili della dashboard.
+
+Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali e personalizzate, dipendenze condizionali, notifica dedicata al ritardo, proposta di ripianificazione nel Planner.
 
 ## Modelli (regola di Matteo, 2026-11-26)
 

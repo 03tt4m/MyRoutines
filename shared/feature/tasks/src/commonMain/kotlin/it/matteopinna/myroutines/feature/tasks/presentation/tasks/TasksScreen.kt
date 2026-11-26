@@ -104,6 +104,7 @@ fun TasksScreen(
         }
     }
     ShowMessages(viewModel.messages)
+    BypassDialog(viewModel.actions)
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= LIST_DETAIL_FROM

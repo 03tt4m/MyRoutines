@@ -2,20 +2,32 @@ package it.matteopinna.myroutines.feature.tasks.presentation.today
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.localDate
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
+import it.matteopinna.myroutines.feature.tasks.domain.OverduePolicy
+import it.matteopinna.myroutines.feature.tasks.domain.OverdueRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.todayAgenda
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
+import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.overdue_moved
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import kotlin.time.Clock
 
 data class TodayUiState(
@@ -23,27 +35,65 @@ data class TodayUiState(
     val agenda: List<Task>,
     val completedToday: Int,
     val inboxCount: Int,
+    /** Late tasks Today offers to move, empty when the policy only marks them or the user said "Non ora". */
+    val overdueProposal: List<Task> = emptyList(),
 )
 
 class TodayViewModel(
     repository: TaskRepository,
     inbox: InboxRepository,
     private val clock: Clock,
+    dependencies: DependencyRepository,
+    private val overdue: OverdueRepository,
+    overdueSettings: OverdueSettings,
 ) : ViewModel() {
+    private val proposalDismissed = MutableStateFlow(false)
+
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val actions = TaskActions(repository, queue, viewModelScope)
+    internal val actions = TaskActions(repository, dependencies, queue, viewModelScope)
 
     val state: StateFlow<TodayUiState?> =
-        combine(repository.observeTopLevel(), inbox.observeOpen()) { tasks, captures ->
+        combine(
+            repository.observeTopLevel(),
+            inbox.observeOpen(),
+            overdueSettings.observe(),
+            proposalDismissed,
+        ) { tasks, captures, policy, dismissed ->
             val today = clock.today()
+            val late = tasks.filter { it.state.isOpen && it.dueDate != null && it.dueDate < today }
             TodayUiState(
                 today = today,
                 agenda = todayAgenda(tasks, today),
                 completedToday = tasks.count { it.isCompleted && it.completedAt?.localDate() == today },
                 inboxCount = captures.size,
+                overdueProposal = if (policy == OverduePolicy.MARK || dismissed) emptyList() else late,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     fun toggleCompleted(task: Task) = actions.toggleCompleted(task)
+
+    /** Moves every late deadline to today or tomorrow; the first deadlines stay in the history. */
+    fun moveOverdue(daysFromToday: Int) {
+        val ids =
+            state.value
+                ?.overdueProposal
+                ?.map { it.id }
+                .orEmpty()
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            val outcome = overdue.reschedule(ids, clock.today().plus(daysFromToday, DateTimeUnit.DAY))
+            if (outcome is Outcome.Success) {
+                queue.send(
+                    UserMessage(Res.string.overdue_moved),
+                )
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    fun dismissOverdue() {
+        proposalDismissed.value = true
+    }
 }

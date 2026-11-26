@@ -30,7 +30,16 @@ class SqlTaskRepositoryTest {
     private val ids = IdGenerator { "id-${++counter}" }
     private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
     private val outbox = DeviceIdentityFactory.outbox(database, ids, Clock.System)
-    private val tasks = SqlTaskRepository(database, outbox, ids, Clock.System, dispatchers)
+    private val tasks =
+        SqlTaskRepository(
+            database,
+            outbox,
+            ids,
+            Clock.System,
+            dispatchers,
+            TaskRecurrences(database, outbox, ids, Clock.System),
+            { _, _ -> },
+        )
     private val inbox = SqlInboxRepository(database, outbox, ids, Clock.System, dispatchers)
 
     private fun pendingSync() = database.syncOutboxQueries.countPending().executeAsOne()
