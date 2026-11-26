@@ -249,7 +249,7 @@ class SqlTimerRepositoryTest {
             assertEquals(2, next.cycle)
 
             // Noticed hours later: the break ends but no work is invented.
-            clock.advance(3 * 60.minutes)
+            clock.advance(180.minutes)
             timer.settle(clock.now())
             assertNull(timer.observeActive().first())
             assertEquals(2, dayEntries().size)
@@ -289,7 +289,7 @@ class SqlTimerRepositoryTest {
     fun forgottenTimerEndsAtTheChosenTime() =
         runTest {
             val id = startTimer(TimerRequest(TimerKind.STOPWATCH, "Lettura", null, null))
-            clock.advance(5 * 60.minutes)
+            clock.advance(300.minutes)
             assertTrue(timer.observeActive().first()!!.looksForgotten(clock.now()))
 
             val tooEarly = timer.finishAt(id, start - 1.minutes)
@@ -307,7 +307,7 @@ class SqlTimerRepositoryTest {
     fun shortSessionsDoNotLookForgotten() =
         runTest {
             startTimer(TimerRequest(TimerKind.STOPWATCH, "Codice", null, null))
-            clock.advance(3 * 60.minutes)
+            clock.advance(180.minutes)
             assertEquals(false, timer.observeActive().first()!!.looksForgotten(clock.now()))
         }
 }
