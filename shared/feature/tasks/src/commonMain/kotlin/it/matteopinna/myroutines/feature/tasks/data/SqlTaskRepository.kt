@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.Tier
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -143,6 +144,7 @@ internal class SqlTaskRepository(
                 estimateMinutes = details.estimateMinutes?.toLong(),
                 projectId = details.projectId,
                 categoryId = details.categoryId,
+                tier = details.tier.name,
                 updatedAt = now(),
                 id = id,
             )
@@ -237,6 +239,7 @@ internal class SqlTaskRepository(
             updated_at = now,
             project_id = details.projectId,
             category_id = details.categoryId,
+            tier = details.tier.name,
         )
         history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId())
         recordTask(id)
@@ -310,4 +313,5 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
         projectId = project_id,
         categoryId = category_id,
         tags = tags,
+        tier = Tier.fromStorage(tier),
     )

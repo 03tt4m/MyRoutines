@@ -1,5 +1,6 @@
 -- Tasks and nested subtasks (spec §3). Dates are local calendar days (ISO yyyy-MM-dd):
 -- a deadline is a day, not an instant, and must not move when the time zone changes.
+-- tier (spec §7): ESSENTIAL is protected by the Planner, OPTIONAL is the first to go, TARGET in between.
 CREATE TABLE task (
     id TEXT NOT NULL PRIMARY KEY,
     parent_id TEXT REFERENCES task(id),
@@ -20,7 +21,8 @@ CREATE TABLE task (
     deleted_at INTEGER,
     version INTEGER NOT NULL DEFAULT 1,
     project_id TEXT,
-    category_id TEXT
+    category_id TEXT,
+    tier TEXT NOT NULL DEFAULT 'TARGET'
 );
 
 CREATE INDEX task_active ON task(deleted_at, parent_id, state, due_date);
@@ -46,14 +48,14 @@ SELECT coalesce(max(position), 0) FROM task WHERE parent_id IS :parentId;
 insert:
 INSERT INTO task(
     id, parent_id, title, notes, state, priority, asap, due_date, hard_deadline, planned_date,
-    estimate_minutes, position, source_inbox_id, created_at, updated_at, project_id, category_id
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    estimate_minutes, position, source_inbox_id, created_at, updated_at, project_id, category_id, tier
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateDetails:
 UPDATE task SET
     title = :title, notes = :notes, priority = :priority, asap = :asap, due_date = :dueDate,
     hard_deadline = :hardDeadline, planned_date = :plannedDate, estimate_minutes = :estimateMinutes,
-    project_id = :projectId, category_id = :categoryId, updated_at = :updatedAt, version = version + 1
+    project_id = :projectId, category_id = :categoryId, tier = :tier, updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
 updateState:
@@ -93,3 +95,14 @@ SELECT id, title, state, due_date, hard_deadline, planned_date FROM task
 WHERE deleted_at IS NULL AND state NOT IN ('CANCELLED', 'ARCHIVED') AND (
     (due_date >= :from AND due_date <= :to) OR (planned_date >= :from AND planned_date <= :to)
 );
+
+-- Tasks the Planner can schedule: open, actionable, not parents of open subtasks.
+selectPlannable:
+SELECT t.id, t.title, t.state, t.priority, t.asap, t.due_date, t.hard_deadline, t.planned_date,
+    t.estimate_minutes, t.tier, t.project_id, t.created_at
+FROM task t
+WHERE t.deleted_at IS NULL AND t.state IN ('TODO', 'PLANNED', 'IN_PROGRESS')
+    AND NOT EXISTS (
+        SELECT 1 FROM task c
+        WHERE c.parent_id = t.id AND c.deleted_at IS NULL AND c.state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+    );

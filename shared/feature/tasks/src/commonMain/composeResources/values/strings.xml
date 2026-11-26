@@ -32,6 +32,11 @@
     <string name="editor_title">Titolo</string>
     <string name="editor_notes">Note</string>
     <string name="editor_priority">Priorità</string>
+    <string name="editor_tier">Nel piano della giornata</string>
+    <string name="editor_tier_hint">Se la giornata è troppo piena, il Planner lascia fuori prima le facoltative e non tocca le essenziali.</string>
+    <string name="tier_essential">Essenziale</string>
+    <string name="tier_target">Normale</string>
+    <string name="tier_optional">Facoltativa</string>
     <string name="priority_none">Nessuna</string>
     <string name="priority_low">Bassa</string>
     <string name="priority_medium">Media</string>

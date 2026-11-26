@@ -42,6 +42,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.Tier
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -57,11 +58,16 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_remove
 import it.matteopinna.myroutines.feature.tasks.resources.editor_state
 import it.matteopinna.myroutines.feature.tasks.resources.editor_subtask_add
 import it.matteopinna.myroutines.feature.tasks.resources.editor_subtasks
+import it.matteopinna.myroutines.feature.tasks.resources.editor_tier
+import it.matteopinna.myroutines.feature.tasks.resources.editor_tier_hint
 import it.matteopinna.myroutines.feature.tasks.resources.ok
 import it.matteopinna.myroutines.feature.tasks.resources.priority_high
 import it.matteopinna.myroutines.feature.tasks.resources.priority_low
 import it.matteopinna.myroutines.feature.tasks.resources.priority_medium
 import it.matteopinna.myroutines.feature.tasks.resources.priority_none
+import it.matteopinna.myroutines.feature.tasks.resources.tier_essential
+import it.matteopinna.myroutines.feature.tasks.resources.tier_optional
+import it.matteopinna.myroutines.feature.tasks.resources.tier_target
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -91,6 +97,35 @@ internal fun StateSelector(state: TaskState, onSelected: (TaskState) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Spec §7 tiers: what the Planner keeps when the day is too full. */
+@Composable
+internal fun TierSelector(tier: Tier, onSelected: (Tier) -> Unit) {
+    val labels =
+        mapOf(
+            Tier.ESSENTIAL to stringResource(Res.string.tier_essential),
+            Tier.TARGET to stringResource(Res.string.tier_target),
+            Tier.OPTIONAL to stringResource(Res.string.tier_optional),
+        )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.editor_tier), style = MaterialTheme.typography.bodyLarge)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            Tier.entries.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = option == tier,
+                    onClick = { onSelected(option) },
+                    shape = SegmentedButtonDefaults.itemShape(index, Tier.entries.size),
+                    label = { Text(labels.getValue(option)) },
+                )
+            }
+        }
+        Text(
+            stringResource(Res.string.editor_tier_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

@@ -4,15 +4,23 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
+import it.matteopinna.myroutines.feature.calendar.domain.EventKind
+import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
+import it.matteopinna.myroutines.feature.calendar.domain.planner.PlanTier
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -194,6 +202,7 @@ class SqlCalendarRepositoriesTest {
                 now,
                 null,
                 null,
+                "TARGET",
             )
             // Monday and Wednesday at 7:00.
             database.routineQueries.insert("r1", "Mattina", "MORNING", "", 5L, 7 * 60L, "STANDARD", 0, now, now)
@@ -207,4 +216,92 @@ class SqlCalendarRepositoriesTest {
             assertEquals(listOf(monday, LocalDate(2026, 11, 4)), routines.map { it.start.date })
             assertEquals(LocalTime(7, 30), routines.first().end.time)
         }
+
+    @Test
+    fun replanningKeepsEarlierPlannerBlocksAndUserEvents() =
+        runTest {
+            fun block(task: String, from: Int, to: Int) =
+                CalendarEvent(
+                    id = "",
+                    title = task,
+                    startDate = monday,
+                    startTime = LocalTime(from, 0),
+                    endTime = LocalTime(to, 0),
+                    kind = EventKind.BLOCK,
+                    timeZone = rome,
+                    taskId = task,
+                )
+            save(block("mine", 15, 16))
+            events.replacePlannerBlocks(monday, 0, listOf(block("early", 9, 10), block("late", 14, 15)))
+            events.replacePlannerBlocks(monday, 12 * 60, listOf(block("new", 13, 14)))
+
+            val day = events.observeBetween(monday, monday).first()
+            assertEquals(setOf("mine", "early", "new"), day.mapTo(mutableSetOf()) { it.title })
+            assertEquals(EventOrigin.USER, day.single { it.title == "mine" }.origin)
+            assertEquals(EventOrigin.PLANNER, day.single { it.title == "new" }.origin)
+        }
+
+    @Test
+    fun plannerCandidatesSkipParentsAndTasksThatAreNotActionable() =
+        runTest {
+            val now = clock.now().toEpochMilliseconds()
+
+            fun insert(id: String, state: String, parent: String? = null, tier: String = "TARGET") =
+                database.taskQueries.insert(
+                    id,
+                    parent,
+                    id,
+                    "",
+                    state,
+                    0,
+                    0,
+                    null,
+                    0,
+                    null,
+                    45,
+                    0,
+                    null,
+                    now,
+                    now,
+                    null,
+                    null,
+                    tier,
+                )
+            insert("parent", "TODO")
+            insert("child", "TODO", parent = "parent", tier = "ESSENTIAL")
+            insert("waiting", "WAITING")
+            insert("done", "COMPLETED")
+            insert("alone", "IN_PROGRESS")
+            val source = SqlPlannerSource(database, FakeSettings(), dispatchers)
+
+            val candidates = source.observeCandidates().first().associateBy { it.id }
+            assertEquals(setOf("child", "alone"), candidates.keys)
+            assertEquals(PlanTier.ESSENTIAL, candidates.getValue("child").tier)
+            assertTrue(candidates.getValue("alone").inProgress)
+            assertEquals(45, candidates.getValue("alone").estimateMinutes)
+        }
+
+    @Test
+    fun profilesAndAvailabilityHaveDefaultsAndCanChange() =
+        runTest {
+            val source = SqlPlannerSource(database, FakeSettings(), dispatchers)
+            assertEquals(DayProfile.NORMAL, source.observeProfile(monday).first())
+            assertEquals(DayProfile.STUDY.defaults, source.observeAvailability(DayProfile.STUDY).first())
+
+            source.setProfile(monday, DayProfile.STUDY)
+            val shorter = DayProfile.STUDY.defaults.copy(end = LocalTime(17, 0))
+            source.setAvailability(DayProfile.STUDY, shorter)
+            assertEquals(DayProfile.STUDY, source.observeProfile(monday).first())
+            assertEquals(shorter, source.observeAvailability(DayProfile.STUDY).first())
+        }
+}
+
+private class FakeSettings : KeyValueStore {
+    private val values = MutableStateFlow<Map<String, String>>(emptyMap())
+
+    override fun observe(key: String): Flow<String?> = values.map { it[key] }
+
+    override suspend fun put(key: String, value: String) {
+        values.value = values.value + (key to value)
+    }
 }

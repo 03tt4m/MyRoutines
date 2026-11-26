@@ -17,6 +17,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEvents
+import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerScreen
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
@@ -80,6 +81,15 @@ internal fun DestinationContent(
 
         Destination.PROJECTS -> {
             ProjectsScreen(title = title, onOpenTask = onOpenTask, modifier = modifier)
+        }
+
+        Destination.PLANNER -> {
+            PlannerScreen(
+                title = title,
+                onOpenTask = onOpenTask,
+                onOpenCalendar = { onNavigate(Destination.CALENDAR) },
+                modifier = modifier,
+            )
         }
 
         Destination.CALENDAR -> {

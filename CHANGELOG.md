@@ -43,6 +43,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - L'editor avvisa quando un evento si sovrappone ad altri.
 - Oggi mostra gli eventi e i blocchi della giornata.
 - Database versione 7 con migrazione: eventi del calendario.
+- Planner della giornata: propone un piano realistico partendo da attività, impegni del calendario e disponibilità. Ogni attività ha un punteggio spiegato voce per voce (scadenza, pianificazione, ASAP, priorità, già iniziata, livello).
+- Tipi di giornata (normale, studio, allenamento, libera, recupero, poco tempo, in viaggio), ognuno con la sua disponibilità: orari, quanto riempire il tempo libero, margine tra un impegno e l'altro, durata quando manca la stima.
+- Il Planner lascia libera una parte del tempo, mette un margine dopo ogni blocco e avvisa quando quello che è previsto oggi non ci sta, a partire dalle attività essenziali.
+- "Metti nel calendario" salva il piano come blocchi. Ripianificare sostituisce solo i blocchi del Planner da adesso in poi: quelli passati e i tuoi eventi restano. Puoi lasciare fuori un'attività per oggi con "Non oggi".
+- Attività: livello nel piano della giornata (Essenziale, Normale, Facoltativa).
+- Database versione 8 con migrazione: livello delle attività e origine degli eventi del calendario.
 
 ### Modificato
 - Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.

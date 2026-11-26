@@ -109,6 +109,7 @@ fun TaskEditor(
         EditorCard {
             StateSelector(loadedTask.state, onSelected = viewModel::setState)
             PrioritySelector(current.priority, onSelected = { update(current.copy(priority = it)) })
+            TierSelector(current.tier, onSelected = { update(current.copy(tier = it)) })
             SwitchRow(
                 title = stringResource(Res.string.editor_asap),
                 hint = stringResource(Res.string.editor_asap_hint),

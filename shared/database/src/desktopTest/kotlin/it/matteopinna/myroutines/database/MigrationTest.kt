@@ -73,5 +73,12 @@ class MigrationTest {
                 .executeAsList()
                 .size,
         )
+        assertEquals(
+            0,
+            database.taskQueries
+                .selectPlannable()
+                .executeAsList()
+                .size,
+        )
     }
 }

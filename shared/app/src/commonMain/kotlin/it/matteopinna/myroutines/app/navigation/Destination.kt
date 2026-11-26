@@ -10,11 +10,13 @@ import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.destination_calendar
 import it.matteopinna.myroutines.app.resources.destination_inbox
 import it.matteopinna.myroutines.app.resources.destination_menu
+import it.matteopinna.myroutines.app.resources.destination_planner
 import it.matteopinna.myroutines.app.resources.destination_projects
 import it.matteopinna.myroutines.app.resources.destination_routines
 import it.matteopinna.myroutines.app.resources.destination_settings
@@ -47,6 +49,7 @@ enum class Destination(
 ) {
     TODAY(Res.string.destination_today, Icons.Rounded.Home, DestinationGroup.MAIN, inMobileBar = true),
     INBOX(Res.string.destination_inbox, Icons.Rounded.MailOutline, DestinationGroup.MAIN, inMobileBar = true),
+    PLANNER(Res.string.destination_planner, Icons.Rounded.Star, DestinationGroup.PLANNING, inMobileBar = false),
     TASKS(Res.string.destination_tasks, Icons.Rounded.CheckCircle, DestinationGroup.PLANNING, inMobileBar = true),
     PROJECTS(
         Res.string.destination_projects,

@@ -1,0 +1,5 @@
+ALTER TABLE task ADD COLUMN tier TEXT NOT NULL DEFAULT 'TARGET';
+
+ALTER TABLE calendar_event ADD COLUMN origin TEXT NOT NULL DEFAULT 'USER';
+
+CREATE INDEX calendar_event_origin ON calendar_event(origin, start_date, deleted_at);

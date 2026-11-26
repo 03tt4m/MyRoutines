@@ -21,6 +21,7 @@ data class Task(
     val projectId: String? = null,
     val categoryId: String? = null,
     val tags: List<Label> = emptyList(),
+    val tier: Tier = Tier.TARGET,
 ) {
     val isCompleted: Boolean get() = state == TaskState.COMPLETED
 }
@@ -64,6 +65,7 @@ data class TaskDetails(
     val estimateMinutes: Int? = null,
     val projectId: String? = null,
     val categoryId: String? = null,
+    val tier: Tier = Tier.TARGET,
 )
 
 fun Task.details() =
@@ -78,4 +80,5 @@ fun Task.details() =
         estimateMinutes,
         projectId,
         categoryId,
+        tier,
     )

@@ -21,6 +21,18 @@ enum class TaskState(
     }
 }
 
+/** Spec §7 tiers: the Planner protects Essential work and drops Optional work first. */
+enum class Tier {
+    ESSENTIAL,
+    TARGET,
+    OPTIONAL,
+    ;
+
+    companion object {
+        fun fromStorage(value: String): Tier = entries.firstOrNull { it.name == value } ?: TARGET
+    }
+}
+
 enum class Priority(
     val level: Int,
 ) {

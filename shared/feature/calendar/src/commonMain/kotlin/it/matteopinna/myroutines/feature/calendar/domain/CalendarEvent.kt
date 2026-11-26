@@ -23,6 +23,17 @@ enum class EventKind {
     }
 }
 
+/** Who made the event: the Planner only replaces its own blocks. */
+enum class EventOrigin {
+    USER,
+    PLANNER,
+    ;
+
+    companion object {
+        fun fromStorage(value: String): EventOrigin = if (value == PLANNER.name) PLANNER else USER
+    }
+}
+
 enum class Frequency {
     NONE,
     DAILY,
@@ -74,6 +85,7 @@ data class CalendarEvent(
     val taskId: String? = null,
     val recurrence: Recurrence = Recurrence.NONE,
     val excludedDates: Set<LocalDate> = emptySet(),
+    val origin: EventOrigin = EventOrigin.USER,
 ) {
     val allDay: Boolean get() = startTime == null
 

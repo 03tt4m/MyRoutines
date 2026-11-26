@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
+import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
@@ -139,6 +140,26 @@ internal class SqlEventRepository(
             record(id)
         }
 
+    override suspend fun replacePlannerBlocks(
+        day: LocalDate,
+        fromMinute: Int,
+        blocks: List<CalendarEvent>,
+    ): Outcome<Unit> {
+        blocks.firstNotNullOfOrNull { it.validate() }?.let { return Outcome.Failure(it) }
+        return database.write(dispatchers) {
+            val now = now()
+            events
+                .selectPlannerBlocks(day.toString())
+                .executeAsList()
+                .filter { (it.start_minute ?: 0L) >= fromMinute }
+                .forEach { old ->
+                    events.setDeleted(deletedAt = now, updatedAt = now, id = old.id)
+                    record(old.id)
+                }
+            blocks.forEach { put(it.copy(id = "", origin = EventOrigin.PLANNER), now) }
+        }
+    }
+
     /** A single event, or the first occurrence of a series, has no "this one only" or "from here on". */
     private fun effectiveScope(series: CalendarEvent, occurrence: LocalDate, scope: EditScope): EditScope =
         when {
@@ -182,6 +203,7 @@ internal class SqlEventRepository(
                 excluded_dates = excluded,
                 created_at = now,
                 updated_at = now,
+                origin = event.origin.name,
             )
         } else {
             events.update(
@@ -201,6 +223,7 @@ internal class SqlEventRepository(
                 repeatDays = days,
                 repeatUntil = recurrence.until?.toString(),
                 excludedDates = excluded,
+                origin = event.origin.name,
                 updatedAt = now,
                 id = id,
             )
@@ -225,7 +248,7 @@ internal class SqlEventRepository(
 
     private companion object {
         const val ENTITY = "calendar_event"
-        const val PAYLOAD_VERSION = 1L
+        const val PAYLOAD_VERSION = 2L
         val json = Json { encodeDefaults = true }
     }
 }
@@ -260,6 +283,7 @@ internal fun Calendar_event.toDomain(): CalendarEvent =
                 .split(',')
                 .filter { it.isNotBlank() }
                 .mapTo(mutableSetOf()) { LocalDate.parse(it) },
+        origin = EventOrigin.fromStorage(origin),
     )
 
 /** A zone id from another device may be unknown here; the event then follows the local zone. */
@@ -293,6 +317,7 @@ private fun Calendar_event.toPayload() =
         updated_at,
         deleted_at,
         version,
+        origin,
     )
 
 /** Versioned sync DTO (spec §15). */
@@ -319,4 +344,5 @@ private data class CalendarEventPayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val origin: String,
 )
