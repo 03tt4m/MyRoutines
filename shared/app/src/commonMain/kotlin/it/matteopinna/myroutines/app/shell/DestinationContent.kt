@@ -10,16 +10,15 @@ import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.empty_inbox
-import it.matteopinna.myroutines.app.resources.empty_timer
 import it.matteopinna.myroutines.app.settings.AppearanceSettings
 import it.matteopinna.myroutines.app.settings.SettingsScreen
-import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
+import it.matteopinna.myroutines.feature.timer.presentation.TimerScreen
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -33,6 +32,9 @@ internal fun DestinationContent(
     pendingTaskId: String?,
     onOpenTask: (String) -> Unit,
     onPendingTaskHandled: () -> Unit,
+    pendingTimerTaskId: String?,
+    onStartTimer: (String) -> Unit,
+    onPendingTimerTaskHandled: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(destination.label)
@@ -56,6 +58,16 @@ internal fun DestinationContent(
                 title = title,
                 openTaskId = pendingTaskId,
                 onOpenTaskHandled = onPendingTaskHandled,
+                onStartTimer = onStartTimer,
+                modifier = modifier,
+            )
+        }
+
+        Destination.TIMER -> {
+            TimerScreen(
+                title = title,
+                startForTaskId = pendingTimerTaskId,
+                onStartForTaskHandled = onPendingTimerTaskHandled,
                 modifier = modifier,
             )
         }
@@ -63,7 +75,6 @@ internal fun DestinationContent(
         else -> {
             SimplePage(title, modifier) {
                 when (destination) {
-                    Destination.TIMER -> EmptyState(stringResource(Res.string.empty_timer))
                     Destination.SETTINGS -> SettingsScreen(appInfo, appearance, onThemeModeSelected, onAmoledChanged)
                     else -> MenuScreen(onNavigate)
                 }

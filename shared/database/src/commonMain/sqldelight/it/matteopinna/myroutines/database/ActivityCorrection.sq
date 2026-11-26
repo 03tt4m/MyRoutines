@@ -1,0 +1,27 @@
+-- Corrections keep the values they replace (spec §5): the first row of an activity holds its original values.
+CREATE TABLE activity_correction (
+    id TEXT NOT NULL PRIMARY KEY,
+    activity_id TEXT NOT NULL REFERENCES activity_entry(id),
+    old_started_at INTEGER NOT NULL,
+    old_ended_at INTEGER NOT NULL,
+    old_duration_ms INTEGER NOT NULL,
+    old_outcome TEXT NOT NULL,
+    new_started_at INTEGER NOT NULL,
+    new_ended_at INTEGER NOT NULL,
+    new_duration_ms INTEGER NOT NULL,
+    new_outcome TEXT NOT NULL,
+    reason TEXT,
+    corrected_at INTEGER NOT NULL,
+    device_id TEXT NOT NULL
+);
+
+CREATE INDEX activity_correction_activity ON activity_correction(activity_id, corrected_at);
+
+insert:
+INSERT INTO activity_correction(
+    id, activity_id, old_started_at, old_ended_at, old_duration_ms, old_outcome,
+    new_started_at, new_ended_at, new_duration_ms, new_outcome, reason, corrected_at, device_id
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectForActivity:
+SELECT * FROM activity_correction WHERE activity_id = ? ORDER BY corrected_at;

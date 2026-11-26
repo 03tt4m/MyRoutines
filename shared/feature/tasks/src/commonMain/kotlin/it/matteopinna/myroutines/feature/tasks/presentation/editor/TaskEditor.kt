@@ -14,12 +14,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -30,9 +32,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
-import it.matteopinna.myroutines.feature.tasks.presentation.common.ShowMessages
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.close
 import it.matteopinna.myroutines.feature.tasks.resources.editor_asap
@@ -43,6 +45,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_estimate
 import it.matteopinna.myroutines.feature.tasks.resources.editor_hard_deadline
 import it.matteopinna.myroutines.feature.tasks.resources.editor_notes
 import it.matteopinna.myroutines.feature.tasks.resources.editor_planned
+import it.matteopinna.myroutines.feature.tasks.resources.editor_start_timer
 import it.matteopinna.myroutines.feature.tasks.resources.editor_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -50,7 +53,13 @@ import org.koin.core.parameter.parametersOf
 
 /** Full task editor. Every change is saved as it happens; there is no "Salva" button. */
 @Composable
-fun TaskEditor(taskId: String, onClose: () -> Unit, onOpenSubtask: (String) -> Unit, modifier: Modifier = Modifier) {
+fun TaskEditor(
+    taskId: String,
+    onClose: () -> Unit,
+    onOpenSubtask: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onStartTimer: (String) -> Unit = {},
+) {
     val viewModel = koinViewModel<TaskEditorViewModel>(key = "task-editor-$taskId") { parametersOf(taskId) }
     val task by viewModel.task.collectAsStateWithLifecycle()
     val draft by viewModel.draft.collectAsStateWithLifecycle()
@@ -78,6 +87,12 @@ fun TaskEditor(taskId: String, onClose: () -> Unit, onOpenSubtask: (String) -> U
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
             }
             Row(Modifier.weight(1f)) {}
+            if (loadedTask.state.isOpen) {
+                TextButton(onClick = { onStartTimer(taskId) }) {
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                    Text(stringResource(Res.string.editor_start_timer))
+                }
+            }
             IconButton(onClick = { viewModel.delete(onDeleted = onClose) }) {
                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.editor_delete))
             }

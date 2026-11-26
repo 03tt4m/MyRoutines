@@ -63,6 +63,7 @@ internal fun AppShell(
     val navigate: (Destination) -> Unit = backStack::navigate
     var capturing by rememberSaveable { mutableStateOf(false) }
     var pendingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingTimerTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     // System back (button, gesture, Esc on desktop) returns to the previous section instead of closing the app.
@@ -82,6 +83,12 @@ internal fun AppShell(
                 navigate(Destination.TASKS)
             },
             onPendingTaskHandled = { pendingTaskId = null },
+            pendingTimerTaskId = pendingTimerTaskId,
+            onStartTimer = { id ->
+                pendingTimerTaskId = id
+                navigate(Destination.TIMER)
+            },
+            onPendingTimerTaskHandled = { pendingTimerTaskId = null },
             modifier = modifier,
         )
     }

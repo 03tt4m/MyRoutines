@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 
 class MigrationTest {
     @Test
-    fun migratingFromVersion1CreatesTheTaskTables() {
+    fun migratingFromVersion1CreatesEveryLaterTable() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         // Version 1 schema as shipped in 0.1.0-alpha.1.
         driver.execute(
@@ -22,5 +22,13 @@ class MigrationTest {
         database.inboxItemQueries.insert("i1", "Comprare il latte", "QUICK_CAPTURE", 1, 1)
         assertEquals(1, database.inboxItemQueries.countOpen().executeAsOne())
         assertEquals("DARK", database.appSettingQueries.selectValue("appearance.theme_mode").executeAsOne())
+        assertEquals(null, database.timerSessionQueries.selectActive().executeAsOneOrNull())
+        assertEquals(
+            0,
+            database.activityEntryQueries
+                .selectBetween(0, Long.MAX_VALUE)
+                .executeAsList()
+                .size,
+        )
     }
 }

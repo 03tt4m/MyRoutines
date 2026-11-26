@@ -31,11 +31,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskSection
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
-import it.matteopinna.myroutines.feature.tasks.presentation.common.ShowMessages
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditor
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.editor_select_hint
@@ -66,6 +66,7 @@ fun TasksScreen(
     modifier: Modifier = Modifier,
     openTaskId: String? = null,
     onOpenTaskHandled: () -> Unit = {},
+    onStartTimer: (String) -> Unit = {},
 ) {
     val viewModel = koinViewModel<TasksViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -101,7 +102,12 @@ fun TasksScreen(
                     if (id == null) {
                         EmptyState(stringResource(Res.string.editor_select_hint), Modifier.padding(top = 72.dp))
                     } else {
-                        TaskEditor(taskId = id, onClose = { selectedId = null }, onOpenSubtask = { selectedId = it })
+                        TaskEditor(
+                            taskId = id,
+                            onClose = { selectedId = null },
+                            onOpenSubtask = { selectedId = it },
+                            onStartTimer = onStartTimer,
+                        )
                     }
                 }
             }
@@ -111,7 +117,12 @@ fun TasksScreen(
                 list(Modifier.fillMaxSize())
             } else {
                 BackHandler { selectedId = null }
-                TaskEditor(taskId = id, onClose = { selectedId = null }, onOpenSubtask = { selectedId = it })
+                TaskEditor(
+                    taskId = id,
+                    onClose = { selectedId = null },
+                    onOpenSubtask = { selectedId = it },
+                    onStartTimer = onStartTimer,
+                )
             }
         }
     }

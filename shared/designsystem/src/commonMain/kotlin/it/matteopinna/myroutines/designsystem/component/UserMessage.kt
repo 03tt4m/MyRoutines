@@ -1,14 +1,13 @@
-package it.matteopinna.myroutines.feature.tasks.presentation.common
+package it.matteopinna.myroutines.designsystem.component
 
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import it.matteopinna.myroutines.core.error.Outcome
-import it.matteopinna.myroutines.designsystem.component.LocalSnackbarHostState
-import it.matteopinna.myroutines.feature.tasks.resources.Res
-import it.matteopinna.myroutines.feature.tasks.resources.error_save
-import it.matteopinna.myroutines.feature.tasks.resources.undo
+import it.matteopinna.myroutines.designsystem.resources.Res
+import it.matteopinna.myroutines.designsystem.resources.error_save
+import it.matteopinna.myroutines.designsystem.resources.undo
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow

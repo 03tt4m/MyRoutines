@@ -6,7 +6,6 @@
     <string name="capture_saved">Salvato nell\'Inbox</string>
     <string name="capture_button">Annota</string>
     <string name="cancel">Annulla</string>
-    <string name="undo">Annulla</string>
     <string name="close">Chiudi</string>
 
     <string name="inbox_to_task">Trasforma in attività</string>
@@ -73,5 +72,5 @@
     <string name="due_on">Scade %1$s</string>
     <string name="planned_on">Per %1$s</string>
     <string name="progress_of">%1$d di %2$d</string>
-    <string name="error_save">Non sono riuscito a salvare. Riprova.</string>
+    <string name="editor_start_timer">Avvia timer</string>
 </resources>

@@ -1,0 +1,53 @@
+-- Timer sessions (spec §6). The running time is never stored as a counter: it is derived from
+-- timer_event timestamps, so a closed app, a restart or a slow UI cannot change it.
+-- kind: STOPWATCH, COUNTDOWN, POMODORO_WORK, POMODORO_BREAK, POMODORO_LONG_BREAK.
+-- outcome when ENDED: COMPLETED, PARTIAL, DISCARDED.
+CREATE TABLE timer_session (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    task_id TEXT REFERENCES task(id),
+    target_ms INTEGER,
+    series_id TEXT,
+    cycle INTEGER,
+    state TEXT NOT NULL CHECK (state IN ('RUNNING', 'PAUSED', 'ENDED')),
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    outcome TEXT,
+    activity_id TEXT,
+    device_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX timer_session_state ON timer_session(state, deleted_at);
+CREATE INDEX timer_session_series ON timer_session(series_id, started_at);
+
+selectActive:
+SELECT * FROM timer_session WHERE state != 'ENDED' AND deleted_at IS NULL ORDER BY started_at DESC LIMIT 1;
+
+selectById:
+SELECT * FROM timer_session WHERE id = ?;
+
+selectLastEnded:
+SELECT * FROM timer_session WHERE state = 'ENDED' AND deleted_at IS NULL ORDER BY ended_at DESC LIMIT 1;
+
+countWorkInSeries:
+SELECT count(*) FROM timer_session
+WHERE series_id = ? AND kind = 'POMODORO_WORK' AND coalesce(outcome, '') != 'DISCARDED' AND deleted_at IS NULL;
+
+insert:
+INSERT INTO timer_session(
+    id, kind, title, task_id, target_ms, series_id, cycle, state, started_at, device_id, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateState:
+UPDATE timer_session SET state = :state, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+finish:
+UPDATE timer_session SET
+    state = 'ENDED', ended_at = :endedAt, outcome = :outcome, activity_id = :activityId,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;

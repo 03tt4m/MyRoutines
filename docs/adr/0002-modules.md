@@ -18,6 +18,8 @@ build-logic           convention plugin Gradle e versioning
 Regole:
 - Un modulo feature contiene domain, data e UI della sua area. Si divide in sottomoduli solo quando cresce.
 - Le dipendenze vanno in una direzione: app → feature → database/designsystem → core.
+- Un modulo feature non dipende da un altro modulo feature. Se gli servono dati di un'altra area li legge dallo schema condiviso (es. `feature/timer` legge i titoli dei task da `Task.sq`), e la navigazione tra aree passa dalla shell in `shared/app`.
+- `feature/timer` contiene timer e Activity Ledger. Il ledger diventa un modulo a sé quando lo useranno anche routine e obiettivi.
 - Il codice specifico di piattaforma sta in `androidMain`/`desktopMain`. Diventa un modulo a sé solo se è grande (widget, tray).
 - Ogni dato ha un UUID v7 stabile. Le modifiche da sincronizzare entrano nella `sync_outbox` nella stessa transazione.
 
