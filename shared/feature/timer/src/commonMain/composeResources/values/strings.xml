@@ -45,6 +45,7 @@
     <string name="log_previous_day">Giorno prima</string>
     <string name="log_next_day">Giorno dopo</string>
     <string name="log_manual">a mano</string>
+    <string name="log_routine">da routine</string>
     <string name="log_corrected">corretta</string>
     <string name="log_paused">%1$s di pausa</string>
     <string name="activity_deleted">Sessione eliminata</string>

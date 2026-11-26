@@ -6,11 +6,13 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.destination_inbox
 import it.matteopinna.myroutines.app.resources.destination_menu
+import it.matteopinna.myroutines.app.resources.destination_routines
 import it.matteopinna.myroutines.app.resources.destination_settings
 import it.matteopinna.myroutines.app.resources.destination_tasks
 import it.matteopinna.myroutines.app.resources.destination_timer
@@ -43,6 +45,7 @@ enum class Destination(
     INBOX(Res.string.destination_inbox, Icons.Rounded.MailOutline, DestinationGroup.MAIN, inMobileBar = true),
     TASKS(Res.string.destination_tasks, Icons.Rounded.CheckCircle, DestinationGroup.PLANNING, inMobileBar = true),
     TIMER(Res.string.destination_timer, Icons.Rounded.PlayArrow, DestinationGroup.PLANNING, inMobileBar = true),
+    ROUTINES(Res.string.destination_routines, Icons.Rounded.Refresh, DestinationGroup.PLANNING, inMobileBar = false),
     SETTINGS(Res.string.destination_settings, Icons.Rounded.Settings, DestinationGroup.TOOLS, inMobileBar = false),
 
     /** Phone only: lists every section, in the same order as the desktop sidebar. */

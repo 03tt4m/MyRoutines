@@ -143,7 +143,7 @@ internal class SqlActivityRepository(
 private fun SelectBetween.toDomain() =
     Activity(
         id = id,
-        source = if (source == ActivitySource.MANUAL.name) ActivitySource.MANUAL else ActivitySource.TIMER,
+        source = ActivitySource.fromStorage(source),
         title = title,
         taskId = task_id,
         startedAt = Instant.fromEpochMilliseconds(started_at),
@@ -159,7 +159,7 @@ private fun SelectBetween.toDomain() =
 private fun Activity_entry.toDomain() =
     Activity(
         id = id,
-        source = if (source == ActivitySource.MANUAL.name) ActivitySource.MANUAL else ActivitySource.TIMER,
+        source = ActivitySource.fromStorage(source),
         title = title,
         taskId = task_id,
         startedAt = Instant.fromEpochMilliseconds(started_at),

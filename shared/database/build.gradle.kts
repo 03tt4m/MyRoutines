@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.myroutines.kmp.library)
     alias(libs.plugins.sqldelight)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -9,6 +10,7 @@ kotlin {
             implementation(projects.shared.core)
             api(libs.sqldelight.coroutines)
             implementation(libs.koin.core)
+            implementation(libs.kotlinx.serialization.json)
         }
         getByName("androidMain").dependencies {
             implementation(libs.sqldelight.android.driver)
