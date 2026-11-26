@@ -64,6 +64,8 @@ internal fun AppShell(
     var capturing by rememberSaveable { mutableStateOf(false) }
     var pendingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTimerTaskId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Focus hides navigation so only the running session is on screen (spec §6 Focus mode).
+    var focusing by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     // System back (button, gesture, Esc on desktop) returns to the previous section instead of closing the app.
@@ -89,6 +91,7 @@ internal fun AppShell(
                 navigate(Destination.TIMER)
             },
             onPendingTimerTaskHandled = { pendingTimerTaskId = null },
+            onFocusModeChange = { focusing = it },
             modifier = modifier,
         )
     }
@@ -109,10 +112,11 @@ internal fun AppShell(
                 ) {
                     val compact = maxWidth < SIDEBAR_COMPACT_BELOW
                     Row(Modifier.fillMaxSize()) {
-                        Sidebar(current = current, compact = compact, onSelect = navigate, onCapture = {
-                            capturing =
-                                true
-                        })
+                        if (!focusing) {
+                            Sidebar(current = current, compact = compact, onSelect = navigate, onCapture = {
+                                capturing = true
+                            })
+                        }
                         content(Modifier.weight(1f).fillMaxSize())
                     }
                     SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(24.dp))
@@ -121,10 +125,12 @@ internal fun AppShell(
 
             PlatformStyle.MOBILE -> {
                 Scaffold(
-                    bottomBar = { MobileBottomBar(current = current, onSelect = navigate) },
+                    bottomBar = { if (!focusing) MobileBottomBar(current = current, onSelect = navigate) },
                     floatingActionButton = {
-                        FloatingActionButton(onClick = { capturing = true }) {
-                            Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.capture))
+                        if (!focusing) {
+                            FloatingActionButton(onClick = { capturing = true }) {
+                                Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.capture))
+                            }
                         }
                     },
                     snackbarHost = { SnackbarHost(snackbarHostState) },

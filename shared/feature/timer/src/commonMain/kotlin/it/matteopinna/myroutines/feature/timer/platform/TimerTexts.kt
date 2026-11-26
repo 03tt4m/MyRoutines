@@ -1,6 +1,5 @@
 package it.matteopinna.myroutines.feature.timer.platform
 
-import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.presentation.timeText
@@ -26,7 +25,7 @@ import kotlin.time.Instant
 
 /** Texts for notifications and the tray, outside composition. */
 object TimerTexts {
-    suspend fun kindLabel(session: TimerSession, pomodoro: PomodoroSettings): String =
+    suspend fun kindLabel(session: TimerSession): String =
         when (session.kind) {
             TimerKind.STOPWATCH -> {
                 getString(Res.string.mode_stopwatch)
@@ -39,8 +38,8 @@ object TimerTexts {
             TimerKind.POMODORO_WORK -> {
                 getString(
                     Res.string.pomodoro_cycle,
-                    pomodoro.cycleInSet(session.cycle ?: 1),
-                    pomodoro.cyclesBeforeLongBreak,
+                    session.pomodoro.cycleInSet(session.cycle ?: 1),
+                    session.pomodoro.cyclesBeforeLongBreak,
                 )
             }
 
@@ -54,8 +53,7 @@ object TimerTexts {
         }
 
     /** Title shown first: the session name, or its kind when unnamed. */
-    suspend fun headline(session: TimerSession, pomodoro: PomodoroSettings): String =
-        session.title.ifBlank { kindLabel(session, pomodoro) }
+    suspend fun headline(session: TimerSession): String = session.title.ifBlank { kindLabel(session) }
 
     /** A line that stays true without ticking: "Finisce alle 10:25", "In corso dalle 9:40". */
     suspend fun status(session: TimerSession, now: Instant): String {
@@ -63,7 +61,7 @@ object TimerTexts {
         return when {
             session.isPaused -> getString(Res.string.paused)
             targetAt == null -> getString(Res.string.notice_since, timeText(session.startedAt))
-            session.kind.endsAtTarget -> getString(Res.string.notice_ends_at, timeText(targetAt))
+            session.autoEnd -> getString(Res.string.notice_ends_at, timeText(targetAt))
             targetAt > now -> getString(Res.string.notice_target_at, timeText(targetAt))
             else -> getString(Res.string.overtime)
         }

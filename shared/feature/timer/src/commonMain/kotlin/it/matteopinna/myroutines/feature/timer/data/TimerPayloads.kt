@@ -3,6 +3,8 @@ package it.matteopinna.myroutines.feature.timer.data
 import it.matteopinna.myroutines.database.Activity_correction
 import it.matteopinna.myroutines.database.Activity_entry
 import it.matteopinna.myroutines.database.Timer_event
+import it.matteopinna.myroutines.database.Timer_interruption
+import it.matteopinna.myroutines.database.Timer_preset
 import it.matteopinna.myroutines.database.Timer_session
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -13,7 +15,11 @@ internal object TimerPayloads {
     const val TIMER_EVENT = "timer_event"
     const val ACTIVITY = "activity_entry"
     const val ACTIVITY_CORRECTION = "activity_correction"
-    const val VERSION = 1L
+    const val TIMER_PRESET = "timer_preset"
+    const val TIMER_INTERRUPTION = "timer_interruption"
+
+    /** 2: sessions gained preset and automatic transitions, activities the interruption count. */
+    const val VERSION = 2L
     const val REALTIME_PRIORITY = 10L
 
     private val json = Json { encodeDefaults = true }
@@ -38,6 +44,10 @@ internal object TimerPayloads {
                 updatedAt = row.updated_at,
                 deletedAt = row.deleted_at,
                 version = row.version,
+                presetId = row.preset_id,
+                autoEnd = row.auto_end != 0L,
+                autoNext = row.auto_next != 0L,
+                notes = row.notes,
             ),
         )
 
@@ -63,6 +73,39 @@ internal object TimerPayloads {
                 updatedAt = row.updated_at,
                 deletedAt = row.deleted_at,
                 version = row.version,
+                interruptions = row.interruptions,
+            ),
+        )
+
+    fun preset(row: Timer_preset): String =
+        json.encodeToString(
+            TimerPresetPayload(
+                id = row.id,
+                name = row.name,
+                mode = row.mode,
+                workMinutes = row.work_minutes,
+                shortBreakMinutes = row.short_break_minutes,
+                longBreakMinutes = row.long_break_minutes,
+                cycles = row.cycles,
+                autoStartBreak = row.auto_start_break != 0L,
+                autoStartWork = row.auto_start_work != 0L,
+                position = row.position,
+                updatedAt = row.updated_at,
+                deletedAt = row.deleted_at,
+                version = row.version,
+            ),
+        )
+
+    fun interruption(row: Timer_interruption): String =
+        json.encodeToString(
+            TimerInterruptionPayload(
+                id = row.id,
+                sessionId = row.session_id,
+                category = row.category,
+                reason = row.reason,
+                startedAt = row.started_at,
+                endedAt = row.ended_at,
+                deviceId = row.device_id,
             ),
         )
 
@@ -87,6 +130,34 @@ internal object TimerPayloads {
 }
 
 @Serializable
+internal data class TimerPresetPayload(
+    val id: String,
+    val name: String,
+    val mode: String,
+    val workMinutes: Long,
+    val shortBreakMinutes: Long,
+    val longBreakMinutes: Long,
+    val cycles: Long,
+    val autoStartBreak: Boolean,
+    val autoStartWork: Boolean,
+    val position: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+    val version: Long,
+)
+
+@Serializable
+internal data class TimerInterruptionPayload(
+    val id: String,
+    val sessionId: String,
+    val category: String,
+    val reason: String?,
+    val startedAt: Long,
+    val endedAt: Long?,
+    val deviceId: String,
+)
+
+@Serializable
 internal data class TimerSessionPayload(
     val id: String,
     val kind: String,
@@ -105,6 +176,10 @@ internal data class TimerSessionPayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val presetId: String? = null,
+    val autoEnd: Boolean = false,
+    val autoNext: Boolean = false,
+    val notes: String = "",
 )
 
 @Serializable
@@ -134,6 +209,7 @@ internal data class ActivityPayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val interruptions: Long = 0,
 )
 
 @Serializable

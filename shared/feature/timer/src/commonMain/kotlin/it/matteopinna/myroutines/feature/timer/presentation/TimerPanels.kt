@@ -46,15 +46,25 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.timer.domain.InterruptionCategory
 import it.matteopinna.myroutines.feature.timer.domain.NextPomodoro
 import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
 import it.matteopinna.myroutines.feature.timer.domain.TaskOption
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
+import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.countdown_minutes
 import it.matteopinna.myroutines.feature.timer.resources.discard
 import it.matteopinna.myroutines.feature.timer.resources.end_series
+import it.matteopinna.myroutines.feature.timer.resources.focus_open
+import it.matteopinna.myroutines.feature.timer.resources.interruption_notifications
+import it.matteopinna.myroutines.feature.timer.resources.interruption_other
+import it.matteopinna.myroutines.feature.timer.resources.interruption_people
+import it.matteopinna.myroutines.feature.timer.resources.interruption_personal
+import it.matteopinna.myroutines.feature.timer.resources.interruption_phone
+import it.matteopinna.myroutines.feature.timer.resources.interruption_question
+import it.matteopinna.myroutines.feature.timer.resources.interruptions_count
 import it.matteopinna.myroutines.feature.timer.resources.kind_break
 import it.matteopinna.myroutines.feature.timer.resources.kind_long_break
 import it.matteopinna.myroutines.feature.timer.resources.less_time
@@ -70,6 +80,8 @@ import it.matteopinna.myroutines.feature.timer.resources.pause
 import it.matteopinna.myroutines.feature.timer.resources.paused
 import it.matteopinna.myroutines.feature.timer.resources.pomodoro_cycle
 import it.matteopinna.myroutines.feature.timer.resources.pomodoro_summary
+import it.matteopinna.myroutines.feature.timer.resources.preset_edit
+import it.matteopinna.myroutines.feature.timer.resources.preset_new
 import it.matteopinna.myroutines.feature.timer.resources.resume
 import it.matteopinna.myroutines.feature.timer.resources.skip_break
 import it.matteopinna.myroutines.feature.timer.resources.start
@@ -78,6 +90,7 @@ import it.matteopinna.myroutines.feature.timer.resources.start_next_pomodoro
 import it.matteopinna.myroutines.feature.timer.resources.stop
 import it.matteopinna.myroutines.feature.timer.resources.what_are_you_doing
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -99,7 +112,7 @@ internal fun TimerCard(modifier: Modifier = Modifier, content: @Composable Colum
 }
 
 @Composable
-private fun kindLabel(session: TimerSession, pomodoro: PomodoroSettings): String =
+internal fun kindLabel(session: TimerSession): String =
     when (session.kind) {
         TimerKind.STOPWATCH -> {
             stringResource(Res.string.mode_stopwatch)
@@ -112,8 +125,8 @@ private fun kindLabel(session: TimerSession, pomodoro: PomodoroSettings): String
         TimerKind.POMODORO_WORK -> {
             stringResource(
                 Res.string.pomodoro_cycle,
-                pomodoro.cycleInSet(session.cycle ?: 1),
-                pomodoro.cyclesBeforeLongBreak,
+                session.pomodoro.cycleInSet(session.cycle ?: 1),
+                session.pomodoro.cyclesBeforeLongBreak,
             )
         }
 
@@ -131,12 +144,13 @@ private fun kindLabel(session: TimerSession, pomodoro: PomodoroSettings): String
 internal fun ActiveTimerCard(
     session: TimerSession,
     now: Instant,
-    pomodoro: PomodoroSettings,
     onPause: () -> Unit,
     onResume: () -> Unit,
     onFinish: () -> Unit,
     onStartBreak: () -> Unit,
     onDiscard: () -> Unit,
+    onInterruption: (InterruptionCategory) -> Unit,
+    onFocus: (() -> Unit)?,
 ) {
     val elapsed = session.elapsedAt(now)
     val remaining = session.remainingAt(now)
@@ -151,7 +165,7 @@ internal fun ActiveTimerCard(
 
     TimerCard {
         Text(
-            kindLabel(session, pomodoro),
+            kindLabel(session),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -187,6 +201,19 @@ internal fun ActiveTimerCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (session.isPaused) {
+            InterruptionPicker(selected = session.openInterruption?.category, onSelected = onInterruption)
+        } else if (session.interruptions.isNotEmpty()) {
+            Text(
+                pluralStringResource(
+                    Res.plurals.interruptions_count,
+                    session.interruptions.size,
+                    session.interruptions.size,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -216,6 +243,9 @@ internal fun ActiveTimerCard(
                         modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
                     )
                 }
+            }
+            if (onFocus != null) {
+                TextButton(onClick = onFocus) { Text(stringResource(Res.string.focus_open)) }
             }
             TextButton(onClick = onDiscard) { Text(stringResource(Res.string.discard)) }
         }
@@ -260,7 +290,10 @@ internal fun NextPomodoroCard(
 internal fun SetupCard(
     setup: TimerSetup,
     tasks: List<TaskOption>,
-    pomodoro: PomodoroSettings,
+    presets: List<TimerPreset>,
+    preset: TimerPreset?,
+    onPresetSelected: (TimerPreset) -> Unit,
+    onEditPreset: (TimerPreset?) -> Unit,
     onModeSelected: (TimerMode) -> Unit,
     onMinutesChange: (Int) -> Unit,
     onTitleChange: (String) -> Unit,
@@ -286,6 +319,8 @@ internal fun SetupCard(
 
         when (setup.mode) {
             TimerMode.POMODORO -> {
+                PresetPicker(presets, preset, onPresetSelected, onEditPreset)
+                val pomodoro = (preset ?: TimerPreset.BUILT_IN.first()).settings
                 Text(
                     stringResource(
                         Res.string.pomodoro_summary,
@@ -394,3 +429,62 @@ internal fun TaskSelector(
         }
     }
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PresetPicker(
+    presets: List<TimerPreset>,
+    selected: TimerPreset?,
+    onSelected: (TimerPreset) -> Unit,
+    onEdit: (TimerPreset?) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        presets.forEach { preset ->
+            FilterChip(
+                selected = preset.id == selected?.id,
+                onClick = { onSelected(preset) },
+                label = { Text(preset.name) },
+            )
+        }
+        if (selected != null) {
+            TextButton(onClick = { onEdit(selected) }) { Text(stringResource(Res.string.preset_edit)) }
+        }
+        TextButton(onClick = { onEdit(null) }) {
+            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Text(stringResource(Res.string.preset_new), modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun InterruptionPicker(selected: InterruptionCategory?, onSelected: (InterruptionCategory) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(Res.string.interruption_question),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            InterruptionCategory.entries.forEach { category ->
+                FilterChip(
+                    selected = category == selected,
+                    onClick = { onSelected(category) },
+                    label = { Text(stringResource(category.label())) },
+                )
+            }
+        }
+    }
+}
+
+internal fun InterruptionCategory.label(): StringResource =
+    when (this) {
+        InterruptionCategory.PEOPLE -> Res.string.interruption_people
+        InterruptionCategory.PHONE -> Res.string.interruption_phone
+        InterruptionCategory.NOTIFICATIONS -> Res.string.interruption_notifications
+        InterruptionCategory.PERSONAL -> Res.string.interruption_personal
+        InterruptionCategory.OTHER -> Res.string.interruption_other
+    }

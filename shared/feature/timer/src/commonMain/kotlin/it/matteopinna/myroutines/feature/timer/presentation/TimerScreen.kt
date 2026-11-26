@@ -16,18 +16,24 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.Activity
+import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
+import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.cancel
 import it.matteopinna.myroutines.feature.timer.resources.conflict_stop_and_start
@@ -46,16 +52,24 @@ private data class Editing(
     val activity: Activity?,
 )
 
+/** Which preset the dialog is editing; null preset means a new one. */
+private data class PresetEditing(
+    val preset: TimerPreset?,
+)
+
 /**
  * Timer and Activity Ledger. Wide windows show them side by side; narrow ones stack them.
  * [startForTaskId] comes from "Avvia timer" on a task.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TimerScreen(
     title: String,
     modifier: Modifier = Modifier,
     startForTaskId: String? = null,
     onStartForTaskHandled: () -> Unit = {},
+    onFocusModeChange: (Boolean) -> Unit = {},
+    taskChecklist: @Composable (String) -> Unit = {},
 ) {
     val timerViewModel = koinViewModel<TimerViewModel>()
     val logViewModel = koinViewModel<ActivityLogViewModel>()
@@ -63,7 +77,10 @@ fun TimerScreen(
     val logState by logViewModel.state.collectAsStateWithLifecycle()
     ShowMessages(timerViewModel.messages)
     ShowMessages(logViewModel.messages)
+    val summary by timerViewModel.summary.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<Editing?>(null) }
+    var presetEditing by remember { mutableStateOf<PresetEditing?>(null) }
+    var focusRequested by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(startForTaskId) {
         if (startForTaskId != null) {
@@ -76,8 +93,41 @@ fun TimerScreen(
     val now = rememberNow(ticking = running, now = timerViewModel::now)
     val spacing = AppTheme.spacing
 
+    // Focus stays on across Pomodoro phases and closes when no timer is left.
+    val noTimer = timerState != null && timerState?.active == null
+    LaunchedEffect(noTimer) { if (noTimer) focusRequested = false }
+    val focusSession = timerState?.active?.takeIf { focusRequested }
+    LaunchedEffect(focusSession != null) { onFocusModeChange(focusSession != null) }
+    DisposableEffect(Unit) { onDispose { onFocusModeChange(false) } }
+    if (focusSession != null) {
+        BackHandler { focusRequested = false }
+        FocusView(
+            session = focusSession,
+            now = now,
+            onExit = { focusRequested = false },
+            onPause = { timerViewModel.pause(focusSession) },
+            onResume = { timerViewModel.resume(focusSession) },
+            onFinish = { timerViewModel.finish(focusSession) },
+            onStartBreak = { timerViewModel.startBreak(focusSession) },
+            onInterruption = { timerViewModel.markInterruption(focusSession, it) },
+            onNotesChange = { timerViewModel.updateNotes(focusSession, it) },
+            taskChecklist = taskChecklist,
+            modifier = modifier,
+        )
+        TimerDialogs(timerState, summary, presetEditing, timerViewModel, onPresetDone = { presetEditing = null })
+        return
+    }
+
     val timerPane: @Composable () -> Unit = {
-        timerState?.let { TimerPane(it, now, timerViewModel) }
+        timerState?.let { state ->
+            TimerPane(
+                state = state,
+                now = now,
+                viewModel = timerViewModel,
+                onEditPreset = { presetEditing = PresetEditing(it) },
+                onFocus = { focusRequested = true },
+            )
+        }
     }
     val logPane: @Composable () -> Unit = {
         logState?.let { log ->
@@ -126,6 +176,8 @@ fun TimerScreen(
             }
         }
     }
+
+    TimerDialogs(timerState, summary, presetEditing, timerViewModel, onPresetDone = { presetEditing = null })
 
     val conflict = timerState?.conflict
     val active = timerState?.active
@@ -188,27 +240,69 @@ private fun rememberNow(ticking: Boolean, now: () -> Instant): Instant {
     return current
 }
 
+/** Dialogs shared by the normal and the focus layout. */
 @Composable
-private fun TimerPane(state: TimerUiState, now: Instant, viewModel: TimerViewModel) {
+private fun TimerDialogs(
+    state: TimerUiState?,
+    summary: Activity?,
+    presetEditing: PresetEditing?,
+    viewModel: TimerViewModel,
+    onPresetDone: () -> Unit,
+) {
+    if (presetEditing != null && state != null) {
+        PresetDialog(
+            initial = presetEditing.preset,
+            canDelete = presetEditing.preset != null && state.presets.size > 1,
+            onDismiss = onPresetDone,
+            onSave = { viewModel.savePreset(it, onSaved = onPresetDone) },
+            onDelete = { viewModel.deletePreset(it, onDeleted = onPresetDone) },
+        )
+    }
+    if (summary != null) {
+        SummaryDialog(
+            activity = summary,
+            onSave = { outcome, notes, hide -> viewModel.saveSummary(summary, outcome, notes, hide) },
+            onDismiss = viewModel::dismissSummary,
+        )
+    }
+}
+
+@Composable
+private fun TimerPane(
+    state: TimerUiState,
+    now: Instant,
+    viewModel: TimerViewModel,
+    onEditPreset: (TimerPreset?) -> Unit,
+    onFocus: () -> Unit,
+) {
     val active = state.active
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.cardGap)) {
         if (active != null) {
+            if (active.looksForgotten(now) && !state.forgottenDismissed) {
+                ForgottenTimerCard(
+                    session = active,
+                    now = now,
+                    onEndAt = { viewModel.finishForgottenAt(active, it) },
+                    onFine = { viewModel.dismissForgotten(active) },
+                )
+            }
             ActiveTimerCard(
                 session = active,
                 now = now,
-                pomodoro = viewModel.pomodoro,
                 onPause = { viewModel.pause(active) },
                 onResume = { viewModel.resume(active) },
                 onFinish = { viewModel.finish(active) },
                 onStartBreak = { viewModel.startBreak(active) },
                 onDiscard = { viewModel.discard(active) },
+                onInterruption = { viewModel.markInterruption(active, it) },
+                onFocus = onFocus,
             )
         } else {
             state.next?.let { next ->
                 NextPomodoroCard(
                     next = next,
                     cycle = state.nextCycle,
-                    pomodoro = viewModel.pomodoro,
+                    pomodoro = state.nextPreset?.settings ?: PomodoroSettings(),
                     onStart = viewModel::startNextPomodoro,
                     onEndSeries = viewModel::endSeries,
                 )
@@ -216,7 +310,10 @@ private fun TimerPane(state: TimerUiState, now: Instant, viewModel: TimerViewMod
             SetupCard(
                 setup = state.setup,
                 tasks = state.tasks,
-                pomodoro = viewModel.pomodoro,
+                presets = state.presets,
+                preset = state.preset,
+                onPresetSelected = viewModel::selectPreset,
+                onEditPreset = onEditPreset,
                 onModeSelected = viewModel::selectMode,
                 onMinutesChange = viewModel::setCountdownMinutes,
                 onTitleChange = viewModel::setTitle,

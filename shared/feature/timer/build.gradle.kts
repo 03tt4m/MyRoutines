@@ -15,6 +15,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.compose.material.icons.core)
+            implementation(libs.compose.ui.backhandler)
         }
         getByName("desktopTest").dependencies {
             implementation(libs.sqldelight.sqlite.driver)

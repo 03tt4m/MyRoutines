@@ -1,0 +1,33 @@
+-- What interrupted a session (spec §6 Interruptions). Each row is one pause the user explained.
+-- category: PEOPLE, PHONE, NOTIFICATIONS, PERSONAL, OTHER.
+CREATE TABLE timer_interruption (
+    id TEXT NOT NULL PRIMARY KEY,
+    session_id TEXT NOT NULL REFERENCES timer_session(id),
+    category TEXT NOT NULL,
+    reason TEXT,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    device_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX timer_interruption_session ON timer_interruption(session_id, started_at);
+
+selectForSession:
+SELECT * FROM timer_interruption WHERE session_id = ? ORDER BY started_at;
+
+selectById:
+SELECT * FROM timer_interruption WHERE id = ?;
+
+insert:
+INSERT INTO timer_interruption(id, session_id, category, reason, started_at, device_id, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+closeOpen:
+UPDATE timer_interruption SET ended_at = :endedAt WHERE session_id = :sessionId AND ended_at IS NULL;
+
+setCategory:
+UPDATE timer_interruption SET category = :category, reason = :reason WHERE id = :id;
+
+countForSession:
+SELECT count(*) FROM timer_interruption WHERE session_id = ?;

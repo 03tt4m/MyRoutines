@@ -3,7 +3,6 @@ package it.matteopinna.myroutines.feature.timer.platform
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import kotlinx.coroutines.CoroutineScope
@@ -59,7 +58,7 @@ class TimerActionReceiver : BroadcastReceiver() {
                 PAUSE -> timer.pause(id)
                 RESUME -> timer.resume(id)
                 FINISH -> timer.finish(id)
-                START_BREAK -> timer.startBreak(id, PomodoroSettings())
+                START_BREAK -> timer.startBreak(id)
             }
         }
     }

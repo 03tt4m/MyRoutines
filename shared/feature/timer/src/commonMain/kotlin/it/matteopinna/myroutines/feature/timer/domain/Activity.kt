@@ -32,6 +32,7 @@ data class Activity(
     val outcome: ActivityOutcome,
     val notes: String,
     val corrected: Boolean,
+    val interruptions: Int = 0,
 )
 
 /** Values the user enters when adding or correcting an activity. */

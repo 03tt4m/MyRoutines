@@ -1,10 +1,11 @@
 package it.matteopinna.myroutines.feature.timer.domain
 
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 enum class TimerKind(
-    /** Ends by itself when the target is reached (a countdown, a break). */
+    /** Ends by itself when the target is reached (a countdown, a break), unless a preset says otherwise. */
     val endsAtTarget: Boolean,
     /** Productive time that goes to the Activity Ledger. Breaks do not. */
     val logsActivity: Boolean,
@@ -44,6 +45,14 @@ data class TimerSession(
     val isPaused: Boolean,
     val startedAt: Instant,
     val events: List<TimerEvent>,
+    /** Ends by itself at the target: countdowns, breaks, Pomodoro work with automatic break. */
+    val autoEnd: Boolean = kind.endsAtTarget,
+    /** When it ends by itself, the next Pomodoro phase starts without waiting. */
+    val autoNext: Boolean = false,
+    val presetId: String? = null,
+    val pomodoro: PomodoroSettings = PomodoroSettings(),
+    val notes: String = "",
+    val interruptions: List<Interruption> = emptyList(),
 ) {
     fun elapsedAt(now: Instant): Duration = TimerMath.runningTime(events, now)
 
@@ -51,11 +60,51 @@ data class TimerSession(
     fun remainingAt(now: Instant): Duration? = target?.let { it - elapsedAt(now) }
 
     /** When a self-ending timer reaches its target, if it is running. May be in the future. */
-    fun targetReachedAt(): Instant? = if (kind.endsAtTarget) targetAt() else null
+    fun targetReachedAt(): Instant? = if (autoEnd) targetAt() else null
 
     /** When the target is (or was) reached while running: the moment to alert the user. Null when paused. */
     fun targetAt(): Instant? = if (target != null && !isPaused) TimerMath.instantReaching(events, target) else null
+
+    /** The interruption the user is explaining for the current pause, if any. */
+    val openInterruption: Interruption? get() = interruptions.lastOrNull { it.endedAt == null }
+
+    /** The instant the current pause started, if paused. */
+    val pausedSince: Instant? get() = if (isPaused) events.lastOrNull { it.kind == TimerEventKind.PAUSE }?.at else null
+
+    /** The last recorded command: a retroactive end cannot go before it. */
+    val lastEventAt: Instant get() = events.maxOfOrNull { it.at } ?: startedAt
+
+    /**
+     * A timer that was probably left on (spec §21 forgotten timer). Only a hint for the user:
+     * the app never changes the time by itself.
+     */
+    fun looksForgotten(now: Instant): Boolean {
+        val pausedFor = pausedSince?.let { now - it }
+        val target = target
+        return when {
+            pausedFor != null -> pausedFor > FORGOTTEN_PAUSE
+            autoEnd -> false
+            target != null -> elapsedAt(now) - target > FORGOTTEN_OVERTIME
+            else -> elapsedAt(now) > FORGOTTEN_RUNNING
+        }
+    }
+
+    companion object {
+        val FORGOTTEN_PAUSE: Duration = 8.hours
+        val FORGOTTEN_OVERTIME: Duration = 1.hours
+        val FORGOTTEN_RUNNING: Duration = 4.hours
+    }
 }
+
+enum class InterruptionCategory { PEOPLE, PHONE, NOTIFICATIONS, PERSONAL, OTHER }
+
+data class Interruption(
+    val id: String,
+    val category: InterruptionCategory,
+    val reason: String?,
+    val startedAt: Instant,
+    val endedAt: Instant?,
+)
 
 /** The last ended session, used to offer the next Pomodoro after a break. */
 data class EndedSession(
@@ -64,6 +113,7 @@ data class EndedSession(
     val taskId: String?,
     val seriesId: String?,
     val endedAt: Instant,
+    val presetId: String? = null,
 )
 
 data class TimerRequest(
@@ -73,4 +123,7 @@ data class TimerRequest(
     val target: Duration?,
     val seriesId: String? = null,
     val cycle: Int? = null,
+    val presetId: String? = null,
+    val autoEnd: Boolean = kind.endsAtTarget,
+    val autoNext: Boolean = false,
 )

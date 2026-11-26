@@ -15,7 +15,7 @@ internal class LedgerWriter(
     private val ids: IdGenerator,
     private val clock: Clock,
 ) {
-    fun insert(draft: ActivityDraft, source: ActivitySource, sessionId: String?): String {
+    fun insert(draft: ActivityDraft, source: ActivitySource, sessionId: String?, interruptions: Int = 0): String {
         val id = ids.newId()
         val now = clock.now().toEpochMilliseconds()
         val queries = database.activityEntryQueries
@@ -34,6 +34,7 @@ internal class LedgerWriter(
             device_id = outbox.deviceId(),
             created_at = now,
             updated_at = now,
+            interruptions = interruptions.toLong(),
         )
         recordActivity(id)
         return id

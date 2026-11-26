@@ -17,7 +17,8 @@ CREATE TABLE activity_entry (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    interruptions INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX activity_entry_time ON activity_entry(deleted_at, started_at);
@@ -36,8 +37,12 @@ SELECT * FROM activity_entry WHERE id = ?;
 insert:
 INSERT INTO activity_entry(
     id, source, title, task_id, session_id, started_at, ended_at, duration_ms, pause_ms, outcome, notes,
-    device_id, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    device_id, created_at, updated_at, interruptions
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+annotate:
+UPDATE activity_entry SET outcome = :outcome, notes = :notes, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
 
 update:
 UPDATE activity_entry SET

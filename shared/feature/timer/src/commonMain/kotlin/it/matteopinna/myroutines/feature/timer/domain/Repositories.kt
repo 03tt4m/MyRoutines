@@ -16,11 +16,25 @@ interface TimerRepository {
 
     suspend fun resume(id: String): Outcome<Unit>
 
-    /** Ends the session now; productive kinds are written to the Activity Ledger in the same transaction. */
-    suspend fun finish(id: String): Outcome<Unit>
+    /**
+     * Ends the session now; productive kinds are written to the Activity Ledger in the same transaction.
+     * Returns the ledger entry id, or null when nothing was logged.
+     */
+    suspend fun finish(id: String): Outcome<String?>
 
-    /** Ends a Pomodoro work session and starts its break, atomically. */
-    suspend fun startBreak(workId: String, settings: PomodoroSettings): Outcome<Unit>
+    /**
+     * Ends a forgotten session at [at], an instant the user picked between its last command and now.
+     * The END event keeps its creation time, so the late correction stays visible.
+     */
+    suspend fun finishAt(id: String, at: Instant): Outcome<String?>
+
+    /** Ends a Pomodoro work session and starts the break of its preset, atomically. Returns the ledger id. */
+    suspend fun startBreak(workId: String): Outcome<String?>
+
+    /** Explains the current pause: what interrupted the session. */
+    suspend fun markInterruption(id: String, category: InterruptionCategory, reason: String?): Outcome<Unit>
+
+    suspend fun updateNotes(id: String, notes: String): Outcome<Unit>
 
     /** Throws the session away: nothing goes to the ledger. */
     suspend fun discard(id: String): Outcome<Unit>
@@ -42,6 +56,23 @@ interface ActivityRepository {
     suspend fun delete(id: String): Outcome<Unit>
 
     suspend fun restore(id: String): Outcome<Unit>
+
+    fun observe(id: String): Flow<Activity?>
+
+    /** Sets the outcome and notes right after a session. Not a correction: nothing was recorded before. */
+    suspend fun annotate(id: String, outcome: ActivityOutcome, notes: String): Outcome<Unit>
+}
+
+interface PresetRepository {
+    /** Presets in display order; the built-in ones are created the first time. */
+    fun observeAll(): Flow<List<TimerPreset>>
+
+    suspend fun get(id: String?): TimerPreset
+
+    /** Inserts a new preset (blank id) or updates an existing one. Returns its id. */
+    suspend fun save(preset: TimerPreset): Outcome<String>
+
+    suspend fun delete(id: String): Outcome<Unit>
 }
 
 interface TaskOptions {

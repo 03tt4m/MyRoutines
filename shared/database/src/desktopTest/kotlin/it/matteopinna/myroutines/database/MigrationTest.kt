@@ -30,5 +30,13 @@ class MigrationTest {
                 .executeAsList()
                 .size,
         )
+        assertEquals(0, database.timerPresetQueries.countAll().executeAsOne())
+        assertEquals(
+            0,
+            database.timerInterruptionQueries
+                .selectForSession("none")
+                .executeAsList()
+                .size,
+        )
     }
 }
