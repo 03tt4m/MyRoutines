@@ -19,8 +19,6 @@ import it.matteopinna.myroutines.feature.timer.domain.nextPomodoro
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.conflict_busy
 import it.matteopinna.myroutines.feature.timer.resources.timer_discarded
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -96,24 +94,6 @@ class TimerViewModel(
                 conflict = pendingTask,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
-
-    init {
-        // Self-ending timers end at the exact instant they reach the target, also when that happened
-        // while the app was closed. The wait only decides when the screen learns about it.
-        viewModelScope.launch {
-            var scheduled: Job? = null
-            timer.observeActive().collect { session ->
-                scheduled?.cancel()
-                val reachedAt = session?.targetReachedAt() ?: return@collect
-                scheduled =
-                    launch {
-                        val wait = reachedAt - clock.now()
-                        if (wait.isPositive()) delay(wait)
-                        timer.settle(clock.now())
-                    }
-            }
-        }
-    }
 
     fun selectMode(mode: TimerMode) = setup.update { it.copy(mode = mode) }
 

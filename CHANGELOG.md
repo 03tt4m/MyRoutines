@@ -16,6 +16,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Registro delle sessioni (Activity Ledger): ogni timer chiuso ci finisce con tempo effettivo e pause. Si possono aggiungere sessioni a mano e correggerle; le correzioni conservano i valori originali.
 - "Avvia timer" dall'editor dell'attività. Se c'è già un timer attivo, l'app chiede se fermarlo.
 - Timer nella barra in basso su Android.
+- Android: notifica del timer con il tempo che scorre e i pulsanti Pausa, Riprendi, Inizia la pausa e Ferma. Un allarme esatto avvisa a fine countdown, a fine pausa e quando il Pomodoro raggiunge l'obiettivo, anche ad app chiusa. Dopo un riavvio la notifica torna. Il permesso per le notifiche viene chiesto la prima volta che avvii un timer.
+- Windows: icona nella tray con lo stato del timer e i controlli. Chiudere la finestra lascia l'app nella tray, e per uscire si usa Esci. A fine timer arrivano una notifica e un suono breve.
 - Database versione 3 con migrazione: sessioni timer, eventi, registro e correzioni.
 
 ### Modificato

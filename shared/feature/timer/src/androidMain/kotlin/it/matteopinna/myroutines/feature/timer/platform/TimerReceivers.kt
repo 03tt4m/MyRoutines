@@ -1,0 +1,84 @@
+package it.matteopinna.myroutines.feature.timer.platform
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
+import it.matteopinna.myroutines.feature.timer.domain.TimerKind
+import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.koin.mp.KoinPlatform
+import kotlin.time.Clock
+
+/** Runs [block] off the main thread and keeps the receiver alive until it is done. */
+private fun BroadcastReceiver.work(block: suspend () -> Unit) {
+    val pending = goAsync()
+    CoroutineScope(Dispatchers.IO).launch {
+        try {
+            block()
+        } finally {
+            pending.finish()
+        }
+    }
+}
+
+/** The target is reached: end self-ending timers and alert the user, even if the app was closed. */
+class TimerAlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val koin = KoinPlatform.getKoin()
+        val kind = intent.getStringExtra(EXTRA_KIND)?.let(TimerKind::fromStorage) ?: return
+        val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
+        val minutes = intent.getLongExtra(EXTRA_TARGET_MINUTES, 0)
+        work {
+            val timer = koin.get<TimerRepository>()
+            val surface = koin.get<AndroidTimerSurface>()
+            timer.settle(koin.get<Clock>().now())
+            surface.alert(kind, title, minutes)
+            // A Pomodoro past its target keeps running: redraw it as overtime.
+            surface.show(timer.observeActive().first())
+        }
+    }
+
+    companion object {
+        const val EXTRA_KIND = "kind"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_TARGET_MINUTES = "target_minutes"
+    }
+}
+
+/** Buttons of the ongoing notification. */
+class TimerActionReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val id = intent.getStringExtra(EXTRA_SESSION_ID) ?: return
+        val timer = KoinPlatform.getKoin().get<TimerRepository>()
+        work {
+            when (intent.action) {
+                PAUSE -> timer.pause(id)
+                RESUME -> timer.resume(id)
+                FINISH -> timer.finish(id)
+                START_BREAK -> timer.startBreak(id, PomodoroSettings())
+            }
+        }
+    }
+
+    companion object {
+        const val EXTRA_SESSION_ID = "session_id"
+        const val PAUSE = "it.matteopinna.myroutines.timer.PAUSE"
+        const val RESUME = "it.matteopinna.myroutines.timer.RESUME"
+        const val FINISH = "it.matteopinna.myroutines.timer.FINISH"
+        const val START_BREAK = "it.matteopinna.myroutines.timer.START_BREAK"
+    }
+}
+
+/**
+ * After a reboot or an update the notification and the alarm are gone. Starting the process is enough:
+ * the Application starts the supervisor, which settles the timer and shows it again.
+ */
+class TimerRestoreReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        KoinPlatform.getKoin().get<TimerSupervisor>().start()
+    }
+}

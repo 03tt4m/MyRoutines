@@ -53,4 +53,17 @@ class TimerMathTest {
         val events = listOf(event(TimerEventKind.START, 0), event(TimerEventKind.PAUSE, 10))
         assertNull(TimerMath.instantReaching(events, 25.minutes))
     }
+
+    @Test
+    fun workAlertsAtTargetButOnlyCountdownsEndThere() {
+        val events = listOf(event(TimerEventKind.START, 0))
+
+        fun session(kind: TimerKind, paused: Boolean = false) =
+            TimerSession("s", kind, "", null, 25.minutes, null, null, paused, at(0), events)
+
+        assertEquals(at(25), session(TimerKind.POMODORO_WORK).targetAt())
+        assertNull(session(TimerKind.POMODORO_WORK).targetReachedAt())
+        assertEquals(at(25), session(TimerKind.COUNTDOWN).targetReachedAt())
+        assertNull(session(TimerKind.COUNTDOWN, paused = true).targetAt())
+    }
 }
