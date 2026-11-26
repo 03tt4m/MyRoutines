@@ -115,6 +115,19 @@ data class ReviewStats(
     val averageRatingTenths: Int?,
 )
 
+/** Goals in the period, from their history: what closed, what was resized, what was ticked. */
+data class GoalStats(
+    val active: Int = 0,
+    val completed: List<String> = emptyList(),
+    val abandoned: Int = 0,
+    val resized: Int = 0,
+    val paused: Int = 0,
+    val milestones: List<MilestoneRecord> = emptyList(),
+) {
+    val isEmpty: Boolean
+        get() = completed.isEmpty() && abandoned == 0 && resized == 0 && paused == 0 && milestones.isEmpty()
+}
+
 /** [previous] is the stretch of the period before that [previousTotals] cover (see Statistics.comparable). */
 data class Report(
     val period: Period,
@@ -128,9 +141,12 @@ data class Report(
     val routines: List<RoutineStats>,
     val reviews: ReviewStats,
     val insights: List<Insight>,
+    val goals: GoalStats = GoalStats(),
 ) {
     val previousIsPartial: Boolean get() = previous != period.previous()
 
     val isEmpty: Boolean
-        get() = totals.sessions == 0 && totals.tasksDone == 0 && plan.plannedTasks == 0 && routines.isEmpty()
+        get() =
+            totals.sessions == 0 && totals.tasksDone == 0 && plan.plannedTasks == 0 && routines.isEmpty() &&
+                goals.isEmpty
 }

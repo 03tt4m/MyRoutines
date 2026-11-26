@@ -2,6 +2,7 @@
 <resources>
     <string name="goals_new">Nuovo obiettivo</string>
     <string name="goals_empty">Ancora nessun obiettivo. Creane uno e collegalo a progetti, attività o routine: i progressi arrivano da soli.</string>
+    <string name="today_goals">Obiettivi da seguire</string>
     <string name="goals_open">In corso</string>
     <string name="goals_closed">Chiusi</string>
     <string name="goals_select_hint">Scegli un obiettivo per vedere come sta andando.</string>

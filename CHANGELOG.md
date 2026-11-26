@@ -72,6 +72,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Statistiche: Focus (durata tipica, sessione più lunga, interruzioni all'ora, cause, come sono finite le sessioni), piano contro realtà (blocchi del Planner, attività pianificate, in ritardo, accuratezza delle stime con mediana e sforamenti maggiori), routine e revisioni della giornata.
 - Suggerimenti spiegati: ogni frase dice se è un dato, un'ipotesi o un consiglio, quanto è affidabile e come è stata calcolata. Compaiono solo con dati sufficienti. Si possono nascondere per un periodo, per tipo o del tutto.
 - Le statistiche sono calcolate sul dispositivo, senza telemetria e senza cambiare lo schema del database. Le definizioni delle metriche hanno una versione (1).
+- Oggi: sezione "Obiettivi da seguire" con quelli a rischio o fuori strada e gli obiettivi giornalieri, al massimo tre. Un tocco apre Obiettivi.
+- Statistiche: sezione Obiettivi con obiettivi attivi, raggiunti e lasciati nel periodo, ridimensionamenti, pause e tappe segnate a mano. Le tappe raggiunte dal progresso non compaiono perché non hanno una data salvata.
 
 ### Modificato
 - Il Pomodoro usa il preset scelto invece delle durate fisse. Con la pausa automatica il lavoro finisce allo scadere e la pausa parte subito.
