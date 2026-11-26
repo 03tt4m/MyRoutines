@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.feature.timer.resources.pause
 import it.matteopinna.myroutines.feature.timer.resources.resume
 import it.matteopinna.myroutines.feature.timer.resources.start_break
 import it.matteopinna.myroutines.feature.timer.resources.stop
+import it.matteopinna.myroutines.feature.timer.resources.tray_capture
 import it.matteopinna.myroutines.feature.timer.resources.tray_exit
 import it.matteopinna.myroutines.feature.timer.resources.tray_idle
 import it.matteopinna.myroutines.feature.timer.resources.tray_open
@@ -46,6 +47,7 @@ fun ApplicationScope.TimerTray(
     clock: Clock,
     onOpen: () -> Unit,
     onExit: () -> Unit,
+    onCapture: (() -> Unit)? = null,
 ) {
     val session by surface.active.collectAsState()
     val scope = rememberCoroutineScope()
@@ -71,6 +73,7 @@ fun ApplicationScope.TimerTray(
         onAction = onOpen,
     ) {
         Item(stringResource(Res.string.tray_open), onClick = onOpen)
+        if (onCapture != null) Item(stringResource(Res.string.tray_capture), onClick = onCapture)
         val current = session
         if (current != null) {
             Separator()

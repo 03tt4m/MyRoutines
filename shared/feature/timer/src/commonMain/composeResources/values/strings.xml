@@ -80,6 +80,7 @@
     <string name="channel_running">Timer in corso</string>
     <string name="channel_alerts">Avvisi del timer</string>
     <string name="tray_open">Apri MyRoutines</string>
+    <string name="tray_capture">Annota al volo</string>
     <string name="tray_exit">Esci</string>
     <string name="tray_idle">Nessun timer attivo</string>
     <string name="tray_still_running">MyRoutines resta nella tray</string>

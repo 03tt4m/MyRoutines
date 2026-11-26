@@ -69,6 +69,9 @@ fun TimerScreen(
     startForTaskId: String? = null,
     onStartForTaskHandled: () -> Unit = {},
     onFocusModeChange: (Boolean) -> Unit = {},
+    /** Asks to open Focus on the running timer (global shortcut); ignored when nothing is running. */
+    focusRequest: Boolean = false,
+    onFocusRequestHandled: () -> Unit = {},
     taskChecklist: @Composable (String) -> Unit = {},
 ) {
     val timerViewModel = koinViewModel<TimerViewModel>()
@@ -86,6 +89,14 @@ fun TimerScreen(
         if (startForTaskId != null) {
             timerViewModel.prepareForTask(startForTaskId)
             onStartForTaskHandled()
+        }
+    }
+
+    val hasActive = timerState?.active != null
+    LaunchedEffect(focusRequest, timerState != null, hasActive) {
+        if (focusRequest && timerState != null) {
+            if (hasActive) focusRequested = true
+            onFocusRequestHandled()
         }
     }
 
@@ -228,7 +239,7 @@ fun TimerScreen(
 
 /** Current time for the display only; the timer itself never depends on these ticks. */
 @Composable
-private fun rememberNow(ticking: Boolean, now: () -> Instant): Instant {
+internal fun rememberNow(ticking: Boolean, now: () -> Instant): Instant {
     var current by remember { mutableStateOf(now()) }
     LaunchedEffect(ticking) {
         current = now()

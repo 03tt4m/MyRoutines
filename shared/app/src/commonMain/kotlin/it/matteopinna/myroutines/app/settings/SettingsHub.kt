@@ -76,12 +76,20 @@ import it.matteopinna.myroutines.app.resources.settings_theme_system
 import it.matteopinna.myroutines.app.resources.settings_today_sections
 import it.matteopinna.myroutines.app.resources.settings_today_sections_hint
 import it.matteopinna.myroutines.app.resources.settings_version
+import it.matteopinna.myroutines.app.resources.settings_windows
+import it.matteopinna.myroutines.app.resources.settings_windows_keywords
 import it.matteopinna.myroutines.app.resources.today_section_agenda
 import it.matteopinna.myroutines.app.resources.today_section_events
 import it.matteopinna.myroutines.app.resources.today_section_goals
 import it.matteopinna.myroutines.app.resources.today_section_inbox
 import it.matteopinna.myroutines.app.resources.today_section_routines
+import it.matteopinna.myroutines.app.resources.windows_close
+import it.matteopinna.myroutines.app.resources.windows_mini
+import it.matteopinna.myroutines.app.resources.windows_shortcuts
+import it.matteopinna.myroutines.app.resources.windows_startup
 import it.matteopinna.myroutines.app.settings.backup.BackupSection
+import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
+import it.matteopinna.myroutines.app.windows.WindowsSection
 import it.matteopinna.myroutines.core.storage.SettingScope
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -103,7 +111,8 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
     var query by rememberSaveable { mutableStateOf("") }
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
 
-    val entries = settingsEntries()
+    val windows = LocalWindowsIntegration.current
+    val entries = settingsEntries(windowsAvailable = windows != null)
     val visible = filterEntries(entries, query, showAdvanced)
     val visibleIds = visible.map { it.id }.toSet()
 
@@ -185,6 +194,19 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
                     }
                 }
 
+                SettingsSection.WINDOWS -> {
+                    if (windows != null) {
+                        SectionTitle(Res.string.settings_windows, SettingScope.DEVICE)
+                        WindowsSection(
+                            integration = windows,
+                            showShortcuts = "windows_shortcuts" in visibleIds,
+                            showStartup = "windows_startup" in visibleIds,
+                            showClose = "windows_close" in visibleIds,
+                            showMini = "windows_mini" in visibleIds,
+                        )
+                    }
+                }
+
                 SettingsSection.TASKS -> {
                     OverdueSettingsSection()
                 }
@@ -226,7 +248,7 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
 
 /** All items of the hub with their search text. Titles come from the same strings the rows show. */
 @Composable
-private fun settingsEntries(): List<SettingsEntry> {
+private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
     val appearance = stringResource(Res.string.settings_appearance)
     val appearanceKeywords = stringResource(Res.string.settings_appearance_keywords)
     val theme = stringResource(Res.string.settings_theme)
@@ -238,6 +260,12 @@ private fun settingsEntries(): List<SettingsEntry> {
     val homeKeywords = stringResource(Res.string.settings_home_keywords)
     val startPage = stringResource(Res.string.settings_start_page)
     val sections = stringResource(Res.string.settings_today_sections)
+    val windowsKeywords = stringResource(Res.string.settings_windows_keywords)
+    val windowsTitle = stringResource(Res.string.settings_windows)
+    val windowsShortcuts = stringResource(Res.string.windows_shortcuts)
+    val windowsStartup = stringResource(Res.string.windows_startup)
+    val windowsClose = stringResource(Res.string.windows_close)
+    val windowsMini = stringResource(Res.string.windows_mini)
     val labels = stringResource(Res.string.settings_labels)
     val labelsKeywords = stringResource(Res.string.settings_labels_keywords)
     val overdue = stringResource(Res.string.settings_overdue)
@@ -246,7 +274,39 @@ private fun settingsEntries(): List<SettingsEntry> {
     val remindersKeywords = stringResource(Res.string.settings_reminders_keywords)
     val backup = stringResource(Res.string.backup_title)
     val backupKeywords = stringResource(Res.string.settings_backup_keywords)
-    return remember(appearance, home, overdue, reminders, labels, backup) {
+    return remember(appearance, home, overdue, reminders, labels, backup, windowsAvailable, windowsTitle) {
+        val windowsEntries =
+            if (windowsAvailable) {
+                listOf(
+                    SettingsEntry(
+                        "windows_shortcuts",
+                        SettingsSection.WINDOWS,
+                        windowsShortcuts,
+                        "$windowsTitle $windowsKeywords",
+                    ),
+                    SettingsEntry(
+                        "windows_startup",
+                        SettingsSection.WINDOWS,
+                        windowsStartup,
+                        "$windowsTitle $windowsKeywords",
+                    ),
+                    SettingsEntry(
+                        "windows_close",
+                        SettingsSection.WINDOWS,
+                        windowsClose,
+                        "$windowsTitle $windowsKeywords",
+                    ),
+                    SettingsEntry(
+                        "windows_mini",
+                        SettingsSection.WINDOWS,
+                        windowsMini,
+                        "$windowsTitle $windowsKeywords",
+                        advanced = true,
+                    ),
+                )
+            } else {
+                emptyList()
+            }
         listOf(
             SettingsEntry("theme", SettingsSection.APPEARANCE, theme, "$appearance $appearanceKeywords"),
             SettingsEntry("density", SettingsSection.APPEARANCE, density, "$appearance $appearanceKeywords"),
@@ -270,7 +330,7 @@ private fun settingsEntries(): List<SettingsEntry> {
             SettingsEntry("labels", SettingsSection.LABELS, labels, labelsKeywords),
             SettingsEntry("backup", SettingsSection.BACKUP, backup, backupKeywords),
             SettingsEntry("about", SettingsSection.ABOUT, "", ""),
-        )
+        ) + windowsEntries
     }
 }
 
