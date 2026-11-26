@@ -1,0 +1,41 @@
+# Stato del progetto
+
+Aggiornato: 2026-11-26. Versione in sviluppo: 0.1.0-alpha.1 (Unreleased). Database: versione 9 (ultima migrazione `8.sqm`).
+
+Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
+
+## Fatto (su main)
+
+| Step | Contenuto | PR | DB |
+|---|---|---|---|
+| 1 | Scheletro KMP, moduli, tema, CI | #1 | 1 |
+| 2 | Inbox, Quick Capture, attività, Oggi | #2 | 2 |
+| 3a-c | Timer, Activity Ledger, notifiche Android, tray Windows, preset, Focus, interruzioni | #3-#5 | 3-4 |
+| 4a | Routine: modelli, varianti, esecuzione | #6 | 5 |
+| 5 | Progetti, categorie, tag | #7 | 6 |
+| 6 | Calendario interno (`shared/feature/calendar`) | #8 | 7 |
+| 7 | Planner giornaliero, livelli Essenziale/Normale/Facoltativa | #9 | 8 |
+| 8 | Revisione della giornata, pianificazione della settimana | #10 | 9 |
+
+## Da fare
+
+Step autonomi (non servono dati o account di Matteo):
+
+| Step | Spec | Modulo | Migrazione | Parallelizzabile |
+|---|---|---|---|---|
+| 9 Obiettivi e milestone | §9, C7 | nuovo `shared/feature/goals` | sì, `9.sqm` (DB 10) | sì |
+| 10 Analytics | §10, C8 | nuovo `shared/feature/analytics` | no | sì |
+| 11 Backup ed export locali | §20 | `shared/database` + Impostazioni | no | sì |
+| 12 Promemoria e notifiche di attività ed eventi | §13 | feature esistenti + piattaforme | forse | dopo 9-11 |
+
+Step che richiedono Matteo:
+
+- Sync: progetto Firebase Spark e credenziali per il PoC (§17-18). Mai Blaze, mai Cloud Functions.
+- Google Calendar: client OAuth (§8, §14).
+
+## Regole per i lavori in parallelo
+
+- Una sola migrazione per volta: solo lo step che la dichiara nella tabella aggiunge `N.sqm`. Gli altri non toccano lo schema; se serve, lo dicono prima di farlo.
+- File condivisi dove i conflitti sono attesi e si risolvono facendo merge di main nel branch: `CHANGELOG.md`, `Destination.kt`, `DestinationContent.kt`, strings dell'app, `AppModule`, `settings.gradle.kts`, questo file.
+- Un modulo feature non dipende da un altro (ADR 0002): legge le tabelle altrui dallo schema condiviso. Le scritture condivise stanno in `shared/database` (`ActivityLedger`, `TaskSync`).
+- Prima del merge: CI verde (`spotlessCheck`, `desktopTest`, build Android e desktop), voce nel CHANGELOG, riga aggiornata qui.
