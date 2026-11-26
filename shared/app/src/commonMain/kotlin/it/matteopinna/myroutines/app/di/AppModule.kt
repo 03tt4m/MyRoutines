@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.feature.goals.di.goalsModule
 import it.matteopinna.myroutines.feature.routines.di.routinesModule
 import it.matteopinna.myroutines.feature.tasks.di.tasksModule
 import it.matteopinna.myroutines.feature.timer.di.timerModule
+import it.matteopinna.myroutines.notifications.di.notificationsModule
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -26,6 +27,7 @@ val sharedModules =
     listOf(
         coreModule,
         databaseModule,
+        notificationsModule,
         tasksModule,
         timerModule,
         routinesModule,

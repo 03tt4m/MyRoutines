@@ -8,6 +8,7 @@ kotlin {
             api(projects.shared.core)
             api(projects.shared.database)
             api(projects.shared.designsystem)
+            api(projects.shared.notifications)
             implementation(projects.shared.feature.tasks)
             implementation(projects.shared.feature.timer)
             implementation(projects.shared.feature.routines)

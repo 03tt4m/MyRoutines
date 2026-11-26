@@ -47,6 +47,10 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_notes
 import it.matteopinna.myroutines.feature.tasks.resources.editor_planned
 import it.matteopinna.myroutines.feature.tasks.resources.editor_start_timer
 import it.matteopinna.myroutines.feature.tasks.resources.editor_title
+import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
+import it.matteopinna.myroutines.notifications.domain.ReminderTarget
+import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
+import it.matteopinna.myroutines.notifications.presentation.LiveRemindersField
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -153,6 +157,16 @@ fun TaskEditor(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
+            )
+            LiveRemindersField(
+                target = ReminderTarget(ReminderTargetType.TASK, viewModel.taskId),
+                anchors =
+                    listOfNotNull(
+                        ReminderAnchor.DUE.takeIf { current.dueDate != null },
+                        ReminderAnchor.PLANNED.takeIf { current.plannedDate != null },
+                    ),
+                // Task dates are days: reminders are "the day before at 9:00", never "10 minutes before".
+                timed = { false },
             )
         }
 

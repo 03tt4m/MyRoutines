@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlInboxRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlProjectRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
+import it.matteopinna.myroutines.feature.tasks.data.TaskReminderSource
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
@@ -16,8 +17,10 @@ import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectEdit
 import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayViewModel
+import it.matteopinna.myroutines.notifications.domain.ReminderSource
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val tasksModule =
@@ -25,6 +28,7 @@ val tasksModule =
         single<InboxRepository> { SqlInboxRepository(get(), get(), get(), get(), get()) }
         single { SqlTaskRepository(get(), get(), get(), get(), get()) }
         single<TaskRepository> { get<SqlTaskRepository>() }
+        single { TaskReminderSource(get(), get(), get()) } bind ReminderSource::class
         single<ProjectRepository> { SqlProjectRepository(get(), get(), get(), get(), get(), get()) }
         single<LabelRepository> { SqlLabelRepository(get(), get(), get(), get(), get(), get()) }
         viewModelOf(::QuickCaptureViewModel)

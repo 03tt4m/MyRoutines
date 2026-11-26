@@ -101,8 +101,20 @@ class MigrationTest {
                 .size,
         )
         database.reminderQueries.insert("r1", "TASK", "t1", "DUE", 1440, 540, 0, 1, 1)
-        assertEquals(1, database.reminderQueries.selectActive().executeAsList().size)
-        assertEquals(0, database.quietPeriodQueries.selectActive().executeAsList().size)
+        assertEquals(
+            1,
+            database.reminderQueries
+                .selectActive()
+                .executeAsList()
+                .size,
+        )
+        assertEquals(
+            0,
+            database.quietPeriodQueries
+                .selectActive()
+                .executeAsList()
+                .size,
+        )
         assertEquals(0, database.notificationEntryQueries.countUnread().executeAsOne())
     }
 }

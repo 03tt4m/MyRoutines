@@ -32,6 +32,8 @@ import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectsScr
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
 import it.matteopinna.myroutines.feature.timer.presentation.TimerScreen
+import it.matteopinna.myroutines.notifications.presentation.NotificationCenterScreen
+import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsSection
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -139,6 +141,10 @@ internal fun DestinationContent(
             )
         }
 
+        Destination.NOTIFICATIONS -> {
+            NotificationCenterScreen(title = title, modifier = modifier)
+        }
+
         Destination.ROUTINES -> {
             RoutinesScreen(
                 title = title,
@@ -153,6 +159,7 @@ internal fun DestinationContent(
                 when (destination) {
                     Destination.SETTINGS -> {
                         SettingsScreen(appInfo, appearance, onThemeModeSelected, onAmoledChanged)
+                        NotificationSettingsSection()
                         LabelsManager()
                         BackupSection(Modifier.padding(bottom = AppTheme.spacing.sectionGap))
                     }
