@@ -77,6 +77,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Viste Giorno/3 giorni/Settimana/Mese/Agenda; filtri livelli.
 - [ ] Evento ripetuto: Solo questo / Questo e successivi / Tutti.
 - [ ] Step 19: trascina eventi e blocchi (A dito, W mouse); W Alt+frecce; Annulla.
+- [ ] Step 6b: editor evento sopra un evento Google o un appuntamento: riga rossa, orari liberi proposti (un tocco sposta l'evento), conferma Salva lo stesso; sopra un blocco o una routine solo riga gialla e nessuna conferma.
 - [ ] Step 9d: scheda blocco di un obiettivo: Segna come fatto una volta sola per occorrenza; cambiando tipo il legame si perde.
 - [ ] Google Calendar: vedi §11.
 

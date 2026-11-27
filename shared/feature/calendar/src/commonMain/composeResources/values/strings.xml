@@ -74,6 +74,11 @@
     <string name="event_interval_less">Meno spesso</string>
     <string name="event_interval_more">Più spesso</string>
     <string name="event_overlaps">Si sovrappone a: %1$s</string>
+    <string name="event_conflict_serious">Si sovrappone a un impegno: %1$s</string>
+    <string name="event_conflict_free">Orari liberi della stessa durata</string>
+    <string name="event_conflict_confirm">Salvo sopra un impegno?</string>
+    <string name="event_conflict_confirm_text">Questo orario si sovrappone a %1$s. Puoi salvarlo lo stesso oppure scegliere uno degli orari liberi.</string>
+    <string name="event_conflict_save_anyway">Salva lo stesso</string>
     <string name="event_goal_hint">Il Planner ha messo questo blocco per un obiettivo indietro. Quando l\'hai fatto, segnalo: il tempo conta per l\'obiettivo.</string>
     <string name="event_goal_done">Segna come fatto</string>
     <string name="event_goal_logged">Tempo registrato per l\'obiettivo</string>
