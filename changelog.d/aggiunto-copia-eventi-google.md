@@ -1,0 +1,1 @@
+- Gli eventi di MyRoutines si possono copiare in un calendario Google (Impostazioni > Google Calendar > Copia su Google). Copia un dispositivo alla volta, il primo dell'elenco; se non risponde subentra il successivo.

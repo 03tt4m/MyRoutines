@@ -377,6 +377,8 @@ Le sezioni, nell'ordine in cui compaiono:
    - Collegato: l'account, l'ultimo aggiornamento, le modifiche da mandare a Google e gli eventuali problemi. Se l'accesso scade o lo togli da Google compare di nuovo Collega Google Calendar.
    - Aggiorna ora: non serve di solito, l'app controlla da sola.
    - Calendari: per ognuno Mostra (lo scarica e lo fa vedere), Nel Planner (i suoi impegni occupano tempo), Modificabile dall'app (solo per i calendari dove puoi scrivere) e cosa far vedere: Tutti i dettagli, Solo il titolo, Solo "Occupato". All'inizio sono accesi i calendari che vedi già su Google e nessuno è modificabile: per creare o cambiare eventi Google dall'app accendi Modificabile dall'app sul calendario che ti serve.
+   - Copia su Google (uguale su tutti i dispositivi): scegli il calendario Google dove copiare gli eventi di MyRoutines, oppure Non copiare. Copia anche i blocchi aggiunge i blocchi. Togli le copie da Google spegne la copia e cancella da Google gli eventi copiati.
+   - Chi copia: i dispositivi con Google Calendar collegato, in ordine; le frecce cambiano l'ordine. Copia il primo; se non si fa sentire per il tempo scelto in Passa al successivo dopo (6, 12, 24 o 48 ore), copia il successivo. Accanto a ciascuno: Copia adesso, Di riserva, Non si fa sentire, Non vede il calendario scelto.
    - Modifiche messe da parte: compare se una tua modifica non è arrivata su Google perché nel frattempo l'evento è cambiato o è stato eliminato lì, o perché Google l'ha rifiutata. Riapplica la mia la manda di nuovo, Lascia stare tiene la versione di Google.
    - Scollega: toglie l'accesso e cancella gli eventi Google da questo dispositivo. Su Google non cambia niente. Se ci sono modifiche non ancora inviate l'app lo dice prima.
 3. Aspetto (solo questo dispositivo)
@@ -509,12 +511,13 @@ Percorso: Impostazioni > Account e sincronizzazione.
 Percorso: Impostazioni > Google Calendar.
 
 - Facoltativo e per dispositivo: lo colleghi sul telefono, sul PC o su entrambi. Non dipende dall'account di sincronizzazione e gli eventi Google non passano dal cloud di MyRoutines: ogni dispositivo li prende direttamente da Google.
-- L'app chiede a Google due permessi: vedere l'elenco dei tuoi calendari e leggere e scrivere gli eventi. Scrive solo nei calendari che hai segnato Modificabile dall'app.
+- L'app chiede a Google due permessi: vedere l'elenco dei tuoi calendari e leggere e scrivere gli eventi. Scrive solo nei calendari che hai segnato Modificabile dall'app e in quello scelto per la copia degli eventi di MyRoutines.
 - Gli eventi stanno in una copia sul dispositivo: si vedono anche offline, e le modifiche fatte offline partono quando torna la rete. L'app controlla Google all'apertura, ogni 10 minuti mentre è aperta, pochi secondi dopo una tua modifica e, su Android, quando la riapri. Ad app chiusa non controlla.
 - Scarica gli ultimi tre mesi e poco più di un anno in avanti.
 - Se un evento cambia sia nell'app sia su Google prima che l'app riesca a mandarlo, vince Google e la tua versione resta in Modifiche messe da parte.
 - Gli eventi Google non entrano nei backup e nella sincronizzazione di MyRoutines: dopo un ripristino o su un altro dispositivo si riscaricano da Google.
 - Le API di Google Calendar sono gratuite: nessun costo.
+- Copia su Google: gli eventi di MyRoutines (tipo Evento, e i blocchi se lo scegli) compaiono anche nel calendario Google scelto, con titolo, orari, luogo, note e ripetizione; i promemoria restano quelli dell'app. Margini e spostamenti non si copiano. La copia va in un solo verso: se la cambi su Google, alla modifica successiva nell'app torna come nell'app; se la cancelli su Google, torna alla modifica successiva. Nell'app le copie non compaiono due volte. Copia un dispositivo alla volta, il primo dell'elenco Chi copia che risponde; senza sincronizzazione copia il dispositivo stesso.
 - Finché il progetto Google dell'app è in modalità di prova, Google fa scadere il permesso dopo sette giorni e bisogna ricollegare. Su Android serve l'APK delle release, come per l'accesso.
 
 ### Backup
@@ -532,7 +535,7 @@ Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su f
 
 ## 11. Funzioni non ancora disponibili
 
-- Google Calendar: per ora non si trascinano gli eventi Google, non si cambia una serie intera, non si spostano eventi tra calendari e gli eventi di MyRoutines non si copiano su Google. Ad app chiusa Google Calendar non si aggiorna.
+- Google Calendar: di una serie Google intera non si cambiano gli orari; la copia su Google vale per tutti gli eventi insieme, non per categoria o progetto. Ad app chiusa Google Calendar non si aggiorna e la copia non parte.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
 - Attività: restano per dopo le ricorrenze condizionali e le dipendenze condizionali.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.

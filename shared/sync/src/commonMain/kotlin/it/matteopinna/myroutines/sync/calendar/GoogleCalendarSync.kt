@@ -17,6 +17,9 @@ data class CalendarReport(
     val downloaded: Int,
     val uploaded: Int,
     val conflicts: Int,
+    /** Copies of internal events written to or removed from Google (step 22e). */
+    val copied: Int = 0,
+    val copyRefused: Int = 0,
 )
 
 /** Why a local version was set aside (stored with it in google_event.conflict). */
@@ -32,19 +35,21 @@ internal class GoogleCalendarSync(
     private val api: GoogleCalendarApi,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val copier: GoogleCopier? = null,
 ) {
     private val queries get() = database.googleCalendarQueries
 
     suspend fun run(): CalendarReport {
         refreshCalendars()
         val (uploaded, conflicts) = push()
+        val copies = copier?.run() ?: CopyReport()
         val downloaded =
             queries
                 .selectCalendars()
                 .executeAsList()
                 .filter { it.selected == 1L }
                 .sumOf { download(it) }
-        return CalendarReport(downloaded, uploaded, conflicts)
+        return CalendarReport(downloaded, uploaded, conflicts, copies.copied + copies.removed, copies.refused)
     }
 
     /** The primary calendar's id is the account's address. */

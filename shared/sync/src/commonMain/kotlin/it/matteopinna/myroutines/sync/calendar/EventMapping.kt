@@ -51,7 +51,8 @@ private const val HIDDEN_TYPE = "workingLocation"
 internal fun JsonObject.toRemoteEvent(): RemoteEvent? {
     val id = string("id") ?: return null
     val cancelled = string("status") == "cancelled"
-    if (cancelled) return cancelledEvent(id)
+    // Copies of the app's own events are already shown as internal events.
+    if (cancelled || EventCopies.isCopy(id)) return cancelledEvent(id)
     val type = string("eventType") ?: "default"
     if (type == HIDDEN_TYPE) return cancelledEvent(id)
     val start = this["start"] as? JsonObject ?: return null
