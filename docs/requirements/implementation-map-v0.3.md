@@ -1,6 +1,6 @@
 # Mappa di implementazione rispetto alla specifica v0.3
 
-Aggiornata: 2026-11-27. Riferimento di codice: `main` a `99367913e39bfe4683fe3ce1636e0f73f2942848` (DB 19, migrazione `18.sqm`). Le PR #43–#57 risultano integrate; le PR aperte non contano come funzionalità presenti su main. Le PR aperte non contano come funzionalità presenti su main.
+Aggiornata: 2026-11-27. Riferimento di codice: `main` a `99367913e39bfe4683fe3ce1636e0f73f2942848` (DB 19, migrazione `18.sqm`). Le PR #43–#57 risultano integrate; le PR aperte non contano come funzionalità presenti su main.
 
 ## Come leggere questo documento
 
