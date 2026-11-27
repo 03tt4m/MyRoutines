@@ -52,7 +52,7 @@ Step che richiedono Matteo:
 
 Seguiti di Google Calendar (ADR 0008): orari di una serie intera, regole di copia per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
 
-Seguiti della sync (ADR 0007, "Conseguenze"): il segnale realtime facoltativo della PR #46 è già su main; restano revoca remota dei dispositivi, merge per campo e cifratura end-to-end da valutare.
+Seguiti della sync (ADR 0007, "Conseguenze"): il segnale realtime facoltativo della PR #46 è già su main; l'elenco dei dispositivi si ripulisce a mano e al logout (branch `codex/device-list-cleanup`, non è una revoca di accesso: una revoca vera richiede un backend, fuori dai vincoli Spark); restano merge per campo e cifratura end-to-end da valutare, e il timer multi-dispositivo (ADR 0009 proposto, in carico a Claude).
 
 Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 

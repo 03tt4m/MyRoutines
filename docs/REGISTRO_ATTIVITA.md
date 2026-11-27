@@ -15,4 +15,5 @@ Registro delle attività concluse e da fare. Ogni voce indica il proprio autore 
 ## Da fare
 
 - **Autore/referente: Matteo, da assegnare —** selezionare il prossimo gruppo e fare QA locale dei flussi pendenti indicati in `docs/STATO.md`, inclusi sync, realtime, notifiche, Google Calendar, widget e funzioni Windows; registrare prove ed esiti.
-- **Autore/referente: Matteo, da assegnare —** definire semantica offline e multi-dispositivo per avvio, pausa, stop e conflitti del timer, poi pianificare l'implementazione.
+- **Autore/referente: Claude (assegnato da Matteo il 2026-11-27) —** timer multi-dispositivo: regole per avvio, pausa, stop, transizioni automatiche, uso offline e comandi concorrenti in `docs/adr/0009-timer-multi-dispositivo.md` (proposto, da approvare), poi implementazione e test.
+- **Decisa — revoca dei dispositivi (Matteo con Codex, 2026-11-27):** non serve come funzione di sicurezza; basta tenere ordinato l'elenco ("rimuovi dalla lista", fatto in `ad411b8`). Una revoca vera per dispositivo richiede un'autorità server ed è fuori dai vincoli (Spark, niente Cloud Functions). Uno storico dei dispositivi rimossi si aggiunge solo se servirà.
