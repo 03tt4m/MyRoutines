@@ -167,6 +167,14 @@ Percorso: Pianificazione > Attività. Su Android è anche nella barra in basso.
 
 Elenco di tutte le attività, diviso in sezioni: In ritardo, Oggi, Appena possibile, Prossime, Senza data, Completate.
 
+Viste, sotto il campo in alto:
+- Tutte: ogni attività, anche quelle completate.
+- Pronte: quello che puoi fare adesso. Escluse le attività In attesa, Delegate, Bloccate, Sospese e quelle che aspettano un'attività obbligatoria non ancora finita.
+- In attesa: attività In attesa o Delegate.
+- Bloccate: attività segnate come Bloccata oppure ferme su un'attività obbligatoria non ancora finita.
+
+Le viste si combinano con i filtri per progetto e tag. Le sezioni restano le stesse.
+
 Aggiungere: scrivi nel campo in alto (Cosa devi fare?) e conferma.
 
 Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto all'elenco. L'editor ha questi campi:

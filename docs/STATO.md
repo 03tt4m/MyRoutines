@@ -14,6 +14,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 4a | Routine: modelli, varianti, esecuzione | #6 | 5 |
 | 5 | Progetti, categorie, tag | #7 | 6 |
 | 6 | Calendario interno (`shared/feature/calendar`) | #8 | 7 |
+| 6b | Conflitti di orario nell'editor degli eventi: Grave o Lieve, anche con eventi Google e routine, fino a tre orari liberi della stessa durata, conferma prima di salvare sopra un impegno (`TimeConflicts`) | #72 | 20 |
 | 7 | Planner giornaliero, livelli Essenziale/Normale/Facoltativa | #9 | 8 |
 | 8 | Revisione della giornata, pianificazione della settimana | #10 | 9 |
 | 9 | Obiettivi e tappe (`shared/feature/goals`): progresso dal registro, previsione, rischio spiegato, storico | #13 | 10 |
@@ -24,6 +25,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 14 | Ricerca universale e Command Palette (Ctrl+K su Windows) | #19 | 10 |
 | 16 | Impostazioni cercabili, temi (anche AMOLED), densità, Home personalizzabile; KeyValueStore con scope DEVICE/SHARED | #23 | 10 |
 | 12 | Promemoria su attività, eventi e routine, ore di silenzio, centro notifiche (`shared/notifications`, ADR 0005) | #21 | 11 |
+| 2b | Viste della lista Attività: Tutte, Pronte, In attesa, Bloccate (spec §3 Views), combinabili con i filtri per progetto e tag; nessuna migrazione | da integrare | 20 |
 | 13 | Attività ricorrenti, dipendenze, gestione del ritardo (ADR 0006) | #29 | 12 |
 | 17 | Android: widget Oggi, Timer e Annota, riquadri Impostazioni rapide (Timer, Focus, Annota), scorciatoie statiche e dinamiche, condivisione verso l'Inbox (RemoteViews, nessuna nuova dipendenza) | #25 | 12 |
 | 18 | Windows: scorciatoie globali, avvio con il sistema, chiusura configurabile, mini finestra (ADR 0005) | #26 | 12 |
@@ -58,7 +60,7 @@ Step che richiedono Matteo:
 
 - Google Calendar per l'uso continuo: pubblicare la schermata di consenso "In production" (`docs/setup-account.md` §3.3, altrimenti il consenso scade dopo 7 giorni) e controllare che Google Calendar API sia abilitata nel progetto.
 
-Seguiti di Google Calendar (ADR 0008): regole di ripetizione con conteggio o posizioni nel mese, regole di copia per entità/categoria/progetto, copia da Google verso l'app, routine sul calendario Google e proposte alternative ai conflitti di orario.
+Seguiti di Google Calendar (ADR 0008): regole di ripetizione con conteggio o posizioni nel mese, regole di copia per entità/categoria/progetto, copia da Google verso l'app, routine sul calendario Google; le proposte alternative ai conflitti di orario sono nell'editor degli eventi interni (step 6b), restano la scheda degli eventi Google e il trascinamento.
 
 Seguiti della sync (ADR 0007, "Conseguenze"): il segnale realtime facoltativo della PR #46 è già su main; l'elenco dei dispositivi si ripulisce a mano e al logout (PR #62, non è una revoca di accesso: una revoca vera richiede un backend, fuori dai vincoli Spark); il timer multi-dispositivo (ADR 0009) è su main dalla PR #62; restano merge per campo e cifratura end-to-end da valutare.
 
