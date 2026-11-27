@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.isMovable
 import it.matteopinna.myroutines.feature.calendar.domain.movedBy
@@ -20,12 +21,44 @@ import kotlin.math.roundToInt
 /** Moves an event after a drag or an accessibility action and offers "Annulla". Shared by Calendar and Planner. */
 internal class EventMover(
     private val events: EventRepository,
+    private val google: GoogleEventRepository,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
 ) {
     fun move(item: CalendarItem, days: Int, minutes: Int) {
-        val ref = item.ref as? ItemRef.Event ?: return
         if (!item.isMovable || (days == 0 && minutes == 0)) return
+        when (val ref = item.ref) {
+            is ItemRef.Event -> moveEvent(ref, days, minutes)
+            is ItemRef.Google -> moveGoogle(ref, days, minutes)
+            else -> Unit
+        }
+    }
+
+    /** Written to the cache at once and sent to Google by the calendar sync, like an edit (ADR 0008). */
+    private fun moveGoogle(ref: ItemRef.Google, days: Int, minutes: Int) {
+        scope.launch {
+            val before = google.observe(ref.id).first()
+            if (before == null || !before.editable || before.guests > 0) return@launch
+            val after = before.event.movedBy(days, minutes)
+            val error: AppError? = after.validate()
+            if (error != null) {
+                queue.reportFailure(Outcome.Failure(error))
+                return@launch
+            }
+            val saved = google.update(ref.id, after)
+            if (saved is Outcome.Success) {
+                queue.send(
+                    UserMessage(Res.string.event_moved, undo = {
+                        scope.launch { queue.reportFailure(google.update(ref.id, before.event)) }
+                    }),
+                )
+            } else {
+                queue.reportFailure(saved)
+            }
+        }
+    }
+
+    private fun moveEvent(ref: ItemRef.Event, days: Int, minutes: Int) {
         scope.launch {
             val before = events.observe(ref.id).first()
             if (before == null || before.recurrence.repeats) return@launch

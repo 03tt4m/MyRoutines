@@ -8,9 +8,18 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 
-/** What dragging (or an accessibility action) can move: single events and blocks, not series or other layers. */
+/**
+ * What dragging (or an accessibility action) can move: single events and blocks, not series or other layers.
+ * A Google event moves only when [CalendarItem.editable]; an occurrence of a Google series moves alone, as in
+ * its editor (ADR 0008).
+ */
 val CalendarItem.isMovable: Boolean
-    get() = ref is ItemRef.Event && !recurring && type in MOVABLE_TYPES
+    get() =
+        when (ref) {
+            is ItemRef.Event -> !recurring && type in MOVABLE_TYPES
+            is ItemRef.Google -> editable
+            else -> false
+        }
 
 private val MOVABLE_TYPES = setOf(ItemType.EVENT, ItemType.BLOCK, ItemType.BUFFER, ItemType.TRAVEL)
 

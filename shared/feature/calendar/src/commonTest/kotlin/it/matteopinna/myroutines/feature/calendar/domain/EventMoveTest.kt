@@ -76,6 +76,10 @@ class EventMoveTest {
         assertFalse(item(ItemType.EVENT, ItemRef.Event("e", day), recurring = true).isMovable)
         assertFalse(item(ItemType.PLANNED_TASK, ItemRef.Task("t")).isMovable)
         assertFalse(item(ItemType.ACTIVITY, ItemRef.Activity("a")).isMovable)
+        val google = item(ItemType.GOOGLE, ItemRef.Google("g"))
+        assertFalse(google.isMovable)
+        assertTrue(google.copy(editable = true).isMovable)
+        assertTrue(google.copy(editable = true, recurring = true).isMovable)
     }
 
     @Test
