@@ -41,7 +41,7 @@ private class FakeGoogle {
     var expireTokens = false
     val calendars =
         mutableListOf(
-            calendar("me@gmail.com", "Matteo", "owner", primary = true, selected = true),
+            calendar("calendar-owner@example.com", "Matteo", "owner", primary = true, selected = true),
             calendar("it.italian#holiday", "Festività", "reader", primary = false, selected = false),
         )
 

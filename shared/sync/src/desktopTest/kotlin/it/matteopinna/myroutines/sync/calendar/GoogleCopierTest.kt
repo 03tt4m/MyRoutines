@@ -149,12 +149,12 @@ class GoogleCopierTest {
     @Test
     fun copiesOnceAndSkipsWhatDidNotChange() =
         runTest {
-            calendar("me@gmail.com")
+            calendar("calendar-owner@example.com")
             event()
-            enable("me@gmail.com")
+            enable("calendar-owner@example.com")
 
             assertEquals(1, copier.run().copied)
-            val sent = google.events.getValue("me@gmail.com" to googleId)
+            val sent = google.events.getValue("calendar-owner@example.com" to googleId)
             assertEquals("Lezione", sent["summary"]!!.jsonPrimitive.content)
             assertEquals("2026-11-30T09:00:00", sent["start"]!!.jsonObject["dateTime"]!!.jsonPrimitive.content)
             val rules = sent["recurrence"]!!.jsonArray.map { it.jsonPrimitive.content }
@@ -170,7 +170,7 @@ class GoogleCopierTest {
             assertEquals(0, copier.run().copied)
             assertEquals(calls, google.calls)
             assertEquals(
-                "me@gmail.com",
+                "calendar-owner@example.com",
                 database.googleCopyQueries
                     .selectCopy(eventId)
                     .executeAsOne()
@@ -181,9 +181,9 @@ class GoogleCopierTest {
     @Test
     fun aSecondDeviceCopyingTheSameEventReplacesItInsteadOfDuplicating() =
         runTest {
-            calendar("me@gmail.com")
+            calendar("calendar-owner@example.com")
             event()
-            enable("me@gmail.com")
+            enable("calendar-owner@example.com")
             copier.run()
             // The link has not arrived yet on the other device: it inserts again, gets 409 and replaces.
             database.googleCopyQueries.markCopyDeleted(clock.millis, eventId)
@@ -215,7 +215,7 @@ class GoogleCopierTest {
             assertEquals(
                 "Lezione spostata",
                 google.events
-                    .getValue("me@gmail.com" to googleId)["summary"]!!
+                    .getValue("calendar-owner@example.com" to googleId)["summary"]!!
                     .jsonPrimitive.content,
             )
         }
@@ -223,10 +223,10 @@ class GoogleCopierTest {
     @Test
     fun deletedEventsAndRemovedCopiesLeaveGoogle() =
         runTest {
-            calendar("me@gmail.com")
+            calendar("calendar-owner@example.com")
             event()
             event(id = "0193a1b2-c3d4-7e5f-8a9b-000000000001", title = "Margine", kind = "BUFFER")
-            enable("me@gmail.com")
+            enable("calendar-owner@example.com")
             copier.run()
             assertEquals(1, google.events.size)
 
@@ -239,9 +239,9 @@ class GoogleCopierTest {
     @Test
     fun removingCopiesEmptiesGoogleAndEndsTheCleanup() =
         runTest {
-            calendar("me@gmail.com")
+            calendar("calendar-owner@example.com")
             event()
-            enable("me@gmail.com")
+            enable("calendar-owner@example.com")
             copier.run()
 
             settings.put(CopySettings.CALENDAR, "")
@@ -255,9 +255,9 @@ class GoogleCopierTest {
     @Test
     fun onlyTheElectedDeviceCopiesButEveryDeviceAnnouncesItself() =
         runTest {
-            calendar("me@gmail.com")
+            calendar("calendar-owner@example.com")
             event()
-            enable("me@gmail.com")
+            enable("calendar-owner@example.com")
             // Another device, first in the order and alive: it copies, this one waits.
             database.googleCopyQueries.upsertDevice("primary", "PC", "Windows 11", 1, clock.millis)
             settings.put(CopySettings.ORDER, "primary")
@@ -313,7 +313,7 @@ class EventCopiesTest {
     @Test
     fun weeklySeriesStartsOnAChosenDayAndAllDayEndsTheNextDay() {
         // 29 November 2026 is a Sunday, not among Monday and Friday: Google would count it, so the copy starts Monday.
-        val copy = EventCopies.copyOf(source, "me@gmail.com", includeBlocks = false)!!
+        val copy = EventCopies.copyOf(source, "calendar-owner@example.com", includeBlocks = false)!!
         assertEquals(
             "2026-11-30",
             copy.body["start"]!!
