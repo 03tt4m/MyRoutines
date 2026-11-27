@@ -7,7 +7,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 ## Lavoro in corso
 
 - **ChatGPT Codex — PR #46, branch `codex/realtime-sync-signal`**: segnale realtime tra dispositivi via Firebase Realtime Database SSE; Firestore rimane autorevole. CI verde su lint, desktop e Android; test manuale dopo la configurazione RTDB.
-- **Claude Code**: Google Calendar (step 22) completato e unito in PR #47. Alla ripresa di eventuali lavori paralleli, riallineare il branch a `main`.
+- **Claude Code**: Google Calendar (step 22) completato e unito in PR #47; PR #48 ha allineato la mappa e lo stato su main. Riallineare a `main` prima di riprendere eventuali lavori paralleli.
 
 ## Fatto (su main)
 
@@ -90,7 +90,7 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 
 - Formato delle notifiche di ritardo (PR #43): provare riepilogo e notifica singola, apertura diretta dell'attività, azione Completa su Android, ore di silenzio e caso senza attività in ritardo.
 - Step 21b: modifica da un widget ad app chiusa, in modalità aereo poi rete; controllo che la periodica parta (adb shell cmd jobscheduler o log "Sync"). Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
-- PR #46: configurare RTDB e provare la modifica da un dispositivo e la ricezione/aggiornamento con app attiva sull'altro; ripetere con URL non configurato per verificare il fallback periodico. Android ad app chiusa resta coperto da WorkManager.
+- PR #46: configurare RTDB e provare una modifica su un dispositivo e la ricezione/pull Firestore con l'app attiva sull'altro; ripetere senza URL per verificare il fallback. Android ad app chiusa resta coperto da WorkManager.
 - Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
 
 - Step 12: promemoria Android ad app chiusa e schermo spento, dopo un riavvio, azioni Completa e Rinvia dalla notifica; toast e suono dalla tray su Windows.

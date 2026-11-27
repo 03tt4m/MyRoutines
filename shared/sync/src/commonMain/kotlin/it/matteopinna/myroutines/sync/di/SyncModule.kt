@@ -2,9 +2,6 @@ package it.matteopinna.myroutines.sync.di
 
 import it.matteopinna.myroutines.sync.auth.FirebaseAuth
 import it.matteopinna.myroutines.sync.auth.SessionTokens
-import it.matteopinna.myroutines.sync.remote.FirebaseRealtimeSyncSignal
-import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
-import it.matteopinna.myroutines.sync.remote.createRealtimeHttpClient
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarApi
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
@@ -14,8 +11,11 @@ import it.matteopinna.myroutines.sync.engine.SyncEngine
 import it.matteopinna.myroutines.sync.presentation.CalendarAccountViewModel
 import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 import it.matteopinna.myroutines.sync.remote.CloudStore
+import it.matteopinna.myroutines.sync.remote.FirebaseRealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.FirestoreCloudStore
+import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.createHttpClient
+import it.matteopinna.myroutines.sync.remote.createRealtimeHttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
