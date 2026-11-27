@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import it.matteopinna.myroutines.android.MainActivity
+import it.matteopinna.myroutines.feature.tasks.domain.InboxSource
 
 /** PendingIntents shared by widgets and tiles. */
 internal object QuickIntents {
@@ -35,11 +36,14 @@ internal object QuickIntents {
             FLAGS,
         )
 
-    fun capture(context: Context): PendingIntent =
+    fun capture(context: Context, source: InboxSource): PendingIntent =
         PendingIntent.getActivity(
             context,
             REQUEST_CAPTURE,
-            Intent(context, CaptureActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            Intent(context, CaptureActivity::class.java)
+                .putExtra(CaptureActivity.EXTRA_SOURCE, source.storedValue)
+                .setData(Uri.parse("myroutines://capture/${source.storedValue}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             FLAGS,
         )
 
