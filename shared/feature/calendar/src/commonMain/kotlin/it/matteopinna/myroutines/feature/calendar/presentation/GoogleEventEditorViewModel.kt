@@ -95,6 +95,15 @@ class GoogleEventEditorViewModel(
         )
     }
 
+    private val mutableWholeSeries = MutableStateFlow(false)
+
+    /** For an occurrence: the change goes to the whole series (title, place and notes only). */
+    val wholeSeries: StateFlow<Boolean> = mutableWholeSeries
+
+    fun setWholeSeries(whole: Boolean) {
+        mutableWholeSeries.value = whole
+    }
+
     fun setTargetCalendar(calendarId: String) {
         mutableTargetCalendar.value = calendarId
     }
@@ -113,6 +122,8 @@ class GoogleEventEditorViewModel(
             val outcome =
                 if (isNew) {
                     repository.create(newCalendarId, current)
+                } else if (mutableWholeSeries.value && mutableStored.value?.occurrence == true) {
+                    repository.updateSeries(eventId, current)
                 } else {
                     repository.update(eventId, current, mutableTargetCalendar.value)
                 }

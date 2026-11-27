@@ -41,7 +41,8 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 
 ## Lavoro Claude in corso
 
-Nessuno su branch. Ultimi integrati: 9c (#49), 22b (#50), 22c (#52, DB 16). In attesa di decisione di Matteo: blocchi del Planner per obiettivi senza attività aperte (collegamento evento-obiettivo) e copia degli eventi interni su Google (quale dispositivo copia).
+- **Step 22d — titolo, luogo e note di una serie Google (seguito ADR 0008):** scelta Solo questa volta / Tutta la serie nella scheda di un'occorrenza; migrazione `16.sqm` (DB 17, `google_event.series`). Branch `claude/project-thread-i4eh1n`; PR da aprire.
+- Decisi da Matteo il 2026-11-27, da fare dopo: blocchi del Planner legati all'obiettivo (colonna `goal_id` sugli eventi, sincronizzata; il tempo nel blocco conta per l'obiettivo) e copia degli eventi interni su Google da tutti i dispositivi con legame sincronizzato (serve un disegno contro i doppioni nell'ADR 0008).
 
 ## Passaggio di consegne tra agenti
 

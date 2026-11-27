@@ -1,0 +1,2 @@
+-- Step 22d: a pending change to an occurrence that applies to its whole Google series (title, place, notes).
+ALTER TABLE google_event ADD COLUMN series INTEGER NOT NULL DEFAULT 0;

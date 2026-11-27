@@ -42,7 +42,10 @@
     <string name="local_calendar">Solo MyRoutines</string>
     <string name="google_read_only">Questo evento si cambia solo da Google Calendar: il calendario è in sola lettura per l\'app, oppure l\'evento è di qualcun altro.</string>
     <string name="google_masked">I dettagli sono nascosti dalle impostazioni di questo calendario.</string>
-    <string name="google_occurrence">Fa parte di una serie: la modifica vale solo per questa volta. La serie intera si cambia da Google Calendar.</string>
+    <string name="google_scope_once">Solo questa volta</string>
+    <string name="google_scope_series">Tutta la serie</string>
+    <string name="google_series_hint">Titolo, luogo e note cambiano in tutta la serie, tranne le volte modificate a parte. Gli orari della serie si cambiano da Google Calendar.</string>
+    <string name="google_occurrence">La modifica vale solo per questa volta.</string>
     <string name="google_open">Apri in Google Calendar</string>
     <plurals name="google_guests_title">
         <item quantity="one">C\'è un invitato</item>

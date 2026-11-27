@@ -160,9 +160,14 @@ internal class GoogleCalendarSync(
                     queries.markMoved(etag, row.id)
                     row = row.copy(etag = etag, moved_from_calendar_id = null)
                 }
+                val series = row.recurring_id?.takeIf { row.series == 1L }
                 return try {
                     val patched =
-                        api.patch(row.calendar_google_id, googleId, row.etag, row.fields().toGoogleBody(), notify)
+                        if (series != null) {
+                            patchSeries(row, series, notify)
+                        } else {
+                            api.patch(row.calendar_google_id, googleId, row.etag, row.fields().toGoogleBody(), notify)
+                        }
                     if (patched == null) {
                         // Deleted on Google: the deletion wins, the local version is kept for the user.
                         detach(row.id, row.fields(), row.pending)
@@ -191,6 +196,23 @@ internal class GoogleCalendarSync(
                 }
             }
         }
+    }
+
+    /**
+     * Title, place and notes on the series itself, with its current etag: Google updates every occurrence
+     * that has no change of its own.
+     */
+    private suspend fun patchSeries(row: SelectGooglePending, seriesId: String, notify: Boolean): JsonObject? {
+        val master = api.event(row.calendar_google_id, seriesId) ?: return null
+        val body =
+            buildJsonObject {
+                put("summary", row.title)
+                put("description", row.notes)
+                put("location", row.location)
+            }
+        api.patch(row.calendar_google_id, seriesId, master.string("etag"), body, notify) ?: return null
+        // The occurrence changed with its series: read it back for its new etag and link.
+        return api.event(row.calendar_google_id, row.google_id ?: return null)
     }
 
     /**
