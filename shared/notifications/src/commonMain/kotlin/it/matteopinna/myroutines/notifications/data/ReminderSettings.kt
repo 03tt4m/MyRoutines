@@ -49,14 +49,14 @@ class ReminderSettings(
             store.observe(KEY_EVENT_DEFAULT),
             store.observe(KEY_OVERDUE_MINUTE),
             store.observe(KEY_OVERDUE_MODE),
-        ) { enabled, minute, snooze, eventDefault, overdueMinute, overdueMode ->
+        ) { values ->
             ReminderPreferences(
-                enabled = enabled?.toBooleanStrictOrNull() ?: true,
-                defaultMinute = minute?.toIntOrNull() ?: ReminderPreferences.DEFAULT_MINUTE,
-                snoozeMinutes = snooze?.toIntOrNull() ?: ReminderPreferences.DEFAULT_SNOOZE,
-                eventDefaultMinutes = eventDefault?.toIntOrNull(),
-                overdueMinute = overdueMinute?.toIntOrNull(),
-                overdueMode = OverdueNotificationMode.fromStorage(overdueMode),
+                enabled = values[0]?.toBooleanStrictOrNull() ?: true,
+                defaultMinute = values[1]?.toIntOrNull() ?: ReminderPreferences.DEFAULT_MINUTE,
+                snoozeMinutes = values[2]?.toIntOrNull() ?: ReminderPreferences.DEFAULT_SNOOZE,
+                eventDefaultMinutes = values[3]?.toIntOrNull(),
+                overdueMinute = values[4]?.toIntOrNull(),
+                overdueMode = OverdueNotificationMode.fromStorage(values[5]),
             )
         }
 
