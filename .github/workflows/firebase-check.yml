@@ -1,0 +1,59 @@
+name: Verifica Firebase
+
+# Controlla che i secret MYROUTINES_* esistano e puntino allo stesso progetto Firebase.
+# Non stampa i valori: solo esiti e il numero del progetto (che non è segreto).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/firebase-check.yml
+      - firebase/**
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PROJECT_ID: ${{ secrets.MYROUTINES_FIREBASE_PROJECT_ID }}
+      API_KEY: ${{ secrets.MYROUTINES_FIREBASE_API_KEY }}
+      WEB_CLIENT_ID: ${{ secrets.MYROUTINES_GOOGLE_WEB_CLIENT_ID }}
+      DESKTOP_CLIENT_ID: ${{ secrets.MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID }}
+      DESKTOP_CLIENT_SECRET: ${{ secrets.MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET }}
+    steps:
+      - name: Secret presenti
+        run: |
+          for name in PROJECT_ID API_KEY WEB_CLIENT_ID DESKTOP_CLIENT_ID DESKTOP_CLIENT_SECRET; do
+            if [ -n "${!name}" ]; then echo "$name: presente"; else echo "$name: MANCA"; fi
+          done
+          [ -n "$PROJECT_ID" ] && [ -n "$API_KEY" ] && [ -n "$WEB_CLIENT_ID" ]
+
+      - name: Coerenza del progetto
+        run: |
+          set -o pipefail
+          web_number="${WEB_CLIENT_ID%%-*}"
+          [[ "$WEB_CLIENT_ID" == *.apps.googleusercontent.com ]] || { echo "Web client ID: formato inatteso"; exit 1; }
+          if [ -n "$DESKTOP_CLIENT_ID" ]; then
+            desktop_number="${DESKTOP_CLIENT_ID%%-*}"
+            [ "$desktop_number" = "$web_number" ] && echo "Client desktop: stesso progetto del web client" \
+              || { echo "Client desktop: progetto diverso dal web client"; exit 1; }
+          fi
+          config=$(curl -sS "https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=$API_KEY")
+          number=$(echo "$config" | jq -r '.projectId // empty')
+          [ -n "$number" ] || { echo "API key non valida o Authentication non attivo:"; echo "$config" | jq -c '.error.message // .'; exit 1; }
+          echo "Numero di progetto dalla API key: $number"
+          [ "$number" = "$web_number" ] && echo "Web client ID: stesso progetto della API key" \
+            || { echo "Web client ID: progetto $web_number, API key: progetto $number"; exit 1; }
+          echo "$config" | jq -r '.authorizedDomains[]?' | grep -qx "$PROJECT_ID.firebaseapp.com" \
+            && echo "Project ID: coerente con la API key" \
+            || { echo "Project ID: non corrisponde ai domini autorizzati della API key"; exit 1; }
+
+      - name: Firestore raggiungibile e regole chiuse
+        run: |
+          code=$(curl -sS -o body.json -w '%{http_code}' \
+            "https://firestore.googleapis.com/v1/projects/$PROJECT_ID/databases/(default)/documents/users/verifica?key=$API_KEY")
+          echo "HTTP $code: $(jq -r '.error.status // "ok"' body.json)"
+          # Senza accesso le regole devono rifiutare: 403 vuol dire database presente e regole attive.
+          [ "$code" = "403" ]

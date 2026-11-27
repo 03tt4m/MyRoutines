@@ -1,0 +1,246 @@
+package it.matteopinna.myroutines.sync.engine
+
+import it.matteopinna.myroutines.database.sync.ConflictReason
+import it.matteopinna.myroutines.database.sync.ConflictSide
+import it.matteopinna.myroutines.database.sync.RemoteChange
+import it.matteopinna.myroutines.database.sync.SyncRow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class SyncEngineTest {
+    private val cloud = FakeCloud()
+    private val clock = TestClock()
+    private val phone = SyncTestDevice("phone", cloud, clock)
+    private val pc = SyncTestDevice("pc", cloud, clock)
+
+    @Test
+    fun aChangeOnOneDeviceReachesTheOther() =
+        runTest {
+            phone.createProject("p1", "Tesi")
+            phone.engine.run()
+            pc.engine.run()
+
+            assertEquals("Tesi", pc.projectName("p1"))
+            assertEquals(0, phone.pending())
+        }
+
+    @Test
+    fun theFirstSyncUploadsDataCreatedBeforeSignIn() =
+        runTest {
+            phone.createProject("p1", "Palestra", record = false)
+
+            val report = phone.engine.run()
+
+            assertEquals(1, report.uploaded)
+            assertEquals(
+                "Palestra",
+                cloud
+                    .row("project", "p1")
+                    ?.row
+                    ?.get("name")
+                    ?.let { (it as JsonPrimitive).content },
+            )
+        }
+
+    @Test
+    fun aRestoreUploadsEverythingAgain() =
+        runTest {
+            phone.createProject("p1", "Palestra")
+            phone.engine.run()
+            val before = cloud.writes
+            phone.database.appSettingQueries.upsert("sync.full_resync_required", "true", 0)
+
+            phone.engine.run()
+
+            // The cloud already holds the same version, so nothing is written twice.
+            assertEquals(before, cloud.writes)
+            assertTrue(!phone.rows.fullResyncRequested())
+        }
+
+    @Test
+    fun theMostRecentEditWinsAndTheOtherIsKeptAside() =
+        runTest {
+            phone.createProject("p1", "Tesi")
+            phone.engine.run()
+            pc.engine.run()
+
+            clock.millis += 1_000
+            phone.renameProject("p1", "Tesi magistrale")
+            clock.millis += 1_000
+            pc.renameProject("p1", "Tesi triennale")
+
+            phone.engine.run()
+            pc.engine.run()
+            phone.engine.run()
+
+            assertEquals("Tesi triennale", phone.projectName("p1"))
+            assertEquals("Tesi triennale", pc.projectName("p1"))
+            val kept =
+                pc.rows
+                    .observeConflicts()
+                    .first()
+                    .single()
+            assertEquals(ConflictSide.REMOTE, kept.loser)
+            assertEquals(ConflictReason.CONCURRENT_EDIT, kept.reason)
+            assertEquals("Tesi magistrale", kept.title)
+        }
+
+    @Test
+    fun aLocalEditThatLosesCanBeRestored() =
+        runTest {
+            phone.createProject("p1", "Tesi")
+            phone.engine.run()
+            pc.engine.run()
+
+            clock.millis += 1_000
+            phone.renameProject("p1", "Vecchio nome")
+            clock.millis += 1_000
+            pc.renameProject("p1", "Nome nuovo")
+            pc.engine.run()
+            phone.engine.run()
+
+            val lost =
+                phone.rows
+                    .observeConflicts()
+                    .first()
+                    .single()
+            assertEquals(ConflictSide.LOCAL, lost.loser)
+            assertEquals("Nome nuovo", phone.projectName("p1"))
+
+            clock.millis += 1_000
+            phone.rows.restore(lost.id)
+            phone.engine.run()
+            pc.engine.run()
+
+            assertEquals("Vecchio nome", pc.projectName("p1"))
+            assertTrue(
+                phone.rows
+                    .observeConflicts()
+                    .first()
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun anOlderCopyWrittenLateToTheCloudIsRepaired() =
+        runTest {
+            phone.createProject("p1", "A")
+            phone.engine.run()
+            pc.engine.run()
+            val stale = cloud.row("project", "p1")!!
+            clock.millis += 1_000
+            pc.renameProject("p1", "B")
+            pc.engine.run()
+            // A slow device overwrites the cloud with the old copy after the pc uploaded the new one.
+            cloud.push("user-1", "token", "slow-device", 0, listOf(stale))
+
+            phone.engine.run()
+            pc.engine.run()
+            phone.engine.run()
+
+            assertEquals("B", phone.projectName("p1"))
+            assertEquals("B", (cloud.row("project", "p1")!!.row["name"] as JsonPrimitive).content)
+        }
+
+    @Test
+    fun deletionsTravelAsTombstones() =
+        runTest {
+            phone.createProject("p1", "Da cancellare")
+            phone.engine.run()
+            pc.engine.run()
+            clock.millis += 1_000
+            phone.deleteProject("p1")
+            phone.engine.run()
+            pc.engine.run()
+
+            assertTrue(
+                pc.database.projectQueries
+                    .selectById("p1")
+                    .executeAsOne()
+                    .deleted_at != null,
+            )
+        }
+
+    @Test
+    fun aChildWithoutItsParentIsSetAside() {
+        val orphan =
+            SyncRow(
+                table = "checklist_item",
+                id = "c1",
+                updatedAt = 5,
+                version = 1,
+                deleted = false,
+                row =
+                    buildJsonObject {
+                        put("id", "c1")
+                        put("task_id", "missing-task")
+                        put("title", "Comprare il latte")
+                        put("done", 0)
+                        put("position", 0)
+                        put("created_at", 5)
+                        put("updated_at", 5)
+                        put("version", 1)
+                    },
+            )
+
+        val report = phone.rows.apply(listOf(RemoteChange(orphan, "other")))
+
+        assertEquals(1, report.conflicts)
+        assertNull(
+            phone.database.checklistItemQueries
+                .selectById("c1")
+                .executeAsOneOrNull(),
+        )
+    }
+
+    @Test
+    fun deviceLocalAndUnknownTablesAreNotSynced() {
+        val synced = phone.rows.syncedTables()
+        assertTrue("task" in synced && "project" in synced && "timer_session" in synced)
+        assertTrue("notification_entry" !in synced && "sync_outbox" !in synced && "task_state_change" !in synced)
+
+        val unknown = SyncRow("not_a_table", "x", 1, 1, false, buildJsonObject { put("id", "x") })
+        assertEquals(1, phone.rows.apply(listOf(RemoteChange(unknown, "other"))).skipped)
+    }
+
+    @Test
+    fun onlySharedSettingsTravel() =
+        runTest {
+            phone.database.appSettingQueries.upsert("home.start_page", "PLANNER", clock.millis)
+            phone.database.appSettingQueries.upsert("appearance.theme_mode", "DARK", clock.millis)
+
+            phone.engine.run()
+            pc.engine.run()
+
+            assertEquals(
+                "PLANNER",
+                pc.database.appSettingQueries
+                    .selectValue("home.start_page")
+                    .executeAsOneOrNull(),
+            )
+            assertNull(
+                pc.database.appSettingQueries
+                    .selectValue("appearance.theme_mode")
+                    .executeAsOneOrNull(),
+            )
+        }
+
+    @Test
+    fun theDeviceIsRegistered() =
+        runTest {
+            phone.engine.run()
+            assertEquals(
+                "phone",
+                cloud.devices.values
+                    .single()
+                    .name,
+            )
+        }
+}

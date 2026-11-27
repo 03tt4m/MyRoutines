@@ -1,0 +1,26 @@
+-- Device-local progress of the cloud sync (ADR 0007): which account, and where the download stopped.
+CREATE TABLE sync_state (
+    singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
+    account_id TEXT NOT NULL,
+    cursor_time TEXT,
+    cursor_name TEXT,
+    schema_version INTEGER NOT NULL,
+    last_success_at INTEGER,
+    updated_at INTEGER NOT NULL
+);
+
+select:
+SELECT * FROM sync_state WHERE singleton = 1;
+
+start:
+INSERT OR REPLACE INTO sync_state(singleton, account_id, cursor_time, cursor_name, schema_version, last_success_at, updated_at)
+VALUES (1, ?, NULL, NULL, ?, NULL, ?);
+
+saveCursor:
+UPDATE sync_state SET cursor_time = ?, cursor_name = ?, updated_at = ? WHERE singleton = 1;
+
+markSuccess:
+UPDATE sync_state SET last_success_at = ?, updated_at = ? WHERE singleton = 1;
+
+clear:
+DELETE FROM sync_state;

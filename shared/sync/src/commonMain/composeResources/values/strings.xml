@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_title">Account e sincronizzazione</string>
+    <string name="sync_not_configured">Questa versione dell\'app non ha la configurazione del cloud. I dati restano su questo dispositivo.</string>
+    <string name="sync_signed_out_hint">Accedi con Google per avere gli stessi dati sul telefono e sul PC. Senza accesso l\'app funziona lo stesso, solo su questo dispositivo.</string>
+    <string name="sync_session_expired">La sessione è scaduta. Accedi di nuovo per riprendere la sincronizzazione: i dati su questo dispositivo sono al sicuro.</string>
+    <string name="sync_sign_in">Accedi con Google</string>
+    <string name="sync_signing_in">Accesso in corso…</string>
+    <string name="sync_sign_in_failed">Accesso non riuscito: %1$s</string>
+    <string name="sync_signed_in_as">Accesso con %1$s</string>
+    <string name="sync_now">Sincronizza ora</string>
+    <string name="sync_sign_out">Esci</string>
+    <string name="sync_sign_out_title">Uscire dall\'account?</string>
+    <string name="sync_sign_out_text">La sincronizzazione si ferma su questo dispositivo. I dati restano qui; quando accedi di nuovo vengono uniti a quelli nel cloud. Le modifiche non ancora inviate partono al prossimo accesso.</string>
+    <string name="sync_cancel">Annulla</string>
+    <string name="sync_running">Sincronizzazione in corso…</string>
+    <string name="sync_never">Non ancora sincronizzato</string>
+    <string name="sync_last">Ultima sincronizzazione: %1$s</string>
+    <string name="sync_pending">Modifiche da inviare: %1$d</string>
+    <string name="sync_all_sent">Tutte le modifiche sono nel cloud</string>
+    <string name="sync_problem_offline">Nessuna connessione. Riprovo da solo appena torna la rete.</string>
+    <string name="sync_problem_quota">Per oggi è finita la quota gratuita del cloud. Riprende da sola alle %1$s; intanto lavori in locale come sempre.</string>
+    <string name="sync_problem_server">Il cloud ha risposto con un errore. Riprovo tra poco.</string>
+    <string name="sync_problem_local">Non sono riuscito a unire i dati scaricati. Riprovo tra poco; i dati locali non sono cambiati.</string>
+    <string name="sync_done">Sincronizzazione completata</string>
+    <string name="sync_conflicts_title">Versioni messe da parte</string>
+    <string name="sync_conflicts_hint">Quando lo stesso elemento cambia su due dispositivi vince la modifica più recente. L\'altra versione resta qui: puoi ripristinarla o ignorarla.</string>
+    <string name="sync_conflict_local">La tua modifica su questo dispositivo</string>
+    <string name="sync_conflict_remote">La modifica arrivata da un altro dispositivo</string>
+    <string name="sync_conflict_constraint">Non applicata: esiste già un elemento uguale</string>
+    <string name="sync_conflict_parent">Non applicata: manca l\'elemento a cui appartiene</string>
+    <string name="sync_restore">Ripristina</string>
+    <string name="sync_dismiss">Ignora</string>
+    <string name="sync_dismiss_all">Ignora tutte</string>
+    <string name="sync_restored">Versione ripristinata</string>
+    <string name="sync_devices">Dispositivi collegati</string>
+    <string name="sync_devices_show">Mostra i dispositivi</string>
+    <string name="sync_devices_error">Non riesco a leggere l\'elenco dei dispositivi adesso.</string>
+    <string name="sync_this_device">questo dispositivo</string>
+    <string name="sync_device_seen">ultima sincronizzazione %1$s</string>
+    <string name="sync_untitled">Senza titolo</string>
+</resources>

@@ -45,4 +45,23 @@ class SqlKeyValueStoreTest {
         }
         assertEquals(1, database.syncOutboxQueries.countPending().executeAsOne())
     }
+
+    @Test
+    fun onlySharedKeysAreQueuedForSync() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val outbox = DeviceIdentityFactory.outbox(database, IdGenerator { "device" }, Clock.System)
+            val store =
+                SqlKeyValueStore(
+                    database,
+                    Clock.System,
+                    AppDispatchers(dispatcher, dispatcher, dispatcher),
+                    outbox,
+                ) { setOf("home.start_page") }
+
+            store.put("home.start_page", "PLANNER")
+            store.put("appearance.theme_mode", "DARK")
+
+            assertEquals(1, database.syncOutboxQueries.countPending().executeAsOne())
+        }
 }

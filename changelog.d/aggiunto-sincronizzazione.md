@@ -1,0 +1,4 @@
+- Sincronizzazione tra telefono e PC con l'account Google, in Impostazioni > Account e sincronizzazione: le modifiche partono da sole, offline restano in coda, al primo accesso i dati si uniscono a quelli del cloud.
+- Quando lo stesso elemento cambia su due dispositivi vince la modifica più recente; l'altra resta in "Versioni messe da parte" e si può ripristinare.
+- Elenco dei dispositivi collegati, con l'ultima sincronizzazione di ciascuno.
+- Le impostazioni segnate "uguale su tutti i dispositivi" (Home, attività in ritardo, suggerimenti delle statistiche) ora lo sono davvero.
