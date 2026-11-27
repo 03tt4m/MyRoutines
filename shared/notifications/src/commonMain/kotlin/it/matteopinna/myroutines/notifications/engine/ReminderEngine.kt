@@ -109,7 +109,7 @@ class ReminderEngine internal constructor(
                         occurrenceKey = item.key,
                         reminderId = item.reminder.id,
                     )
-                } + listOfNotNull(overdueDigest(since, now, preferences.overdueMinute, zone, quietNow))
+                } + listOfNotNull(overdueNotifications(since, now, preferences.overdueMinute, preferences.overdueMode, zone, quietNow))
             val written =
                 database.write(dispatchers) {
                     val inserted = center.insertWithin(fresh, now)
@@ -133,30 +133,51 @@ class ReminderEngine internal constructor(
      * The daily summary of late tasks, when its time fell within this pass. The key holds the day, so it
      * arrives once a day whatever the number of passes; with nothing late, nothing arrives.
      */
-    private suspend fun overdueDigest(
+    private suspend fun overdueNotifications(
         since: Instant,
         now: Instant,
         minute: Int?,
+        mode: it.matteopinna.myroutines.notifications.data.OverdueNotificationMode,
         zone: TimeZone,
         quietNow: Boolean,
-    ): NewNotification? {
-        val source = overdue ?: return null
-        if (minute == null) return null
+    ): List<NewNotification> {
+        val source = overdue ?: return emptyList()
+        if (minute == null) return emptyList()
         val today = now.toLocalDateTime(zone).date
         val at = today.atTime(timeOfDay(minute)).toInstant(zone)
-        if (at <= since || at > now) return null
-        val titles = source.overdueTitles(today)
-        if (titles.isEmpty()) return null
-        return NewNotification(
-            kind = NotificationKind.REMINDER,
-            title = ReminderLabels.overdueTitle(titles.size),
-            body = ReminderLabels.overdueBody(titles),
-            dueAt = at,
-            link = LinkTarget.TASK,
-            targetId = null,
-            silent = quietNow || now - at > LATE,
-            occurrenceKey = "overdue@$today",
-        )
+        if (at <= since || at > now) return emptyList()
+        val tasks = source.overdueTasks(today).distinctBy { it.id }
+        if (tasks.isEmpty()) return emptyList()
+        val silent = quietNow || now - at > LATE
+        return when (mode) {
+            it.matteopinna.myroutines.notifications.data.OverdueNotificationMode.SUMMARY ->
+                listOf(
+                    NewNotification(
+                        kind = NotificationKind.REMINDER,
+                        title = ReminderLabels.overdueTitle(tasks.size),
+                        body = ReminderLabels.overdueBody(tasks.map { it.title }),
+                        dueAt = at,
+                        link = LinkTarget.TASK,
+                        targetId = null,
+                        silent = silent,
+                        occurrenceKey = "overdue@$today",
+                    ),
+                )
+
+            it.matteopinna.myroutines.notifications.data.OverdueNotificationMode.INDIVIDUAL ->
+                tasks.map { task ->
+                    NewNotification(
+                        kind = NotificationKind.REMINDER,
+                        title = task.title,
+                        body = ReminderLabels.overdueTaskBody(task, today),
+                        dueAt = at,
+                        link = LinkTarget.TASK,
+                        targetId = task.id,
+                        silent = silent,
+                        occurrenceKey = "overdue@${task.id}@$today",
+                    )
+                }
+        }
     }
 
     private fun nextDigestAt(now: Instant, minute: Int, zone: TimeZone): Instant {
