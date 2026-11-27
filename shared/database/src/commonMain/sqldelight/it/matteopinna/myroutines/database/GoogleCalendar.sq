@@ -49,6 +49,7 @@ CREATE TABLE google_event (
     conflict TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
+    moved_from_calendar_id TEXT,
     UNIQUE (calendar_id, google_id)
 );
 
@@ -110,8 +111,9 @@ selectSyncedGoogleIds:
 SELECT id, google_id FROM google_event WHERE calendar_id = ? AND pending IS NULL AND google_id IS NOT NULL;
 
 selectGooglePending:
-SELECT e.*, c.google_id AS calendar_google_id, c.writable, c.access_role
+SELECT e.*, c.google_id AS calendar_google_id, c.writable, c.access_role, s.google_id AS source_calendar_google_id
 FROM google_event e JOIN google_calendar c ON c.id = e.calendar_id
+LEFT JOIN google_calendar s ON s.id = e.moved_from_calendar_id
 WHERE e.pending IS NOT NULL
 ORDER BY e.updated_at;
 
@@ -140,6 +142,27 @@ UPDATE google_event
 SET title = ?, notes = ?, location = ?, start_at = ?, end_at = ?, start_date = ?, end_date = ?, time_zone = ?,
     pending = ?, updated_at = ?
 WHERE id = ?;
+
+-- Moves the event to another calendar at once. An event already on Google remembers the calendar it is on
+-- there until the calendar sync moves it; going back to that calendar cancels the move.
+moveLocal:
+UPDATE google_event
+SET calendar_id = :calendar_id,
+    moved_from_calendar_id = CASE
+        WHEN google_id IS NULL OR coalesce(moved_from_calendar_id, calendar_id) = :calendar_id THEN NULL
+        ELSE coalesce(moved_from_calendar_id, calendar_id)
+    END,
+    pending = CASE WHEN google_id IS NULL THEN 'CREATE' ELSE 'UPDATE' END,
+    updated_at = :updated_at
+WHERE id = :id;
+
+markMoved:
+UPDATE google_event SET moved_from_calendar_id = NULL, etag = ? WHERE id = ?;
+
+-- Google refused the move: the event goes back to the calendar it is on there.
+revertMove:
+UPDATE google_event SET calendar_id = moved_from_calendar_id, moved_from_calendar_id = NULL
+WHERE id = ? AND moved_from_calendar_id IS NOT NULL;
 
 setPending:
 UPDATE google_event SET pending = ?, updated_at = ? WHERE id = ?;

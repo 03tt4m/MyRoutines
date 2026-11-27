@@ -41,7 +41,8 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 
 ## Lavoro Claude in corso
 
-Nessuno. Ultimi integrati: step 9c (#49) e 22b (#50).
+- **Step 22c — spostare un evento Google tra calendari (seguito ADR 0008):** scelta del calendario nella scheda dell'evento, `events.move` nella sync. Migrazione `15.sqm` (DB 16, colonna `google_event.moved_from_calendar_id`). Branch `claude/project-thread-i4eh1n`; PR da aprire.
+- Dopo: blocchi del Planner per obiettivi senza attività aperte, poi copia degli eventi interni su Google.
 
 ## Passaggio di consegne tra agenti
 

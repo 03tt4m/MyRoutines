@@ -109,9 +109,10 @@ internal class GoogleCalendarSync(
         return uploaded to conflicts
     }
 
-    private suspend fun pushOne(row: SelectGooglePending): PushResult {
-        val notify = row.guests > 0
-        val googleId = row.google_id
+    private suspend fun pushOne(pendingRow: SelectGooglePending): PushResult {
+        val notify = pendingRow.guests > 0
+        val googleId = pendingRow.google_id
+        var row = pendingRow
         when (row.pending) {
             PENDING_CREATE -> {
                 val created = api.insert(row.calendar_google_id, row.fields().toGoogleBody(), notify)
@@ -136,6 +137,28 @@ internal class GoogleCalendarSync(
                 if (googleId == null) {
                     queries.setPending(PENDING_CREATE, row.updated_at, row.id)
                     return pushOne(row.copy(pending = PENDING_CREATE))
+                }
+                val source = row.source_calendar_google_id
+                if (row.moved_from_calendar_id != null && source != null) {
+                    val moved =
+                        try {
+                            api.move(source, googleId, row.calendar_google_id, notify)
+                        } catch (error: CloudException.Server) {
+                            if (error.status !in CLIENT_ERRORS) throw error
+                            // Google will not move it (no permission on one of the calendars): it stays where it is.
+                            queries.revertMove(row.id)
+                            setAside(row, ConflictReason.REFUSED_BY_GOOGLE)
+                            queries.setPending(null, row.updated_at, row.id)
+                            row.moved_from_calendar_id?.let(queries::resetSyncState)
+                            return PushResult.CONFLICT
+                        }
+                    if (moved == null) {
+                        detach(row.id, row.fields(), row.pending)
+                        return PushResult.CONFLICT
+                    }
+                    val etag = moved.toRemoteEvent()?.etag
+                    queries.markMoved(etag, row.id)
+                    row = row.copy(etag = etag, moved_from_calendar_id = null)
                 }
                 return try {
                     val patched =

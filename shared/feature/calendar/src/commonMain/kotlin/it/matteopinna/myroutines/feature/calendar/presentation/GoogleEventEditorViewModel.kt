@@ -57,6 +57,11 @@ class GoogleEventEditorViewModel(
     private val mutableDraft = MutableStateFlow<CalendarEvent?>(null)
     val draft: StateFlow<CalendarEvent?> = mutableDraft
 
+    private val mutableTargetCalendar = MutableStateFlow<String?>(null)
+
+    /** Where an existing event goes on save: its own calendar unless the user picked another one. */
+    val targetCalendar: StateFlow<String?> = mutableTargetCalendar
+
     val calendars: StateFlow<List<GoogleCalendarRef>> =
         repository
             .observeWritableCalendars()
@@ -70,6 +75,7 @@ class GoogleEventEditorViewModel(
                 val event = repository.observe(eventId).first()
                 mutableStored.value = event
                 mutableDraft.value = event?.event
+                mutableTargetCalendar.value = event?.calendar?.id
             }
         }
     }
@@ -89,6 +95,10 @@ class GoogleEventEditorViewModel(
         )
     }
 
+    fun setTargetCalendar(calendarId: String) {
+        mutableTargetCalendar.value = calendarId
+    }
+
     fun update(transform: (CalendarEvent) -> CalendarEvent) = mutableDraft.update { it?.let(transform) }
 
     fun setAllDay(allDay: Boolean) = update { it.withAllDay(allDay) }
@@ -104,7 +114,7 @@ class GoogleEventEditorViewModel(
                 if (isNew) {
                     repository.create(newCalendarId, current)
                 } else {
-                    repository.update(eventId, current)
+                    repository.update(eventId, current, mutableTargetCalendar.value)
                 }
             when (outcome) {
                 is Outcome.Success -> onSaved()
