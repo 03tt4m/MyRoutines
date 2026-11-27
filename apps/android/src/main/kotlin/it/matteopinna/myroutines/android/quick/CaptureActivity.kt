@@ -52,9 +52,14 @@ class CaptureActivity : ComponentActivity() {
 
     private fun captureSource(): InboxSource =
         when {
-            intent.action == ACTION_SHORTCUT_CAPTURE -> InboxSource.ANDROID_SHORTCUT
-            else -> InboxSource.values().firstOrNull { it.storedValue == intent.getStringExtra(EXTRA_SOURCE) }
-                ?: InboxSource.QUICK_CAPTURE
+            intent.action == ACTION_SHORTCUT_CAPTURE -> {
+                InboxSource.ANDROID_SHORTCUT
+            }
+
+            else -> {
+                InboxSource.values().firstOrNull { it.storedValue == intent.getStringExtra(EXTRA_SOURCE) }
+                    ?: InboxSource.QUICK_CAPTURE
+            }
         }
 
     companion object {
