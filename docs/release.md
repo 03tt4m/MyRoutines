@@ -18,7 +18,7 @@ L'MSI Windows non è firmato, per evitare costi. SmartScreen mostrerà l'avviso 
 ## Per ogni rilascio
 
 1. Scegliere i contenuti e i gate di rilascio con Matteo. Aprire una branch release dal `main` aggiornato.
-2. Aggiornare `myroutines.version` in `gradle.properties`. Da Git Bash unire i frammenti con `scripts/release-changelog.sh <versione> [AAAA-MM-GG]`; controllare `CHANGELOG.md`, `docs/STATO.md` e i test manuali ancora pendenti.
+2. Aggiornare `myroutines.version` in `gradle.properties`. Da Git Bash unire i frammenti con `scripts/release-changelog.sh <versione> [AAAA-MM-GG]`; controllare `CHANGELOG.md`, `docs/STATO.md` e le prove manuali pendenti in `docs/QA-manuale.md`.
 3. Sul PC Windows eseguire i controlli locali completi descritti in `docs/WORKFLOW_LOCALE.md`; generare:
    - APK firmato con `./gradlew :apps:android:assembleRelease`;
    - MSI con `./gradlew :apps:desktop:packageMsi`;

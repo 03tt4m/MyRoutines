@@ -1,6 +1,6 @@
-# Personal Productivity Ecosystem — Master Specification v0.2 Expanded
+# Archived: Personal Productivity Ecosystem — Master Specification v0.2
 
-**Status:** Expanded reconstruction of the detailed requirements interview. This is the authoritative working baseline; technical decisions remain subject to Phase 0 validation.
+**Status:** Storica e superata dalla baseline v0.3. Conservata per riferimento; non usarla per nuove decisioni o implementazioni. La baseline attuale è `../../requirements/spec_v0.3.md`.
 
 **Principle:** Maximum useful functionality, minimum unnecessary complexity. No mandatory tutorials, intrusive onboarding, decorative features, or needless complexity.
 
@@ -976,27 +976,6 @@ The product is successful if it:
 13. Advanced capabilities optional.
 14. Codebase maintainable/documented/testable.
 15. Can evolve without implementing future features prematurely.
-
-## 30. Implementation agent instructions
-
-This is the product baseline, not proof of implementation.
-
-Before coding:
-1. Read spec and ADRs.
-2. Inspect repository/current state.
-3. Identify module/dependencies.
-4. Propose a vertical slice with acceptance criteria.
-5. Respect local-first/free-only/privacy/modularity/recovery.
-6. Validate technical assumptions with PoCs.
-7. No paid services, telemetry, mandatory AI, or unapproved architecture changes.
-8. Keep UI simple by default.
-9. Preserve data and test migrations/recovery.
-10. Run tests.
-11. Review diff.
-12. Update docs/ADRs.
-13. Report completed/tested/untested/uncertain/deferred honestly.
-
-Do not implement everything at once. Use roadmap, dependencies, feature lifecycle, validation, and vertical slices.
 
 ## Appendix — Decision coverage
 

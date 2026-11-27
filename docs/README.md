@@ -25,3 +25,7 @@ Questa pagina indica quale documento consultare e quale fonte fa fede. Le istruz
 | [Stile UI](design/linee-guida-stile.md) | Convenzioni visive e di testo. |
 
 La directory `changelog.d/` contiene frammenti per le modifiche non ancora incluse in una release; `CHANGELOG.md` è lo storico pubblicato e si aggiorna durante il rilascio.
+
+## Archivio
+
+La [specifica v0.2](archive/requirements/spec_v0.2.md) è conservata solo come riferimento storico. Per il lavoro corrente usare la v0.3.

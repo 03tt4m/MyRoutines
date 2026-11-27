@@ -265,5 +265,5 @@ Mai provato su Windows reale.
 
 ## 16. Chiusura
 
-- [ ] Annota i risultati in `docs/REGISTRO_ATTIVITA.md`; il coordinatore aggiorna "Test manuali pendenti" in `docs/STATO.md`.
+- [ ] Annota l'esito in questa checklist e riassumilo in `docs/REGISTRO_ATTIVITA.md`; `docs/STATO.md` resta allineato a `main`.
 - [ ] Problemi trovati → apri una task con perimetro e criteri (non fix in blocco).
