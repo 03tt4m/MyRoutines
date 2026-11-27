@@ -93,6 +93,8 @@ data class TimerUiState(
     val preset: TimerPreset?,
     /** The user said a long-running timer is fine: do not ask again for this session. */
     val forgottenDismissed: Boolean,
+    /** Other sessions still open, after offline starts on two devices (ADR 0009): the user decides about each. */
+    val others: List<TimerSession> = emptyList(),
 ) {
     /** The preset of the Pomodoro offered in [next]. */
     val nextPreset: TimerPreset? get() = presets.firstOrNull { it.id == next?.presetId } ?: preset
@@ -118,9 +120,15 @@ class TimerViewModel(
     private val presetState =
         combine(presets.observeAll(), settings.observe(KEY_LAST_PRESET)) { all, lastId -> all to lastId }
 
+    private val activeAndOthers =
+        combine(timer.observeActive(), timer.observeOthers()) { active, others ->
+            active to
+                others
+        }
+
     val state: StateFlow<TimerUiState?> =
-        combine(timer.observeActive(), timer.observeLastEnded(), tasks, presetState, local) {
-            active,
+        combine(activeAndOthers, timer.observeLastEnded(), tasks, presetState, local) {
+            (active, others),
             last,
             openTasks,
             (allPresets, lastPresetId),
@@ -139,6 +147,7 @@ class TimerViewModel(
                 presets = allPresets,
                 preset = allPresets.firstOrNull { it.id == chosenId } ?: allPresets.firstOrNull(),
                 forgottenDismissed = active != null && active.id == ui.dismissedForgotten,
+                others = others,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
@@ -295,6 +304,10 @@ class TimerViewModel(
                 is Outcome.Failure -> queue.send(UserMessage(Res.string.error_forgotten_time))
             }
         }
+
+    /** Ends another open session at its last command: no time is added for when nobody was looking (ADR 0009). */
+    fun finishAtLastCommand(session: TimerSession) =
+        viewModelScope.launch { afterEnd(timer.finishAt(session.id, session.lastEventAt)) }
 
     fun dismissForgotten(session: TimerSession) = local.update { it.copy(dismissedForgotten = session.id) }
 

@@ -36,6 +36,7 @@ class SyncRows internal constructor(
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
     private val sharedSettings: () -> Set<String>,
+    private val reconcilers: () -> List<SyncReconciler> = { emptyList() },
 ) {
     private val tables = SqliteTables(driver)
     private val deviceId: String by lazy { deviceIdentity.deviceId() }
@@ -108,6 +109,7 @@ class SyncRows internal constructor(
         var conflicts = 0
         var skipped = 0
         val touched = mutableSetOf<String>()
+        val written = mutableMapOf<String, MutableSet<String>>()
         database.transaction {
             tables.execute("PRAGMA defer_foreign_keys = ON")
             for (change in changes) {
@@ -121,12 +123,14 @@ class SyncRows internal constructor(
                     MergeResult.APPLIED -> {
                         applied++
                         touched += remote.table
+                        written.getOrPut(remote.table) { mutableSetOf() } += remote.id
                     }
 
                     MergeResult.CONFLICT_APPLIED -> {
                         applied++
                         conflicts++
                         touched += remote.table
+                        written.getOrPut(remote.table) { mutableSetOf() } += remote.id
                     }
 
                     MergeResult.CONFLICT_KEPT -> {
@@ -139,6 +143,7 @@ class SyncRows internal constructor(
                 }
             }
             conflicts += removeOrphans()
+            if (written.isNotEmpty()) reconcilers().forEach { it.afterApply(written) }
         }
         if (touched.isNotEmpty()) driver.notifyListeners(*(touched + NOTIFIED).toTypedArray())
         return ApplyReport(applied, conflicts, skipped)

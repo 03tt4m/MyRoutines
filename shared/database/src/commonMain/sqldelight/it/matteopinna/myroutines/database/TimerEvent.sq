@@ -12,7 +12,7 @@ CREATE TABLE timer_event (
 CREATE INDEX timer_event_session ON timer_event(session_id, at);
 
 selectForSession:
-SELECT * FROM timer_event WHERE session_id = ? ORDER BY at, created_at;
+SELECT * FROM timer_event WHERE session_id = ? ORDER BY at, id;
 
 insert:
 INSERT OR IGNORE INTO timer_event(id, session_id, kind, at, device_id, created_at) VALUES (?, ?, ?, ?, ?, ?);

@@ -293,6 +293,8 @@ Focus. Il pulsante Focus nasconde la navigazione e lascia sullo schermo solo la 
 
 Timer dimenticato. Se un timer resta acceso troppo a lungo, l'app lo nota e ti chiede quando hai smesso davvero (Scegli quando ho finito oppure Va bene così).
 
+Su più dispositivi. Il timer avviato sul telefono si vede e si comanda dal PC, e viceversa. Se due dispositivi danno comandi diversi mentre non si vedono, conta il primo Ferma: un comando arrivato dopo non riapre la sessione e il tempo finisce nel registro una volta sola. Se hai avviato due timer su due dispositivi senza connessione, quando si ritrovano resta in primo piano quello avviato per ultimo e compare l'avviso C'è un altro timer acceso: Fermalo all'ultima azione (non aggiunge tempo), Fermalo adesso oppure Scartalo. Finché non scegli, quel timer non va nel registro.
+
 Registro. Sotto il timer c'è il Registro del giorno, con le sessioni e il totale. Puoi sfogliare i giorni, aggiungere una sessione a mano (Aggiungi sessione), modificarla o eliminarla. Una sessione ha inizio, fine, pausa, esito (Completata, Parziale, Interrotta, Abbandonata) e note. Le sessioni corrette a mano sono segnate come tali, e puoi lasciare il motivo della correzione.
 
 Avvisi. Alla fine del lavoro o della pausa arriva una notifica (Obiettivo raggiunto, Pausa finita, Tempo scaduto). Il prossimo Pomodoro parte quando vuoi tu, a meno che tu non abbia attivato Ripresa automatica.
@@ -371,9 +373,9 @@ Le sezioni, nell'ordine in cui compaiono:
    - Senza accesso: Accedi con Google. Su Android si apre la scelta dell'account; su Windows si apre il browser, scegli l'account e torna all'app quando la pagina dice Fatto.
    - Con accesso: l'account, l'ultima sincronizzazione, quante modifiche aspettano di partire e gli eventuali problemi (niente rete, quota gratuita finita, sessione scaduta).
    - Sincronizza ora: non serve di solito, l'app sincronizza da sola.
-   - Esci: ferma la sincronizzazione su questo dispositivo. I dati restano.
+   - Esci: ferma la sincronizzazione su questo dispositivo e prova a toglierlo dall'elenco dei dispositivi collegati. I dati restano. Se non c'è rete, il logout si completa ma la voce può restare da rimuovere manualmente.
    - Versioni messe da parte: compare solo se lo stesso elemento è cambiato su due dispositivi. Ripristina riporta la versione scartata, Ignora la toglie dall'elenco.
-   - Dispositivi collegati: Mostra i dispositivi elenca i dispositivi con l'ultima sincronizzazione di ciascuno.
+   - Dispositivi collegati: Mostra i dispositivi elenca le installazioni con l'ultima sincronizzazione. Rimuovi dalla lista elimina solo la voce selezionata, senza fare logout o cancellare dati; un dispositivo ancora collegato può ricomparire alla successiva registrazione periodica. Se due dispositivi hanno lo stesso nome, compare anche una parte del loro ID.
 2. Google Calendar (solo questo dispositivo)
    - Collega Google Calendar: su Android si apre la richiesta di permesso di Google; su Windows si apre il browser, scegli l'account, accetta e torna all'app quando la pagina dice Fatto. Non serve l'accesso di Account e sincronizzazione.
    - Collegato: l'account, l'ultimo aggiornamento, le modifiche da mandare a Google e gli eventuali problemi. Se l'accesso scade o lo togli da Google compare di nuovo Collega Google Calendar.

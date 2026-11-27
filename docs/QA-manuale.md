@@ -1,0 +1,264 @@
+# QA manuale (Matteo)
+
+Aggiornato: 2026-11-27. Ricavato da `docs/STATO.md` (test manuali pendenti), `docs/requirements/implementation-map-v0.3.md`, `docs/manuale.md`, `docs/setup-account.md`.
+
+Nessuna di queste prove è stata fatta: segna l'esito solo dopo averla provata davvero (`[x]` ok, `[!]` problema, annota sotto).
+
+Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
+
+## 0. Prerequisiti
+
+- [ ] A: installa l'APK **firmato di release** (accesso Google e Calendar non funzionano con APK debug/CI: firma diversa).
+- [ ] W: installa MSI (o zip portatile). SmartScreen: Maggiori informazioni, Esegui comunque.
+- [ ] Firebase: progetto Spark pronto (`docs/setup-account.md` §2).
+- [ ] Realtime DB (§2.5): regole di `firebase/database.rules.json` pubblicate e URL in `MYROUTINES_FIREBASE_DATABASE_URL` **prima** di compilare la build usata per le prove RTDB.
+- [ ] Google Calendar: API abilitata nel progetto; consenso OAuth "In production" (§3.3), altrimenti il permesso scade dopo 7 giorni. Un account di prova con 2 calendari modificabili e uno di sola lettura.
+- [ ] Due dispositivi con lo stesso account Google (telefono + PC).
+- [ ] A: permesso notifiche concesso; allarmi esatti consentiti.
+- [ ] Prima di iniziare: Impostazioni > Backup > Salva un backup su file.
+
+## 1. Installazione e primo avvio (manuale §1)
+
+- [ ] A: installa sopra una versione precedente → i dati restano.
+- [ ] W: MSI sopra versione precedente → i dati restano.
+- [ ] Avvio senza account e senza rete: l'app funziona subito.
+
+## 2. Navigazione (§2)
+
+- [ ] A: barra in basso con 5 voci; Menu evidenziato nelle sezioni fuori barra; indietro torna alla sezione precedente.
+- [ ] A: pulsanti Cerca e Annota visibili, spariscono in Focus.
+- [ ] W: barra laterale; sotto 1200 px solo icone; Esc indietro; Ctrl+1..9.
+- [ ] Azione di gruppo distruttiva → avviso con Annulla (W anche Ctrl+Z).
+
+## 3. Principale
+
+### 3.1 Oggi
+- [ ] Blocchi Inbox, Eventi, Routine, Obiettivi, Attività; Impostazioni > Home > Sezioni di Oggi: spegni e riordina → Oggi si aggiorna.
+- [ ] Step 13: con attività in ritardo e "Proponi di spostarle", riquadro con Sposta a oggi / A domani / Non ora.
+- [ ] Step 13: "Spostale da sole": alla prima apertura del giorno le scadenze flessibili passano a oggi, le rigide solo proposte.
+- [ ] Step 22: eventi Google visibili nel blocco Eventi.
+
+### 3.2 Inbox
+- [ ] Annota → voce in Inbox; Trasforma in attività; Elimina + Annulla.
+
+## 4. Pianificazione
+
+### 4.1 Planner
+- [ ] Piano e Priorità; Perché spiega il punteggio.
+- [ ] Step 9c: obiettivo A rischio collegato a progetto/tag → attività collegate salgono; Perché mostra "Aiuta un obiettivo a rischio (titolo)".
+- [ ] Step 9d: obiettivo di tempo A rischio senza attività aperte → blocco proposto; Metti nel calendario; nella scheda Segna come fatto → progresso sale; secondo tocco non conta di nuovo; il blocco arriva sull'altro dispositivo con il legame.
+- [ ] Step 13b: attività in ritardo fuori dal piano → proposta di giorno; Sposta così sposta; Non ora la nasconde fino a domani.
+- [ ] Step 19: trascina blocchi nel Planner (A tocco, W mouse).
+- [ ] Step 22: eventi Google occupano tempo; "libero" e calendari fuori dal Planner non lo tolgono.
+
+### 4.2 Settimana
+- [ ] Eventi Google presenti; pianificazione della settimana funziona.
+
+### 4.3 Revisione
+- [ ] Numeri coerenti con la giornata; Sposta tutte a domani; voto e nota; Chiudi / Salta.
+
+### 4.4 Attività
+- [ ] Step 13: ripetizione: completa → nuova occorrenza; annulla; Salta questa volta; Non ripetere più.
+- [ ] Step 13: completare un'attività bloccata chiede conferma (motivo facoltativo).
+- [ ] Step 13b: "Il secondo giovedì" e "L'ultimo venerdì" scelti in base alla data nell'editor; mese senza quinto giovedì → ultimo.
+- [ ] Step 19 A: tieni premuto → selezione multipla; azioni di gruppo con conteggio e Annulla; swipe (completa/riapri, elimina).
+- [ ] Step 19 W: Ctrl+A, Canc, Esc, Ctrl+Z.
+
+### 4.5 Progetti
+- [ ] Crea, cambia stato, elimina (le attività restano senza progetto).
+
+### 4.6 Obiettivi
+- [ ] Step 9b Giorni di fila: serie regge fino a sera; si interrompe dopo un giorno saltato e lo dice.
+- [ ] Step 9b Risultato misurato in discesa (80 → 75 kg) e in salita (40 → 60 %): progresso = strada fatta.
+- [ ] Step 9b Insieme con 2 sotto-obiettivi, Quanti ne servono 1 poi 2; sotto-obiettivo non nell'elenco principale; un sotto-obiettivo non può contenerne altri.
+- [ ] Step 9b collegamento a un tag: contano attività e tempo con quel tag.
+
+### 4.7 Calendario
+- [ ] Viste Giorno/3 giorni/Settimana/Mese/Agenda; filtri livelli.
+- [ ] Evento ripetuto: Solo questo / Questo e successivi / Tutti.
+- [ ] Step 19: trascina eventi e blocchi (A dito, W mouse); W Alt+frecce; Annulla.
+- [ ] Step 9d: scheda blocco di un obiettivo: Segna come fatto una volta sola per occorrenza; cambiando tipo il legame si perde.
+- [ ] Google Calendar: vedi §11.
+
+### 4.8 Timer
+- [ ] Cronometro, Countdown, Pomodoro; Pausa/Riprendi/Ferma/Scarta; Ferma → voce nel registro, Scarta no.
+- [ ] Un solo timer: avviarne un secondo propone di fermare il primo.
+- [ ] Pausa/ripresa automatica del Pomodoro; notifica a fine lavoro e pausa.
+- [ ] Focus: navigazione nascosta, nota rapida, interruzioni, riepilogo finale.
+- [ ] Timer dimenticato: Scegli quando ho finito.
+- [ ] Registro: aggiungi, modifica, elimina sessione.
+- [ ] A: notifica del timer con comandi, ad app chiusa.
+- [ ] W: timer continua con finestra chiusa (chiusura = tray).
+- [ ] **Timer multi-dispositivo: NON ancora provabile.** ADR 0009 proposto, implementazione in corso nel thread del timer. Dopo l'integrazione aggiungere: avvio su un dispositivo → compare sull'altro; pausa/ferma dall'altro; fine Pomodoro con due dispositivi senza doppia pausa; chiusura offline su entrambi senza doppia voce nel registro; due avvii offline → un solo timer attivo.
+
+### 4.9 Routine
+- [ ] Crea con varianti, fasi, passi facoltativi; Avvia Guidata e Lista; Fatto/Salta; Pausa; Termina; Interrompi (tempo nel registro come interrotto); Salta oggi; serie e record.
+
+### 4.10 Statistiche
+- [ ] Periodi e confronto; drill-down; Perché sui suggerimenti; Focus e interruzioni; piano contro realtà; obiettivi nelle statistiche.
+
+## 5. Strumenti
+
+### 5.1 Notifiche
+- [ ] Step 12 A: promemoria ad app chiusa, schermo spento, dopo riavvio telefono; azioni Completa e Rinvia dalla notifica.
+- [ ] Step 12 W: toast e suono dalla tray.
+- [ ] Ore di silenzio: senza suono tranne Importante; fascia oltre mezzanotte.
+- [ ] PR #43 ritardi: riepilogo e notifica singola; apertura diretta dell'attività; A Completa dalla notifica; senza attività in ritardo non arriva nulla; ore di silenzio.
+- [ ] Centro notifiche: filtri, Rinvia, Apri, Segna come lette, Elimina le lette.
+
+### 5.2 Impostazioni
+- [ ] Cerca nelle impostazioni; Mostra avanzate; Ripristina valori predefiniti per sezione.
+- [ ] Tema Sistema/Chiaro/Scuro, AMOLED, densità, Riduci movimento.
+- [ ] Impostazioni "uguale su tutti i dispositivi" (Home, Attività in ritardo) → si propagano; "solo questo dispositivo" no.
+- [ ] Categorie e tag: crea, modifica, elimina.
+- [ ] Sincronizzazione, Google Calendar, Windows: vedi §7, §11, §13.
+
+## 6. Annotare, cercare, comandi
+
+- [ ] Annota al volo (A pulsante, W Ctrl+N e globale Ctrl+Alt+Spazio).
+- [ ] Cerca: 2 lettere → risultati in tutte le aree; Anche archivio; comandi eseguibili dalla palette; W frecce/Invio/Esc.
+
+## 7. Sync Firebase (Impostazioni > Account e sincronizzazione)
+
+Serve APK firmato di release. Step 21.
+
+### Accesso
+- [ ] A: Accedi con Google → scelta account → collegato.
+- [ ] W: Accedi con Google → browser → account → pagina "Fatto" → torna all'app.
+- [ ] Prima sync con dati già presenti su entrambi: si uniscono, niente cancellato.
+
+### Flusso base
+- [ ] Modifica su A → arriva su W (entro pochi secondi con RTDB, altrimenti ≤10 min) e viceversa.
+- [ ] Offline: spegni rete, modifica, controlla "modifiche in attesa"; riaccendi → partono.
+- [ ] Cosa viaggia: attività, progetti, routine, eventi, obiettivi, timer, promemoria, impostazioni condivise. Cosa no: aspetto, impostazioni Windows, promemoria, centro notifiche.
+
+### Conflitti
+- [ ] Stesso elemento cambiato sui due dispositivi offline → vince il più recente; l'altro in "Versioni messe da parte".
+- [ ] Ripristina riporta la versione scartata; Ignora la toglie.
+
+### Esci / rientro
+- [ ] Esci: i dati restano; il dispositivo sparisce dall'elenco (con rete). Nuovo accesso → ok.
+- [ ] Esci senza rete: logout completato, voce che può restare nell'elenco.
+
+### Errori
+- [ ] Senza rete: messaggio chiaro. Sessione scaduta: invito a riaccedere.
+- [ ] (Difficile da provare) quota gratuita finita: sync ferma fino alle 9:00 italiane, locale ok.
+
+### Backup e sync
+- [ ] Dopo un ripristino da backup, la sync successiva reinvia i dati; dove il cloud è più recente vince il cloud.
+
+## 8. Sync in background Android (step 21b, PR #40)
+
+- [ ] Modifica da un widget ad app chiusa, in modalità aereo → riattiva rete → parte la sync senza aprire l'app.
+- [ ] Sync periodica 30 min: `adb shell cmd jobscheduler` (cerca il pacchetto dell'app) oppure log "Sync" (`adb logcat`).
+- [ ] Coda piena → sync una tantum parte da sola.
+- [ ] Con risparmio energetico/Doze il controllo può slittare (atteso, annotare quanto).
+- [ ] Riaprire l'app → sync al ritorno in primo piano.
+
+## 9. Realtime Database (PR #46, step 21c)
+
+Con `MYROUTINES_FIREBASE_DATABASE_URL` configurato.
+
+- [ ] Due dispositivi con app attiva: modifica su uno → l'altro fa pull Firestore subito (secondi, non 10 min).
+- [ ] Stesso test con app A in background: dopo il ritorno in primo piano la modifica c'è.
+- [ ] Console Firebase: nodo segnali con solo un segnale minimo (nessun dato applicativo).
+- [ ] Regole: lettura/scrittura solo per l'UID autenticato (prova con account diverso, se possibile).
+- [ ] **Fallback:** build senza URL → nessun errore, sync periodica ogni 10 min funziona.
+- [ ] RTDB irraggiungibile (rete assente o URL errato): l'app non si blocca, la sync Firestore continua.
+- [ ] Android ad app chiusa: resta WorkManager (§8), nessun segnale realtime atteso.
+- [ ] Console: connessioni simultanee ≪ 100 (limite Spark); uso dati a fine giornata trascurabile.
+
+## 10. Dispositivi collegati e rimozione
+
+Dispositivi collegati dal manuale §5.2.1. **Attenzione:** la funzione "Rimuovi dalla lista" è nel branch `codex/device-list-cleanup` (commit `ad411b8`), **non ancora su main**: prova solo se la build la contiene.
+
+- [ ] Mostra i dispositivi: elenca telefono e PC con ultima sync.
+- [ ] Due dispositivi con lo stesso nome → compare parte dell'ID.
+- [ ] Rimuovi dalla lista una voce (es. il PC dal telefono): sparisce dall'elenco; NON fa logout e NON cancella dati sull'altro dispositivo.
+- [ ] Il dispositivo rimosso, se ancora collegato, **ricompare** alla successiva registrazione periodica (atteso).
+- [ ] Esci su un dispositivo → sparisce dall'elenco (con rete).
+- [ ] Non è revoca di accesso: il dispositivo rimosso continua a sincronizzare (atteso, limite Spark senza backend). Il manuale §11 dice: "Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso".
+
+## 11. Google Calendar (step 22–22e, ADR 0008)
+
+Per dispositivo; prova su **A firmato** e su **W**.
+
+### Collegamento
+- [ ] A: Collega → richiesta permessi Google; account giusto.
+- [ ] W: Collega → browser → consenso → "Fatto".
+- [ ] Elenco calendari; Mostra, Nel Planner, privacy (Tutti i dettagli / Solo il titolo / Solo "Occupato").
+- [ ] Di default nessun calendario è Modificabile dall'app.
+- [ ] Permesso dopo 7 giorni: se il progetto è ancora in prova, ricollegare (atteso); in production non deve scadere.
+
+### Lettura
+- [ ] Eventi in Calendario, Oggi, Planner, Settimana con il colore del calendario.
+- [ ] Libero/occupato: "libero" più chiaro e non toglie tempo.
+- [ ] Evento tutto il giorno su più giorni; fusi orari corretti.
+- [ ] Offline: gli eventi restano visibili.
+
+### Scrittura (calendario Modificabile)
+- [ ] Crea (Nuovo → scegli Calendario), modifica, elimina, Annulla.
+- [ ] Evento con invitati: chiede conferma prima di modificare/eliminare.
+- [ ] Occorrenza di una serie: Solo questa volta e Tutta la serie (titolo, luogo, note su Google; orari della serie no).
+- [ ] Modifica offline → rete → arriva su Google.
+- [ ] Conflitto: cambia lo stesso evento su Google e nell'app prima della sync → vince Google; la tua versione in Modifiche messe da parte; Riapplica la mia / Lascia stare.
+- [ ] Calendario di sola lettura: scheda in sola lettura con Apri in Google Calendar.
+
+### Trascinamento e spostamento (22b, 22c)
+- [ ] Trascina un evento modificabile senza invitati (Calendario e Planner): su Google cambia; Annulla lo rimette.
+- [ ] Evento con invitati non si trascina; si sposta dalla scheda con conferma.
+- [ ] Serie: si sposta solo l'occorrenza.
+- [ ] Con due calendari modificabili: sposta evento nell'altro (stesso link su Google); spostalo e riportalo indietro prima della sync; caso rifiuto Google → torna dov'era, modifica messa da parte.
+
+### Copia su Google (22e)
+- [ ] Scegli calendario in Copia su Google; evento settimanale con un giorno tolto → su Google ripetizione e giorno escluso corretti, niente promemoria Google, nessun doppione nell'app.
+- [ ] Modifica e cancella → su Google si aggiorna.
+- [ ] Modifica/cancella la copia su Google → alla modifica successiva nell'app torna come nell'app (un solo verso).
+- [ ] Copia anche i blocchi: i blocchi compaiono. Margini e spostamenti non si copiano.
+- [ ] Due dispositivi: spegni il principale oltre il timeout → subentra la riserva, nessun doppione. Frecce cambiano l'ordine; stati "Di riserva", "Non si fa sentire".
+- [ ] Togli le copie da Google: cancella le copie su Google.
+
+### Scollegamento
+- [ ] Scollega (con modifiche non inviate l'app avvisa) → eventi Google spariscono dal dispositivo, su Google niente cambia. Ricollega → tornano.
+- [ ] Gli eventi Google non finiscono in backup né sync (ripristina un backup: si riscaricano).
+- [ ] Ad app chiusa non si aggiorna (atteso).
+
+## 12. Android: widget, riquadri, condivisione (step 17)
+
+- [ ] Widget Oggi: spunta attività; numero di righe al ridimensionamento.
+- [ ] Widget Timer: avvia Focus e Cronometro, Pausa, Riprendi, Ferma, tempo che scorre.
+- [ ] Widget Annota.
+- [ ] Riquadri Impostazioni rapide: Timer, Focus, Annota.
+- [ ] Scorciatoie dall'icona: Annota, Cronometro, un Focus per preset (anche su build debug).
+- [ ] Condividi testo/link da un'altra app → Inbox (oggetto prima del link).
+
+## 13. Windows: tray, scorciatoie, mini finestra (step 18)
+
+Mai provato su Windows reale.
+
+- [ ] Tray: menu Apri / Annota al volo / Esci.
+- [ ] Chiusura: Resta nel tray (X nasconde, notifica) e Chiudi l'app.
+- [ ] Avvio con Windows: Non avviare, Solo nel tray, Finestra aperta (riavvia il PC per provare).
+- [ ] Scorciatoie globali di serie (Ctrl+Alt+Spazio/T/F/D/P/K); conflitto con altro programma segnalato; Scorciatoie predefinite.
+- [ ] Mini finestra: annota e timer, sempre sopra le altre.
+- [ ] Timer attivo con finestra chiusa nel tray.
+
+## 14. Scorciatoie da tastiera W (§9) e accessibilità (step 19)
+
+- [ ] Ctrl+N, Ctrl+K, Ctrl+1..9, Ctrl+Z, Ctrl+/, Ctrl+A, Canc, Esc, Alt+frecce.
+- [ ] TalkBack (A) e Narrator (W) su schermate principali.
+- [ ] Riduci movimento attivo: niente animazioni di scorrimento.
+- [ ] Contrasto tema chiaro/scuro/AMOLED a vista.
+
+## 15. Backup e dati (§10)
+
+- [ ] Salva backup su file; ripristina da file (mostra data e righe, avvisa se da altro dispositivo, copia dei dati attuali prima).
+- [ ] File non valido/modificato/da versione più recente → rifiutato senza toccare nulla.
+- [ ] Copia automatica giornaliera presente; copia prima di un aggiornamento con migrazione DB.
+- [ ] Esporta in CSV apre in Excel; voci eliminate escluse.
+- [ ] Ripristino + sync: vedi §7.
+
+## 16. Chiusura
+
+- [ ] Annota i risultati in `docs/REGISTRO_ATTIVITA.md`; il coordinatore aggiorna "Test manuali pendenti" in `docs/STATO.md`.
+- [ ] Problemi trovati → apri una task con perimetro e criteri (non fix in blocco).

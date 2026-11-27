@@ -39,4 +39,13 @@ class UuidV7GeneratorTest {
         assertTrue(first < second)
         assertNotEquals(first, second)
     }
+
+    @Test
+    fun derivedIdsAreTheSameForTheSameInputsAndStillVersion7() {
+        val first = UuidV7Generator.derived(0x0123_4567_89AB, "session|next")
+        assertEquals(first, UuidV7Generator.derived(0x0123_4567_89AB, "session|next"))
+        assertNotEquals(first, UuidV7Generator.derived(0x0123_4567_89AB, "other|next"))
+        assertTrue(format.matches(first), first)
+        assertEquals("01234567-89ab", first.substring(0, 13))
+    }
 }

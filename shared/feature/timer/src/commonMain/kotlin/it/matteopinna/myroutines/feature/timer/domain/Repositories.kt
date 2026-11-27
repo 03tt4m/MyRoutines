@@ -8,6 +8,12 @@ import kotlin.time.Instant
 interface TimerRepository {
     fun observeActive(): Flow<TimerSession?>
 
+    /**
+     * Sessions still open besides the active one: only after offline starts on two devices (ADR 0009).
+     * They are not ended by themselves; the user stops them at the last command, now, or discards them.
+     */
+    fun observeOthers(): Flow<List<TimerSession>>
+
     fun observeLastEnded(): Flow<EndedSession?>
 
     suspend fun start(request: TimerRequest): Outcome<String>

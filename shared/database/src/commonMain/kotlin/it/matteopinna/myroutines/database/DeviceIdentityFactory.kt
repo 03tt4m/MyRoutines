@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.database
 import app.cash.sqldelight.db.SqlDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.database.sync.SyncReconciler
 import it.matteopinna.myroutines.database.sync.SyncRows
 import kotlin.time.Clock
 
@@ -18,10 +19,20 @@ object DeviceIdentityFactory {
         clock: Clock,
         dispatchers: AppDispatchers,
         sharedSettings: Set<String> = emptySet(),
+        reconcilers: List<SyncReconciler> = emptyList(),
     ): SyncRows {
         val identity = DeviceIdentity(database, ids, clock)
-        return SyncRows(database, driver, identity, SyncOutbox(database, identity, clock), ids, clock, dispatchers) {
-            sharedSettings
-        }
+        val outbox = SyncOutbox(database, identity, clock)
+        return SyncRows(
+            database,
+            driver,
+            identity,
+            outbox,
+            ids,
+            clock,
+            dispatchers,
+            { sharedSettings },
+            { reconcilers },
+        )
     }
 }

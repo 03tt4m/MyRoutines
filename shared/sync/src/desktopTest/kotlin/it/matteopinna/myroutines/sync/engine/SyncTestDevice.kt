@@ -73,6 +73,10 @@ class FakeCloud : CloudStore {
 
     override suspend fun devices(uid: String, token: String): List<CloudDevice> = devices.values.toList()
 
+    override suspend fun removeDevice(uid: String, token: String, deviceId: String) {
+        devices.remove(deviceId)
+    }
+
     fun row(table: String, id: String): SyncRow? = documents["$table~$id"]?.change?.row
 
     private operator fun Pair<Long, String>.compareTo(other: Pair<Long, String>): Int =
