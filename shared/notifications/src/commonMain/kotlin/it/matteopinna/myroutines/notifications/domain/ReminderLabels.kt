@@ -75,7 +75,10 @@ object ReminderLabels {
     fun overdueTitle(count: Int): String = "$count attività in ritardo"
 
     /** Date shown beneath an individual overdue task notification. */
-    fun overdueTaskBody(task: OverdueTask, today: LocalDate): String = "In ritardo dal ${shortDateLabel(task.dueDate, today)}"
+    fun overdueTaskBody(
+        task: OverdueTask,
+        today: LocalDate,
+    ): String = "In ritardo dal ${shortDateLabel(task.dueDate, today)}"
 
     /** The first titles, then how many more: "Bolletta, Mail a Luca e altre 2". */
     fun overdueBody(titles: List<String>): String {
