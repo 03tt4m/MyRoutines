@@ -41,6 +41,6 @@ internal object TodayWidget {
 internal object CaptureWidget {
     fun views(context: Context): RemoteViews =
         RemoteViews(context.packageName, R.layout.widget_capture).apply {
-            setOnClickPendingIntent(R.id.widget_root, QuickIntents.capture(context))
+            setOnClickPendingIntent(R.id.widget_root, QuickIntents.capture(context, InboxSource.ANDROID_WIDGET))
         }
 }
