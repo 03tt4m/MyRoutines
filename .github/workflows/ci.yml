@@ -1,9 +1,8 @@
 name: CI
 
+# Solo manuale: i minuti gratuiti di Actions sono finiti. Le verifiche si eseguono in locale (CLAUDE.md, docs/STATO.md).
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 # One run per branch: a new push cancels the previous one, to save free Actions minutes.
 concurrency:

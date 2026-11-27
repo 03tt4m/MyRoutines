@@ -29,13 +29,17 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni 
 - **Versioni minime piattaforma:** `CLAUDE.md` dichiara Android 15+ e Windows 10+. La v0.3 mantiene le versioni minime come gate tecnico da validare; trattare questi valori come target del repository, non come prova che ogni comportamento sia stato verificato su quei sistemi.
 - **Step differiti:** le funzioni segnate come rimandate in `docs/STATO.md` e ADR 0006/0007 restano differite; non trasformare elenchi ampi della specifica in lavoro automatico senza un task con criteri di accettazione e dipendenze.
 
+## Regola di verifica senza CI (dal 2026-11-27)
+
+GitHub Actions è disattivato (minuti gratuiti esauriti). Ogni agente (Claude, Codex) esegue in locale prima del merge i comandi elencati in `docs/STATO.md`, sezione "CI e verifica locale" (`spotlessCheck`, `-p build-logic test`, `desktopTest`, `createDistributable`, `:apps:android:assembleDebug`), scrive esiti e cosa non è eseguibile (MSI, Windows, dispositivi) nella descrizione della PR e unisce senza CI. Una build locale riuscita non valida piattaforma o prodotto (vedi Appendice F).
+
 ## Verifiche v0.3 ancora da registrare
 
 L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, limiti, decisione e follow-up. Non considerare un gate chiuso solo perché il progetto compila. La documentazione attuale segnala test manuali mancanti per sync su dispositivi, notifiche, integrazioni Android/Windows, accessibilità e packaging. Tracciare ciascun risultato insieme al relativo task/ADR invece di marcare l'intera fase come validata.
 
 ## Lavoro Codex in corso
 
-- **PR #46 — segnale realtime per la sync:** branch `codex/realtime-sync-signal`, allineata a `main`. Firebase RTDB/SSE trasporta solo l'invalidazione; Firestore resta autorevole e la sync periodica resta il fallback. CI verde su lint, desktop e Android. La prova tra due dispositivi richiede l'URL RTDB configurato da Matteo.
+- **PR #46 — segnale realtime per la sync:** branch `codex/realtime-sync-signal`, allineata a `main`. Firebase RTDB/SSE trasporta solo l'invalidazione; Firestore resta autorevole e la sync periodica resta il fallback. Verificata prima del merge. La prova tra due dispositivi richiede l'URL RTDB configurato da Matteo.
 - **Lavori Codex integrati:** provenienza Inbox e baseline v0.3 in PR #44; notifiche individuali di ritardo in PR #43. Le prove manuali Android sono elencate in `docs/STATO.md`.
 
 ## Stato del lavoro Claude

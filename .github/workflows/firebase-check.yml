@@ -4,10 +4,6 @@ name: Verifica Firebase
 # Non stampa i valori: solo esiti e il numero del progetto (che non è segreto).
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - .github/workflows/firebase-check.yml
-      - firebase/**
 
 permissions:
   contents: read
