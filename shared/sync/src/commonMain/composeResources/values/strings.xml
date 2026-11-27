@@ -72,4 +72,24 @@
     <string name="calendar_conflict_refused">Google non ha accettato la modifica</string>
     <string name="calendar_apply">Riapplica la mia</string>
     <string name="calendar_discard">Lascia stare</string>
+    <string name="copy_title">Copia su Google</string>
+    <string name="copy_hint">Gli eventi di MyRoutines compaiono anche nel calendario Google che scegli qui, con orari, luogo, note e ripetizione. La copia va in un solo verso: se la cambi su Google, alla prossima modifica nell\'app torna com\'era. La scelta vale per tutti i tuoi dispositivi.</string>
+    <string name="copy_off">Non copiare</string>
+    <string name="copy_blocks">Copia anche i blocchi</string>
+    <string name="copy_count">Eventi copiati su Google: %1$d</string>
+    <string name="copy_cleaning">Sto togliendo le copie da Google…</string>
+    <string name="copy_remove">Togli le copie da Google</string>
+    <string name="copy_remove_title">Togliere le copie da Google?</string>
+    <string name="copy_remove_text">La copia si spegne e i %1$d eventi copiati spariscono da Google Calendar. In MyRoutines non cambia niente.</string>
+    <string name="copy_devices">Chi copia</string>
+    <string name="copy_devices_hint">Copia il primo dispositivo dell\'elenco. Se non si fa sentire per il tempo scelto, copia il successivo, e così via; quando il primo torna, riprende lui.</string>
+    <string name="copy_device_this">%1$s (questo dispositivo)</string>
+    <string name="copy_device_copying">Copia adesso</string>
+    <string name="copy_device_spare">Di riserva</string>
+    <string name="copy_device_not_ready">Non vede il calendario scelto</string>
+    <string name="copy_device_late">Non si fa sentire da più di %1$d ore (ultima volta: %2$s)</string>
+    <string name="copy_timeout">Passa al successivo dopo</string>
+    <string name="copy_hours">%1$d ore</string>
+    <string name="copy_up">Sposta su %1$s</string>
+    <string name="copy_down">Sposta giù %1$s</string>
 </resources>

@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 18 (ultima migrazione `17.sqm`).
+Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 19 (ultima migrazione `18.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
@@ -41,7 +41,8 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 22b | Eventi Google trascinabili in Calendario e Planner: solo calendari modificabili, eventi senza invitati e con dettagli visibili; passa dalla coda di invio come l'editor, con Annulla (ADR 0008) | #50 | 15 |
 | 22c | Spostare un evento Google in un altro calendario modificabile dalla sua scheda: `events.move` nella sync, ritorno e modifica messa da parte se Google rifiuta, non per le occorrenze (ADR 0008) | #52 | 16 |
 | 22d | Serie Google: dalla scheda di un'occorrenza, Solo questa volta oppure Tutta la serie per titolo, luogo e note (patch del master con etag; orari della serie da Google) (ADR 0008) | #54 | 17 |
-| 9d | Blocchi del Planner per gli obiettivi di tempo, frequenza o giorni di fila A rischio o Fuori strada senza attività aperte: evento legato con `goal_id` (sincronizzato), Segna come fatto registra il tempo nel Ledger con `activity_entry.goal_id`, che conta per l'obiettivo una volta per occorrenza (ADR 0002) | da aprire | 18 |
+| 9d | Blocchi del Planner per gli obiettivi di tempo, frequenza o giorni di fila A rischio o Fuori strada senza attività aperte: evento legato con `goal_id` (sincronizzato), Segna come fatto registra il tempo nel Ledger con `activity_entry.goal_id`, che conta per l'obiettivo una volta per occorrenza (ADR 0002) | #55 | 18 |
+| 22e | Copia degli eventi interni su un calendario Google scelto, un verso solo: id Google deterministico contro i doppioni, legame `google_copy` sincronizzato, un dispositivo alla volta (principale e riserve in cascata da `google_copy_device`, timeout configurabile) (ADR 0008) | da aprire | 19 |
 | 20 | Rilascio: workflow `release.yml` (APK firmato, MSI, zip portatile, note dal CHANGELOG), frammenti di changelog (`changelog.d/`), `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
@@ -52,7 +53,7 @@ Step che richiedono Matteo:
 
 - Google Calendar per l'uso continuo: pubblicare la schermata di consenso "In production" (`docs/setup-account.md` §3.3, altrimenti il consenso scade dopo 7 giorni) e controllare che Google Calendar API sia abilitata nel progetto.
 
-Seguiti di Google Calendar (ADR 0008): modifica di serie intere, copia degli eventi interni su Google con regole per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
+Seguiti di Google Calendar (ADR 0008): orari di una serie intera, regole di copia per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
 
 Seguiti della sync (ADR 0007, "Conseguenze"): timer multi-device in tempo reale, revoca remota dei dispositivi, merge per campo, cifratura end-to-end da valutare.
 
@@ -104,6 +105,7 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 - Step 22c: con due calendari Google modificabili, spostare un evento (stesso link su Google nell'altro calendario), spostarlo e riportarlo indietro prima della sync, caso in cui Google rifiuta.
 - Step 22d: su un'occorrenza di una serie Google, Tutta la serie cambia titolo, luogo e note su Google per tutte le volte non modificate a parte; Solo questa volta tocca solo quella.
 - Step 9d: con un obiettivo di tempo A rischio senza attività aperte, il Planner propone il blocco; Metti nel calendario, Segna come fatto nella scheda del blocco, il progresso dell'obiettivo sale e un secondo tocco non conta di nuovo; il blocco arriva sull'altro dispositivo con il legame.
+- Step 22e: scegliere il calendario in Copia su Google, creare un evento settimanale con un giorno tolto e controllare su Google (ripetizione, giorno escluso, niente promemoria Google, nessun doppione nell'app); modificarlo e cancellarlo; con due dispositivi, spegnere il principale oltre il timeout e vedere subentrare la riserva senza doppioni; Togli le copie da Google.
 - Step 19: selezione multipla e azioni in blocco con annulla, swipe sulle righe su Android, drag di eventi e blocchi nel calendario e nel Planner, Ctrl+1..9, Ctrl+Z, Ctrl+/, lettore di schermo (TalkBack e Narrator), Riduci movimento.
 
 ## Manuale d'uso

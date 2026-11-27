@@ -153,6 +153,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
                 if (calendars.isEmpty()) Hint(stringResource(Res.string.calendar_list_empty))
                 calendars.forEach { calendar -> CalendarRow(calendar, viewModel) }
             }
+            GoogleCopySection(calendars)
         }
 
         if (conflicts.isNotEmpty()) {

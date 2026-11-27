@@ -112,6 +112,23 @@ internal class GoogleCalendarApi(
     suspend fun insert(calendarId: String, body: JsonObject, notifyGuests: Boolean): JsonObject =
         call(HttpMethod.Post, eventsUrl(calendarId) + notify(notifyGuests).asQuery(), body.toString()).jsonObject
 
+    /**
+     * Creates or replaces the event with the id in [body] (copies of internal events, ADR 0008): Google answers
+     * 409 to a second insert with the same id, then the whole event is replaced, a cancelled one revived.
+     */
+    suspend fun upsert(calendarId: String, eventId: String, body: JsonObject) {
+        try {
+            call(HttpMethod.Post, eventsUrl(calendarId) + notify(false).asQuery(), body.toString())
+        } catch (error: CloudException.Server) {
+            if (error.status != HTTP_CONFLICT) throw error
+            call(
+                HttpMethod.Put,
+                "${eventsUrl(calendarId)}/${eventId.encodeURLPathPart()}${notify(false).asQuery()}",
+                body.toString(),
+            )
+        }
+    }
+
     /** [EventChanged] when [etag] is no longer current; null when the event is gone. */
     suspend fun patch(
         calendarId: String,
@@ -203,6 +220,7 @@ internal class GoogleCalendarApi(
         const val BASE = "https://www.googleapis.com/calendar/v3"
         const val HTTP_FORBIDDEN = 403
         const val HTTP_NOT_FOUND = 404
+        const val HTTP_CONFLICT = 409
         const val HTTP_GONE = 410
         const val HTTP_PRECONDITION_FAILED = 412
         val RATE_LIMITED = listOf("Rate Limit", "rateLimitExceeded", "usageLimits", "Quota")
