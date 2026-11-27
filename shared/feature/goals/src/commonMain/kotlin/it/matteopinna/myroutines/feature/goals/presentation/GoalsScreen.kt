@@ -110,6 +110,7 @@ fun GoalsScreen(
                     goalId = id,
                     onClose = { selected = null },
                     onEdit = { editing = true },
+                    onOpenGoal = { selected = it },
                 )
             }
         }
@@ -210,7 +211,7 @@ internal fun GoalRow(status: GoalStatus, selected: Boolean, today: LocalDate, on
                 stringResource(
                     Res.string.value_of,
                     formatAmount(goal.kind, goal.unit, status.value),
-                    formatAmount(goal.kind, goal.unit, goal.levels.target),
+                    formatAmount(goal.kind, goal.unit, status.levels.target),
                 ),
                 stringResource(goal.period.label()),
                 windowLabel(status.window, goal.period, today),
@@ -218,6 +219,6 @@ internal fun GoalRow(status: GoalStatus, selected: Boolean, today: LocalDate, on
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )
-        if (goal.state.isOpen) LevelsBar(goal.levels, status.value, riskColor)
+        if (goal.state.isOpen) LevelsBar(status.levels, status.value, riskColor)
     }
 }

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -87,14 +88,26 @@ internal class SqlGoalRepository(
                 val tasksByGoal = tasks.groupBy({ it.first }, { it.second })
                 val milestonesByGoal = data.milestones.groupBy { it.goalId }
                 val entriesByGoal = data.entries.groupBy { it.goalId }
-                data.goals.map { row ->
-                    GoalData(
-                        goal = row.toDomain(),
-                        facts = GoalFacts(activityByGoal[row.id].orEmpty(), tasksByGoal[row.id].orEmpty()),
-                        entries = entriesByGoal[row.id].orEmpty(),
-                        milestones = milestonesByGoal[row.id].orEmpty(),
-                        linkCount = data.linkCounts[row.id] ?: 0,
-                    )
+                val own =
+                    data.goals.map { row ->
+                        GoalData(
+                            goal = row.toDomain(),
+                            facts = GoalFacts(activityByGoal[row.id].orEmpty(), tasksByGoal[row.id].orEmpty()),
+                            entries = entriesByGoal[row.id].orEmpty(),
+                            milestones = milestonesByGoal[row.id].orEmpty(),
+                            linkCount = data.linkCounts[row.id] ?: 0,
+                        )
+                    }
+                // Subgoals go one level deep, so attaching them once is enough.
+                val byParent = own.filter { it.goal.parentId != null }.groupBy { it.goal.parentId }
+                own.map {
+                    if (it.goal.kind ==
+                        GoalKind.COMPOUND
+                    ) {
+                        it.copy(subgoals = byParent[it.goal.id].orEmpty())
+                    } else {
+                        it
+                    }
                 }
             }
         }
@@ -135,7 +148,7 @@ internal class SqlGoalRepository(
             .mapToList(dispatchers.io)
 
     override suspend fun create(goal: Goal): Outcome<String> {
-        goal.validate()?.let { return Outcome.Failure(it) }
+        (goal.validate() ?: parentError(goal))?.let { return Outcome.Failure(it) }
         return database.write(dispatchers) {
             val id = ids.newId()
             val now = now()
@@ -160,6 +173,8 @@ internal class SqlGoalRepository(
                 position = goals.maxPosition().executeAsOne() + 1,
                 created_at = now,
                 updated_at = now,
+                parent_id = goal.parentId,
+                start_value = goal.startValue,
             )
             sync.goal(id)
             id
@@ -167,7 +182,7 @@ internal class SqlGoalRepository(
     }
 
     override suspend fun updateDetails(goal: Goal, reason: String): Outcome<Unit> {
-        goal.validate()?.let { return Outcome.Failure(it) }
+        (goal.validate() ?: parentError(goal))?.let { return Outcome.Failure(it) }
         return writeGoal(goal.id) { row, now ->
             goals.updateDetails(
                 title = goal.title.trim(),
@@ -176,6 +191,8 @@ internal class SqlGoalRepository(
                 startDate = goal.startDate.toString(),
                 dueDate = goal.dueDate?.toString(),
                 color = goal.color.toLong(),
+                parentId = goal.parentId,
+                startValue = goal.startValue,
                 updatedAt = now,
                 id = row.id,
             )
@@ -356,6 +373,16 @@ internal class SqlGoalRepository(
         sync.event(id)
     }
 
+    /** A subgoal belongs to a compound goal that is not itself a subgoal, and never to itself. */
+    private suspend fun parentError(goal: Goal): AppError.Validation? {
+        val parentId = goal.parentId ?: return null
+        val parent = withContext(dispatchers.io) { goals.selectById(parentId).executeAsOneOrNull() }
+        val valid =
+            parent != null && parent.id != goal.id && parent.deleted_at == null &&
+                GoalKind.fromStorage(parent.kind) == GoalKind.COMPOUND && parent.parent_id == null
+        return if (valid) null else AppError.Validation("parentId", "Not a compound goal")
+    }
+
     private fun now(): Long = clock.now().toEpochMilliseconds()
 
     private class Base(
@@ -401,6 +428,8 @@ private fun GoalRow.toDomain(): Goal =
         state = GoalState.fromStorage(state),
         stateReason = state_reason,
         color = color.toInt(),
+        parentId = parent_id,
+        startValue = start_value,
     )
 
 @Suppress("LongParameterList", "UNUSED_PARAMETER")

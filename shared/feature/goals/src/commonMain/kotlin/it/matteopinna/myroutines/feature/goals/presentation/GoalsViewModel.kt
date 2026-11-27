@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.goals.domain.GoalEvaluator
+import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.domain.GoalRepository
 import it.matteopinna.myroutines.feature.goals.domain.GoalState
 import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
@@ -34,7 +35,10 @@ class GoalsViewModel(
             .observeAll(TimeZone.currentSystemDefault())
             .map { all ->
                 val today = clock.today()
-                val statuses = all.map { GoalEvaluator.evaluate(it, today) }
+                // Subgoals show inside their compound goal; one whose parent is gone shows on its own.
+                val compounds = all.filter { it.goal.kind == GoalKind.COMPOUND }.mapTo(mutableSetOf()) { it.goal.id }
+                val statuses =
+                    all.filter { it.goal.parentId !in compounds }.map { GoalEvaluator.evaluate(it, today) }
                 val (open, closed) = statuses.partition { it.goal.state.isOpen }
                 GoalsUiState(
                     open =

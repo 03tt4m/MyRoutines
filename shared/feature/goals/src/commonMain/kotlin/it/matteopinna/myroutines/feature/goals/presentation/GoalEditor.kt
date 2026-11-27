@@ -40,6 +40,8 @@ import it.matteopinna.myroutines.feature.goals.domain.GoalPeriod
 import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.close
 import it.matteopinna.myroutines.feature.goals.resources.editor_color
+import it.matteopinna.myroutines.feature.goals.resources.editor_compound_hint
+import it.matteopinna.myroutines.feature.goals.resources.editor_compound_target
 import it.matteopinna.myroutines.feature.goals.resources.editor_days
 import it.matteopinna.myroutines.feature.goals.resources.editor_due
 import it.matteopinna.myroutines.feature.goals.resources.editor_hours
@@ -49,15 +51,22 @@ import it.matteopinna.myroutines.feature.goals.resources.editor_levels
 import it.matteopinna.myroutines.feature.goals.resources.editor_levels_hint
 import it.matteopinna.myroutines.feature.goals.resources.editor_none
 import it.matteopinna.myroutines.feature.goals.resources.editor_notes
+import it.matteopinna.myroutines.feature.goals.resources.editor_outcome_hint
+import it.matteopinna.myroutines.feature.goals.resources.editor_parent
+import it.matteopinna.myroutines.feature.goals.resources.editor_parent_none
 import it.matteopinna.myroutines.feature.goals.resources.editor_percent
 import it.matteopinna.myroutines.feature.goals.resources.editor_period
 import it.matteopinna.myroutines.feature.goals.resources.editor_reason
 import it.matteopinna.myroutines.feature.goals.resources.editor_save
 import it.matteopinna.myroutines.feature.goals.resources.editor_start
+import it.matteopinna.myroutines.feature.goals.resources.editor_start_value
 import it.matteopinna.myroutines.feature.goals.resources.editor_title
 import it.matteopinna.myroutines.feature.goals.resources.editor_unit
 import it.matteopinna.myroutines.feature.goals.resources.kind_completion_hint
+import it.matteopinna.myroutines.feature.goals.resources.kind_compound_hint
+import it.matteopinna.myroutines.feature.goals.resources.kind_consistency_hint
 import it.matteopinna.myroutines.feature.goals.resources.kind_frequency_hint
+import it.matteopinna.myroutines.feature.goals.resources.kind_outcome_hint
 import it.matteopinna.myroutines.feature.goals.resources.kind_quantity_hint
 import it.matteopinna.myroutines.feature.goals.resources.kind_time_hint
 import it.matteopinna.myroutines.feature.goals.resources.level_ideal
@@ -74,6 +83,9 @@ private fun GoalKind.hint(): StringResource =
         GoalKind.FREQUENCY -> Res.string.kind_frequency_hint
         GoalKind.QUANTITY -> Res.string.kind_quantity_hint
         GoalKind.COMPLETION -> Res.string.kind_completion_hint
+        GoalKind.CONSISTENCY -> Res.string.kind_consistency_hint
+        GoalKind.OUTCOME -> Res.string.kind_outcome_hint
+        GoalKind.COMPOUND -> Res.string.kind_compound_hint
     }
 
 /** New goal (blank id) or the fields of an existing one. Saved with "Salva". */
@@ -124,14 +136,7 @@ fun GoalEditor(
                             viewModel.update {
                                 it.copy(
                                     kind = kind,
-                                    period =
-                                        if (kind ==
-                                            GoalKind.COMPLETION
-                                        ) {
-                                            GoalPeriod.NONE
-                                        } else {
-                                            it.period
-                                        },
+                                    period = if (kind.hasPeriod) it.period else GoalPeriod.NONE,
                                 )
                             }
                         },
@@ -141,7 +146,7 @@ fun GoalEditor(
             }
         }
         Hint(stringResource(form.kind.hint()))
-        if (form.kind != GoalKind.COMPLETION) {
+        if (form.kind.hasPeriod) {
             SectionHeader(stringResource(Res.string.editor_period))
             if (viewModel.isNew) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -158,7 +163,7 @@ fun GoalEditor(
             }
         }
         if (!viewModel.isNew) Hint(stringResource(Res.string.editor_kind_locked))
-        if (form.kind == GoalKind.QUANTITY) {
+        if (form.kind == GoalKind.QUANTITY || form.kind == GoalKind.OUTCOME) {
             OutlinedTextField(
                 value = form.unit,
                 onValueChange = { unit -> viewModel.update { it.copy(unit = unit) } },
@@ -172,22 +177,96 @@ fun GoalEditor(
         val suffix =
             when (form.kind) {
                 GoalKind.TIME -> stringResource(Res.string.editor_hours)
-                GoalKind.FREQUENCY -> stringResource(Res.string.editor_days)
-                GoalKind.QUANTITY -> form.unit
+                GoalKind.FREQUENCY, GoalKind.CONSISTENCY -> stringResource(Res.string.editor_days)
+                GoalKind.QUANTITY, GoalKind.OUTCOME -> form.unit
                 GoalKind.COMPLETION -> stringResource(Res.string.editor_percent)
+                GoalKind.COMPOUND -> ""
             }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LevelField(stringResource(Res.string.level_minimum), form.minimum, suffix, Modifier.weight(1f)) { text ->
-                viewModel.update { it.copy(minimum = text) }
+        when (form.kind) {
+            GoalKind.OUTCOME -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LevelField(
+                        stringResource(Res.string.editor_start_value),
+                        form.startValue,
+                        suffix,
+                        Modifier.weight(1f),
+                    ) { text ->
+                        viewModel.update { it.copy(startValue = text) }
+                    }
+                    LevelField(
+                        stringResource(Res.string.level_target),
+                        form.target,
+                        suffix,
+                        Modifier.weight(1f),
+                    ) { text ->
+                        viewModel.update { it.copy(target = text) }
+                    }
+                }
+                Hint(stringResource(Res.string.editor_outcome_hint))
             }
-            LevelField(stringResource(Res.string.level_target), form.target, suffix, Modifier.weight(1f)) { text ->
-                viewModel.update { it.copy(target = text) }
+
+            GoalKind.COMPOUND -> {
+                LevelField(
+                    stringResource(Res.string.editor_compound_target),
+                    form.target,
+                    suffix,
+                    Modifier.fillMaxWidth(),
+                ) { text ->
+                    viewModel.update { it.copy(target = text) }
+                }
+                Hint(stringResource(Res.string.editor_compound_hint))
             }
-            LevelField(stringResource(Res.string.level_ideal), form.ideal, suffix, Modifier.weight(1f)) { text ->
-                viewModel.update { it.copy(ideal = text) }
+
+            else -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LevelField(
+                        stringResource(Res.string.level_minimum),
+                        form.minimum,
+                        suffix,
+                        Modifier.weight(1f),
+                    ) { text ->
+                        viewModel.update { it.copy(minimum = text) }
+                    }
+                    LevelField(
+                        stringResource(Res.string.level_target),
+                        form.target,
+                        suffix,
+                        Modifier.weight(1f),
+                    ) { text ->
+                        viewModel.update { it.copy(target = text) }
+                    }
+                    LevelField(
+                        stringResource(Res.string.level_ideal),
+                        form.ideal,
+                        suffix,
+                        Modifier.weight(1f),
+                    ) { text ->
+                        viewModel.update { it.copy(ideal = text) }
+                    }
+                }
+                Hint(stringResource(Res.string.editor_levels_hint))
             }
         }
-        Hint(stringResource(Res.string.editor_levels_hint))
+        if (form.kind != GoalKind.COMPOUND) {
+            val parents by viewModel.parents.collectAsStateWithLifecycle()
+            if (parents.isNotEmpty() || form.parentId != null) {
+                SectionHeader(stringResource(Res.string.editor_parent))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = form.parentId == null,
+                        onClick = { viewModel.update { it.copy(parentId = null) } },
+                        label = { Text(stringResource(Res.string.editor_parent_none)) },
+                    )
+                    parents.forEach { parent ->
+                        FilterChip(
+                            selected = form.parentId == parent.id,
+                            onClick = { viewModel.update { it.copy(parentId = parent.id) } },
+                            label = { Text(parent.title) },
+                        )
+                    }
+                }
+            }
+        }
 
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -1,4 +1,4 @@
--- What feeds a goal's automatic progress. target_type: PROJECT, TASK, ROUTINE, CATEGORY.
+-- What feeds a goal's automatic progress. target_type: PROJECT, TASK, ROUTINE, CATEGORY, TAG.
 -- Removing a link sets deleted_at so sync can propagate it; adding it again restores the same row.
 CREATE TABLE goal_link (
     id TEXT NOT NULL PRIMARY KEY,
@@ -15,12 +15,13 @@ CREATE INDEX goal_link_goal ON goal_link(goal_id, deleted_at);
 
 -- Links with the name of what they point to; null when that item was deleted.
 selectForGoal:
-SELECT l.id, l.target_type, l.target_id, coalesce(p.name, c.name, r.title, t.title) AS title
+SELECT l.id, l.target_type, l.target_id, coalesce(p.name, c.name, r.title, t.title, g.name) AS title
 FROM goal_link l
 LEFT JOIN project p ON l.target_type = 'PROJECT' AND p.id = l.target_id AND p.deleted_at IS NULL
 LEFT JOIN category c ON l.target_type = 'CATEGORY' AND c.id = l.target_id AND c.deleted_at IS NULL
 LEFT JOIN routine r ON l.target_type = 'ROUTINE' AND r.id = l.target_id AND r.deleted_at IS NULL
 LEFT JOIN task t ON l.target_type = 'TASK' AND t.id = l.target_id AND t.deleted_at IS NULL
+LEFT JOIN tag g ON l.target_type = 'TAG' AND g.id = l.target_id AND g.deleted_at IS NULL
 WHERE l.goal_id = ? AND l.deleted_at IS NULL
 ORDER BY l.created_at;
 

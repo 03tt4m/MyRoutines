@@ -1,0 +1,2 @@
+- Obiettivi di tipo Giorni di fila, Risultato misurato (anche in percentuale, che può salire o scendere) e Insieme di obiettivi, con sotto-obiettivi da raggiungere tutti o almeno in parte.
+- Gli obiettivi si possono collegare anche a un tag.

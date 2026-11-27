@@ -37,6 +37,8 @@ internal class GoalSync(
                 row.updated_at,
                 row.deleted_at,
                 row.version,
+                row.parent_id,
+                row.start_value,
             )
         put("goal", row.id, row.version, json.encodeToString(payload))
     }
@@ -120,7 +122,8 @@ internal class GoalSync(
     }
 
     private companion object {
-        const val PAYLOAD_VERSION = 1L
+        // 2: parentId and startValue.
+        const val PAYLOAD_VERSION = 2L
         val json = Json { encodeDefaults = true }
     }
 }
@@ -149,6 +152,8 @@ private data class GoalPayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val parentId: String? = null,
+    val startValue: Double? = null,
 )
 
 @Serializable

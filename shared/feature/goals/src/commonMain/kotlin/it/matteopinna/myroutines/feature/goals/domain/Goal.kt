@@ -17,7 +17,22 @@ enum class GoalKind {
 
     /** Percent of the linked tasks that are done. */
     COMPLETION,
+
+    /** Days in a row with linked activity, a linked task completed or a day ticked by hand. */
+    CONSISTENCY,
+
+    /** A value measured by hand, from [Goal.startValue] to the target, up or down: 80 kg to 75 kg, 40% to 60%. */
+    OUTCOME,
+
+    /** How many of its subgoals must be reached: all of them (AND) or at least some (OR). */
+    COMPOUND,
     ;
+
+    /** Kinds that only make sense over the whole goal, not restarting every period. */
+    val hasPeriod: Boolean get() = this !in setOf(COMPLETION, CONSISTENCY, OUTCOME, COMPOUND)
+
+    /** Kinds whose progress comes from links to tasks, projects, routines, categories or tags. */
+    val usesLinks: Boolean get() = this != OUTCOME && this != COMPOUND
 
     companion object {
         fun fromStorage(value: String): GoalKind = entries.firstOrNull { it.name == value } ?: QUANTITY
@@ -97,6 +112,10 @@ data class Goal(
     val state: GoalState = GoalState.ACTIVE,
     val stateReason: String = "",
     val color: Int = 0,
+    /** The compound goal this one belongs to; null for a goal on its own. */
+    val parentId: String? = null,
+    /** Where an [GoalKind.OUTCOME] goal starts from; null for the other kinds. */
+    val startValue: Double? = null,
 ) {
     val isResized: Boolean get() = original != levels
 
@@ -110,8 +129,20 @@ data class Goal(
                 AppError.Validation("dueDate", "Deadline before start")
             }
 
-            kind == GoalKind.COMPLETION && period != GoalPeriod.NONE -> {
-                AppError.Validation("period", "Completion goals have no period")
+            !kind.hasPeriod && period != GoalPeriod.NONE -> {
+                AppError.Validation("period", "This kind has no period")
+            }
+
+            kind == GoalKind.OUTCOME && (startValue == null || startValue == levels.target) -> {
+                AppError.Validation("startValue", "An outcome needs a start different from the target")
+            }
+
+            kind == GoalKind.OUTCOME && (levels.minimum != null || levels.ideal != null) -> {
+                AppError.Validation("minimum", "Outcome goals have only a target")
+            }
+
+            kind == GoalKind.COMPOUND && parentId != null -> {
+                AppError.Validation("parentId", "Subgoals go one level deep")
             }
 
             kind == GoalKind.COMPLETION && levels.target > PERCENT -> {
@@ -133,6 +164,7 @@ enum class LinkType {
     TASK,
     ROUTINE,
     CATEGORY,
+    TAG,
     ;
 
     companion object {
@@ -236,4 +268,6 @@ data class GoalData(
     val entries: List<ManualEntry> = emptyList(),
     val milestones: List<Milestone> = emptyList(),
     val linkCount: Int = 0,
+    /** For a [GoalKind.COMPOUND] goal, its subgoals (deleted ones excluded). */
+    val subgoals: List<GoalData> = emptyList(),
 )

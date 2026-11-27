@@ -185,6 +185,51 @@ class SqlGoalRepositoryTest {
         }
 
     @Test
+    fun tagLinksCountTasksWithTheTag() =
+        runTest {
+            val id = create()
+            database.labelQueries.insertTag("tag1", "Universita", 0, 1, 1)
+            insertTask("t1")
+            insertTask("t2")
+            database.labelQueries.insertTaskTag("tt1", "t1", "tag1", 1, 1)
+            log("t1", LocalDate(2026, 11, 3), 40)
+            log("t2", LocalDate(2026, 11, 3), 25)
+            repository.addLink(id, LinkType.TAG, "tag1")
+
+            val loaded = data(id)
+            assertEquals(listOf("t1"), loaded.facts.tasks.map { it.id })
+            assertEquals(40.0, loaded.facts.activity.sumOf { it.minutes })
+            assertEquals(
+                "Universita",
+                repository
+                    .observeLinks(id)
+                    .first()
+                    .single()
+                    .title,
+            )
+        }
+
+    @Test
+    fun subgoalsBelongToOneCompoundGoal() =
+        runTest {
+            val parent = create(goal.copy(kind = GoalKind.COMPOUND, levels = Levels(null, 1.0, null), dueDate = null))
+            val child = create(goal.copy(parentId = parent))
+            assertEquals(listOf(child), data(parent).subgoals.map { it.goal.id })
+            // A plain goal cannot hold subgoals, nor can a subgoal.
+            assertIs<Outcome.Failure>(repository.create(goal.copy(parentId = child)))
+            val weight =
+                create(
+                    goal.copy(
+                        kind = GoalKind.OUTCOME,
+                        levels = Levels(null, 75.0, null),
+                        startValue = 80.0,
+                        period = GoalPeriod.NONE,
+                    ),
+                )
+            assertEquals(80.0, data(weight).goal.startValue)
+        }
+
+    @Test
     fun completedLinkedTasksCarryTheirDay() =
         runTest {
             val id = create(goal.copy(kind = GoalKind.COMPLETION, levels = Levels(null, 100.0, null)))
