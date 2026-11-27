@@ -1,7 +1,6 @@
 package it.matteopinna.myroutines.sync.remote
 
 import io.ktor.client.HttpClient
-import io.ktor.client.plugins.timeout.timeout
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
@@ -68,7 +67,7 @@ class FirebaseRealtimeSyncSignal(
             }
         http.jsonCall(
             HttpMethod.Put,
-            "${signalUrl(uid)}?auth=${token.encodeURLParameter()}",
+            "\${signalUrl(uid)}?auth=\${token.encodeURLParameter()}",
             body.toString(),
             ContentType.Application.Json,
         )
@@ -80,9 +79,8 @@ class FirebaseRealtimeSyncSignal(
     ) {
         val token = auth.idToken()
         http
-            .prepareGet("${signalUrl(uid)}?auth=${token.encodeURLParameter()}") {
+            .prepareGet("\${signalUrl(uid)}?auth=\${token.encodeURLParameter()}") {
                 header(HttpHeaders.Accept, EVENT_STREAM)
-                timeout { requestTimeoutMillis = null }
             }.execute { response ->
                 if (!response.status.isSuccess()) {
                     val detail = response.bodyAsText().take(MAX_ERROR_DETAIL)
@@ -132,7 +130,7 @@ class FirebaseRealtimeSyncSignal(
         }.getOrNull()
 
     private fun signalUrl(uid: String): String =
-        "${config.realtimeDatabaseUrl.trimEnd('/')}/users/${uid.encodeURLParameter()}/syncSignal.json"
+        "\${config.realtimeDatabaseUrl.trimEnd('/')}/users/\${uid.encodeURLParameter()}/syncSignal.json"
 
     private companion object {
         const val EVENT_STREAM = "text/event-stream"
