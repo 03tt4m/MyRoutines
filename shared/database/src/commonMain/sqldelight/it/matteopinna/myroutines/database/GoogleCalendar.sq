@@ -211,17 +211,17 @@ DELETE FROM google_event WHERE calendar_id = ?;
 selectAllEventsForTest:
 SELECT * FROM google_event;
 
--- Step 22f: new times for a whole series from one occurrence. The occurrence carries them to Google; the
--- other cached occurrences without changes of their own move by the same shift and take the new length,
--- so the calendar shows the change at once. The next full download brings Google's own times.
-setSeriesOccurrenceTimes:
-UPDATE google_event SET start_at = :start_at, end_at = :end_at WHERE id = :id;
-
-shiftSeriesLocal:
+-- Steps 22f/22h: the selected occurrence carries new date/time fields to Google. Other cached occurrences
+-- without their own changes follow locally; a full download after the master update brings Google's new events.
+setSeriesOccurrenceFields:
 UPDATE google_event
-SET start_at = start_at + :shift, end_at = start_at + :shift + :duration, updated_at = :updated_at
-WHERE calendar_id = :calendar_id AND recurring_id = :recurring_id AND id != :id AND pending IS NULL
-    AND start_date IS NULL;
+SET start_at = :start_at, end_at = :end_at, start_date = :start_date, end_date = :end_date, time_zone = :time_zone
+WHERE id = :id;
+
+-- Occurrences without their own pending change follow a local whole-series date/time edit.
+selectSeriesOccurrences:
+SELECT id, start_at, end_at, start_date, end_date, time_zone FROM google_event
+WHERE calendar_id = :calendar_id AND recurring_id = :recurring_id AND id != :id AND pending IS NULL;
 
 -- Step 22g: repeat rules of Google series. Only for calendars the app may write, where the rule can change.
 selectSeriesWithoutRule:

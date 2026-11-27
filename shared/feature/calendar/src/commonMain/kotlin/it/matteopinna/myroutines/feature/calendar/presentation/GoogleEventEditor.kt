@@ -73,6 +73,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.google_scope_once
 import it.matteopinna.myroutines.feature.calendar.resources.google_scope_series
 import it.matteopinna.myroutines.feature.calendar.resources.google_series_hint
 import it.matteopinna.myroutines.feature.calendar.resources.google_series_rule_google
+import it.matteopinna.myroutines.feature.calendar.resources.google_series_start_google
 import it.matteopinna.myroutines.feature.calendar.resources.google_source
 import it.matteopinna.myroutines.feature.calendar.resources.google_untitled
 import it.matteopinna.myroutines.feature.calendar.resources.local_calendar
@@ -224,13 +225,26 @@ private fun GoogleFields(draft: CalendarEvent, event: GoogleEvent?, viewModel: G
                     label = { Text(stringResource(Res.string.google_scope_series)) },
                 )
             }
-            Hint(stringResource(if (wholeSeries) Res.string.google_series_hint else Res.string.google_occurrence))
+            Hint(
+                stringResource(
+                    when {
+                        !wholeSeries -> Res.string.google_occurrence
+                        event.seriesRecurrence == null -> Res.string.google_series_start_google
+                        else -> Res.string.google_series_hint
+                    },
+                ),
+            )
         }
     }
     if (!wholeSeries) {
         TimesCard(draft, viewModel)
     } else {
-        if (!draft.allDay) TimesCard(draft, viewModel, series = true)
+        TimesCard(
+            draft,
+            viewModel,
+            series = true,
+            seriesStartEditable = event?.seriesRecurrence != null,
+        )
         SeriesRuleCard(draft, event, viewModel)
     }
     EditorCard {
@@ -264,9 +278,14 @@ private fun SeriesRuleCard(draft: CalendarEvent, event: GoogleEvent?, viewModel:
     }
 }
 
-/** Times of the event. With [series] they are the times of day of a whole series: no all-day switch, no dates. */
+/** Date and time of the event. On a whole series, changing the start date shifts every occurrence by that delta. */
 @Composable
-private fun TimesCard(draft: CalendarEvent, viewModel: GoogleEventEditorViewModel, series: Boolean = false) {
+private fun TimesCard(
+    draft: CalendarEvent,
+    viewModel: GoogleEventEditorViewModel,
+    series: Boolean = false,
+    seriesStartEditable: Boolean = false,
+) {
     EditorCard {
         if (!series) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -283,8 +302,8 @@ private fun TimesCard(draft: CalendarEvent, viewModel: GoogleEventEditorViewMode
             date = draft.startDate,
             time = draft.startTime,
             today = viewModel.today,
-            dateEditable = !series,
-            onChange = viewModel::setStart,
+            dateEditable = !series || seriesStartEditable,
+            onChange = if (series) viewModel::setSeriesStart else viewModel::setStart,
         )
         DateTimeRow(
             label = stringResource(Res.string.event_end),

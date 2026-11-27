@@ -31,6 +31,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
@@ -152,14 +153,68 @@ internal class SqlGoogleEventRepository(
             val now = now()
             queries.updateSeriesLocal(event.title, event.notes, event.location, id, now, row.calendar_id, series)
             updateSeriesRule(row, event)
-            // Times change only for a timed series, on the same day: the first day stays with Google.
-            if (row.start_date != null || event.startTime == null) return@write
             val fields = event.toFields(row.time_zone ?: event.timeZone.id)
-            val shift = fields.startAt - row.start_at
             val duration = fields.endAt - fields.startAt
-            if (shift == 0L && duration == row.end_at - row.start_at) return@write
-            queries.setSeriesOccurrenceTimes(fields.startAt, fields.endAt, id)
-            queries.shiftSeriesLocal(shift, duration, now, row.calendar_id, series, id)
+            val zone = seriesZone(row.time_zone)
+            val oldDate =
+                row.start_date?.let(LocalDate::parse)
+                    ?: Instant.fromEpochMilliseconds(row.start_at).toLocalDateTime(zone).date
+            val wantedDate =
+                fields.startDate?.let(LocalDate::parse)
+                    ?: Instant.fromEpochMilliseconds(fields.startAt).toLocalDateTime(zone).date
+            val shiftDays = oldDate.daysUntil(wantedDate)
+            val wantedTime =
+                if (fields.startDate ==
+                    null
+                ) {
+                    Instant.fromEpochMilliseconds(fields.startAt).toLocalDateTime(zone).time
+                } else {
+                    null
+                }
+            if (shiftDays == 0 && duration == row.end_at - row.start_at && fields.startAt == row.start_at) return@write
+            queries.setSeriesOccurrenceFields(
+                fields.startAt,
+                fields.endAt,
+                fields.startDate,
+                fields.endDate,
+                fields.timeZone,
+                id,
+            )
+            queries.selectSeriesOccurrences(row.calendar_id, series, id).executeAsList().forEach { occurrence ->
+                val startDate = occurrence.start_date
+                if (startDate != null) {
+                    val start = LocalDate.parse(startDate).plus(shiftDays, DateTimeUnit.DAY)
+                    val end =
+                        (
+                            occurrence.end_date?.let(LocalDate::parse)
+                                ?: LocalDate.parse(startDate).plus(1, DateTimeUnit.DAY)
+                        ).plus(shiftDays, DateTimeUnit.DAY)
+                    val startAt = start.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+                    val endAt = end.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+                    queries.setSeriesOccurrenceFields(
+                        startAt,
+                        endAt,
+                        start.toString(),
+                        end.toString(),
+                        null,
+                        occurrence.id,
+                    )
+                } else {
+                    val oldStart = Instant.fromEpochMilliseconds(occurrence.start_at).toLocalDateTime(zone)
+                    val start =
+                        LocalDateTime(oldStart.date.plus(shiftDays, DateTimeUnit.DAY), wantedTime ?: oldStart.time)
+                            .toInstant(zone)
+                            .toEpochMilliseconds()
+                    queries.setSeriesOccurrenceFields(
+                        start,
+                        start + duration,
+                        null,
+                        null,
+                        occurrence.time_zone,
+                        occurrence.id,
+                    )
+                }
+            }
         }
     }
 

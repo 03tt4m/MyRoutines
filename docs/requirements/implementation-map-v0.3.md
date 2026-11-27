@@ -1,6 +1,6 @@
 # Mappa di implementazione rispetto alla specifica v0.3
 
-Aggiornata: 2026-11-27. Riferimento di codice: `main` a `199f41e59d1ba19332de14e0fbb9452287e11279` (DB 20, migrazione `19.sqm`). Le PR #43–#66 risultano integrate; le PR aperte non contano come funzionalità presenti su main.
+Aggiornata: 2026-11-27. Riferimento di codice: `main` a `1b83ede` (DB 20, migrazione `19.sqm`). Le PR #43–#68 risultano integrate; la PR #69 va considerata solo dopo il merge.
 
 ## Come leggere questo documento
 
@@ -20,7 +20,7 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operativ
 | Sync Android in background | Fatto, su main | PR Claude #40 (WorkManager, 30 min + coda piena). Resta la prova manuale su dispositivo (vedi `docs/QA-manuale.md`). |
 | Notifica individuale attività in ritardo | Implementata su main | PR Codex #43 integrata; richiede prova manuale Android. |
 | Quick Settings, widget, scorciatoie, tray Windows, accessibilità | Implementati in parte su main | Step 17–19 e prove manuali elencate in `docs/QA-manuale.md`; i gate v0.3 richiedono evidenze sulle piattaforme, non solo il codice. |
-| Google Calendar | Implementato su main (#47, #50, #52, #54, #56, #65, #66), da provare manualmente | Step 22, ADR 0008, DB 20: serie intera per titolo e note (22d), orari (22f), ripetizione (22g); lettura incrementale, scrittura per calendari abilitati, privacy, Planner e conflitti. Default prudente come da E2-E3: nessun calendario modificabile finché l'utente non lo abilita. Prove con account reale pendenti. |
+| Google Calendar | Implementato su main (#47, #50, #52, #54, #56, #65, #66), da provare manualmente | Step 22, ADR 0008, DB 20: serie intera per titolo e note (22d), orari (22f), ripetizione (22g); lettura incrementale, scrittura per calendari abilitati, privacy, Planner e conflitti. Default prudente come da E2-E3: nessun calendario modificabile finché l'utente non lo abilita. Prove con account reale pendenti. La PR #69 aggiunge lo spostamento della data iniziale (22h) e non conta come presente finché aperta. |
 | Integrazioni esterne, automazioni avanzate, viste personalizzate | Incompleti o differiti | Google Tasks e integrazioni future sono fuori dal lavoro corrente. |
 
 ## Scostamenti o decisioni già implementate da preservare

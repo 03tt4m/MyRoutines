@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
+import it.matteopinna.myroutines.feature.calendar.domain.withSeriesStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -17,6 +18,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -212,6 +215,75 @@ class SqlGoogleEventRepositoryTest {
             assertNull(other.pending_rule)
             assertEquals(wanted, repository.observe("b").first()!!.seriesRecurrence)
             assertEquals(wanted, repository.observe("a").first()!!.seriesRecurrence)
+        }
+
+    @Test
+    fun movingASeriesDateUpdatesTheOccurrenceCacheAndWeeklyRule() =
+        runTest {
+            calendar("work")
+            val nextWeek = day.plus(7, kotlinx.datetime.DateTimeUnit.DAY)
+            remote(
+                "a",
+                "work",
+                "Corso",
+                day.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
+                day.plus(1, kotlinx.datetime.DateTimeUnit.DAY).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
+                dates = day.toString() to day.plus(1, kotlinx.datetime.DateTimeUnit.DAY).toString(),
+                recurringId = "m",
+            )
+            remote(
+                "b",
+                "work",
+                "Corso",
+                nextWeek.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
+                nextWeek.plus(1, kotlinx.datetime.DateTimeUnit.DAY).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
+                dates = nextWeek.toString() to nextWeek.plus(1, kotlinx.datetime.DateTimeUnit.DAY).toString(),
+                recurringId = "m",
+            )
+            queries.setSeriesRule("RRULE:FREQ=WEEKLY;BYDAY=TU", "work", "m")
+            val stored = repository.observe("a").first()!!
+
+            repository.updateSeries(
+                "a",
+                stored.event.copy(
+                    startDate = day.plus(1, kotlinx.datetime.DateTimeUnit.DAY),
+                    endDate = day.plus(1, kotlinx.datetime.DateTimeUnit.DAY),
+                    recurrence = Recurrence(Frequency.WEEKLY, days = setOf(DayOfWeek.WEDNESDAY)),
+                ),
+            )
+
+            val moved = queries.selectGoogleEvent("a").executeAsOne()
+            assertEquals("2026-12-02", moved.start_date)
+            assertEquals("2026-12-03", moved.end_date)
+            assertEquals("RRULE:FREQ=WEEKLY;BYDAY=WE", moved.pending_rule)
+            assertEquals("2026-12-09", queries.selectGoogleEvent("b").executeAsOne().start_date)
+        }
+
+    @Test
+    fun movingATimedSeriesPreservesItsWallClockAcrossDaylightSaving() =
+        runTest {
+            calendar("work")
+            val firstDay = LocalDate(2026, 10, 24)
+            val secondDay = LocalDate(2026, 10, 31)
+
+            fun at(date: LocalDate) =
+                kotlinx.datetime
+                    .LocalDateTime(date, LocalTime(9, 0))
+                    .toInstant(rome)
+                    .toEpochMilliseconds()
+            remote("a", "work", "Corso", at(firstDay), at(firstDay) + 3_600_000L, recurringId = "m")
+            remote("b", "work", "Corso", at(secondDay), at(secondDay) + 3_600_000L, recurringId = "m")
+            queries.setSeriesRule("RRULE:FREQ=WEEKLY;BYDAY=SA", "work", "m")
+            val selected = repository.observe("b").first()!!
+            val movedDate = LocalDate(2026, 11, 1)
+
+            repository.updateSeries("b", selected.event.withSeriesStart(movedDate, selected.event.startTime))
+
+            val first = queries.selectGoogleEvent("a").executeAsOne()
+            val moved = queries.selectGoogleEvent("b").executeAsOne()
+            assertEquals(at(LocalDate(2026, 10, 25)), first.start_at)
+            assertEquals(at(movedDate), moved.start_at)
+            assertEquals("RRULE:FREQ=WEEKLY;BYDAY=SU", moved.pending_rule)
         }
 
     @Test

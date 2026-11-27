@@ -44,7 +44,8 @@
     <string name="google_masked">I dettagli sono nascosti dalle impostazioni di questo calendario.</string>
     <string name="google_scope_once">Solo questa volta</string>
     <string name="google_scope_series">Tutta la serie</string>
-    <string name="google_series_hint">Titolo, luogo, note, orari e ripetizione cambiano in tutta la serie, tranne le volte modificate a parte. Il primo giorno della serie si cambia da Google Calendar.</string>
+    <string name="google_series_hint">Titolo, luogo, note, orari, data e ripetizione cambiano in tutta la serie, tranne le volte modificate a parte. La nuova data sposta anche il primo giorno dello stesso numero di giorni.</string>
+    <string name="google_series_start_google">La data di questa serie non si può spostare qui perché l'app non riconosce la regola. Cambiala da Google Calendar.</string>
     <string name="google_series_rule_google">Questa ripetizione si cambia da Google Calendar: l'app non sa ancora leggerla oppure usa regole che qui non ci sono, come un numero di volte.</string>
     <string name="google_occurrence">La modifica vale solo per questa volta.</string>
     <string name="google_open">Apri in Google Calendar</string>

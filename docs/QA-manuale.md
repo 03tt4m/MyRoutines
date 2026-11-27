@@ -213,10 +213,11 @@ Per dispositivo; prova su **A firmato** e su **W**.
 - [ ] Serie: si sposta solo l'occorrenza.
 - [ ] Con due calendari modificabili: sposta evento nell'altro (stesso link su Google); spostalo e riportalo indietro prima della sync; caso rifiuto Google → torna dov'era, modifica messa da parte.
 
-### Modifiche a una serie intera (22d, 22f, 22g)
+### Modifiche a una serie intera (22d, 22f, 22g, 22h)
 - [ ] 22d: da un'occorrenza, Tutta la serie aggiorna titolo, luogo e note; Solo questa volta modifica solo quell'occorrenza.
 - [ ] 22f: cambia gli orari da Tutta la serie; le occorrenze mantengono il proprio giorno, incluse quelle modificate a parte. Una serie tutto il giorno non mostra gli orari.
 - [ ] 22g: cambia la ripetizione di una serie settimanale aggiungendo un giorno e impostando Fino a una data; Google conserva le date escluse. Le regole create con "Dopo N volte" restano modificabili da Google Calendar.
+- [ ] 22h: da un'occorrenza, Tutta la serie, sposta la data di un giorno; controlla che si spostino anche il primo giorno, i giorni settimanali, Fino a e le date escluse/incluse della stessa quantità. Prova anche una serie tutto il giorno e una regola non riconosciuta, che resta da modificare da Google Calendar.
 
 ### Copia su Google (22e)
 - [ ] Scegli calendario in Copia su Google; evento settimanale con un giorno tolto → su Google ripetizione e giorno escluso corretti, niente promemoria Google, nessun doppione nell'app.
