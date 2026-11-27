@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 13 (ultima migrazione `12.sqm`).
+Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 14 (ultima migrazione `13.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
@@ -28,8 +28,10 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 17 | Android: widget Oggi, Timer e Annota, riquadri Impostazioni rapide (Timer, Focus, Annota), scorciatoie statiche e dinamiche, condivisione verso l'Inbox (RemoteViews, nessuna nuova dipendenza) | #25 | 12 |
 | 18 | Windows: scorciatoie globali, avvio con il sistema, chiusura configurabile, mini finestra (ADR 0005) | #26 | 12 |
 | 19 | Interazioni e accessibilità: selezione multipla e azioni in blocco, swipe su Android, drag nel calendario e nel Planner, scorciatoie da tastiera, Riduci movimento, contrasti verificati da test | #28 | 12 |
-| 21b | Sync in background su Android: WorkManager periodico (30 min) e una tantum con la coda piena, `SyncScheduler`/`SyncWorker` in `shared/sync`, `SyncCoordinator.syncOnce()` (ADR 0007) | PR | 13 |
 | 21 | Sync cloud (`shared/sync`, ADR 0007): Firebase Auth e Firestore via REST, righe intere con merge LWW, versioni perse in `sync_conflict`, accesso Google (Credential Manager, loopback PKCE), sessione in Keystore/DPAPI, impostazioni condivise, Impostazioni > Account e sincronizzazione | #36 | 13 |
+| 13b | Attività (ADR 0006, "Aggiunto dopo"): mensile per giorno della settimana ("il secondo giovedì", "l'ultimo venerdì"), riepilogo giornaliero dei ritardi (`OverdueSource`, `reminders.overdue_minute`), proposta di ripianificazione nel Planner (`Replanner`, `TaskSync.reschedule`) | #39 | 13 |
+| 9b | Obiettivi: Giorni di fila, Risultato misurato (anche %), Insieme con sotto-obiettivi (tutti o almeno N, un livello), collegamento per tag | #41 | 14 |
+| 21b | Sync in background su Android: WorkManager periodico (30 min) e una tantum con la coda piena, `SyncScheduler`/`SyncWorker` in `shared/sync`, `SyncCoordinator.syncOnce()` (ADR 0007) | #40 | 13 |
 | 20 | Rilascio: workflow `release.yml` (APK firmato, MSI, zip portatile, note dal CHANGELOG), frammenti di changelog (`changelog.d/`), `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
@@ -40,15 +42,15 @@ Step che richiedono Matteo:
 
 - Google Calendar: i client OAuth ci sono già (secret `MYROUTINES_GOOGLE_DESKTOP_*` verificati dal workflow "Verifica Firebase"); resta lo step di integrazione (§8, §14).
 
-Seguiti della sync (ADR 0007, "Conseguenze"): timer multi-device in tempo reale, sync in background su Android (WorkManager), revoca remota dei dispositivi, merge per campo, cifratura end-to-end da valutare.
+Seguiti della sync (ADR 0007, "Conseguenze"): timer multi-device in tempo reale, revoca remota dei dispositivi, merge per campo, cifratura end-to-end da valutare.
 
 Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
-- Tipi consistenza, risultato, percentuale e composti; criteri AND/OR annidati; sotto-obiettivi; livelli bonus e massimo.
-- Collegamenti per tag e modelli, regole automatiche di collegamento; tappe condizionali.
+- Criteri AND/OR annidati su più livelli; livelli bonus e massimo.
+- Collegamenti per modelli, regole automatiche di collegamento; tappe condizionali.
 - Integrazione con Planner (blocchi per gli obiettivi a rischio); widget personalizzabili della dashboard.
 
-Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali e personalizzate, dipendenze condizionali, notifica dedicata al ritardo, proposta di ripianificazione nel Planner.
+Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole composte, dipendenze condizionali, occorrenze in anticipo per le serie dal completamento.
 
 ## Modelli (regola di Matteo, 2026-11-26)
 
@@ -73,7 +75,11 @@ Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali
 
 ## Test manuali pendenti (Matteo)
 
+- Step 13b: ripetizione "il secondo giovedì" e "l'ultimo venerdì" (scelte nell'editor in base alla data), riepilogo dei ritardi all'ora scelta (Android ad app chiusa compreso), proposta del Planner con Sposta così e Non ora.
+- Step 9b: obiettivo Giorni di fila (serie che regge fino a sera, si interrompe dopo un giorno saltato), Risultato misurato in discesa (peso) e in salita, Insieme con due sotto-obiettivi e Quanti ne servono 1 o 2, collegamento a un tag.
+
 - Step 21b: modifica da un widget ad app chiusa, in modalità aereo poi rete; controllo che la periodica parta (adb shell cmd jobscheduler o log "Sync"). Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
+- Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
 
 - Step 12: promemoria Android ad app chiusa e schermo spento, dopo un riavvio, azioni Completa e Rinvia dalla notifica; toast e suono dalla tray su Windows.
 - Step 13: ripetizione di un'attività (completa, annulla, salta, non ripetere più), conferma su un'attività bloccata, riquadro del ritardo in Oggi, impostazione "Spostale da sole" alla prima apertura del giorno.
