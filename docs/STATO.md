@@ -1,13 +1,12 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 14 (ultima migrazione `13.sqm`).
+Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 15 (ultima migrazione `14.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
 # Lavoro in corso
 
 - **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; manuale e frammento di changelog sono aggiornati. CI verde su lint, desktop e Android; verifica manuale su Android ancora da fare.
-- **Claude Code** — branch `claude/project-thread-ypdgr1`: step 22 Google Calendar (ADR 0008, migrazione `14.sqm`, DB 15). Calendari scelti uno per uno, eventi Google in Calendario, Oggi, Planner e Settimana, modifica dall'app per i calendari abilitati, conflitti messi da parte, Impostazioni > Google Calendar. Tocca `shared/sync` (pacchetto `calendar`), `shared/feature/calendar`, `shared/database`, impostazioni e avvio delle app. Prove manuali da fare con APK release firmato e su Windows reale.
 
 ## Fatto (su main)
 
@@ -37,6 +36,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 13b | Attività (ADR 0006, "Aggiunto dopo"): mensile per giorno della settimana ("il secondo giovedì", "l'ultimo venerdì"), riepilogo giornaliero dei ritardi (`OverdueSource`, `reminders.overdue_minute`), proposta di ripianificazione nel Planner (`Replanner`, `TaskSync.reschedule`) | #39 | 13 |
 | 9b | Obiettivi: Giorni di fila, Risultato misurato (anche %), Insieme con sotto-obiettivi (tutti o almeno N, un livello), collegamento per tag | #41 | 14 |
 | 21b | Sync in background su Android: WorkManager periodico (30 min) e una tantum con la coda piena, `SyncScheduler`/`SyncWorker` in `shared/sync`, `SyncCoordinator.syncOnce()` (ADR 0007) | #40 | 13 |
+| 22 | Google Calendar (ADR 0008): accesso per dispositivo (AuthorizationClient su Android, loopback PKCE con refresh token DPAPI su Windows), cache `google_calendar`/`google_event` fuori da sync e backup, download incrementale e coda di invio, conflitti messi da parte, eventi in Calendario, Oggi, Planner e Settimana, privacy e Nel Planner per calendario, nessun calendario modificabile finché l'utente non lo abilita, Impostazioni > Google Calendar | #47 | 15 |
 | 20 | Rilascio: workflow `release.yml` (APK firmato, MSI, zip portatile, note dal CHANGELOG), frammenti di changelog (`changelog.d/`), `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
@@ -45,7 +45,9 @@ Step autonomi: nessuno. Il prossimo rilascio (alpha.2) parte quando Matteo crea 
 
 Step che richiedono Matteo:
 
-- Google Calendar: i client OAuth ci sono già (secret `MYROUTINES_GOOGLE_DESKTOP_*` verificati dal workflow "Verifica Firebase"); resta lo step di integrazione (§8, §14).
+- Google Calendar per l'uso continuo: pubblicare la schermata di consenso "In production" (`docs/setup-account.md` §3.3, altrimenti il consenso scade dopo 7 giorni) e controllare che Google Calendar API sia abilitata nel progetto.
+
+Seguiti di Google Calendar (ADR 0008): drag degli eventi Google, modifica di serie intere, spostamento tra calendari, copia degli eventi interni su Google con regole per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
 
 Seguiti della sync (ADR 0007, "Conseguenze"): timer multi-device in tempo reale, revoca remota dei dispositivi, merge per campo, cifratura end-to-end da valutare.
 
@@ -80,6 +82,7 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 
 ## Test manuali pendenti (Matteo)
 
+- Step 22 (APK release firmato e Windows reale): collega Google Calendar (consenso, account giusto), elenco calendari, Mostra/Nel Planner/privacy; eventi in Calendario, Oggi e Planner, libero e occupato, tutto il giorno su più giorni, fuso orario; creazione, modifica, eliminazione e Annulla su un calendario abilitato, evento con invitati (conferma), occorrenza di una serie; modifica offline poi rete; conflitto cambiando lo stesso evento su Google; Scollega e ricollega.
 - Step 13b: ripetizione "il secondo giovedì" e "l'ultimo venerdì" (scelte nell'editor in base alla data), riepilogo dei ritardi all'ora scelta (Android ad app chiusa compreso), proposta del Planner con Sposta così e Non ora.
 - Step 9b: obiettivo Giorni di fila (serie che regge fino a sera, si interrompe dopo un giorno saltato), Risultato misurato in discesa (peso) e in salita, Insieme con due sotto-obiettivi e Quanti ne servono 1 o 2, collegamento a un tag.
 
