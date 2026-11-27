@@ -6,6 +6,8 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
@@ -89,6 +91,29 @@ class RecurrenceAndDependencyTest {
             assertEquals(listOf("Piegare i cartoni"), items.map { it.title })
             assertTrue(items.none { it.done })
             assertEquals(listOf(id to next.id), copiedReminders)
+        }
+
+    @Test
+    fun nextOccurrenceKeepsContextAndEnergy() =
+        runTest {
+            val id =
+                assertIs<Outcome.Success<String>>(
+                    tasks.create(
+                        TaskDetails(
+                            title = "Palestra",
+                            dueDate = MONDAY,
+                            context = WorkContext.GYM,
+                            energy = Energy.HIGH,
+                        ),
+                    ),
+                ).value
+            series.setRule(id, RecurrenceRule(RepeatFrequency.WEEKLY))
+
+            tasks.setState(id, TaskState.COMPLETED)
+
+            val next = open().single()
+            assertEquals(WorkContext.GYM, next.context)
+            assertEquals(Energy.HIGH, next.energy)
         }
 
     @Test

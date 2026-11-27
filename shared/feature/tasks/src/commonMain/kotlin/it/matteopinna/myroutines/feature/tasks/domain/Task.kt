@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
@@ -28,6 +30,9 @@ data class Task(
     val originalDueDate: LocalDate? = null,
     val openStrict: Int = 0,
     val openRecommended: Int = 0,
+    /** Where it can be done and how much energy it takes (spec §3 Context/energy); null when not set. */
+    val context: WorkContext? = null,
+    val energy: Energy? = null,
 ) {
     val isCompleted: Boolean get() = state == TaskState.COMPLETED
     val isRecurring: Boolean get() = recurrenceId != null
@@ -86,6 +91,8 @@ data class TaskDetails(
     val projectId: String? = null,
     val categoryId: String? = null,
     val tier: Tier = Tier.TARGET,
+    val context: WorkContext? = null,
+    val energy: Energy? = null,
 )
 
 fun Task.details() =
@@ -101,4 +108,6 @@ fun Task.details() =
         projectId,
         categoryId,
         tier,
+        context,
+        energy,
     )

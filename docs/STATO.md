@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-28. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 20 (ultima migrazione `19.sqm`).
+Aggiornato: 2026-11-28. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 21 (ultima migrazione `20.sqm`).
 
 Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
@@ -15,7 +15,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 5 | Progetti, categorie, tag | #7 | 6 |
 | 6 | Calendario interno (`shared/feature/calendar`) | #8 | 7 |
 | 6b | Conflitti di orario nell'editor degli eventi: Grave o Lieve, anche con eventi Google e routine, fino a tre orari liberi della stessa durata, conferma prima di salvare sopra un impegno (`TimeConflicts`) | #72 | 20 |
-| 6c | Stessi conflitti nella scheda degli eventi Google (riga, orari liberi, conferma; in Tutta la serie senza proposte) e dopo il trascinamento in Calendario e Planner (avviso "Spostato sopra un impegno" con Annulla). `ConflictFinder` condiviso; nessuna migrazione | da integrare | 20 |
+| 6c | Stessi conflitti nella scheda degli eventi Google (riga, orari liberi, conferma; in Tutta la serie senza proposte) e dopo il trascinamento in Calendario e Planner (avviso "Spostato sopra un impegno" con Annulla). `ConflictFinder` condiviso; nessuna migrazione | #74 | 20 |
 | 7 | Planner giornaliero, livelli Essenziale/Normale/Facoltativa | #9 | 8 |
 | 8 | Revisione della giornata, pianificazione della settimana | #10 | 9 |
 | 9 | Obiettivi e tappe (`shared/feature/goals`): progresso dal registro, previsione, rischio spiegato, storico | #13 | 10 |
@@ -27,6 +27,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 16 | Impostazioni cercabili, temi (anche AMOLED), densità, Home personalizzabile; KeyValueStore con scope DEVICE/SHARED | #23 | 10 |
 | 12 | Promemoria su attività, eventi e routine, ore di silenzio, centro notifiche (`shared/notifications`, ADR 0005) | #21 | 11 |
 | 2b | Viste della lista Attività: Tutte, Pronte, In attesa, Bloccate (spec §3 Views), combinabili con i filtri per progetto e tag; nessuna migrazione | #73 | 20 |
+| 2c | Contesto ed energia (spec §3 Context/energy, §7): `task.context` e `task.energy` facoltativi (`WorkContext`, `Energy` in `shared/core`), editor, riga, filtri Contesto/Energia nella lista, ripetute che li ereditano; nel Planner "Come stai e dove sei" per giorno (impostazioni del dispositivo) con fattori spiegati nel punteggio. Payload task v5 | da integrare | 21 |
 | 13 | Attività ricorrenti, dipendenze, gestione del ritardo (ADR 0006) | #29 | 12 |
 | 17 | Android: widget Oggi, Timer e Annota, riquadri Impostazioni rapide (Timer, Focus, Annota), scorciatoie statiche e dinamiche, condivisione verso l'Inbox (RemoteViews, nessuna nuova dipendenza) | #25 | 12 |
 | 18 | Windows: scorciatoie globali, avvio con il sistema, chiusura configurabile, mini finestra (ADR 0005) | #26 | 12 |

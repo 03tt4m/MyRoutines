@@ -1,0 +1,4 @@
+-- Spec §3 Context/energy: where a task can be done and how much energy it takes. Both optional;
+-- the values are the names of WorkContext and Energy in shared/core, NULL when not set.
+ALTER TABLE task ADD COLUMN context TEXT;
+ALTER TABLE task ADD COLUMN energy TEXT;

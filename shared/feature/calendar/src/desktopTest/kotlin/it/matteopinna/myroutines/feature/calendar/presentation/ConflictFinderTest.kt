@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.event_moved
@@ -147,6 +148,10 @@ private class FixedPlanner : PlannerSource {
     override fun observeProfile(day: LocalDate): Flow<DayProfile> = flowOf(DayProfile.NORMAL)
 
     override suspend fun setProfile(day: LocalDate, profile: DayProfile) = Unit
+
+    override fun observeSituation(day: LocalDate): Flow<DaySituation> = flowOf(DaySituation.NONE)
+
+    override suspend fun setSituation(day: LocalDate, situation: DaySituation) = Unit
 
     override fun observeAvailability(profile: DayProfile): Flow<Availability> = flowOf(profile.defaults)
 

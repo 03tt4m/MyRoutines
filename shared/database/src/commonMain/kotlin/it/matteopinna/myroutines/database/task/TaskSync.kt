@@ -44,8 +44,11 @@ class TaskSync(
     companion object {
         const val ENTITY = "task"
 
-        /** 3: tier added. 4: recurrenceId, occurrenceDate, originalDueDate; series and dependencies added. */
-        const val PAYLOAD_VERSION = 4L
+        /**
+         * 3: tier added. 4: recurrenceId, occurrenceDate, originalDueDate; series and dependencies added.
+         * 5: context and energy.
+         */
+        const val PAYLOAD_VERSION = 5L
 
         private val json = Json { encodeDefaults = true }
 
@@ -76,6 +79,8 @@ class TaskSync(
                     recurrenceId = row.recurrence_id,
                     occurrenceDate = row.occurrence_date,
                     originalDueDate = row.original_due_date,
+                    context = row.context,
+                    energy = row.energy,
                 ),
             )
     }
@@ -107,4 +112,6 @@ internal data class TaskPayload(
     val recurrenceId: String? = null,
     val occurrenceDate: String? = null,
     val originalDueDate: String? = null,
+    val context: String? = null,
+    val energy: String? = null,
 )

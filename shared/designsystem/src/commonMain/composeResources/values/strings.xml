@@ -7,4 +7,15 @@
     <string name="dialog_close">Chiudi</string>
     <string name="layout_move_up">Sposta su</string>
     <string name="layout_move_down">Sposta giù</string>
+    <string name="context_home">Casa</string>
+    <string name="context_university">Università</string>
+    <string name="context_gym">Palestra</string>
+    <string name="context_library">Biblioteca</string>
+    <string name="context_computer">Al computer</string>
+    <string name="context_phone">Al telefono</string>
+    <string name="context_online">Online</string>
+    <string name="context_offline">Senza rete</string>
+    <string name="energy_low">Poca energia</string>
+    <string name="energy_medium">Energia media</string>
+    <string name="energy_high">Molta energia</string>
 </resources>

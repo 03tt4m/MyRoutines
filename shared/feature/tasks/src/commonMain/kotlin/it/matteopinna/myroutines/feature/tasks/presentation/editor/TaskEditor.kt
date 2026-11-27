@@ -130,6 +130,15 @@ fun TaskEditor(
         }
 
         EditorCard {
+            WorkFitSelectors(
+                context = current.context,
+                energy = current.energy,
+                onContext = { update(current.copy(context = it)) },
+                onEnergy = { update(current.copy(energy = it)) },
+            )
+        }
+
+        EditorCard {
             DateRow(
                 label = stringResource(Res.string.editor_due),
                 date = current.dueDate,

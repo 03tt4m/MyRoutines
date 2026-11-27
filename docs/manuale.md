@@ -127,10 +127,13 @@ Due schede:
 
 Comandi principali:
 - Tipo di giornata: Normale, Studio, Allenamento, Libera, Recupero, Poco tempo, In viaggio.
+- Come stai e dove sei: l'energia che hai oggi (Poca, Media, Molta; un secondo tocco la toglie) e, da Dove sei, uno o più posti in cui puoi stare (Casa, Università, Palestra, Biblioteca, Al computer, Al telefono, Online, Senza rete). Vale solo per il giorno scelto. Finché non indichi nulla il Planner non ne tiene conto.
 - Disponibilità: dalle ... alle ..., quanto riempire il tempo libero in percentuale, margine tra un impegno e l'altro, durata da usare se manca la stima.
 - Non oggi lascia fuori un'attività dal piano del giorno (compare sotto Lasciate fuori oggi), Rimetti la riporta dentro.
 - Metti nel calendario trasforma il piano in blocchi del calendario. Se è già stato fatto lo stato diventa Già nel calendario.
 - Un giorno passato non si ripianifica: il piano resta com'era.
+
+Contesto ed energia: se hai indicato come stai e dove sei, le attività che si fanno in uno dei posti scelti salgono di 10 punti (Si fa dove sei), quelle per un altro posto scendono di 30 (Si fa altrove) ma restano nella lista. Un'attività che chiede la stessa energia che hai sale di 10 (Adatta alla tua energia); una che ne chiede di più scende di 15 per ogni livello (Chiede più energia di quella che hai). Un'attività leggera in una giornata piena di energia non cambia. Le attività senza contesto o senza energia non cambiano. Contesto ed energia si impostano nell'editor dell'attività.
 
 Livelli delle attività: ogni attività ha un livello nel piano della giornata (Essenziale, Normale, Facoltativa). Se la giornata è troppo piena il Planner lascia fuori prima le Facoltative e non tocca le Essenziali. Le attività bloccate da una dipendenza obbligatoria non entrano nel piano.
 
@@ -175,6 +178,8 @@ Viste, sotto il campo in alto:
 
 Le viste si combinano con i filtri per progetto e tag. Le sezioni restano le stesse.
 
+Contesto ed energia: sotto i filtri compaiono i posti (per esempio Casa, Palestra) e i livelli di energia (Poca, Media, Molta energia) usati da almeno un'attività. Toccane uno per vedere solo quelle attività, toccalo di nuovo per toglierlo. Si possono scegliere un posto e un livello insieme, e si combinano con le viste e con il filtro per progetto o tag. Nella riga dell'attività il posto e l'energia compaiono accanto ai tag.
+
 Aggiungere: scrivi nel campo in alto (Cosa devi fare?) e conferma.
 
 Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto all'elenco. L'editor ha questi campi:
@@ -185,6 +190,8 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Stato | Da fare, Pianificata, In corso, In attesa, Bloccata, Delegata, Sospesa, Completata, Annullata, Archiviata |
 | Priorità | Nessuna, Bassa, Media, Alta |
 | Nel piano della giornata | Essenziale, Normale, Facoltativa (vedi [Planner](#41-planner)) |
+| Dove si fa | Ovunque (nessun posto), Casa, Università, Palestra, Biblioteca, Al computer, Al telefono, Online, Senza rete |
+| Energia che serve | Non so, Poca, Media, Molta. Insieme al posto la usa il Planner (vedi [Planner](#41-planner)); le attività che si ripetono la passano alla volta successiva |
 | Appena possibile | Mette l'attività in cima alle priorità, senza occupare spazio nel calendario |
 | Scadenza, Scadenza rigida | La scadenza rigida non viene spostata da sola |
 | Pianificata per | Il giorno in cui vuoi farla |
