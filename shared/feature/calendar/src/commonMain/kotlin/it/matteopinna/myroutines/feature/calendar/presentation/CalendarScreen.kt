@@ -82,6 +82,7 @@ fun CalendarScreen(
             is ItemRef.Task -> onOpenTask(ref.id)
             is ItemRef.Routine -> onOpenRoutines()
             is ItemRef.Activity -> onOpenActivity()
+            is ItemRef.Google -> editing = EditorTarget.google(ref.id).encode()
         }
     }
     val newAt: (LocalDateTime?) -> Unit = { start ->
@@ -95,10 +96,31 @@ fun CalendarScreen(
         LaunchedEffect(startView) { viewModel.setDefaultView(startView) }
         val target = editing?.let(EditorTarget::decode)
         val close = { editing = null }
+        val switchCalendar: (String?, LocalDateTime) -> Unit = { calendarId, start ->
+            editing =
+                if (calendarId == null) {
+                    EditorTarget("", "", start.toString())
+                } else {
+                    EditorTarget.newGoogle(calendarId, start.toString())
+                }.encode()
+        }
+        val editor: @Composable (EditorTarget, Modifier) -> Unit = { shown, editorModifier ->
+            if (shown.isGoogle) {
+                GoogleEventEditor(shown, onClose = close, onSwitchCalendar = switchCalendar, modifier = editorModifier)
+            } else {
+                EventEditor(
+                    shown,
+                    onClose = close,
+                    onOpenTask = onOpenTask,
+                    onSwitchCalendar = switchCalendar,
+                    modifier = editorModifier,
+                )
+            }
+        }
 
         if (target != null && !sideEditor) {
             BackHandler(onBack = close)
-            EventEditor(target, onClose = close, onOpenTask = onOpenTask)
+            editor(target, Modifier)
         } else {
             Row(Modifier.fillMaxSize()) {
                 CalendarPane(
@@ -110,9 +132,7 @@ fun CalendarScreen(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 if (target != null) {
-                    Box(Modifier.width(SIDE_EDITOR_WIDTH).fillMaxHeight()) {
-                        EventEditor(target, onClose = close, onOpenTask = onOpenTask)
-                    }
+                    Box(Modifier.width(SIDE_EDITOR_WIDTH).fillMaxHeight()) { editor(target, Modifier) }
                 }
             }
         }

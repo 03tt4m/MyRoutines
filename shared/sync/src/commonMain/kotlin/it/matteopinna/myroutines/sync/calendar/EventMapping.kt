@@ -1,0 +1,127 @@
+package it.matteopinna.myroutines.sync.calendar
+
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import kotlin.time.Instant
+
+/** A Google event as the cache stores it. */
+internal data class RemoteEvent(
+    val googleId: String,
+    val etag: String?,
+    val cancelled: Boolean,
+    val title: String,
+    val notes: String,
+    val location: String,
+    val startAt: Long,
+    val endAt: Long,
+    val startDate: String?,
+    val endDate: String?,
+    val timeZone: String?,
+    val busy: Boolean,
+    val recurringId: String?,
+    val guests: Int,
+    val canEdit: Boolean,
+    val link: String?,
+)
+
+/** The fields of a local event that go to Google. All-day events have dates, timed ones instants. */
+internal data class LocalEventFields(
+    val title: String,
+    val notes: String,
+    val location: String,
+    val startAt: Long,
+    val endAt: Long,
+    val startDate: String?,
+    val endDate: String?,
+    val timeZone: String?,
+)
+
+/** Kinds of Google events the app shows but leaves alone (birthdays, events from Gmail, working location). */
+private val EDITABLE_TYPES = setOf("default", "outOfOffice", "focusTime")
+private const val HIDDEN_TYPE = "workingLocation"
+
+/** Null for what the calendar does not show (working location) or cannot place (no start). */
+internal fun JsonObject.toRemoteEvent(): RemoteEvent? {
+    val id = string("id") ?: return null
+    val cancelled = string("status") == "cancelled"
+    if (cancelled) return cancelledEvent(id)
+    val type = string("eventType") ?: "default"
+    if (type == HIDDEN_TYPE) return cancelledEvent(id)
+    val start = this["start"] as? JsonObject ?: return null
+    val end = this["end"] as? JsonObject ?: start
+    val startDate = start.string("date")
+    val endDate = end.string("date")
+    val startAt = start.instant() ?: return null
+    val endAt = end.instant() ?: startAt
+    val attendees = (this["attendees"] as? JsonArray).orEmpty()
+    val guests =
+        attendees.count {
+            val person = it.jsonObject
+            person.string("self") != "true" && person.string("resource") != "true"
+        }
+    val organizerIsMe = (this["organizer"] as? JsonObject)?.string("self") == "true"
+    val canEdit =
+        type in EDITABLE_TYPES &&
+            string("locked") != "true" &&
+            (organizerIsMe || string("guestsCanModify") == "true" || this["organizer"] == null)
+    return RemoteEvent(
+        googleId = id,
+        etag = string("etag"),
+        cancelled = false,
+        title = string("summary").orEmpty(),
+        notes = string("description").orEmpty(),
+        location = string("location").orEmpty(),
+        startAt = startAt,
+        endAt = endAt,
+        startDate = startDate,
+        endDate = endDate ?: startDate,
+        timeZone = start.string("timeZone"),
+        busy = string("transparency") != "transparent",
+        recurringId = string("recurringEventId"),
+        guests = guests,
+        canEdit = canEdit,
+        link = string("htmlLink"),
+    )
+}
+
+private fun cancelledEvent(id: String) =
+    RemoteEvent(id, null, true, "", "", "", 0, 0, null, null, null, false, null, 0, false, null)
+
+private fun JsonObject.instant(): Long? {
+    string("dateTime")?.let { return runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
+    return string("date")?.let { dayStartUtc(it) }
+}
+
+/** All-day events are placed at UTC midnight in the cache; their real days are the ISO dates. */
+internal fun dayStartUtc(date: String): Long? =
+    runCatching { LocalDate.parse(date).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds() }.getOrNull()
+
+/** The body of an insert or a patch. Switching between timed and all-day clears the other field. */
+internal fun LocalEventFields.toGoogleBody(): JsonObject =
+    buildJsonObject {
+        put("summary", title)
+        put("description", notes)
+        put("location", location)
+        put("start", moment(startDate, startAt))
+        put("end", moment(endDate, endAt))
+    }
+
+private fun LocalEventFields.moment(date: String?, at: Long): JsonObject =
+    buildJsonObject {
+        if (date != null) {
+            put("date", date)
+            put("dateTime", JsonNull)
+            put("timeZone", JsonNull)
+        } else {
+            put("dateTime", Instant.fromEpochMilliseconds(at).toString())
+            put("timeZone", timeZone ?: TimeZone.currentSystemDefault().id)
+            put("date", JsonNull)
+        }
+    }

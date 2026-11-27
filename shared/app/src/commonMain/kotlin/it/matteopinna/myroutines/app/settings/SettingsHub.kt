@@ -45,6 +45,8 @@ import it.matteopinna.myroutines.app.resources.settings_amoled_hint
 import it.matteopinna.myroutines.app.resources.settings_appearance
 import it.matteopinna.myroutines.app.resources.settings_appearance_keywords
 import it.matteopinna.myroutines.app.resources.settings_backup_keywords
+import it.matteopinna.myroutines.app.resources.settings_calendar
+import it.matteopinna.myroutines.app.resources.settings_calendar_keywords
 import it.matteopinna.myroutines.app.resources.settings_clear_search
 import it.matteopinna.myroutines.app.resources.settings_density
 import it.matteopinna.myroutines.app.resources.settings_density_comfortable
@@ -102,6 +104,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsSection
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodaySection
 import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsSection
+import it.matteopinna.myroutines.sync.presentation.CalendarSection
 import it.matteopinna.myroutines.sync.presentation.SyncSection
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -154,6 +157,10 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
             when (section) {
                 SettingsSection.SYNC -> {
                     SyncSection(tableLabel = TableLabels::of)
+                }
+
+                SettingsSection.CALENDAR -> {
+                    CalendarSection()
                 }
 
                 SettingsSection.APPEARANCE -> {
@@ -284,7 +291,20 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
     val backupKeywords = stringResource(Res.string.settings_backup_keywords)
     val sync = stringResource(Res.string.settings_sync)
     val syncKeywords = stringResource(Res.string.settings_sync_keywords)
-    return remember(sync, appearance, home, overdue, reminders, labels, backup, windowsAvailable, windowsTitle) {
+    val calendar = stringResource(Res.string.settings_calendar)
+    val calendarKeywords = stringResource(Res.string.settings_calendar_keywords)
+    return remember(
+        sync,
+        calendar,
+        appearance,
+        home,
+        overdue,
+        reminders,
+        labels,
+        backup,
+        windowsAvailable,
+        windowsTitle,
+    ) {
         val windowsEntries =
             if (windowsAvailable) {
                 listOf(
@@ -319,6 +339,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
             }
         listOf(
             SettingsEntry("sync", SettingsSection.SYNC, sync, syncKeywords),
+            SettingsEntry("calendar", SettingsSection.CALENDAR, calendar, calendarKeywords),
             SettingsEntry("theme", SettingsSection.APPEARANCE, theme, "$appearance $appearanceKeywords"),
             SettingsEntry("density", SettingsSection.APPEARANCE, density, "$appearance $appearanceKeywords"),
             SettingsEntry(

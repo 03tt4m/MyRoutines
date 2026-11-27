@@ -253,7 +253,7 @@ Nella scheda di un obiettivo:
 
 Percorso: Pianificazione > Calendario.
 
-Il calendario interno dell'app. Non è sincronizzato con Google Calendar (vedi [sezione 11](#11-funzioni-non-ancora-disponibili)).
+Il calendario dell'app. Mostra anche gli eventi di Google Calendar, se lo colleghi da Impostazioni > Google Calendar (vedi [Google Calendar](#google-calendar)).
 
 - Viste: Giorno, 3 giorni, Settimana, Mese, Agenda. Con Oggi e le frecce ti sposti nel tempo.
 - Filtri: accendi o spegni i livelli Eventi, Blocchi, Attività, Routine, Fatto davvero (quello che hai registrato con il timer).
@@ -262,6 +262,9 @@ Il calendario interno dell'app. Non è sincronizzato con Google Calendar (vedi [
 - Se un evento si sovrappone a un altro, l'app lo segnala.
 - Spostare: trascina con il dito o il mouse. Con la tastiera, su Windows, Alt+frecce sposta l'evento selezionato. Compare un avviso con Annulla.
 - Le attività con scadenza e le attività pianificate compaiono nel calendario come scadenza, scadenza rigida e pianificata.
+- Eventi di Google Calendar: hanno il colore del loro calendario e stanno nel livello Eventi. Compaiono anche in Oggi, nel Planner e nella Settimana, dove occupano tempo come gli altri impegni. Gli eventi segnati "libero" su Google, e quelli dei calendari che tieni fuori dal Planner, si vedono più chiari e non tolgono tempo.
+- Toccando un evento Google si apre la sua scheda. Se il calendario è modificabile dall'app e l'evento è tuo puoi cambiare titolo, orari, tutto il giorno, luogo e note, oppure eliminarlo; se ci sono invitati l'app chiede conferma, perché Google manda loro l'aggiornamento. Di un evento che si ripete cambi solo quella volta: la serie intera si cambia da Google Calendar. Gli altri eventi si aprono in sola lettura, con Apri in Google Calendar. Gli eventi Google non si trascinano: si spostano dalla scheda.
+- Nuovo, con almeno un calendario Google modificabile: in cima scegli Calendario, Solo MyRoutines oppure uno dei tuoi calendari Google. Un evento creato su Google ha titolo, orari, luogo e note; tipi, attività collegata, colore, ripetizione e promemoria restano per gli eventi di MyRoutines.
 
 ### 4.8 Timer
 
@@ -367,34 +370,41 @@ Le sezioni, nell'ordine in cui compaiono:
    - Esci: ferma la sincronizzazione su questo dispositivo. I dati restano.
    - Versioni messe da parte: compare solo se lo stesso elemento è cambiato su due dispositivi. Ripristina riporta la versione scartata, Ignora la toglie dall'elenco.
    - Dispositivi collegati: Mostra i dispositivi elenca i dispositivi con l'ultima sincronizzazione di ciascuno.
-2. Aspetto (solo questo dispositivo)
+2. Google Calendar (solo questo dispositivo)
+   - Collega Google Calendar: su Android si apre la richiesta di permesso di Google; su Windows si apre il browser, scegli l'account, accetta e torna all'app quando la pagina dice Fatto. Non serve l'accesso di Account e sincronizzazione.
+   - Collegato: l'account, l'ultimo aggiornamento, le modifiche da mandare a Google e gli eventuali problemi. Se l'accesso scade o lo togli da Google compare di nuovo Collega Google Calendar.
+   - Aggiorna ora: non serve di solito, l'app controlla da sola.
+   - Calendari: per ognuno Mostra (lo scarica e lo fa vedere), Nel Planner (i suoi impegni occupano tempo), Modificabile dall'app (solo per i calendari dove puoi scrivere) e cosa far vedere: Tutti i dettagli, Solo il titolo, Solo "Occupato". All'inizio sono accesi i calendari che vedi già su Google e nessuno è modificabile: per creare o cambiare eventi Google dall'app accendi Modificabile dall'app sul calendario che ti serve.
+   - Modifiche messe da parte: compare se una tua modifica non è arrivata su Google perché nel frattempo l'evento è cambiato o è stato eliminato lì, o perché Google l'ha rifiutata. Riapplica la mia la manda di nuovo, Lascia stare tiene la versione di Google.
+   - Scollega: toglie l'accesso e cancella gli eventi Google da questo dispositivo. Su Google non cambia niente. Se ci sono modifiche non ancora inviate l'app lo dice prima.
+3. Aspetto (solo questo dispositivo)
    - Tema: Sistema, Chiaro, Scuro.
    - Nero pieno (AMOLED): solo lo sfondo diventa nero, le schede restano grigie.
    - Densità: Compatta, Standard, Comoda.
    - Riduci movimento: le liste non scorrono più per mettersi a posto, le righe saltano direttamente al loro posto.
-3. Home (uguale su tutti i dispositivi)
+4. Home (uguale su tutti i dispositivi)
    - Pagina iniziale: Oggi o Planner.
    - Sezioni di Oggi: cosa vedere e in che ordine (vedi [Oggi](#31-oggi)).
-4. Attività in ritardo (uguale su tutti i dispositivi)
+5. Attività in ritardo (uguale su tutti i dispositivi)
    - Solo segnate: restano nella sezione In ritardo.
    - Proponi di spostarle: in Oggi un riquadro per spostarle a oggi o a domani.
    - Spostale da sole: ogni mattina le scadenze flessibili passano a oggi. Quelle rigide te le propone e basta.
    - Le scadenze di partenza restano nella storia dell'attività.
-5. Promemoria e notifiche
+6. Promemoria e notifiche
    - Promemoria attivi (vale per questo dispositivo).
    - Ora dei promemoria senza orario (per scadenze ed eventi di tutto il giorno).
    - Durata del rinvio.
    - Promemoria per i nuovi eventi.
    - Attività in ritardo: scegli una notifica al giorno, all'ora che preferisci, e il formato: un riepilogo con il numero e i primi titoli oppure una notifica per ogni attività. Il formato singolo apre direttamente l'attività e su Android permette di completarla dalla notifica. Spento all'inizio; se non ci sono attività in ritardo non arriva niente.
    - Ore di silenzio: fasce con ora di inizio e fine, giorni della settimana, anche oltre la mezzanotte. In queste fasce i promemoria arrivano senza suono, tranne quelli segnati Importante.
-6. Windows (compare solo su Windows)
+7. Windows (compare solo su Windows)
    - Scorciatoie globali: Annota al volo, Timer, Focus, Oggi, Planner, Cerca e comandi. Servono Ctrl, Alt o Win più una lettera, un numero, F1-F12 o Spazio. Se un altro programma usa già la combinazione l'app lo dice. Scorciatoie predefinite le ripristina.
    - Avvio con Windows: Non avviare, Solo nel tray, Finestra aperta.
    - Pulsante di chiusura: Resta nel tray oppure Chiudi l'app.
    - Mini finestra: annota e timer si aprono in una finestrella sopra le altre.
-7. Categorie e tag: crea, modifica ed elimina categorie (una per attività o progetto, con un colore che resta lo stesso anche nei grafici) e tag (quanti ne vuoi per attività). Eliminando, le attività restano senza quell'etichetta. Per eliminare tocca due volte.
-8. Backup e esportazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
-9. Versione dell'app, in fondo.
+8. Categorie e tag: crea, modifica ed elimina categorie (una per attività o progetto, con un colore che resta lo stesso anche nei grafici) e tag (quanti ne vuoi per attività). Eliminando, le attività restano senza quell'etichetta. Per eliminare tocca due volte.
+9. Backup e esportazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
+10. Versione dell'app, in fondo.
 
 ---
 
@@ -492,6 +502,19 @@ Percorso: Impostazioni > Account e sincronizzazione.
 - Android: l'accesso funziona con l'APK delle release. Gli APK di prova costruiti dalla CI hanno una firma diversa e Google li rifiuta.
 - Dopo un ripristino da backup, alla sincronizzazione successiva i dati ripristinati vengono inviati di nuovo; dove il cloud ha una versione più recente vince quella.
 
+### Google Calendar
+
+Percorso: Impostazioni > Google Calendar.
+
+- Facoltativo e per dispositivo: lo colleghi sul telefono, sul PC o su entrambi. Non dipende dall'account di sincronizzazione e gli eventi Google non passano dal cloud di MyRoutines: ogni dispositivo li prende direttamente da Google.
+- L'app chiede a Google due permessi: vedere l'elenco dei tuoi calendari e leggere e scrivere gli eventi. Scrive solo nei calendari che hai segnato Modificabile dall'app.
+- Gli eventi stanno in una copia sul dispositivo: si vedono anche offline, e le modifiche fatte offline partono quando torna la rete. L'app controlla Google all'apertura, ogni 10 minuti mentre è aperta, pochi secondi dopo una tua modifica e, su Android, quando la riapri. Ad app chiusa non controlla.
+- Scarica gli ultimi tre mesi e poco più di un anno in avanti.
+- Se un evento cambia sia nell'app sia su Google prima che l'app riesca a mandarlo, vince Google e la tua versione resta in Modifiche messe da parte.
+- Gli eventi Google non entrano nei backup e nella sincronizzazione di MyRoutines: dopo un ripristino o su un altro dispositivo si riscaricano da Google.
+- Le API di Google Calendar sono gratuite: nessun costo.
+- Finché il progetto Google dell'app è in modalità di prova, Google fa scadere il permesso dopo sette giorni e bisogna ricollegare. Su Android serve l'APK delle release, come per l'accesso.
+
 ### Backup
 
 Percorso: Impostazioni > Backup e esportazione.
@@ -507,7 +530,7 @@ Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su f
 
 ## 11. Funzioni non ancora disponibili
 
-- Google Calendar: la connessione non c'è ancora. Il calendario dell'app è interno.
+- Google Calendar: per ora non si trascinano gli eventi Google, non si cambia una serie intera, non si spostano eventi tra calendari e gli eventi di MyRoutines non si copiano su Google. Ad app chiusa Google Calendar non si aggiorna.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
 - Attività: restano per dopo le ricorrenze condizionali e le dipendenze condizionali.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.

@@ -4,6 +4,8 @@ import android.os.Build
 import it.matteopinna.myroutines.sync.auth.KeystoreSessionStore
 import it.matteopinna.myroutines.sync.auth.SessionStore
 import it.matteopinna.myroutines.sync.background.SyncScheduler
+import it.matteopinna.myroutines.sync.calendar.AndroidCalendarTokens
+import it.matteopinna.myroutines.sync.calendar.CalendarTokens
 import it.matteopinna.myroutines.sync.config.DeviceDescription
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -11,6 +13,7 @@ import org.koin.dsl.module
 val androidSyncModule =
     module {
         single<SessionStore> { KeystoreSessionStore(androidContext()) }
+        single<CalendarTokens> { AndroidCalendarTokens(androidContext()) }
         single { SyncScheduler(androidContext(), get(), get()) }
         single {
             val maker = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }

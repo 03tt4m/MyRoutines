@@ -1,0 +1,4 @@
+- Google Calendar: colleghi l'account da Impostazioni > Google Calendar e scegli calendario per calendario cosa mostrare, cosa conta nel Planner, cosa l'app può modificare e quanti dettagli far vedere.
+- Gli eventi di Google compaiono nel calendario, in Oggi, nel Planner e nella Settimana, anche offline. Quelli dei calendari modificabili si cambiano o si eliminano dall'app; con invitati l'app chiede prima.
+- Nuovo evento: puoi crearlo direttamente in uno dei tuoi calendari Google.
+- Se una modifica non arriva su Google perché l'evento è cambiato lì nel frattempo, la tua versione resta da parte e la puoi riapplicare.

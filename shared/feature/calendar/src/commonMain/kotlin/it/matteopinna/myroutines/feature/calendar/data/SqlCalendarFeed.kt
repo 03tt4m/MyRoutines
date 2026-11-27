@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.database.SelectBetween
 import it.matteopinna.myroutines.database.SelectDated
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
@@ -36,6 +37,7 @@ import kotlin.time.Instant
 internal class SqlCalendarFeed(
     private val database: MyRoutinesDatabase,
     private val dispatchers: AppDispatchers,
+    private val google: GoogleEventRepository,
 ) : CalendarFeed,
     TaskTargets {
     override fun observe(from: LocalDate, to: LocalDate, zone: TimeZone): Flow<List<CalendarItem>> {
@@ -72,21 +74,24 @@ internal class SqlCalendarFeed(
                     to = to.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone).toEpochMilliseconds(),
                 ).asFlow()
                 .mapToList(dispatchers.io)
-        return combine(tasks, routines, steps, runs, activity) { taskRows, routineRows, stepRows, runRows, entries ->
-            val closedRuns =
-                runRows.filter { it.state in CLOSED_RUN_STATES }.mapTo(mutableSetOf()) {
-                    it.routine_id to
-                        it.day
+        val local =
+            combine(tasks, routines, steps, runs, activity) { taskRows, routineRows, stepRows, runRows, entries ->
+                val closedRuns =
+                    runRows.filter { it.state in CLOSED_RUN_STATES }.mapTo(mutableSetOf()) {
+                        it.routine_id to
+                            it.day
+                    }
+                buildList {
+                    taskRows.forEach { addAll(it.toItems(from, to)) }
+                    val stepsByRoutine = stepRows.groupBy { it.routine_id }
+                    routineRows.forEach { routine ->
+                        addAll(routine.toItems(stepsByRoutine[routine.id].orEmpty(), closedRuns, from, to, zone))
+                    }
+                    entries.forEach { add(it.toItem(zone)) }
                 }
-            buildList {
-                taskRows.forEach { addAll(it.toItems(from, to)) }
-                val stepsByRoutine = stepRows.groupBy { it.routine_id }
-                routineRows.forEach { routine ->
-                    addAll(routine.toItems(stepsByRoutine[routine.id].orEmpty(), closedRuns, from, to, zone))
-                }
-                entries.forEach { add(it.toItem(zone)) }
             }
-        }
+        // Google Calendar events come from their own cache (ADR 0008).
+        return combine(local, google.observeItems(from, to, zone)) { mine, external -> mine + external }
     }
 
     override fun observeOpen(): Flow<List<TaskTarget>> =

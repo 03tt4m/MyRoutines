@@ -1,0 +1,344 @@
+package it.matteopinna.myroutines.sync.calendar
+
+import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.database.Google_calendar
+import it.matteopinna.myroutines.database.Google_event
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.SelectGooglePending
+import it.matteopinna.myroutines.sync.remote.CloudException
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+
+/** What one pass did, for the settings page. */
+data class CalendarReport(
+    val downloaded: Int,
+    val uploaded: Int,
+    val conflicts: Int,
+)
+
+/** Why a local version was set aside (stored with it in google_event.conflict). */
+enum class ConflictReason { EDITED_ON_GOOGLE, DELETED_ON_GOOGLE, REFUSED_BY_GOOGLE }
+
+/**
+ * One Google Calendar pass (ADR 0008): the account's calendar list, then local changes up, then each selected
+ * calendar down, incrementally with its sync token. Google is the source of truth; a local change that loses
+ * is kept in the event's conflict column for the user to apply again or discard.
+ */
+internal class GoogleCalendarSync(
+    private val database: MyRoutinesDatabase,
+    private val api: GoogleCalendarApi,
+    private val ids: IdGenerator,
+    private val clock: Clock,
+) {
+    private val queries get() = database.googleCalendarQueries
+
+    suspend fun run(): CalendarReport {
+        refreshCalendars()
+        val (uploaded, conflicts) = push()
+        val downloaded =
+            queries
+                .selectCalendars()
+                .executeAsList()
+                .filter { it.selected == 1L }
+                .sumOf { download(it) }
+        return CalendarReport(downloaded, uploaded, conflicts)
+    }
+
+    /** The primary calendar's id is the account's address. */
+    suspend fun accountEmail(): String? = api.calendars().firstOrNull { it.primary }?.googleId
+
+    private suspend fun refreshCalendars() {
+        val remote = api.calendars()
+        val now = now()
+        database.transaction {
+            val local = queries.selectAllCalendars().executeAsList().associateBy { it.google_id }
+            remote.forEach { calendar ->
+                val existing = local[calendar.googleId]
+                if (existing == null) {
+                    queries.insertCalendar(
+                        id = ids.newId(),
+                        google_id = calendar.googleId,
+                        title = calendar.title,
+                        color = calendar.color.toLong(),
+                        access_role = calendar.accessRole,
+                        is_primary = calendar.primary.toLong(),
+                        selected = (calendar.primary || calendar.shownInGoogle).toLong(),
+                        // Spec v0.3 E2-E3: Google stays authoritative until the user enables writing.
+                        writable = 0L,
+                        created_at = now,
+                        updated_at = now,
+                    )
+                } else {
+                    queries.updateCalendarInfo(
+                        title = calendar.title,
+                        color = calendar.color.toLong(),
+                        access_role = calendar.accessRole,
+                        is_primary = calendar.primary.toLong(),
+                        updated_at = now,
+                        id = existing.id,
+                    )
+                }
+            }
+            val listed = remote.mapTo(mutableSetOf()) { it.googleId }
+            local.values
+                .filter { it.google_id !in listed && it.removed_at == null }
+                .forEach {
+                    queries.markCalendarRemoved(now, now, it.id)
+                    queries.deleteCalendarEvents(it.id)
+                    queries.resetSyncState(it.id)
+                }
+        }
+    }
+
+    private suspend fun push(): Pair<Int, Int> {
+        var uploaded = 0
+        var conflicts = 0
+        queries
+            .selectGooglePending()
+            .executeAsList()
+            .filter { it.writable == 1L && it.access_role in WRITER_ROLES }
+            .forEach { row ->
+                when (pushOne(row)) {
+                    PushResult.DONE -> uploaded++
+                    PushResult.CONFLICT -> conflicts++
+                }
+            }
+        return uploaded to conflicts
+    }
+
+    private suspend fun pushOne(row: SelectGooglePending): PushResult {
+        val notify = row.guests > 0
+        val googleId = row.google_id
+        when (row.pending) {
+            PENDING_CREATE -> {
+                val created = api.insert(row.calendar_google_id, row.fields().toGoogleBody(), notify)
+                val event = created.toRemoteEvent()
+                queries.markPushed(
+                    event?.googleId ?: created.string("id"),
+                    event?.etag,
+                    event?.link,
+                    row.updated_at,
+                    row.id,
+                )
+                return PushResult.DONE
+            }
+
+            PENDING_DELETE -> {
+                if (googleId != null) api.delete(row.calendar_google_id, googleId, notify)
+                queries.deleteEvent(row.id)
+                return PushResult.DONE
+            }
+
+            else -> {
+                if (googleId == null) {
+                    queries.setPending(PENDING_CREATE, row.updated_at, row.id)
+                    return pushOne(row.copy(pending = PENDING_CREATE))
+                }
+                return try {
+                    val patched =
+                        api.patch(row.calendar_google_id, googleId, row.etag, row.fields().toGoogleBody(), notify)
+                    if (patched == null) {
+                        // Deleted on Google: the deletion wins, the local version is kept for the user.
+                        detach(row.id, row.fields(), row.pending)
+                        PushResult.CONFLICT
+                    } else {
+                        val event = patched.toRemoteEvent()
+                        queries.markPushed(googleId, event?.etag, event?.link, row.updated_at, row.id)
+                        PushResult.DONE
+                    }
+                } catch (_: EventChanged) {
+                    val remote = api.event(row.calendar_google_id, googleId)?.toRemoteEvent()
+                    if (remote == null || remote.cancelled) {
+                        detach(row.id, row.fields(), row.pending)
+                    } else {
+                        setAside(row, ConflictReason.EDITED_ON_GOOGLE)
+                        applyRemote(row.id, remote)
+                    }
+                    PushResult.CONFLICT
+                } catch (error: CloudException.Server) {
+                    if (error.status !in CLIENT_ERRORS) throw error
+                    // Google will never accept this change (no permission, invalid data): keep it aside.
+                    setAside(row, ConflictReason.REFUSED_BY_GOOGLE)
+                    queries.setPending(null, row.updated_at, row.id)
+                    queries.resetSyncState(row.calendar_id)
+                    PushResult.CONFLICT
+                }
+            }
+        }
+    }
+
+    /**
+     * Downloads one calendar. Full when it has no token, the token expired, or the window needs to move
+     * forward; incremental otherwise. Returns how many events changed.
+     */
+    private suspend fun download(calendar: Google_calendar): Int {
+        val now = clock.now()
+        val token = calendar.sync_token
+        val windowEnd = calendar.window_end
+        val fresh = token != null && windowEnd != null && windowEnd > (now + WINDOW_MARGIN).toEpochMilliseconds()
+        if (fresh) {
+            try {
+                val page = api.events(calendar.google_id, token, null, null)
+                return apply(calendar, page, full = false, windowEnd = windowEnd)
+            } catch (_: SyncTokenExpired) {
+                // Fall through to a full download.
+            }
+        }
+        val to = now + WINDOW_AHEAD
+        val page = api.events(calendar.google_id, null, now - WINDOW_BEHIND, to)
+        return apply(calendar, page, full = true, windowEnd = to.toEpochMilliseconds())
+    }
+
+    private fun apply(calendar: Google_calendar, page: EventPage, full: Boolean, windowEnd: Long?): Int {
+        var changed = 0
+        database.transaction {
+            val seen = mutableSetOf<String>()
+            page.events.forEach { json ->
+                val remote = json.toRemoteEvent() ?: return@forEach
+                seen += remote.googleId
+                val existing = queries.selectByGoogleId(calendar.id, remote.googleId).executeAsOneOrNull()
+                when {
+                    remote.cancelled -> {
+                        val pending = existing?.pending
+                        if (existing != null && pending != null && pending != PENDING_DELETE) {
+                            detach(existing.id, existing.fields(), pending)
+                        } else if (existing != null) {
+                            queries.deleteEvent(existing.id)
+                        }
+                        if (existing != null) changed++
+                    }
+
+                    existing == null -> {
+                        insertRemote(calendar.id, remote)
+                        changed++
+                    }
+
+                    existing.etag == remote.etag -> {
+                        Unit
+                    }
+
+                    else -> {
+                        val pending = existing.pending
+                        if (pending != null) {
+                            val conflict = conflictJson(existing.fields(), pending, ConflictReason.EDITED_ON_GOOGLE)
+                            queries.setConflict(conflict.toString(), existing.id)
+                        }
+                        applyRemote(existing.id, remote)
+                        changed++
+                    }
+                }
+            }
+            if (full) {
+                queries
+                    .selectSyncedGoogleIds(calendar.id)
+                    .executeAsList()
+                    .filter { it.google_id !in seen }
+                    .forEach {
+                        queries.deleteEvent(it.id)
+                        changed++
+                    }
+            }
+            queries.setSyncState(page.syncToken, windowEnd, now(), calendar.id)
+        }
+        return changed
+    }
+
+    private fun insertRemote(calendarId: String, remote: RemoteEvent) {
+        val now = now()
+        queries.insertEvent(
+            id = ids.newId(),
+            calendar_id = calendarId,
+            google_id = remote.googleId,
+            etag = remote.etag,
+            title = remote.title,
+            notes = remote.notes,
+            location = remote.location,
+            start_at = remote.startAt,
+            end_at = remote.endAt,
+            start_date = remote.startDate,
+            end_date = remote.endDate,
+            time_zone = remote.timeZone,
+            busy = remote.busy.toLong(),
+            recurring_id = remote.recurringId,
+            guests = remote.guests.toLong(),
+            can_edit = remote.canEdit.toLong(),
+            link = remote.link,
+            pending = null,
+            created_at = now,
+            updated_at = now,
+        )
+    }
+
+    private fun applyRemote(id: String, remote: RemoteEvent) {
+        queries.updateFromGoogle(
+            etag = remote.etag,
+            title = remote.title,
+            notes = remote.notes,
+            location = remote.location,
+            start_at = remote.startAt,
+            end_at = remote.endAt,
+            start_date = remote.startDate,
+            end_date = remote.endDate,
+            time_zone = remote.timeZone,
+            busy = remote.busy.toLong(),
+            recurring_id = remote.recurringId,
+            guests = remote.guests.toLong(),
+            can_edit = remote.canEdit.toLong(),
+            link = remote.link,
+            updated_at = now(),
+            id = id,
+        )
+    }
+
+    private fun setAside(row: SelectGooglePending, reason: ConflictReason) {
+        queries.setConflict(conflictJson(row.fields(), row.pending, reason).toString(), row.id)
+    }
+
+    private fun detach(id: String, fields: LocalEventFields, pending: String?) {
+        queries.detachEvent(conflictJson(fields, pending, ConflictReason.DELETED_ON_GOOGLE).toString(), id)
+    }
+
+    private fun Google_event.fields() =
+        LocalEventFields(title, notes, location, start_at, end_at, start_date, end_date, time_zone)
+
+    private fun SelectGooglePending.fields() =
+        LocalEventFields(title, notes, location, start_at, end_at, start_date, end_date, time_zone)
+
+    private fun now(): Long = clock.now().toEpochMilliseconds()
+
+    private enum class PushResult { DONE, CONFLICT }
+
+    companion object {
+        const val PENDING_CREATE = "CREATE"
+        const val PENDING_UPDATE = "UPDATE"
+        const val PENDING_DELETE = "DELETE"
+        private val WRITER_ROLES = setOf("owner", "writer")
+        private val CLIENT_ERRORS = setOf(400, 403)
+
+        /** Past events kept for the calendar and the reviews; ahead, a little over a year. */
+        private val WINDOW_BEHIND = 90.days
+        private val WINDOW_AHEAD = 400.days
+
+        /** The window moves forward once less than this is left ahead. */
+        private val WINDOW_MARGIN = 300.days
+
+        fun conflictJson(fields: LocalEventFields, pending: String?, reason: ConflictReason): JsonObject =
+            buildJsonObject {
+                put("reason", reason.name)
+                put("pending", pending)
+                put("title", fields.title)
+                put("notes", fields.notes)
+                put("location", fields.location)
+                put("startAt", fields.startAt)
+                put("endAt", fields.endAt)
+                put("startDate", fields.startDate)
+                put("endDate", fields.endDate)
+                put("timeZone", fields.timeZone)
+            }
+    }
+}
+
+private fun Boolean.toLong(): Long = if (this) 1L else 0L

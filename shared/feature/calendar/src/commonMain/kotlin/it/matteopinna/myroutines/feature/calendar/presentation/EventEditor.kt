@@ -51,6 +51,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -91,9 +92,11 @@ import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import it.matteopinna.myroutines.notifications.presentation.RemindersField
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -105,7 +108,25 @@ internal data class EditorTarget(
 ) {
     fun encode(): String = "$eventId|$occurrence|$newStart"
 
+    /** Local id of the Google event to open, when the target is one. */
+    val googleEventId: String? get() = eventId.removePrefix(GOOGLE_PREFIX).takeIf { eventId.startsWith(GOOGLE_PREFIX) }
+
+    /** Google calendar of a new Google event, when the target is one. */
+    val googleNewCalendar: String? get() =
+        eventId.removePrefix(GOOGLE_NEW_PREFIX).takeIf {
+            eventId.startsWith(GOOGLE_NEW_PREFIX)
+        }
+
+    val isGoogle: Boolean get() = googleEventId != null || googleNewCalendar != null
+
     companion object {
+        private const val GOOGLE_PREFIX = "google:"
+        private const val GOOGLE_NEW_PREFIX = "google-new:"
+
+        fun google(id: String) = EditorTarget(GOOGLE_PREFIX + id, "", "")
+
+        fun newGoogle(calendarId: String, start: String) = EditorTarget(GOOGLE_NEW_PREFIX + calendarId, "", start)
+
         fun decode(value: String): EditorTarget {
             val parts = value.split('|')
             return EditorTarget(parts.getOrElse(0) { "" }, parts.getOrElse(1) { "" }, parts.getOrElse(2) { "" })
@@ -121,8 +142,12 @@ internal fun EventEditor(
     target: EditorTarget,
     onClose: () -> Unit,
     onOpenTask: (String) -> Unit,
+    onSwitchCalendar: (calendarId: String?, start: LocalDateTime) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val googleCalendars by koinInject<GoogleEventRepository>()
+        .observeWritableCalendars()
+        .collectAsStateWithLifecycle(emptyList())
     val viewModel =
         koinViewModel<EventEditorViewModel>(key = "event-editor-${target.encode()}") {
             parametersOf(target.eventId, target.occurrence, target.newStart)
@@ -177,6 +202,9 @@ internal fun EventEditor(
             ) { Text(stringResource(Res.string.save)) }
         }
         if (current != null) {
+            if (viewModel.isNew) {
+                CalendarChoice(googleCalendars, selected = null) { onSwitchCalendar(it, current.startDateTime()) }
+            }
             EditorFields(current, viewModel, tasks, overlaps, onOpenTask)
         }
     }
@@ -299,7 +327,7 @@ private fun EditorFields(
 }
 
 @Composable
-private fun EditorCard(content: @Composable () -> Unit) {
+internal fun EditorCard(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -311,7 +339,7 @@ private fun EditorCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Hint(text: String) {
+internal fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -368,7 +396,7 @@ private fun TaskPicker(
 }
 
 @Composable
-private fun DateTimeRow(
+internal fun DateTimeRow(
     label: String,
     date: LocalDate,
     time: LocalTime?,
