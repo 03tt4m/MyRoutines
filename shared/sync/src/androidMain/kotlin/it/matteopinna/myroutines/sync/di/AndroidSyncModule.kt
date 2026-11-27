@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.sync.di
 import android.os.Build
 import it.matteopinna.myroutines.sync.auth.KeystoreSessionStore
 import it.matteopinna.myroutines.sync.auth.SessionStore
+import it.matteopinna.myroutines.sync.background.CalendarScheduler
 import it.matteopinna.myroutines.sync.background.SyncScheduler
 import it.matteopinna.myroutines.sync.calendar.AndroidCalendarTokens
 import it.matteopinna.myroutines.sync.calendar.CalendarTokens
@@ -15,6 +16,7 @@ val androidSyncModule =
         single<SessionStore> { KeystoreSessionStore(androidContext()) }
         single<CalendarTokens> { AndroidCalendarTokens(androidContext()) }
         single { SyncScheduler(androidContext(), get(), get()) }
+        single { CalendarScheduler(androidContext(), get(), get()) }
         single {
             val maker = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
             val model =

@@ -99,6 +99,20 @@ class CalendarCoordinator internal constructor(
         requests.trySend(Unit)
     }
 
+    /**
+     * One pass for a background job (WorkManager, step 22i), also before [start] has read the account. Waits for
+     * a pass already running and skips when one ended well less than [FRESH_MS] ago, as happens when the job
+     * itself starts the process. Returns the problem that stopped it, or null when aligned or not connected.
+     */
+    suspend fun syncOnce(): SyncProblem? {
+        if (!tokens.available) return null
+        if (_status.value.email == null) {
+            val email = settings.observe(KEY_ACCOUNT).first()?.takeIf { it.isNotBlank() } ?: return null
+            _status.update { if (it.email == null) it.copy(email = email) else it }
+        }
+        return runOnce(skipIfFresh = true)
+    }
+
     /** Runs the platform's consent screen, then the first download. */
     suspend fun connect(consent: CalendarConsent) {
         consent.grant()
@@ -123,9 +137,13 @@ class CalendarCoordinator internal constructor(
         }
     }
 
-    private suspend fun runOnce() {
-        if (_status.value.email == null) return
-        mutex.withLock {
+    private suspend fun runOnce(skipIfFresh: Boolean = false): SyncProblem? {
+        if (_status.value.email == null) return null
+        return mutex.withLock {
+            val last = _status.value.lastSuccessAt
+            if (skipIfFresh && last != null && clock.now().toEpochMilliseconds() - last < FRESH_MS) {
+                return@withLock null
+            }
             _status.update { it.copy(running = true) }
             try {
                 val report = sync.run()
@@ -139,6 +157,7 @@ class CalendarCoordinator internal constructor(
                         lastReport = report,
                     )
                 }
+                null
             } catch (error: CancellationException) {
                 throw error
             } catch (error: CloudException) {
@@ -151,7 +170,7 @@ class CalendarCoordinator internal constructor(
         }
     }
 
-    private fun fail(error: Exception) {
+    private fun fail(error: Exception): SyncProblem {
         val problem =
             when (error) {
                 is CloudException.Offline -> SyncProblem.OFFLINE
@@ -161,7 +180,7 @@ class CalendarCoordinator internal constructor(
                 else -> SyncProblem.LOCAL
             }
         _status.update { it.copy(running = false, problem = problem) }
-        if (problem == SyncProblem.SIGNED_OUT) return
+        if (problem == SyncProblem.SIGNED_OUT) return problem
         failures++
         val wait = (BASE_RETRY_MS shl (failures - 1).coerceAtMost(MAX_SHIFT)).coerceAtMost(MAX_RETRY_MS)
         retryJob?.cancel()
@@ -170,6 +189,7 @@ class CalendarCoordinator internal constructor(
                 delay(wait)
                 request()
             }
+        return problem
     }
 
     private companion object {
@@ -180,5 +200,6 @@ class CalendarCoordinator internal constructor(
         const val BASE_RETRY_MS = 60_000L
         const val MAX_RETRY_MS = 30 * 60 * 1000L
         const val MAX_SHIFT = 5
+        const val FRESH_MS = 60_000L
     }
 }

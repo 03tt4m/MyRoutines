@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 20 (ultima migrazione `19.sqm`).
+Aggiornato: 2026-11-28. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 20 (ultima migrazione `19.sqm`).
 
 Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
@@ -45,6 +45,9 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 21d | Timer su più dispositivi (ADR 0009): lo stato della sessione si ricava dai comandi, vince il primo Ferma, una sola voce del registro per sessione, fasi automatiche con id derivati uguali su ogni dispositivo, avviso "C'è un altro timer acceso". Elenco dei dispositivi ripulibile al logout e a mano (non è una revoca di accesso) | #62 | 19 |
 | 22f | Orari di una serie Google intera dalla scheda di un'occorrenza: ora di inizio e di fine, ogni volta nel suo giorno (ADR 0008) | #65 | 19 |
 | 22g | Ripetizione di una serie Google intera: ogni giorno, settimana con i giorni, mese, anno, intervallo e fino a; regole lette dall'evento padre in `series_rule`, scelta in `pending_rule`, EXDATE conservate; regole con conteggio o posizioni restano da Google (ADR 0008) | #66 | 20 |
+| 22h | Data di una serie Google intera dalla scheda di un'occorrenza: primo giorno, giorni settimanali, fino a, EXDATE e RDATE spostati dello stesso scarto; solo regole riconosciute (ADR 0008) | #69 | 20 |
+| 22i | Google Calendar ad app chiusa su Android: WorkManager ogni 30 minuti e appena torna la rete con modifiche da inviare, stesso passaggio dell'app con la copia 22e, solo con Calendar collegato (ADR 0008) | #71 | 20 |
+| - | Licenza proprietaria con tutti i diritti riservati, richiamo nel README, fixture anonimizzati | #70 | - |
 | 20 | Rilascio locale: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
@@ -55,7 +58,7 @@ Step che richiedono Matteo:
 
 - Google Calendar per l'uso continuo: pubblicare la schermata di consenso "In production" (`docs/setup-account.md` §3.3, altrimenti il consenso scade dopo 7 giorni) e controllare che Google Calendar API sia abilitata nel progetto.
 
-Seguiti di Google Calendar (ADR 0008): primo giorno di una serie intera (PR #69 aperta), regole di ripetizione con conteggio o posizioni nel mese, regole di copia per entità/categoria/progetto, aggiornamento ad app chiusa e proposte alternative ai conflitti di orario.
+Seguiti di Google Calendar (ADR 0008): regole di ripetizione con conteggio o posizioni nel mese, regole di copia per entità/categoria/progetto, copia da Google verso l'app, routine sul calendario Google e proposte alternative ai conflitti di orario.
 
 Seguiti della sync (ADR 0007, "Conseguenze"): il segnale realtime facoltativo della PR #46 è già su main; l'elenco dei dispositivi si ripulisce a mano e al logout (PR #62, non è una revoca di accesso: una revoca vera richiede un backend, fuori dai vincoli Spark); il timer multi-dispositivo (ADR 0009) è su main dalla PR #62; restano merge per campo e cifratura end-to-end da valutare.
 

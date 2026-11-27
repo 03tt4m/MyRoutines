@@ -1,0 +1,1 @@
+- Android: Google Calendar si aggiorna anche ad app chiusa, ogni mezz'ora circa, e le modifiche agli eventi Google rimaste da inviare partono appena torna la rete. Solo con rete e batteria non in riserva.
