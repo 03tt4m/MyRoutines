@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import it.matteopinna.myroutines.android.R
+import it.matteopinna.myroutines.feature.tasks.domain.InboxSource
 import it.matteopinna.myroutines.feature.tasks.domain.sharedCaptureText
 import org.koin.mp.KoinPlatform
 
@@ -18,7 +19,7 @@ class ShareActivity : Activity() {
             context.toast(R.string.toast_share_empty)
         } else {
             KoinPlatform.getKoin().get<QuickActions>().launch {
-                context.toast(capture(text), R.string.toast_capture_saved)
+                context.toast(capture(text, InboxSource.SHARE_INTENT), R.string.toast_capture_saved)
             }
         }
         finish()
