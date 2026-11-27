@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
@@ -84,6 +85,11 @@ import it.matteopinna.myroutines.feature.calendar.resources.planner_left_out
 import it.matteopinna.myroutines.feature.calendar.resources.planner_overload
 import it.matteopinna.myroutines.feature.calendar.resources.planner_past
 import it.matteopinna.myroutines.feature.calendar.resources.planner_profile
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_apply
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_later
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_move
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_no_room
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_title
 import it.matteopinna.myroutines.feature.calendar.resources.planner_score
 import it.matteopinna.myroutines.feature.calendar.resources.planner_summary
 import it.matteopinna.myroutines.feature.calendar.resources.planner_tab_plan
@@ -146,7 +152,12 @@ fun PlannerScreen(
             if (current != null) {
                 DayBar(current, viewModel)
                 ProfileRow(current.profile, viewModel::setProfile, onEditAvailability = { editingAvailability = true })
-                Summary(current, onApply = viewModel::apply)
+                Summary(
+                    current,
+                    onApply = viewModel::apply,
+                    onApplyReplanning = viewModel::applyReplanning,
+                    onDismissReplanning = viewModel::dismissReplanning,
+                )
                 if (!twoPanes) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
@@ -254,7 +265,12 @@ private fun ProfileRow(profile: DayProfile, onSelected: (DayProfile) -> Unit, on
 }
 
 @Composable
-private fun Summary(state: PlannerUiState, onApply: () -> Unit) {
+private fun Summary(
+    state: PlannerUiState,
+    onApply: () -> Unit,
+    onApplyReplanning: () -> Unit,
+    onDismissReplanning: () -> Unit,
+) {
     val plan = state.plan
     Column(
         Modifier
@@ -292,12 +308,42 @@ private fun Summary(state: PlannerUiState, onApply: () -> Unit) {
                     AppTheme.semanticColors.negative,
                 )
             }
+            if (state.replanning.isNotEmpty()) {
+                Replanning(state, onApplyReplanning, onDismissReplanning)
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = onApply, enabled = !state.saved) {
                     Text(stringResource(if (state.saved) Res.string.planner_applied else Res.string.planner_apply))
                 }
             }
         }
+    }
+}
+
+/** Late tasks that do not fit the day, and the next day with room for each: applied only on request. */
+@Composable
+private fun Replanning(state: PlannerUiState, onApply: () -> Unit, onDismiss: () -> Unit) {
+    val moves = state.replanning
+    val placed = moves.filter { it.day != null }
+    val parts = mutableListOf<String>()
+    for (move in moves) {
+        val day = move.day
+        parts +=
+            if (day == null) {
+                stringResource(Res.string.planner_replan_no_room, move.candidate.title)
+            } else {
+                stringResource(Res.string.planner_replan_move, move.candidate.title, shortDateLabel(day, state.today))
+            }
+    }
+    val proposal = parts.joinToString("; ")
+    Warning(stringResource(Res.string.planner_replan_title, moves.size, proposal), AppTheme.semanticColors.warning)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (placed.isNotEmpty()) {
+            OutlinedButton(
+                onClick = onApply,
+            ) { Text(stringResource(Res.string.planner_replan_apply)) }
+        }
+        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.planner_replan_later)) }
     }
 }
 

@@ -94,8 +94,19 @@ class ReminderEngineTest {
     private val center = NotificationCenter(database, ids, clock, dispatchers)
     private val settings = ReminderSettings(MemoryStore())
     private val events = FakeEvents(zone, day)
+    private var late = listOf<String>()
     private val engine =
-        ReminderEngine(database, reminders, listOf(events), center, quiet, settings, clock, dispatchers) { zone }
+        ReminderEngine(
+            database,
+            reminders,
+            listOf(events),
+            center,
+            quiet,
+            settings,
+            clock,
+            dispatchers,
+            overdue = { late },
+        ) { zone }
     private val target = ReminderTarget(ReminderTargetType.EVENT, "e1")
 
     private fun at(hour: Int, minute: Int = 0): Instant = LocalDateTime(day, LocalTime(hour, minute)).toInstant(zone)
@@ -121,6 +132,28 @@ class ReminderEngineTest {
             clock.current = at(9, 50)
             assertEquals(1, engine.tick().delivered.size)
             assertEquals(2, center.observeRecent().first().size)
+        }
+
+    @Test
+    fun overdueSummaryArrivesOnceADayOnlyWithLateTasks() =
+        runTest {
+            settings.setOverdueMinute(9 * 60)
+            assertEquals(at(9, 0), engine.tick().nextAt)
+
+            clock.current = at(9, 5)
+            assertTrue(engine.tick().delivered.isEmpty(), "nothing late, nothing to say")
+
+            late = listOf("Bolletta", "Mail a Luca", "Spesa", "Tagliando", "Regalo")
+            settings.setOverdueMinute(10 * 60)
+            clock.current = at(10, 1)
+            val summary = engine.tick().delivered.single()
+            assertEquals("5 attività in ritardo", summary.title)
+            assertEquals("Bolletta, Mail a Luca, Spesa e altre 2", summary.body)
+            assertEquals(LinkTarget.TASK, summary.link)
+            assertFalse(summary.canComplete)
+
+            clock.current = at(10, 30)
+            assertTrue(engine.tick().delivered.isEmpty())
         }
 
     @Test

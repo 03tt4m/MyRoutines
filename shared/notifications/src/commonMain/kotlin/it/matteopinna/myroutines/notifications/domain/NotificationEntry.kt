@@ -35,6 +35,6 @@ data class NotificationEntry(
     val isSnoozed: Boolean get() = snoozedUntil != null
     val isCompleted: Boolean get() = completedAt != null
 
-    /** Only reminders of tasks can be completed from the notification, and only once. */
-    val canComplete: Boolean get() = link == LinkTarget.TASK && completedAt == null
+    /** Only reminders of one task can be completed from the notification, and only once. */
+    val canComplete: Boolean get() = link == LinkTarget.TASK && targetId != null && completedAt == null
 }

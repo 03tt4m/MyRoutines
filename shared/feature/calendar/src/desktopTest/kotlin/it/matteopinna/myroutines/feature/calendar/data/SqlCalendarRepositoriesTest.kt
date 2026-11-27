@@ -281,7 +281,7 @@ class SqlCalendarRepositoriesTest {
             insert("waiting", "WAITING")
             insert("done", "COMPLETED")
             insert("alone", "IN_PROGRESS")
-            val source = SqlPlannerSource(database, FakeSettings(), dispatchers)
+            val source = SqlPlannerSource(database, FakeSettings(), dispatchers, TaskSync(database, outbox, clock))
 
             val candidates = source.observeCandidates().first().associateBy { it.id }
             assertEquals(setOf("child", "alone"), candidates.keys)
@@ -291,9 +291,50 @@ class SqlCalendarRepositoriesTest {
         }
 
     @Test
+    fun replanningMovesFlexibleDeadlinesAndKeepsHardOnes() =
+        runTest {
+            val now = clock.now().toEpochMilliseconds()
+
+            fun insert(id: String, hard: Long) =
+                database.taskQueries.insert(
+                    id,
+                    null,
+                    id,
+                    "",
+                    "TODO",
+                    0,
+                    0,
+                    "2026-10-30",
+                    hard,
+                    null,
+                    null,
+                    0,
+                    null,
+                    now,
+                    now,
+                    null,
+                    null,
+                    "TARGET",
+                )
+            insert("flexible", 0)
+            insert("hard", 1)
+            val source = SqlPlannerSource(database, FakeSettings(), dispatchers, TaskSync(database, outbox, clock))
+
+            source.reschedule(mapOf("flexible" to monday, "hard" to monday))
+
+            val flexible = database.taskQueries.selectById("flexible").executeAsOne()
+            assertEquals(monday.toString(), flexible.due_date)
+            assertEquals(monday.toString(), flexible.planned_date)
+            assertEquals("2026-10-30", flexible.original_due_date)
+            val hard = database.taskQueries.selectById("hard").executeAsOne()
+            assertEquals("2026-10-30", hard.due_date)
+            assertEquals(monday.toString(), hard.planned_date)
+        }
+
+    @Test
     fun profilesAndAvailabilityHaveDefaultsAndCanChange() =
         runTest {
-            val source = SqlPlannerSource(database, FakeSettings(), dispatchers)
+            val source = SqlPlannerSource(database, FakeSettings(), dispatchers, TaskSync(database, outbox, clock))
             assertEquals(DayProfile.NORMAL, source.observeProfile(monday).first())
             assertEquals(DayProfile.STUDY.defaults, source.observeAvailability(DayProfile.STUDY).first())
 

@@ -1,0 +1,3 @@
+- Attività che si ripetono ogni mese anche per giorno della settimana: "il secondo giovedì" o "l'ultimo venerdì".
+- Riepilogo giornaliero delle attività in ritardo, all'ora che scegli in Impostazioni > Promemoria e notifiche. Arriva solo se qualcosa è in ritardo.
+- Il Planner propone un giorno nella settimana per le attività in ritardo che oggi non ci stanno, e le sposta con un tocco.

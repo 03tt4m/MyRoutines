@@ -42,6 +42,8 @@ class NotificationSettingsViewModel(
 
     fun setEventDefault(minutes: Int?) = viewModelScope.launch { settings.setEventDefault(minutes) }
 
+    fun setOverdueMinute(minute: Int?) = viewModelScope.launch { settings.setOverdueMinute(minute) }
+
     fun save(period: QuietPeriod, onSaved: () -> Unit) =
         viewModelScope.launch {
             when (val outcome = quietHours.save(period)) {

@@ -23,12 +23,16 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerScoring
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
+import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
+import it.matteopinna.myroutines.feature.calendar.domain.planner.Replanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
+import it.matteopinna.myroutines.feature.calendar.domain.planner.UpcomingDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.minuteOfDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import it.matteopinna.myroutines.feature.calendar.presentation.EventMover
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_done
 import it.matteopinna.myroutines.feature.calendar.resources.planner_saved
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -70,6 +74,8 @@ data class PlannerUiState(
     val timeline: List<CalendarItem>,
     /** The proposal is already in the calendar. */
     val saved: Boolean,
+    /** Late tasks that do not fit this day, and the next day with room for each (spec §3 Overdue). */
+    val replanning: List<ProposedMove> = emptyList(),
 ) {
     val canPlan: Boolean get() = day >= today
 }
@@ -79,6 +85,8 @@ private data class DayData(
     val others: List<CalendarItem>,
     val profile: DayProfile,
     val availability: Availability,
+    /** Busy minutes of each of the next [Replanner.DAYS_AHEAD] days, for the replanning proposal. */
+    val upcomingBusy: Map<LocalDate, List<IntRange>>,
 )
 
 /**
@@ -97,6 +105,7 @@ class PlannerViewModel(
     private val mover = EventMover(events, queue, viewModelScope)
     private val day = MutableStateFlow(clock.today())
     private val excluded = MutableStateFlow<Set<String>>(emptySet())
+    private val replanDismissed = MutableStateFlow(false)
     private val zone: TimeZone get() = TimeZone.currentSystemDefault()
 
     private val now: Flow<LocalDateTime> =
@@ -116,19 +125,32 @@ class PlannerViewModel(
                 source.observeProfile(selected).flatMapLatest { profile ->
                     source.observeAvailability(profile).map { profile to it }
                 }
+            val from = selected.plus(1, DateTimeUnit.DAY)
+            val to = selected.plus(Replanner.DAYS_AHEAD, DateTimeUnit.DAY)
+            val upcoming =
+                combine(events.observeBetween(from, to), feed.observe(from, to, zone)) { list, others ->
+                    (1..Replanner.DAYS_AHEAD).associate { offset ->
+                        val day = selected.plus(offset, DateTimeUnit.DAY)
+                        day to busyOn(day, list.flatMap { it.toItems(day, day, zone) } + others)
+                    }
+                }
             combine(
                 events.observeBetween(selected, selected),
                 feed.observe(selected, selected, zone),
                 profileAndAvailability,
-            ) { list, others, (profile, availability) ->
-                DayData(list, others, profile, availability)
+                upcoming,
+            ) { list, others, (profile, availability), busy ->
+                DayData(list, others, profile, availability, busy)
             }
         }
 
     val state: StateFlow<PlannerUiState?> =
         combine(day, dayData, source.observeCandidates(), excluded, now) { selected, data, candidates, off, time ->
             build(selected, data, candidates, off, time)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+        }.combine(
+            replanDismissed,
+        ) { state, dismissed -> if (dismissed) state.copy(replanning = emptyList()) else state }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     private fun build(
         day: LocalDate,
@@ -153,10 +175,7 @@ class PlannerViewModel(
                 .filter {
                     it.kind == EventKind.BLOCK && it.taskId != null
                 }.mapNotNullTo(mutableSetOf()) { it.taskId }
-        val busy =
-            (eventItems + data.others)
-                .filter { !it.allDay && it.type in PLAN_BUSY_TYPES && it.touches(day) }
-                .map { it.minutesOn(day) }
+        val busy = busyOn(day, eventItems + data.others)
         val scored =
             candidates
                 .filter { it.id !in scheduledTasks && it.id !in excludedIds }
@@ -180,8 +199,28 @@ class PlannerViewModel(
             excluded = candidates.filter { it.id in excludedIds },
             timeline = (eventItems + data.others + proposal).sortedWith(compareBy({ !it.allDay }, { it.start })),
             saved = stored == proposed,
+            replanning = replanning(day, now.date, plan.left, candidates, data),
         )
     }
+
+    private fun replanning(
+        day: LocalDate,
+        today: LocalDate,
+        left: List<Scored>,
+        candidates: List<Candidate>,
+        data: DayData,
+    ): List<ProposedMove> {
+        val late = left.filter(Replanner::isLate)
+        if (day < today || late.isEmpty()) return emptyList()
+        val days =
+            data.upcomingBusy.map { (date, busy) ->
+                UpcomingDay(date, busy, candidates.filter { it.plannedDate == date || it.dueDate == date })
+            }
+        return Replanner.spread(late, days.sortedBy { it.day }, data.availability)
+    }
+
+    private fun busyOn(day: LocalDate, items: List<CalendarItem>): List<IntRange> =
+        items.filter { !it.allDay && it.type in PLAN_BUSY_TYPES && it.touches(day) }.map { it.minutesOn(day) }
 
     /** Today the plan starts from now, rounded up; a past day has nothing left to plan. */
     private fun startMinute(day: LocalDate, now: LocalDateTime): Int =
@@ -215,11 +254,39 @@ class PlannerViewModel(
     fun shiftDay(days: Int) {
         day.value = day.value.plus(days, DateTimeUnit.DAY)
         excluded.value = emptySet()
+        replanDismissed.value = false
     }
 
     fun goToday() {
         day.value = clock.today()
         excluded.value = emptySet()
+        replanDismissed.value = false
+    }
+
+    /** Hides the replanning proposal until the day changes. */
+    fun dismissReplanning() {
+        replanDismissed.value = true
+    }
+
+    /** Moves the late tasks that have a day in the proposal; the others stay where they are. */
+    fun applyReplanning() {
+        val moves =
+            state.value
+                ?.replanning
+                .orEmpty()
+                .mapNotNull { move -> move.day?.let { move.candidate.id to it } }
+                .toMap()
+        if (moves.isEmpty()) return
+        viewModelScope.launch {
+            val outcome = source.reschedule(moves)
+            if (outcome is Outcome.Success) {
+                queue.send(
+                    UserMessage(Res.string.planner_replan_done),
+                )
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
     }
 
     fun setProfile(profile: DayProfile) {

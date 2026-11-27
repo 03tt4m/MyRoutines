@@ -58,6 +58,8 @@ import it.matteopinna.myroutines.notifications.resources.settings_enabled
 import it.matteopinna.myroutines.notifications.resources.settings_enabled_hint
 import it.matteopinna.myroutines.notifications.resources.settings_event_default
 import it.matteopinna.myroutines.notifications.resources.settings_none
+import it.matteopinna.myroutines.notifications.resources.settings_overdue
+import it.matteopinna.myroutines.notifications.resources.settings_overdue_hint
 import it.matteopinna.myroutines.notifications.resources.settings_quiet
 import it.matteopinna.myroutines.notifications.resources.settings_quiet_hint
 import it.matteopinna.myroutines.notifications.resources.settings_reminders
@@ -78,6 +80,7 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
     val periods by viewModel.periods.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var pickingDefault by rememberSaveable { mutableStateOf(false) }
+    var pickingOverdue by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<QuietPeriod?>(null) }
     val spacing = AppTheme.spacing
 
@@ -101,6 +104,22 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
                 TextButton(
                     onClick = { pickingDefault = true },
                 ) { Text(ReminderLabels.clock(preferences.defaultMinute)) }
+            }
+            SettingRow(
+                stringResource(Res.string.settings_overdue),
+                stringResource(Res.string.settings_overdue_hint),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    preferences.overdueMinute?.let { minute ->
+                        TextButton(onClick = { pickingOverdue = true }) { Text(ReminderLabels.clock(minute)) }
+                    }
+                    Switch(
+                        checked = preferences.overdueMinute != null,
+                        onCheckedChange = { on ->
+                            viewModel.setOverdueMinute(if (on) preferences.defaultMinute else null)
+                        },
+                    )
+                }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(Res.string.settings_snooze), style = MaterialTheme.typography.bodyLarge)
@@ -179,6 +198,17 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
             onConfirm = {
                 viewModel.setDefaultMinute(it.minuteOfDay())
                 pickingDefault = false
+            },
+        )
+    }
+    if (pickingOverdue) {
+        TimePickDialog(
+            title = stringResource(Res.string.settings_overdue),
+            initial = timeOfDay(preferences.overdueMinute ?: preferences.defaultMinute),
+            onDismiss = { pickingOverdue = false },
+            onConfirm = {
+                viewModel.setOverdueMinute(it.minuteOfDay())
+                pickingOverdue = false
             },
         )
     }

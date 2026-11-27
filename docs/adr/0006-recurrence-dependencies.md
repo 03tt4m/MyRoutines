@@ -18,6 +18,12 @@ Stato: accettato (2026-11-26)
 - Ritardo: politica condivisa `tasks.overdue_policy` (`MARK`, `PROPOSE` predefinita, `AUTO`). `AUTO` sposta a oggi solo le scadenze flessibili, ogni giorno alla prima apertura e dopo mezzanotte. Spostare una scadenza già passata conserva la prima in `original_due_date`.
 - Manutenzione giornaliera (`TaskMaintenance`) avviata da `AppViewModel`: crea le occorrenze, applica le perse e la politica `AUTO`. Su Android gira all'apertura dell'app, senza servizi in background.
 
+## Aggiunto dopo (2026-11-27, senza migrazioni)
+
+- Mensile per giorno della settimana: "il secondo giovedì" o "l'ultimo venerdì", presi dalla data di partenza. Niente colonna nuova: in `task_recurrence.days` i 7 bit bassi restano la maschera dei giorni, per le serie mensili il bit 0x80 vale "stesso giorno della settimana nella stessa settimana" e 0x100 "l'ultimo del mese". Le righe vecchie non li hanno mai. Un mese senza quinta occorrenza usa l'ultima. Solo per le serie a calendario.
+- Riepilogo giornaliero dei ritardi: `OverdueSource` (implementato dalle attività) e `reminders.overdue_minute` (per dispositivo, spento di default). Il motore dei promemoria lo consegna una volta al giorno con chiave `overdue@data`, solo se c'è qualcosa in ritardo.
+- Proposta di ripianificazione nel Planner: le attività in ritardo (scadenza passata o giorno pianificato passato) che non entrano nel giorno vanno, nell'ordine del punteggio, nel primo dei 7 giorni successivi in cui il Planner le farebbe stare senza scalzare le attività di quel giorno. Usa la disponibilità del giorno mostrato e gli impegni reali dei giorni dopo. Applicata solo su richiesta: giorno pianificato sempre, scadenza solo se flessibile (`TaskSync.reschedule`, che conserva `original_due_date`).
+
 ## Rimandato
 
-Ricorrenze condizionali e personalizzate (n-esimo giorno della settimana del mese, regole composte), dipendenze condizionali, notifica dedicata alle attività in ritardo (oggi si usano i promemoria), proposta di ripianificazione dentro il Planner, occorrenze generate in anticipo per le serie dal completamento.
+Ricorrenze condizionali e regole composte, dipendenze condizionali, occorrenze generate in anticipo per le serie dal completamento.

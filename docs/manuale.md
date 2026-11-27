@@ -121,6 +121,7 @@ Il Planner propone come riempire una giornata con le attività aperte, tenendo c
 
 Due schede:
 - Piano: l'elenco delle attività con l'ora a cui sono proposte (Alle ...), il tempo libero, il tempo pianificabile e il tempo effettivamente messo nel piano. Se manca tempo lo dice (Mancano ...) e indica le attività Essenziali che non ci stanno.
+- Attività in ritardo che non ci stanno: il Planner propone un giorno per ciascuna nei 7 giorni successivi, il primo in cui entra senza scalzare quello che c'è già (In ritardo e fuori dal piano ... Proposta: ...). Sposta così le pianifica in quei giorni e, se la scadenza è flessibile, sposta anche quella; le scadenze rigide restano. Non ora nasconde la proposta fino al cambio di giorno. La scadenza di partenza resta nella storia.
 - Priorità: tutte le attività candidate con il punteggio. Il pulsante Perché spiega da cosa deriva (in ritardo, scade oggi, scadenza rigida, già iniziata, appena possibile, e così via).
 
 Comandi principali:
@@ -188,6 +189,7 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Avvia timer | Apre il Timer già collegato all'attività |
 
 Ripetizione. Ogni giorno, settimana (anche in giorni scelti), mese o anno, ogni N. Opzioni:
+- Ogni mese, Quale giorno: lo stesso numero (Il giorno 14), lo stesso giorno della settimana (Il secondo giovedì) oppure, se la data cade nell'ultima settimana del mese, l'ultimo (L'ultimo venerdì). Le scelte dipendono dalla data dell'attività. Se un mese non ha il quinto giovedì vale l'ultimo.
 - La prossima volta conta: dal calendario (torna nei giorni stabiliti anche se la finisci in ritardo) oppure da quando la finisci.
 - Fine: mai, a una data, dopo N volte.
 - Altre opzioni: crea in anticipo (da solo la prossima, fino a 30 giorni), se resta indietro (resta in ritardo oppure si salta), quante volte completate tenere.
@@ -379,6 +381,7 @@ Le sezioni, nell'ordine in cui compaiono:
    - Ora dei promemoria senza orario (per scadenze ed eventi di tutto il giorno).
    - Durata del rinvio.
    - Promemoria per i nuovi eventi.
+   - Riepilogo delle attività in ritardo: una notifica al giorno, all'ora che scegli, con quante sono e i primi titoli. Arriva solo se qualcosa è in ritardo. Toccarla apre le Attività. Spento all'inizio.
    - Ore di silenzio: fasce con ora di inizio e fine, giorni della settimana, anche oltre la mezzanotte. In queste fasce i promemoria arrivano senza suono, tranne quelli segnati Importante.
 6. Windows (compare solo su Windows)
    - Scorciatoie globali: Annota al volo, Timer, Focus, Oggi, Planner, Cerca e comandi. Servono Ctrl, Alt o Win più una lettera, un numero, F1-F12 o Spazio. Se un altro programma usa già la combinazione l'app lo dice. Scorciatoie predefinite le ripristina.
@@ -501,7 +504,7 @@ Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su f
 
 - Google Calendar: la connessione non c'è ancora. Il calendario dell'app è interno.
 - Obiettivi: restano per dopo i tipi consistenza, risultato e percentuale-composti, i criteri annidati, i sotto-obiettivi, i collegamenti per tag e le regole automatiche.
-- Attività: restano per dopo le ricorrenze condizionali o personalizzate, le dipendenze condizionali, una notifica dedicata al ritardo e la proposta di ripianificazione nel Planner.
+- Attività: restano per dopo le ricorrenze condizionali e le dipendenze condizionali.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.
 - Sincronizzazione in background su Android ad app chiusa: le modifiche fatte dai widget partono quando riapri l'app.
 - Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso.

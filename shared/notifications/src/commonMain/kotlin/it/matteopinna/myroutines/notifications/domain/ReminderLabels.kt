@@ -70,4 +70,20 @@ object ReminderLabels {
             }
         }
     }
+
+    /** "1 attività in ritardo", "4 attività in ritardo". */
+    fun overdueTitle(count: Int): String = "$count attività in ritardo"
+
+    /** The first titles, then how many more: "Bolletta, Mail a Luca e altre 2". */
+    fun overdueBody(titles: List<String>): String {
+        val shown = titles.take(OVERDUE_SHOWN).joinToString(", ")
+        val rest = titles.size - OVERDUE_SHOWN
+        return when {
+            rest <= 0 -> shown
+            rest == 1 -> "$shown e un'altra"
+            else -> "$shown e altre $rest"
+        }
+    }
+
+    private const val OVERDUE_SHOWN = 3
 }
