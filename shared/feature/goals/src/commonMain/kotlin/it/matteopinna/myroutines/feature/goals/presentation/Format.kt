@@ -15,21 +15,27 @@ import it.matteopinna.myroutines.feature.goals.domain.Reached
 import it.matteopinna.myroutines.feature.goals.domain.RiskLevel
 import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.amount_days
+import it.matteopinna.myroutines.feature.goals.resources.amount_goals
 import it.matteopinna.myroutines.feature.goals.resources.amount_hours
 import it.matteopinna.myroutines.feature.goals.resources.amount_hours_minutes
 import it.matteopinna.myroutines.feature.goals.resources.amount_minutes
 import it.matteopinna.myroutines.feature.goals.resources.amount_one_day
+import it.matteopinna.myroutines.feature.goals.resources.amount_one_goal
 import it.matteopinna.myroutines.feature.goals.resources.amount_percent
 import it.matteopinna.myroutines.feature.goals.resources.confidence_high
 import it.matteopinna.myroutines.feature.goals.resources.confidence_low
 import it.matteopinna.myroutines.feature.goals.resources.confidence_medium
 import it.matteopinna.myroutines.feature.goals.resources.kind_completion
+import it.matteopinna.myroutines.feature.goals.resources.kind_compound
+import it.matteopinna.myroutines.feature.goals.resources.kind_consistency
 import it.matteopinna.myroutines.feature.goals.resources.kind_frequency
+import it.matteopinna.myroutines.feature.goals.resources.kind_outcome
 import it.matteopinna.myroutines.feature.goals.resources.kind_quantity
 import it.matteopinna.myroutines.feature.goals.resources.kind_time
 import it.matteopinna.myroutines.feature.goals.resources.link_category
 import it.matteopinna.myroutines.feature.goals.resources.link_project
 import it.matteopinna.myroutines.feature.goals.resources.link_routine
+import it.matteopinna.myroutines.feature.goals.resources.link_tag
 import it.matteopinna.myroutines.feature.goals.resources.link_task
 import it.matteopinna.myroutines.feature.goals.resources.period_day
 import it.matteopinna.myroutines.feature.goals.resources.period_month
@@ -102,7 +108,7 @@ fun formatAmount(kind: GoalKind, unit: String, value: Double): String =
             }
         }
 
-        GoalKind.FREQUENCY -> {
+        GoalKind.FREQUENCY, GoalKind.CONSISTENCY -> {
             if (value == 1.0) {
                 stringResource(Res.string.amount_one_day)
             } else {
@@ -110,8 +116,16 @@ fun formatAmount(kind: GoalKind, unit: String, value: Double): String =
             }
         }
 
-        GoalKind.QUANTITY -> {
+        GoalKind.QUANTITY, GoalKind.OUTCOME -> {
             listOf(formatNumber(value), unit.trim()).filter { it.isNotEmpty() }.joinToString(" ")
+        }
+
+        GoalKind.COMPOUND -> {
+            if (value == 1.0) {
+                stringResource(Res.string.amount_one_goal)
+            } else {
+                stringResource(Res.string.amount_goals, formatNumber(value))
+            }
         }
 
         GoalKind.COMPLETION -> {
@@ -162,6 +176,9 @@ fun GoalKind.label(): StringResource =
         GoalKind.FREQUENCY -> Res.string.kind_frequency
         GoalKind.QUANTITY -> Res.string.kind_quantity
         GoalKind.COMPLETION -> Res.string.kind_completion
+        GoalKind.CONSISTENCY -> Res.string.kind_consistency
+        GoalKind.OUTCOME -> Res.string.kind_outcome
+        GoalKind.COMPOUND -> Res.string.kind_compound
     }
 
 fun GoalPeriod.label(): StringResource =
@@ -188,6 +205,7 @@ fun LinkType.label(): StringResource =
         LinkType.TASK -> Res.string.link_task
         LinkType.ROUTINE -> Res.string.link_routine
         LinkType.CATEGORY -> Res.string.link_category
+        LinkType.TAG -> Res.string.link_tag
     }
 
 fun Confidence.label(): StringResource =

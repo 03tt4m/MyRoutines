@@ -38,15 +38,19 @@ import it.matteopinna.myroutines.feature.goals.resources.confirm
 import it.matteopinna.myroutines.feature.goals.resources.delete
 import it.matteopinna.myroutines.feature.goals.resources.delete_text
 import it.matteopinna.myroutines.feature.goals.resources.delete_title
+import it.matteopinna.myroutines.feature.goals.resources.editor_days
 import it.matteopinna.myroutines.feature.goals.resources.editor_hours
 import it.matteopinna.myroutines.feature.goals.resources.editor_none
 import it.matteopinna.myroutines.feature.goals.resources.editor_reason
 import it.matteopinna.myroutines.feature.goals.resources.entry_add
+import it.matteopinna.myroutines.feature.goals.resources.entry_add_measure
 import it.matteopinna.myroutines.feature.goals.resources.entry_amount
 import it.matteopinna.myroutines.feature.goals.resources.entry_amount_days
+import it.matteopinna.myroutines.feature.goals.resources.entry_amount_measure
 import it.matteopinna.myroutines.feature.goals.resources.entry_amount_minutes
 import it.matteopinna.myroutines.feature.goals.resources.entry_amount_percent
 import it.matteopinna.myroutines.feature.goals.resources.entry_day
+import it.matteopinna.myroutines.feature.goals.resources.entry_measure_hint
 import it.matteopinna.myroutines.feature.goals.resources.entry_negative_hint
 import it.matteopinna.myroutines.feature.goals.resources.entry_note
 import it.matteopinna.myroutines.feature.goals.resources.link_choose
@@ -273,19 +277,21 @@ internal fun EntryDialog(
     onDismiss: () -> Unit,
     onConfirm: (LocalDate, Double?, String) -> Unit,
 ) {
-    var amount by remember { mutableStateOf("") }
+    var amount by remember { mutableStateOf(if (goal.kind == GoalKind.CONSISTENCY) "1" else "") }
+    val measure = goal.kind == GoalKind.OUTCOME
     var note by remember { mutableStateOf("") }
     var day by remember { mutableStateOf(today) }
     val label =
         when (goal.kind) {
             GoalKind.TIME -> Res.string.entry_amount_minutes
-            GoalKind.FREQUENCY -> Res.string.entry_amount_days
-            GoalKind.QUANTITY -> Res.string.entry_amount
+            GoalKind.FREQUENCY, GoalKind.CONSISTENCY -> Res.string.entry_amount_days
+            GoalKind.QUANTITY, GoalKind.COMPOUND -> Res.string.entry_amount
             GoalKind.COMPLETION -> Res.string.entry_amount_percent
+            GoalKind.OUTCOME -> Res.string.entry_amount_measure
         }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.entry_add)) },
+        title = { Text(stringResource(if (measure) Res.string.entry_add_measure else Res.string.entry_add)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -293,7 +299,7 @@ internal fun EntryDialog(
                     onValueChange = { amount = it },
                     label = { Text(stringResource(label)) },
                     suffix =
-                        goal.unit.takeIf { goal.kind == GoalKind.QUANTITY && it.isNotBlank() }?.let {
+                        goal.unit.takeIf { (goal.kind == GoalKind.QUANTITY || measure) && it.isNotBlank() }?.let {
                             {
                                 Text(
                                     it,
@@ -304,7 +310,7 @@ internal fun EntryDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Hint(stringResource(Res.string.entry_negative_hint))
+                Hint(stringResource(if (measure) Res.string.entry_measure_hint else Res.string.entry_negative_hint))
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
@@ -333,5 +339,6 @@ private fun levelSuffix(goal: Goal): String =
     when (goal.kind) {
         GoalKind.TIME -> stringResource(Res.string.editor_hours)
         GoalKind.COMPLETION -> "%"
-        GoalKind.FREQUENCY, GoalKind.QUANTITY -> goal.unit
+        GoalKind.CONSISTENCY -> stringResource(Res.string.editor_days)
+        GoalKind.FREQUENCY, GoalKind.QUANTITY, GoalKind.OUTCOME, GoalKind.COMPOUND -> goal.unit
     }

@@ -230,17 +230,21 @@ Tipi:
 - Frequenza: conta i giorni in cui hai fatto qualcosa di collegato.
 - Quantità: conta le attività collegate completate più quello che aggiungi a mano (con un'unità tua, per esempio pagine o km).
 - Completamento: percentuale di attività collegate già completate.
+- Giorni di fila: quanti giorni consecutivi hai fatto qualcosa di collegato, o li hai segnati a mano. La serie vale fino alla fine della giornata; se salti un giorno riparte da zero e lo dice.
+- Risultato misurato: un valore che misuri tu e che può salire o scendere, per esempio il peso da 80 a 75 kg o una percentuale da 40 a 60 %. Scegli Parti da e Obiettivo, poi registri le misure (Registra una misura). Il progresso è la strada fatta: da 80 a 77 kg sono 3 kg su 5.
+- Insieme di obiettivi: raggruppa altri obiettivi. In Quanti ne servono scrivi se devono essere raggiunti tutti o almeno alcuni. I sotto-obiettivi si creano come obiettivi normali scegliendo l'insieme in Fa parte di; compaiono dentro l'insieme e non nell'elenco principale. Un sotto-obiettivo non può contenerne altri.
 
-Ripetizione: una volta, ogni giorno, settimana, mese o anno. Il tipo e la ripetizione non cambiano dopo la creazione, così lo storico resta confrontabile.
+Ripetizione: una volta, ogni giorno, settimana, mese o anno. Giorni di fila, Risultato misurato, Completamento e Insieme non si ripetono. Il tipo e la ripetizione non cambiano dopo la creazione, così lo storico resta confrontabile.
 
-Livelli: Minimo, Obiettivo, Ideale. Sono facoltativi.
+Livelli: Minimo, Obiettivo, Ideale. Minimo e Ideale sono facoltativi; Risultato misurato e Insieme hanno solo l'Obiettivo.
 
 Nella scheda di un obiettivo:
 - Progressi, con l'andamento degli ultimi giorni e i periodi precedenti.
 - Previsione: ritmo attuale, dove arrivi, cosa serve, data stimata, affidabilità. Il rischio è spiegato in parole (In linea, A rischio, Fuori strada, Presto per dirlo, Raggiunto).
 - Proposte quando sei indietro: abbassare l'obiettivo, spostare la scadenza, segnarlo come completato, collegare qualcosa. Il valore iniziale e ogni cambio restano nello storico.
 - Tappe: passi intermedi, che si raggiungono da soli a una soglia oppure si spuntano a mano. Negli obiettivi che si ripetono si spuntano a mano.
-- Collegato a: progetti, attività, routine, categorie.
+- Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse).
+- Sotto-obiettivi (solo negli insiemi): ognuno con il suo stato; toccarlo apre la sua scheda. L'insieme è A rischio se uno dei sotto-obiettivi lo è.
 - Aggiunti a mano: progressi che inserisci tu (numero diverso da zero, anche negativo per correggere).
 - Storico: cambi di obiettivo, scadenza e stato.
 - Altre azioni: Metti in pausa, Riprendi, Segna come completato, Abbandona, Archivia, Riattiva, Elimina. Eliminare toglie anche tappe e progressi; per conservarli usa Archivia.
@@ -503,7 +507,7 @@ Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su f
 ## 11. Funzioni non ancora disponibili
 
 - Google Calendar: la connessione non c'è ancora. Il calendario dell'app è interno.
-- Obiettivi: restano per dopo i tipi consistenza, risultato e percentuale-composti, i criteri annidati, i sotto-obiettivi, i collegamenti per tag e le regole automatiche.
+- Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
 - Attività: restano per dopo le ricorrenze condizionali e le dipendenze condizionali.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.
 - Sincronizzazione in background su Android ad app chiusa: le modifiche fatte dai widget partono quando riapri l'app.

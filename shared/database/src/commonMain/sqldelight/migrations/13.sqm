@@ -1,0 +1,6 @@
+-- Goals (spec §9): subgoals and measured goals. parent_id: the compound goal this one belongs to (one level).
+-- start_value: where an OUTCOME goal starts from (80 kg towards 75 kg), null for the other kinds.
+ALTER TABLE goal ADD COLUMN parent_id TEXT;
+ALTER TABLE goal ADD COLUMN start_value REAL;
+
+CREATE INDEX goal_parent ON goal(parent_id, deleted_at);

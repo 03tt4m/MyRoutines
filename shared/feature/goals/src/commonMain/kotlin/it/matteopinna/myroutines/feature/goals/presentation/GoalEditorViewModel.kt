@@ -15,13 +15,18 @@ import it.matteopinna.myroutines.feature.goals.domain.Levels
 import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.editor_error_dates
 import it.matteopinna.myroutines.feature.goals.resources.editor_error_levels
+import it.matteopinna.myroutines.feature.goals.resources.editor_error_parent
 import it.matteopinna.myroutines.feature.goals.resources.editor_error_percent
+import it.matteopinna.myroutines.feature.goals.resources.editor_error_start
 import it.matteopinna.myroutines.feature.goals.resources.editor_error_target
 import it.matteopinna.myroutines.feature.goals.resources.editor_error_title
 import it.matteopinna.myroutines.feature.goals.resources.editor_saved
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -45,11 +50,19 @@ data class GoalForm(
     val color: Int = 0,
     val notes: String = "",
     val reason: String = "",
+    /** Where an outcome starts from, as typed. */
+    val startValue: String = "",
+    val parentId: String? = null,
 ) {
+    /** Outcome and compound goals have only a target. */
+    val hasRange: Boolean get() = kind != GoalKind.OUTCOME && kind != GoalKind.COMPOUND
+
     fun levels(): Levels? {
         val target = parseLevel(target) ?: return null
-        return Levels(parseLevel(minimum), target, parseLevel(ideal))
+        return if (hasRange) Levels(parseLevel(minimum), target, parseLevel(ideal)) else Levels(null, target, null)
     }
+
+    fun start(): Double? = if (kind == GoalKind.OUTCOME) parseNumber(startValue) else null
 
     /** Time levels are typed in hours and kept in whole minutes, so editing never drifts by rounding. */
     private fun parseLevel(text: String): Double? =
@@ -69,6 +82,16 @@ class GoalEditorViewModel(
     private var stored: Goal? = null
     private val mutableForm = MutableStateFlow<GoalForm?>(null)
     val form: StateFlow<GoalForm?> = mutableForm
+
+    /** Compound goals this one can belong to: open, on their own, not itself. */
+    val parents: StateFlow<List<Goal>> =
+        repository
+            .observeAll(TimeZone.currentSystemDefault())
+            .map { all ->
+                all.map { it.goal }.filter {
+                    it.kind == GoalKind.COMPOUND && it.parentId == null && it.id != goalId && it.state.isOpen
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     init {
         viewModelScope.launch {
@@ -117,6 +140,8 @@ class GoalEditorViewModel(
                 unit = current.unit,
                 notes = current.notes,
                 color = current.color,
+                parentId = current.parentId.takeIf { current.kind != GoalKind.COMPOUND },
+                startValue = current.start(),
             )
         viewModelScope.launch {
             val outcome =
@@ -132,6 +157,8 @@ class GoalEditorViewModel(
                             unit = goal.unit,
                             notes = goal.notes,
                             color = goal.color,
+                            parentId = goal.parentId,
+                            startValue = goal.startValue,
                         )
                     // Check the whole goal first, so a bad level does not leave half the change saved.
                     val invalid = edited.copy(levels = levels).validate()
@@ -168,6 +195,8 @@ class GoalEditorViewModel(
                 error !is AppError.Validation -> null
                 error.field == "title" -> Res.string.editor_error_title
                 error.field == "dueDate" -> Res.string.editor_error_dates
+                error.field == "startValue" -> Res.string.editor_error_start
+                error.field == "parentId" -> Res.string.editor_error_parent
                 error.field == "target" && form.value?.kind == GoalKind.COMPLETION -> Res.string.editor_error_percent
                 error.field == "target" -> Res.string.editor_error_target
                 else -> Res.string.editor_error_levels
@@ -191,5 +220,7 @@ private fun Goal.toForm(): GoalForm {
         ideal = text(levels.ideal),
         color = color,
         notes = notes,
+        startValue = startValue?.let { formatNumber(it, decimals = 2) }.orEmpty(),
+        parentId = parentId,
     )
 }

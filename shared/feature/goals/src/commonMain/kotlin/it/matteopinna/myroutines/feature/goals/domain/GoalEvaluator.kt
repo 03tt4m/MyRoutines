@@ -64,6 +64,19 @@ sealed interface RiskReason {
     data object Reached : RiskReason
 
     data object NothingLinked : RiskReason
+
+    /** A compound goal without subgoals yet. */
+    data object NoSubgoals : RiskReason
+
+    /** Subgoals of a compound goal that are at risk or off track. */
+    data class SubgoalsBehind(
+        val count: Int,
+    ) : RiskReason
+
+    /** A streak that stopped: the last active day was [since] days ago. */
+    data class StreakBroken(
+        val since: Int,
+    ) : RiskReason
 }
 
 /** Changes the user may apply. Nothing changes until they do (spec C7: no unauthorized target changes). */
@@ -136,9 +149,18 @@ data class GoalStatus(
     val history: List<PeriodResult>,
     val milestones: List<MilestoneStatus>,
     val lastActive: LocalDate?,
+    /**
+     * The levels [value] is measured against. The goal's own ones, except for an outcome, where progress is
+     * the distance covered from the start: 80 kg towards 75 kg is a target of 5.
+     */
+    val levels: Levels = data.goal.levels,
+    /** The latest measurement of an outcome goal, null before the first one and for the other kinds. */
+    val measured: Double? = null,
+    /** Subgoals of a compound goal, evaluated. */
+    val subgoals: List<GoalStatus> = emptyList(),
 ) {
     val goal: Goal get() = data.goal
-    val fraction: Float get() = (value / goal.levels.target).coerceIn(0.0, 1.0).toFloat()
+    val fraction: Float get() = (value / levels.target).coerceIn(0.0, 1.0).toFloat()
 }
 
 /**
@@ -159,6 +181,11 @@ object GoalEvaluator {
     private const val MINUTES_STEP = 15.0
 
     fun evaluate(data: GoalData, today: LocalDate): GoalStatus {
+        when (data.goal.kind) {
+            GoalKind.COMPOUND -> return evaluateCompound(data, today)
+            GoalKind.OUTCOME -> return evaluateOutcome(data, today)
+            else -> Unit
+        }
         val goal = data.goal
         val window = goal.windowAt(today)
         val daily = dailyAmounts(data)
@@ -176,9 +203,7 @@ object GoalEvaluator {
                 .filter { it <= today }
                 .maxOrNull()
         val forecast =
-            if (goal.state ==
-                GoalState.ACTIVE
-            ) {
+            if (goal.state == GoalState.ACTIVE && goal.kind != GoalKind.CONSISTENCY) {
                 forecast(goal, window, daily, value, today, history)
             } else {
                 null
@@ -237,12 +262,24 @@ object GoalEvaluator {
                     facts.tasks.forEach { task -> task.completedOn?.let { add(it, Goal.PERCENT / total) } }
                 }
             }
+
+            GoalKind.CONSISTENCY -> {
+                // Like frequency: a day counts once, whatever happened in it.
+                (facts.activity.map { it.day } + facts.tasks.mapNotNull { it.completedOn }).toSet().forEach {
+                    add(it, 1.0)
+                }
+            }
+
+            GoalKind.OUTCOME, GoalKind.COMPOUND -> {
+                Unit
+            }
         }
         data.entries.forEach { add(it.day, it.amount) }
         return result
     }
 
     private fun valueIn(data: GoalData, daily: Map<LocalDate, Double>, window: GoalWindow, upTo: LocalDate): Double {
+        if (data.goal.kind == GoalKind.CONSISTENCY) return streak(daily, window.start, upTo).toDouble()
         if (data.goal.kind == GoalKind.COMPLETION) {
             // Tasks done before the goal started still count: completion is about the whole set.
             val tasks = data.facts.tasks
@@ -322,12 +359,20 @@ object GoalEvaluator {
             val proposals = if (goal.period == GoalPeriod.NONE) listOf(Proposal.MarkCompleted) else emptyList()
             return Risk(RiskLevel.DONE, listOfNotNull(RiskReason.Reached, hitRate), proposals)
         }
-        val fedByHand = goal.kind == GoalKind.QUANTITY
+        val fedByHand = goal.kind == GoalKind.QUANTITY || goal.kind == GoalKind.OUTCOME
         if (data.linkCount == 0 && data.entries.isEmpty() && !fedByHand) {
             return Risk(RiskLevel.NO_DATA, listOf(RiskReason.NothingLinked), listOf(Proposal.AddLinks))
         }
         if (today < window.start) return Risk(RiskLevel.TOO_EARLY)
         val idleDays = (lastActive ?: window.start).daysUntil(today)
+        if (goal.kind == GoalKind.CONSISTENCY) {
+            // The streak is alive while today or yesterday counts; after that it starts again from zero.
+            val broken = value == 0.0 && lastActive != null
+            return Risk(
+                if (broken) RiskLevel.AT_RISK else RiskLevel.ON_TRACK,
+                listOfNotNull(RiskReason.StreakBroken(idleDays).takeIf { broken }),
+            )
+        }
         val end = window.end
         if (end == null || forecast == null) {
             val idle = idleDays >= OPEN_ENDED_IDLE_DAYS
@@ -380,6 +425,130 @@ object GoalEvaluator {
                     ?.let { Proposal.MoveDeadline(it) },
             )
         return Risk(level, reasons, proposals)
+    }
+
+    /**
+     * Days in a row with something done, ending on [upTo] or, if that day has nothing yet, on the day before:
+     * a streak is not lost until the day is over.
+     */
+    private fun streak(daily: Map<LocalDate, Double>, from: LocalDate, upTo: LocalDate): Int {
+        fun active(day: LocalDate) = day >= from && (daily[day] ?: 0.0) > 0
+        var day = if (active(upTo)) upTo else upTo.plus(-1, DateTimeUnit.DAY)
+        var count = 0
+        while (active(day)) {
+            count++
+            day = day.plus(-1, DateTimeUnit.DAY)
+        }
+        return count
+    }
+
+    /** Compound: how many subgoals reached their target (or were completed) against how many are required. */
+    private fun evaluateCompound(data: GoalData, today: LocalDate): GoalStatus {
+        val goal = data.goal
+        val children = data.subgoals.map { evaluate(it, today) }
+        val counted = children.filter { it.goal.state != GoalState.ABANDONED }
+        val value = counted.count { it.reached >= Reached.TARGET || it.goal.state == GoalState.COMPLETED }.toDouble()
+        val behind = counted.count { it.risk.level == RiskLevel.AT_RISK || it.risk.level == RiskLevel.OFF_TRACK }
+        val risk =
+            when {
+                goal.state != GoalState.ACTIVE -> {
+                    Risk(RiskLevel.INACTIVE)
+                }
+
+                value >= goal.levels.target -> {
+                    Risk(RiskLevel.DONE, listOf(RiskReason.Reached), listOf(Proposal.MarkCompleted))
+                }
+
+                children.isEmpty() -> {
+                    Risk(RiskLevel.NO_DATA, listOf(RiskReason.NoSubgoals))
+                }
+
+                behind > 0 -> {
+                    Risk(RiskLevel.AT_RISK, listOf(RiskReason.SubgoalsBehind(behind)))
+                }
+
+                else -> {
+                    Risk(RiskLevel.ON_TRACK)
+                }
+            }
+        return GoalStatus(
+            data = data,
+            window = goal.windowAt(today),
+            value = value,
+            reached = reachedLevel(goal.levels, value),
+            trend = emptyList(),
+            forecast = null,
+            risk = risk,
+            history = emptyList(),
+            milestones = milestones(data, emptyMap(), value, today),
+            lastActive = null,
+            subgoals = children,
+        )
+    }
+
+    /**
+     * Outcome: measurements taken by hand, from the start value towards the target, up or down. Progress is the
+     * distance covered, so pace, forecast and risk work as for the other kinds; a step back counts as negative.
+     */
+    private fun evaluateOutcome(data: GoalData, today: LocalDate): GoalStatus {
+        val goal = data.goal
+        val start = goal.startValue ?: goal.levels.target
+        val direction = if (goal.levels.target < start) -1.0 else 1.0
+        val distance = kotlin.math.abs(goal.levels.target - start)
+        val measurements = data.entries.filter { it.day <= today }.sortedBy { it.day }
+        val daily = mutableMapOf<LocalDate, Double>()
+        var previous = 0.0
+        measurements.forEach { entry ->
+            val progress = (entry.amount - start) * direction
+            daily[entry.day] = (daily[entry.day] ?: 0.0) + progress - previous
+            previous = progress
+        }
+        val value = previous.coerceAtLeast(0.0)
+        // From here on the goal is measured in distance covered: 80 kg towards 75 kg is a target of 5.
+        val levels = Levels(null, distance, null)
+        val asDistance =
+            data.copy(
+                goal = goal.copy(levels = levels),
+                milestones =
+                    data.milestones.map { m ->
+                        m.copy(threshold = m.threshold?.let { (it - start) * direction })
+                    },
+            )
+        val window = goal.windowAt(today)
+        val lastActive = measurements.lastOrNull()?.day
+        val forecast =
+            if (goal.state ==
+                GoalState.ACTIVE
+            ) {
+                forecast(asDistance.goal, window, daily, value, today, emptyList())
+            } else {
+                null
+            }
+        val risk = risk(asDistance, window, value, forecast, emptyList(), lastActive, today)
+        return GoalStatus(
+            data = data,
+            window = window,
+            value = value,
+            reached = reachedLevel(levels, value),
+            trend = trend(window, daily, today),
+            forecast = forecast,
+            // A lower target would be a distance, not a value the user picked: only real changes are proposed.
+            risk = risk.copy(proposals = risk.proposals.filter { it !is Proposal.LowerTarget }),
+            history = emptyList(),
+            milestones =
+                milestones(asDistance, daily, value, today).map {
+                    it.copy(
+                        milestone =
+                            data.milestones.first { m ->
+                                m.id ==
+                                    it.milestone.id
+                            },
+                    )
+                },
+            lastActive = lastActive,
+            levels = levels,
+            measured = measurements.lastOrNull()?.amount,
+        )
     }
 
     private fun hitRate(history: List<PeriodResult>, levels: Levels): RiskReason.HitRate? {

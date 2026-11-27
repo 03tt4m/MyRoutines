@@ -110,6 +110,9 @@ import it.matteopinna.myroutines.feature.goals.resources.milestone_reached_on
 import it.matteopinna.myroutines.feature.goals.resources.milestones_empty
 import it.matteopinna.myroutines.feature.goals.resources.milestones_manual_only
 import it.matteopinna.myroutines.feature.goals.resources.no_deadline
+import it.matteopinna.myroutines.feature.goals.resources.outcome_measured
+import it.matteopinna.myroutines.feature.goals.resources.outcome_no_measure
+import it.matteopinna.myroutines.feature.goals.resources.outcome_range
 import it.matteopinna.myroutines.feature.goals.resources.proposal_complete
 import it.matteopinna.myroutines.feature.goals.resources.proposal_keep_pace
 import it.matteopinna.myroutines.feature.goals.resources.proposal_link
@@ -117,18 +120,23 @@ import it.matteopinna.myroutines.feature.goals.resources.proposal_lower
 import it.matteopinna.myroutines.feature.goals.resources.proposal_move
 import it.matteopinna.myroutines.feature.goals.resources.reason_hit_rate
 import it.matteopinna.myroutines.feature.goals.resources.reason_idle
+import it.matteopinna.myroutines.feature.goals.resources.reason_no_subgoals
 import it.matteopinna.myroutines.feature.goals.resources.reason_nothing_linked
 import it.matteopinna.myroutines.feature.goals.resources.reason_overdue
 import it.matteopinna.myroutines.feature.goals.resources.reason_pace_gap
 import it.matteopinna.myroutines.feature.goals.resources.reason_projection
 import it.matteopinna.myroutines.feature.goals.resources.reason_reached
+import it.matteopinna.myroutines.feature.goals.resources.reason_streak_broken
+import it.matteopinna.myroutines.feature.goals.resources.reason_subgoals_behind
 import it.matteopinna.myroutines.feature.goals.resources.section_entries
 import it.matteopinna.myroutines.feature.goals.resources.section_events
 import it.matteopinna.myroutines.feature.goals.resources.section_forecast
 import it.matteopinna.myroutines.feature.goals.resources.section_history
 import it.matteopinna.myroutines.feature.goals.resources.section_links
 import it.matteopinna.myroutines.feature.goals.resources.section_milestones
+import it.matteopinna.myroutines.feature.goals.resources.section_subgoals
 import it.matteopinna.myroutines.feature.goals.resources.section_trend
+import it.matteopinna.myroutines.feature.goals.resources.subgoals_empty
 import it.matteopinna.myroutines.feature.goals.resources.trend_days
 import it.matteopinna.myroutines.feature.goals.resources.trend_empty
 import it.matteopinna.myroutines.feature.goals.resources.value_of
@@ -168,6 +176,7 @@ fun GoalDetail(
     goalId: String,
     onClose: () -> Unit,
     onEdit: () -> Unit,
+    onOpenGoal: (String) -> Unit = {},
 ) {
     val viewModel = koinViewModel<GoalDetailViewModel>(key = "goal-$goalId") { parametersOf(goalId) }
     val loaded by viewModel.status.collectAsStateWithLifecycle()
@@ -216,9 +225,13 @@ fun GoalDetail(
                 is Proposal.KeepPace -> Unit
             }
         })
-        ForecastSection(status, today)
-        TrendSection(status)
-        PeriodsSection(status, today)
+        if (goal.kind == GoalKind.COMPOUND) {
+            SubgoalsSection(status, today, onOpenGoal)
+        } else {
+            if (goal.kind != GoalKind.CONSISTENCY) ForecastSection(status, today)
+            TrendSection(status)
+            PeriodsSection(status, today)
+        }
         MilestonesSection(
             status = status,
             today = today,
@@ -226,8 +239,12 @@ fun GoalDetail(
             onToggle = { viewModel.toggleMilestone(it.milestone) },
             onDelete = { viewModel.deleteMilestone(it.milestone) },
         )
-        LinksSection(links, onAdd = { dialog = DetailDialog.AddLink }, onRemove = viewModel::removeLink)
-        EntriesSection(status, today, onAdd = { dialog = DetailDialog.AddEntry }, onDelete = viewModel::deleteEntry)
+        if (goal.kind.usesLinks) {
+            LinksSection(links, onAdd = { dialog = DetailDialog.AddLink }, onRemove = viewModel::removeLink)
+        }
+        if (goal.kind != GoalKind.COMPOUND) {
+            EntriesSection(status, today, onAdd = { dialog = DetailDialog.AddEntry }, onDelete = viewModel::deleteEntry)
+        }
         EventsSection(goal, history, today)
         Spacer(Modifier.height(48.dp))
     }
@@ -406,7 +423,7 @@ private fun ProgressCard(status: GoalStatus, today: LocalDate, onProposal: (Prop
                 stringResource(
                     Res.string.value_of,
                     formatAmount(goal.kind, goal.unit, status.value),
-                    formatAmount(goal.kind, goal.unit, goal.levels.target),
+                    formatAmount(goal.kind, goal.unit, status.levels.target),
                 ),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
@@ -414,8 +431,12 @@ private fun ProgressCard(status: GoalStatus, today: LocalDate, onProposal: (Prop
             )
             Badge(stringResource(status.badge()), color)
         }
-        LevelsBar(goal.levels, status.value, color)
-        Hint(levelsText(goal.kind, goal.unit, goal.levels))
+        LevelsBar(status.levels, status.value, color)
+        if (goal.kind == GoalKind.OUTCOME) {
+            Hint(outcomeText(goal, status.measured))
+        } else {
+            Hint(levelsText(goal.kind, goal.unit, goal.levels))
+        }
         status.reached.label()?.let {
             Text(
                 stringResource(it),
@@ -475,6 +496,32 @@ private fun ProgressCard(status: GoalStatus, today: LocalDate, onProposal: (Prop
     }
 }
 
+/** "Da 80 kg a 75 kg · ultima misura 77 kg". */
+@Composable
+private fun outcomeText(goal: Goal, measured: Double?): String {
+    val range =
+        stringResource(
+            Res.string.outcome_range,
+            formatAmount(goal.kind, goal.unit, goal.startValue ?: 0.0),
+            formatAmount(goal.kind, goal.unit, goal.levels.target),
+        )
+    val last =
+        measured?.let { stringResource(Res.string.outcome_measured, formatAmount(goal.kind, goal.unit, it)) }
+            ?: stringResource(Res.string.outcome_no_measure)
+    return "$range · $last"
+}
+
+/** Subgoals of a compound goal, each opening its own detail. */
+@Composable
+private fun SubgoalsSection(status: GoalStatus, today: LocalDate, onOpen: (String) -> Unit) {
+    SectionHeader(stringResource(Res.string.section_subgoals))
+    if (status.subgoals.isEmpty()) {
+        Hint(stringResource(Res.string.subgoals_empty))
+        return
+    }
+    status.subgoals.forEach { child -> GoalRow(child, selected = false, today = today) { onOpen(child.goal.id) } }
+}
+
 @Composable
 private fun levelsText(kind: GoalKind, unit: String, levels: Levels): String =
     listOfNotNull(
@@ -521,6 +568,18 @@ private fun reasonText(reason: RiskReason, goal: Goal, today: LocalDate): String
         RiskReason.NothingLinked -> {
             stringResource(Res.string.reason_nothing_linked)
         }
+
+        RiskReason.NoSubgoals -> {
+            stringResource(Res.string.reason_no_subgoals)
+        }
+
+        is RiskReason.SubgoalsBehind -> {
+            stringResource(Res.string.reason_subgoals_behind, reason.count)
+        }
+
+        is RiskReason.StreakBroken -> {
+            stringResource(Res.string.reason_streak_broken, reason.since)
+        }
     }
 
 @Composable
@@ -551,7 +610,7 @@ private fun ForecastSection(status: GoalStatus, today: LocalDate) {
                 formatRate(goal.kind, goal.unit, it),
             )
         }
-        if (status.value < goal.levels.target && goal.period == GoalPeriod.NONE) {
+        if (status.value < status.levels.target && goal.period == GoalPeriod.NONE) {
             val expected = forecast.expectedDate
             if (expected == null) {
                 Hint(stringResource(Res.string.forecast_never))
@@ -586,7 +645,7 @@ private fun TrendSection(status: GoalStatus) {
         } else {
             val length = status.window.length
             val dailyTarget =
-                length?.let { status.goal.levels.target / it }?.takeIf {
+                length?.let { status.levels.target / it }?.takeIf {
                     status.goal.period !=
                         GoalPeriod.DAY
                 }
@@ -744,7 +803,8 @@ private fun EntriesSection(
     status.data.entries.take(ENTRIES_SHOWN).forEach { entry ->
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                val sign = if (entry.amount > 0) "+" else ""
+                // Outcome entries are measurements, not amounts added.
+                val sign = if (entry.amount > 0 && goal.kind != GoalKind.OUTCOME) "+" else ""
                 Text(
                     sign + formatAmount(goal.kind, goal.unit, entry.amount),
                     style = MaterialTheme.typography.bodyLarge,
