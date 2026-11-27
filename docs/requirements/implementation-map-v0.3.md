@@ -12,7 +12,7 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni 
 |---|---|---|
 | Fondazioni, KMP, moduli, UI condivisa, SQLite, CI, backup | Implementati in più step su main | `docs/STATO.md`, ADR 0001–0004. Le verifiche di compatibilità reale restano distinte dai build CI. |
 | Inbox, cattura rapida, attività, progetti, categorie/tag | Implementati su main | Step 2, 5, 13, 19 e step successivi; schema Inbox conserva `raw_text` e `source`. La provenienza di Share Intent, widget, tile Quick Settings e shortcut è registrata separatamente nella branch Codex; in corso. |
-| Calendario interno e Planner giornaliero/settimanale | Implementati su main | Step 6–8, 19. Gli eventi Google entrano nel calendario e nel Planner dallo step 22 (#47) e si trascinano dallo step 22b (#50). |
+| Calendario interno e Planner giornaliero/settimanale | Implementati su main | Step 6–8, 19. Gli eventi Google entrano nel calendario e nel Planner dallo step 22 (#47) e si trascinano dallo step 22b (#50); dallo step 22c (#52) si spostano tra calendari. |
 | Ricorrenze, dipendenze, ritardi | Funzioni base e step 13b implementati su main (PR #29 e #39 integrate): ricorrenze, dipendenze, riepilogo ritardi, ripianificazione proposta. Restano differite regole condizionali/composte, secondo ADR 0006 e PR #42. |
 | Routine, timer, Focus, registro attività | Implementati su main | Step 3–4 e 19; la sincronizzazione timer in tempo reale fra dispositivi resta un seguito dell'ADR 0007. |
 | Obiettivi e analytics | Implementati con confini espliciti | Step 9, 9b e 9c integrati su main (PR #13, #41, #49): obiettivi base, consistenza, risultato misurato, insiemi con sotto-obiettivi, link per tag, fattore "aiuta un obiettivo a rischio" nel punteggio del Planner (contratto `GoalSignals`, ADR 0002). Criteri composti annidati e blocchi dedicati agli obiettivi senza attività aperte restano differiti. |
@@ -41,7 +41,7 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 
 ## Lavoro Claude in corso
 
-Nessuno. Ultimi integrati: step 9c (#49) e 22b (#50).
+Nessuno su branch. Ultimi integrati: 9c (#49), 22b (#50), 22c (#52, DB 16). In attesa di decisione di Matteo: blocchi del Planner per obiettivi senza attività aperte (collegamento evento-obiettivo) e copia degli eventi interni su Google (quale dispositivo copia).
 
 ## Passaggio di consegne tra agenti
 
