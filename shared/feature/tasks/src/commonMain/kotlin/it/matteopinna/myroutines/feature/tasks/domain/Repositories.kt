@@ -8,7 +8,7 @@ interface InboxRepository {
     fun observeOpen(): Flow<List<InboxItem>>
 
     /** Saves locally before anything else: capture must never wait for parsing or network. */
-    suspend fun capture(rawText: String): Outcome<InboxItem>
+    suspend fun capture(rawText: String, source: InboxSource = InboxSource.QUICK_CAPTURE): Outcome<InboxItem>
 
     suspend fun updateText(id: String, rawText: String): Outcome<Unit>
 

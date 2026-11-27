@@ -7,7 +7,7 @@
         android:shortcutShortLabel="@string/shortcut_capture_short"
         android:shortcutLongLabel="@string/shortcut_capture_long">
         <intent
-            android:action="android.intent.action.VIEW"
+            android:action="it.matteopinna.myroutines.android.CAPTURE_SHORTCUT"
             android:targetClass="it.matteopinna.myroutines.android.quick.CaptureActivity"
             android:targetPackage="@string/application_id" />
     </shortcut>

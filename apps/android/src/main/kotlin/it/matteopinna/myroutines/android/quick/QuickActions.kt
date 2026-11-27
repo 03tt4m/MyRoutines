@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
+import it.matteopinna.myroutines.feature.tasks.domain.InboxSource
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.timer.domain.PresetRepository
@@ -83,7 +84,11 @@ class QuickActions(
         return outcome
     }
 
-    suspend fun capture(text: String): Outcome<*> = inbox.capture(text)
+    suspend fun capture(text: String, source: InboxSource = InboxSource.QUICK_CAPTURE): Outcome<*> =
+        inbox.capture(
+            text,
+            source,
+        )
 
     suspend fun completeTask(id: String): Outcome<*> = tasks.setState(id, TaskState.COMPLETED)
 }

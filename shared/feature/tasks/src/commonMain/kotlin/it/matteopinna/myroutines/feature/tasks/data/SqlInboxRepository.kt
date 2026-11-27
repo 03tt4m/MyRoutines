@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
+import it.matteopinna.myroutines.feature.tasks.domain.InboxSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
@@ -32,13 +33,13 @@ internal class SqlInboxRepository(
             rows.map { InboxItem(it.id, it.raw_text, Instant.fromEpochMilliseconds(it.created_at)) }
         }
 
-    override suspend fun capture(rawText: String): Outcome<InboxItem> {
+    override suspend fun capture(rawText: String, source: InboxSource): Outcome<InboxItem> {
         val text = rawText.trim()
         if (text.isEmpty()) return Outcome.Failure(AppError.Validation("rawText", "Empty capture"))
         val id = ids.newId()
         val now = clock.now()
         return writing {
-            queries.insert(id, text, SOURCE_QUICK_CAPTURE, now.toEpochMilliseconds(), now.toEpochMilliseconds())
+            queries.insert(id, text, source.storedValue, now.toEpochMilliseconds(), now.toEpochMilliseconds())
             recordChange(id)
             InboxItem(id, text, now)
         }
@@ -82,8 +83,4 @@ internal class SqlInboxRepository(
     }
 
     private suspend fun <T> writing(block: () -> T): Outcome<T> = database.write(dispatchers, block)
-
-    private companion object {
-        const val SOURCE_QUICK_CAPTURE = "QUICK_CAPTURE"
-    }
 }
