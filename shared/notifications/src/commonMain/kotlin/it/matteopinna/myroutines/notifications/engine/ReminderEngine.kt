@@ -158,7 +158,7 @@ class ReminderEngine internal constructor(
         if (tasks.isEmpty()) return emptyList()
         val silent = quietNow || now - at > LATE
         return when (mode) {
-            OverdueNotificationMode.SUMMARY ->
+            OverdueNotificationMode.SUMMARY -> {
                 listOf(
                     NewNotification(
                         kind = NotificationKind.REMINDER,
@@ -171,8 +171,9 @@ class ReminderEngine internal constructor(
                         occurrenceKey = "overdue@$today",
                     ),
                 )
+            }
 
-            OverdueNotificationMode.INDIVIDUAL ->
+            OverdueNotificationMode.INDIVIDUAL -> {
                 tasks.map { task ->
                     NewNotification(
                         kind = NotificationKind.REMINDER,
@@ -185,6 +186,7 @@ class ReminderEngine internal constructor(
                         occurrenceKey = "overdue@${task.id}@$today",
                     )
                 }
+            }
         }
     }
 
