@@ -16,8 +16,8 @@ import it.matteopinna.myroutines.sync.remote.CloudStore
 import it.matteopinna.myroutines.sync.remote.FirebaseRealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.FirestoreCloudStore
 import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
-import it.matteopinna.myroutines.sync.remote.createRealtimeHttpClient
 import it.matteopinna.myroutines.sync.remote.createHttpClient
+import it.matteopinna.myroutines.sync.remote.createRealtimeHttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
