@@ -1,0 +1,4 @@
+-- Step 22g: the repeat rule of a Google series. series_rule: the RRULE lines of the series as Google has them,
+-- '' when unknown; pending_rule: the rule the user chose for the whole series, not yet on Google.
+ALTER TABLE google_event ADD COLUMN series_rule TEXT;
+ALTER TABLE google_event ADD COLUMN pending_rule TEXT;

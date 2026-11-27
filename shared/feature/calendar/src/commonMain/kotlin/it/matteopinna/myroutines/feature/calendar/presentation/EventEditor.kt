@@ -56,6 +56,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
+import it.matteopinna.myroutines.feature.calendar.domain.withFrequency
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.cancel
 import it.matteopinna.myroutines.feature.calendar.resources.close
@@ -300,7 +301,7 @@ private fun EditorFields(
         }
     }
 
-    EditorCard { RecurrenceFields(event, viewModel) }
+    EditorCard { RecurrenceFields(event, viewModel.today, onChange = viewModel::update) }
 
     val reminders by viewModel.reminders.collectAsStateWithLifecycle()
     EditorCard {
@@ -439,16 +440,22 @@ internal fun DateTimeRow(
     }
 }
 
+/** How [event] repeats. [frequencies] are the choices: a whole Google series cannot stop repeating (step 22g). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RecurrenceFields(event: CalendarEvent, viewModel: EventEditorViewModel) {
+internal fun RecurrenceFields(
+    event: CalendarEvent,
+    today: LocalDate,
+    frequencies: List<Frequency> = Frequency.entries,
+    onChange: ((CalendarEvent) -> CalendarEvent) -> Unit,
+) {
     val recurrence = event.recurrence
     Text(stringResource(Res.string.event_repeat), style = MaterialTheme.typography.bodyLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Frequency.entries.forEach { option ->
+        frequencies.forEach { option ->
             FilterChip(
                 selected = option == recurrence.frequency,
-                onClick = { viewModel.setFrequency(option) },
+                onClick = { onChange { it.withFrequency(option) } },
                 label = { Text(stringResource(option.label())) },
             )
         }
@@ -456,8 +463,10 @@ private fun RecurrenceFields(event: CalendarEvent, viewModel: EventEditorViewMod
     if (!recurrence.repeats) return
 
     fun setRecurrence(transform: (Recurrence) -> Recurrence) =
-        viewModel.update {
-            it.copy(recurrence = transform(it.recurrence))
+        onChange {
+            it.copy(
+                recurrence = transform(it.recurrence),
+            )
         }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -497,7 +506,7 @@ private fun RecurrenceFields(event: CalendarEvent, viewModel: EventEditorViewMod
         )
         TextButton(onClick = { pickingUntil = true }) {
             Text(
-                recurrence.until?.let { shortDateLabel(it, viewModel.today) }
+                recurrence.until?.let { shortDateLabel(it, today) }
                     ?: stringResource(Res.string.event_repeat_forever),
             )
         }

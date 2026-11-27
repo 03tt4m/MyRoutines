@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 19 (ultima migrazione `18.sqm`).
+Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 20 (ultima migrazione `19.sqm`).
 
 Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
@@ -38,10 +38,13 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 22c | Spostare un evento Google in un altro calendario modificabile dalla sua scheda: `events.move` nella sync, ritorno e modifica messa da parte se Google rifiuta, non per le occorrenze (ADR 0008) | #52 | 16 |
 | 22d | Serie Google: dalla scheda di un'occorrenza, Solo questa volta oppure Tutta la serie per titolo, luogo e note (patch del master con etag; orari della serie da Google) (ADR 0008) | #54 | 17 |
 | 9d | Blocchi del Planner per gli obiettivi di tempo, frequenza o giorni di fila A rischio o Fuori strada senza attività aperte: evento legato con `goal_id` (sincronizzato), Segna come fatto registra il tempo nel Ledger con `activity_entry.goal_id`, che conta per l'obiettivo una volta per occorrenza (ADR 0002) | #55 | 18 |
-| 9e | Scheda obiettivo personalizzabile: sezioni sotto Progressi da mostrare, nascondere e riordinare, preset Completa ed Essenziale, una scelta per tutti gli obiettivi nelle impostazioni condivise (`goals.dashboard.*`), nessuna migrazione | da assegnare | 19 |
-| 10b | Statistiche personalizzabili: sezioni sotto i riquadri da mostrare, nascondere e riordinare, preset Completa ed Essenziale, chiavi condivise `analytics.layout.*`. `SectionLayout` in `shared/core` e `SectionLayoutDialog` nel design system, usati anche dalla scheda obiettivo (9e). Nessuna migrazione | da assegnare | 19 |
+| 9e | Scheda obiettivo personalizzabile: sezioni sotto Progressi da mostrare, nascondere e riordinare, preset Completa ed Essenziale, una scelta per tutti gli obiettivi nelle impostazioni condivise (`goals.dashboard.*`), nessuna migrazione | #63 | 19 |
+| 10b | Statistiche personalizzabili: sezioni sotto i riquadri da mostrare, nascondere e riordinare, preset Completa ed Essenziale, chiavi condivise `analytics.layout.*`. `SectionLayout` in `shared/core` e `SectionLayoutDialog` nel design system, usati anche dalla scheda obiettivo (9e). Nessuna migrazione | #64 | 19 |
 | 22e | Copia degli eventi interni su un calendario Google scelto, un verso solo: id Google deterministico contro i doppioni, legame `google_copy` sincronizzato, un dispositivo alla volta (principale e riserve in cascata da `google_copy_device`, timeout configurabile) (ADR 0008) | #56 | 19 |
 | 21c | Segnale realtime facoltativo: RTDB/SSE invalida i peer attivi, Firestore resta autorevole e WorkManager/sync periodica restano il fallback | #46 | 19 |
+| 21d | Timer su più dispositivi (ADR 0009): lo stato della sessione si ricava dai comandi, vince il primo Ferma, una sola voce del registro per sessione, fasi automatiche con id derivati uguali su ogni dispositivo, avviso "C'è un altro timer acceso". Elenco dei dispositivi ripulibile al logout e a mano (non è una revoca di accesso) | #62 | 19 |
+| 22f | Orari di una serie Google intera dalla scheda di un'occorrenza: ora di inizio e di fine, ogni volta nel suo giorno (ADR 0008) | #65 | 19 |
+| 22g | Ripetizione di una serie Google intera: ogni giorno, settimana con i giorni, mese, anno, intervallo e fino a; regole lette dall'evento padre in `series_rule`, scelta in `pending_rule`, EXDATE conservate; regole con conteggio o posizioni restano da Google (ADR 0008) | da assegnare | 20 |
 | 20 | Rilascio locale: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
@@ -52,9 +55,9 @@ Step che richiedono Matteo:
 
 - Google Calendar per l'uso continuo: pubblicare la schermata di consenso "In production" (`docs/setup-account.md` §3.3, altrimenti il consenso scade dopo 7 giorni) e controllare che Google Calendar API sia abilitata nel progetto.
 
-Seguiti di Google Calendar (ADR 0008): giorni e regola di ripetizione di una serie intera (gli orari si cambiano dallo step 22f), regole di copia per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
+Seguiti di Google Calendar (ADR 0008): primo giorno di una serie intera e regole di ripetizione con conteggio o posizioni nel mese (orari dallo step 22f, ripetizione dallo step 22g), regole di copia per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
 
-Seguiti della sync (ADR 0007, "Conseguenze"): il segnale realtime facoltativo della PR #46 è già su main; l'elenco dei dispositivi si ripulisce a mano e al logout (branch `codex/device-list-cleanup`, non è una revoca di accesso: una revoca vera richiede un backend, fuori dai vincoli Spark); restano merge per campo e cifratura end-to-end da valutare, il timer multi-dispositivo (ADR 0009) è nella branch `claude/project-thread-udradd`, da integrare.
+Seguiti della sync (ADR 0007, "Conseguenze"): il segnale realtime facoltativo della PR #46 è già su main; l'elenco dei dispositivi si ripulisce a mano e al logout (PR #62, non è una revoca di accesso: una revoca vera richiede un backend, fuori dai vincoli Spark); il timer multi-dispositivo (ADR 0009) è su main dalla PR #62; restano merge per campo e cifratura end-to-end da valutare.
 
 Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
@@ -87,6 +90,7 @@ Per modifiche Kotlin/Gradle, usare Git Bash e i controlli pertinenti: `spotlessC
 
 ## Test manuali pendenti (Matteo)
 
+- Step 22g (dopo il merge): da un'occorrenza di una serie Google settimanale, Tutta la serie e un giorno in più (per esempio martedì e giovedì), poi Fino a una data. Su Google la serie cambia e i giorni tolti a parte restano tolti; nell'app le volte nuove arrivano dopo il passaggio. Una serie creata su Google con "Dopo 5 volte" mostra la frase "Questa ripetizione si cambia da Google Calendar". Solo questa volta non cambia la ripetizione.
 - Step 22f (dopo il merge): su un'occorrenza di una serie Google con orario, Tutta la serie e nuovo orario (per esempio dalle 10 alle 11:30). Su Google tutta la serie cambia orario nei suoi giorni, nell'app le altre volte si spostano subito e dopo il download restano giuste. Le volte modificate a parte non cambiano. Una serie tutto il giorno non mostra gli orari.
 - Timer multi-dispositivo (ADR 0009, dopo il merge): con telefono e PC collegati, avviare sul telefono e fermare dal PC; fermare la stessa sessione su entrambi offline e poi rete (una sola voce nel registro, alla prima fermata); Pomodoro con pausa automatica arrivato al traguardo con l'app aperta su entrambi (una sola pausa, nessuna voce in Versioni messe da parte); due avvii offline e l'avviso C'è un altro timer acceso con le tre scelte; notifica e tray che spariscono quando la sessione viene fermata dall'altro dispositivo.
 - Step 22 (APK release firmato e Windows reale): collega Google Calendar (consenso, account giusto), elenco calendari, Mostra/Nel Planner/privacy; eventi in Calendario, Oggi e Planner, libero e occupato, tutto il giorno su più giorni, fuso orario; creazione, modifica, eliminazione e Annulla su un calendario abilitato, evento con invitati (conferma), occorrenza di una serie; modifica offline poi rete; conflitto cambiando lo stesso evento su Google; Scollega e ricollega.
