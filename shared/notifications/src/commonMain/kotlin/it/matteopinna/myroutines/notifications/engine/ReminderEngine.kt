@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.notifications.data.NewNotification
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
+import it.matteopinna.myroutines.notifications.data.OverdueNotificationMode
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
 import it.matteopinna.myroutines.notifications.domain.DueReminder
 import it.matteopinna.myroutines.notifications.domain.LinkTarget
@@ -109,7 +110,14 @@ class ReminderEngine internal constructor(
                         occurrenceKey = item.key,
                         reminderId = item.reminder.id,
                     )
-                } + overdueNotifications(since, now, preferences.overdueMinute, preferences.overdueMode, zone, quietNow)
+                } + overdueNotifications(
+                    since = since,
+                    now = now,
+                    minute = preferences.overdueMinute,
+                    mode = preferences.overdueMode,
+                    zone = zone,
+                    quietNow = quietNow,
+                )
             val written =
                 database.write(dispatchers) {
                     val inserted = center.insertWithin(fresh, now)
@@ -137,7 +145,7 @@ class ReminderEngine internal constructor(
         since: Instant,
         now: Instant,
         minute: Int?,
-        mode: it.matteopinna.myroutines.notifications.data.OverdueNotificationMode,
+        mode: OverdueNotificationMode,
         zone: TimeZone,
         quietNow: Boolean,
     ): List<NewNotification> {
@@ -150,7 +158,7 @@ class ReminderEngine internal constructor(
         if (tasks.isEmpty()) return emptyList()
         val silent = quietNow || now - at > LATE
         return when (mode) {
-            it.matteopinna.myroutines.notifications.data.OverdueNotificationMode.SUMMARY ->
+            OverdueNotificationMode.SUMMARY ->
                 listOf(
                     NewNotification(
                         kind = NotificationKind.REMINDER,
@@ -164,7 +172,7 @@ class ReminderEngine internal constructor(
                     ),
                 )
 
-            it.matteopinna.myroutines.notifications.data.OverdueNotificationMode.INDIVIDUAL ->
+            OverdueNotificationMode.INDIVIDUAL ->
                 tasks.map { task ->
                     NewNotification(
                         kind = NotificationKind.REMINDER,
