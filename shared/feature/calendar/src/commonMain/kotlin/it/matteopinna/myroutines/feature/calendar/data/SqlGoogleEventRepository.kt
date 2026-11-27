@@ -117,7 +117,7 @@ internal class SqlGoogleEventRepository(
         }
     }
 
-    override suspend fun update(id: String, event: CalendarEvent): Outcome<Unit> {
+    override suspend fun update(id: String, event: CalendarEvent, calendarId: String?): Outcome<Unit> {
         event.validate()?.let { return Outcome.Failure(it) }
         return database.write(dispatchers) {
             val row = queries.selectGoogleEvent(id).executeAsOneOrNull() ?: throw missing(id)
@@ -136,6 +136,9 @@ internal class SqlGoogleEventRepository(
                 updated_at = now(),
                 id = id,
             )
+            if (calendarId != null && calendarId != row.calendar_id && row.recurring_id == null) {
+                queries.moveLocal(calendarId, now(), id)
+            }
         }
     }
 

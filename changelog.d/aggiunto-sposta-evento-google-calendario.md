@@ -1,0 +1,1 @@
+- Un evento di Google Calendar si può spostare in un altro dei tuoi calendari modificabili, dalla sua scheda.

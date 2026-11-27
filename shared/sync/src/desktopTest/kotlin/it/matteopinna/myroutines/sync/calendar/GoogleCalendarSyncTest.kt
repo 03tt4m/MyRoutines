@@ -37,10 +37,18 @@ private class FakeGoogle {
     private val events = linkedMapOf<String, Pair<Int, JsonObject>>()
     var expireTokens = false
     val calendars =
-        listOf(
+        mutableListOf(
             calendar("me@gmail.com", "Matteo", "owner", primary = true, selected = true),
             calendar("it.italian#holiday", "Festività", "reader", primary = false, selected = false),
         )
+
+    /** Moves received, as (event id, destination calendar). */
+    val moves = mutableListOf<Pair<String, String>>()
+    var refuseMoves = false
+
+    fun addCalendar(id: String, title: String, role: String) {
+        calendars += calendar(id, title, role, primary = false, selected = false)
+    }
 
     fun put(id: String, fields: Map<String, JsonElement>): JsonObject {
         seq++
@@ -81,6 +89,25 @@ private class FakeGoogle {
 
                         request.method == HttpMethod.Get && path.endsWith("/events") -> {
                             list(request.url.parameters["syncToken"])
+                        }
+
+                        request.method == HttpMethod.Post && path.endsWith("/move") -> {
+                            val id = path.removeSuffix("/move").substringAfterLast('/')
+                            val current = events[id]?.second
+                            when {
+                                refuseMoves -> {
+                                    403 to "{}"
+                                }
+
+                                current == null -> {
+                                    404 to "{}"
+                                }
+
+                                else -> {
+                                    moves += id to request.url.parameters["destination"].orEmpty()
+                                    200 to put(id, current).toString()
+                                }
+                            }
                         }
 
                         request.method == HttpMethod.Post -> {
@@ -324,6 +351,78 @@ class GoogleCalendarSyncTest {
             val saved = Json.parseToJsonElement(assertNotNull(after.conflict)).jsonObject
             assertEquals("Dentista con Anna", saved["title"]!!.jsonPrimitive.content)
             assertEquals(ConflictReason.EDITED_ON_GOOGLE.name, saved["reason"]!!.jsonPrimitive.content)
+        }
+
+    private fun calendarId(googleId: String) =
+        queries
+            .selectCalendars()
+            .executeAsList()
+            .first { it.google_id == googleId }
+            .id
+
+    @Test
+    fun movedEventIsMovedOnGoogleThenForgetsWhereItWas() =
+        runTest {
+            google.addCalendar("work@group", "Lavoro", "writer")
+            google.put("a", timed("Dentista", "2026-11-28T10:00:00Z", "2026-11-28T11:00:00Z"))
+            sync.run()
+            allowWriting()
+            val work = calendarId("work@group")
+            queries.setCalendarOptions(0, 1, 1, "FULL", clock.millis, work)
+            val row = assertNotNull(eventByTitle("Dentista"))
+
+            queries.moveLocal(work, clock.millis + 1, row.id)
+            val waiting = assertNotNull(queries.selectGoogleEvent(row.id).executeAsOneOrNull())
+            assertEquals(work, waiting.calendar_id)
+            assertEquals(primaryId(), waiting.moved_from_calendar_id)
+
+            val report = sync.run()
+
+            assertEquals(listOf("a" to "work@group"), google.moves)
+            assertEquals(1, report.uploaded)
+            val after = assertNotNull(queries.selectGoogleEvent(row.id).executeAsOneOrNull())
+            assertEquals(work, after.calendar_id)
+            assertNull(after.moved_from_calendar_id)
+            assertNull(after.pending)
+        }
+
+    @Test
+    fun movingBackBeforeTheSyncCancelsTheMove() =
+        runTest {
+            google.addCalendar("work@group", "Lavoro", "writer")
+            google.put("a", timed("Dentista", "2026-11-28T10:00:00Z", "2026-11-28T11:00:00Z"))
+            sync.run()
+            val row = assertNotNull(eventByTitle("Dentista"))
+            val work = calendarId("work@group")
+
+            queries.moveLocal(work, clock.millis + 1, row.id)
+            queries.moveLocal(primaryId(), clock.millis + 2, row.id)
+
+            val after = assertNotNull(queries.selectGoogleEvent(row.id).executeAsOneOrNull())
+            assertEquals(primaryId(), after.calendar_id)
+            assertNull(after.moved_from_calendar_id)
+        }
+
+    @Test
+    fun refusedMoveGoesBackAndIsSetAside() =
+        runTest {
+            google.addCalendar("work@group", "Lavoro", "writer")
+            google.put("a", timed("Dentista", "2026-11-28T10:00:00Z", "2026-11-28T11:00:00Z"))
+            sync.run()
+            allowWriting()
+            val work = calendarId("work@group")
+            queries.setCalendarOptions(0, 1, 1, "FULL", clock.millis, work)
+            val row = assertNotNull(eventByTitle("Dentista"))
+            queries.moveLocal(work, clock.millis + 1, row.id)
+            google.refuseMoves = true
+
+            val report = sync.run()
+
+            assertEquals(1, report.conflicts)
+            val after = assertNotNull(queries.selectGoogleEvent(row.id).executeAsOneOrNull())
+            assertEquals(primaryId(), after.calendar_id)
+            assertNull(after.moved_from_calendar_id)
+            assertNotNull(after.conflict)
         }
 
     @Test
