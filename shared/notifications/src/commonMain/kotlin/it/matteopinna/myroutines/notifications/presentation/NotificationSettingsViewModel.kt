@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.notifications.data.OverdueNotificationMode
 import it.matteopinna.myroutines.notifications.data.ReminderPreferences
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
 import it.matteopinna.myroutines.notifications.domain.QuietHoursRepository
@@ -43,6 +44,8 @@ class NotificationSettingsViewModel(
     fun setEventDefault(minutes: Int?) = viewModelScope.launch { settings.setEventDefault(minutes) }
 
     fun setOverdueMinute(minute: Int?) = viewModelScope.launch { settings.setOverdueMinute(minute) }
+
+    fun setOverdueMode(mode: OverdueNotificationMode) = viewModelScope.launch { settings.setOverdueMode(mode) }
 
     fun save(period: QuietPeriod, onSaved: () -> Unit) =
         viewModelScope.launch {

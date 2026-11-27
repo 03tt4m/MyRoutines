@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.notifications.data.OverdueNotificationMode
 import it.matteopinna.myroutines.notifications.data.ReminderPreferences
 import it.matteopinna.myroutines.notifications.domain.QuietPeriod
 import it.matteopinna.myroutines.notifications.domain.ReminderLabels
@@ -59,7 +60,10 @@ import it.matteopinna.myroutines.notifications.resources.settings_enabled_hint
 import it.matteopinna.myroutines.notifications.resources.settings_event_default
 import it.matteopinna.myroutines.notifications.resources.settings_none
 import it.matteopinna.myroutines.notifications.resources.settings_overdue
+import it.matteopinna.myroutines.notifications.resources.settings_overdue_format
 import it.matteopinna.myroutines.notifications.resources.settings_overdue_hint
+import it.matteopinna.myroutines.notifications.resources.settings_overdue_individual
+import it.matteopinna.myroutines.notifications.resources.settings_overdue_summary
 import it.matteopinna.myroutines.notifications.resources.settings_quiet
 import it.matteopinna.myroutines.notifications.resources.settings_quiet_hint
 import it.matteopinna.myroutines.notifications.resources.settings_reminders
@@ -119,6 +123,26 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
                             viewModel.setOverdueMinute(if (on) preferences.defaultMinute else null)
                         },
                     )
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(Res.string.settings_overdue_format), style = MaterialTheme.typography.bodyLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OverdueNotificationMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = preferences.overdueMode == mode,
+                            onClick = { viewModel.setOverdueMode(mode) },
+                            label = {
+                                val label =
+                                    if (mode == OverdueNotificationMode.SUMMARY) {
+                                        Res.string.settings_overdue_summary
+                                    } else {
+                                        Res.string.settings_overdue_individual
+                                    }
+                                Text(stringResource(label))
+                            },
+                        )
+                    }
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

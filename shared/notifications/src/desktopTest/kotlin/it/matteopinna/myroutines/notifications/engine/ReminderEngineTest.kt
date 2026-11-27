@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.notifications.data.SqlQuietHoursRepository
 import it.matteopinna.myroutines.notifications.data.SqlReminderRepository
 import it.matteopinna.myroutines.notifications.domain.AnchorOccurrence
 import it.matteopinna.myroutines.notifications.domain.LinkTarget
+import it.matteopinna.myroutines.notifications.domain.OverdueTask
 import it.matteopinna.myroutines.notifications.domain.QuietPeriod
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
@@ -94,7 +95,7 @@ class ReminderEngineTest {
     private val center = NotificationCenter(database, ids, clock, dispatchers)
     private val settings = ReminderSettings(MemoryStore())
     private val events = FakeEvents(zone, day)
-    private var late = listOf<String>()
+    private var late = listOf<OverdueTask>()
     private val engine =
         ReminderEngine(
             database,
@@ -143,7 +144,10 @@ class ReminderEngineTest {
             clock.current = at(9, 5)
             assertTrue(engine.tick().delivered.isEmpty(), "nothing late, nothing to say")
 
-            late = listOf("Bolletta", "Mail a Luca", "Spesa", "Tagliando", "Regalo")
+            late =
+                listOf("Bolletta", "Mail a Luca", "Spesa", "Tagliando", "Regalo").mapIndexed { index, title ->
+                    OverdueTask("t${index + 1}", title, LocalDate(2026, 11, 20))
+                }
             settings.setOverdueMinute(10 * 60)
             clock.current = at(10, 1)
             val summary = engine.tick().delivered.single()
