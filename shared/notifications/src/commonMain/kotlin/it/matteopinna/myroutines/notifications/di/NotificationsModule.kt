@@ -19,7 +19,8 @@ import org.koin.dsl.module
 
 /**
  * Platform modules provide the `NotificationPoster`. Features add their `ReminderSource` with
- * `bind ReminderSource::class`; the engine takes all of them.
+ * `bind ReminderSource::class`; the engine takes all of them. The tasks feature also provides the
+ * `OverdueSource` of the daily summary of late tasks.
  */
 val notificationsModule =
     module {
@@ -28,7 +29,19 @@ val notificationsModule =
         single<QuietHoursRepository> { SqlQuietHoursRepository(get(), get(), get(), get(), get()) }
         single { NotificationCenter(get(), get(), get(), get()) }
         single { ReminderSettings(get()) }
-        single { ReminderEngine(get(), get(), getAll<ReminderSource>(), get(), get(), get(), get(), get()) }
+        single {
+            ReminderEngine(
+                get(),
+                get(),
+                getAll<ReminderSource>(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                overdue = getOrNull(),
+            )
+        }
         single { ReminderSupervisor(get(), get(), get(), get()) }
         single { NotificationLinks() }
         single { NotificationActions(get(), get(), get(), get(), get(), get()) }

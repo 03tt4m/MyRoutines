@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.notifications.domain.DueReminder
 import it.matteopinna.myroutines.notifications.domain.LinkTarget
 import it.matteopinna.myroutines.notifications.domain.NotificationEntry
 import it.matteopinna.myroutines.notifications.domain.NotificationKind
+import it.matteopinna.myroutines.notifications.domain.OverdueSource
 import it.matteopinna.myroutines.notifications.domain.QuietHoursRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderLabels
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
@@ -19,6 +20,7 @@ import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import it.matteopinna.myroutines.notifications.domain.covers
 import it.matteopinna.myroutines.notifications.domain.schedule
+import it.matteopinna.myroutines.notifications.domain.timeOfDay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -27,8 +29,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -57,6 +61,7 @@ class ReminderEngine internal constructor(
     private val settings: ReminderSettings,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
+    private val overdue: OverdueSource? = null,
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) {
     private val lock = Mutex()
@@ -104,7 +109,7 @@ class ReminderEngine internal constructor(
                         occurrenceKey = item.key,
                         reminderId = item.reminder.id,
                     )
-                }
+                } + listOfNotNull(overdueDigest(since, now, preferences.overdueMinute, zone, quietNow))
             val written =
                 database.write(dispatchers) {
                     val inserted = center.insertWithin(fresh, now)
@@ -120,8 +125,45 @@ class ReminderEngine internal constructor(
                     ?: (emptyList<NotificationEntry>() to null)
             settings.setLastCheck(now)
             val nextReminder = due.firstOrNull { it.dueAt > now }?.dueAt
-            Tick(delivered, listOfNotNull(nextReminder, nextSnooze, now + HORIZON).min())
+            val nextDigest = preferences.overdueMinute?.let { nextDigestAt(now, it, zone) }
+            Tick(delivered, listOfNotNull(nextReminder, nextSnooze, nextDigest, now + HORIZON).min())
         }
+
+    /**
+     * The daily summary of late tasks, when its time fell within this pass. The key holds the day, so it
+     * arrives once a day whatever the number of passes; with nothing late, nothing arrives.
+     */
+    private suspend fun overdueDigest(
+        since: Instant,
+        now: Instant,
+        minute: Int?,
+        zone: TimeZone,
+        quietNow: Boolean,
+    ): NewNotification? {
+        val source = overdue ?: return null
+        if (minute == null) return null
+        val today = now.toLocalDateTime(zone).date
+        val at = today.atTime(timeOfDay(minute)).toInstant(zone)
+        if (at <= since || at > now) return null
+        val titles = source.overdueTitles(today)
+        if (titles.isEmpty()) return null
+        return NewNotification(
+            kind = NotificationKind.REMINDER,
+            title = ReminderLabels.overdueTitle(titles.size),
+            body = ReminderLabels.overdueBody(titles),
+            dueAt = at,
+            link = LinkTarget.TASK,
+            targetId = null,
+            silent = quietNow || now - at > LATE,
+            occurrenceKey = "overdue@$today",
+        )
+    }
+
+    private fun nextDigestAt(now: Instant, minute: Int, zone: TimeZone): Instant {
+        val today = now.toLocalDateTime(zone).date
+        val at = today.atTime(timeOfDay(minute)).toInstant(zone)
+        return if (at > now) at else today.plus(1, DateTimeUnit.DAY).atTime(timeOfDay(minute)).toInstant(zone)
+    }
 
     /** Reminders that will ring within [within], for the "In arrivo" list of the center. */
     suspend fun upcoming(within: Duration): List<DueReminder> {

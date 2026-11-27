@@ -29,6 +29,18 @@ class TaskSync(
         record(id)
     }
 
+    /** Moves a task to [day]: planned for it and, unless the deadline is hard, due on it. The first deadline stays. */
+    fun reschedule(id: String, day: String) {
+        val row = database.taskQueries.selectById(id).executeAsOne()
+        database.taskQueries.reschedule(
+            dueDate = if (row.hard_deadline != 0L) row.due_date else row.due_date?.let { day },
+            plannedDate = day,
+            updatedAt = clock.now().toEpochMilliseconds(),
+            id = id,
+        )
+        record(id)
+    }
+
     companion object {
         const val ENTITY = "task"
 

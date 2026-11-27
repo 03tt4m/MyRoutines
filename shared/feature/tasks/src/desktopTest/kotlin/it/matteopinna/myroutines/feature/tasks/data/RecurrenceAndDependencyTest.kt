@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.MissedOccurrences
+import it.matteopinna.myroutines.feature.tasks.domain.MonthlyBy
 import it.matteopinna.myroutines.feature.tasks.domain.OverduePolicy
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
@@ -159,6 +160,17 @@ class RecurrenceAndDependencyTest {
                     .executeAsList()
                     .map { it.reason }
             assertEquals(TaskRecurrences.REASON_SKIPPED, reasons.last())
+        }
+
+    @Test
+    fun monthlyWeekdayRuleIsStoredAndFollowed() =
+        runTest {
+            // Created on Monday 23 November 2026, the fourth Monday of the month.
+            val id = create("Riunione")
+            series.setRule(id, RecurrenceRule(RepeatFrequency.MONTHLY, monthlyBy = MonthlyBy.WEEKDAY))
+            assertEquals(MonthlyBy.WEEKDAY, series.observeRule(id).first()?.monthlyBy)
+            series.skip(id)
+            assertEquals(LocalDate(2026, 12, 28), open().single().dueDate)
         }
 
     @Test

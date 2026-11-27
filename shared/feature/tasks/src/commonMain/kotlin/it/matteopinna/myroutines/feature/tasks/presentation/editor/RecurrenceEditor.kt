@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.feature.tasks.domain.MissedOccurrences
+import it.matteopinna.myroutines.feature.tasks.domain.MonthlyBy
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
@@ -67,9 +68,23 @@ import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed_hint
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed_keep
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed_skip
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_day
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_last
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_last_f
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_on
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_weekday
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_weekday_f
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_more
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_none
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_on_days
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_1
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_2
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_3
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_4
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_f_1
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_f_2
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_f_3
+import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_f_4
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_set
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_skip
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_stop
@@ -130,7 +145,13 @@ internal fun RepeatSection(
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(stringResource(Res.string.repeat_title), style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    if (isSubtask) stringResource(Res.string.repeat_subtasks_hint) else recurrenceSummary(rule, today),
+                    if (isSubtask) {
+                        stringResource(
+                            Res.string.repeat_subtasks_hint,
+                        )
+                    } else {
+                        recurrenceSummary(rule, start, today)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -160,7 +181,7 @@ internal fun RepeatSection(
 }
 
 @Composable
-internal fun recurrenceSummary(rule: RecurrenceRule?, today: LocalDate): String {
+internal fun recurrenceSummary(rule: RecurrenceRule?, start: LocalDate, today: LocalDate): String {
     if (rule == null) return stringResource(Res.string.repeat_none)
     val n = rule.interval
     val base =
@@ -213,6 +234,9 @@ internal fun recurrenceSummary(rule: RecurrenceRule?, today: LocalDate): String 
                 .map { stringResource(WEEKDAY_NAMES.getValue(it)) }
                 .joinToString(", ")
     }
+    if (rule.frequency == RepeatFrequency.MONTHLY && rule.monthlyBy != MonthlyBy.DAY) {
+        parts += monthlyLabel(rule.monthlyBy, start).replaceFirstChar(Char::lowercase)
+    }
     if (rule.anchor == RepeatAnchor.COMPLETION) parts += stringResource(Res.string.repeat_summary_after_completion)
     rule.until?.let { parts += stringResource(Res.string.repeat_summary_until, shortDateLabel(it, today)) }
     rule.maxCount?.let { parts += stringResource(Res.string.repeat_summary_count, it) }
@@ -249,6 +273,13 @@ private fun RecurrenceDialog(
         rule.copy(
             interval = intervalText.toIntOrNull() ?: 0,
             until = rule.until.takeIf { end == EndKind.DATE },
+            // The weekday choices are shown only for calendar rules and only those [start] allows.
+            monthlyBy =
+                rule.monthlyBy.takeIf {
+                    rule.frequency == RepeatFrequency.MONTHLY &&
+                        rule.anchor == RepeatAnchor.SCHEDULE &&
+                        it in monthlyChoices(start)
+                } ?: MonthlyBy.DAY,
             maxCount = countText.toIntOrNull().takeIf { end == EndKind.COUNT } ?: if (end == EndKind.COUNT) 0 else null,
         )
 
@@ -325,6 +356,17 @@ private fun RecurrenceDialog(
                                 )
                             }
                         }
+                    }
+                }
+
+                if (rule.frequency == RepeatFrequency.MONTHLY && rule.anchor == RepeatAnchor.SCHEDULE) {
+                    Labeled(stringResource(Res.string.repeat_monthly_on)) {
+                        ChipChoice(
+                            options = monthlyChoices(start),
+                            selected = rule.monthlyBy,
+                            label = { monthlyLabel(it, start) },
+                            onSelected = { rule = rule.copy(monthlyBy = it) },
+                        )
                     }
                 }
 
@@ -496,6 +538,55 @@ private fun <T> ChipChoice(options: List<T>, selected: T, label: @Composable (T)
         }
     }
 }
+
+/** The day number, the same weekday of the same week (up to the fourth) and, in the last week, the last one. */
+private fun monthlyChoices(start: LocalDate): List<MonthlyBy> =
+    buildList {
+        add(MonthlyBy.DAY)
+        if (RecurrenceRule.weekOfMonth(start) <= ORDINALS.size) add(MonthlyBy.WEEKDAY)
+        if (RecurrenceRule.isLastWeekOfMonth(start)) add(MonthlyBy.LAST_WEEKDAY)
+    }
+
+/** "Il giorno 14", "Il secondo giovedì", "L'ultima domenica": domenica is the only feminine weekday. */
+@Composable
+private fun monthlyLabel(by: MonthlyBy, start: LocalDate): String {
+    val day = stringResource(WEEKDAY_NAMES.getValue(start.dayOfWeek))
+    val feminine = start.dayOfWeek == DayOfWeek.SUNDAY
+    return when (by) {
+        MonthlyBy.DAY -> {
+            stringResource(Res.string.repeat_monthly_day, start.day)
+        }
+
+        MonthlyBy.WEEKDAY -> {
+            val index = (RecurrenceRule.weekOfMonth(start) - 1).coerceAtMost(ORDINALS.lastIndex)
+            val ordinal = stringResource(if (feminine) ORDINALS_F[index] else ORDINALS[index])
+            stringResource(
+                if (feminine) Res.string.repeat_monthly_weekday_f else Res.string.repeat_monthly_weekday,
+                ordinal,
+                day,
+            )
+        }
+
+        MonthlyBy.LAST_WEEKDAY -> {
+            stringResource(if (feminine) Res.string.repeat_monthly_last_f else Res.string.repeat_monthly_last, day)
+        }
+    }
+}
+
+private val ORDINALS =
+    listOf(
+        Res.string.repeat_ordinal_1,
+        Res.string.repeat_ordinal_2,
+        Res.string.repeat_ordinal_3,
+        Res.string.repeat_ordinal_4,
+    )
+private val ORDINALS_F =
+    listOf(
+        Res.string.repeat_ordinal_f_1,
+        Res.string.repeat_ordinal_f_2,
+        Res.string.repeat_ordinal_f_3,
+        Res.string.repeat_ordinal_f_4,
+    )
 
 private val HORIZON_CHOICES = listOf(0, 7, 14, 30)
 private val KEEP_CHOICES = listOf(null, 30, 90, 365)

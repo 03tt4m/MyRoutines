@@ -33,6 +33,16 @@ enum class RepeatAnchor {
     }
 }
 
+/**
+ * Which day of the month a monthly rule uses, taken from its start date: the same day number (the 14th),
+ * the same weekday in the same week (the second Thursday) or the last such weekday (the last Friday).
+ */
+enum class MonthlyBy {
+    DAY,
+    WEEKDAY,
+    LAST_WEEKDAY,
+}
+
 /** What happens to an occurrence left open when a newer one is due. */
 enum class MissedOccurrences {
     KEEP,
@@ -46,7 +56,8 @@ enum class MissedOccurrences {
 
 /**
  * How a task repeats (spec §3 Recurrence). Monthly and yearly dates keep the day of [start]; a month
- * without that day uses its last one, because a task on the 31st still has to be done in April.
+ * without that day uses its last one, because a task on the 31st still has to be done in April. With
+ * [MonthlyBy.WEEKDAY] a month without a fifth Thursday uses its last one, for the same reason.
  */
 data class RecurrenceRule(
     val frequency: RepeatFrequency = RepeatFrequency.WEEKLY,
@@ -58,6 +69,7 @@ data class RecurrenceRule(
     val horizonDays: Int = 0,
     val missed: MissedOccurrences = MissedOccurrences.KEEP,
     val keepDays: Int? = null,
+    val monthlyBy: MonthlyBy = MonthlyBy.DAY,
 ) {
     /** Weekdays actually used: a weekly rule without days repeats on the weekday of [start]. */
     fun effectiveDays(start: LocalDate): Set<DayOfWeek> = days.ifEmpty { setOf(start.dayOfWeek) }
@@ -89,11 +101,11 @@ data class RecurrenceRule(
                     }
 
                     RepeatFrequency.MONTHLY -> {
-                        nextByMonths(date, start, interval)
+                        nextByMonths(date, start, interval, monthlyBy)
                     }
 
                     RepeatFrequency.YEARLY -> {
-                        nextByMonths(date, start, interval * MONTHS_PER_YEAR)
+                        nextByMonths(date, start, interval * MONTHS_PER_YEAR, MonthlyBy.DAY)
                     }
                 }
             }
@@ -106,7 +118,7 @@ data class RecurrenceRule(
             when (frequency) {
                 RepeatFrequency.DAILY -> closedOn.plus(interval, DateTimeUnit.DAY)
                 RepeatFrequency.WEEKLY -> closedOn.plus(interval * DAYS_PER_WEEK, DateTimeUnit.DAY)
-                RepeatFrequency.MONTHLY -> addMonths(closedOn, interval, closedOn.day)
+                RepeatFrequency.MONTHLY -> inMonth(closedOn, interval, monthlyBy)
                 RepeatFrequency.YEARLY -> addMonths(closedOn, interval * MONTHS_PER_YEAR, closedOn.day)
             }
         return next.takeUnless { until != null && it > until }
@@ -132,11 +144,11 @@ data class RecurrenceRule(
         error("No weekly date found")
     }
 
-    private fun nextByMonths(date: LocalDate, start: LocalDate, step: Int): LocalDate {
+    private fun nextByMonths(date: LocalDate, start: LocalDate, step: Int, by: MonthlyBy): LocalDate {
         val elapsed = monthIndex(date) - monthIndex(start)
         var steps = maxOf(0, elapsed / step)
         while (true) {
-            val candidate = addMonths(start, steps * step, start.day)
+            val candidate = inMonth(start, steps * step, by)
             if (candidate > date) return candidate
             steps++
         }
@@ -147,6 +159,32 @@ data class RecurrenceRule(
         const val MAX_HORIZON_DAYS = 60
         private const val DAYS_PER_WEEK = 7
         private const val MONTHS_PER_YEAR = 12
+
+        /** Ordinal of the weekday of [date] in its month: the 8th to the 14th are in the second week. */
+        fun weekOfMonth(date: LocalDate): Int = (date.day - 1) / DAYS_PER_WEEK + 1
+
+        /** True when [date] falls on the last such weekday of its month. */
+        fun isLastWeekOfMonth(date: LocalDate): Boolean = date.plus(DAYS_PER_WEEK, DateTimeUnit.DAY).month != date.month
+
+        /** The date [months] after [ref]'s month that matches [ref] the way [by] says. */
+        internal fun inMonth(ref: LocalDate, months: Int, by: MonthlyBy): LocalDate {
+            val first = addMonths(ref, months, 1)
+            if (by == MonthlyBy.DAY) return addMonths(ref, months, ref.day)
+            val firstMatch =
+                first.plus(
+                    (ref.dayOfWeek.isoDayNumber - first.dayOfWeek.isoDayNumber + DAYS_PER_WEEK) % DAYS_PER_WEEK,
+                    DateTimeUnit.DAY,
+                )
+            var last = firstMatch
+            while (last.plus(DAYS_PER_WEEK, DateTimeUnit.DAY).month ==
+                first.month
+            ) {
+                last = last.plus(DAYS_PER_WEEK, DateTimeUnit.DAY)
+            }
+            if (by == MonthlyBy.LAST_WEEKDAY) return last
+            val wanted = firstMatch.plus((weekOfMonth(ref) - 1) * DAYS_PER_WEEK, DateTimeUnit.DAY)
+            return if (wanted.month == first.month) wanted else last
+        }
 
         private fun monthIndex(date: LocalDate): Int = date.year * MONTHS_PER_YEAR + date.month.number - 1
 

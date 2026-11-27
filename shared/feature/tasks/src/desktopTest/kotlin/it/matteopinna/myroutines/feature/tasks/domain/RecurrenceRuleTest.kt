@@ -85,6 +85,33 @@ class RecurrenceRuleTest {
     }
 
     @Test
+    fun monthlyOnTheSameWeekdayOfTheSameWeek() {
+        // 12 November 2026 is the second Thursday.
+        val start = LocalDate(2026, 11, 12)
+        val rule = RecurrenceRule(RepeatFrequency.MONTHLY, monthlyBy = MonthlyBy.WEEKDAY)
+        assertEquals(LocalDate(2026, 12, 10), rule.nextAfter(start, start))
+        assertEquals(LocalDate(2027, 1, 14), rule.nextAfter(LocalDate(2026, 12, 10), start))
+    }
+
+    @Test
+    fun monthlyOnTheLastWeekday() {
+        // 27 November 2026 is the last Friday; January 2027 has five Fridays.
+        val start = LocalDate(2026, 11, 27)
+        val rule = RecurrenceRule(RepeatFrequency.MONTHLY, interval = 2, monthlyBy = MonthlyBy.LAST_WEEKDAY)
+        assertEquals(LocalDate(2027, 1, 29), rule.nextAfter(start, start))
+        assertTrue(RecurrenceRule.isLastWeekOfMonth(start))
+        assertEquals(4, RecurrenceRule.weekOfMonth(start))
+    }
+
+    @Test
+    fun aMissingFifthWeekdayFallsOnTheLastOne() {
+        // 29 January 2026 is the fifth Thursday; February has four.
+        val start = LocalDate(2026, 1, 29)
+        val rule = RecurrenceRule(RepeatFrequency.MONTHLY, monthlyBy = MonthlyBy.WEEKDAY)
+        assertEquals(LocalDate(2026, 2, 26), rule.nextAfter(start, start))
+    }
+
+    @Test
     fun cyclesAreDetected() {
         val edges = listOf("b" to "a", "c" to "b")
         // a would depend on c, which already depends on a through b.

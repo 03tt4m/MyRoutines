@@ -77,6 +77,9 @@ interface PlannerSource {
     fun observeAvailability(profile: DayProfile): Flow<Availability>
 
     suspend fun setAvailability(profile: DayProfile, availability: Availability)
+
+    /** Moves each task to its day: planned then and, unless the deadline is hard, due then. */
+    suspend fun reschedule(moves: Map<String, LocalDate>): Outcome<Unit>
 }
 
 /** Daily review and weekly planning: what happened, the saved reviews, and moving tasks between days. */

@@ -28,7 +28,7 @@ val calendarModule =
         single<EventRepository> { SqlEventRepository(get(), get(), get(), get(), get()) }
         single { SqlCalendarFeed(get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class
-        single<PlannerSource> { SqlPlannerSource(get(), get(), get()) }
+        single<PlannerSource> { SqlPlannerSource(get(), get(), get(), get()) }
         single<ReviewRepository> { SqlReviewRepository(get(), get(), get(), get(), get(), get()) }
         viewModelOf(::CalendarViewModel)
         viewModelOf(::PlannerViewModel)

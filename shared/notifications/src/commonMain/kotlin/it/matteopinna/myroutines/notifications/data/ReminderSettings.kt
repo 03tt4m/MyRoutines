@@ -8,13 +8,15 @@ import kotlin.time.Instant
 
 /**
  * Device-local reminder preferences: each device decides whether it rings. [eventDefaultMinutes] is
- * the reminder new events start with, null for none.
+ * the reminder new events start with, null for none. [overdueMinute] is when the daily summary of late
+ * tasks arrives, null when it is off.
  */
 data class ReminderPreferences(
     val enabled: Boolean = true,
     val defaultMinute: Int = DEFAULT_MINUTE,
     val snoozeMinutes: Int = DEFAULT_SNOOZE,
     val eventDefaultMinutes: Int? = null,
+    val overdueMinute: Int? = null,
 ) {
     companion object {
         const val DEFAULT_MINUTE = 9 * 60
@@ -33,12 +35,14 @@ class ReminderSettings(
             store.observe(KEY_DEFAULT_MINUTE),
             store.observe(KEY_SNOOZE),
             store.observe(KEY_EVENT_DEFAULT),
-        ) { enabled, minute, snooze, eventDefault ->
+            store.observe(KEY_OVERDUE_MINUTE),
+        ) { enabled, minute, snooze, eventDefault, overdueMinute ->
             ReminderPreferences(
                 enabled = enabled?.toBooleanStrictOrNull() ?: true,
                 defaultMinute = minute?.toIntOrNull() ?: ReminderPreferences.DEFAULT_MINUTE,
                 snoozeMinutes = snooze?.toIntOrNull() ?: ReminderPreferences.DEFAULT_SNOOZE,
                 eventDefaultMinutes = eventDefault?.toIntOrNull(),
+                overdueMinute = overdueMinute?.toIntOrNull(),
             )
         }
 
@@ -52,6 +56,8 @@ class ReminderSettings(
 
     /** Stored as "none" rather than deleted: the store has no delete, and any non-number means none. */
     suspend fun setEventDefault(minutes: Int?) = store.put(KEY_EVENT_DEFAULT, minutes?.toString() ?: "none")
+
+    suspend fun setOverdueMinute(minute: Int?) = store.put(KEY_OVERDUE_MINUTE, minute?.toString() ?: "none")
 
     /** Until when reminders were already delivered; read only by the engine, never observed. */
     internal suspend fun lastCheck(): Instant? =
@@ -68,6 +74,7 @@ class ReminderSettings(
         const val KEY_DEFAULT_MINUTE = "reminders.default_minute"
         const val KEY_SNOOZE = "reminders.snooze_minutes"
         const val KEY_EVENT_DEFAULT = "reminders.event_default"
+        const val KEY_OVERDUE_MINUTE = "reminders.overdue_minute"
         const val KEY_LAST_CHECK = "reminders.last_check"
     }
 }
