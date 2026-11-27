@@ -181,8 +181,12 @@ internal class SqliteTables(
             ).value
 
     companion object {
-        /** Device-local tables: the identity must stay unique, the queue and sync progress belong to this device. */
-        val LOCAL_ONLY_TABLES = setOf("sync_outbox", "device_info", "sync_state", "sync_conflict")
+        /**
+         * Device-local tables: the identity must stay unique, the queue and sync progress belong to this device,
+         * the Google Calendar cache is downloaded again from Google (ADR 0008).
+         */
+        val LOCAL_ONLY_TABLES =
+            setOf("sync_outbox", "device_info", "sync_state", "sync_conflict", "google_calendar", "google_event")
 
         fun quote(identifier: String): String = "\"" + identifier.replace("\"", "\"\"") + "\""
     }

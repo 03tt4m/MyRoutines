@@ -347,7 +347,7 @@ private fun DeviceList(state: DevicesState, thisDevice: String, onLoad: () -> Un
 }
 
 @Composable
-private fun Card(content: @Composable () -> Unit) {
+internal fun Card(content: @Composable () -> Unit) {
     val spacing = AppTheme.spacing
     Column(
         Modifier
@@ -360,12 +360,12 @@ private fun Card(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Hint(text: String) {
+internal fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
-private fun Problem(text: String) {
+internal fun Problem(text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             Icons.Rounded.Warning,
@@ -379,7 +379,7 @@ private fun Problem(text: String) {
 }
 
 /** "27/11 10:42" in local time: short enough for a status line. */
-private fun dateTime(epochMillis: Long): String {
+internal fun dateTime(epochMillis: Long): String {
     val local = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(TimeZone.currentSystemDefault())
 
     fun two(value: Int) = value.toString().padStart(2, '0')

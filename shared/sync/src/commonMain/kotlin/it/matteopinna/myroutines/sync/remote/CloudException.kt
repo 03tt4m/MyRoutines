@@ -19,7 +19,7 @@ sealed class CloudException(
     ) : CloudException(detail)
 
     class Server(
-        status: Int,
+        val status: Int,
         detail: String,
     ) : CloudException("HTTP $status: $detail")
 }

@@ -31,10 +31,17 @@ enum class ItemType(
     PLANNED_TASK(CalendarLayer.TASKS),
     ROUTINE(CalendarLayer.ROUTINES),
     ACTIVITY(CalendarLayer.ACTIVITY),
+
+    /** A Google Calendar event that takes time (spec §8: external commitment). */
+    GOOGLE(CalendarLayer.EVENTS),
+
+    /** A Google event marked free, or from a calendar kept out of the Planner: shown, never blocks time. */
+    GOOGLE_FREE(CalendarLayer.EVENTS),
 }
 
 /** Commitments that take time away from a plan. Deadlines and actual activity do not. */
-val PLAN_BUSY_TYPES = setOf(ItemType.EVENT, ItemType.BLOCK, ItemType.BUFFER, ItemType.TRAVEL, ItemType.ROUTINE)
+val PLAN_BUSY_TYPES =
+    setOf(ItemType.EVENT, ItemType.BLOCK, ItemType.BUFFER, ItemType.TRAVEL, ItemType.ROUTINE, ItemType.GOOGLE)
 
 /** What a calendar item opens. */
 sealed interface ItemRef {
@@ -52,6 +59,11 @@ sealed interface ItemRef {
     ) : ItemRef
 
     data class Activity(
+        val id: String,
+    ) : ItemRef
+
+    /** A cached Google Calendar event, by its local id. */
+    data class Google(
         val id: String,
     ) : ItemRef
 }

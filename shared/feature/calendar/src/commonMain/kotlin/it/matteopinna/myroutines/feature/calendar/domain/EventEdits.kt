@@ -1,0 +1,30 @@
+package it.matteopinna.myroutines.feature.calendar.domain
+
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+
+/** All-day drops the times; timed gets 9:00-10:00 on the start day. Shared by the internal and Google editors. */
+fun CalendarEvent.withAllDay(allDay: Boolean): CalendarEvent =
+    if (allDay) {
+        copy(startTime = null, endTime = null)
+    } else {
+        copy(startTime = LocalTime(9, 0), endTime = LocalTime(10, 0), endDate = startDate)
+    }
+
+/** Moving the start keeps the length, as in every calendar. */
+fun CalendarEvent.withStart(date: LocalDate, time: LocalTime?): CalendarEvent {
+    val startTime = startTime
+    val endTime = endTime
+    if (time == null || startTime == null || endTime == null) {
+        return copy(startDate = date, endDate = date.plus(spanDays, DateTimeUnit.DAY))
+    }
+    val length =
+        LocalDateTime(endDate, endTime).toInstant(timeZone) - LocalDateTime(startDate, startTime).toInstant(timeZone)
+    val end = LocalDateTime(date, time).toInstant(timeZone).plus(length).toLocalDateTime(timeZone)
+    return copy(startDate = date, startTime = time, endDate = end.date, endTime = end.time)
+}

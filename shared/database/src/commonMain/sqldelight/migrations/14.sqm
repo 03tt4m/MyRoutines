@@ -1,0 +1,47 @@
+CREATE TABLE google_calendar (
+    id TEXT NOT NULL PRIMARY KEY,
+    google_id TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    color INTEGER NOT NULL DEFAULT 0,
+    access_role TEXT NOT NULL,
+    is_primary INTEGER NOT NULL DEFAULT 0,
+    selected INTEGER NOT NULL DEFAULT 0,
+    writable INTEGER NOT NULL DEFAULT 0,
+    in_planner INTEGER NOT NULL DEFAULT 1,
+    privacy TEXT NOT NULL DEFAULT 'FULL' CHECK (privacy IN ('FULL', 'TITLE', 'BUSY')),
+    sync_token TEXT,
+    window_end INTEGER,
+    synced_at INTEGER,
+    removed_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE google_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    calendar_id TEXT NOT NULL REFERENCES google_calendar(id) ON DELETE CASCADE,
+    google_id TEXT,
+    etag TEXT,
+    title TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL DEFAULT '',
+    start_at INTEGER NOT NULL,
+    end_at INTEGER NOT NULL,
+    start_date TEXT,
+    end_date TEXT,
+    time_zone TEXT,
+    busy INTEGER NOT NULL DEFAULT 1,
+    recurring_id TEXT,
+    guests INTEGER NOT NULL DEFAULT 0,
+    can_edit INTEGER NOT NULL DEFAULT 1,
+    link TEXT,
+    pending TEXT CHECK (pending IN ('CREATE', 'UPDATE', 'DELETE')),
+    conflict TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    UNIQUE (calendar_id, google_id)
+);
+
+CREATE INDEX google_event_range ON google_event(start_at, end_at);
+
+CREATE INDEX google_event_pending ON google_event(pending);

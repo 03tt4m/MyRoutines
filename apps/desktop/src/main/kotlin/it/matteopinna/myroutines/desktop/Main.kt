@@ -44,6 +44,7 @@ import it.matteopinna.myroutines.feature.timer.platform.sendStillRunningHint
 import it.matteopinna.myroutines.notifications.engine.ReminderSupervisor
 import it.matteopinna.myroutines.notifications.platform.DesktopNotificationPoster
 import it.matteopinna.myroutines.notifications.platform.desktopNotificationsModule
+import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.di.desktopSyncModule
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +73,7 @@ fun main(args: Array<String>) {
     koin.get<TimerSupervisor>().start()
     koin.get<ReminderSupervisor>().start()
     koin.get<SyncCoordinator>().start()
+    koin.get<CalendarCoordinator>().start()
     val fileTransfer = DesktopFileTransfer()
     val appInfo = AppInfo(versionName = System.getProperty("myroutines.version") ?: "dev")
     val windowsSettings = koin.get<WindowsSettingsRepository>()
