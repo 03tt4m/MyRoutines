@@ -13,6 +13,9 @@ import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.sync.engine.TestClock
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -474,25 +477,19 @@ class GoogleCalendarSyncTest {
             sync.run()
             allowWriting()
             val rows = queries.selectAllEventsForTest().executeAsList()
-            val first = rows.first { it.google_id == "m_1" }
             val hour = 3_600_000L
 
             // The occurrence of the 29th moves to 11:30-13:00 for the whole series.
             val second = rows.first { it.google_id == "m_2" }
             queries.updateSeriesLocal("Corso", "", "", second.id, clock.millis + 1, second.calendar_id, "m")
-            queries.setSeriesOccurrenceTimes(second.start_at + hour + hour / 2, second.start_at + 3 * hour, second.id)
-            queries.shiftSeriesLocal(
-                hour + hour / 2,
-                hour + hour / 2,
-                clock.millis + 1,
-                second.calendar_id,
-                "m",
+            queries.setSeriesOccurrenceFields(
+                second.start_at + hour + hour / 2,
+                second.start_at + 3 * hour,
+                null,
+                null,
+                second.time_zone,
                 second.id,
             )
-            val shifted = assertNotNull(queries.selectGoogleEvent(first.id).executeAsOneOrNull())
-            assertEquals(first.start_at + hour + hour / 2, shifted.start_at)
-            assertEquals(shifted.start_at + hour + hour / 2, shifted.end_at)
-
             val report = sync.run()
 
             assertEquals(1, report.uploaded)
@@ -503,6 +500,110 @@ class GoogleCalendarSyncTest {
                 (master["start"] as JsonObject)["dateTime"]!!.jsonPrimitive.content,
             )
             assertEquals("2026-11-28T13:00:00Z", (master["end"] as JsonObject)["dateTime"]!!.jsonPrimitive.content)
+        }
+
+    @Test
+    fun movingAnOccurrenceDateMovesTheWholeSeriesAndItsWeeklyRule() =
+        runTest {
+            val excluded = "EXDATE;TZID=Europe/Rome:20261031T090000"
+            val excludedUtc = "EXDATE:20261024T070000Z"
+            google.put(
+                "m",
+                timed("Corso", "2026-10-24T07:00:00Z", "2026-10-24T08:00:00Z") +
+                    mapOf(
+                        "recurrence" to
+                            JsonArray(
+                                listOf(
+                                    JsonPrimitive("RRULE:FREQ=WEEKLY;BYDAY=SA"),
+                                    JsonPrimitive(excluded),
+                                    JsonPrimitive(excludedUtc),
+                                ),
+                            ),
+                    ),
+            )
+            google.put(
+                "m_1",
+                timed("Corso", "2026-10-24T07:00:00Z", "2026-10-24T08:00:00Z") +
+                    mapOf("recurringEventId" to JsonPrimitive("m")),
+            )
+            google.put(
+                "m_2",
+                timed("Corso", "2026-10-31T08:00:00Z", "2026-10-31T09:00:00Z") +
+                    mapOf("recurringEventId" to JsonPrimitive("m")),
+            )
+            sync.run()
+            allowWriting()
+            sync.run()
+            val second = occurrenceOf("m_2")
+            val day = 24 * 60 * 60 * 1_000L
+            queries.updateSeriesLocal("Corso", "", "", second.id, clock.millis + 1, second.calendar_id, "m")
+            queries.setSeriesOccurrenceFields(
+                second.start_at + day,
+                second.end_at + day,
+                null,
+                null,
+                second.time_zone,
+                second.id,
+            )
+            queries.setPendingRule("RRULE:FREQ=WEEKLY;BYDAY=SU", second.id)
+
+            val report = sync.run()
+
+            assertEquals(1, report.uploaded)
+            val master = assertNotNull(google.event("m"))
+            assertEquals("2026-10-25T08:00:00Z", (master["start"] as JsonObject)["dateTime"]!!.jsonPrimitive.content)
+            assertEquals("2026-10-25T09:00:00Z", (master["end"] as JsonObject)["dateTime"]!!.jsonPrimitive.content)
+            assertEquals(
+                listOf(
+                    "EXDATE;TZID=Europe/Rome:20261101T090000",
+                    "EXDATE:20261025T080000Z",
+                    "RRULE:FREQ=WEEKLY;BYDAY=SU",
+                ),
+                (master["recurrence"] as JsonArray).map { it.jsonPrimitive.content },
+            )
+        }
+
+    @Test
+    fun movingAnAllDaySeriesKeepsItsDuration() =
+        runTest {
+            fun allDay(date: String, recurring: String? = null) =
+                buildJsonObject {
+                    put("summary", "Ferie")
+                    put("start", buildJsonObject { put("date", date) })
+                    put(
+                        "end",
+                        buildJsonObject { put("date", LocalDate.parse(date).plus(2, DateTimeUnit.DAY).toString()) },
+                    )
+                    recurring?.let { put("recurringEventId", it) }
+                }
+            val dailyRule = JsonArray(listOf(JsonPrimitive("RRULE:FREQ=DAILY")))
+            google.put(
+                "m",
+                allDay("2026-11-28") + mapOf("recurrence" to dailyRule),
+            )
+            google.put("m_1", allDay("2026-11-28", "m"))
+            google.put("m_2", allDay("2026-11-29", "m"))
+            sync.run()
+            allowWriting()
+            sync.run()
+            val second = occurrenceOf("m_2")
+            val shift = 2 * 24 * 60 * 60 * 1_000L
+            queries.updateSeriesLocal("Ferie", "", "", second.id, clock.millis + 1, second.calendar_id, "m")
+            queries.setSeriesOccurrenceFields(
+                second.start_at + shift,
+                second.end_at + shift,
+                "2026-12-01",
+                "2026-12-03",
+                null,
+                second.id,
+            )
+
+            val report = sync.run()
+
+            assertEquals(1, report.uploaded)
+            val master = assertNotNull(google.event("m"))
+            assertEquals("2026-11-30", (master["start"] as JsonObject)["date"]!!.jsonPrimitive.content)
+            assertEquals("2026-12-02", (master["end"] as JsonObject)["date"]!!.jsonPrimitive.content)
         }
 
     private fun occurrenceOf(googleId: String) =

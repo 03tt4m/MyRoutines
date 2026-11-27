@@ -58,8 +58,8 @@ interface GoogleEventRepository {
     suspend fun update(id: String, event: CalendarEvent, calendarId: String? = null): Outcome<Unit>
 
     /**
-     * Title, place, notes, times of day and (step 22g) repeat rule of [id]'s whole series; the days of the
-     * occurrences follow the rule (ADR 0008).
+     * Title, place, notes, date, times of day and (step 22g) repeat rule of [id]'s whole series; moving the date
+     * shifts the first day and weekly rule by the same number of days (ADR 0008).
      */
     suspend fun updateSeries(id: String, event: CalendarEvent): Outcome<Unit>
 

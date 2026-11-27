@@ -39,7 +39,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 22d | Serie Google: dalla scheda di un'occorrenza, Solo questa volta oppure Tutta la serie per titolo, luogo e note (patch del master con etag; orari della serie da Google) (ADR 0008) | #54 | 17 |
 | 9d | Blocchi del Planner per gli obiettivi di tempo, frequenza o giorni di fila A rischio o Fuori strada senza attività aperte: evento legato con `goal_id` (sincronizzato), Segna come fatto registra il tempo nel Ledger con `activity_entry.goal_id`, che conta per l'obiettivo una volta per occorrenza (ADR 0002) | #55 | 18 |
 | 9e | Scheda obiettivo personalizzabile: sezioni sotto Progressi da mostrare, nascondere e riordinare, preset Completa ed Essenziale, una scelta per tutti gli obiettivi nelle impostazioni condivise (`goals.dashboard.*`), nessuna migrazione | #63 | 19 |
-| 10b | Statistiche personalizzabili: sezioni sotto i riquadri da mostrare, nascondere e riordinare, preset Completa ed Essenziale, chiavi condivise `analytics.layout.*`. `SectionLayout` in `shared/core` e `SectionLayoutDialog` nel design system, usati anche dalla scheda obiettivo (9e). Nessuna migrazione | #64 | 19 |
+| 10b | Statistiche personalizzabili: sezioni sotto i riquadri da mostrare, nascondere e riordinare, preset Completa ed Essenziale, chiavi condivise `analytics.layout.*`. `SectionLayout` in `shared/core` e `SectionLayoutDialog` nel design system, riusati dalla scheda obiettivo (9e) e dalla Home (`TodayLayout`, PR #68). Nessuna migrazione | #64, #68 | 19 |
 | 22e | Copia degli eventi interni su un calendario Google scelto, un verso solo: id Google deterministico contro i doppioni, legame `google_copy` sincronizzato, un dispositivo alla volta (principale e riserve in cascata da `google_copy_device`, timeout configurabile) (ADR 0008) | #56 | 19 |
 | 21c | Segnale realtime facoltativo: RTDB/SSE invalida i peer attivi, Firestore resta autorevole e WorkManager/sync periodica restano il fallback | #46 | 19 |
 | 21d | Timer su più dispositivi (ADR 0009): lo stato della sessione si ricava dai comandi, vince il primo Ferma, una sola voce del registro per sessione, fasi automatiche con id derivati uguali su ogni dispositivo, avviso "C'è un altro timer acceso". Elenco dei dispositivi ripulibile al logout e a mano (non è una revoca di accesso) | #62 | 19 |
@@ -55,7 +55,7 @@ Step che richiedono Matteo:
 
 - Google Calendar per l'uso continuo: pubblicare la schermata di consenso "In production" (`docs/setup-account.md` §3.3, altrimenti il consenso scade dopo 7 giorni) e controllare che Google Calendar API sia abilitata nel progetto.
 
-Seguiti di Google Calendar (ADR 0008): primo giorno di una serie intera, regole di ripetizione con conteggio o posizioni nel mese, regole di copia per entità/categoria/progetto, aggiornamento ad app chiusa e proposte alternative ai conflitti di orario.
+Seguiti di Google Calendar (ADR 0008): primo giorno di una serie intera (PR #69 aperta), regole di ripetizione con conteggio o posizioni nel mese, regole di copia per entità/categoria/progetto, aggiornamento ad app chiusa e proposte alternative ai conflitti di orario.
 
 Seguiti della sync (ADR 0007, "Conseguenze"): il segnale realtime facoltativo della PR #46 è già su main; l'elenco dei dispositivi si ripulisce a mano e al logout (PR #62, non è una revoca di accesso: una revoca vera richiede un backend, fuori dai vincoli Spark); il timer multi-dispositivo (ADR 0009) è su main dalla PR #62; restano merge per campo e cifratura end-to-end da valutare.
 

@@ -93,6 +93,27 @@ class CalendarEventTest {
     }
 
     @Test
+    fun movingASeriesShiftsItsWeeklyDaysUntilAndOccurrenceLength() {
+        val original =
+            event(
+                LocalDate(2026, 11, 30),
+                Recurrence(
+                    Frequency.WEEKLY,
+                    days = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY),
+                    until = LocalDate(2026, 12, 31),
+                ),
+                end = LocalDate(2026, 12, 1),
+            )
+
+        val moved = original.withSeriesStart(LocalDate(2026, 12, 2), original.startTime)
+
+        assertEquals(LocalDate(2026, 12, 2), moved.startDate)
+        assertEquals(LocalDate(2026, 12, 3), moved.endDate)
+        assertEquals(setOf(DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY), moved.recurrence.days)
+        assertEquals(LocalDate(2027, 1, 2), moved.recurrence.until)
+    }
+
+    @Test
     fun monthlyOnThe31stSkipsShortMonths() {
         val e = event(LocalDate(2026, 1, 31), Recurrence(Frequency.MONTHLY))
         assertEquals(

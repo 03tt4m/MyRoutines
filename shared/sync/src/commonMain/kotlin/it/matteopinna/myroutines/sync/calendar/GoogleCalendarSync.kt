@@ -6,8 +6,13 @@ import it.matteopinna.myroutines.database.Google_event
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectGooglePending
 import it.matteopinna.myroutines.sync.remote.CloudException
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonArray
@@ -220,22 +225,22 @@ internal class GoogleCalendarSync(
      */
     private suspend fun patchSeries(row: SelectGooglePending, seriesId: String, notify: Boolean): JsonObject? {
         val master = api.event(row.calendar_google_id, seriesId) ?: return null
-        val times = seriesTimes(row, master)
-        val recurrence = seriesRecurrence(row, master)
+        val startAndEnd = seriesStartAndEnd(row, master)
+        val recurrence = seriesRecurrence(row, master, startAndEnd?.shiftDays ?: 0)
         val body =
             buildJsonObject {
                 put("summary", row.title)
                 put("description", row.notes)
                 put("location", row.location)
-                times?.let { (start, end) ->
-                    put("start", start)
-                    put("end", end)
+                startAndEnd?.let {
+                    put("start", it.start)
+                    put("end", it.end)
                 }
                 recurrence?.let { put("recurrence", it) }
             }
         val patched = api.patch(row.calendar_google_id, seriesId, master.string("etag"), body, notify) ?: return null
-        if (times != null || recurrence != null) {
-            // New times or a new rule give the occurrences new ids on Google: a full download replaces the cached ones.
+        if (startAndEnd != null || recurrence != null) {
+            // A changed start or rule gives occurrences new ids on Google; a full download replaces the cache.
             queries.resetSyncState(row.calendar_id)
             return patched
         }
@@ -247,34 +252,78 @@ internal class GoogleCalendarSync(
      * Step 22g: the series' recurrence with the rule the user chose in place of its RRULE lines, keeping the days
      * taken out and added on Google. Null when there is no new rule or Google already has it.
      */
-    private fun seriesRecurrence(row: SelectGooglePending, master: JsonObject): JsonArray? {
-        val wanted = row.pending_rule?.takeIf { it.isNotBlank() } ?: return null
+    private fun seriesRecurrence(row: SelectGooglePending, master: JsonObject, shiftDays: Int): JsonArray? {
         val lines = (master["recurrence"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: return null
-        if (master.ruleLines() == wanted) return null
-        return JsonArray((lines.filterNot { it.isRule() } + wanted.lines()).map(::JsonPrimitive))
+        val wanted = row.pending_rule?.takeIf { it.isNotBlank() }
+        val wantedChanged = wanted != null && master.ruleLines() != wanted
+        if (!wantedChanged && shiftDays == 0) return null
+        val start = master["start"] as? JsonObject
+        val zoneId = start?.string("timeZone") ?: row.time_zone
+        val zone = zoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() } ?: TimeZone.currentSystemDefault()
+        val movedLines = lines.map { if (shiftDays == 0) it else it.shiftExceptionDates(shiftDays, zone) }
+        val finalLines =
+            if (wantedChanged) {
+                movedLines.filterNot { it.isRule() } + wanted.lines()
+            } else {
+                movedLines
+            }
+        if (finalLines == lines) return null
+        return JsonArray(finalLines.map(::JsonPrimitive))
     }
 
-    /** The new start and end of a timed series, or null when the occurrence still has the times Google has. */
-    private suspend fun seriesTimes(row: SelectGooglePending, master: JsonObject): Pair<JsonObject, JsonObject>? {
-        if (row.start_date != null) return null
+    /** Applies the selected occurrence's date, time and duration to the master start, shifting the whole series. */
+    private suspend fun seriesStartAndEnd(row: SelectGooglePending, master: JsonObject): SeriesStartAndEnd? {
         val googleId = row.google_id ?: return null
         val current = api.event(row.calendar_google_id, googleId)?.toRemoteEvent() ?: return null
-        if (current.startAt == row.start_at && current.endAt == row.end_at) return null
-        val firstStart = master.toRemoteEvent()?.startAt ?: return null
-        val zoneId = (master["start"] as? JsonObject)?.string("timeZone") ?: row.time_zone
+        val masterStart = master["start"] as? JsonObject ?: return null
+        val masterEnd = master["end"] as? JsonObject ?: return null
+        val zoneId = masterStart.string("timeZone") ?: row.time_zone
         val zone = zoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() } ?: TimeZone.currentSystemDefault()
-        val day = Instant.fromEpochMilliseconds(firstStart).toLocalDateTime(zone).date
-        val time = Instant.fromEpochMilliseconds(row.start_at).toLocalDateTime(zone).time
-        val start = LocalDateTime(day, time).toInstant(zone)
-        val end = start + (row.end_at - row.start_at).milliseconds
+        if (row.start_date != null) {
+            val rowStartDate = row.start_date ?: return null
+            val currentDate = current.startDate?.let(LocalDate::parse) ?: return null
+            val wantedDate = LocalDate.parse(rowStartDate)
+            val shiftDays = currentDate.daysUntil(wantedDate)
+            val first = masterStart.string("date")?.let(LocalDate::parse) ?: return null
+            val last = masterEnd.string("date")?.let(LocalDate::parse) ?: return null
+            if (shiftDays == 0) return null
+            val start = buildJsonObject { put("date", first.plus(shiftDays, DateTimeUnit.DAY).toString()) }
+            val end = buildJsonObject { put("date", last.plus(shiftDays, DateTimeUnit.DAY).toString()) }
+            return SeriesStartAndEnd(start, end, shiftDays)
+        }
+
+        val currentStart = Instant.fromEpochMilliseconds(current.startAt).toLocalDateTime(zone)
+        val wantedStart = Instant.fromEpochMilliseconds(row.start_at).toLocalDateTime(zone)
+        val currentDuration = current.endAt - current.startAt
+        val wantedDuration = row.end_at - row.start_at
+        if (currentStart == wantedStart && currentDuration == wantedDuration) return null
+
+        val firstStartAt = masterStart.string("dateTime")?.let(Instant::parse) ?: return null
+        val firstEndAt = masterEnd.string("dateTime")?.let(Instant::parse) ?: return null
+        val firstStart = firstStartAt.toLocalDateTime(zone)
+        val shiftDays = currentStart.date.daysUntil(wantedStart.date)
+        val start = LocalDateTime(firstStart.date.plus(shiftDays, DateTimeUnit.DAY), wantedStart.time).toInstant(zone)
+        val end = start + wantedDuration.milliseconds
 
         fun moment(at: Instant) =
             buildJsonObject {
                 put("dateTime", at.toString())
                 put("timeZone", zone.id)
             }
-        return moment(start) to moment(end)
+        // If only the time/duration changed, preserve the master's date. Otherwise apply the occurrence's day shift.
+        val movedStart = if (shiftDays == 0) LocalDateTime(firstStart.date, wantedStart.time).toInstant(zone) else start
+        val masterDuration = firstEndAt.toEpochMilliseconds() - firstStartAt.toEpochMilliseconds()
+        val movedEnd =
+            movedStart +
+                if (wantedDuration == currentDuration) masterDuration.milliseconds else wantedDuration.milliseconds
+        return SeriesStartAndEnd(moment(movedStart), moment(movedEnd), shiftDays)
     }
+
+    private data class SeriesStartAndEnd(
+        val start: JsonObject,
+        val end: JsonObject,
+        val shiftDays: Int,
+    )
 
     /**
      * Downloads one calendar. Full when it has no token, the token expired, or the window needs to move
@@ -482,3 +531,42 @@ internal fun JsonObject.ruleLines(): String =
         .orEmpty()
 
 private fun String.isRule(): Boolean = startsWith("RRULE:", ignoreCase = true)
+
+/** EXDATE/RDATE refer to calendar dates too; move them with the series while keeping time, TZID and duration. */
+private fun String.shiftExceptionDates(days: Int, zone: TimeZone): String {
+    val separator = indexOf(':')
+    if (separator < 0) return this
+    val name = substring(0, separator).substringBefore(';').uppercase()
+    if (name !in setOf("EXDATE", "RDATE")) return this
+    val values =
+        substring(separator + 1).split(',').joinToString(",") { value ->
+            value.split('/').joinToString("/") { part -> part.shiftRecurrenceDate(days, zone) }
+        }
+    return substring(0, separator + 1) + values
+}
+
+private fun String.shiftRecurrenceDate(days: Int, zone: TimeZone): String {
+    val compact = take(8)
+    if (compact.length != 8 || compact.any { !it.isDigit() }) return this
+    val date =
+        runCatching {
+            LocalDate(compact.substring(0, 4).toInt(), compact.substring(4, 6).toInt(), compact.substring(6, 8).toInt())
+        }.getOrNull() ?: return this
+    val suffix = drop(8)
+    if (suffix.length == 8 && suffix.startsWith('T') && suffix.endsWith('Z')) {
+        val time = suffix.substring(1, 7)
+        val localTime =
+            runCatching {
+                LocalTime(time.substring(0, 2).toInt(), time.substring(2, 4).toInt(), time.substring(4, 6).toInt())
+            }.getOrNull() ?: return this
+        val local = LocalDateTime(date, localTime).toInstant(TimeZone.UTC).toLocalDateTime(zone)
+        val moved = LocalDateTime(local.date.plus(days, DateTimeUnit.DAY), local.time).toInstant(zone)
+        val utc = moved.toLocalDateTime(TimeZone.UTC)
+        val movedTime =
+            listOf(utc.time.hour, utc.time.minute, utc.time.second).joinToString("") {
+                it.toString().padStart(2, '0')
+            }
+        return utc.date.toString().replace("-", "") + "T" + movedTime + "Z"
+    }
+    return date.plus(days, DateTimeUnit.DAY).toString().replace("-", "") + suffix
+}

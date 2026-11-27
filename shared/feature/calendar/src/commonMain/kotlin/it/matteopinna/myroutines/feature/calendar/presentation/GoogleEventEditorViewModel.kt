@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.withAllDay
+import it.matteopinna.myroutines.feature.calendar.domain.withSeriesStart
 import it.matteopinna.myroutines.feature.calendar.domain.withStart
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.error_end
@@ -98,22 +99,21 @@ class GoogleEventEditorViewModel(
 
     private val mutableWholeSeries = MutableStateFlow(false)
 
-    /** For an occurrence: the change goes to the whole series (title, place, notes, times of day and rule). */
+    /** For an occurrence: the change goes to the whole series (title, place, notes, date, times and rule). */
     val wholeSeries: StateFlow<Boolean> = mutableWholeSeries
 
     fun setWholeSeries(whole: Boolean) {
         mutableWholeSeries.value = whole
-        // A series keeps its days: only the times move, so a date picked for this occurrence alone goes back.
         val stored = mutableStored.value?.event ?: return
-        // The rule belongs to the series: back to the stored one when the change is for this occurrence only.
         update {
             if (whole) {
                 it.copy(
                     startDate = stored.startDate,
                     endDate = stored.endDate,
+                    recurrence = stored.recurrence,
                 )
             } else {
-                it.copy(recurrence = stored.recurrence)
+                it.copy(startDate = stored.startDate, endDate = stored.endDate, recurrence = stored.recurrence)
             }
         }
     }
@@ -127,6 +127,9 @@ class GoogleEventEditorViewModel(
     fun setAllDay(allDay: Boolean) = update { it.withAllDay(allDay) }
 
     fun setStart(date: LocalDate, time: LocalTime?) = update { it.withStart(date, time) }
+
+    /** Moving the selected occurrence moves the whole series by the same number of days. */
+    fun setSeriesStart(date: LocalDate, time: LocalTime?) = update { it.withSeriesStart(date, time) }
 
     fun setEnd(date: LocalDate, time: LocalTime?) = update { it.copy(endDate = date, endTime = time ?: it.endTime) }
 

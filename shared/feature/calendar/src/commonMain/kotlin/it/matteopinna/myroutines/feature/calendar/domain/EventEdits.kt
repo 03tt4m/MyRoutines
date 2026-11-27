@@ -1,9 +1,11 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -27,6 +29,22 @@ fun CalendarEvent.withStart(date: LocalDate, time: LocalTime?): CalendarEvent {
         LocalDateTime(endDate, endTime).toInstant(timeZone) - LocalDateTime(startDate, startTime).toInstant(timeZone)
     val end = LocalDateTime(date, time).toInstant(timeZone).plus(length).toLocalDateTime(timeZone)
     return copy(startDate = date, startTime = time, endDate = end.date, endTime = end.time)
+}
+
+/** Moves the whole external series by the same day delta as the selected occurrence. */
+fun CalendarEvent.withSeriesStart(date: LocalDate, time: LocalTime?): CalendarEvent {
+    val shift = startDate.daysUntil(date)
+    val movedRule =
+        recurrence.copy(
+            days =
+                if (recurrence.frequency == Frequency.WEEKLY) {
+                    recurrence.days.mapTo(mutableSetOf()) { day -> DayOfWeek.entries[(day.ordinal + shift).mod(7)] }
+                } else {
+                    recurrence.days
+                },
+            until = recurrence.until?.plus(shift, DateTimeUnit.DAY),
+        )
+    return withStart(date, time).copy(recurrence = movedRule)
 }
 
 /** A weekly series with no day picked starts on the day of the event. */
