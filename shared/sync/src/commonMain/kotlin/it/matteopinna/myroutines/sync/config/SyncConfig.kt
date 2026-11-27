@@ -7,7 +7,10 @@ data class SyncConfig(
     val webClientId: String,
     val desktopClientId: String,
     val desktopClientSecret: String,
+    val realtimeDatabaseUrl: String = "",
 ) {
+    val realtimeDatabaseEnabled: Boolean get() = realtimeDatabaseUrl.startsWith("https://", ignoreCase = true)
+
     val isComplete: Boolean get() = projectId.isNotBlank() && apiKey.isNotBlank() && webClientId.isNotBlank()
 
     companion object {

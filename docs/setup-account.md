@@ -1,6 +1,6 @@
 # Setup degli account (Matteo)
 
-Tre cose che può fare solo Matteo: pubblicare alpha.2, creare il progetto Firebase (sync), creare i client OAuth (Google Calendar). Tutto a costo zero: niente carta, mai Blaze.
+Attività manuali di Matteo: predisporre il Realtime Database per i segnali sync, creare i client OAuth (Google Calendar) e conservare/configurare la chiave di firma per i rilasci. Il progetto resta sul piano Firebase Spark: niente carta, mai Blaze.
 
 Stato verifica: i passi sono controllati sulle documentazioni ufficiali di Google e Firebase a novembre 2026. I nomi esatti dei menu delle console cambiano spesso; dove non ho potuto confermare l'etichetta lo segno con (etichetta da confermare).
 
@@ -14,6 +14,7 @@ Stato verifica: i passi sono controllati sulle documentazioni ufficiali di Googl
 |---|---|
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | firma APK (punto 1) |
 | `MYROUTINES_FIREBASE_PROJECT_ID` | ID del progetto Firebase |
+| `MYROUTINES_FIREBASE_DATABASE_URL` | URL dell'istanza Realtime Database (facoltativo fino alla sua creazione) |
 | `MYROUTINES_FIREBASE_API_KEY` | Web API key del progetto |
 | `MYROUTINES_GOOGLE_WEB_CLIENT_ID` | client OAuth di tipo Web (creato da Firebase) |
 | `MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID` | client OAuth Desktop |
@@ -22,8 +23,8 @@ Stato verifica: i passi sono controllati sulle documentazioni ufficiali di Googl
 - Dove vanno i valori `MYROUTINES_*`:
   1. GitHub, repo, Settings, Secrets and variables, Actions, New repository secret: per le build di CI e di rilascio.
   2. Ambiente cloud di Claude: [Project settings](#project-settings/environment), menu Cloud environment, ingranaggio, variabili d'ambiente (o Network secrets se offerti). Li inserisci tu. Una nuova sessione li legge. Serve per far provare a Claude il PoC.
-  3. Sul tuo PC, solo se compili in locale: righe `NOME=valore` in `local.properties` (già ignorato).
-- A Claude basta scrivere in chat "fatto" con i nomi creati. Non servono `google-services.json` né file simili: la sync usa le API REST, non l'SDK Firebase.
+  3. Sul tuo PC, solo se compili in locale: righe `NOME=valore` in `local.properties` (già ignorato), incluso `MYROUTINES_FIREBASE_DATABASE_URL` se attivi lo stream realtime.
+- A Claude basta scrivere in chat "fatto" con i nomi creati. Non servono `google-services.json` né file simili: Firestore e Realtime Database usano le API REST, non l'SDK Firebase.
 - Il codice che li legge è in `shared/sync/build.gradle.kts` (ADR 0007): li compila nell'app da variabili d'ambiente (CI) o da `local.properties`. Senza valori l'app funziona solo in locale.
 - Il workflow "Verifica Firebase" (Actions, Run workflow) controlla che i secret ci siano e appartengano tutti allo stesso progetto, senza stampare i valori.
 
@@ -157,13 +158,24 @@ Ogni utente accede solo a `users/{suo uid}`. Se lo step di sync cambia la strutt
 
 Quote gratuite Spark per Firestore (dalla pagina prezzi di Firebase): 1 GiB di dati, 50.000 letture, 20.000 scritture e 20.000 cancellazioni al giorno, 10 GiB di traffico in uscita al mese. Oltre le quote l'accesso si interrompe senza costi; la sync dell'app sospende il cloud e tiene tutto in locale (spec §17-18). La documentazione parla sia di reset giornaliero sia di sospensione per il resto del mese: l'effetto esatto va verificato nel PoC.
 
-### 2.5 Web API key
+### 2.5 Realtime Database (segnali di sincronizzazione)
+
+Il Realtime Database trasporta solo un segnale minimo quando un dispositivo ha caricato modifiche su Firestore. I dati applicativi restano in Firestore. La REST API supporta uno stream Server-Sent Events autenticato con il Firebase ID token.
+
+1. Build, Realtime Database, Create database. Scegli una località europea e il piano Spark.
+2. Nella scheda Rules pubblica il contenuto di `firebase/database.rules.json`. Il percorso dei segnali è leggibile e scrivibile solo dall'utente autenticato con lo stesso UID.
+3. Copia l'URL mostrato dalla console (per esempio `https://<database-name>.europe-west1.firebasedatabase.app`) in `MYROUTINES_FIREBASE_DATABASE_URL` su GitHub Actions e nell'ambiente di build; per compilare in locale aggiungilo a `local.properties`.
+4. La build senza questo URL resta compatibile e usa la sync periodica Firestore. Il nuovo stream si avvia solo dopo la configurazione.
+
+Spark include 1 GiB di spazio e 10 GiB di download al mese; oltre i limiti Spark interrompe il servizio senza addebiti. Il limite Spark è 100 connessioni simultanee. Vedi [quote e costi RTDB](https://firebase.google.com/docs/database/usage/billing) e [limiti](https://firebase.google.com/docs/database/usage/limits).
+
+### 2.6 Web API key
 
 Impostazioni progetto, General, Your apps (o Google Cloud Console, API e servizi, Credenziali): copia la **Web API key**: è `MYROUTINES_FIREBASE_API_KEY`. Non è un segreto (identifica solo il progetto); la sicurezza sta nelle regole.
 
-### 2.6 Cosa passare a Claude
+### 2.7 Cosa passare a Claude
 
-Crea i tre nomi `MYROUTINES_FIREBASE_PROJECT_ID`, `MYROUTINES_FIREBASE_API_KEY`, `MYROUTINES_GOOGLE_WEB_CLIENT_ID` come descritto in "Regole per le credenziali" (GitHub secret e ambiente cloud). In chat scrivi solo "Firebase pronto".
+Crea i nomi `MYROUTINES_FIREBASE_PROJECT_ID`, `MYROUTINES_FIREBASE_API_KEY`, `MYROUTINES_GOOGLE_WEB_CLIENT_ID` e, se hai attivato i segnali realtime (§2.5), `MYROUTINES_FIREBASE_DATABASE_URL` come descritto in "Regole per le credenziali" (GitHub secret e ambiente cloud). In chat scrivi solo "Firebase pronto".
 
 ---
 

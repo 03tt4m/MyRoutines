@@ -495,7 +495,7 @@ I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifi
 Percorso: Impostazioni > Account e sincronizzazione.
 
 - Facoltativa. Senza accesso niente esce dal dispositivo e ogni dispositivo ha dati propri.
-- Con l'accesso Google le modifiche partono pochi secondi dopo, e ogni 10 minuti l'app controlla cosa è cambiato sugli altri dispositivi. Su Android controlla anche quando riapri l'app.
+- Con l'accesso Google le modifiche locali partono pochi secondi dopo. Se il Realtime Database è configurato, i dispositivi con l'app attiva ricevono un segnale dopo gli upload Firestore e avviano subito il pull; senza URL resta il controllo ogni 10 minuti. Su Android l'app controlla anche quando torna in primo piano.
 - Android, app chiusa: ogni mezz'ora circa il telefono sincronizza da solo, se c'è rete e la batteria non è in riserva. Le modifiche fatte con i widget partono appena torna la rete, senza riaprire l'app. Il sistema può spostare i controlli quando il telefono è fermo o in risparmio energetico.
 - Offline lavori come sempre: le modifiche restano in coda e partono quando torna la rete.
 - Al primo accesso i dati già presenti si uniscono a quelli del cloud, senza cancellare niente.

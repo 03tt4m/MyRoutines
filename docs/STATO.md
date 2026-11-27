@@ -1,12 +1,13 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 19 (ultima migrazione `18.sqm`).
+Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 19 (ultima migrazione `18.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
-# Lavoro in corso
+## Lavoro in corso
 
-- **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; manuale e frammento di changelog sono aggiornati. CI verde su lint, desktop e Android; verifica manuale su Android ancora da fare.
+- **ChatGPT Codex — PR #46, branch `codex/realtime-sync-signal`**: segnale facoltativo Firebase RTDB/SSE dopo gli upload Firestore; i peer attivi avviano il pull Firestore. CI verde (lint, desktop, Android); prova manuale dopo la configurazione RTDB.
+- **Claude Code**: step 9d e 22e integrati in #55–#57 (DB 19). Prossimo lavoro dichiarato: revoca dispositivi e timer multi-dispositivo, dopo la chiusura di #46; coordinamento in `docs/requirements/implementation-map-v0.3.md`.
 
 ## Fatto (su main)
 
@@ -47,7 +48,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 
 ## Da fare
 
-Step autonomi: nessuno. Il prossimo rilascio (alpha.2) parte quando Matteo crea i secret della firma (`docs/release.md`).
+Step di codice in questa PR: segnale realtime facoltativo per la sync. La pre-release alpha.2 è già pubblicata; il prossimo rilascio segue la revisione a blocchi.
 
 Step che richiedono Matteo:
 
@@ -55,7 +56,7 @@ Step che richiedono Matteo:
 
 Seguiti di Google Calendar (ADR 0008): orari di una serie intera, regole di copia per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
 
-Seguiti della sync (ADR 0007, "Conseguenze"): timer multi-device in tempo reale, revoca remota dei dispositivi, merge per campo, cifratura end-to-end da valutare.
+Seguiti della sync (ADR 0007, "Conseguenze"): PR #46 aggiunge segnali realtime facoltativi per aggiornare i peer con l'app attiva; restano revoca remota dei dispositivi, merge per campo e cifratura end-to-end da valutare.
 
 Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
@@ -93,6 +94,7 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 - Step 9b: obiettivo Giorni di fila (serie che regge fino a sera, si interrompe dopo un giorno saltato), Risultato misurato in discesa (peso) e in salita, Insieme con due sotto-obiettivi e Quanti ne servono 1 o 2, collegamento a un tag.
 
 - Formato delle notifiche di ritardo (PR #43): provare riepilogo e notifica singola, apertura diretta dell'attività, azione Completa su Android, ore di silenzio e caso senza attività in ritardo.
+- PR #46: configurare RTDB e provare una modifica su un dispositivo e la ricezione/pull Firestore con l'app attiva sull'altro; ripetere senza URL per verificare il fallback. Android ad app chiusa resta coperto da WorkManager.
 - Step 21b: modifica da un widget ad app chiusa, in modalità aereo poi rete; controllo che la periodica parta (adb shell cmd jobscheduler o log "Sync"). Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
 - Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
 

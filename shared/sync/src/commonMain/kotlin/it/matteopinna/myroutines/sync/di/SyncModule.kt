@@ -13,12 +13,16 @@ import it.matteopinna.myroutines.sync.presentation.CalendarAccountViewModel
 import it.matteopinna.myroutines.sync.presentation.GoogleCopyViewModel
 import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 import it.matteopinna.myroutines.sync.remote.CloudStore
+import it.matteopinna.myroutines.sync.remote.FirebaseRealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.FirestoreCloudStore
+import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.createHttpClient
+import it.matteopinna.myroutines.sync.remote.createRealtimeHttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -30,8 +34,10 @@ val syncModule =
     module {
         single { SyncConfig.fromBuild() }
         single { createHttpClient() }
+        single(named(REALTIME_HTTP)) { createRealtimeHttpClient() }
         single { FirebaseAuth(get(), get(), get(), get()) } bind SessionTokens::class
         single<CloudStore> { FirestoreCloudStore(get(), get()) }
+        single<RealtimeSyncSignal> { FirebaseRealtimeSyncSignal(get(named(REALTIME_HTTP)), get(), get(), get()) }
         single { SyncEngine(get(), get(), get(), get(), get(), get()) }
         single {
             SyncCoordinator(
@@ -40,6 +46,7 @@ val syncModule =
                 get(),
                 get(),
                 CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                get(),
                 get(),
                 get(),
             )
@@ -63,3 +70,5 @@ val syncModule =
         viewModelOf(::CalendarAccountViewModel)
         viewModelOf(::GoogleCopyViewModel)
     }
+
+private const val REALTIME_HTTP = "realtimeHttp"
