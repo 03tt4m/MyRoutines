@@ -7,7 +7,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 # Lavoro in corso
 
 - **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; manuale e frammento di changelog sono aggiornati. CI verde su lint, desktop e Android; verifica manuale su Android ancora da fare.
-- **Claude Code** — PR #42 unita a `main`; la branch #43 è stata riallineata dopo il merge.
+- **Claude Code** — branch `claude/project-thread-ypdgr1`: step 22 Google Calendar (ADR 0008, migrazione `14.sqm`, DB 15). Calendari scelti uno per uno, eventi Google in Calendario, Oggi, Planner e Settimana, modifica dall'app per i calendari abilitati, conflitti messi da parte, Impostazioni > Google Calendar. Tocca `shared/sync` (pacchetto `calendar`), `shared/feature/calendar`, `shared/database`, impostazioni e avvio delle app. Prove manuali da fare con APK release firmato e su Windows reale.
 
 ## Fatto (su main)
 

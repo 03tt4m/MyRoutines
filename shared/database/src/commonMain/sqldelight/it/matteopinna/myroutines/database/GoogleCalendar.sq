@@ -1,0 +1,171 @@
+-- Google Calendar (spec §8, ADR 0008). Both tables are a device-local cache of the account's calendars:
+-- they stay out of the cloud sync and of backups, Google is their source of truth.
+-- google_calendar: selected = shown and downloaded; writable = the user lets the app write (only when
+-- access_role is owner or writer); in_planner = its busy events take time away from the Planner;
+-- privacy: FULL, TITLE (no details), BUSY (shown as "Occupato"). sync_token: Google's incremental cursor,
+-- window_end: last instant the full download covered. removed_at: no longer in the account's list.
+-- google_event: timed events in start_at/end_at (ms UTC); all-day events in start_date/end_date (ISO,
+-- end exclusive as in Google) with start_at/end_at at UTC midnight for range queries. pending: a local change
+-- not yet on Google (the row holds the wanted state). conflict: JSON of a local version that lost against a
+-- newer one on Google, kept until the user applies or discards it.
+CREATE TABLE google_calendar (
+    id TEXT NOT NULL PRIMARY KEY,
+    google_id TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    color INTEGER NOT NULL DEFAULT 0,
+    access_role TEXT NOT NULL,
+    is_primary INTEGER NOT NULL DEFAULT 0,
+    selected INTEGER NOT NULL DEFAULT 0,
+    writable INTEGER NOT NULL DEFAULT 0,
+    in_planner INTEGER NOT NULL DEFAULT 1,
+    privacy TEXT NOT NULL DEFAULT 'FULL' CHECK (privacy IN ('FULL', 'TITLE', 'BUSY')),
+    sync_token TEXT,
+    window_end INTEGER,
+    synced_at INTEGER,
+    removed_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE google_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    calendar_id TEXT NOT NULL REFERENCES google_calendar(id) ON DELETE CASCADE,
+    google_id TEXT,
+    etag TEXT,
+    title TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL DEFAULT '',
+    start_at INTEGER NOT NULL,
+    end_at INTEGER NOT NULL,
+    start_date TEXT,
+    end_date TEXT,
+    time_zone TEXT,
+    busy INTEGER NOT NULL DEFAULT 1,
+    recurring_id TEXT,
+    guests INTEGER NOT NULL DEFAULT 0,
+    can_edit INTEGER NOT NULL DEFAULT 1,
+    link TEXT,
+    pending TEXT CHECK (pending IN ('CREATE', 'UPDATE', 'DELETE')),
+    conflict TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    UNIQUE (calendar_id, google_id)
+);
+
+CREATE INDEX google_event_range ON google_event(start_at, end_at);
+
+CREATE INDEX google_event_pending ON google_event(pending);
+
+selectCalendars:
+SELECT * FROM google_calendar WHERE removed_at IS NULL ORDER BY is_primary DESC, title COLLATE NOCASE;
+
+selectAllCalendars:
+SELECT * FROM google_calendar;
+
+selectCalendar:
+SELECT * FROM google_calendar WHERE id = ?;
+
+insertCalendar:
+INSERT INTO google_calendar(id, google_id, title, color, access_role, is_primary, selected, writable, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateCalendarInfo:
+UPDATE google_calendar
+SET title = :title, color = :color, access_role = :access_role, is_primary = :is_primary,
+    writable = CASE WHEN :access_role IN ('owner', 'writer') THEN writable ELSE 0 END,
+    removed_at = NULL, updated_at = :updated_at
+WHERE id = :id;
+
+markCalendarRemoved:
+UPDATE google_calendar SET removed_at = ?, selected = 0, updated_at = ? WHERE id = ?;
+
+setCalendarOptions:
+UPDATE google_calendar SET selected = ?, writable = ?, in_planner = ?, privacy = ?, updated_at = ? WHERE id = ?;
+
+setSyncState:
+UPDATE google_calendar SET sync_token = ?, window_end = ?, synced_at = ? WHERE id = ?;
+
+resetSyncState:
+UPDATE google_calendar SET sync_token = NULL, window_end = NULL WHERE id = ?;
+
+deleteAllCalendars:
+DELETE FROM google_calendar;
+
+selectEventsBetween:
+SELECT e.*, c.title AS calendar_title, c.color AS calendar_color, c.privacy, c.in_planner
+FROM google_event e JOIN google_calendar c ON c.id = e.calendar_id
+WHERE c.selected = 1 AND c.removed_at IS NULL AND e.pending IS NOT 'DELETE'
+  AND e.start_at < :to AND e.end_at > :from;
+
+selectGoogleEvent:
+SELECT e.*, c.title AS calendar_title, c.color AS calendar_color, c.privacy, c.access_role, c.writable,
+       c.google_id AS calendar_google_id
+FROM google_event e JOIN google_calendar c ON c.id = e.calendar_id
+WHERE e.id = ?;
+
+selectByGoogleId:
+SELECT * FROM google_event WHERE calendar_id = ? AND google_id = ?;
+
+selectSyncedGoogleIds:
+SELECT id, google_id FROM google_event WHERE calendar_id = ? AND pending IS NULL AND google_id IS NOT NULL;
+
+selectGooglePending:
+SELECT e.*, c.google_id AS calendar_google_id, c.writable, c.access_role
+FROM google_event e JOIN google_calendar c ON c.id = e.calendar_id
+WHERE e.pending IS NOT NULL
+ORDER BY e.updated_at;
+
+countPending:
+SELECT count(*) FROM google_event WHERE pending IS NOT NULL;
+
+selectGoogleConflicts:
+SELECT e.*, c.title AS calendar_title
+FROM google_event e JOIN google_calendar c ON c.id = e.calendar_id
+WHERE e.conflict IS NOT NULL
+ORDER BY e.updated_at DESC;
+
+insertEvent:
+INSERT INTO google_event(id, calendar_id, google_id, etag, title, notes, location, start_at, end_at, start_date, end_date,
+    time_zone, busy, recurring_id, guests, can_edit, link, pending, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateFromGoogle:
+UPDATE google_event
+SET etag = ?, title = ?, notes = ?, location = ?, start_at = ?, end_at = ?, start_date = ?, end_date = ?,
+    time_zone = ?, busy = ?, recurring_id = ?, guests = ?, can_edit = ?, link = ?, pending = NULL, updated_at = ?
+WHERE id = ?;
+
+updateLocal:
+UPDATE google_event
+SET title = ?, notes = ?, location = ?, start_at = ?, end_at = ?, start_date = ?, end_date = ?, time_zone = ?,
+    pending = ?, updated_at = ?
+WHERE id = ?;
+
+setPending:
+UPDATE google_event SET pending = ?, updated_at = ? WHERE id = ?;
+
+-- A change made while the push was on the way stays pending; a create becomes an update of the new event.
+markPushed:
+UPDATE google_event
+SET google_id = :google_id, etag = :etag, link = :link,
+    pending = CASE WHEN updated_at = :seen_updated_at THEN NULL WHEN pending = 'CREATE' THEN 'UPDATE' ELSE pending END
+WHERE id = :id;
+
+-- Deleted on Google while a local change waited: the row stays as the user's version, no longer linked.
+detachEvent:
+UPDATE google_event SET google_id = NULL, etag = NULL, pending = NULL, conflict = ? WHERE id = ?;
+
+setConflict:
+UPDATE google_event SET conflict = ? WHERE id = ?;
+
+deleteEvent:
+DELETE FROM google_event WHERE id = ?;
+
+deleteAllEvents:
+DELETE FROM google_event;
+
+deleteCalendarEvents:
+DELETE FROM google_event WHERE calendar_id = ?;
+
+selectAllEventsForTest:
+SELECT * FROM google_event;

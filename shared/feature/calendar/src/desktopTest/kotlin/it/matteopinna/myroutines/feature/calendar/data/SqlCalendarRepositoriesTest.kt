@@ -58,7 +58,8 @@ class SqlCalendarRepositoriesTest {
     private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
     private val events = SqlEventRepository(database, outbox, ids, clock, dispatchers)
-    private val feed = SqlCalendarFeed(database, dispatchers)
+    private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
+    private val feed = SqlCalendarFeed(database, dispatchers, google)
 
     private val monday = LocalDate(2026, 11, 2)
 

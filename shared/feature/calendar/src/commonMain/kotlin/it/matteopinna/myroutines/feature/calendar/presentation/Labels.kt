@@ -27,6 +27,8 @@ import it.matteopinna.myroutines.feature.calendar.resources.type_block
 import it.matteopinna.myroutines.feature.calendar.resources.type_buffer
 import it.matteopinna.myroutines.feature.calendar.resources.type_deadline
 import it.matteopinna.myroutines.feature.calendar.resources.type_event
+import it.matteopinna.myroutines.feature.calendar.resources.type_google
+import it.matteopinna.myroutines.feature.calendar.resources.type_google_free
 import it.matteopinna.myroutines.feature.calendar.resources.type_hard_deadline
 import it.matteopinna.myroutines.feature.calendar.resources.type_planned
 import it.matteopinna.myroutines.feature.calendar.resources.type_routine
@@ -168,6 +170,8 @@ internal fun CalendarItem.typeLabel(): StringResource =
         ItemType.PLANNED_TASK -> Res.string.type_planned
         ItemType.ROUTINE -> Res.string.type_routine
         ItemType.ACTIVITY -> Res.string.type_activity
+        ItemType.GOOGLE -> Res.string.type_google
+        ItemType.GOOGLE_FREE -> Res.string.type_google_free
     }
 
 internal data class ItemColors(
@@ -211,6 +215,16 @@ internal fun CalendarItem.colors(): ItemColors {
             ItemType.ACTIVITY -> {
                 ItemColors(semantic.positive.copy(alpha = 0.22f), scheme.onSurface)
             }
+
+            ItemType.GOOGLE -> {
+                val color = googleColor()
+                ItemColors(color, if (color.luminance() > 0.5f) Color.Black else Color.White)
+            }
+
+            ItemType.GOOGLE_FREE -> {
+                // Free time stays readable but light: it does not take time away from anything.
+                ItemColors(googleColor().copy(alpha = 0.25f), scheme.onSurface)
+            }
         }
     return if (done && type != ItemType.ACTIVITY) {
         base.copy(
@@ -233,4 +247,12 @@ internal fun CalendarItem.markColor(): Color =
         ItemType.ROUTINE -> MaterialTheme.colorScheme.tertiary
         ItemType.PLANNED_TASK -> MaterialTheme.colorScheme.secondary
         ItemType.BUFFER, ItemType.TRAVEL -> MaterialTheme.colorScheme.outline
+        ItemType.GOOGLE, ItemType.GOOGLE_FREE -> googleColor()
     }
+
+/** Google calendars bring their own colour (ARGB); without one they take the theme's primary. */
+@Composable
+private fun CalendarItem.googleColor(): Color {
+    val argb = color ?: 0
+    return if (argb == 0) MaterialTheme.colorScheme.primary else Color(argb)
+}

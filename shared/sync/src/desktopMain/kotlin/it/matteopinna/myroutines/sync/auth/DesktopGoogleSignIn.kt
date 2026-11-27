@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.awt.Desktop
@@ -23,15 +24,27 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
 
-/**
- * Google sign-in for a desktop app (RFC 8252): the system browser opens Google's page, which redirects to
- * a one-shot server on 127.0.0.1; the code is exchanged with PKCE for an ID token.
- */
+/** Google sign-in for Firebase on Windows: the loopback flow with the OpenID scopes, for an ID token. */
 internal class DesktopGoogleSignIn(
     private val http: HttpClient,
     private val config: SyncConfig,
 ) : GoogleSignIn {
     override suspend fun idToken(): String {
+        val result = LoopbackAuthorization(http, config).authorize("openid email profile")
+        return result.jsonObject["id_token"]?.jsonPrimitive?.content
+            ?: throw SignInFailed("Google non ha restituito il token")
+    }
+}
+
+/**
+ * Google authorization for a desktop app (RFC 8252): the system browser opens Google's page, which redirects
+ * to a one-shot server on 127.0.0.1; the code is exchanged with PKCE. Returns Google's token response.
+ */
+internal class LoopbackAuthorization(
+    private val http: HttpClient,
+    private val config: SyncConfig,
+) {
+    suspend fun authorize(scope: String, extra: List<Pair<String, String>> = emptyList()): JsonElement {
         if (config.desktopClientId.isBlank()) throw SignInFailed("client Google per Windows non configurato")
         val verifier = randomToken()
         val state = randomToken()
@@ -50,7 +63,7 @@ internal class DesktopGoogleSignIn(
         }
         server.start()
         try {
-            openBrowser(authorizationUrl(redirect, challenge(verifier), state))
+            openBrowser(authorizationUrl(redirect, challenge(verifier), state, scope, extra))
             val params =
                 try {
                     withTimeout(TIMEOUT_MS) { reply.await() }
@@ -73,7 +86,7 @@ internal class DesktopGoogleSignIn(
         }
     }
 
-    private suspend fun exchange(code: String, verifier: String, redirect: String): String {
+    private suspend fun exchange(code: String, verifier: String, redirect: String): JsonElement {
         val form =
             listOf(
                 "code" to code,
@@ -83,23 +96,29 @@ internal class DesktopGoogleSignIn(
                 "grant_type" to "authorization_code",
                 "code_verifier" to verifier,
             ).joinToString("&") { (name, value) -> "$name=${value.encodeURLParameter()}" }
-        val result = http.jsonCall(HttpMethod.Post, TOKEN_URL, form, ContentType.Application.FormUrlEncoded)
-        return result.jsonObject["id_token"]?.jsonPrimitive?.content
-            ?: throw SignInFailed("Google non ha restituito il token")
+        return http.jsonCall(HttpMethod.Post, TOKEN_URL, form, ContentType.Application.FormUrlEncoded)
     }
 
-    private fun authorizationUrl(redirect: String, challenge: String, state: String): String =
+    private fun authorizationUrl(
+        redirect: String,
+        challenge: String,
+        state: String,
+        scope: String,
+        extra: List<Pair<String, String>>,
+    ): String =
         AUTH_URL + "?" +
             listOf(
                 "client_id" to config.desktopClientId,
                 "redirect_uri" to redirect,
                 "response_type" to "code",
-                "scope" to "openid email profile",
+                "scope" to scope,
                 "code_challenge" to challenge,
                 "code_challenge_method" to "S256",
                 "state" to state,
                 "prompt" to "select_account",
-            ).joinToString("&") { (name, value) -> "$name=${value.encodeURLParameter()}" }
+            ).filter { (name, _) -> extra.none { it.first == name } }
+                .plus(extra)
+                .joinToString("&") { (name, value) -> "$name=${value.encodeURLParameter()}" }
 
     private suspend fun openBrowser(url: String) =
         withContext(Dispatchers.IO) {
@@ -109,31 +128,31 @@ internal class DesktopGoogleSignIn(
             Desktop.getDesktop().browse(URI(url))
         }
 
-    private companion object {
-        const val AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+    companion object {
         const val TOKEN_URL = "https://oauth2.googleapis.com/token"
-        const val TIMEOUT_MS = 5 * 60 * 1000L
-        const val HTTP_OK = 200
-        const val HTTP_NOT_FOUND = 404
-        const val TOKEN_BYTES = 32
-        const val PAGE_DONE =
+        private const val AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+        private const val TIMEOUT_MS = 5 * 60 * 1000L
+        private const val HTTP_OK = 200
+        private const val HTTP_NOT_FOUND = 404
+        private const val TOKEN_BYTES = 32
+        private const val PAGE_DONE =
             "<!doctype html><html lang=\"it\"><meta charset=\"utf-8\"><title>MyRoutines</title>" +
                 "<body style=\"font-family:system-ui;margin:48px\"><h2>Fatto</h2>" +
                 "<p>Puoi chiudere questa scheda e tornare a MyRoutines.</p></body></html>"
-        const val PAGE_WAIT = "<!doctype html><title>MyRoutines</title>"
+        private const val PAGE_WAIT = "<!doctype html><title>MyRoutines</title>"
 
         private val random = SecureRandom()
 
-        fun randomToken(): String = base64Url(ByteArray(TOKEN_BYTES).also(random::nextBytes))
+        private fun randomToken(): String = base64Url(ByteArray(TOKEN_BYTES).also(random::nextBytes))
 
-        fun challenge(verifier: String): String =
+        private fun challenge(verifier: String): String =
             base64Url(
                 MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray()),
             )
 
-        fun base64Url(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        private fun base64Url(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
 
-        fun parseQuery(query: String?): Map<String, String> =
+        private fun parseQuery(query: String?): Map<String, String> =
             query
                 .orEmpty()
                 .split('&')

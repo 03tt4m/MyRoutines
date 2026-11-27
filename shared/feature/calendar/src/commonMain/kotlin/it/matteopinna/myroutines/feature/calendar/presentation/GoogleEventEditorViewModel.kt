@@ -1,0 +1,138 @@
+package it.matteopinna.myroutines.feature.calendar.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.withAllDay
+import it.matteopinna.myroutines.feature.calendar.domain.withStart
+import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.error_end
+import it.matteopinna.myroutines.feature.calendar.resources.error_title
+import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+
+/**
+ * A Google Calendar event: an existing one by local id ([eventId]), or a new one in [newCalendarId] starting
+ * at [newStart] (ISO date-time). Saved locally at once; the calendar sync sends it to Google.
+ */
+class GoogleEventEditorViewModel(
+    private val eventId: String,
+    private val newCalendarId: String,
+    newStart: String,
+    private val repository: GoogleEventRepository,
+    clock: Clock,
+) : ViewModel() {
+    private val queue = MessageQueue()
+    val messages = queue.messages
+    val today: LocalDate = clock.today()
+    val isNew: Boolean = eventId.isBlank()
+
+    private val mutableStored = MutableStateFlow<GoogleEvent?>(null)
+
+    /** The event as Google has it (null for a new one): calendar, guests, whether it can change. */
+    val stored: StateFlow<GoogleEvent?> = mutableStored
+
+    private val mutableDraft = MutableStateFlow<CalendarEvent?>(null)
+    val draft: StateFlow<CalendarEvent?> = mutableDraft
+
+    val calendars: StateFlow<List<GoogleCalendarRef>> =
+        repository
+            .observeWritableCalendars()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    init {
+        viewModelScope.launch {
+            if (isNew) {
+                mutableDraft.value = newEvent(newStart.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse))
+            } else {
+                val event = repository.observe(eventId).first()
+                mutableStored.value = event
+                mutableDraft.value = event?.event
+            }
+        }
+    }
+
+    private fun newEvent(start: LocalDateTime?): CalendarEvent {
+        val zone = TimeZone.currentSystemDefault()
+        val begin = start ?: LocalDateTime(today, LocalTime(9, 0))
+        val end = begin.toInstant(zone).plus(1.hours).toLocalDateTime(zone)
+        return CalendarEvent(
+            id = "",
+            title = "",
+            startDate = begin.date,
+            startTime = begin.time,
+            endDate = end.date,
+            endTime = end.time,
+            timeZone = zone,
+        )
+    }
+
+    fun update(transform: (CalendarEvent) -> CalendarEvent) = mutableDraft.update { it?.let(transform) }
+
+    fun setAllDay(allDay: Boolean) = update { it.withAllDay(allDay) }
+
+    fun setStart(date: LocalDate, time: LocalTime?) = update { it.withStart(date, time) }
+
+    fun setEnd(date: LocalDate, time: LocalTime?) = update { it.copy(endDate = date, endTime = time ?: it.endTime) }
+
+    fun save(onSaved: () -> Unit) {
+        val current = mutableDraft.value ?: return
+        viewModelScope.launch {
+            val outcome =
+                if (isNew) {
+                    repository.create(newCalendarId, current)
+                } else {
+                    repository.update(eventId, current)
+                }
+            when (outcome) {
+                is Outcome.Success -> onSaved()
+                is Outcome.Failure -> report(outcome)
+            }
+        }
+    }
+
+    fun delete(onDeleted: () -> Unit) {
+        if (isNew) return onDeleted()
+        viewModelScope.launch {
+            val outcome = repository.delete(eventId)
+            if (outcome is Outcome.Failure) return@launch queue.reportFailure(outcome)
+            queue.send(
+                UserMessage(Res.string.event_deleted) {
+                    viewModelScope.launch { queue.reportFailure(repository.undoDelete(eventId)) }
+                },
+            )
+            onDeleted()
+        }
+    }
+
+    private fun report(outcome: Outcome.Failure) {
+        val error = outcome.error as? AppError.Validation ?: return queue.reportFailure(outcome)
+        queue.send(UserMessage(if (error.field == "title") Res.string.error_title else Res.string.error_end))
+    }
+
+    private companion object {
+        const val STOP_TIMEOUT_MS = 5_000L
+    }
+}

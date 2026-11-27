@@ -2,9 +2,13 @@ package it.matteopinna.myroutines.sync.di
 
 import it.matteopinna.myroutines.sync.auth.FirebaseAuth
 import it.matteopinna.myroutines.sync.auth.SessionTokens
+import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
+import it.matteopinna.myroutines.sync.calendar.GoogleCalendarApi
+import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
 import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncEngine
+import it.matteopinna.myroutines.sync.presentation.CalendarAccountViewModel
 import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 import it.matteopinna.myroutines.sync.remote.CloudStore
 import it.matteopinna.myroutines.sync.remote.FirestoreCloudStore
@@ -16,7 +20,10 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-/** Platform modules add a `SessionStore` and a `DeviceDescription` (androidSyncModule, desktopSyncModule). */
+/**
+ * Platform modules add a `SessionStore`, a `DeviceDescription` and the Calendar `CalendarTokens`
+ * (androidSyncModule, desktopSyncModule).
+ */
 val syncModule =
     module {
         single { SyncConfig.fromBuild() }
@@ -36,4 +43,19 @@ val syncModule =
             )
         }
         viewModelOf(::SyncViewModel)
+
+        single { GoogleCalendarApi(get(), get()) }
+        single { GoogleCalendarSync(get(), get(), get(), get()) }
+        single {
+            CalendarCoordinator(
+                get(),
+                get(),
+                get(),
+                get(),
+                CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                get(),
+                get(),
+            )
+        }
+        viewModelOf(::CalendarAccountViewModel)
     }

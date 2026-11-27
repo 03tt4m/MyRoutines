@@ -3,15 +3,18 @@ package it.matteopinna.myroutines.feature.calendar.di
 import it.matteopinna.myroutines.feature.calendar.data.EventReminderSource
 import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
 import it.matteopinna.myroutines.feature.calendar.data.SqlEventRepository
+import it.matteopinna.myroutines.feature.calendar.data.SqlGoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.data.SqlPlannerSource
 import it.matteopinna.myroutines.feature.calendar.data.SqlReviewRepository
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ReviewRepository
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.EventEditorViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.GoogleEventEditorViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
@@ -26,7 +29,8 @@ import org.koin.dsl.module
 val calendarModule =
     module {
         single<EventRepository> { SqlEventRepository(get(), get(), get(), get(), get()) }
-        single { SqlCalendarFeed(get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
+        single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get()) }
+        single { SqlCalendarFeed(get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class
         single<PlannerSource> { SqlPlannerSource(get(), get(), get(), get()) }
         single<ReviewRepository> { SqlReviewRepository(get(), get(), get(), get(), get(), get()) }
@@ -37,5 +41,8 @@ val calendarModule =
         viewModelOf(::TodayEventsViewModel)
         viewModel { (eventId: String, occurrence: String, newStart: String) ->
             EventEditorViewModel(eventId, occurrence, newStart, get(), get(), get(), get(), get())
+        }
+        viewModel { (eventId: String, calendarId: String, newStart: String) ->
+            GoogleEventEditorViewModel(eventId, calendarId, newStart, get(), get())
         }
     }

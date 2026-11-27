@@ -15,6 +15,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
+import it.matteopinna.myroutines.feature.calendar.domain.withAllDay
+import it.matteopinna.myroutines.feature.calendar.domain.withStart
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.error_days
 import it.matteopinna.myroutines.feature.calendar.resources.error_end
@@ -170,31 +172,10 @@ class EventEditorViewModel(
         mutableReminders.value = specs
     }
 
-    fun setAllDay(allDay: Boolean) =
-        update {
-            if (allDay) {
-                it.copy(startTime = null, endTime = null)
-            } else {
-                it.copy(startTime = LocalTime(9, 0), endTime = LocalTime(10, 0), endDate = it.startDate)
-            }
-        }
+    fun setAllDay(allDay: Boolean) = update { it.withAllDay(allDay) }
 
     /** Moving the start keeps the length, as in every calendar. */
-    fun setStart(date: LocalDate, time: LocalTime?) =
-        update { event ->
-            val startTime = event.startTime
-            val endTime = event.endTime
-            if (time == null || startTime == null || endTime == null) {
-                event.copy(startDate = date, endDate = date.plus(event.spanDays, DateTimeUnit.DAY))
-            } else {
-                val zone = event.timeZone
-                val length =
-                    LocalDateTime(event.endDate, endTime).toInstant(zone) -
-                        LocalDateTime(event.startDate, startTime).toInstant(zone)
-                val end = LocalDateTime(date, time).toInstant(zone).plus(length).toLocalDateTime(zone)
-                event.copy(startDate = date, startTime = time, endDate = end.date, endTime = end.time)
-            }
-        }
+    fun setStart(date: LocalDate, time: LocalTime?) = update { it.withStart(date, time) }
 
     fun setEnd(date: LocalDate, time: LocalTime?) = update { it.copy(endDate = date, endTime = time ?: it.endTime) }
 
