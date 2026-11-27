@@ -1,10 +1,10 @@
 # Mappa di implementazione rispetto alla specifica v0.3
 
-Aggiornata: 2026-11-27. Riferimento di codice: `main` a `99367913e39bfe4683fe3ce1636e0f73f2942848` (DB 19, migrazione `18.sqm`). Le PR #43–#57 risultano integrate; le PR aperte non contano come funzionalità presenti su main.
+Aggiornata: 2026-11-27. Riferimento di codice: `main` a `199f41e59d1ba19332de14e0fbb9452287e11279` (DB 20, migrazione `19.sqm`). Le PR #43–#66 risultano integrate; le PR aperte non contano come funzionalità presenti su main.
 
 ## Come leggere questo documento
 
-La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni agli agenti sono state trasformate in regole operative in `CLAUDE.md`; non sostituiscono le regole del repository o le decisioni tecniche già registrate. Un requisito descritto non è automaticamente implementato o validato. Per le decisioni vigenti valgono codice, ADR, stato su main e verifiche registrate.
+La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operative comuni sono in `CLAUDE.md`; la mappa non le duplica. Un requisito descritto non è automaticamente implementato o validato. Per le decisioni vigenti valgono codice, ADR, stato su main e verifiche registrate.
 
 ## Copertura sintetica
 
@@ -20,7 +20,7 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni 
 | Sync Android in background | Fatto, su main | PR Claude #40 (WorkManager, 30 min + coda piena). Resta la prova manuale su dispositivo (STATO.md, test pendenti). |
 | Notifica individuale attività in ritardo | Implementata su main | PR Codex #43 integrata; richiede prova manuale Android. |
 | Quick Settings, widget, scorciatoie, tray Windows, accessibilità | Implementati in parte su main | Step 17–19 e prove manuali elencate in `docs/STATO.md`; i gate v0.3 richiedono evidenze sulle piattaforme, non solo il codice. |
-| Google Calendar | Implementato su main (#47, #50, #52, #54, #56, #65), da provare manualmente | Step 22, ADR 0008, DB 15; serie intera: titolo e note (22d), orari (22f), ripetizione (22g, DB 20): lettura incrementale, scrittura per calendari abilitati, privacy, Planner, conflitti. Default prudente come da E2-E3: nessun calendario modificabile finché l'utente non lo abilita. Prove con account reale pendenti. |
+| Google Calendar | Implementato su main (#47, #50, #52, #54, #56, #65, #66), da provare manualmente | Step 22, ADR 0008, DB 20: serie intera per titolo e note (22d), orari (22f), ripetizione (22g); lettura incrementale, scrittura per calendari abilitati, privacy, Planner e conflitti. Default prudente come da E2-E3: nessun calendario modificabile finché l'utente non lo abilita. Prove con account reale pendenti. |
 | Integrazioni esterne, automazioni avanzate, viste personalizzate | Incompleti o differiti | Google Tasks e integrazioni future sono fuori dal lavoro corrente. |
 
 ## Scostamenti o decisioni già implementate da preservare
@@ -31,7 +31,7 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni 
 
 ## Verifica locale senza GitHub Actions
 
-Nessun workflow Actions va avviato. I controlli, i pacchetti e le prove si eseguono sul PC Windows seguendo il workflow locale non versionato; i risultati si registrano per task. Una build locale riuscita non valida da sola piattaforma o prodotto (vedi Appendice F).
+Nessun workflow Actions va avviato. I controlli, i pacchetti e le prove si eseguono sul PC Windows seguendo `docs/WORKFLOW_LOCALE.md`; i risultati si registrano per task. Una build locale riuscita non valida da sola piattaforma o prodotto (vedi Appendice F).
 
 ## Verifiche v0.3 ancora da registrare
 

@@ -1,39 +1,30 @@
-# Istruzioni per agenti
+# Regole di progetto
 
-Leggi prima `docs/requirements/spec_v0.3.md` (baseline di prodotto), `docs/requirements/implementation-map-v0.3.md` (stato, scostamenti e validazioni), `README.md` e gli ADR pertinenti in `docs/adr/`. La v0.2 è storica e non è più la baseline.
+Queste regole valgono per Codex e Claude. `AGENTS.md` descrive il protocollo del clone condiviso; qui sono raccolte le decisioni e le pratiche di sviluppo. Per orientarsi tra i documenti, vedi [docs/README.md](docs/README.md).
 
-Regole fisse del progetto:
-- NESSUN COSTO: solo servizi gratuiti. Firebase solo piano Spark, mai billing, mai Cloud Functions. Dimensiona letture e scritture sulle quote gratuite.
-- Funzionalità complete, design curato, app fluida.
-- SOLID e Clean Code. Soluzioni semplici, niente moduli o astrazioni senza motivo.
-- Versioning secondo `docs/adr/0003-versioning.md`, commit Conventional Commits, voce di changelog come frammento in `changelog.d/` (mai `CHANGELOG.md` nelle PR, vedi `docs/release.md`).
-- UI secondo `docs/design/linee-guida-stile.md`: icone Material Rounded, niente emoji, testi in italiano parlato.
-- Android 15+ (minSdk 35), Windows 10+.
-- Manuale d'uso `docs/manuale.md`: se lo step cambia qualcosa di visibile all'utente (sezioni, menu, impostazioni, scorciatoie, funzioni), aggiornalo nella stessa PR.
-- Local-first: ogni scrittura va in SQLite subito. Le modifiche da sincronizzare entrano in `sync_outbox` nella stessa transazione.
-- Ogni nuova tabella: UUID v7 come ID, timestamp in millisecondi UTC, soft delete dove serve.
+## Riferimenti e decisioni
 
-GitHub Actions non si usa per questo progetto: non avviare workflow manuali, non aggiungere trigger automatici e non usare Actions per verifiche, pacchetti o release. Tutto viene verificato e prodotto sul PC Windows. Le istruzioni operative sono nel file locale non versionato `docs/WORKFLOW_LOCALE.md`.
+- La baseline di prodotto è `docs/requirements/spec_v0.3.md`. La v0.2 è storica. Prima di intervenire, controlla `docs/requirements/implementation-map-v0.3.md`, `docs/STATO.md`, il codice e gli ADR pertinenti.
+- La specifica esprime requisiti e direzioni, non certifica che una funzione sia implementata o validata. Distingui ciò che è su `main`, ciò che è proposto, ciò che è verificato con prove, ciò che resta da provare e ciò che è differito.
+- Non cambiare per conformità letterale una decisione implementata o un comportamento presente. Valuta compatibilità e dati, documenta lo scostamento e proponi un ADR quando cambia una decisione tecnica o di prodotto.
+- Una modifica visibile all'utente richiede l'aggiornamento di `docs/manuale.md` nella stessa PR. Il manuale descrive solo ciò che è integrato su `main`.
 
-Prima del push, eseguire sul PC Windows i controlli pertinenti: test mirati, `./gradlew spotlessCheck`, `./gradlew -p build-logic test`, `./gradlew desktopTest`, `./gradlew :apps:desktop:createDistributable`, `./gradlew :apps:desktop:packageMsi` e `./gradlew :apps:android:assembleDebug`. Prima di una release eseguire anche il packaging release firmato. Nessun workflow Actions.
+## Vincoli di prodotto e codice
 
-Le verifiche si eseguono nel clone Windows usando Git Bash e il Gradle wrapper. Non usare `scripts/cloud-setup.sh`: è destinato agli ambienti Linux cloud, non al PC Windows.
+- Nessun costo: usare solo servizi gratuiti. Firebase resta sul piano Spark; niente billing e niente Cloud Functions. Dimensionare l'uso sulle quote gratuite.
+- L'app è local-first: ogni scrittura persiste subito in SQLite; le modifiche da sincronizzare entrano in `sync_outbox` nella stessa transazione.
+- Seguire SOLID e Clean Code con soluzioni semplici; non introdurre astrazioni o moduli senza necessità.
+- UI: seguire `docs/design/linee-guida-stile.md`, usare icone Material Rounded, evitare emoji e scrivere in italiano parlato.
+- Target del repository: Android 15+ (minSdk 35) e Windows 10+. Un target non equivale a una validazione manuale della piattaforma.
+- Per nuove tabelle usare ID UUID v7 e timestamp UTC in millisecondi; applicare soft delete dove serve.
+- Rispettare i confini dei moduli e le decisioni registrate negli ADR. Ogni modifica a sync, schema, sicurezza, architettura o dipendenze principali richiede una valutazione esplicita di compatibilità.
 
-Non installare Gradle separatamente. Gradle 9.7.0 via wrapper usa JDK 25 per il daemon, come definito in `gradle/gradle-daemon-jvm.properties`; mantenere installata la JDK 21 richiesta come toolchain di compilazione e runtime desktop. Non installare un'altra JDK se la 25 è già presente. Configurare Android SDK Platform 37 e `ANDROID_HOME`/`ANDROID_SDK_ROOT` tramite Android Studio. Elenco installazioni e passaggi: file locale `docs/WORKFLOW_LOCALE.md`.
-`./gradlew spotlessApply desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable --max-workers=2`.
-Se Maven risponde 429, ripeti il comando: la cache si riempie a ogni tentativo.
+## Modifiche, verifiche e pubblicazione
 
-## Allineamento alla baseline v0.3 e collaborazione
-
-- La specifica v0.3 descrive requisiti e direzioni di prodotto; non certifica che una tecnologia o una funzione sia stata validata. Controlla lo stato reale in `docs/requirements/implementation-map-v0.3.md`, `docs/STATO.md`, codice e ADR prima di intervenire.
-- Se un comportamento già implementato differisce dalla v0.3, non rimuoverlo o riscriverlo automaticamente. Verifica l'ADR e lo stato, registra lo scostamento e la motivazione, poi proponi un nuovo ADR solo se serve cambiare la decisione.
-- Distingui sempre: presente su `main`; proposto in PR aperta; validato con prove; da provare manualmente; differito; scelta tecnica ancora da validare. Una build riuscita non basta a dichiarare una validazione di prodotto o di piattaforma.
-- Prima di modifiche sostanziali scrivi perimetro, criteri di accettazione e dipendenze. Procedi per task piccoli e indipendenti; il registro condiviso `docs/REGISTRO_ATTIVITA.md` contiene attività concluse e da fare, con autore. La mappa di implementazione descrive il prodotto e le sue verifiche, non assegna agenti o branch.
-- Codex e Claude usano lo stesso clone in alternanza: un solo responsabile modifica alla volta; l'altro revisiona in sola lettura. Mantieni aggiornato il promemoria locale ignorato `.lavoro-corrente.md` e dichiara esplicitamente il passaggio di consegne. Per i dettagli seguire il file locale `docs/WORKFLOW_LOCALE.md`.
-- Per ogni task pubblicata: riepilogo, controlli locali con esito, verifiche manuali mancanti, scostamenti/decisioni, limiti e follow-up. Aggiornare il frammento `changelog.d/`; aggiornare manuale e ADR quando pertinenti. `docs/STATO.md` resta riferito a `main` e lo aggiorna il coordinatore dopo l'integrazione.
-- Non modificare una strategia di sync, schema dati, sicurezza, architettura o dipendenze principali per conformarla alla lettera senza prima valutare la compatibilità e chiedere approvazione quando la decisione cambia il prodotto o può impattare i dati.
-
-
-## Flusso di lavoro e pubblicazione
-
-Usare il clone locale Windows condiviso seguendo l'alternanza descritta nel file locale `docs/WORKFLOW_LOCALE.md`. Non salvare modifiche mentre l'altro agente è responsabile. Aggiornare il promemoria locale `.lavoro-corrente.md` durante il lavoro e il registro condiviso `docs/REGISTRO_ATTIVITA.md` alla conclusione. Fare revisione e verifiche locali pertinenti, commit Conventional Commit e un solo push della branch; niente push intermedi. Non usare GitHub Actions. Le release si compilano e pubblicano manualmente dai pacchetti verificati localmente.
+- Prima di una modifica sostanziale definire perimetro, criteri di accettazione e dipendenze. Tenere le task piccole e indipendenti.
+- Coordinare le migrazioni: una per task, senza accorpare cambi di schema non correlati. Rispettare i confini dei moduli dell'ADR 0002; le scritture condivise passano da `shared/database`.
+- Per le task normali aggiungere un frammento in `changelog.d/` secondo le istruzioni della cartella; non modificare `CHANGELOG.md`. Versionamento e release seguono `docs/adr/0003-versioning.md` e `docs/release.md`.
+- `docs/STATO.md` è il riepilogo di `main`, non il piano della task. Evitare di duplicare lì checklist QA, assegnazioni o istruzioni per agenti.
+- Scegliere i controlli locali in base ai file e al rischio modificati. Su Windows usare Git Bash e il wrapper `./gradlew`; i comandi e i prerequisiti sono in `docs/WORKFLOW_LOCALE.md`. Se un controllo non è stato eseguito, dichiararlo. Una build non prova da sola un comportamento di prodotto o piattaforma.
+- GitHub Actions non si usa: non avviare workflow manuali, non aggiungere o riattivare trigger e non usarla per controlli, pacchetti o release. Verifiche e release sono locali.
+- Al termine registrare in `docs/REGISTRO_ATTIVITA.md` il riepilogo, i controlli e i loro esiti, le prove manuali mancanti, gli scostamenti e i follow-up. `docs/STATO.md` descrive `main` e si aggiorna dopo l'integrazione, non per task ancora aperte.

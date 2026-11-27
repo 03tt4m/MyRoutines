@@ -1,6 +1,6 @@
 # Come si rilascia
 
-Il processo è locale: si compila e si verifica sul PC Windows, poi si pubblica manualmente su GitHub Releases. Non usare `.github/workflows/release.yml` o GitHub Actions. Versioni e tag seguono `docs/adr/0003-versioning.md`; la pianificazione è in `docs/WORKFLOW_LOCALE.md`.
+Il processo è locale: si compila e si verifica sul PC Windows, poi si pubblica manualmente su GitHub Releases. Non usare `.github/workflows/release.yml` o GitHub Actions. Versioni e tag seguono `docs/adr/0003-versioning.md`; prerequisiti e comandi locali sono in `docs/WORKFLOW_LOCALE.md`.
 
 ## Una tantum: chiave di firma Android
 

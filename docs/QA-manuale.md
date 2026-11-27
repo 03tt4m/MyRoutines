@@ -1,8 +1,8 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-11-27. Ricavato da `docs/STATO.md` (test manuali pendenti), `docs/requirements/implementation-map-v0.3.md`, `docs/manuale.md`, `docs/setup-account.md`.
+Aggiornato: 2026-11-27. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
-Nessuna di queste prove è stata fatta: segna l'esito solo dopo averla provata davvero (`[x]` ok, `[!]` problema, annota sotto).
+Segna una prova solo dopo averla eseguita (`[x]` ok, `[!]` problema) e annota sotto dispositivo, versione e risultato. Le caselle vuote indicano che l'esito non è registrato qui.
 
 Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 
@@ -179,7 +179,7 @@ Dispositivi collegati dal manuale §5.2.1. **Attenzione:** la funzione "Rimuovi 
 - [ ] Esci su un dispositivo → sparisce dall'elenco (con rete).
 - [ ] Non è revoca di accesso: il dispositivo rimosso continua a sincronizzare (atteso, limite Spark senza backend). Il manuale §11 dice: "Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso".
 
-## 11. Google Calendar (step 22–22e, ADR 0008)
+## 11. Google Calendar (step 22, ADR 0008)
 
 Per dispositivo; prova su **A firmato** e su **W**.
 
@@ -199,7 +199,7 @@ Per dispositivo; prova su **A firmato** e su **W**.
 ### Scrittura (calendario Modificabile)
 - [ ] Crea (Nuovo → scegli Calendario), modifica, elimina, Annulla.
 - [ ] Evento con invitati: chiede conferma prima di modificare/eliminare.
-- [ ] Occorrenza di una serie: Solo questa volta e Tutta la serie (titolo, luogo, note su Google; orari della serie no).
+- [ ] Occorrenza di una serie: Solo questa volta e Tutta la serie (titolo, luogo e note su Google).
 - [ ] Modifica offline → rete → arriva su Google.
 - [ ] Conflitto: cambia lo stesso evento su Google e nell'app prima della sync → vince Google; la tua versione in Modifiche messe da parte; Riapplica la mia / Lascia stare.
 - [ ] Calendario di sola lettura: scheda in sola lettura con Apri in Google Calendar.
@@ -209,6 +209,11 @@ Per dispositivo; prova su **A firmato** e su **W**.
 - [ ] Evento con invitati non si trascina; si sposta dalla scheda con conferma.
 - [ ] Serie: si sposta solo l'occorrenza.
 - [ ] Con due calendari modificabili: sposta evento nell'altro (stesso link su Google); spostalo e riportalo indietro prima della sync; caso rifiuto Google → torna dov'era, modifica messa da parte.
+
+### Modifiche a una serie intera (22d, 22f, 22g)
+- [ ] 22d: da un'occorrenza, Tutta la serie aggiorna titolo, luogo e note; Solo questa volta modifica solo quell'occorrenza.
+- [ ] 22f: cambia gli orari da Tutta la serie; le occorrenze mantengono il proprio giorno, incluse quelle modificate a parte. Una serie tutto il giorno non mostra gli orari.
+- [ ] 22g: cambia la ripetizione di una serie settimanale aggiungendo un giorno e impostando Fino a una data; Google conserva le date escluse. Le regole create con "Dopo N volte" restano modificabili da Google Calendar.
 
 ### Copia su Google (22e)
 - [ ] Scegli calendario in Copia su Google; evento settimanale con un giorno tolto → su Google ripetizione e giorno escluso corretti, niente promemoria Google, nessun doppione nell'app.
