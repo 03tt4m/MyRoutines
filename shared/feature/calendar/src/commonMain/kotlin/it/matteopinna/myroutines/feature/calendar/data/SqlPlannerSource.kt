@@ -5,6 +5,8 @@ import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.database.write
@@ -12,8 +14,10 @@ import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlanTier
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
@@ -45,6 +49,8 @@ internal class SqlPlannerSource(
                         estimateMinutes = it.estimate_minutes?.toInt(),
                         tier = PlanTier.fromStorage(it.tier),
                         inProgress = it.state == "IN_PROGRESS",
+                        context = WorkContext.fromStorage(it.context),
+                        energy = Energy.fromStorage(it.energy),
                     )
                 }
             }
@@ -57,6 +63,17 @@ internal class SqlPlannerSource(
 
     override suspend fun setProfile(day: LocalDate, profile: DayProfile) = settings.put(profileKey(day), profile.name)
 
+    override fun observeSituation(day: LocalDate): Flow<DaySituation> =
+        combine(settings.observe(energyKey(day)), settings.observe(contextsKey(day))) { energy, contexts ->
+            DaySituation(Energy.fromStorage(energy), WorkContext.decodeSet(contexts))
+        }
+
+    /** An empty value clears the setting: the store has no removal. */
+    override suspend fun setSituation(day: LocalDate, situation: DaySituation) {
+        settings.put(energyKey(day), situation.energy?.name.orEmpty())
+        settings.put(contextsKey(day), WorkContext.encodeSet(situation.contexts))
+    }
+
     override fun observeAvailability(profile: DayProfile): Flow<Availability> =
         settings.observe(availabilityKey(profile)).map { Availability.decode(it) ?: profile.defaults }
 
@@ -67,6 +84,10 @@ internal class SqlPlannerSource(
         database.write(dispatchers) { moves.forEach { (id, day) -> tasks.reschedule(id, day.toString()) } }
 
     private fun profileKey(day: LocalDate) = "planner.profile.$day"
+
+    private fun energyKey(day: LocalDate) = "planner.energy.$day"
+
+    private fun contextsKey(day: LocalDate) = "planner.contexts.$day"
 
     private fun availabilityKey(profile: DayProfile) = "planner.availability.${profile.name}"
 }

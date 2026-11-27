@@ -1,5 +1,8 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
+
 /**
  * Views of the Tasks list from spec §3 ("Next Actions", "Waiting", "Blocked").
  * They combine with the project and tag filters and keep the usual sections.
@@ -29,4 +32,25 @@ enum class TaskView {
     private companion object {
         val NOT_READY = setOf(TaskState.WAITING, TaskState.DELEGATED, TaskState.BLOCKED, TaskState.SUSPENDED)
     }
+}
+
+/**
+ * Spec §3 "Context" and "Energy" views: narrows any view to the tasks for one place and one energy level.
+ * A task without the value never matches a set filter.
+ */
+data class FitFilter(
+    val context: WorkContext? = null,
+    val energy: Energy? = null,
+) {
+    val isActive: Boolean get() = context != null || energy != null
+
+    fun includes(task: Task): Boolean =
+        (context == null || task.context == context) && (energy == null || task.energy == energy)
+
+    /** Drops a value no task has any more, so the list never stays empty because of a stale chip. */
+    fun validFor(tasks: List<Task>): FitFilter =
+        FitFilter(
+            context = context?.takeIf { value -> tasks.any { it.context == value } },
+            energy = energy?.takeIf { value -> tasks.any { it.energy == value } },
+        )
 }

@@ -1,8 +1,10 @@
 package it.matteopinna.myroutines.database
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class MigrationTest {
     @Test
@@ -137,5 +139,30 @@ class MigrationTest {
                 .executeAsList()
                 .size,
         )
+    }
+
+    @Test
+    fun migratedTaskTableHasTheSameColumnsAsAFreshOne() {
+        val migrated = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        migrated.execute(
+            null,
+            "CREATE TABLE app_setting (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)",
+            0,
+        )
+        MyRoutinesDatabase.Schema.migrate(migrated, oldVersion = 1, newVersion = MyRoutinesDatabase.Schema.version)
+        val fresh = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        MyRoutinesDatabase.Schema.create(fresh)
+
+        val columns = { driver: JdbcSqliteDriver ->
+            driver
+                .executeQuery(null, "SELECT name FROM pragma_table_info('task')", { cursor ->
+                    val names = mutableListOf<String>()
+                    while (cursor.next().value) names += cursor.getString(0)!!
+                    QueryResult.Value(names.toSet())
+                }, 0)
+                .value
+        }
+        assertEquals(columns(fresh), columns(migrated))
+        assertTrue("context" in columns(migrated) && "energy" in columns(migrated))
     }
 }

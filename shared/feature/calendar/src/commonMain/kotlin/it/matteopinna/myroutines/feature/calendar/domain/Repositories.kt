@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.review.LoggedActivity
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewKind
@@ -79,6 +80,11 @@ interface PlannerSource {
     fun observeProfile(day: LocalDate): Flow<DayProfile>
 
     suspend fun setProfile(day: LocalDate, profile: DayProfile)
+
+    /** Energy and places the user gave for [day]; empty when they gave none. */
+    fun observeSituation(day: LocalDate): Flow<DaySituation>
+
+    suspend fun setSituation(day: LocalDate, situation: DaySituation)
 
     fun observeAvailability(profile: DayProfile): Flow<Availability>
 

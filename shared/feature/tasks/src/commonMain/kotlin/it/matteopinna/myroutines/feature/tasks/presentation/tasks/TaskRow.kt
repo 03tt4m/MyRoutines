@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
+import it.matteopinna.myroutines.designsystem.component.label
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
@@ -143,6 +144,8 @@ fun TaskRow(
                     if (task.isRecurring) {
                         add(stringResource(Res.string.repeat_row) to colors.onSurfaceVariant)
                     }
+                    task.context?.let { add(it.label() to colors.onSurfaceVariant) }
+                    task.energy?.let { add(it.label() to colors.onSurfaceVariant) }
                     task.tags.forEach { add("#${it.name}" to labelColor(it.color)) }
                 }
             if (meta.isNotEmpty() && !task.isCompleted) {

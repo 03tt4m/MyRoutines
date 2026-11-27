@@ -4,12 +4,15 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.details
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -56,6 +59,33 @@ class SqlTaskRepositoryTest {
             assertEquals("Studiare", listed.title)
             assertEquals(LocalDate(2026, 12, 1), listed.dueDate)
             assertEquals(1, pendingSync())
+        }
+
+    @Test
+    fun contextAndEnergyAreSavedAndCleared() =
+        runTest {
+            val id =
+                assertIs<Outcome.Success<String>>(
+                    tasks.create(TaskDetails(title = "Leggere", context = WorkContext.LIBRARY, energy = Energy.LOW)),
+                ).value
+            val created = tasks.observeTopLevel().first().single()
+            assertEquals(WorkContext.LIBRARY, created.context)
+            assertEquals(Energy.LOW, created.energy)
+            val row = database.taskQueries.selectById(id).executeAsOne()
+            assertEquals(1, row.version)
+            assertTrue(database.syncOutboxQueries.countPending().executeAsOne() == 1L)
+
+            tasks.updateDetails(id, created.details().copy(context = null, energy = Energy.HIGH))
+            val updated = tasks.observeTopLevel().first().single()
+            assertNull(updated.context)
+            assertEquals(Energy.HIGH, updated.energy)
+            assertEquals(
+                "HIGH",
+                database.taskQueries
+                    .selectById(id)
+                    .executeAsOne()
+                    .energy,
+            )
         }
 
     @Test

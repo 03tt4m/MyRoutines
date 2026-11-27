@@ -1,6 +1,6 @@
 # Mappa di implementazione rispetto alla specifica v0.3
 
-Aggiornata: 2026-11-28. Riferimento di codice: `main` a `3721ec6` (DB 20, migrazione `19.sqm`). Le PR #43–#73 risultano integrate.
+Aggiornata: 2026-11-28. Riferimento di codice: `main` a `1ad6234` (DB 20, migrazione `19.sqm`; il ramo dello step 2c porta DB 21, `20.sqm`). Le PR #43–#74 risultano integrate.
 
 ## Come leggere questo documento
 
@@ -11,8 +11,8 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operativ
 | Area v0.3 | Stato osservabile | Riferimenti e note |
 |---|---|---|
 | Fondazioni, KMP, moduli, UI condivisa, SQLite, CI, backup | Implementati in più step su main | `docs/STATO.md`, ADR 0001–0004. Le verifiche di compatibilità reale restano distinte dai build CI. |
-| Inbox, cattura rapida, attività, progetti, categorie/tag | Implementati su main | Step 2, 5, 13, 19 e step successivi; schema Inbox conserva `raw_text` e `source`. Viste §3: Tutte, Pronte (Next Actions), In attesa, Bloccate (step 2b); restano Kanban, Timeline, viste per contesto ed energia (campi assenti) e viste salvate. |
-| Calendario interno e Planner giornaliero/settimanale | Implementati su main | Step 6–8, 19; conflitti di orario con gravità e orari alternativi nell'editor (step 6b), anche nella scheda degli eventi Google e dopo il trascinamento (step 6c). Gli eventi Google entrano nel calendario e nel Planner dallo step 22 (#47) e si trascinano dallo step 22b (#50); dallo step 22c (#52) si spostano tra calendari. |
+| Inbox, cattura rapida, attività, progetti, categorie/tag | Implementati su main | Step 2, 5, 13, 19 e step successivi; schema Inbox conserva `raw_text` e `source`. Viste §3: Tutte, Pronte (Next Actions), In attesa, Bloccate (step 2b); contesto ed energia come campi, filtri Contesto ed Energia e fattori del Planner (step 2c, lista fissa di contesti della spec, niente contesti personalizzati né focus/difficoltà/luogo); restano Kanban, Timeline e viste salvate. |
+| Calendario interno e Planner giornaliero/settimanale | Implementati su main | Step 6–8, 19; conflitti di orario con gravità e orari alternativi nell'editor (step 6b), anche nella scheda degli eventi Google e dopo il trascinamento (step 6c, #74). Nel Planner energia e posti del giorno pesano nel punteggio (step 2c). Gli eventi Google entrano nel calendario e nel Planner dallo step 22 (#47) e si trascinano dallo step 22b (#50); dallo step 22c (#52) si spostano tra calendari. |
 | Ricorrenze, dipendenze, ritardi | Funzioni base e step 13b implementati su main (PR #29 e #39 integrate): ricorrenze, dipendenze, riepilogo ritardi, ripianificazione proposta. Restano differite regole condizionali/composte, secondo ADR 0006 e PR #42. |
 | Routine, timer, Focus, registro attività | Implementati su main | Step 3–4 e 19; il segnale realtime facoltativo è su main dalla PR #46; il timer multi-dispositivo (ADR 0009: comandi concorrenti, transizioni automatiche, un solo timer attivo) è su main dalla PR #62 con test automatici a due dispositivi; prova manuale su dispositivi reali da fare. |
 | Obiettivi e analytics | Implementati con confini espliciti | Step 9, 9b, 9c e 9d integrati su main (PR #13, #41, #49, #55): obiettivi base, consistenza, risultato misurato, insiemi con sotto-obiettivi, link per tag, fattore "aiuta un obiettivo a rischio" nel punteggio del Planner (contratto `GoalSignals`, ADR 0002). Criteri composti annidati restano differiti. |

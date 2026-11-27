@@ -9,6 +9,8 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.error.map
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.Checklist_item
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
@@ -164,6 +166,8 @@ internal class SqlTaskRepository(
                 categoryId = details.categoryId,
                 tier = details.tier.name,
                 originalDueDate = originalDueAfter(current, details.dueDate),
+                context = details.context?.name,
+                energy = details.energy?.name,
                 updatedAt = now(),
                 id = id,
             )
@@ -273,6 +277,9 @@ internal class SqlTaskRepository(
             category_id = details.categoryId,
             tier = details.tier.name,
         )
+        if (details.context != null || details.energy != null) {
+            tasks.setContextEnergy(context = details.context?.name, energy = details.energy?.name, id = id)
+        }
         history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
         recordTask(id)
         return id
@@ -356,4 +363,6 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
         tier = Tier.fromStorage(tier),
         recurrenceId = recurrence_id,
         originalDueDate = original_due_date?.let(LocalDate::parse),
+        context = WorkContext.fromStorage(context),
+        energy = Energy.fromStorage(energy),
     )

@@ -67,6 +67,14 @@
     <string name="editor_title">Titolo</string>
     <string name="editor_notes">Note</string>
     <string name="editor_priority">Priorità</string>
+    <string name="editor_context">Dove si fa</string>
+    <string name="editor_context_any">Ovunque</string>
+    <string name="editor_energy">Energia che serve</string>
+    <string name="editor_energy_unset">Non so</string>
+    <string name="editor_energy_low">Poca</string>
+    <string name="editor_energy_medium">Media</string>
+    <string name="editor_energy_high">Molta</string>
+    <string name="editor_fit_hint">Se nel Planner dici dove sei e come stai, le attività adatte salgono e quelle che non puoi fare scendono.</string>
     <string name="editor_tier">Nel piano della giornata</string>
     <string name="editor_tier_hint">Se la giornata è troppo piena, il Planner lascia fuori prima le facoltative e non tocca le essenziali.</string>
     <string name="tier_essential">Essenziale</string>

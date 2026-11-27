@@ -54,11 +54,13 @@ import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.SwipeAction
 import it.matteopinna.myroutines.designsystem.component.SwipeActionRow
+import it.matteopinna.myroutines.designsystem.component.label
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.designsystem.theme.itemMotion
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
+import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskSection
 import it.matteopinna.myroutines.feature.tasks.domain.TaskView
@@ -128,6 +130,7 @@ fun TasksScreen(
                 onOpen = { selectedId = it.id },
                 onFilter = viewModel::setFilter,
                 onView = viewModel::setView,
+                onFit = viewModel::setFit,
                 onPick = viewModel::toggleSelected,
                 onStartSelecting = viewModel::startSelecting,
                 onSelectAll = viewModel::selectAll,
@@ -185,6 +188,7 @@ private fun TaskList(
     onOpen: (Task) -> Unit,
     onFilter: (TaskFilter?) -> Unit,
     onView: (TaskView) -> Unit,
+    onFit: (FitFilter) -> Unit,
     onPick: (Task) -> Unit,
     onStartSelecting: () -> Unit,
     onSelectAll: () -> Unit,
@@ -229,6 +233,7 @@ private fun TaskList(
             onOpen = onOpen,
             onFilter = onFilter,
             onView = onView,
+            onFit = onFit,
             onPick = onPick,
             onStartSelecting = onStartSelecting,
             onSwipeToggle = onSwipeToggle,
@@ -263,6 +268,7 @@ private fun TaskListContent(
     onOpen: (Task) -> Unit,
     onFilter: (TaskFilter?) -> Unit,
     onView: (TaskView) -> Unit,
+    onFit: (FitFilter) -> Unit,
     onPick: (Task) -> Unit,
     onStartSelecting: () -> Unit,
     onSwipeToggle: (Task) -> Unit,
@@ -298,6 +304,7 @@ private fun TaskListContent(
                 )
                 if (state != null && state.hasTasks) ViewRow(state.view, onView)
                 if (state != null) FilterRow(state, onFilter)
+                if (state != null) FitRow(state, onFit)
                 Spacer(Modifier.height(spacing.cardGap))
             }
         }
@@ -420,6 +427,34 @@ private fun FilterRow(state: TasksUiState, onFilter: (TaskFilter?) -> Unit) {
                 selected = state.filter == filter,
                 onClick = { onFilter(if (state.filter == filter) null else filter) },
                 label = { Text("#${tag.name}") },
+            )
+        }
+    }
+}
+
+/** Context and energy chips (spec §3 Context and Energy views), only for values some task has. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FitRow(state: TasksUiState, onFit: (FitFilter) -> Unit) {
+    if (state.contexts.isEmpty() && state.energies.isEmpty()) return
+    val fit = state.fit
+    FlowRow(
+        modifier = Modifier.padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        state.contexts.forEach { context ->
+            FilterChip(
+                selected = fit.context == context,
+                onClick = { onFit(fit.copy(context = context.takeIf { fit.context != it })) },
+                label = { Text(context.label()) },
+            )
+        }
+        state.energies.forEach { energy ->
+            FilterChip(
+                selected = fit.energy == energy,
+                onClick = { onFit(fit.copy(energy = energy.takeIf { fit.energy != it })) },
+                label = { Text(energy.label()) },
             )
         }
     }

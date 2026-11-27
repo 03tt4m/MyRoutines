@@ -1,6 +1,8 @@
 package it.matteopinna.myroutines.feature.calendar.domain.planner
 
 import it.matteopinna.myroutines.core.goals.GoalPush
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.daysUntil
@@ -87,6 +89,9 @@ data class Candidate(
     val inProgress: Boolean,
     /** The most urgent goal at risk or off track that this task helps, if any. */
     val goal: GoalPush? = null,
+    /** Where the task can be done and the energy it takes (spec §3 Context/energy), when set. */
+    val context: WorkContext? = null,
+    val energy: Energy? = null,
 ) {
     /** A block of time for [goal] itself, not a task (step 9d). */
     val forGoal: Boolean get() = goal != null && id == goalCandidateId(goal.goalId)
@@ -128,6 +133,25 @@ enum class Reason {
     OPTIONAL,
     GOAL_OFF_TRACK,
     GOAL_AT_RISK,
+    CONTEXT_HERE,
+    CONTEXT_ELSEWHERE,
+    ENERGY_FITS,
+    ENERGY_TOO_HIGH,
+}
+
+/**
+ * How the user is on a day and where they can be (spec §7 inputs: energy, context). Both are optional:
+ * an empty situation changes no score, so the Planner only uses what the user told it (spec §3).
+ */
+data class DaySituation(
+    val energy: Energy? = null,
+    val contexts: Set<WorkContext> = emptySet(),
+) {
+    val isSet: Boolean get() = energy != null || contexts.isNotEmpty()
+
+    companion object {
+        val NONE = DaySituation()
+    }
 }
 
 data class Factor(
@@ -157,7 +181,7 @@ data class Scored(
 
 /** Planner score (spec §7): separate from the manual priority, which is only one of its factors. */
 object PlannerScoring {
-    fun score(candidate: Candidate, day: LocalDate): Scored {
+    fun score(candidate: Candidate, day: LocalDate, situation: DaySituation = DaySituation.NONE): Scored {
         val factors = mutableListOf<Factor>()
         candidate.dueDate?.let { due ->
             val days = day.daysUntil(due)
@@ -191,8 +215,42 @@ object PlannerScoring {
             PlanTier.OPTIONAL -> factors += Factor(Reason.OPTIONAL, -20)
             PlanTier.TARGET -> Unit
         }
+        factors += fit(candidate, situation)
         return Scored(candidate, factors)
     }
+
+    /**
+     * Context and energy (spec §7 scoring): a task for where the user is today goes up, one for somewhere
+     * else goes down but stays visible; a task that takes more energy than the user has goes down by step,
+     * one that takes the same goes up a little. A lighter task on a strong day is neither.
+     */
+    private fun fit(candidate: Candidate, situation: DaySituation): List<Factor> =
+        buildList {
+            val context = candidate.context
+            if (context != null && situation.contexts.isNotEmpty()) {
+                add(
+                    if (context in situation.contexts) {
+                        Factor(Reason.CONTEXT_HERE, CONTEXT_HERE_POINTS)
+                    } else {
+                        Factor(Reason.CONTEXT_ELSEWHERE, CONTEXT_ELSEWHERE_POINTS)
+                    },
+                )
+            }
+            val needed = candidate.energy
+            val available = situation.energy
+            if (needed != null && available != null) {
+                val gap = needed.ordinal - available.ordinal
+                when {
+                    gap == 0 -> add(Factor(Reason.ENERGY_FITS, ENERGY_FITS_POINTS))
+                    gap > 0 -> add(Factor(Reason.ENERGY_TOO_HIGH, ENERGY_STEP_POINTS * gap))
+                }
+            }
+        }
+
+    private const val CONTEXT_HERE_POINTS = 10
+    private const val CONTEXT_ELSEWHERE_POINTS = -30
+    private const val ENERGY_FITS_POINTS = 10
+    private const val ENERGY_STEP_POINTS = -15
 }
 
 /** A block of the proposed plan. Times are minutes after midnight. */

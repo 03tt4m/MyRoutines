@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlan
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerScoring
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
@@ -69,6 +70,8 @@ data class PlannerUiState(
     val now: LocalDateTime,
     val profile: DayProfile,
     val availability: Availability,
+    /** Energy and places the user gave for the day (spec §7 inputs). */
+    val situation: DaySituation = DaySituation.NONE,
     val plan: DayPlan,
     /** Every candidate with its score, best first, and where the plan puts it. */
     val ranked: List<Pair<Scored, ProposedBlock?>>,
@@ -87,6 +90,7 @@ private data class DayData(
     val others: List<CalendarItem>,
     val profile: DayProfile,
     val availability: Availability,
+    val situation: DaySituation,
     /** Busy minutes of each of the next [Replanner.DAYS_AHEAD] days, for the replanning proposal. */
     val upcomingBusy: Map<LocalDate, List<IntRange>>,
 )
@@ -129,6 +133,7 @@ class PlannerViewModel(
                 source.observeProfile(selected).flatMapLatest { profile ->
                     source.observeAvailability(profile).map { profile to it }
                 }
+            val setup = combine(profileAndAvailability, source.observeSituation(selected), ::Pair)
             val from = selected.plus(1, DateTimeUnit.DAY)
             val to = selected.plus(Replanner.DAYS_AHEAD, DateTimeUnit.DAY)
             val upcoming =
@@ -141,10 +146,11 @@ class PlannerViewModel(
             combine(
                 events.observeBetween(selected, selected),
                 feed.observe(selected, selected, zone),
-                profileAndAvailability,
+                setup,
                 upcoming,
-            ) { list, others, (profile, availability), busy ->
-                DayData(list, others, profile, availability, busy)
+            ) { list, others, (profileAndAvailability, situation), busy ->
+                val (profile, availability) = profileAndAvailability
+                DayData(list, others, profile, availability, situation, busy)
             }
         }
 
@@ -192,7 +198,7 @@ class PlannerViewModel(
         val scored =
             candidates
                 .filter { it.id !in scheduledTasks && it.id !in excludedIds }
-                .map { PlannerScoring.score(it, day) }
+                .map { PlannerScoring.score(it, day, data.situation) }
         val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored)
         val byTask = plan.blocks.associateBy { it.scored.candidate.id }
         val proposal = plan.blocks.map { it.toItem(day) }
@@ -207,6 +213,7 @@ class PlannerViewModel(
             now = now,
             profile = data.profile,
             availability = data.availability,
+            situation = data.situation,
             plan = plan,
             ranked = scored.sortedByDescending { it.score }.map { it to byTask[it.candidate.id] },
             excluded = candidates.filter { it.id in excludedIds },
@@ -309,6 +316,11 @@ class PlannerViewModel(
     fun setProfile(profile: DayProfile) {
         val current = day.value
         viewModelScope.launch { source.setProfile(current, profile) }
+    }
+
+    fun setSituation(situation: DaySituation) {
+        val current = day.value
+        viewModelScope.launch { source.setSituation(current, situation) }
     }
 
     fun saveAvailability(profile: DayProfile, availability: Availability) {

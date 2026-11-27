@@ -103,9 +103,13 @@ import it.matteopinna.myroutines.feature.calendar.resources.profile_study
 import it.matteopinna.myroutines.feature.calendar.resources.profile_travel
 import it.matteopinna.myroutines.feature.calendar.resources.profile_workout
 import it.matteopinna.myroutines.feature.calendar.resources.reason_asap
+import it.matteopinna.myroutines.feature.calendar.resources.reason_context_elsewhere
+import it.matteopinna.myroutines.feature.calendar.resources.reason_context_here
 import it.matteopinna.myroutines.feature.calendar.resources.reason_due_soon
 import it.matteopinna.myroutines.feature.calendar.resources.reason_due_this_week
 import it.matteopinna.myroutines.feature.calendar.resources.reason_due_today
+import it.matteopinna.myroutines.feature.calendar.resources.reason_energy_fits
+import it.matteopinna.myroutines.feature.calendar.resources.reason_energy_too_high
 import it.matteopinna.myroutines.feature.calendar.resources.reason_essential
 import it.matteopinna.myroutines.feature.calendar.resources.reason_goal_at_risk
 import it.matteopinna.myroutines.feature.calendar.resources.reason_goal_off_track
@@ -154,6 +158,7 @@ fun PlannerScreen(
             if (current != null) {
                 DayBar(current, viewModel)
                 ProfileRow(current.profile, viewModel::setProfile, onEditAvailability = { editingAvailability = true })
+                SituationRow(current.situation, viewModel::setSituation)
                 Summary(
                     current,
                     onApply = viewModel::apply,
@@ -555,4 +560,8 @@ internal fun Reason.label(): StringResource =
         Reason.OPTIONAL -> Res.string.reason_optional
         Reason.GOAL_OFF_TRACK -> Res.string.reason_goal_off_track
         Reason.GOAL_AT_RISK -> Res.string.reason_goal_at_risk
+        Reason.CONTEXT_HERE -> Res.string.reason_context_here
+        Reason.CONTEXT_ELSEWHERE -> Res.string.reason_context_elsewhere
+        Reason.ENERGY_FITS -> Res.string.reason_energy_fits
+        Reason.ENERGY_TOO_HIGH -> Res.string.reason_energy_too_high
     }

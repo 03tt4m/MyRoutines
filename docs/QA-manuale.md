@@ -50,6 +50,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Step 13b: attività in ritardo fuori dal piano → proposta di giorno; Sposta così sposta; Non ora la nasconde fino a domani.
 - [ ] Step 19: trascina blocchi nel Planner (A tocco, W mouse).
 - [ ] Step 22: eventi Google occupano tempo; "libero" e calendari fuori dal Planner non lo tolgono.
+- [ ] Come stai e dove sei: energia e posti cambiano il punteggio solo delle attività con contesto o energia, il Perché mostra Si fa dove sei / Si fa altrove / Adatta alla tua energia / Chiede più energia; un secondo tocco toglie l'energia; il menu Dove sei resta aperto mentre spunti; cambiando giorno le scelte sono di quel giorno; su telefono stretto la riga va a capo senza tagli.
 
 ### 4.2 Settimana
 - [ ] Eventi Google presenti; pianificazione della settimana funziona.
@@ -60,6 +61,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 ### 4.4 Attività
 - [ ] Step 13: ripetizione: completa → nuova occorrenza; annulla; Salta questa volta; Non ripetere più.
 - [ ] Step 13: completare un'attività bloccata chiede conferma (motivo facoltativo).
+- [ ] Contesto ed energia: nell'editor imposta Dove si fa ed Energia che serve, chiudi e riapri (restano); nella lista compaiono i chip solo dei valori usati, filtrano da soli e insieme a vista e progetto/tag; la riga mostra posto ed energia; un'attività che si ripete passa i valori alla volta successiva; dopo la sync l'altro dispositivo li vede.
 - [ ] Step 2b viste: Pronte nasconde In attesa, Delegata, Bloccata, Sospesa, completate e attività con dipendenza obbligatoria aperta; In attesa mostra In attesa e Delegata; Bloccate mostra Bloccata e dipendenze obbligatorie aperte; finita la dipendenza l'attività passa a Pronte; vista vuota → messaggio; combinata con filtro progetto/tag; quattro segmenti leggibili su telefono stretto.
 - [ ] Step 13b: "Il secondo giovedì" e "L'ultimo venerdì" scelti in base alla data nell'editor; mese senza quinto giovedì → ultimo.
 - [ ] Step 19 A: tieni premuto → selezione multipla; azioni di gruppo con conteggio e Annulla; swipe (completa/riapri, elimina).

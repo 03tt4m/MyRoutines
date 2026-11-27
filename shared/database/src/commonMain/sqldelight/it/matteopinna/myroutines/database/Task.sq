@@ -3,6 +3,7 @@
 -- tier (spec §7): ESSENTIAL is protected by the Planner, OPTIONAL is the first to go, TARGET in between.
 -- recurrence_id and occurrence_date (step 13): the series the task is one occurrence of, and the day of that
 -- occurrence. original_due_date: the deadline before the first rescheduling, kept for history (spec §3 Overdue).
+-- context and energy (spec §3 Context/energy): optional, names of WorkContext and Energy in shared/core.
 CREATE TABLE task (
     id TEXT NOT NULL PRIMARY KEY,
     parent_id TEXT REFERENCES task(id),
@@ -27,7 +28,9 @@ CREATE TABLE task (
     tier TEXT NOT NULL DEFAULT 'TARGET',
     recurrence_id TEXT REFERENCES task_recurrence(id),
     occurrence_date TEXT,
-    original_due_date TEXT
+    original_due_date TEXT,
+    context TEXT,
+    energy TEXT
 );
 
 CREATE INDEX task_active ON task(deleted_at, parent_id, state, due_date);
@@ -65,11 +68,16 @@ INSERT INTO task(
     recurrence_id, occurrence_date
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
+-- Context and energy of a row just inserted, in the same transaction: no new version.
+setContextEnergy:
+UPDATE task SET context = :context, energy = :energy WHERE id = :id;
+
 updateDetails:
 UPDATE task SET
     title = :title, notes = :notes, priority = :priority, asap = :asap, due_date = :dueDate,
     hard_deadline = :hardDeadline, planned_date = :plannedDate, estimate_minutes = :estimateMinutes,
     project_id = :projectId, category_id = :categoryId, tier = :tier, original_due_date = :originalDueDate,
+    context = :context, energy = :energy,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
@@ -114,7 +122,7 @@ WHERE deleted_at IS NULL AND state NOT IN ('CANCELLED', 'ARCHIVED') AND (
 -- Tasks the Planner can schedule: open, actionable, not parents of open subtasks.
 selectPlannable:
 SELECT t.id, t.title, t.state, t.priority, t.asap, t.due_date, t.hard_deadline, t.planned_date,
-    t.estimate_minutes, t.tier, t.project_id, t.created_at
+    t.estimate_minutes, t.tier, t.project_id, t.created_at, t.context, t.energy
 FROM task t
 WHERE t.deleted_at IS NULL AND t.state IN ('TODO', 'PLANNED', 'IN_PROGRESS')
     AND NOT EXISTS (

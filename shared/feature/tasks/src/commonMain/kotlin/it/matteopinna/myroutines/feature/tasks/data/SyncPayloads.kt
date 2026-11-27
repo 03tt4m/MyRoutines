@@ -27,7 +27,7 @@ internal object SyncPayloads {
 
     /**
      * 2: tasks carry projectId and categoryId; projects, categories and tags added. 3: task tier.
-     * 4: series and dependencies.
+     * 4: series and dependencies. 5: task context and energy.
      */
     const val VERSION = TaskSync.PAYLOAD_VERSION
 

@@ -1,0 +1,2 @@
+- Attività: puoi dire dove si fa un'attività (Casa, Università, Palestra, Biblioteca, Al computer, Al telefono, Online, Senza rete) e quanta energia chiede. Nella lista le filtri per posto ed energia.
+- Planner: in Come stai e dove sei indichi l'energia di oggi e dove sei; le attività adatte salgono, quelle per altri posti o troppo faticose scendono, e il Perché lo spiega.

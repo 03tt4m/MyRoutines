@@ -4,11 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.Selection
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.BatchPreview
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
+import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
@@ -49,6 +52,10 @@ data class TasksUiState(
     val tags: List<Label> = emptyList(),
     val filter: TaskFilter? = null,
     val view: TaskView = TaskView.ALL,
+    val fit: FitFilter = FitFilter(),
+    /** Contexts and energy levels some task has: the only ones worth a chip. */
+    val contexts: List<WorkContext> = emptyList(),
+    val energies: List<Energy> = emptyList(),
     /** At least one task exists, whatever the view and the filter show. */
     val hasTasks: Boolean = sections.isNotEmpty(),
     val selection: Selection = Selection.NONE,
@@ -76,6 +83,7 @@ class TasksViewModel(
 
     private val filter = MutableStateFlow<TaskFilter?>(null)
     private val view = MutableStateFlow(TaskView.ALL)
+    private val fit = MutableStateFlow(FitFilter())
     private val selection = MutableStateFlow(Selection.NONE)
     private val preview = MutableStateFlow<BatchPreview?>(null)
 
@@ -84,9 +92,9 @@ class TasksViewModel(
             repository.observeTopLevel(),
             projects.observeAll(),
             labels.observeTags(),
-            combine(filter, view, ::Pair),
+            combine(filter, view, fit, ::Triple),
             combine(selection, preview, ::Pair),
-        ) { tasks, all, tags, (current, shownView), (picked, pending) ->
+        ) { tasks, all, tags, (current, shownView, chosenFit), (picked, pending) ->
             val today = clock.today()
             val open = all.filter { it.state.isOpen }
             // A filter on something deleted meanwhile shows everything again.
@@ -102,7 +110,8 @@ class TasksViewModel(
                     is TaskFilter.ByTag -> tasks.filter { task -> task.tags.any { it.id == valid.id } }
                     null -> tasks
                 }
-            val sections = groupTasks(shown.filter(shownView::includes), today)
+            val validFit = chosenFit.validFor(tasks)
+            val sections = groupTasks(shown.filter { shownView.includes(it) && validFit.includes(it) }, today)
             val visible = sections.values.flatMapTo(mutableSetOf()) { list -> list.map { it.id } }
             TasksUiState(
                 today = today,
@@ -111,6 +120,9 @@ class TasksViewModel(
                 tags = tags,
                 filter = valid,
                 view = shownView,
+                fit = validFit,
+                contexts = WorkContext.entries.filter { value -> tasks.any { it.context == value } },
+                energies = Energy.entries.filter { value -> tasks.any { it.energy == value } },
                 hasTasks = tasks.isNotEmpty(),
                 // Tasks that left the list (deleted, filtered out) leave the selection too.
                 selection = picked.retainOnly(visible),
@@ -124,6 +136,10 @@ class TasksViewModel(
 
     fun setView(value: TaskView) {
         view.value = value
+    }
+
+    fun setFit(value: FitFilter) {
+        fit.value = value
     }
 
     fun startSelecting() {
