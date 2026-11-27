@@ -462,6 +462,50 @@ class GoogleCalendarSyncTest {
         }
 
     @Test
+    fun seriesTimesMoveTheWholeSeriesOnItsOwnDays() =
+        runTest {
+            google.put("m", timed("Corso", "2026-11-28T10:00:00Z", "2026-11-28T11:00:00Z"))
+            val occurrence = { day: String ->
+                timed("Corso", "2026-11-${day}T10:00:00Z", "2026-11-${day}T11:00:00Z") +
+                    mapOf("recurringEventId" to JsonPrimitive("m"))
+            }
+            google.put("m_1", occurrence("28"))
+            google.put("m_2", occurrence("29"))
+            sync.run()
+            allowWriting()
+            val rows = queries.selectAllEventsForTest().executeAsList()
+            val first = rows.first { it.google_id == "m_1" }
+            val hour = 3_600_000L
+
+            // The occurrence of the 29th moves to 11:30-13:00 for the whole series.
+            val second = rows.first { it.google_id == "m_2" }
+            queries.updateSeriesLocal("Corso", "", "", second.id, clock.millis + 1, second.calendar_id, "m")
+            queries.setSeriesOccurrenceTimes(second.start_at + hour + hour / 2, second.start_at + 3 * hour, second.id)
+            queries.shiftSeriesLocal(
+                hour + hour / 2,
+                hour + hour / 2,
+                clock.millis + 1,
+                second.calendar_id,
+                "m",
+                second.id,
+            )
+            val shifted = assertNotNull(queries.selectGoogleEvent(first.id).executeAsOneOrNull())
+            assertEquals(first.start_at + hour + hour / 2, shifted.start_at)
+            assertEquals(shifted.start_at + hour + hour / 2, shifted.end_at)
+
+            val report = sync.run()
+
+            assertEquals(1, report.uploaded)
+            val master = google.event("m")!!
+            // Same first day, new time of day and length.
+            assertEquals(
+                "2026-11-28T11:30:00Z",
+                (master["start"] as JsonObject)["dateTime"]!!.jsonPrimitive.content,
+            )
+            assertEquals("2026-11-28T13:00:00Z", (master["end"] as JsonObject)["dateTime"]!!.jsonPrimitive.content)
+        }
+
+    @Test
     fun localDeleteIsSentAndTheRowGoes() =
         runTest {
             google.put("a", timed("Dentista", "2026-11-28T10:00:00Z", "2026-11-28T11:00:00Z"))

@@ -225,7 +225,11 @@ private fun GoogleFields(draft: CalendarEvent, event: GoogleEvent?, viewModel: G
             Hint(stringResource(if (wholeSeries) Res.string.google_series_hint else Res.string.google_occurrence))
         }
     }
-    if (!wholeSeries) TimesCard(draft, viewModel)
+    if (!wholeSeries) {
+        TimesCard(draft, viewModel)
+    } else if (!draft.allDay) {
+        TimesCard(draft, viewModel, series = true)
+    }
     EditorCard {
         OutlinedTextField(
             value = draft.location,
@@ -245,22 +249,26 @@ private fun GoogleFields(draft: CalendarEvent, event: GoogleEvent?, viewModel: G
     event?.link?.let { OpenInGoogle(it) }
 }
 
+/** Times of the event. With [series] they are the times of day of a whole series: no all-day switch, no dates. */
 @Composable
-private fun TimesCard(draft: CalendarEvent, viewModel: GoogleEventEditorViewModel) {
+private fun TimesCard(draft: CalendarEvent, viewModel: GoogleEventEditorViewModel, series: Boolean = false) {
     EditorCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(Res.string.event_all_day),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(checked = draft.allDay, onCheckedChange = viewModel::setAllDay)
+        if (!series) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(Res.string.event_all_day),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(checked = draft.allDay, onCheckedChange = viewModel::setAllDay)
+            }
         }
         DateTimeRow(
             label = stringResource(Res.string.event_start),
             date = draft.startDate,
             time = draft.startTime,
             today = viewModel.today,
+            dateEditable = !series,
             onChange = viewModel::setStart,
         )
         DateTimeRow(
@@ -268,6 +276,7 @@ private fun TimesCard(draft: CalendarEvent, viewModel: GoogleEventEditorViewMode
             date = draft.endDate,
             time = draft.endTime,
             today = viewModel.today,
+            dateEditable = !series,
             onChange = viewModel::setEnd,
         )
     }
