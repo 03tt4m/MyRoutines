@@ -6,6 +6,7 @@ import io.ktor.client.engine.mock.MockRequestHandler
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import it.matteopinna.myroutines.database.sync.SyncRow
@@ -96,6 +97,25 @@ class FirestoreCloudStoreTest {
             val error = "{\"error\":{\"status\":\"RESOURCE_EXHAUSTED\"}}"
             val store = store { respond(error, HttpStatusCode.TooManyRequests, json) }
             assertFailsWith<CloudException.QuotaExceeded> { store.pull("u1", "tok", null, 10) }
+        }
+
+    @Test
+    fun removeDeviceDeletesOnlyItsDirectoryDocument() =
+        runTest {
+            var method: HttpMethod? = null
+            var url = ""
+            val store =
+                store { request ->
+                    method = request.method
+                    url = request.url.toString()
+                    respond("", HttpStatusCode.NoContent, json)
+                }
+
+            store.removeDevice("u1", "tok", "device-1")
+            store.removeDevice("u1", "tok", "device-1")
+
+            assertEquals(HttpMethod.Delete, method)
+            assertTrue(url.endsWith("/projects/demo/databases/(default)/documents/users/u1/devices/device-1"))
         }
 
     private fun store(handler: MockRequestHandler) =

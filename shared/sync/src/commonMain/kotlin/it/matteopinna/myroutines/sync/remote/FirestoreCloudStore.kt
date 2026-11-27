@@ -144,6 +144,13 @@ class FirestoreCloudStore(
         }
     }
 
+    override suspend fun removeDevice(uid: String, token: String, deviceId: String) {
+        http.jsonCall(
+            HttpMethod.Delete,
+            "$API/$root/users/$uid/$DEVICES/$deviceId",
+        ) { bearerAuth(token) }
+    }
+
     internal companion object {
         const val API = "https://firestore.googleapis.com/v1"
         const val ROWS = "rows"

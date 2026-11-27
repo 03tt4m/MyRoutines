@@ -28,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,6 +47,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.engine.SyncProblem
 import it.matteopinna.myroutines.sync.engine.SyncStatus
+import it.matteopinna.myroutines.sync.remote.CloudDevice
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.sync_all_sent
 import it.matteopinna.myroutines.sync.resources.sync_cancel
@@ -55,7 +57,11 @@ import it.matteopinna.myroutines.sync.resources.sync_conflict_parent
 import it.matteopinna.myroutines.sync.resources.sync_conflict_remote
 import it.matteopinna.myroutines.sync.resources.sync_conflicts_hint
 import it.matteopinna.myroutines.sync.resources.sync_conflicts_title
+import it.matteopinna.myroutines.sync.resources.sync_device_remove
+import it.matteopinna.myroutines.sync.resources.sync_device_remove_text
+import it.matteopinna.myroutines.sync.resources.sync_device_remove_title
 import it.matteopinna.myroutines.sync.resources.sync_device_seen
+import it.matteopinna.myroutines.sync.resources.sync_device_short_id
 import it.matteopinna.myroutines.sync.resources.sync_devices
 import it.matteopinna.myroutines.sync.resources.sync_devices_error
 import it.matteopinna.myroutines.sync.resources.sync_devices_show
@@ -103,9 +109,11 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
     val signingIn by viewModel.signingIn.collectAsStateWithLifecycle()
     val devices by viewModel.devices.collectAsStateWithLifecycle()
+    val removingDeviceId by viewModel.removingDeviceId.collectAsStateWithLifecycle()
     val google = rememberGoogleSignIn(config)
     ShowMessages(viewModel.messages.messages)
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    var deviceToRemove by remember { mutableStateOf<CloudDevice?>(null) }
     val spacing = AppTheme.spacing
 
     Column(
@@ -180,7 +188,15 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Card { DeviceList(devices, viewModel.deviceId, viewModel::loadDevices) }
+            Card {
+                DeviceList(
+                    devices,
+                    viewModel.deviceId,
+                    removingDeviceId,
+                    viewModel::loadDevices,
+                    { deviceToRemove = it },
+                )
+            }
         }
     }
 
@@ -198,6 +214,34 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
             dismissButton = {
                 TextButton(
                     onClick = { confirmSignOut = false },
+                ) { Text(stringResource(Res.string.sync_cancel)) }
+            },
+        )
+    }
+
+    deviceToRemove?.let { device ->
+        AlertDialog(
+            onDismissRequest = { if (removingDeviceId == null) deviceToRemove = null },
+            title = { Text(stringResource(Res.string.sync_device_remove_title, device.name)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.sync_device_remove_text))
+                    Hint(stringResource(Res.string.sync_device_short_id, device.id.takeLast(6)))
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = removingDeviceId == null,
+                    onClick = {
+                        viewModel.removeDevice(device)
+                        deviceToRemove = null
+                    },
+                ) { Text(stringResource(Res.string.sync_device_remove)) }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = removingDeviceId == null,
+                    onClick = { deviceToRemove = null },
                 ) { Text(stringResource(Res.string.sync_cancel)) }
             },
         )
@@ -311,7 +355,13 @@ private fun ConflictRow(conflict: SyncConflict, tableLabel: String, onRestore: (
 }
 
 @Composable
-private fun DeviceList(state: DevicesState, thisDevice: String, onLoad: () -> Unit) {
+private fun DeviceList(
+    state: DevicesState,
+    thisDevice: String,
+    removingDeviceId: String?,
+    onLoad: () -> Unit,
+    onRemove: (CloudDevice) -> Unit,
+) {
     when (state) {
         DevicesState.Hidden -> {
             TextButton(onClick = onLoad) { Text(stringResource(Res.string.sync_devices_show)) }
@@ -328,18 +378,35 @@ private fun DeviceList(state: DevicesState, thisDevice: String, onLoad: () -> Un
 
         is DevicesState.Loaded -> {
             state.devices.forEach { device ->
-                Column {
-                    val suffix =
-                        if (device.id ==
-                            thisDevice
-                        ) {
-                            " (" + stringResource(Res.string.sync_this_device) + ")"
-                        } else {
-                            ""
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        val suffix =
+                            if (device.id ==
+                                thisDevice
+                            ) {
+                                " (" + stringResource(Res.string.sync_this_device) + ")"
+                            } else {
+                                ""
+                            }
+                        Text(device.name + suffix, style = MaterialTheme.typography.bodyLarge)
+                        val seen = device.lastSyncAt?.let { stringResource(Res.string.sync_device_seen, dateTime(it)) }
+                        Hint(listOfNotNull(device.platform.ifBlank { null }, seen).joinToString(" · "))
+                        if (state.devices.count { it.name == device.name } > 1) {
+                            Hint(stringResource(Res.string.sync_device_short_id, device.id.takeLast(6)))
                         }
-                    Text(device.name + suffix, style = MaterialTheme.typography.bodyLarge)
-                    val seen = device.lastSyncAt?.let { stringResource(Res.string.sync_device_seen, dateTime(it)) }
-                    Hint(listOfNotNull(device.platform.ifBlank { null }, seen).joinToString(" · "))
+                    }
+                    if (device.id != thisDevice) {
+                        TextButton(
+                            enabled = removingDeviceId == null,
+                            onClick = { onRemove(device) },
+                        ) {
+                            if (removingDeviceId == device.id) {
+                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            } else {
+                                Text(stringResource(Res.string.sync_device_remove))
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -19,7 +19,9 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SyncCoordinatorTest {
     private class MemoryStore(
@@ -47,6 +49,8 @@ class SyncCoordinatorTest {
         override suspend fun registerDevice(uid: String, token: String, device: CloudDevice) = throw error
 
         override suspend fun devices(uid: String, token: String): List<CloudDevice> = throw error
+
+        override suspend fun removeDevice(uid: String, token: String, deviceId: String) = throw error
     }
 
     private object SilentLogger : Logger {
@@ -99,5 +103,40 @@ class SyncCoordinatorTest {
             val coordinator = coordinator(this, BrokenCloud(CloudException.QuotaExceeded()))
             assertEquals(SyncProblem.QUOTA, coordinator.syncOnce())
             assertEquals(SyncProblem.QUOTA, coordinator.syncOnce())
+        }
+
+    @Test
+    fun signingOutRemovesThisDeviceFromTheDirectory() =
+        runTest {
+            val cloud = FakeCloud()
+            cloud.registerDevice("user-1", "token", CloudDevice("phone-1", "phone", "Test", 1))
+            val coordinator = coordinator(this, cloud)
+
+            assertTrue(coordinator.signOut())
+
+            assertTrue(cloud.devices.isEmpty())
+            assertNull(coordinator.status.value.account)
+        }
+
+    @Test
+    fun signingOutStillCompletesWhenTheDeviceCannotBeRemoved() =
+        runTest {
+            val coordinator = coordinator(this, BrokenCloud(CloudException.Offline(RuntimeException())))
+
+            assertFalse(coordinator.signOut())
+
+            assertNull(coordinator.status.value.account)
+        }
+
+    @Test
+    fun aSignedInDeviceCanRemoveAnotherDirectoryEntry() =
+        runTest {
+            val cloud = FakeCloud()
+            cloud.registerDevice("user-1", "token", CloudDevice("old-device", "Old PC", "Windows", 1))
+            val coordinator = coordinator(this, cloud)
+
+            coordinator.removeDevice("old-device")
+
+            assertTrue(cloud.devices.isEmpty())
         }
 }

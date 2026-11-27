@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -116,15 +117,36 @@ class SyncCoordinator(
     }
 
     /** Ends the session here. Local data stays; the next sign-in merges it with the cloud. */
-    suspend fun signOut() {
+    suspend fun signOut(): Boolean =
         mutex.withLock {
+            val deviceRemoved =
+                if (auth.account.value == null) {
+                    true
+                } else {
+                    try {
+                        withTimeoutOrNull(DEVICE_DIRECTORY_CLEANUP_TIMEOUT_MS) {
+                            engine.removeDevice(rows.deviceId())
+                            true
+                        } == true
+                    } catch (error: kotlinx.coroutines.CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        logger.warn(TAG, "Could not remove this device from the cloud list: ${error.message}")
+                        false
+                    }
+                }
+            if (!deviceRemoved) logger.warn(TAG, "Device directory cleanup did not finish before sign out")
             auth.signOut()
             rows.forget()
             _status.update { SyncStatus(configured = config.isComplete) }
+            deviceRemoved
         }
-    }
 
     suspend fun devices(): List<CloudDevice> = engine.devices()
+
+    suspend fun removeDevice(deviceId: String) {
+        mutex.withLock { engine.removeDevice(deviceId) }
+    }
 
     /**
      * One pass for a background job (WorkManager). Waits for a pass already running, respects the quota pause.
@@ -215,5 +237,6 @@ class SyncCoordinator(
         const val BASE_RETRY_MS = 60_000L
         const val MAX_RETRY_MS = 30 * 60 * 1000L
         const val MAX_SHIFT = 5
+        const val DEVICE_DIRECTORY_CLEANUP_TIMEOUT_MS = 5_000L
     }
 }

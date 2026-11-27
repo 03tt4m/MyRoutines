@@ -13,8 +13,11 @@ import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncStatus
 import it.matteopinna.myroutines.sync.remote.CloudDevice
 import it.matteopinna.myroutines.sync.resources.Res
+import it.matteopinna.myroutines.sync.resources.sync_device_remove_failed
+import it.matteopinna.myroutines.sync.resources.sync_device_removed
 import it.matteopinna.myroutines.sync.resources.sync_restored
 import it.matteopinna.myroutines.sync.resources.sync_sign_in_failed
+import it.matteopinna.myroutines.sync.resources.sync_signed_out_device_not_removed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -58,6 +61,9 @@ class SyncViewModel(
     private val _devices = MutableStateFlow<DevicesState>(DevicesState.Hidden)
     val devices: StateFlow<DevicesState> = _devices.asStateFlow()
 
+    private val _removingDeviceId = MutableStateFlow<String?>(null)
+    val removingDeviceId: StateFlow<String?> = _removingDeviceId.asStateFlow()
+
     val deviceId: String get() = rows.deviceId()
 
     fun signIn(google: GoogleSignIn) {
@@ -87,8 +93,9 @@ class SyncViewModel(
 
     fun signOut() {
         viewModelScope.launch {
-            withContext(dispatchers.io) { coordinator.signOut() }
+            val removed = withContext(dispatchers.io) { coordinator.signOut() }
             _devices.value = DevicesState.Hidden
+            if (!removed) messages.send(UserMessage(Res.string.sync_signed_out_device_not_removed))
         }
     }
 
@@ -103,6 +110,24 @@ class SyncViewModel(
                 } catch (_: Exception) {
                     DevicesState.Failed
                 }
+        }
+    }
+
+    fun removeDevice(device: CloudDevice) {
+        if (_removingDeviceId.value != null || device.id == deviceId) return
+        _removingDeviceId.value = device.id
+        viewModelScope.launch {
+            try {
+                withContext(dispatchers.io) { coordinator.removeDevice(device.id) }
+                messages.send(UserMessage(Res.string.sync_device_removed))
+                loadDevices()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                messages.send(UserMessage(Res.string.sync_device_remove_failed))
+            } finally {
+                _removingDeviceId.value = null
+            }
         }
     }
 

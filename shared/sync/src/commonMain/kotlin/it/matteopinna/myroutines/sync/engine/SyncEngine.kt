@@ -67,6 +67,12 @@ class SyncEngine(
         return cloud.devices(account.uid, auth.idToken())
     }
 
+    suspend fun removeDevice(deviceId: String) {
+        val account = auth.account.value ?: throw CloudException.SignedOut("No account")
+        cloud.removeDevice(account.uid, auth.idToken(), deviceId)
+        if (deviceId == rows.deviceId()) lastDeviceUpdate = null
+    }
+
     private suspend fun download(uid: String, token: String, state: SyncProgress?): Download {
         var cursor =
             state?.let { saved ->

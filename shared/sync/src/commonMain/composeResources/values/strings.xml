@@ -38,6 +38,13 @@
     <string name="sync_devices_error">Non riesco a leggere l\'elenco dei dispositivi adesso.</string>
     <string name="sync_this_device">questo dispositivo</string>
     <string name="sync_device_seen">ultima sincronizzazione %1$s</string>
+    <string name="sync_device_remove">Rimuovi dalla lista</string>
+    <string name="sync_device_remove_title">Rimuovere %1$s?</string>
+    <string name="sync_device_remove_text">Rimuove solo la voce dall'elenco. Non esegue il logout e non cancella i dati. Se il dispositivo è ancora collegato, può ricomparire alla prossima registrazione periodica.</string>
+    <string name="sync_device_short_id">ID %1$s</string>
+    <string name="sync_device_removed">Dispositivo rimosso dall'elenco</string>
+    <string name="sync_device_remove_failed">Non riesco a rimuovere il dispositivo. Controlla la connessione e riprova.</string>
+    <string name="sync_signed_out_device_not_removed">Sei uscito, ma non sono riuscito a rimuovere il dispositivo dall'elenco. Puoi rimuoverlo da un altro dispositivo collegato.</string>
     <string name="sync_untitled">Senza titolo</string>
     <string name="calendar_title">Google Calendar</string>
     <string name="calendar_not_configured">Questa versione dell\'app non ha il collegamento a Google configurato.</string>

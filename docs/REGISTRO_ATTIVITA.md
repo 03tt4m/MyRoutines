@@ -10,9 +10,9 @@ Registro delle attività concluse e da fare. Ogni voce indica il proprio autore 
 - **2026-11-27 — Codex (GPT-6):** controlli locali passati con Gradle 9.7.0 e JDK 25: `spotlessCheck`, `desktopTest`, `:apps:desktop:createDistributable`, `:apps:desktop:packageMsi`, `:apps:android:assembleDebug` e `-p build-logic test`. Build e test hanno prodotto solo avvisi/deprecazioni già presenti.
 - **Integrate — Codex:** PR #43, #44 e #46; il segnale realtime introdotto dalla #46 è presente su `main`. Prova manuale tra dispositivi con RTDB configurato ancora da eseguire (vedi `docs/STATO.md`).
 - **Integrata — Claude:** step 22e, PR #56, copia degli eventi interni su Google Calendar. Implementati calendario di destinazione e ordine dei dispositivi nelle impostazioni condivise, elezione a cascata dopo il timeout (24 ore predefinite), ID Google deterministici e legami sincronizzati; migrazione `18.sqm` (DB 19). Verifiche automatiche: `GoogleCopierTest`, `EventCopiesTest`, `CopyElectionTest`. Prova manuale in `docs/STATO.md`.
+- **2026-11-27 — Codex (GPT-6):** aggiunta la pulizia dell'elenco dei dispositivi collegati. Il logout prova a rimuovere la voce corrente; gli altri dispositivi si possono rimuovere manualmente. La rimozione non disconnette sessioni né cancella dati; nomi uguali sono ammessi e disambiguati con l'ID. Nessuno storico delle rimozioni. Verifiche locali: `spotlessCheck`, `desktopTest`, `:apps:android:assembleDebug`.
 
 ## Da fare
 
 - **Autore/referente: Matteo, da assegnare —** selezionare il prossimo gruppo e fare QA locale dei flussi pendenti indicati in `docs/STATO.md`, inclusi sync, realtime, notifiche, Google Calendar, widget e funzioni Windows; registrare prove ed esiti.
-- **Autore/referente: Matteo, da assegnare —** definire criteri e comportamento di sicurezza per la revoca dei dispositivi; valutare compatibilità dati e ADR prima dell'implementazione.
 - **Autore/referente: Matteo, da assegnare —** definire semantica offline e multi-dispositivo per avvio, pausa, stop e conflitti del timer, poi pianificare l'implementazione.

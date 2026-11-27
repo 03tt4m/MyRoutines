@@ -31,4 +31,7 @@ interface CloudStore {
     suspend fun registerDevice(uid: String, token: String, device: CloudDevice)
 
     suspend fun devices(uid: String, token: String): List<CloudDevice>
+
+    /** Removes only the device's directory entry; this does not sign it out or revoke its session. */
+    suspend fun removeDevice(uid: String, token: String, deviceId: String)
 }

@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.database.sync.ConflictReason
 import it.matteopinna.myroutines.database.sync.ConflictSide
 import it.matteopinna.myroutines.database.sync.RemoteChange
 import it.matteopinna.myroutines.database.sync.SyncRow
+import it.matteopinna.myroutines.sync.remote.CloudDevice
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
@@ -241,6 +242,48 @@ class SyncEngineTest {
                 cloud.devices.values
                     .single()
                     .name,
+            )
+        }
+
+    @Test
+    fun removingADeviceDeletesOnlyItsDirectoryEntry() =
+        runTest {
+            phone.engine.run()
+            pc.engine.run()
+            val phoneId = phone.rows.deviceId()
+            val pcId = pc.rows.deviceId()
+
+            pc.engine.removeDevice(phoneId)
+
+            assertEquals(setOf(pcId), cloud.devices.keys)
+        }
+
+    @Test
+    fun anActiveDeviceCanReappearWhenItRegistersAgain() =
+        runTest {
+            pc.engine.run()
+            val pcId = pc.rows.deviceId()
+            phone.engine.removeDevice(pcId)
+            assertTrue(pcId !in cloud.devices)
+
+            clock.millis += 6 * 60 * 60 * 1000
+            pc.engine.run()
+
+            assertTrue(pcId in cloud.devices)
+        }
+
+    @Test
+    fun devicesWithTheSameNameRemainSeparateEntries() =
+        runTest {
+            cloud.registerDevice("user-1", "token", CloudDevice("phone-a", "Pixel", "Android", 1))
+            cloud.registerDevice("user-1", "token", CloudDevice("phone-b", "Pixel", "Android", 2))
+
+            assertEquals(
+                setOf("phone-a", "phone-b"),
+                phone.engine
+                    .devices()
+                    .map { it.id }
+                    .toSet(),
             )
         }
 }
