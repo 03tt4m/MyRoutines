@@ -6,13 +6,14 @@ import android.widget.RemoteViews
 import it.matteopinna.myroutines.android.R
 import it.matteopinna.myroutines.android.quick.QuickActionReceiver
 import it.matteopinna.myroutines.android.quick.QuickIntents
+import it.matteopinna.myroutines.feature.tasks.domain.InboxSource
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 
 internal object TodayWidget {
     fun views(context: Context, agenda: List<Task>, rows: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_today)
         views.setOnClickPendingIntent(R.id.widget_root, QuickIntents.openApp(context))
-        views.setOnClickPendingIntent(R.id.today_add, QuickIntents.capture(context))
+        views.setOnClickPendingIntent(R.id.today_add, QuickIntents.capture(context, InboxSource.ANDROID_WIDGET))
         views.setTextViewText(
             R.id.today_count,
             if (agenda.isEmpty()) "" else context.getString(R.string.widget_today_count, agenda.size),
