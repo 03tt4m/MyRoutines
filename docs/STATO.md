@@ -77,7 +77,6 @@ Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali
 
 ## Test manuali pendenti (Matteo)
 
-- Formato delle notifiche di ritardo (Codex): provare riepilogo e notifica singola, apertura diretta dell'attività, azione Completa su Android, ore di silenzio e caso senza attività in ritardo.
 
 - Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
 
@@ -86,6 +85,8 @@ Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali
 - Step 17 (Android): widget Oggi (spunta di un'attività, numero di righe al ridimensionamento), widget Timer (avvia Focus e cronometro, pausa, riprendi, ferma, tempo che scorre) e Annota; riquadri Timer, Focus e Annota nelle Impostazioni rapide; scorciatoie dal launcher (Annota, Cronometro, un Focus per preset, build debug compresa); condivisione di testo e link da un'altra app verso l'Inbox.
 - Step 18 (Windows): scorciatoie globali e rilevamento dei conflitti, avvio con il sistema (completo, tray, spento), chiusura configurabile, mini finestra di cattura e timer. Non provato su Windows reale.
 - Step 19: selezione multipla e azioni in blocco con annulla, swipe sulle righe su Android, drag di eventi e blocchi nel calendario e nel Planner, Ctrl+1..9, Ctrl+Z, Ctrl+/, lettore di schermo (TalkBack e Narrator), Riduci movimento.
+
+- Formato delle notifiche di ritardo (Codex): provare riepilogo e notifica singola, apertura diretta dell'attività, azione Completa su Android, ore di silenzio e caso senza attività in ritardo.
 
 ## Manuale d'uso
 
