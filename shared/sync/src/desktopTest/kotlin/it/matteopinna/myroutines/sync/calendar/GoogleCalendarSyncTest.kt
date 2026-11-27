@@ -426,6 +426,42 @@ class GoogleCalendarSyncTest {
         }
 
     @Test
+    fun seriesChangeGoesToTheSeriesAndShowsOnTheOtherOccurrences() =
+        runTest {
+            google.put("m", timed("Corso", "2026-11-28T10:00:00Z", "2026-11-28T11:00:00Z"))
+            val occurrence = { day: String ->
+                timed("Corso", "2026-11-${day}T10:00:00Z", "2026-11-${day}T11:00:00Z") +
+                    mapOf("recurringEventId" to JsonPrimitive("m"))
+            }
+            google.put("m_1", occurrence("28"))
+            google.put("m_2", occurrence("29"))
+            sync.run()
+            allowWriting()
+            val first = queries.selectAllEventsForTest().executeAsList().first { it.google_id == "m_1" }
+
+            queries.updateSeriesLocal(
+                "Corso di inglese",
+                "Aula 3",
+                "",
+                first.id,
+                clock.millis + 1,
+                first.calendar_id,
+                "m",
+            )
+            val other = queries.selectAllEventsForTest().executeAsList().first { it.google_id == "m_2" }
+            assertEquals("Corso di inglese", other.title)
+            assertNull(other.pending)
+
+            val report = sync.run()
+
+            assertEquals(1, report.uploaded)
+            assertEquals("Corso di inglese", google.event("m")!!["summary"]!!.jsonPrimitive.content)
+            assertEquals("Corso", google.event("m_1")!!["summary"]!!.jsonPrimitive.content)
+            val after = assertNotNull(queries.selectGoogleEvent(first.id).executeAsOneOrNull())
+            assertNull(after.pending)
+        }
+
+    @Test
     fun localDeleteIsSentAndTheRowGoes() =
         runTest {
             google.put("a", timed("Dentista", "2026-11-28T10:00:00Z", "2026-11-28T11:00:00Z"))

@@ -50,6 +50,7 @@ CREATE TABLE google_event (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     moved_from_calendar_id TEXT,
+    series INTEGER NOT NULL DEFAULT 0,
     UNIQUE (calendar_id, google_id)
 );
 
@@ -140,8 +141,18 @@ WHERE id = ?;
 updateLocal:
 UPDATE google_event
 SET title = ?, notes = ?, location = ?, start_at = ?, end_at = ?, start_date = ?, end_date = ?, time_zone = ?,
-    pending = ?, updated_at = ?
+    pending = ?, updated_at = ?, series = 0
 WHERE id = ?;
+
+-- Title, place and notes for the whole series: this occurrence carries the change to Google, the other cached
+-- occurrences without changes of their own show it at once.
+updateSeriesLocal:
+UPDATE google_event
+SET title = :title, notes = :notes, location = :location,
+    pending = CASE WHEN id = :id THEN 'UPDATE' ELSE pending END,
+    series = CASE WHEN id = :id THEN 1 ELSE series END,
+    updated_at = :updated_at
+WHERE calendar_id = :calendar_id AND recurring_id = :recurring_id AND (id = :id OR pending IS NULL);
 
 -- Moves the event to another calendar at once. An event already on Google remembers the calendar it is on
 -- there until the calendar sync moves it; going back to that calendar cancels the move.

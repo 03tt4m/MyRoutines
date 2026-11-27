@@ -142,6 +142,15 @@ internal class SqlGoogleEventRepository(
         }
     }
 
+    override suspend fun updateSeries(id: String, event: CalendarEvent): Outcome<Unit> {
+        event.validate()?.let { return Outcome.Failure(it) }
+        return database.write(dispatchers) {
+            val row = queries.selectGoogleEvent(id).executeAsOneOrNull() ?: throw missing(id)
+            val series = row.recurring_id ?: throw missing(id)
+            queries.updateSeriesLocal(event.title, event.notes, event.location, id, now(), row.calendar_id, series)
+        }
+    }
+
     override suspend fun delete(id: String): Outcome<Unit> =
         database.write(dispatchers) { queries.setPending(PENDING_DELETE, now(), id) }
 
