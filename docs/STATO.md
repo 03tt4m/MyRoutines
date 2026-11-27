@@ -6,7 +6,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 
 ## Lavoro in corso
 
-- **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; impostazione, test e manuale saranno aggiornati nella stessa PR.
+- **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; manuale e frammento di changelog sono aggiornati. CI e verifica manuale su Android restano da fare.
 - **Claude Code** — PR [#40](https://github.com/03tt4m/MyRoutines/pull/40): sincronizzazione Android in background; PR [#42](https://github.com/03tt4m/MyRoutines/pull/42): aggiornamento dello stato dopo i merge recenti.
 
 ## Fatto (su main)
@@ -76,6 +76,8 @@ Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali
 - Ambiente cloud: `scripts/cloud-setup.sh` va incollato in Project settings, ambiente, setup script. Installa SDK Android e un mirror Maven (`maven-central.storage-download.googleapis.com`) per i 429 di Maven Central. Dopo, `./gradlew :apps:android:assembleDebug` funziona in locale.
 
 ## Test manuali pendenti (Matteo)
+
+- Formato delle notifiche di ritardo (Codex): provare riepilogo e notifica singola, apertura diretta dell'attività, azione Completa su Android, ore di silenzio e caso senza attività in ritardo.
 
 - Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
 
