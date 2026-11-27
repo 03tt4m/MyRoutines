@@ -1,0 +1,1 @@
+- Manuale d'uso in `docs/manuale.md`: installazione, sezioni dell'app nell'ordine del menu, differenze tra Android e Windows, scorciatoie, backup e funzioni non ancora disponibili.

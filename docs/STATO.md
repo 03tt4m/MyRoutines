@@ -75,3 +75,7 @@ Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali
 - Step 17 (Android): widget Oggi (spunta di un'attività, numero di righe al ridimensionamento), widget Timer (avvia Focus e cronometro, pausa, riprendi, ferma, tempo che scorre) e Annota; riquadri Timer, Focus e Annota nelle Impostazioni rapide; scorciatoie dal launcher (Annota, Cronometro, un Focus per preset, build debug compresa); condivisione di testo e link da un'altra app verso l'Inbox.
 - Step 18 (Windows): scorciatoie globali e rilevamento dei conflitti, avvio con il sistema (completo, tray, spento), chiusura configurabile, mini finestra di cattura e timer. Non provato su Windows reale.
 - Step 19: selezione multipla e azioni in blocco con annulla, swipe sulle righe su Android, drag di eventi e blocchi nel calendario e nel Planner, Ctrl+1..9, Ctrl+Z, Ctrl+/, lettore di schermo (TalkBack e Narrator), Riduci movimento.
+
+## Manuale d'uso
+
+`docs/manuale.md` descrive l'app per chi la usa, sezione per sezione nell'ordine del menu. Chi chiude uno step che cambia qualcosa di visibile (sezione, menu, impostazione, scorciatoia, funzione che passa da "non disponibile" a disponibile) aggiorna il manuale nella stessa PR: la sezione della funzione, il percorso nel menu, l'indice, la tabella delle scorciatoie e la sezione 11 (Funzioni non ancora disponibili). Il manuale descrive solo ciò che c'è su main.

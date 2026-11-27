@@ -1,0 +1,484 @@
+# Manuale d'uso di MyRoutines
+
+Versione descritta: 0.1.0-alpha.2. Piattaforme: Android 15 o successivo, Windows 10 o successivo.
+
+Il manuale segue l'app: prima l'installazione e la struttura della navigazione, poi le sezioni nello stesso ordine del menu, infine le funzioni che stanno fuori dalle sezioni (widget Android, scorciatoie Windows). I percorsi si leggono così: Impostazioni > Promemoria e notifiche vuol dire aprire Impostazioni e cercare la sezione Promemoria e notifiche.
+
+Indicazioni sulle piattaforme: dove non c'è scritto niente, la funzione è uguale su Android e Windows. Le differenze sono segnate con "Android:" e "Windows:".
+
+## Indice
+
+1. [Installazione e primo avvio](#1-installazione-e-primo-avvio)
+2. [Come è fatta l'app](#2-come-è-fatta-lapp)
+3. [Principale](#3-principale)
+   - [Oggi](#31-oggi)
+   - [Inbox](#32-inbox)
+4. [Pianificazione](#4-pianificazione)
+   - [Planner](#41-planner)
+   - [Settimana](#42-settimana)
+   - [Revisione](#43-revisione)
+   - [Attività](#44-attività)
+   - [Progetti](#45-progetti)
+   - [Obiettivi](#46-obiettivi)
+   - [Calendario](#47-calendario)
+   - [Timer](#48-timer)
+   - [Routine](#49-routine)
+   - [Statistiche](#410-statistiche)
+5. [Strumenti](#5-strumenti)
+   - [Notifiche](#51-notifiche)
+   - [Impostazioni](#52-impostazioni)
+6. [Annotare, cercare, comandi](#6-annotare-cercare-comandi)
+7. [Android: widget, riquadri e condivisione](#7-android-widget-riquadri-e-condivisione)
+8. [Windows: tray, scorciatoie e mini finestra](#8-windows-tray-scorciatoie-e-mini-finestra)
+9. [Scorciatoie da tastiera](#9-scorciatoie-da-tastiera)
+10. [Dati, backup e privacy](#10-dati-backup-e-privacy)
+11. [Funzioni non ancora disponibili](#11-funzioni-non-ancora-disponibili)
+
+---
+
+## 1. Installazione e primo avvio
+
+Le versioni si scaricano dalla pagina Releases della repository GitHub. Ogni release contiene l'APK per Android, l'MSI e lo zip portatile per Windows, più le somme SHA-256 per controllare i file.
+
+Android:
+1. Scarica l'APK sul telefono e aprilo. Se il sistema lo chiede, consenti l'installazione da questa origine.
+2. Alla prima apertura concedi il permesso per le notifiche, altrimenti i promemoria non arrivano. I promemoria usano anche gli allarmi esatti e ripartono da soli dopo il riavvio del telefono.
+3. Gli aggiornamenti si installano sopra la versione precedente e conservano i dati.
+
+Windows:
+1. Esegui l'MSI. Aggiorna sul posto e conserva i dati. In alternativa decomprimi lo zip portatile.
+2. L'installer non è firmato, quindi SmartScreen mostra un avviso. Scegli Maggiori informazioni, poi Esegui comunque.
+
+Non serve nessun account: l'app funziona subito, senza registrazione e senza connessione.
+
+## 2. Come è fatta l'app
+
+Le sezioni hanno gli stessi nomi e lo stesso ordine su telefono e computer, divise in tre gruppi.
+
+| Gruppo | Sezioni, in ordine |
+|---|---|
+| Principale | Oggi, Inbox |
+| Pianificazione | Planner, Settimana, Revisione, Attività, Progetti, Obiettivi, Calendario, Timer, Routine, Statistiche |
+| Strumenti | Notifiche, Impostazioni |
+
+Android:
+- La barra in basso ha cinque voci: Oggi, Inbox, Attività, Timer, Menu.
+- Menu elenca tutte le sezioni nell'ordine della tabella. Quando sei in una sezione che non sta nella barra, la voce Menu resta evidenziata.
+- Due pulsanti fluttuanti sono sempre a portata: Cerca (la lente, piccola) e Annota (il più, grande). Spariscono durante un Focus.
+- Il gesto o il tasto indietro torna alla sezione precedente invece di chiudere l'app.
+
+Windows:
+- La barra laterale a sinistra elenca tutte le sezioni con le icone, divise per gruppo. Sotto i 1200 pixel di larghezza si restringe e mostra solo le icone.
+- In alto nella barra trovi Annota e Cerca (con Ctrl+K).
+- Esc torna alla sezione precedente.
+- Ctrl+1 ... Ctrl+9 aprono le prime nove sezioni nell'ordine della barra (da Oggi a Calendario).
+
+Durante un Focus (vedi [Timer](#48-timer)) la navigazione sparisce, così sullo schermo resta solo la sessione.
+
+Le azioni distruttive di gruppo (eliminare, completare, spostare più attività insieme) mostrano un avviso con la possibilità di annullare con un tocco. Su Windows vale anche Ctrl+Z.
+
+---
+
+## 3. Principale
+
+### 3.1 Oggi
+
+Percorso: Principale > Oggi. È la pagina iniziale, se non la cambi (Impostazioni > Home > Pagina iniziale).
+
+Mostra la giornata in blocchi, che puoi accendere, spegnere e riordinare:
+
+| Blocco | Cosa contiene |
+|---|---|
+| Inbox da smistare | Quante voci aspettano nell'Inbox, con accesso diretto |
+| Eventi | Gli eventi del calendario di oggi, con il pulsante Apri il calendario |
+| Routine | Le routine in programma oggi, con Avvia, Riprendi e Salta oggi |
+| Obiettivi | Gli obiettivi da seguire, con lo stato di avanzamento |
+| Attività | Da fare oggi: le attività in ritardo, quelle che scadono oggi e quelle segnate Appena possibile |
+
+Come cambiare i blocchi: Impostazioni > Home > Sezioni di Oggi. Per ogni blocco puoi spegnerlo e spostarlo su o giù.
+
+Toccare un'attività apre i suoi dettagli (vedi [Attività](#44-attività)). Se hai attività in ritardo e la gestione è impostata su Proponi di spostarle, in cima compare un riquadro con i pulsanti Sposta a oggi, A domani e Non ora.
+
+### 3.2 Inbox
+
+Percorso: Principale > Inbox.
+
+L'Inbox raccoglie tutto quello che annoti al volo. Serve a non perdere un'idea senza dover decidere subito dove metterla.
+
+- Per ogni voce: Trasforma in attività (la sposta tra le Attività) oppure Elimina.
+- Dopo un'eliminazione compare un avviso con Annulla.
+- Si riempie con Annota al volo (vedi [sezione 6](#6-annotare-cercare-comandi)), con il widget e i riquadri Android, con la condivisione da altre app e con la mini finestra su Windows.
+
+---
+
+## 4. Pianificazione
+
+### 4.1 Planner
+
+Percorso: Pianificazione > Planner. Si può impostare come pagina iniziale (Impostazioni > Home > Pagina iniziale).
+
+Il Planner propone come riempire una giornata con le attività aperte, tenendo conto del tempo libero.
+
+Due schede:
+- Piano: l'elenco delle attività con l'ora a cui sono proposte (Alle ...), il tempo libero, il tempo pianificabile e il tempo effettivamente messo nel piano. Se manca tempo lo dice (Mancano ...) e indica le attività Essenziali che non ci stanno.
+- Priorità: tutte le attività candidate con il punteggio. Il pulsante Perché spiega da cosa deriva (in ritardo, scade oggi, scadenza rigida, già iniziata, appena possibile, e così via).
+
+Comandi principali:
+- Tipo di giornata: Normale, Studio, Allenamento, Libera, Recupero, Poco tempo, In viaggio.
+- Disponibilità: dalle ... alle ..., quanto riempire il tempo libero in percentuale, margine tra un impegno e l'altro, durata da usare se manca la stima.
+- Non oggi lascia fuori un'attività dal piano del giorno (compare sotto Lasciate fuori oggi), Rimetti la riporta dentro.
+- Metti nel calendario trasforma il piano in blocchi del calendario. Se è già stato fatto lo stato diventa Già nel calendario.
+- Un giorno passato non si ripianifica: il piano resta com'era.
+
+Livelli delle attività: ogni attività ha un livello nel piano della giornata (Essenziale, Normale, Facoltativa). Se la giornata è troppo piena il Planner lascia fuori prima le Facoltative e non tocca le Essenziali. Le attività bloccate da una dipendenza obbligatoria non entrano nel piano.
+
+### 4.2 Settimana
+
+Percorso: Pianificazione > Settimana.
+
+Serve a distribuire le attività sui giorni della settimana.
+
+- Schede: Giorni e Da pianificare (le attività aperte senza un giorno).
+- Per ogni giorno vedi gli impegni, le attività e il tempo disponibile. Se manca tempo compare Mancano ...
+- Distribuisci le attività produce una proposta nei giorni con più spazio. La rivedi e scegli Metti nei giorni oppure Scarta la proposta.
+- Per una singola attività: Sposta, Scegli il giorno, Togli dalla settimana.
+- Non ci stanno questa settimana elenca ciò che non entra.
+- Obiettivi e note della settimana è un campo libero. Settimana pianificata chiude la pianificazione; puoi sempre cambiare i giorni dopo.
+- Le frecce passano alla settimana precedente o successiva. Una settimana passata si può solo guardare.
+
+### 4.3 Revisione
+
+Percorso: Pianificazione > Revisione.
+
+La revisione della giornata, da fare in genere la sera.
+
+- Com'è andata, in numeri: attività del piano fatte, tempo registrato, tempo in Focus, interruzioni, routine, tempo registrato rispetto ai blocchi del piano, tempo effettivo rispetto alle stime.
+- Elenchi: Nel piano, Fatte fuori dal piano, Fuori programma, Rimaste indietro, Stime.
+- Per le attività rimaste indietro: Domani, Sposta tutte a domani, Togli la data.
+- Domani: Apri il Planner per sistemare la giornata dopo.
+- Com'è andata: un voto da 1 a 5 e una nota personale.
+- Chiudi la revisione la salva. Salta la lascia da parte: puoi farla comunque quando vuoi.
+
+### 4.4 Attività
+
+Percorso: Pianificazione > Attività. Su Android è anche nella barra in basso.
+
+Elenco di tutte le attività, diviso in sezioni: In ritardo, Oggi, Appena possibile, Prossime, Senza data, Completate.
+
+Aggiungere: scrivi nel campo in alto (Cosa devi fare?) e conferma.
+
+Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto all'elenco. L'editor ha questi campi:
+
+| Campo | Note |
+|---|---|
+| Titolo, Note | |
+| Stato | Da fare, Pianificata, In corso, In attesa, Bloccata, Delegata, Sospesa, Completata, Annullata, Archiviata |
+| Priorità | Nessuna, Bassa, Media, Alta |
+| Nel piano della giornata | Essenziale, Normale, Facoltativa (vedi [Planner](#41-planner)) |
+| Appena possibile | Mette l'attività in cima alle priorità, senza occupare spazio nel calendario |
+| Scadenza, Scadenza rigida | La scadenza rigida non viene spostata da sola |
+| Pianificata per | Il giorno in cui vuoi farla |
+| Stima (minuti) | Usata dal Planner |
+| Progetto, Categoria, Tag | I tag si creano anche da qui |
+| Checklist | Voci da spuntare, riordinabili |
+| Sotto-attività | Attività annidate |
+| Ripetizione | Vedi sotto |
+| Dipendenze | Vedi sotto |
+| Promemoria | Vedi [Notifiche](#51-notifiche) |
+| Avvia timer | Apre il Timer già collegato all'attività |
+
+Ripetizione. Ogni giorno, settimana (anche in giorni scelti), mese o anno, ogni N. Opzioni:
+- La prossima volta conta: dal calendario (torna nei giorni stabiliti anche se la finisci in ritardo) oppure da quando la finisci.
+- Fine: mai, a una data, dopo N volte.
+- Altre opzioni: crea in anticipo (da solo la prossima, fino a 30 giorni), se resta indietro (resta in ritardo oppure si salta), quante volte completate tenere.
+- Nell'editor: Salta questa volta e Non ripetere più.
+- Ogni volta è un'attività a sé. Le sotto-attività non si ripetono: imposta la ripetizione sull'attività principale.
+
+Dipendenze. Una attività può aspettarne altre: Obbligatoria (il Planner aspetta che sia finita), Consigliata (te lo ricorda), Facoltativa (solo un promemoria). Le attività bloccate lo dicono nell'elenco. Completarle in anticipo chiede conferma, con un motivo facoltativo. Le dipendenze circolari vengono rifiutate.
+
+Attività in ritardo. Come comportarsi lo scegli in Impostazioni > Attività in ritardo: Solo segnate, Proponi di spostarle, Spostale da sole.
+
+Selezione multipla:
+- Android: tieni premuta un'attività per iniziare la selezione.
+- Windows: Ctrl+A seleziona tutto, Canc elimina la selezione, Esc chiude la selezione.
+- Azioni di gruppo: Completa, Riapri, Scadenza (Oggi, Domani, Senza scadenza), Priorità, Nel piano della giornata, Progetto, Elimina. Prima dell'azione vedi quante attività toccherà e puoi annullare dopo.
+
+Scorrimento rapido (Android): trascina una riga per completarla o riaprirla, nell'altro verso per eliminarla.
+
+### 4.5 Progetti
+
+Percorso: Pianificazione > Progetti.
+
+Un progetto raccoglie le attività con un obiettivo comune, come la tesi o un trasloco.
+
+- Nuovo progetto: nome, obiettivo, inizio, scadenza, colore.
+- Stato: Attivo, In pausa, Completato, Annullato, Archiviato. I progetti chiusi si vedono sotto Chiusi.
+- Attività del progetto: l'elenco, con la possibilità di aprirle. Si aggiungono dopo aver salvato il progetto.
+- Eliminare un progetto non elimina le sue attività: restano, senza progetto.
+- Categorie e tag si gestiscono in Impostazioni > Categorie e tag.
+
+### 4.6 Obiettivi
+
+Percorso: Pianificazione > Obiettivi.
+
+Un obiettivo misura un risultato nel tempo. I progressi arrivano dalle cose collegate, senza doverli aggiornare a mano.
+
+Tipi:
+- Tempo: conta il tempo registrato sulle cose collegate.
+- Frequenza: conta i giorni in cui hai fatto qualcosa di collegato.
+- Quantità: conta le attività collegate completate più quello che aggiungi a mano (con un'unità tua, per esempio pagine o km).
+- Completamento: percentuale di attività collegate già completate.
+
+Ripetizione: una volta, ogni giorno, settimana, mese o anno. Il tipo e la ripetizione non cambiano dopo la creazione, così lo storico resta confrontabile.
+
+Livelli: Minimo, Obiettivo, Ideale. Sono facoltativi.
+
+Nella scheda di un obiettivo:
+- Progressi, con l'andamento degli ultimi giorni e i periodi precedenti.
+- Previsione: ritmo attuale, dove arrivi, cosa serve, data stimata, affidabilità. Il rischio è spiegato in parole (In linea, A rischio, Fuori strada, Presto per dirlo, Raggiunto).
+- Proposte quando sei indietro: abbassare l'obiettivo, spostare la scadenza, segnarlo come completato, collegare qualcosa. Il valore iniziale e ogni cambio restano nello storico.
+- Tappe: passi intermedi, che si raggiungono da soli a una soglia oppure si spuntano a mano. Negli obiettivi che si ripetono si spuntano a mano.
+- Collegato a: progetti, attività, routine, categorie.
+- Aggiunti a mano: progressi che inserisci tu (numero diverso da zero, anche negativo per correggere).
+- Storico: cambi di obiettivo, scadenza e stato.
+- Altre azioni: Metti in pausa, Riprendi, Segna come completato, Abbandona, Archivia, Riattiva, Elimina. Eliminare toglie anche tappe e progressi; per conservarli usa Archivia.
+
+### 4.7 Calendario
+
+Percorso: Pianificazione > Calendario.
+
+Il calendario interno dell'app. Non è sincronizzato con Google Calendar (vedi [sezione 11](#11-funzioni-non-ancora-disponibili)).
+
+- Viste: Giorno, 3 giorni, Settimana, Mese, Agenda. Con Oggi e le frecce ti sposti nel tempo.
+- Filtri: accendi o spegni i livelli Eventi, Blocchi, Attività, Routine, Fatto davvero (quello che hai registrato con il timer).
+- Nuovo crea un elemento. Tipi: Evento, Blocco (riserva tempo per un'attività senza cambiarne la scadenza), Margine, Spostamento. Campi: titolo, tutto il giorno, inizio e fine, attività collegata, luogo, note, colore, ripetizione.
+- Ripetizione: mai, ogni giorno, settimana, mese, anno, con intervallo da 1 a 99 e data di fine facoltativa. Quando modifichi o elimini un evento che si ripete scegli: Solo questo, Questo e i successivi, Tutti.
+- Se un evento si sovrappone a un altro, l'app lo segnala.
+- Spostare: trascina con il dito o il mouse. Con la tastiera, su Windows, Alt+frecce sposta l'evento selezionato. Compare un avviso con Annulla.
+- Le attività con scadenza e le attività pianificate compaiono nel calendario come scadenza, scadenza rigida e pianificata.
+
+### 4.8 Timer
+
+Percorso: Pianificazione > Timer. Su Android è nella barra in basso.
+
+Tre modalità:
+- Cronometro: conta il tempo che passa.
+- Countdown: conta alla rovescia da una durata scelta (con Meno 5 minuti e Più 5 minuti).
+- Pomodoro: lavoro e pausa a cicli, con una pausa lunga ogni N giri.
+
+Come si usa:
+1. Scegli un preset (per esempio Studio, Programmazione, Lettura, Scrittura, Lavoro, Palestra, Routine) oppure la modalità.
+2. Scrivi su cosa lavori, oppure collega un'attività con Collega a un'attività.
+3. Avvia. Puoi mettere in Pausa, Riprendere, Fermare o Scartare.
+4. Fermando, il tempo finisce nel registro. Scartando, no.
+
+Preset: si creano e si modificano con Nuovo preset e Modifica. Campi: nome, tipo di attività, durata del lavoro, pausa breve, pausa lunga, quanti Pomodori prima della pausa lunga, Pausa automatica (parte da sola alla fine del lavoro), Ripresa automatica (il Pomodoro successivo parte da solo). Serve sempre almeno un preset.
+
+Un solo timer alla volta. Se ne avvii uno mentre un altro è in corso, l'app ti propone di fermare il primo (il tempo fatto finisce nel registro).
+
+Focus. Il pulsante Focus nasconde la navigazione e lascia sullo schermo solo la sessione, con un campo per annotare idee e cose da fare dopo. Si esce con Esci dal Focus. Durante il Pomodoro puoi indicare cosa ti ha interrotto: Persone, Telefono, Notifiche, Pausa personale, Altro. A fine sessione un riepilogo chiede Com'è andata; con Non chiedermelo più lo togli.
+
+Timer dimenticato. Se un timer resta acceso troppo a lungo, l'app lo nota e ti chiede quando hai smesso davvero (Scegli quando ho finito oppure Va bene così).
+
+Registro. Sotto il timer c'è il Registro del giorno, con le sessioni e il totale. Puoi sfogliare i giorni, aggiungere una sessione a mano (Aggiungi sessione), modificarla o eliminarla. Una sessione ha inizio, fine, pausa, esito (Completata, Parziale, Interrotta, Abbandonata) e note. Le sessioni corrette a mano sono segnate come tali, e puoi lasciare il motivo della correzione.
+
+Avvisi. Alla fine del lavoro o della pausa arriva una notifica (Obiettivo raggiunto, Pausa finita, Tempo scaduto). Il prossimo Pomodoro parte quando vuoi tu, a meno che tu non abbia attivato Ripresa automatica.
+
+Android: il timer in corso ha una notifica con i comandi. Windows: il timer continua anche con la finestra chiusa, se il pulsante di chiusura è impostato su Resta nel tray (vedi [sezione 8](#8-windows-tray-scorciatoie-e-mini-finestra)).
+
+### 4.9 Routine
+
+Percorso: Pianificazione > Routine.
+
+Una routine è una sequenza di passi che ripeti, per esempio la mattina, lo studio o l'allenamento.
+
+Creare e modificare (Nuova routine):
+- Nome, Tipo (Mattina, Sera, Studio, Allenamento, Preparazione, Revisione, Lavoro, Abitudine, Checklist, Altro).
+- Giorni: solo quando la avvii, ogni giorno, nei giorni feriali, nel fine settimana, oppure giorni scelti. Orario indicativo facoltativo.
+- Varianti: Breve, Standard, Completa. Per ogni passo scegli in quali varianti compare e se è Facoltativo. Variante di solito imposta quella predefinita.
+- Passi e fasi: le fasi raggruppano i passi che le seguono. Si riordinano con Sposta su e Sposta giù.
+- Le modifiche valgono per le prossime esecuzioni, non per quelle già fatte.
+
+Eseguire:
+- Avvia (con la scelta della variante), oppure Riprendi se è già in corso. In Oggi trovi le routine del giorno.
+- Modalità Guidata (un passo alla volta) o Lista (tutti i passi insieme).
+- Per ogni passo: Fatto o Salta. Se sfori la stima l'app ti dice di prenderti il tempo che serve. Si può aggiungere un passo valido solo per questa volta.
+- Pausa e Riprendi fermano il tempo.
+- Termina: se mancano passi obbligatori, la routine conta come fatta in parte. Interrompi chiude l'esecuzione e il tempo già speso va nel registro come interrotto, senza contare per la serie.
+- Salta oggi toglie la routine dal programma della giornata.
+
+Statistiche in scheda: Serie (giorni consecutivi), record, quante volte negli ultimi 7 giorni. Eliminare una routine non cancella lo storico.
+
+### 4.10 Statistiche
+
+Percorso: Pianificazione > Statistiche.
+
+Sono calcolate su quello che hai registrato: timer, attività, routine, revisioni. Se manca il dato, la sezione lo dice.
+
+- Periodo: Giorno, Settimana, Mese, Trimestre, Anno, Personalizzato. Le frecce e Oggi spostano il periodo. In alto il confronto con il periodo prima (per esempio "3 h in più").
+- Riquadri: Tempo registrato, Focus, Media al giorno (con la mediana), Attività completate, Interruzioni, Giorni attivi.
+- Cosa emerge: suggerimenti con una natura dichiarata (Dato, Ipotesi, Suggerimento) e un livello di affidabilità. Il pulsante Perché mostra come è stato calcolato. Puoi nasconderne uno per il periodo o non mostrare più quel tipo, e riattivarli dopo. Si possono nascondere tutti.
+- Andamento: tempo registrato nel periodo.
+- Dove va il tempo: per categoria e progetto, con approfondimento toccando una voce.
+- Quando lavori: mappa per giorno della settimana e ora.
+- Focus e interruzioni: sessioni, durata tipica, la più lunga, interruzioni all'ora, cause, come sono finite.
+- Piano e realtà: tempo pianificato contro registrato, attività pianificate fatte, rimaste indietro, finite dopo la scadenza, precisione delle stime e dove hai sforato di più.
+- Routine, Obiettivi, Revisioni della giornata: riepiloghi del periodo.
+
+---
+
+## 5. Strumenti
+
+### 5.1 Notifiche
+
+Percorso: Strumenti > Notifiche.
+
+È il centro dei promemoria e degli avvisi del timer.
+
+- Filtri: Tutte, Da leggere, Rinviate.
+- In arrivo elenca i promemoria programmati.
+- Per ogni notifica: Completa (se riguarda un'attività), Rinvia (tra un tempo scelto o a domani), Apri, Segna come letta. In alto Segna tutte come lette ed Elimina le lette.
+- Toccare una notifica, dal sistema o dal centro, apre l'attività, l'evento, la routine o il timer a cui si riferisce.
+- Android: dalla notifica del sistema si può anche Completare o Rinviare senza aprire l'app.
+- Windows: le notifiche arrivano come avvisi di Windows dal tray.
+
+Impostare un promemoria. Si fa dai dettagli di un'attività, di un evento o di una routine con Aggiungi promemoria: quanto prima (minuti, ore, giorni), a che ora, e se è Importante (suona anche nelle ore di silenzio). Per un'attività serve una scadenza o un giorno pianificato, per una routine almeno un giorno, altrimenti il promemoria non suona.
+
+Le impostazioni dei promemoria sono in Impostazioni > Promemoria e notifiche (vedi sotto).
+
+### 5.2 Impostazioni
+
+Percorso: Strumenti > Impostazioni.
+
+In cima il campo Cerca nelle impostazioni trova qualunque voce per nome o parola chiave. In fondo l'interruttore Mostra le impostazioni avanzate accende le opzioni in più. Ogni sezione ha un pulsante per Ripristinare i valori predefiniti. Accanto al titolo di ogni sezione è indicato se vale solo per questo dispositivo o se è uguale su tutti i dispositivi.
+
+Le sezioni, nell'ordine in cui compaiono:
+
+1. Aspetto (solo questo dispositivo)
+   - Tema: Sistema, Chiaro, Scuro.
+   - Nero pieno (AMOLED): solo lo sfondo diventa nero, le schede restano grigie.
+   - Densità: Compatta, Standard, Comoda.
+   - Riduci movimento: le liste non scorrono più per mettersi a posto, le righe saltano direttamente al loro posto.
+2. Home (uguale su tutti i dispositivi)
+   - Pagina iniziale: Oggi o Planner.
+   - Sezioni di Oggi: cosa vedere e in che ordine (vedi [Oggi](#31-oggi)).
+3. Attività in ritardo
+   - Solo segnate: restano nella sezione In ritardo.
+   - Proponi di spostarle: in Oggi un riquadro per spostarle a oggi o a domani.
+   - Spostale da sole: ogni mattina le scadenze flessibili passano a oggi. Quelle rigide te le propone e basta.
+   - Le scadenze di partenza restano nella storia dell'attività.
+4. Promemoria e notifiche
+   - Promemoria attivi (vale per questo dispositivo).
+   - Ora dei promemoria senza orario (per scadenze ed eventi di tutto il giorno).
+   - Durata del rinvio.
+   - Promemoria per i nuovi eventi.
+   - Ore di silenzio: fasce con ora di inizio e fine, giorni della settimana, anche oltre la mezzanotte. In queste fasce i promemoria arrivano senza suono, tranne quelli segnati Importante.
+5. Windows (compare solo su Windows)
+   - Scorciatoie globali: Annota al volo, Timer, Focus, Oggi, Planner, Cerca e comandi. Servono Ctrl, Alt o Win più una lettera, un numero, F1-F12 o Spazio. Se un altro programma usa già la combinazione l'app lo dice. Scorciatoie predefinite le ripristina.
+   - Avvio con Windows: Non avviare, Solo nel tray, Finestra aperta.
+   - Pulsante di chiusura: Resta nel tray oppure Chiudi l'app.
+   - Mini finestra: annota e timer si aprono in una finestrella sopra le altre.
+6. Categorie e tag: crea, modifica ed elimina categorie (una per attività o progetto, con un colore che resta lo stesso anche nei grafici) e tag (quanti ne vuoi per attività). Eliminando, le attività restano senza quell'etichetta. Per eliminare tocca due volte.
+7. Backup e esportazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
+8. Versione dell'app, in fondo.
+
+---
+
+## 6. Annotare, cercare, comandi
+
+Annota al volo
+- Android: il pulsante più (Annota) in basso a destra, sempre visibile.
+- Windows: il pulsante Annota nella barra laterale, Ctrl+N dentro l'app, la scorciatoia globale (di serie Ctrl+Alt+Spazio) da qualunque programma.
+- Si scrive il testo e si salva con Salva. Finisce nell'Inbox, da smistare quando hai tempo.
+
+Cerca e comandi
+- Android: il pulsante con la lente in basso a destra.
+- Windows: Cerca nella barra laterale o Ctrl+K.
+- Scrivi almeno due lettere per cercare in Attività, Progetti, Routine, Eventi, Obiettivi, Registro e Inbox. Il filtro Anche archivio include quello che hai archiviato.
+- Scrivendo il nome di una sezione o di un comando (per esempio Annota al volo) lo esegui direttamente: la palette serve anche a spostarsi.
+- Windows: frecce per scegliere, Invio per aprire, Esc per chiudere.
+
+---
+
+## 7. Android: widget, riquadri e condivisione
+
+Funzioni solo Android. Non servono impostazioni: si aggiungono dal sistema.
+
+Widget (tieni premuta la schermata Home, Widget, MyRoutines):
+- Oggi: le attività di oggi, spuntabili con un tocco. Il numero di righe segue l'altezza del widget.
+- Timer: tempo che scorre, Pausa, Riprendi, Ferma, e se non c'è nulla in corso Avvia Focus e Cronometro.
+- Annota: un tocco per aprire la finestra di annotazione.
+I widget si aggiornano da soli ogni 30 minuti e seguono i dati finché l'app è in vita.
+
+Riquadri delle Impostazioni rapide (scorri dall'alto, modifica i riquadri e aggiungili):
+- Timer: avvia, mette in pausa o riprende il timer.
+- Focus: ferma il Pomodoro in corso, altrimenti avvia l'ultimo preset usato. Se c'è un altro timer lo segnala.
+- Annota: apre la finestra di annotazione.
+
+Scorciatoie dall'icona dell'app (tocco prolungato):
+- Annota e Cronometro, sempre presenti.
+- Un Focus per ogni preset, con l'ultimo usato per primo.
+
+Condividere verso l'Inbox: da un'altra app, Condividi e scegli Annota in MyRoutines. Il testo o il link finisce nell'Inbox, con l'oggetto prima del link.
+
+## 8. Windows: tray, scorciatoie e mini finestra
+
+Funzioni solo Windows. Le opzioni si impostano in Impostazioni > Windows.
+
+- Tray: l'icona nell'area di notifica. Il menu ha Apri MyRoutines, Annota al volo, Esci. Con l'icona nel tray, il timer e le scorciatoie restano attivi anche con la finestra chiusa.
+- Chiusura: Impostazioni > Windows > Pulsante di chiusura. Con Resta nel tray la X nasconde l'app e una notifica ricorda che resta nel tray; per chiuderla davvero usa Esci dal menu del tray.
+- Avvio con Windows: Impostazioni > Windows > Avvio con Windows.
+- Mini finestra: una finestrella sempre sopra le altre per annotare e usare il timer, senza portare in primo piano l'app.
+- Scorciatoie globali di serie (si cambiano in Impostazioni > Windows > Scorciatoie globali):
+
+| Combinazione | Azione |
+|---|---|
+| Ctrl+Alt+Spazio | Annota al volo |
+| Ctrl+Alt+T | Timer |
+| Ctrl+Alt+F | Focus |
+| Ctrl+Alt+D | Oggi |
+| Ctrl+Alt+P | Planner |
+| Ctrl+Alt+K | Cerca e comandi |
+
+Nota: la parte Windows non è ancora stata provata su un computer Windows reale (vedi test manuali pendenti in `docs/STATO.md`). Se qualcosa non funziona come descritto, segnalalo.
+
+## 9. Scorciatoie da tastiera
+
+Solo Windows. L'elenco completo si apre con Ctrl+/.
+
+| Combinazione | Azione |
+|---|---|
+| Ctrl+N | Annota al volo |
+| Ctrl+K | Cerca e comandi |
+| Ctrl+1 ... 9 | Vai alla sezione (nell'ordine della barra laterale) |
+| Ctrl+Z | Annulla l'ultima azione offerta da un avviso |
+| Ctrl+/ | Questo elenco |
+| Ctrl+A | Seleziona tutte le attività (nell'elenco Attività) |
+| Canc | Elimina le attività selezionate |
+| Esc | Chiude la selezione o torna indietro |
+| Alt+frecce | Sposta l'evento selezionato nel calendario |
+
+## 10. Dati, backup e privacy
+
+I dati stanno solo sul dispositivo, in un database locale. Ogni modifica viene salvata subito e l'app funziona senza connessione. Non c'è nessun account e niente viene inviato altrove. Ogni dispositivo ha dati propri finché non arriverà la sincronizzazione (vedi [sezione 11](#11-funzioni-non-ancora-disponibili)): per passare i dati da un dispositivo all'altro, usa il backup su file.
+
+Percorso: Impostazioni > Backup e esportazione.
+
+- Copie automatiche: ogni giorno l'app salva da sola una copia e tiene le più recenti. Ne fa una in più prima di un aggiornamento che cambia il database e una prima di ogni ripristino.
+- Salva un backup su file: crea un file JSON che conservi dove vuoi. È il modo per spostare i dati su un altro dispositivo.
+- Salva una copia nell'app: una copia manuale, tenuta dentro l'app.
+- Ripristina da file e Copie salvate nell'app: ripristinare sostituisce tutti i dati di adesso. Prima di sostituirli l'app mostra la data e il numero di righe del backup, avvisa se arriva da un altro dispositivo e salva una copia dei dati attuali, così puoi tornare indietro.
+- Un backup viene rifiutato, senza toccare niente, se non è un file di MyRoutines, se è danneggiato o modificato, se viene da una versione più recente dell'app o se i dati sono incoerenti.
+- Esporta in CSV: scegli cosa esportare (Seleziona tutto per tutto). Il file si apre direttamente in Excel. Le voci eliminate non sono incluse.
+
+Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su file.
+
+## 11. Funzioni non ancora disponibili
+
+- Sincronizzazione tra dispositivi: in preparazione, richiede un servizio cloud ancora da configurare. Fino ad allora Android e Windows hanno dati separati. Le impostazioni segnate "uguale su tutti i dispositivi" lo diventeranno con la sincronizzazione.
+- Google Calendar: la connessione non c'è ancora. Il calendario dell'app è interno.
+- Obiettivi: restano per dopo i tipi consistenza, risultato e percentuale-composti, i criteri annidati, i sotto-obiettivi, i collegamenti per tag e le regole automatiche.
+- Attività: restano per dopo le ricorrenze condizionali o personalizzate, le dipendenze condizionali, una notifica dedicata al ritardo e la proposta di ripianificazione nel Planner.
+- Timer su più dispositivi insieme: arriva con la sincronizzazione.
+
+Lo stato aggiornato del progetto è in `docs/STATO.md`.
