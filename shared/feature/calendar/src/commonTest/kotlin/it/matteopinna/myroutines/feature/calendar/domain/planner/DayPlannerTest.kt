@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.domain.planner
 
+import it.matteopinna.myroutines.core.goals.GoalPush
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
@@ -34,6 +35,16 @@ class DayPlannerTest {
             scored.factors.map { it.reason to it.points },
         )
         assertEquals(140, scored.score)
+    }
+
+    @Test
+    fun goalThatNeedsAPushRaisesTheScoreWithItsTitle() {
+        val plain = PlannerScoring.score(task("a"), day)
+        val atRisk = PlannerScoring.score(task("a").copy(goal = GoalPush("g", "Leggere", offTrack = false)), day)
+        val offTrack = PlannerScoring.score(task("a").copy(goal = GoalPush("g", "Leggere", offTrack = true)), day)
+        assertEquals(Reason.GOAL_AT_RISK, atRisk.factors.single().reason)
+        assertEquals("Leggere", atRisk.factors.single().detail)
+        assertTrue(offTrack.score > atRisk.score && atRisk.score > plain.score)
     }
 
     @Test

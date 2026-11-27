@@ -107,6 +107,8 @@ import it.matteopinna.myroutines.feature.calendar.resources.reason_due_soon
 import it.matteopinna.myroutines.feature.calendar.resources.reason_due_this_week
 import it.matteopinna.myroutines.feature.calendar.resources.reason_due_today
 import it.matteopinna.myroutines.feature.calendar.resources.reason_essential
+import it.matteopinna.myroutines.feature.calendar.resources.reason_goal_at_risk
+import it.matteopinna.myroutines.feature.calendar.resources.reason_goal_off_track
 import it.matteopinna.myroutines.feature.calendar.resources.reason_hard_deadline
 import it.matteopinna.myroutines.feature.calendar.resources.reason_in_progress
 import it.matteopinna.myroutines.feature.calendar.resources.reason_optional
@@ -446,8 +448,9 @@ private fun PriorityRow(scored: Scored, block: ProposedBlock?, onOpen: () -> Uni
         if (expanded) {
             scored.factors.forEach { factor ->
                 val sign = if (factor.points > 0) "+" else ""
+                val label = stringResource(factor.reason.label())
                 Text(
-                    "${stringResource(factor.reason.label())}: $sign${factor.points}",
+                    "${factor.detail?.let { "$label ($it)" } ?: label}: $sign${factor.points}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 8.dp),
@@ -549,4 +552,6 @@ internal fun Reason.label(): StringResource =
         Reason.IN_PROGRESS -> Res.string.reason_in_progress
         Reason.ESSENTIAL -> Res.string.reason_essential
         Reason.OPTIONAL -> Res.string.reason_optional
+        Reason.GOAL_OFF_TRACK -> Res.string.reason_goal_off_track
+        Reason.GOAL_AT_RISK -> Res.string.reason_goal_at_risk
     }

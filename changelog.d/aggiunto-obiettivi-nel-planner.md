@@ -1,0 +1,1 @@
+- Il Planner dà più punti alle attività che aiutano un obiettivo a rischio o fuori strada, e nel Perché dice quale.

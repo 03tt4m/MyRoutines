@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -99,6 +100,7 @@ class PlannerViewModel(
     feed: CalendarFeed,
     private val source: PlannerSource,
     private val clock: Clock,
+    goals: GoalSignals,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -144,8 +146,13 @@ class PlannerViewModel(
             }
         }
 
+    private val candidates: Flow<List<Candidate>> =
+        combine(source.observeCandidates(), goals.observeTaskPushes()) { list, pushes ->
+            list.map { candidate -> pushes[candidate.id]?.let { candidate.copy(goal = it) } ?: candidate }
+        }
+
     val state: StateFlow<PlannerUiState?> =
-        combine(day, dayData, source.observeCandidates(), excluded, now) { selected, data, candidates, off, time ->
+        combine(day, dayData, candidates, excluded, now) { selected, data, candidates, off, time ->
             build(selected, data, candidates, off, time)
         }.combine(
             replanDismissed,

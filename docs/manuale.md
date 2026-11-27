@@ -122,7 +122,7 @@ Il Planner propone come riempire una giornata con le attività aperte, tenendo c
 Due schede:
 - Piano: l'elenco delle attività con l'ora a cui sono proposte (Alle ...), il tempo libero, il tempo pianificabile e il tempo effettivamente messo nel piano. Se manca tempo lo dice (Mancano ...) e indica le attività Essenziali che non ci stanno.
 - Attività in ritardo che non ci stanno: il Planner propone un giorno per ciascuna nei 7 giorni successivi, il primo in cui entra senza scalzare quello che c'è già (In ritardo e fuori dal piano ... Proposta: ...). Sposta così le pianifica in quei giorni e, se la scadenza è flessibile, sposta anche quella; le scadenze rigide restano. Non ora nasconde la proposta fino al cambio di giorno. La scadenza di partenza resta nella storia.
-- Priorità: tutte le attività candidate con il punteggio. Il pulsante Perché spiega da cosa deriva (in ritardo, scade oggi, scadenza rigida, già iniziata, appena possibile, e così via).
+- Priorità: tutte le attività candidate con il punteggio. Il pulsante Perché spiega da cosa deriva (in ritardo, scade oggi, scadenza rigida, già iniziata, appena possibile, e così via). Le attività collegate a un obiettivo a rischio o fuori strada salgono di qualche punto, e il Perché dice quale obiettivo aiutano (vedi [Obiettivi](#46-obiettivi)).
 
 Comandi principali:
 - Tipo di giornata: Normale, Studio, Allenamento, Libera, Recupero, Poco tempo, In viaggio.
@@ -243,7 +243,7 @@ Nella scheda di un obiettivo:
 - Previsione: ritmo attuale, dove arrivi, cosa serve, data stimata, affidabilità. Il rischio è spiegato in parole (In linea, A rischio, Fuori strada, Presto per dirlo, Raggiunto).
 - Proposte quando sei indietro: abbassare l'obiettivo, spostare la scadenza, segnarlo come completato, collegare qualcosa. Il valore iniziale e ogni cambio restano nello storico.
 - Tappe: passi intermedi, che si raggiungono da soli a una soglia oppure si spuntano a mano. Negli obiettivi che si ripetono si spuntano a mano.
-- Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse).
+- Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse). Quando l'obiettivo è A rischio o Fuori strada, il Planner dà più spazio alle attività aperte collegate.
 - Sotto-obiettivi (solo negli insiemi): ognuno con il suo stato; toccarlo apre la sua scheda. L'insieme è A rischio se uno dei sotto-obiettivi lo è.
 - Aggiunti a mano: progressi che inserisci tu (numero diverso da zero, anche negativo per correggere).
 - Storico: cambi di obiettivo, scadenza e stato.

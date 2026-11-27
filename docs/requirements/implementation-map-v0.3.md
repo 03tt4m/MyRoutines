@@ -41,7 +41,7 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 
 ## Lavoro Claude in corso
 
-- **Step 9c — obiettivi a rischio nel Planner (spec §7 "goal contribution", §9 integrazione Planner):** le attività collegate a un obiettivo a rischio o fuori strada ricevono un fattore di punteggio spiegato nel Planner. Contratto in `shared` implementato dal modulo obiettivi (ADR 0002, nessuna dipendenza tra moduli feature), nessuna migrazione. Branch `claude/project-thread-i4eh1n`; PR da aprire.
+- **Step 9c — obiettivi a rischio nel Planner (spec §7 "goal contribution", §9 integrazione Planner):** le attività aperte collegate a un obiettivo attivo A rischio o Fuori strada ricevono un fattore di punteggio (+25 fuori strada, +15 a rischio) con il titolo dell'obiettivo nel Perché. Contratto `GoalSignals` in `shared/core`, implementato da `feature/goals` (`GoalTaskSignals`, `GoalPushes`) e letto da `PlannerViewModel` (ADR 0002 aggiornato). Nessuna migrazione, nessun cambio a sync o schema. Branch `claude/project-thread-i4eh1n`, [PR #49](https://github.com/03tt4m/MyRoutines/pull/49). Verifiche locali: spotless, desktopTest, APK debug e distributable desktop riusciti. Manca la prova manuale nel Planner con un obiettivo a rischio reale. Resta differito: blocchi dedicati per obiettivi senza attività aperte (collegati solo a routine o tempo).
 - **Step 22b — eventi Google trascinabili (seguito ADR 0008):** spostare eventi Google dei calendari modificabili in Calendario e Planner, tramite la coda di invio esistente. Parte dopo lo step 9c (stessi file del Planner).
 
 ## Passaggio di consegne tra agenti
