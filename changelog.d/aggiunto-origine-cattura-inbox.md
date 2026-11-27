@@ -1,1 +1,1 @@
-Aggiunge il campo di origine alla cattura Inbox: Android Share Intent viene registrato separatamente dalla cattura rapida. Aggiorna la baseline v0.3 e le istruzioni di lavoro per Claude/Codex.
+Registra separatamente l'origine Inbox per Quick Capture, condivisione Android, widget, tile Quick Settings e shortcut; conserva la provenienza nel payload di sync esistente.
