@@ -6,7 +6,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 
 ## Lavoro in corso
 
-- **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; manuale e frammento di changelog sono aggiornati. CI e verifica manuale su Android restano da fare.
+- **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; manuale e frammento di changelog sono aggiornati. CI verde su lint, desktop e Android; verifica manuale su Android ancora da fare.
 - **Claude Code** — PR [#40](https://github.com/03tt4m/MyRoutines/pull/40): sincronizzazione Android in background; PR [#42](https://github.com/03tt4m/MyRoutines/pull/42): aggiornamento dello stato dopo i merge recenti.
 
 ## Fatto (su main)
