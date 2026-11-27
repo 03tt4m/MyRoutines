@@ -45,7 +45,7 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 ## Stato del lavoro Claude
 
 - **Step 22e — copia degli eventi interni su Google Calendar (decisione di Matteo, 2026-11-27), PR #56 integrata:** calendario di destinazione e ordine dei dispositivi nelle impostazioni condivise; copia un dispositivo alla volta, il principale e poi le riserve in cascata quando il principale tace oltre il timeout (24 ore di default). Id Google deterministico (`mr` + UUID) contro i doppioni, legame `google_copy` sincronizzato, presenza dei dispositivi in `google_copy_device`. Migrazione `18.sqm` (DB 19). File: `18.sqm`, `GoogleCopy.sq`, `EventCopy.kt`, `GoogleCopier.kt`, `GoogleCalendarApi.kt` (`upsert`), `EventMapping.kt`, `GoogleCalendarSync.kt`, `CalendarCoordinator.kt`, `GoogleCopyViewModel.kt`, `GoogleCopySection.kt`, `SettingKeys.kt`. Agente Claude, branch `claude/project-thread-i4eh1n`. Verifiche: `GoogleCopierTest`, `EventCopiesTest`, `CopyElectionTest`; prova manuale in `docs/STATO.md`.
-- **Prossimo (Claude):** revoca dei dispositivi e timer multi-dispositivo dopo la chiusura della PR #46 di Codex.
+- **Revoca dei dispositivi e timer multi-dispositivo:** ancora da fare. Claude non li ha iniziati e non sono presi in carico: liberi per chi li prende, dichiarandolo qui.
 
 ## Passaggio di consegne tra agenti
 
