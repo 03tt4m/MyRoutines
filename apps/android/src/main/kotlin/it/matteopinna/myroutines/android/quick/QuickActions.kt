@@ -84,7 +84,11 @@ class QuickActions(
         return outcome
     }
 
-    suspend fun capture(text: String, source: InboxSource = InboxSource.QUICK_CAPTURE): Outcome<*> = inbox.capture(text, source)
+    suspend fun capture(text: String, source: InboxSource = InboxSource.QUICK_CAPTURE): Outcome<*> =
+        inbox.capture(
+            text,
+            source,
+        )
 
     suspend fun completeTask(id: String): Outcome<*> = tasks.setState(id, TaskState.COMPLETED)
 }
