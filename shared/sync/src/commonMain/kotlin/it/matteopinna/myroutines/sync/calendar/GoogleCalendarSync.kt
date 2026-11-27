@@ -17,6 +17,9 @@ data class CalendarReport(
     val downloaded: Int,
     val uploaded: Int,
     val conflicts: Int,
+    /** Copies of internal events written to or removed from Google (step 22e). */
+    val copied: Int = 0,
+    val copyRefused: Int = 0,
 )
 
 /** Why a local version was set aside (stored with it in google_event.conflict). */
@@ -32,19 +35,21 @@ internal class GoogleCalendarSync(
     private val api: GoogleCalendarApi,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val copier: GoogleCopier? = null,
 ) {
     private val queries get() = database.googleCalendarQueries
 
     suspend fun run(): CalendarReport {
         refreshCalendars()
         val (uploaded, conflicts) = push()
+        val copies = copier?.run() ?: CopyReport()
         val downloaded =
             queries
                 .selectCalendars()
                 .executeAsList()
                 .filter { it.selected == 1L }
                 .sumOf { download(it) }
-        return CalendarReport(downloaded, uploaded, conflicts)
+        return CalendarReport(downloaded, uploaded, conflicts, copies.copied + copies.removed, copies.refused)
     }
 
     /** The primary calendar's id is the account's address. */
@@ -109,9 +114,10 @@ internal class GoogleCalendarSync(
         return uploaded to conflicts
     }
 
-    private suspend fun pushOne(row: SelectGooglePending): PushResult {
-        val notify = row.guests > 0
-        val googleId = row.google_id
+    private suspend fun pushOne(pendingRow: SelectGooglePending): PushResult {
+        val notify = pendingRow.guests > 0
+        val googleId = pendingRow.google_id
+        var row = pendingRow
         when (row.pending) {
             PENDING_CREATE -> {
                 val created = api.insert(row.calendar_google_id, row.fields().toGoogleBody(), notify)
@@ -137,9 +143,36 @@ internal class GoogleCalendarSync(
                     queries.setPending(PENDING_CREATE, row.updated_at, row.id)
                     return pushOne(row.copy(pending = PENDING_CREATE))
                 }
+                val source = row.source_calendar_google_id
+                if (row.moved_from_calendar_id != null && source != null) {
+                    val moved =
+                        try {
+                            api.move(source, googleId, row.calendar_google_id, notify)
+                        } catch (error: CloudException.Server) {
+                            if (error.status !in CLIENT_ERRORS) throw error
+                            // Google will not move it (no permission on one of the calendars): it stays where it is.
+                            queries.revertMove(row.id)
+                            setAside(row, ConflictReason.REFUSED_BY_GOOGLE)
+                            queries.setPending(null, row.updated_at, row.id)
+                            row.moved_from_calendar_id?.let(queries::resetSyncState)
+                            return PushResult.CONFLICT
+                        }
+                    if (moved == null) {
+                        detach(row.id, row.fields(), row.pending)
+                        return PushResult.CONFLICT
+                    }
+                    val etag = moved.toRemoteEvent()?.etag
+                    queries.markMoved(etag, row.id)
+                    row = row.copy(etag = etag, moved_from_calendar_id = null)
+                }
+                val series = row.recurring_id?.takeIf { row.series == 1L }
                 return try {
                     val patched =
-                        api.patch(row.calendar_google_id, googleId, row.etag, row.fields().toGoogleBody(), notify)
+                        if (series != null) {
+                            patchSeries(row, series, notify)
+                        } else {
+                            api.patch(row.calendar_google_id, googleId, row.etag, row.fields().toGoogleBody(), notify)
+                        }
                     if (patched == null) {
                         // Deleted on Google: the deletion wins, the local version is kept for the user.
                         detach(row.id, row.fields(), row.pending)
@@ -168,6 +201,23 @@ internal class GoogleCalendarSync(
                 }
             }
         }
+    }
+
+    /**
+     * Title, place and notes on the series itself, with its current etag: Google updates every occurrence
+     * that has no change of its own.
+     */
+    private suspend fun patchSeries(row: SelectGooglePending, seriesId: String, notify: Boolean): JsonObject? {
+        val master = api.event(row.calendar_google_id, seriesId) ?: return null
+        val body =
+            buildJsonObject {
+                put("summary", row.title)
+                put("description", row.notes)
+                put("location", row.location)
+            }
+        api.patch(row.calendar_google_id, seriesId, master.string("etag"), body, notify) ?: return null
+        // The occurrence changed with its series: read it back for its new etag and link.
+        return api.event(row.calendar_google_id, row.google_id ?: return null)
     }
 
     /**

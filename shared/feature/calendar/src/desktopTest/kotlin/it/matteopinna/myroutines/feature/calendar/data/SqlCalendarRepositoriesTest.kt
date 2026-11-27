@@ -32,9 +32,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toInstant
 import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,7 +59,8 @@ class SqlCalendarRepositoriesTest {
         }
     private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
-    private val events = SqlEventRepository(database, outbox, ids, clock, dispatchers)
+    private val events =
+        SqlEventRepository(database, outbox, ids, clock, dispatchers, ActivityLedger(database, outbox, ids, clock))
     private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
     private val feed = SqlCalendarFeed(database, dispatchers, google)
 
@@ -225,6 +228,35 @@ class SqlCalendarRepositoriesTest {
             val routines = items.filter { it.type == ItemType.ROUTINE }
             assertEquals(listOf(monday, LocalDate(2026, 11, 4)), routines.map { it.start.date })
             assertEquals(LocalTime(7, 30), routines.first().end.time)
+        }
+
+    @Test
+    fun doneGoalBlockCountsOnceForItsGoal() =
+        runTest {
+            val monday = LocalDate(2026, 11, 2)
+            val id =
+                save(
+                    CalendarEvent(
+                        id = "",
+                        title = "Inglese",
+                        startDate = monday,
+                        endDate = monday,
+                        startTime = LocalTime(18, 0),
+                        endTime = LocalTime(18, 45),
+                        kind = EventKind.BLOCK,
+                        timeZone = rome,
+                        goalId = "goal",
+                    ),
+                )
+            assertEquals("goal", events.observe(id).first()?.goalId)
+
+            assertIs<Outcome.Success<Unit>>(events.logGoalBlock(id, monday))
+            assertIs<Outcome.Success<Unit>>(events.logGoalBlock(id, monday))
+
+            val start = LocalDateTime(monday, LocalTime(18, 0)).toInstant(rome).toEpochMilliseconds()
+            assertEquals(1L, database.activityEntryQueries.countForGoalAt("goal", start).executeAsOne())
+            val linked = database.goalQueries.selectLinkedActivity(start).executeAsList()
+            assertEquals(listOf("goal" to 45 * MINUTE_MS), linked.map { it.goal_id to it.duration_ms })
         }
 
     @Test

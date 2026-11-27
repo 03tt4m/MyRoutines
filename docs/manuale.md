@@ -122,7 +122,8 @@ Il Planner propone come riempire una giornata con le attività aperte, tenendo c
 Due schede:
 - Piano: l'elenco delle attività con l'ora a cui sono proposte (Alle ...), il tempo libero, il tempo pianificabile e il tempo effettivamente messo nel piano. Se manca tempo lo dice (Mancano ...) e indica le attività Essenziali che non ci stanno.
 - Attività in ritardo che non ci stanno: il Planner propone un giorno per ciascuna nei 7 giorni successivi, il primo in cui entra senza scalzare quello che c'è già (In ritardo e fuori dal piano ... Proposta: ...). Sposta così le pianifica in quei giorni e, se la scadenza è flessibile, sposta anche quella; le scadenze rigide restano. Non ora nasconde la proposta fino al cambio di giorno. La scadenza di partenza resta nella storia.
-- Priorità: tutte le attività candidate con il punteggio. Il pulsante Perché spiega da cosa deriva (in ritardo, scade oggi, scadenza rigida, già iniziata, appena possibile, e così via).
+- Priorità: tutte le attività candidate con il punteggio. Il pulsante Perché spiega da cosa deriva (in ritardo, scade oggi, scadenza rigida, già iniziata, appena possibile, e così via). Le attività collegate a un obiettivo a rischio o fuori strada salgono di qualche punto, e il Perché dice quale obiettivo aiutano (vedi [Obiettivi](#46-obiettivi)).
+- Obiettivi indietro senza attività aperte: un obiettivo di tempo, di frequenza o di giorni di fila che è A rischio o Fuori strada e non ha attività da fare entra nel piano come blocco con il suo nome, lungo quanto la durata da usare se manca la stima. Con Metti nel calendario diventa un blocco legato all'obiettivo (vedi [Calendario](#47-calendario)).
 
 Comandi principali:
 - Tipo di giornata: Normale, Studio, Allenamento, Libera, Recupero, Poco tempo, In viaggio.
@@ -243,7 +244,7 @@ Nella scheda di un obiettivo:
 - Previsione: ritmo attuale, dove arrivi, cosa serve, data stimata, affidabilità. Il rischio è spiegato in parole (In linea, A rischio, Fuori strada, Presto per dirlo, Raggiunto).
 - Proposte quando sei indietro: abbassare l'obiettivo, spostare la scadenza, segnarlo come completato, collegare qualcosa. Il valore iniziale e ogni cambio restano nello storico.
 - Tappe: passi intermedi, che si raggiungono da soli a una soglia oppure si spuntano a mano. Negli obiettivi che si ripetono si spuntano a mano.
-- Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse).
+- Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse). Quando l'obiettivo è A rischio o Fuori strada, il Planner dà più spazio alle attività aperte collegate; se non ce ne sono e l'obiettivo si misura in tempo, volte o giorni di fila, gli riserva un blocco. Il tempo dei blocchi segnati come fatti conta per l'obiettivo.
 - Sotto-obiettivi (solo negli insiemi): ognuno con il suo stato; toccarlo apre la sua scheda. L'insieme è A rischio se uno dei sotto-obiettivi lo è.
 - Aggiunti a mano: progressi che inserisci tu (numero diverso da zero, anche negativo per correggere).
 - Storico: cambi di obiettivo, scadenza e stato.
@@ -260,10 +261,11 @@ Il calendario dell'app. Mostra anche gli eventi di Google Calendar, se lo colleg
 - Nuovo crea un elemento. Tipi: Evento, Blocco (riserva tempo per un'attività senza cambiarne la scadenza), Margine, Spostamento. Campi: titolo, tutto il giorno, inizio e fine, attività collegata, luogo, note, colore, ripetizione.
 - Ripetizione: mai, ogni giorno, settimana, mese, anno, con intervallo da 1 a 99 e data di fine facoltativa. Quando modifichi o elimini un evento che si ripete scegli: Solo questo, Questo e i successivi, Tutti.
 - Se un evento si sovrappone a un altro, l'app lo segnala.
+- Blocchi per un obiettivo: li crea il Planner (vedi [Planner](#41-planner)). Nella scheda del blocco, Segna come fatto registra il tempo del blocco tra le cose fatte e lo conta per l'obiettivo; per ogni volta del blocco vale una sola volta. Se cambi il tipo del blocco il legame con l'obiettivo si perde.
 - Spostare: trascina con il dito o il mouse. Con la tastiera, su Windows, Alt+frecce sposta l'evento selezionato. Compare un avviso con Annulla.
 - Le attività con scadenza e le attività pianificate compaiono nel calendario come scadenza, scadenza rigida e pianificata.
 - Eventi di Google Calendar: hanno il colore del loro calendario e stanno nel livello Eventi. Compaiono anche in Oggi, nel Planner e nella Settimana, dove occupano tempo come gli altri impegni. Gli eventi segnati "libero" su Google, e quelli dei calendari che tieni fuori dal Planner, si vedono più chiari e non tolgono tempo.
-- Toccando un evento Google si apre la sua scheda. Se il calendario è modificabile dall'app e l'evento è tuo puoi cambiare titolo, orari, tutto il giorno, luogo e note, oppure eliminarlo; se ci sono invitati l'app chiede conferma, perché Google manda loro l'aggiornamento. Di un evento che si ripete cambi solo quella volta: la serie intera si cambia da Google Calendar. Gli altri eventi si aprono in sola lettura, con Apri in Google Calendar. Gli eventi Google non si trascinano: si spostano dalla scheda.
+- Toccando un evento Google si apre la sua scheda. Se il calendario è modificabile dall'app e l'evento è tuo puoi cambiare titolo, orari, tutto il giorno, luogo e note, oppure eliminarlo; se ci sono invitati l'app chiede conferma, perché Google manda loro l'aggiornamento. Di un evento che si ripete scegli Solo questa volta (cambi tutto, orari compresi) oppure Tutta la serie (titolo, luogo e note per tutte le volte, tranne quelle già modificate a parte; gli orari della serie si cambiano da Google Calendar). Se hai più calendari modificabili, in Calendario puoi spostare l'evento in un altro: cambia subito nell'app e su Google al passaggio successivo (non per le singole volte di una serie). Se Google rifiuta lo spostamento, l'evento torna dov'era e la modifica resta da parte in Impostazioni > Google Calendar. Gli altri eventi si aprono in sola lettura, con Apri in Google Calendar. Gli eventi Google che puoi cambiare senza conferma (calendario modificabile, evento tuo, nessun invitato) si trascinano come gli altri, nel Calendario e nel Planner, con Annulla; di un evento che si ripete si sposta solo quella volta. Quelli con invitati si spostano dalla scheda, che chiede conferma.
 - Nuovo, con almeno un calendario Google modificabile: in cima scegli Calendario, Solo MyRoutines oppure uno dei tuoi calendari Google. Un evento creato su Google ha titolo, orari, luogo e note; tipi, attività collegata, colore, ripetizione e promemoria restano per gli eventi di MyRoutines.
 
 ### 4.8 Timer
@@ -375,6 +377,8 @@ Le sezioni, nell'ordine in cui compaiono:
    - Collegato: l'account, l'ultimo aggiornamento, le modifiche da mandare a Google e gli eventuali problemi. Se l'accesso scade o lo togli da Google compare di nuovo Collega Google Calendar.
    - Aggiorna ora: non serve di solito, l'app controlla da sola.
    - Calendari: per ognuno Mostra (lo scarica e lo fa vedere), Nel Planner (i suoi impegni occupano tempo), Modificabile dall'app (solo per i calendari dove puoi scrivere) e cosa far vedere: Tutti i dettagli, Solo il titolo, Solo "Occupato". All'inizio sono accesi i calendari che vedi già su Google e nessuno è modificabile: per creare o cambiare eventi Google dall'app accendi Modificabile dall'app sul calendario che ti serve.
+   - Copia su Google (uguale su tutti i dispositivi): scegli il calendario Google dove copiare gli eventi di MyRoutines, oppure Non copiare. Copia anche i blocchi aggiunge i blocchi. Togli le copie da Google spegne la copia e cancella da Google gli eventi copiati.
+   - Chi copia: i dispositivi con Google Calendar collegato, in ordine; le frecce cambiano l'ordine. Copia il primo; se non si fa sentire per il tempo scelto in Passa al successivo dopo (6, 12, 24 o 48 ore), copia il successivo. Accanto a ciascuno: Copia adesso, Di riserva, Non si fa sentire, Non vede il calendario scelto.
    - Modifiche messe da parte: compare se una tua modifica non è arrivata su Google perché nel frattempo l'evento è cambiato o è stato eliminato lì, o perché Google l'ha rifiutata. Riapplica la mia la manda di nuovo, Lascia stare tiene la versione di Google.
    - Scollega: toglie l'accesso e cancella gli eventi Google da questo dispositivo. Su Google non cambia niente. Se ci sono modifiche non ancora inviate l'app lo dice prima.
 3. Aspetto (solo questo dispositivo)
@@ -491,7 +495,7 @@ I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifi
 Percorso: Impostazioni > Account e sincronizzazione.
 
 - Facoltativa. Senza accesso niente esce dal dispositivo e ogni dispositivo ha dati propri.
-- Con l'accesso Google le modifiche locali partono pochi secondi dopo. Se il Realtime Database è configurato, i dispositivi con l'app attiva ricevono un segnale dopo le modifiche remote e avviano subito il pull Firestore; senza configurazione resta il controllo periodico ogni 10 minuti. Su Android l'app controlla anche quando torna in primo piano.
+- Con l'accesso Google le modifiche locali partono pochi secondi dopo. Se il Realtime Database è configurato, i dispositivi con l'app attiva ricevono un segnale dopo gli upload Firestore e avviano subito il pull; senza URL resta il controllo ogni 10 minuti. Su Android l'app controlla anche quando torna in primo piano.
 - Android, app chiusa: ogni mezz'ora circa il telefono sincronizza da solo, se c'è rete e la batteria non è in riserva. Le modifiche fatte con i widget partono appena torna la rete, senza riaprire l'app. Il sistema può spostare i controlli quando il telefono è fermo o in risparmio energetico.
 - Offline lavori come sempre: le modifiche restano in coda e partono quando torna la rete.
 - Al primo accesso i dati già presenti si uniscono a quelli del cloud, senza cancellare niente.
@@ -507,12 +511,13 @@ Percorso: Impostazioni > Account e sincronizzazione.
 Percorso: Impostazioni > Google Calendar.
 
 - Facoltativo e per dispositivo: lo colleghi sul telefono, sul PC o su entrambi. Non dipende dall'account di sincronizzazione e gli eventi Google non passano dal cloud di MyRoutines: ogni dispositivo li prende direttamente da Google.
-- L'app chiede a Google due permessi: vedere l'elenco dei tuoi calendari e leggere e scrivere gli eventi. Scrive solo nei calendari che hai segnato Modificabile dall'app.
+- L'app chiede a Google due permessi: vedere l'elenco dei tuoi calendari e leggere e scrivere gli eventi. Scrive solo nei calendari che hai segnato Modificabile dall'app e in quello scelto per la copia degli eventi di MyRoutines.
 - Gli eventi stanno in una copia sul dispositivo: si vedono anche offline, e le modifiche fatte offline partono quando torna la rete. L'app controlla Google all'apertura, ogni 10 minuti mentre è aperta, pochi secondi dopo una tua modifica e, su Android, quando la riapri. Ad app chiusa non controlla.
 - Scarica gli ultimi tre mesi e poco più di un anno in avanti.
 - Se un evento cambia sia nell'app sia su Google prima che l'app riesca a mandarlo, vince Google e la tua versione resta in Modifiche messe da parte.
 - Gli eventi Google non entrano nei backup e nella sincronizzazione di MyRoutines: dopo un ripristino o su un altro dispositivo si riscaricano da Google.
 - Le API di Google Calendar sono gratuite: nessun costo.
+- Copia su Google: gli eventi di MyRoutines (tipo Evento, e i blocchi se lo scegli) compaiono anche nel calendario Google scelto, con titolo, orari, luogo, note e ripetizione; i promemoria restano quelli dell'app. Margini e spostamenti non si copiano. La copia va in un solo verso: se la cambi su Google, alla modifica successiva nell'app torna come nell'app; se la cancelli su Google, torna alla modifica successiva. Nell'app le copie non compaiono due volte. Copia un dispositivo alla volta, il primo dell'elenco Chi copia che risponde; senza sincronizzazione copia il dispositivo stesso.
 - Finché il progetto Google dell'app è in modalità di prova, Google fa scadere il permesso dopo sette giorni e bisogna ricollegare. Su Android serve l'APK delle release, come per l'accesso.
 
 ### Backup
@@ -530,7 +535,7 @@ Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su f
 
 ## 11. Funzioni non ancora disponibili
 
-- Google Calendar: per ora non si trascinano gli eventi Google, non si cambia una serie intera, non si spostano eventi tra calendari e gli eventi di MyRoutines non si copiano su Google. Ad app chiusa Google Calendar non si aggiorna.
+- Google Calendar: di una serie Google intera non si cambiano gli orari; la copia su Google vale per tutti gli eventi insieme, non per categoria o progetto. Ad app chiusa Google Calendar non si aggiorna e la copia non parte.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
 - Attività: restano per dopo le ricorrenze condizionali e le dipendenze condizionali.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.

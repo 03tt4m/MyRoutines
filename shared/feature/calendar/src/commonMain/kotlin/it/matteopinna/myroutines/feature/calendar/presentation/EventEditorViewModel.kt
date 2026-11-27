@@ -24,6 +24,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.error_interval
 import it.matteopinna.myroutines.feature.calendar.resources.error_title
 import it.matteopinna.myroutines.feature.calendar.resources.error_until
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
+import it.matteopinna.myroutines.feature.calendar.resources.event_goal_logged
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
@@ -204,6 +205,7 @@ class EventEditorViewModel(
                     } else {
                         null
                     },
+                goalId = if (kind == EventKind.BLOCK) it.goalId else null,
             )
         }
 
@@ -267,6 +269,17 @@ class EventEditorViewModel(
                 },
             )
             onDeleted()
+        }
+    }
+
+    /** A Planner block for a goal: its time goes into the activity log and counts for the goal, once per occurrence. */
+    fun markGoalBlockDone() {
+        if (isNew || series?.goalId == null) return
+        val day = occurrenceDay ?: series?.startDate ?: return
+        viewModelScope.launch {
+            val outcome = events.logGoalBlock(eventId, day)
+            if (outcome is Outcome.Failure) return@launch queue.reportFailure(outcome)
+            queue.send(UserMessage(Res.string.event_goal_logged))
         }
     }
 

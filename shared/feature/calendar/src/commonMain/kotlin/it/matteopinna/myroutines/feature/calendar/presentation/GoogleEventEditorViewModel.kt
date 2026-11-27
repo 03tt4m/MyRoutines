@@ -57,6 +57,11 @@ class GoogleEventEditorViewModel(
     private val mutableDraft = MutableStateFlow<CalendarEvent?>(null)
     val draft: StateFlow<CalendarEvent?> = mutableDraft
 
+    private val mutableTargetCalendar = MutableStateFlow<String?>(null)
+
+    /** Where an existing event goes on save: its own calendar unless the user picked another one. */
+    val targetCalendar: StateFlow<String?> = mutableTargetCalendar
+
     val calendars: StateFlow<List<GoogleCalendarRef>> =
         repository
             .observeWritableCalendars()
@@ -70,6 +75,7 @@ class GoogleEventEditorViewModel(
                 val event = repository.observe(eventId).first()
                 mutableStored.value = event
                 mutableDraft.value = event?.event
+                mutableTargetCalendar.value = event?.calendar?.id
             }
         }
     }
@@ -89,6 +95,19 @@ class GoogleEventEditorViewModel(
         )
     }
 
+    private val mutableWholeSeries = MutableStateFlow(false)
+
+    /** For an occurrence: the change goes to the whole series (title, place and notes only). */
+    val wholeSeries: StateFlow<Boolean> = mutableWholeSeries
+
+    fun setWholeSeries(whole: Boolean) {
+        mutableWholeSeries.value = whole
+    }
+
+    fun setTargetCalendar(calendarId: String) {
+        mutableTargetCalendar.value = calendarId
+    }
+
     fun update(transform: (CalendarEvent) -> CalendarEvent) = mutableDraft.update { it?.let(transform) }
 
     fun setAllDay(allDay: Boolean) = update { it.withAllDay(allDay) }
@@ -103,8 +122,10 @@ class GoogleEventEditorViewModel(
             val outcome =
                 if (isNew) {
                     repository.create(newCalendarId, current)
+                } else if (mutableWholeSeries.value && mutableStored.value?.occurrence == true) {
+                    repository.updateSeries(eventId, current)
                 } else {
-                    repository.update(eventId, current)
+                    repository.update(eventId, current, mutableTargetCalendar.value)
                 }
             when (outcome) {
                 is Outcome.Success -> onSaved()

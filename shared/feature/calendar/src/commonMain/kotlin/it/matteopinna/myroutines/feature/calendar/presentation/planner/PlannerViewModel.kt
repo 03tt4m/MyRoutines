@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -12,6 +13,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.PLAN_BUSY_TYPES
@@ -97,12 +99,14 @@ private data class DayData(
 class PlannerViewModel(
     private val events: EventRepository,
     feed: CalendarFeed,
+    google: GoogleEventRepository,
     private val source: PlannerSource,
     private val clock: Clock,
+    goals: GoalSignals,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val mover = EventMover(events, queue, viewModelScope)
+    private val mover = EventMover(events, google, queue, viewModelScope)
     private val day = MutableStateFlow(clock.today())
     private val excluded = MutableStateFlow<Set<String>>(emptySet())
     private val replanDismissed = MutableStateFlow(false)
@@ -144,8 +148,18 @@ class PlannerViewModel(
             }
         }
 
+    private val candidates: Flow<List<Candidate>> =
+        combine(
+            source.observeCandidates(),
+            goals.observeTaskPushes(),
+            goals.observeGoalsNeedingTime(),
+        ) { list, pushes, needingTime ->
+            list.map { candidate -> pushes[candidate.id]?.let { candidate.copy(goal = it) } ?: candidate } +
+                needingTime.map(Candidate::forGoal)
+        }
+
     val state: StateFlow<PlannerUiState?> =
-        combine(day, dayData, source.observeCandidates(), excluded, now) { selected, data, candidates, off, time ->
+        combine(day, dayData, candidates, excluded, now) { selected, data, candidates, off, time ->
             build(selected, data, candidates, off, time)
         }.combine(
             replanDismissed,
@@ -172,9 +186,8 @@ class PlannerViewModel(
         val eventItems = kept.flatMap { it.toItems(day, day, zone) }
         val scheduledTasks =
             kept
-                .filter {
-                    it.kind == EventKind.BLOCK && it.taskId != null
-                }.mapNotNullTo(mutableSetOf()) { it.taskId }
+                .filter { it.kind == EventKind.BLOCK }
+                .mapNotNullTo(mutableSetOf()) { it.blockOwner() }
         val busy = busyOn(day, eventItems + data.others)
         val scored =
             candidates
@@ -230,8 +243,11 @@ class PlannerViewModel(
             else -> (now.hour * 60 + now.minute + ROUND_MINUTES - 1) / ROUND_MINUTES * ROUND_MINUTES
         }
 
+    /** The candidate a block was made for: its task, or its goal (step 9d). */
+    private fun CalendarEvent.blockOwner(): String? = taskId ?: goalId?.let(Candidate::goalCandidateId)
+
     private fun CalendarEvent.blockKey(): Triple<String, Int, Int>? {
-        val task = taskId ?: return null
+        val task = blockOwner() ?: return null
         val start = startTime ?: return null
         val end = endTime ?: return null
         return Triple(task, start.minuteOfDay(), end.minuteOfDay())
@@ -240,7 +256,8 @@ class PlannerViewModel(
     private fun ProposedBlock.toItem(day: LocalDate) =
         CalendarItem(
             key = "proposal-${scored.candidate.id}",
-            ref = ItemRef.Task(scored.candidate.id),
+            // A goal block has no task to open: tapping it opens the calendar.
+            ref = if (scored.candidate.forGoal) ItemRef.Event("", day) else ItemRef.Task(scored.candidate.id),
             type = ItemType.BLOCK,
             title = scored.candidate.title,
             start = day.atTime(startMinute.toTime()),
@@ -319,7 +336,14 @@ class PlannerViewModel(
                     endTime = it.endMinute.toTime(),
                     kind = EventKind.BLOCK,
                     timeZone = zone,
-                    taskId = it.scored.candidate.id,
+                    taskId = if (it.scored.candidate.forGoal) null else it.scored.candidate.id,
+                    goalId =
+                        if (it.scored.candidate.forGoal) {
+                            it.scored.candidate.goal
+                                ?.goalId
+                        } else {
+                            null
+                        },
                     origin = EventOrigin.PLANNER,
                 )
             }

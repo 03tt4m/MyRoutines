@@ -46,7 +46,14 @@ interface GoogleEventRepository {
     /** Returns the new event's local id. */
     suspend fun create(calendarId: String, event: CalendarEvent): Outcome<String>
 
-    suspend fun update(id: String, event: CalendarEvent): Outcome<Unit>
+    /**
+     * Saves the changes; with [calendarId] also moves the event to that calendar (not for an occurrence of a
+     * series, which Google cannot move alone).
+     */
+    suspend fun update(id: String, event: CalendarEvent, calendarId: String? = null): Outcome<Unit>
+
+    /** Title, place and notes of [id]'s whole series; times stay as they are (ADR 0008). */
+    suspend fun updateSeries(id: String, event: CalendarEvent): Outcome<Unit>
 
     /** Hidden at once, deleted on Google at the next pass. [undoDelete] brings it back before that. */
     suspend fun delete(id: String): Outcome<Unit>

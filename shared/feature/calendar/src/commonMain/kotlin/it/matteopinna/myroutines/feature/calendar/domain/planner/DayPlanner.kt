@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.domain.planner
 
+import it.matteopinna.myroutines.core.goals.GoalPush
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.daysUntil
@@ -84,7 +85,32 @@ data class Candidate(
     val estimateMinutes: Int?,
     val tier: PlanTier,
     val inProgress: Boolean,
-)
+    /** The most urgent goal at risk or off track that this task helps, if any. */
+    val goal: GoalPush? = null,
+) {
+    /** A block of time for [goal] itself, not a task (step 9d). */
+    val forGoal: Boolean get() = goal != null && id == goalCandidateId(goal.goalId)
+
+    companion object {
+        fun goalCandidateId(goalId: String): String = "goal:$goalId"
+
+        /** A block for a goal that needs time and has no open task to plan; the default length applies. */
+        fun forGoal(goal: GoalPush): Candidate =
+            Candidate(
+                id = goalCandidateId(goal.goalId),
+                title = goal.title,
+                priority = 0,
+                asap = false,
+                dueDate = null,
+                hardDeadline = false,
+                plannedDate = null,
+                estimateMinutes = null,
+                tier = PlanTier.TARGET,
+                inProgress = false,
+                goal = goal,
+            )
+    }
+}
 
 /** Why a task scores what it scores: every point has a reason the user can read. */
 enum class Reason {
@@ -100,11 +126,15 @@ enum class Reason {
     IN_PROGRESS,
     ESSENTIAL,
     OPTIONAL,
+    GOAL_OFF_TRACK,
+    GOAL_AT_RISK,
 }
 
 data class Factor(
     val reason: Reason,
     val points: Int,
+    /** What the reason refers to, such as the goal's title. */
+    val detail: String? = null,
 )
 
 data class Scored(
@@ -148,6 +178,14 @@ object PlannerScoring {
         if (candidate.asap) factors += Factor(Reason.ASAP, 30)
         if (candidate.priority > 0) factors += Factor(Reason.PRIORITY, candidate.priority * 10)
         if (candidate.inProgress) factors += Factor(Reason.IN_PROGRESS, 10)
+        candidate.goal?.let { goal ->
+            factors +=
+                if (goal.offTrack) {
+                    Factor(Reason.GOAL_OFF_TRACK, 25, goal.title)
+                } else {
+                    Factor(Reason.GOAL_AT_RISK, 15, goal.title)
+                }
+        }
         when (candidate.tier) {
             PlanTier.ESSENTIAL -> factors += Factor(Reason.ESSENTIAL, 40)
             PlanTier.OPTIONAL -> factors += Factor(Reason.OPTIONAL, -20)

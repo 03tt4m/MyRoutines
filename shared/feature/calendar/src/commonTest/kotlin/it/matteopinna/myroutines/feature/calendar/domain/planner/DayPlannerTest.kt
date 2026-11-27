@@ -1,9 +1,11 @@
 package it.matteopinna.myroutines.feature.calendar.domain.planner
 
+import it.matteopinna.myroutines.core.goals.GoalPush
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -34,6 +36,26 @@ class DayPlannerTest {
             scored.factors.map { it.reason to it.points },
         )
         assertEquals(140, scored.score)
+    }
+
+    @Test
+    fun goalThatNeedsAPushRaisesTheScoreWithItsTitle() {
+        val plain = PlannerScoring.score(task("a"), day)
+        val atRisk = PlannerScoring.score(task("a").copy(goal = GoalPush("g", "Leggere", offTrack = false)), day)
+        val offTrack = PlannerScoring.score(task("a").copy(goal = GoalPush("g", "Leggere", offTrack = true)), day)
+        assertEquals(Reason.GOAL_AT_RISK, atRisk.factors.single().reason)
+        assertEquals("Leggere", atRisk.factors.single().detail)
+        assertTrue(offTrack.score > atRisk.score && atRisk.score > plain.score)
+    }
+
+    @Test
+    fun blockForAGoalIsPlannedWithTheDefaultLengthAndItsReason() {
+        val goal = Candidate.forGoal(GoalPush("g", "Correre", offTrack = true))
+        assertTrue(goal.forGoal)
+        assertFalse(task("a").copy(goal = GoalPush("g", "Correre", offTrack = true)).forGoal)
+        val plan = DayPlanner.plan(window, 0, emptyList(), scored(goal))
+        assertEquals(listOf("goal:g"), plan.blocks.map { it.scored.candidate.id })
+        assertTrue(PlannerScoring.score(goal, day).factors.any { it.reason == Reason.GOAL_OFF_TRACK })
     }
 
     @Test

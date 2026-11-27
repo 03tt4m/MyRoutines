@@ -1,0 +1,390 @@
+package it.matteopinna.myroutines.sync.calendar
+
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.database.DeviceIdentityFactory
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.sync.config.DeviceDescription
+import it.matteopinna.myroutines.sync.engine.TestClock
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.util.Properties
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private class MemoryStore : KeyValueStore {
+    val values = MutableStateFlow(emptyMap<String, String>())
+
+    override fun observe(key: String): Flow<String?> = values.map { it[key] }
+
+    override suspend fun put(key: String, value: String) {
+        values.value += key to value
+    }
+}
+
+/** Google events by (calendar, id); a second insert with the same id answers 409, as Google does. */
+private class CopyGoogle {
+    val events = mutableMapOf<Pair<String, String>, JsonObject>()
+    var calls = 0
+
+    val client =
+        HttpClient(
+            MockEngine { request ->
+                calls++
+                val parts = request.url.encodedPath.split('/')
+                val calendar = parts[parts.indexOf("calendars") + 1]
+                val body = request.body.toByteArray().decodeToString()
+                val status =
+                    when (request.method) {
+                        HttpMethod.Post -> {
+                            val event = Json.parseToJsonElement(body).jsonObject
+                            val key = calendar to event["id"]!!.jsonPrimitive.content
+                            if (key in events) {
+                                409
+                            } else {
+                                events[key] = event
+                                200
+                            }
+                        }
+
+                        HttpMethod.Put -> {
+                            events[calendar to parts.last()] = Json.parseToJsonElement(body).jsonObject
+                            200
+                        }
+
+                        HttpMethod.Delete -> {
+                            if (events.remove(calendar to parts.last()) == null) 404 else 204
+                        }
+
+                        else -> {
+                            400
+                        }
+                    }
+                respond("{}", HttpStatusCode.fromValue(status), headersOf(HttpHeaders.ContentType, "application/json"))
+            },
+        ) { expectSuccess = false }
+}
+
+class GoogleCopierTest {
+    private val clock = TestClock(millis = 1_795_000_000_000)
+    private val database =
+        MyRoutinesDatabase(
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), MyRoutinesDatabase.Schema),
+        )
+    private var counter = 0
+    private val ids = IdGenerator { "id-${++counter}" }
+    private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
+    private val google = CopyGoogle()
+    private val settings = MemoryStore()
+    private val tokens =
+        object : CalendarTokens {
+            override val available = true
+
+            override suspend fun accessToken() = "token"
+
+            override suspend fun invalidate(token: String) = Unit
+
+            override suspend fun revoke() = Unit
+        }
+    private val copier =
+        GoogleCopier(
+            database,
+            GoogleCalendarApi(google.client, tokens),
+            outbox,
+            settings,
+            DeviceDescription("Pixel", "Android 16"),
+            clock,
+        )
+    private val eventId = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+    private val googleId = "mr0193a1b2c3d47e5f8a9b0c1d2e3f4a5b"
+
+    private fun calendar(googleId: String, role: String = "owner") =
+        database.googleCalendarQueries.insertCalendar("c-$googleId", googleId, googleId, 0, role, 0, 1, 0, 0, 0)
+
+    private fun event(id: String = eventId, title: String = "Lezione", kind: String = "EVENT") =
+        database.calendarEventQueries.insert(
+            id,
+            title,
+            "",
+            "Aula 3",
+            kind,
+            "2026-11-30",
+            540,
+            "2026-11-30",
+            600,
+            "Europe/Rome",
+            0,
+            null,
+            "WEEKLY",
+            1,
+            1 or 4,
+            "2026-12-31",
+            "2026-12-07",
+            0,
+            0,
+            "USER",
+            null,
+        )
+
+    private suspend fun enable(calendarId: String) = settings.put(CopySettings.CALENDAR, calendarId)
+
+    @Test
+    fun copiesOnceAndSkipsWhatDidNotChange() =
+        runTest {
+            calendar("me@gmail.com")
+            event()
+            enable("me@gmail.com")
+
+            assertEquals(1, copier.run().copied)
+            val sent = google.events.getValue("me@gmail.com" to googleId)
+            assertEquals("Lezione", sent["summary"]!!.jsonPrimitive.content)
+            assertEquals("2026-11-30T09:00:00", sent["start"]!!.jsonObject["dateTime"]!!.jsonPrimitive.content)
+            val rules = sent["recurrence"]!!.jsonArray.map { it.jsonPrimitive.content }
+            assertEquals(
+                listOf(
+                    "RRULE:FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261231T225959Z;WKST=MO",
+                    "EXDATE;TZID=Europe/Rome:20261207T090000",
+                ),
+                rules,
+            )
+
+            val calls = google.calls
+            assertEquals(0, copier.run().copied)
+            assertEquals(calls, google.calls)
+            assertEquals(
+                "me@gmail.com",
+                database.googleCopyQueries
+                    .selectCopy(eventId)
+                    .executeAsOne()
+                    .calendar_id,
+            )
+        }
+
+    @Test
+    fun aSecondDeviceCopyingTheSameEventReplacesItInsteadOfDuplicating() =
+        runTest {
+            calendar("me@gmail.com")
+            event()
+            enable("me@gmail.com")
+            copier.run()
+            // The link has not arrived yet on the other device: it inserts again, gets 409 and replaces.
+            database.googleCopyQueries.markCopyDeleted(clock.millis, eventId)
+            database.calendarEventQueries.update(
+                "Lezione spostata",
+                "",
+                "Aula 3",
+                "EVENT",
+                "2026-11-30",
+                540,
+                "2026-11-30",
+                600,
+                "Europe/Rome",
+                0,
+                null,
+                "WEEKLY",
+                1,
+                5,
+                "2026-12-31",
+                "2026-12-07",
+                "USER",
+                null,
+                1,
+                eventId,
+            )
+
+            assertEquals(1, copier.run().copied)
+            assertEquals(1, google.events.size)
+            assertEquals(
+                "Lezione spostata",
+                google.events
+                    .getValue("me@gmail.com" to googleId)["summary"]!!
+                    .jsonPrimitive.content,
+            )
+        }
+
+    @Test
+    fun deletedEventsAndRemovedCopiesLeaveGoogle() =
+        runTest {
+            calendar("me@gmail.com")
+            event()
+            event(id = "0193a1b2-c3d4-7e5f-8a9b-000000000001", title = "Margine", kind = "BUFFER")
+            enable("me@gmail.com")
+            copier.run()
+            assertEquals(1, google.events.size)
+
+            database.calendarEventQueries.setDeleted(clock.millis, clock.millis, eventId)
+            assertEquals(1, copier.run().removed)
+            assertTrue(google.events.isEmpty())
+            assertEquals(0L, database.googleCopyQueries.countLiveCopies().executeAsOne())
+        }
+
+    @Test
+    fun removingCopiesEmptiesGoogleAndEndsTheCleanup() =
+        runTest {
+            calendar("me@gmail.com")
+            event()
+            enable("me@gmail.com")
+            copier.run()
+
+            settings.put(CopySettings.CALENDAR, "")
+            settings.put(CopySettings.CLEANUP, "1")
+            copier.run()
+
+            assertTrue(google.events.isEmpty())
+            assertEquals("", settings.values.value[CopySettings.CLEANUP])
+        }
+
+    @Test
+    fun onlyTheElectedDeviceCopiesButEveryDeviceAnnouncesItself() =
+        runTest {
+            calendar("me@gmail.com")
+            event()
+            enable("me@gmail.com")
+            // Another device, first in the order and alive: it copies, this one waits.
+            database.googleCopyQueries.upsertDevice("primary", "PC", "Windows 11", 1, clock.millis)
+            settings.put(CopySettings.ORDER, "primary")
+
+            assertEquals(0, copier.run().copied)
+            assertTrue(google.events.isEmpty())
+            val me = database.googleCopyQueries.selectDevice(outbox.deviceId()).executeAsOne()
+            assertEquals(1L, me.ready)
+
+            // The primary is silent for longer than the timeout: this device takes over.
+            clock.millis += 25 * 60 * 60 * 1000L
+            assertEquals(1, copier.run().copied)
+        }
+
+    @Test
+    fun aReadOnlyDestinationMakesTheDeviceNotReady() =
+        runTest {
+            calendar("shared@group.calendar.google.com", role = "reader")
+            event()
+            enable("shared@group.calendar.google.com")
+
+            assertEquals(0, copier.run().copied)
+            assertEquals(
+                0L,
+                database.googleCopyQueries
+                    .selectDevice(outbox.deviceId())
+                    .executeAsOne()
+                    .ready,
+            )
+        }
+}
+
+class EventCopiesTest {
+    private val source =
+        CopySource(
+            id = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+            title = "Corsa",
+            notes = "",
+            location = "",
+            kind = "EVENT",
+            startDate = "2026-11-29",
+            startMinute = null,
+            endDate = "2026-11-29",
+            endMinute = null,
+            timeZone = "Europe/Rome",
+            recurrence = "WEEKLY",
+            interval = 2,
+            days = 1 or 16,
+            until = null,
+            excludedDates = "",
+        )
+
+    @Test
+    fun weeklySeriesStartsOnAChosenDayAndAllDayEndsTheNextDay() {
+        // 29 November 2026 is a Sunday, not among Monday and Friday: Google would count it, so the copy starts Monday.
+        val copy = EventCopies.copyOf(source, "me@gmail.com", includeBlocks = false)!!
+        assertEquals(
+            "2026-11-30",
+            copy.body["start"]!!
+                .jsonObject["date"]!!
+                .jsonPrimitive.content,
+        )
+        assertEquals(
+            "2026-12-01",
+            copy.body["end"]!!
+                .jsonObject["date"]!!
+                .jsonPrimitive.content,
+        )
+        assertEquals(
+            "RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR;WKST=MO",
+            copy.body["recurrence"]!!
+                .jsonArray
+                .single()
+                .jsonPrimitive.content,
+        )
+    }
+
+    @Test
+    fun onlyEventsAndChosenBlocksAreCopied() {
+        assertNull(EventCopies.copyOf(source.copy(kind = "BUFFER"), "c", includeBlocks = true))
+        assertNull(EventCopies.copyOf(source.copy(kind = "BLOCK"), "c", includeBlocks = false))
+        assertTrue(EventCopies.copyOf(source.copy(kind = "BLOCK"), "c", includeBlocks = true) != null)
+    }
+
+    @Test
+    fun copiesAreRecognisedWithTheirOccurrences() {
+        val id = EventCopies.googleId(source.id)
+        assertTrue(EventCopies.isCopy(id))
+        assertTrue(EventCopies.isCopy("${id}_20261130"))
+        assertTrue(!EventCopies.isCopy("abc123def456ghi789jkl012mn"))
+    }
+
+    @Test
+    fun theHashChangesWithTheContentAndTheCalendar() {
+        val a = EventCopies.copyOf(source, "c1", false)!!.hash
+        assertEquals(a, EventCopies.copyOf(source, "c1", false)!!.hash)
+        assertTrue(a != EventCopies.copyOf(source, "c2", false)!!.hash)
+        assertTrue(a != EventCopies.copyOf(source.copy(title = "Nuoto"), "c1", false)!!.hash)
+    }
+}
+
+class CopyElectionTest {
+    private fun device(id: String, ready: Boolean = true, seenAt: Long = 1_000, createdAt: Long = 0) =
+        CopyDevice(id, ready, seenAt, createdAt)
+
+    @Test
+    fun primaryFirstThenTheSparesInOrder() {
+        val devices = listOf(device("a"), device("b"), device("c", createdAt = 5), device("d", createdAt = 1))
+        assertEquals("b", CopyElection.copier(listOf("b", "a"), devices, 1_000, 100))
+        assertEquals(
+            "a",
+            CopyElection.copier(
+                listOf("b", "a"),
+                devices.map {
+                    if (it.id ==
+                        "b"
+                    ) {
+                        it.copy(seenAt = 0)
+                    } else {
+                        it
+                    }
+                },
+                1_000,
+                100,
+            ),
+        )
+        assertEquals("d", CopyElection.copier(emptyList(), devices.filter { it.id in setOf("c", "d") }, 1_000, 100))
+        assertNull(CopyElection.copier(listOf("a"), listOf(device("a", ready = false)), 1_000, 100))
+    }
+}

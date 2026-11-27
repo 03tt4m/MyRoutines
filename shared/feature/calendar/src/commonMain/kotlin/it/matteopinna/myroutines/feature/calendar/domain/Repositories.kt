@@ -49,6 +49,12 @@ interface EventRepository {
      * transaction. Earlier blocks stay: what is past is history.
      */
     suspend fun replacePlannerBlocks(day: LocalDate, fromMinute: Int, blocks: List<CalendarEvent>): Outcome<Unit>
+
+    /**
+     * Records the goal block [id] on [occurrence] as done in the Activity Ledger, for its goal (step 9d).
+     * Logging the same occurrence again does nothing.
+     */
+    suspend fun logGoalBlock(id: String, occurrence: LocalDate): Outcome<Unit>
 }
 
 /** Everything else the calendar shows: tasks with dates, routines on their days, actual activity. */

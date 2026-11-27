@@ -5,17 +5,21 @@ import it.matteopinna.myroutines.sync.auth.SessionTokens
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarApi
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
+import it.matteopinna.myroutines.sync.calendar.GoogleCopier
+import it.matteopinna.myroutines.sync.calendar.GoogleCopier
 import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncEngine
 import it.matteopinna.myroutines.sync.presentation.CalendarAccountViewModel
+import it.matteopinna.myroutines.sync.presentation.GoogleCopyViewModel
+import it.matteopinna.myroutines.sync.presentation.GoogleCopyViewModel
 import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 import it.matteopinna.myroutines.sync.remote.CloudStore
 import it.matteopinna.myroutines.sync.remote.FirebaseRealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.FirestoreCloudStore
 import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
-import it.matteopinna.myroutines.sync.remote.createHttpClient
 import it.matteopinna.myroutines.sync.remote.createRealtimeHttpClient
+import it.matteopinna.myroutines.sync.remote.createHttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -52,7 +56,9 @@ val syncModule =
         viewModelOf(::SyncViewModel)
 
         single { GoogleCalendarApi(get(), get()) }
-        single { GoogleCalendarSync(get(), get(), get(), get()) }
+        single { GoogleCopier(get(), get(), get(), get(), get(), get()) }
+        single { GoogleCopier(get(), get(), get(), get(), get(), get()) }
+        single { GoogleCalendarSync(get(), get(), get(), get(), get()) }
         single {
             CalendarCoordinator(
                 get(),
@@ -65,6 +71,8 @@ val syncModule =
             )
         }
         viewModelOf(::CalendarAccountViewModel)
+        viewModelOf(::GoogleCopyViewModel)
+        viewModelOf(::GoogleCopyViewModel)
     }
 
 private const val REALTIME_HTTP = "realtimeHttp"

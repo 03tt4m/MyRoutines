@@ -86,6 +86,8 @@ data class CalendarEvent(
     val recurrence: Recurrence = Recurrence.NONE,
     val excludedDates: Set<LocalDate> = emptySet(),
     val origin: EventOrigin = EventOrigin.USER,
+    /** A block reserved for this goal (step 9d): time logged from it counts for the goal. */
+    val goalId: String? = null,
 ) {
     val allDay: Boolean get() = startTime == null
 

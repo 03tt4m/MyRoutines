@@ -117,7 +117,7 @@ internal class SqlGoogleEventRepository(
         }
     }
 
-    override suspend fun update(id: String, event: CalendarEvent): Outcome<Unit> {
+    override suspend fun update(id: String, event: CalendarEvent, calendarId: String?): Outcome<Unit> {
         event.validate()?.let { return Outcome.Failure(it) }
         return database.write(dispatchers) {
             val row = queries.selectGoogleEvent(id).executeAsOneOrNull() ?: throw missing(id)
@@ -136,6 +136,18 @@ internal class SqlGoogleEventRepository(
                 updated_at = now(),
                 id = id,
             )
+            if (calendarId != null && calendarId != row.calendar_id && row.recurring_id == null) {
+                queries.moveLocal(calendarId, now(), id)
+            }
+        }
+    }
+
+    override suspend fun updateSeries(id: String, event: CalendarEvent): Outcome<Unit> {
+        event.validate()?.let { return Outcome.Failure(it) }
+        return database.write(dispatchers) {
+            val row = queries.selectGoogleEvent(id).executeAsOneOrNull() ?: throw missing(id)
+            val series = row.recurring_id ?: throw missing(id)
+            queries.updateSeriesLocal(event.title, event.notes, event.location, id, now(), row.calendar_id, series)
         }
     }
 
@@ -167,6 +179,9 @@ internal class SqlGoogleEventRepository(
             color = calendar_color.toInt(),
             recurring = recurring_id != null,
             location = if (privacy == PRIVACY_FULL) location else "",
+            editable =
+                privacy == PRIVACY_FULL && writable == 1L && access_role in WRITER_ROLES && can_edit == 1L &&
+                    guests == 0L,
         )
     }
 

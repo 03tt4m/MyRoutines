@@ -24,6 +24,7 @@ Regole:
 - Il payload di sync delle attività (`TaskSync`) sta in `shared/database` dal 2026-11-26: lo usano il modulo attività e il Planner, che sposta i giorni pianificati dalla revisione e dalla settimana.
 - `feature/routines` contiene modelli, esecuzioni e serie delle routine. Oggi le mostra tramite uno slot passato dalla shell.
 - `shared/notifications` è infrastruttura come `shared/database`: le feature ne dipendono e gli forniscono i loro elementi tramite `ReminderSource`. Lui non dipende da nessuna feature.
+- Quando una feature ha bisogno di un giudizio calcolato da un'altra (non solo dei dati), il contratto sta in `shared/core` e l'implementazione nella feature che lo calcola, collegata da Koin. Esempio: `GoalSignals` (dal 2026-11-27), scritto dagli obiettivi e letto dal Planner per il fattore "aiuta un obiettivo a rischio" e per i blocchi degli obiettivi senza attività aperte (step 9d).
 - Il codice specifico di piattaforma sta in `androidMain`/`desktopMain`. Diventa un modulo a sé solo se è grande (widget, tray).
 - Ogni dato ha un UUID v7 stabile. Le modifiche da sincronizzare entrano nella `sync_outbox` nella stessa transazione.
 

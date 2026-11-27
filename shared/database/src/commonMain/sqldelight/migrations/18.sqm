@@ -1,0 +1,23 @@
+-- Step 22e: copy of internal events to Google Calendar (ADR 0008). Both tables travel with the sync.
+CREATE TABLE google_copy (
+    id TEXT NOT NULL PRIMARY KEY,
+    calendar_id TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    copied_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE google_copy_device (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    platform TEXT NOT NULL,
+    ready INTEGER NOT NULL DEFAULT 0,
+    seen_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);

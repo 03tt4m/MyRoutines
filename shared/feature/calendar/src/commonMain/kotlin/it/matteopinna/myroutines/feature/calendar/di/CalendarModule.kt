@@ -28,7 +28,7 @@ import org.koin.dsl.module
 
 val calendarModule =
     module {
-        single<EventRepository> { SqlEventRepository(get(), get(), get(), get(), get()) }
+        single<EventRepository> { SqlEventRepository(get(), get(), get(), get(), get(), get()) }
         single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get()) }
         single { SqlCalendarFeed(get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class

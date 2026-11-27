@@ -42,7 +42,10 @@
     <string name="local_calendar">Solo MyRoutines</string>
     <string name="google_read_only">Questo evento si cambia solo da Google Calendar: il calendario è in sola lettura per l\'app, oppure l\'evento è di qualcun altro.</string>
     <string name="google_masked">I dettagli sono nascosti dalle impostazioni di questo calendario.</string>
-    <string name="google_occurrence">Fa parte di una serie: la modifica vale solo per questa volta. La serie intera si cambia da Google Calendar.</string>
+    <string name="google_scope_once">Solo questa volta</string>
+    <string name="google_scope_series">Tutta la serie</string>
+    <string name="google_series_hint">Titolo, luogo e note cambiano in tutta la serie, tranne le volte modificate a parte. Gli orari della serie si cambiano da Google Calendar.</string>
+    <string name="google_occurrence">La modifica vale solo per questa volta.</string>
     <string name="google_open">Apri in Google Calendar</string>
     <plurals name="google_guests_title">
         <item quantity="one">C\'è un invitato</item>
@@ -69,6 +72,9 @@
     <string name="event_interval_less">Meno spesso</string>
     <string name="event_interval_more">Più spesso</string>
     <string name="event_overlaps">Si sovrappone a: %1$s</string>
+    <string name="event_goal_hint">Il Planner ha messo questo blocco per un obiettivo indietro. Quando l\'hai fatto, segnalo: il tempo conta per l\'obiettivo.</string>
+    <string name="event_goal_done">Segna come fatto</string>
+    <string name="event_goal_logged">Tempo registrato per l\'obiettivo</string>
     <string name="event_block_hint">Il blocco riserva tempo per l\'attività. Non cambia la sua scadenza.</string>
 
     <string name="repeat_none">Mai</string>
@@ -172,6 +178,8 @@
     <string name="reason_in_progress">Già iniziata</string>
     <string name="reason_essential">Essenziale</string>
     <string name="reason_optional">Facoltativa</string>
+    <string name="reason_goal_off_track">Aiuta un obiettivo fuori strada</string>
+    <string name="reason_goal_at_risk">Aiuta un obiettivo a rischio</string>
     <string name="review_day_closed">Revisione chiusa.</string>
     <string name="review_day_skipped">Revisione saltata. Puoi farla lo stesso quando vuoi.</string>
     <string name="review_empty">Niente da rivedere per questo giorno.</string>

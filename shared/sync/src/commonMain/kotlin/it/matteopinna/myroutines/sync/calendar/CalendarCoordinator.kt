@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -73,6 +74,16 @@ class CalendarCoordinator internal constructor(
                 .asFlow()
                 .mapToOne(Dispatchers.Default)
                 .filter { it > 0 }
+                .debounce(CHANGE_DEBOUNCE_MS)
+                .collect { request() }
+        }
+        scope.launch {
+            // Copies of internal events (step 22e): the copier itself decides whether there is anything to do.
+            database.googleCopyQueries
+                .lastEventChange()
+                .asFlow()
+                .mapToOne(Dispatchers.Default)
+                .drop(1)
                 .debounce(CHANGE_DEBOUNCE_MS)
                 .collect { request() }
         }
