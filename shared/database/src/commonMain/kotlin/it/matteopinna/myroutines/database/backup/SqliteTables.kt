@@ -87,6 +87,58 @@ internal class SqliteTables(
             .groupingBy { it }
             .eachCount()
 
+    /** The single primary-key column of [table], or null for composite or missing keys. */
+    fun primaryKey(table: String): String? =
+        query("SELECT name FROM pragma_table_info(?) WHERE pk > 0", 1, { bindString(0, table) }) { it.getString(0)!! }
+            .singleOrNull()
+
+    /** One row as column to value, or null when absent. */
+    fun readRow(table: String, key: String, id: String): Map<String, JsonPrimitive>? {
+        val columns = columns(table).keys.toList()
+        val selection = columns.joinToString { "typeof(${quote(it)}), ${quote(it)}" }
+        return query(
+            "SELECT $selection FROM ${quote(table)} WHERE ${quote(key)} = ?",
+            1,
+            { bindString(0, id) },
+        ) { cursor -> columns.indices.associate { columns[it] to readValue(cursor, it * 2) } }.singleOrNull()
+    }
+
+    /** Inserts or updates one row by [key]; columns unknown to this schema are ignored. */
+    fun upsert(table: String, key: String, row: Map<String, JsonPrimitive>) {
+        val types = columns(table)
+        val known = row.filterKeys { it in types }
+        require(key in known) { "$table: missing $key" }
+        val names = known.keys.toList()
+        val updates = names.filter { it != key }
+        val conflict =
+            if (updates.isEmpty()) {
+                "DO NOTHING"
+            } else {
+                "DO UPDATE SET " + updates.joinToString { "${quote(it)} = excluded.${quote(it)}" }
+            }
+        val sql =
+            "INSERT INTO ${quote(
+                table,
+            )} (${names.joinToString { quote(it) }}) VALUES (${names.joinToString { "?" }}) " +
+                "ON CONFLICT(${quote(key)}) $conflict"
+        driver.execute(null, sql, names.size) {
+            names.forEachIndexed { index, name -> bindValue(index, known.getValue(name), types.getValue(name)) }
+        }
+    }
+
+    fun delete(table: String, key: String, id: String) {
+        driver.execute(null, "DELETE FROM ${quote(table)} WHERE ${quote(key)} = ?", 1) { bindString(0, id) }
+    }
+
+    /** Child rows whose parent is missing, as table to primary-key values. */
+    fun orphans(): List<Pair<String, Long>> =
+        query("PRAGMA foreign_key_check") { it.getString(0)!! to (it.getLong(1) ?: -1L) }
+
+    fun keyOfRowid(table: String, key: String, rowid: Long): String? =
+        query("SELECT ${quote(key)} FROM ${quote(table)} WHERE rowid = ?", 1, { bindLong(0, rowid) }) {
+            it.getString(0)
+        }.singleOrNull()
+
     private fun readValue(cursor: SqlCursor, typeIndex: Int): JsonPrimitive {
         val valueIndex = typeIndex + 1
         return when (cursor.getString(typeIndex)) {
@@ -129,8 +181,8 @@ internal class SqliteTables(
             ).value
 
     companion object {
-        /** Device-local tables: the identity must stay unique, the queue is rebuilt by the sync. */
-        val LOCAL_ONLY_TABLES = setOf("sync_outbox", "device_info")
+        /** Device-local tables: the identity must stay unique, the queue and sync progress belong to this device. */
+        val LOCAL_ONLY_TABLES = setOf("sync_outbox", "device_info", "sync_state", "sync_conflict")
 
         fun quote(identifier: String): String = "\"" + identifier.replace("\"", "\"\"") + "\""
     }

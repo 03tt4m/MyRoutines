@@ -72,6 +72,8 @@ Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
     <string name="settings_move_down">Sposta giù</string>
     <string name="settings_labels">Categorie e tag</string>
     <string name="settings_labels_keywords">etichette categorie tag colori</string>
+    <string name="settings_sync">Account e sincronizzazione</string>
+    <string name="settings_sync_keywords">account google accesso login cloud firebase sincronizza sync dispositivi conflitti telefono pc esci</string>
     <string name="settings_backup_keywords">backup copia ripristino esporta csv dati</string>
     <string name="today_section_inbox">Inbox da smistare</string>
     <string name="today_section_events">Eventi</string>

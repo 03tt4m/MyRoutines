@@ -8,3 +8,8 @@ data class SettingDefinition(
     val key: String,
     val scope: SettingScope,
 )
+
+/** The keys declared [SettingScope.SHARED], given by the app to the store and to the sync. */
+data class SharedSettings(
+    val keys: Set<String>,
+)

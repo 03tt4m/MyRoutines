@@ -9,10 +9,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
+private const val SETTINGS = "app_setting"
+
 internal class SqlKeyValueStore(
     private val database: MyRoutinesDatabase,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
+    private val outbox: SyncOutbox? = null,
+    private val sharedSettings: () -> Set<String> = { emptySet() },
 ) : KeyValueStore {
     override fun observe(key: String): Flow<String?> =
         database.appSettingQueries
@@ -23,7 +27,14 @@ internal class SqlKeyValueStore(
 
     override suspend fun put(key: String, value: String) {
         withContext(dispatchers.io) {
-            database.appSettingQueries.upsert(key, value, clock.now().toEpochMilliseconds())
+            val now = clock.now().toEpochMilliseconds()
+            database.transaction {
+                database.appSettingQueries.upsert(key, value, now)
+                // Shared settings follow the account to the other devices (ADR 0007); the row is the payload.
+                if (outbox != null && key in sharedSettings()) {
+                    outbox.record(SETTINGS, key, now, SyncOperation.UPSERT, value)
+                }
+            }
         }
     }
 }

@@ -3,10 +3,12 @@ package it.matteopinna.myroutines.app.di
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
 import it.matteopinna.myroutines.app.settings.HomeSettingsRepository
+import it.matteopinna.myroutines.app.settings.SettingKeys
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
 import it.matteopinna.myroutines.app.windows.WindowsSettingsRepository
 import it.matteopinna.myroutines.app.windows.WindowsSettingsViewModel
 import it.matteopinna.myroutines.core.di.coreModule
+import it.matteopinna.myroutines.core.storage.SharedSettings
 import it.matteopinna.myroutines.database.di.databaseModule
 import it.matteopinna.myroutines.feature.analytics.di.analyticsModule
 import it.matteopinna.myroutines.feature.calendar.di.calendarModule
@@ -16,11 +18,13 @@ import it.matteopinna.myroutines.feature.search.di.searchModule
 import it.matteopinna.myroutines.feature.tasks.di.tasksModule
 import it.matteopinna.myroutines.feature.timer.di.timerModule
 import it.matteopinna.myroutines.notifications.di.notificationsModule
+import it.matteopinna.myroutines.sync.di.syncModule
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 private val appModule =
     module {
+        single { SharedSettings(SettingKeys.shared.map { it.key }.toSet()) }
         single { AppearanceSettingsRepository(get()) }
         single { HomeSettingsRepository(get()) }
         single { WindowsSettingsRepository(get()) }
@@ -42,5 +46,6 @@ val sharedModules =
         goalsModule,
         analyticsModule,
         searchModule,
+        syncModule,
         appModule,
     )

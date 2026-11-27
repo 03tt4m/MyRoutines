@@ -1,0 +1,127 @@
+package it.matteopinna.myroutines.sync.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.database.sync.SyncConflict
+import it.matteopinna.myroutines.database.sync.SyncRows
+import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.sync.auth.GoogleSignIn
+import it.matteopinna.myroutines.sync.auth.SignInCancelled
+import it.matteopinna.myroutines.sync.engine.SyncCoordinator
+import it.matteopinna.myroutines.sync.engine.SyncStatus
+import it.matteopinna.myroutines.sync.remote.CloudDevice
+import it.matteopinna.myroutines.sync.resources.Res
+import it.matteopinna.myroutines.sync.resources.sync_restored
+import it.matteopinna.myroutines.sync.resources.sync_sign_in_failed
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+sealed interface DevicesState {
+    data object Hidden : DevicesState
+
+    data object Loading : DevicesState
+
+    data class Loaded(
+        val devices: List<CloudDevice>,
+    ) : DevicesState
+
+    data object Failed : DevicesState
+}
+
+class SyncViewModel(
+    private val coordinator: SyncCoordinator,
+    private val rows: SyncRows,
+    private val dispatchers: AppDispatchers,
+) : ViewModel() {
+    val status: StateFlow<SyncStatus> = coordinator.status
+    val pending: StateFlow<Long> =
+        rows.observePendingCount().stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(STOP_MS),
+            0,
+        )
+    val conflicts: StateFlow<List<SyncConflict>> =
+        rows.observeConflicts().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptyList())
+    val messages = MessageQueue()
+
+    private val _signingIn = MutableStateFlow(false)
+    val signingIn: StateFlow<Boolean> = _signingIn.asStateFlow()
+
+    private val _devices = MutableStateFlow<DevicesState>(DevicesState.Hidden)
+    val devices: StateFlow<DevicesState> = _devices.asStateFlow()
+
+    val deviceId: String get() = rows.deviceId()
+
+    fun signIn(google: GoogleSignIn) {
+        if (_signingIn.value) return
+        _signingIn.value = true
+        viewModelScope.launch {
+            try {
+                coordinator.signIn(google)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: SignInCancelled) {
+                // The user closed the account picker: nothing to say.
+            } catch (error: Exception) {
+                messages.send(
+                    UserMessage(
+                        Res.string.sync_sign_in_failed,
+                        listOf(error.message ?: error::class.simpleName.orEmpty()),
+                    ),
+                )
+            } finally {
+                _signingIn.value = false
+            }
+        }
+    }
+
+    fun syncNow() = coordinator.request(manual = true)
+
+    fun signOut() {
+        viewModelScope.launch {
+            withContext(dispatchers.io) { coordinator.signOut() }
+            _devices.value = DevicesState.Hidden
+        }
+    }
+
+    fun loadDevices() {
+        _devices.value = DevicesState.Loading
+        viewModelScope.launch {
+            _devices.value =
+                try {
+                    DevicesState.Loaded(coordinator.devices().sortedByDescending { it.lastSyncAt ?: 0 })
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    DevicesState.Failed
+                }
+        }
+    }
+
+    fun restore(conflict: SyncConflict) {
+        viewModelScope.launch {
+            withContext(dispatchers.io) { rows.restore(conflict.id) }
+            messages.send(UserMessage(Res.string.sync_restored))
+        }
+    }
+
+    fun dismiss(conflict: SyncConflict) {
+        viewModelScope.launch { withContext(dispatchers.io) { rows.dismiss(conflict.id) } }
+    }
+
+    fun dismissAll() {
+        viewModelScope.launch { withContext(dispatchers.io) { rows.dismissAll() } }
+    }
+
+    private companion object {
+        const val STOP_MS = 5_000L
+    }
+}

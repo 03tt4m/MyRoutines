@@ -1,7 +1,7 @@
 package it.matteopinna.myroutines.app.settings
 
 /** Groups of the settings hub, in display order. */
-internal enum class SettingsSection { APPEARANCE, HOME, TASKS, REMINDERS, WINDOWS, LABELS, BACKUP, ABOUT }
+internal enum class SettingsSection { SYNC, APPEARANCE, HOME, TASKS, REMINDERS, WINDOWS, LABELS, BACKUP, ABOUT }
 
 /** One searchable item of the hub. [advanced] items are hidden until the user asks for them or searches. */
 internal data class SettingsEntry(

@@ -1,0 +1,30 @@
+-- Versions that lost a sync merge (ADR 0007). Kept so the user can bring them back.
+CREATE TABLE sync_conflict (
+    id TEXT NOT NULL PRIMARY KEY,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    loser TEXT NOT NULL CHECK (loser IN ('LOCAL', 'REMOTE')),
+    reason TEXT NOT NULL CHECK (reason IN ('CONCURRENT_EDIT', 'CONSTRAINT', 'MISSING_PARENT')),
+    loser_row TEXT NOT NULL,
+    winner_row TEXT,
+    created_at INTEGER NOT NULL,
+    resolved_at INTEGER
+);
+
+CREATE INDEX sync_conflict_open ON sync_conflict(resolved_at, created_at);
+
+insert:
+INSERT INTO sync_conflict(id, entity_type, entity_id, loser, reason, loser_row, winner_row, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+selectOpen:
+SELECT * FROM sync_conflict WHERE resolved_at IS NULL ORDER BY created_at DESC;
+
+selectById:
+SELECT * FROM sync_conflict WHERE id = ?;
+
+resolve:
+UPDATE sync_conflict SET resolved_at = ? WHERE id = ?;
+
+resolveAll:
+UPDATE sync_conflict SET resolved_at = ? WHERE resolved_at IS NULL;
