@@ -4,6 +4,8 @@ import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.feature.goals.data.GoalSync
 import it.matteopinna.myroutines.feature.goals.data.GoalTaskSignals
 import it.matteopinna.myroutines.feature.goals.data.SqlGoalRepository
+import it.matteopinna.myroutines.feature.goals.data.StoreGoalDashboard
+import it.matteopinna.myroutines.feature.goals.domain.GoalDashboardStore
 import it.matteopinna.myroutines.feature.goals.domain.GoalRepository
 import it.matteopinna.myroutines.feature.goals.presentation.GoalDetailViewModel
 import it.matteopinna.myroutines.feature.goals.presentation.GoalEditorViewModel
@@ -17,7 +19,8 @@ val goalsModule =
         single { GoalSync(get(), get()) }
         single<GoalRepository> { SqlGoalRepository(get(), get(), get(), get(), get()) }
         single<GoalSignals> { GoalTaskSignals(get(), get()) }
+        single<GoalDashboardStore> { StoreGoalDashboard(get()) }
         viewModelOf(::GoalsViewModel)
-        viewModel { (goalId: String) -> GoalDetailViewModel(goalId, get(), get()) }
+        viewModel { (goalId: String) -> GoalDetailViewModel(goalId, get(), get(), get()) }
         viewModel { (goalId: String) -> GoalEditorViewModel(goalId, get(), get()) }
     }

@@ -1,0 +1,1 @@
+- Nella scheda di un obiettivo, Altre azioni > Personalizza la scheda sceglie quali sezioni vedere e in che ordine, con i modelli Completa ed Essenziale. Vale per tutti gli obiettivi e su tutti i dispositivi.

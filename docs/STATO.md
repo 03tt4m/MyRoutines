@@ -38,6 +38,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 22c | Spostare un evento Google in un altro calendario modificabile dalla sua scheda: `events.move` nella sync, ritorno e modifica messa da parte se Google rifiuta, non per le occorrenze (ADR 0008) | #52 | 16 |
 | 22d | Serie Google: dalla scheda di un'occorrenza, Solo questa volta oppure Tutta la serie per titolo, luogo e note (patch del master con etag; orari della serie da Google) (ADR 0008) | #54 | 17 |
 | 9d | Blocchi del Planner per gli obiettivi di tempo, frequenza o giorni di fila A rischio o Fuori strada senza attività aperte: evento legato con `goal_id` (sincronizzato), Segna come fatto registra il tempo nel Ledger con `activity_entry.goal_id`, che conta per l'obiettivo una volta per occorrenza (ADR 0002) | #55 | 18 |
+| 9e | Scheda obiettivo personalizzabile: sezioni sotto Progressi da mostrare, nascondere e riordinare, preset Completa ed Essenziale, una scelta per tutti gli obiettivi nelle impostazioni condivise (`goals.dashboard.*`), nessuna migrazione | da assegnare | 19 |
 | 22e | Copia degli eventi interni su un calendario Google scelto, un verso solo: id Google deterministico contro i doppioni, legame `google_copy` sincronizzato, un dispositivo alla volta (principale e riserve in cascata da `google_copy_device`, timeout configurabile) (ADR 0008) | #56 | 19 |
 | 21c | Segnale realtime facoltativo: RTDB/SSE invalida i peer attivi, Firestore resta autorevole e WorkManager/sync periodica restano il fallback | #46 | 19 |
 | 20 | Rilascio locale: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
@@ -58,7 +59,7 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
 - Criteri AND/OR annidati su più livelli; livelli bonus e massimo.
 - Collegamenti per modelli, regole automatiche di collegamento; tappe condizionali.
-- Widget personalizzabili della dashboard (l'integrazione con il Planner è fatta: step 9c e 9d).
+- Widget personalizzabili della dashboard (l'integrazione con il Planner è fatta: step 9c e 9d). Fatta la parte della scheda obiettivo (step 9e); restano widget nuovi oltre alle sezioni esistenti e layout diversi per obiettivo.
 
 Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole composte, dipendenze condizionali, occorrenze in anticipo per le serie dal completamento.
 
@@ -101,6 +102,7 @@ Per modifiche Kotlin/Gradle, usare Git Bash e i controlli pertinenti: `spotlessC
 - Step 22b: trascinare un evento Google modificabile senza invitati (arriva su Google, Annulla lo rimette); uno con invitati non si trascina; di una serie si sposta solo l'occorrenza.
 - Step 22c: con due calendari Google modificabili, spostare un evento (stesso link su Google nell'altro calendario), spostarlo e riportarlo indietro prima della sync, caso in cui Google rifiuta.
 - Step 22d: su un'occorrenza di una serie Google, Tutta la serie cambia titolo, luogo e note su Google per tutte le volte non modificate a parte; Solo questa volta tocca solo quella.
+- Step 9e: Personalizza la scheda da Altre azioni di un obiettivo; nascondere e spostare sezioni, preset Essenziale e Completa, controllo su un insieme e su un Risultato misurato; la scelta arriva sull'altro dispositivo dopo la sync.
 - Step 9d: con un obiettivo di tempo A rischio senza attività aperte, il Planner propone il blocco; Metti nel calendario, Segna come fatto nella scheda del blocco, il progresso dell'obiettivo sale e un secondo tocco non conta di nuovo; il blocco arriva sull'altro dispositivo con il legame.
 - Step 22e: scegliere il calendario in Copia su Google, creare un evento settimanale con un giorno tolto e controllare su Google (ripetizione, giorno escluso, niente promemoria Google, nessun doppione nell'app); modificarlo e cancellarlo; con due dispositivi, spegnere il principale oltre il timeout e vedere subentrare la riserva senza doppioni; Togli le copie da Google.
 - Step 19: selezione multipla e azioni in blocco con annulla, swipe sulle righe su Android, drag di eventi e blocchi nel calendario e nel Planner, Ctrl+1..9, Ctrl+Z, Ctrl+/, lettore di schermo (TalkBack e Narrator), Riduci movimento.

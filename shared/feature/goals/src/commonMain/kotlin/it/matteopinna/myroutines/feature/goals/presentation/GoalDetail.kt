@@ -57,6 +57,7 @@ import it.matteopinna.myroutines.feature.goals.domain.GoalLink
 import it.matteopinna.myroutines.feature.goals.domain.GoalPeriod
 import it.matteopinna.myroutines.feature.goals.domain.GoalState
 import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
+import it.matteopinna.myroutines.feature.goals.domain.GoalWidget
 import it.matteopinna.myroutines.feature.goals.domain.Levels
 import it.matteopinna.myroutines.feature.goals.domain.ManualEntry
 import it.matteopinna.myroutines.feature.goals.domain.MilestoneStatus
@@ -66,6 +67,7 @@ import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.action_abandon
 import it.matteopinna.myroutines.feature.goals.resources.action_archive
 import it.matteopinna.myroutines.feature.goals.resources.action_complete
+import it.matteopinna.myroutines.feature.goals.resources.action_customize
 import it.matteopinna.myroutines.feature.goals.resources.action_delete
 import it.matteopinna.myroutines.feature.goals.resources.action_edit
 import it.matteopinna.myroutines.feature.goals.resources.action_more
@@ -168,6 +170,8 @@ private sealed interface DetailDialog {
     data object AddMilestone : DetailDialog
 
     data object AddEntry : DetailDialog
+
+    data object Customize : DetailDialog
 }
 
 /** One goal: progress, explained risk with proposals, forecast, trend, milestones, links and history. */
@@ -183,6 +187,7 @@ fun GoalDetail(
     val links by viewModel.links.collectAsStateWithLifecycle()
     val history by viewModel.history.collectAsStateWithLifecycle()
     val options by viewModel.linkOptions.collectAsStateWithLifecycle()
+    val dashboard by viewModel.dashboard.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var dialog by remember { mutableStateOf<DetailDialog?>(null) }
     val status = loaded ?: return
@@ -204,7 +209,7 @@ fun GoalDetail(
             } else {
                 viewModel.setState(state)
             }
-        }, onDelete = { dialog = DetailDialog.Delete })
+        }, onCustomize = { dialog = DetailDialog.Customize }, onDelete = { dialog = DetailDialog.Delete })
         Text(goal.title, style = MaterialTheme.typography.headlineSmall)
         Hint(
             listOf(
@@ -225,27 +230,52 @@ fun GoalDetail(
                 is Proposal.KeepPace -> Unit
             }
         })
-        if (goal.kind == GoalKind.COMPOUND) {
-            SubgoalsSection(status, today, onOpenGoal)
-        } else {
-            if (goal.kind != GoalKind.CONSISTENCY) ForecastSection(status, today)
-            TrendSection(status)
-            PeriodsSection(status, today)
+        dashboard.visibleFor(goal.kind).forEach { widget ->
+            when (widget) {
+                GoalWidget.SUBGOALS -> {
+                    SubgoalsSection(status, today, onOpenGoal)
+                }
+
+                GoalWidget.FORECAST -> {
+                    ForecastSection(status, today)
+                }
+
+                GoalWidget.TREND -> {
+                    TrendSection(status)
+                }
+
+                GoalWidget.PERIODS -> {
+                    PeriodsSection(status, today)
+                }
+
+                GoalWidget.MILESTONES -> {
+                    MilestonesSection(
+                        status = status,
+                        today = today,
+                        onAdd = { dialog = DetailDialog.AddMilestone },
+                        onToggle = { viewModel.toggleMilestone(it.milestone) },
+                        onDelete = { viewModel.deleteMilestone(it.milestone) },
+                    )
+                }
+
+                GoalWidget.LINKS -> {
+                    LinksSection(links, onAdd = { dialog = DetailDialog.AddLink }, onRemove = viewModel::removeLink)
+                }
+
+                GoalWidget.ENTRIES -> {
+                    EntriesSection(
+                        status,
+                        today,
+                        onAdd = { dialog = DetailDialog.AddEntry },
+                        onDelete = viewModel::deleteEntry,
+                    )
+                }
+
+                GoalWidget.EVENTS -> {
+                    EventsSection(goal, history, today)
+                }
+            }
         }
-        MilestonesSection(
-            status = status,
-            today = today,
-            onAdd = { dialog = DetailDialog.AddMilestone },
-            onToggle = { viewModel.toggleMilestone(it.milestone) },
-            onDelete = { viewModel.deleteMilestone(it.milestone) },
-        )
-        if (goal.kind.usesLinks) {
-            LinksSection(links, onAdd = { dialog = DetailDialog.AddLink }, onRemove = viewModel::removeLink)
-        }
-        if (goal.kind != GoalKind.COMPOUND) {
-            EntriesSection(status, today, onAdd = { dialog = DetailDialog.AddEntry }, onDelete = viewModel::deleteEntry)
-        }
-        EventsSection(goal, history, today)
         Spacer(Modifier.height(48.dp))
     }
 
@@ -323,6 +353,15 @@ fun GoalDetail(
             )
         }
 
+        DetailDialog.Customize -> {
+            DashboardDialog(
+                dashboard = dashboard,
+                kind = goal.kind,
+                onChange = viewModel::setDashboard,
+                onDismiss = { dialog = null },
+            )
+        }
+
         DetailDialog.AddEntry -> {
             EntryDialog(
                 goal = goal,
@@ -340,6 +379,7 @@ private fun Header(
     onClose: () -> Unit,
     onEdit: () -> Unit,
     onAction: (GoalState) -> Unit,
+    onCustomize: () -> Unit,
     onDelete: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -392,6 +432,10 @@ private fun Header(
                         onAction(state)
                     })
                 }
+                DropdownMenuItem(text = { Text(stringResource(Res.string.action_customize)) }, onClick = {
+                    menu = false
+                    onCustomize()
+                })
                 DropdownMenuItem(text = { Text(stringResource(Res.string.action_delete)) }, onClick = {
                     menu = false
                     onDelete()

@@ -6,6 +6,8 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.goals.domain.GoalDashboard
+import it.matteopinna.myroutines.feature.goals.domain.GoalDashboardStore
 import it.matteopinna.myroutines.feature.goals.domain.GoalEvaluator
 import it.matteopinna.myroutines.feature.goals.domain.GoalEvent
 import it.matteopinna.myroutines.feature.goals.domain.GoalLink
@@ -37,6 +39,7 @@ class GoalDetailViewModel(
     private val goalId: String,
     private val repository: GoalRepository,
     private val clock: Clock,
+    private val dashboardStore: GoalDashboardStore,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -53,6 +56,13 @@ class GoalDetailViewModel(
     val history: StateFlow<List<GoalEvent>> = repository.observeHistory(goalId).stateIn(emptyList())
 
     val linkOptions: StateFlow<List<LinkOption>> = repository.observeLinkOptions().stateIn(emptyList())
+
+    /** Which blocks the page shows and in what order; the same for every goal. */
+    val dashboard: StateFlow<GoalDashboard> = dashboardStore.observe().stateIn(GoalDashboard())
+
+    fun setDashboard(layout: GoalDashboard) {
+        viewModelScope.launch { dashboardStore.save(layout) }
+    }
 
     fun setState(state: GoalState, reason: String = "") = save { repository.setState(goalId, state, reason) }
 
