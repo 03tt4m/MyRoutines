@@ -133,11 +133,12 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
                             selected = preferences.overdueMode == mode,
                             onClick = { viewModel.setOverdueMode(mode) },
                             label = {
-                                val label = if (mode == OverdueNotificationMode.SUMMARY) {
-                                    Res.string.settings_overdue_summary
-                                } else {
-                                    Res.string.settings_overdue_individual
-                                }
+                                val label =
+                                    if (mode == OverdueNotificationMode.SUMMARY) {
+                                        Res.string.settings_overdue_summary
+                                    } else {
+                                        Res.string.settings_overdue_individual
+                                    }
                                 Text(stringResource(label))
                             },
                         )
