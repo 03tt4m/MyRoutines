@@ -385,7 +385,7 @@ Le sezioni, nell'ordine in cui compaiono:
    - Ora dei promemoria senza orario (per scadenze ed eventi di tutto il giorno).
    - Durata del rinvio.
    - Promemoria per i nuovi eventi.
-   - Riepilogo delle attività in ritardo: una notifica al giorno, all'ora che scegli, con quante sono e i primi titoli. Arriva solo se qualcosa è in ritardo. Toccarla apre le Attività. Spento all'inizio.
+   - Attività in ritardo: scegli una notifica al giorno, all'ora che preferisci, e il formato: un riepilogo con il numero e i primi titoli oppure una notifica per ogni attività. Il formato singolo apre direttamente l'attività e su Android permette di completarla dalla notifica. Spento all'inizio; se non ci sono attività in ritardo non arriva niente.
    - Ore di silenzio: fasce con ora di inizio e fine, giorni della settimana, anche oltre la mezzanotte. In queste fasce i promemoria arrivano senza suono, tranne quelli segnati Importante.
 6. Windows (compare solo su Windows)
    - Scorciatoie globali: Annota al volo, Timer, Focus, Oggi, Planner, Cerca e comandi. Servono Ctrl, Alt o Win più una lettera, un numero, F1-F12 o Spazio. Se un altro programma usa già la combinazione l'app lo dice. Scorciatoie predefinite le ripristina.
