@@ -60,6 +60,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 ### 4.4 Attività
 - [ ] Step 13: ripetizione: completa → nuova occorrenza; annulla; Salta questa volta; Non ripetere più.
 - [ ] Step 13: completare un'attività bloccata chiede conferma (motivo facoltativo).
+- [ ] Step 2b viste: Pronte nasconde In attesa, Delegata, Bloccata, Sospesa, completate e attività con dipendenza obbligatoria aperta; In attesa mostra In attesa e Delegata; Bloccate mostra Bloccata e dipendenze obbligatorie aperte; finita la dipendenza l'attività passa a Pronte; vista vuota → messaggio; combinata con filtro progetto/tag; quattro segmenti leggibili su telefono stretto.
 - [ ] Step 13b: "Il secondo giovedì" e "L'ultimo venerdì" scelti in base alla data nell'editor; mese senza quinto giovedì → ultimo.
 - [ ] Step 19 A: tieni premuto → selezione multipla; azioni di gruppo con conteggio e Annulla; swipe (completa/riapri, elimina).
 - [ ] Step 19 W: Ctrl+A, Canc, Esc, Ctrl+Z.

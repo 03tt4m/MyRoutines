@@ -24,6 +24,9 @@ import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,6 +61,7 @@ import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskSection
+import it.matteopinna.myroutines.feature.tasks.domain.TaskView
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditor
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -73,6 +77,11 @@ import it.matteopinna.myroutines.feature.tasks.resources.section_upcoming
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_empty
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_new
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_new_placeholder
+import it.matteopinna.myroutines.feature.tasks.resources.tasks_view_empty
+import it.matteopinna.myroutines.feature.tasks.resources.view_all
+import it.matteopinna.myroutines.feature.tasks.resources.view_blocked
+import it.matteopinna.myroutines.feature.tasks.resources.view_ready
+import it.matteopinna.myroutines.feature.tasks.resources.view_waiting
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -118,6 +127,7 @@ fun TasksScreen(
                 onToggle = viewModel::toggleCompleted,
                 onOpen = { selectedId = it.id },
                 onFilter = viewModel::setFilter,
+                onView = viewModel::setView,
                 onPick = viewModel::toggleSelected,
                 onStartSelecting = viewModel::startSelecting,
                 onSelectAll = viewModel::selectAll,
@@ -174,6 +184,7 @@ private fun TaskList(
     onToggle: (Task) -> Unit,
     onOpen: (Task) -> Unit,
     onFilter: (TaskFilter?) -> Unit,
+    onView: (TaskView) -> Unit,
     onPick: (Task) -> Unit,
     onStartSelecting: () -> Unit,
     onSelectAll: () -> Unit,
@@ -217,6 +228,7 @@ private fun TaskList(
             onToggle = onToggle,
             onOpen = onOpen,
             onFilter = onFilter,
+            onView = onView,
             onPick = onPick,
             onStartSelecting = onStartSelecting,
             onSwipeToggle = onSwipeToggle,
@@ -250,6 +262,7 @@ private fun TaskListContent(
     onToggle: (Task) -> Unit,
     onOpen: (Task) -> Unit,
     onFilter: (TaskFilter?) -> Unit,
+    onView: (TaskView) -> Unit,
     onPick: (Task) -> Unit,
     onStartSelecting: () -> Unit,
     onSwipeToggle: (Task) -> Unit,
@@ -283,6 +296,7 @@ private fun TaskListContent(
                     onSubmit = onAdd,
                     modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
                 )
+                if (state != null && state.hasTasks) ViewRow(state.view, onView)
                 if (state != null) FilterRow(state, onFilter)
                 Spacer(Modifier.height(spacing.cardGap))
             }
@@ -293,7 +307,8 @@ private fun TaskListContent(
             }
 
             state.isEmpty -> {
-                item(key = "empty") { EmptyState(stringResource(Res.string.tasks_empty)) }
+                val text = if (state.hasTasks) Res.string.tasks_view_empty else Res.string.tasks_empty
+                item(key = "empty") { EmptyState(stringResource(text)) }
             }
 
             else -> {
@@ -349,6 +364,31 @@ internal fun TaskSection.label(): StringResource =
         TaskSection.NO_DATE -> Res.string.section_no_date
         TaskSection.COMPLETED -> Res.string.section_completed
     }
+
+internal fun TaskView.label(): StringResource =
+    when (this) {
+        TaskView.ALL -> Res.string.view_all
+        TaskView.READY -> Res.string.view_ready
+        TaskView.WAITING -> Res.string.view_waiting
+        TaskView.BLOCKED -> Res.string.view_blocked
+    }
+
+/** Views exclude each other, so they are segmented; the filters below narrow any of them. */
+@Composable
+private fun ViewRow(selected: TaskView, onView: (TaskView) -> Unit) {
+    val views = TaskView.entries
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().widthIn(max = 720.dp).padding(top = 8.dp)) {
+        views.forEachIndexed { index, view ->
+            SegmentedButton(
+                selected = view == selected,
+                onClick = { onView(view) },
+                shape = SegmentedButtonDefaults.itemShape(index, views.size),
+                icon = {},
+                label = { Text(stringResource(view.label()), maxLines = 1) },
+            )
+        }
+    }
+}
 
 /** Project and tag filters, shown only when there is something to filter by. */
 @OptIn(ExperimentalLayoutApi::class)

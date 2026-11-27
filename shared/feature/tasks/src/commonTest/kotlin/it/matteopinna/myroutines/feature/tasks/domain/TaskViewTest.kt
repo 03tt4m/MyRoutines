@@ -1,0 +1,67 @@
+package it.matteopinna.myroutines.feature.tasks.domain
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Instant
+
+class TaskViewTest {
+    private fun task(
+        id: String,
+        state: TaskState = TaskState.TODO,
+        openStrict: Int = 0,
+        openRecommended: Int = 0,
+    ) = Task(
+        id = id,
+        parentId = null,
+        title = id,
+        notes = "",
+        state = state,
+        priority = Priority.NONE,
+        asap = false,
+        dueDate = null,
+        hardDeadline = false,
+        plannedDate = null,
+        estimateMinutes = null,
+        createdAt = Instant.fromEpochMilliseconds(0),
+        completedAt = null,
+        openStrict = openStrict,
+        openRecommended = openRecommended,
+    )
+
+    private val tasks =
+        listOf(
+            task("todo"),
+            task("in-progress", state = TaskState.IN_PROGRESS),
+            task("recommended-only", openRecommended = 1),
+            task("waiting", state = TaskState.WAITING),
+            task("delegated", state = TaskState.DELEGATED),
+            task("marked-blocked", state = TaskState.BLOCKED),
+            task("needs-prerequisite", openStrict = 2),
+            task("suspended", state = TaskState.SUSPENDED),
+            task("done", state = TaskState.COMPLETED),
+            // A completed task never counts as blocked, even if a prerequisite reopened.
+            task("done-with-prerequisite", state = TaskState.COMPLETED, openStrict = 1),
+        )
+
+    private fun shown(view: TaskView) = tasks.filter(view::includes).map { it.id }
+
+    @Test
+    fun allShowsEverything() {
+        assertEquals(tasks.map { it.id }, shown(TaskView.ALL))
+    }
+
+    @Test
+    fun readyKeepsOnlyWhatCanBeDoneNow() {
+        assertEquals(listOf("todo", "in-progress", "recommended-only"), shown(TaskView.READY))
+    }
+
+    @Test
+    fun waitingIncludesDelegatedWork() {
+        assertEquals(listOf("waiting", "delegated"), shown(TaskView.WAITING))
+    }
+
+    @Test
+    fun blockedIncludesOpenStrictPrerequisites() {
+        assertEquals(listOf("marked-blocked", "needs-prerequisite"), shown(TaskView.BLOCKED))
+    }
+}
