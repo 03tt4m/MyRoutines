@@ -9,6 +9,7 @@ internal expect fun httpEngine(): HttpClientEngineFactory<*>
 internal fun createHttpClient(): HttpClient =
     HttpClient(httpEngine()) {
         expectSuccess = false
+        followRedirects = true
         install(HttpTimeout) {
             requestTimeoutMillis = REQUEST_TIMEOUT_MS
             connectTimeoutMillis = CONNECT_TIMEOUT_MS

@@ -8,12 +8,16 @@ import it.matteopinna.myroutines.sync.auth.GoogleSignIn
 import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.remote.CloudDevice
 import it.matteopinna.myroutines.sync.remote.CloudException
+import it.matteopinna.myroutines.sync.remote.DisabledRealtimeSyncSignal
+import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -54,6 +58,7 @@ class SyncCoordinator(
     private val scope: CoroutineScope,
     private val clock: Clock,
     private val logger: Logger,
+    private val realtime: RealtimeSyncSignal = DisabledRealtimeSyncSignal,
 ) {
     private val requests = Channel<Boolean>(Channel.CONFLATED)
     private val mutex = Mutex()
@@ -85,7 +90,16 @@ class SyncCoordinator(
                 delay(PERIOD_MS)
             }
         }
-        scope.launch { auth.account.collect { account -> _status.update { it.copy(account = account) } } }
+        scope.launch {
+            auth.account.collectLatest { account ->
+                _status.update { it.copy(account = account) }
+                if (account != null && realtime.enabled) {
+                    realtime.observe(account.uid).collect { sender ->
+                        if (sender != rows.deviceId()) request()
+                    }
+                }
+            }
+        }
     }
 
     /** Asks for a sync; [manual] ignores the quota pause and the backoff. */
@@ -126,6 +140,18 @@ class SyncCoordinator(
             _status.update { it.copy(running = true) }
             try {
                 val report = engine.run()
+                if (report.uploaded > 0 && realtime.enabled) {
+                    val uid = auth.account.value?.uid
+                    if (uid != null) {
+                        try {
+                            realtime.publish(uid, rows.deviceId())
+                        } catch (error: kotlinx.coroutines.CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            logger.warn(TAG, "Realtime sync signal failed: ${error.message}")
+                        }
+                    }
+                }
                 failures = 0
                 retryJob?.cancel()
                 _status.update {

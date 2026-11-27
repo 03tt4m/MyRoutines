@@ -481,7 +481,7 @@ I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifi
 Percorso: Impostazioni > Account e sincronizzazione.
 
 - Facoltativa. Senza accesso niente esce dal dispositivo e ogni dispositivo ha dati propri.
-- Con l'accesso Google le modifiche partono pochi secondi dopo, e ogni 10 minuti l'app controlla cosa è cambiato sugli altri dispositivi. Su Android controlla anche quando riapri l'app.
+- Con l'accesso Google le modifiche locali partono pochi secondi dopo. Se il Realtime Database è configurato, i dispositivi con l'app attiva ricevono un segnale quando arrivano modifiche remote e aggiornano il timer senza aspettare il controllo periodico; se non è configurato, il controllo resta ogni 10 minuti. Su Android l'app controlla anche quando torna in primo piano.
 - Android, app chiusa: ogni mezz'ora circa il telefono sincronizza da solo, se c'è rete e la batteria non è in riserva. Le modifiche fatte con i widget partono appena torna la rete, senza riaprire l'app. Il sistema può spostare i controlli quando il telefono è fermo o in risparmio energetico.
 - Offline lavori come sempre: le modifiche restano in coda e partono quando torna la rete.
 - Al primo accesso i dati già presenti si uniscono a quelli del cloud, senza cancellare niente.
@@ -510,7 +510,7 @@ Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su f
 - Google Calendar: la connessione non c'è ancora. Il calendario dell'app è interno.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
 - Attività: restano per dopo le ricorrenze condizionali e le dipendenze condizionali.
-- Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.
+
 - Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso.
 
 Lo stato aggiornato del progetto è in `docs/STATO.md`.

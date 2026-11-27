@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 5
     env:
       PROJECT_ID: ${{ secrets.MYROUTINES_FIREBASE_PROJECT_ID }}
+      DATABASE_URL: ${{ secrets.MYROUTINES_FIREBASE_DATABASE_URL }}
       API_KEY: ${{ secrets.MYROUTINES_FIREBASE_API_KEY }}
       WEB_CLIENT_ID: ${{ secrets.MYROUTINES_GOOGLE_WEB_CLIENT_ID }}
       DESKTOP_CLIENT_ID: ${{ secrets.MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID }}
@@ -57,3 +58,11 @@ jobs:
           echo "HTTP $code: $(jq -r '.error.status // "ok"' body.json)"
           # Senza accesso le regole devono rifiutare: 403 vuol dire database presente e regole attive.
           [ "$code" = "403" ]
+
+      - name: Realtime Database raggiungibile e regole chiuse
+        if: env.DATABASE_URL != ''
+        run: |
+          code=$(curl -sS -o body.json -w '%{http_code}' "${DATABASE_URL%/}/users/verifica/syncSignal.json?shallow=true")
+          echo "HTTP $code: $(jq -r '.error // "ok"' body.json)"
+          # Senza autenticazione il percorso utente deve restare negato.
+          [ "$code" = "401" ] || [ "$code" = "403" ]

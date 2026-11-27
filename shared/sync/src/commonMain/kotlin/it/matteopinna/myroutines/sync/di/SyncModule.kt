@@ -8,6 +8,8 @@ import it.matteopinna.myroutines.sync.engine.SyncEngine
 import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 import it.matteopinna.myroutines.sync.remote.CloudStore
 import it.matteopinna.myroutines.sync.remote.FirestoreCloudStore
+import it.matteopinna.myroutines.sync.remote.FirebaseRealtimeSyncSignal
+import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.createHttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +25,7 @@ val syncModule =
         single { createHttpClient() }
         single { FirebaseAuth(get(), get(), get(), get()) } bind SessionTokens::class
         single<CloudStore> { FirestoreCloudStore(get(), get()) }
+        single<RealtimeSyncSignal> { FirebaseRealtimeSyncSignal(get(), get(), get(), get()) }
         single { SyncEngine(get(), get(), get(), get(), get(), get()) }
         single {
             SyncCoordinator(
@@ -31,6 +34,7 @@ val syncModule =
                 get(),
                 get(),
                 CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                get(),
                 get(),
                 get(),
             )

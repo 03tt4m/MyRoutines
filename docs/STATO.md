@@ -1,13 +1,13 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 14 (ultima migrazione `13.sqm`).
+Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 14 (ultima migrazione `13.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
-# Lavoro in corso
+## Lavoro in corso
 
-- **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; manuale e frammento di changelog sono aggiornati. CI verde su lint, desktop e Android; verifica manuale su Android ancora da fare.
-- **Claude Code** — PR #42 unita a `main`; la branch #43 è stata riallineata dopo il merge.
+- **ChatGPT Codex — branch `codex/realtime-sync-signal`**: segnale realtime tra dispositivi via Firebase Realtime Database SSE; Firestore rimane autorevole. Stream opzionale, costo zero nel piano Spark entro le quote. CI e revisione finale pendenti.
+- **Claude Code — Google Calendar**: integrazione in pausa; riallineare la branch di lavoro a `main` alla ripresa.
 
 ## Fatto (su main)
 
@@ -41,13 +41,13 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 
 ## Da fare
 
-Step autonomi: nessuno. Il prossimo rilascio (alpha.2) parte quando Matteo crea i secret della firma (`docs/release.md`).
+Step autonomi in corso: sync multi-dispositivo reattiva (segnali SSE, branch `codex/realtime-sync-signal`). Il prossimo rilascio partirà dopo un blocco di sviluppo e revisione maggiore.
 
 Step che richiedono Matteo:
 
 - Google Calendar: i client OAuth ci sono già (secret `MYROUTINES_GOOGLE_DESKTOP_*` verificati dal workflow "Verifica Firebase"); resta lo step di integrazione (§8, §14).
 
-Seguiti della sync (ADR 0007, "Conseguenze"): timer multi-device in tempo reale, revoca remota dei dispositivi, merge per campo, cifratura end-to-end da valutare.
+Seguiti della sync (ADR 0007, "Conseguenze"): revoca remota dei dispositivi, merge per campo, cifratura end-to-end da valutare.
 
 Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
