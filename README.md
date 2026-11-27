@@ -24,3 +24,7 @@ App personale di produttività per Android e Windows: attività, routine, timer,
 - Stato di `main`: [docs/STATO.md](docs/STATO.md)
 - Manuale d'uso: [docs/manuale.md](docs/manuale.md)
 - Architettura e decisioni: [panoramica](docs/architecture/overview.md), [ADR](docs/adr/)
+
+## Licenza
+
+MyRoutines è software proprietario, con tutti i diritti riservati. La pubblicazione su GitHub non concede un permesso generale di usare, eseguire, modificare o ridistribuire il codice oltre ai diritti previsti dai Termini di servizio di GitHub per il funzionamento della piattaforma. I componenti di terze parti restano soggetti alle rispettive licenze. Vedi [LICENSE](LICENSE).
