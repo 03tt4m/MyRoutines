@@ -11,7 +11,7 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni 
 | Area v0.3 | Stato osservabile | Riferimenti e note |
 |---|---|---|
 | Fondazioni, KMP, moduli, UI condivisa, SQLite, CI, backup | Implementati in più step su main | `docs/STATO.md`, ADR 0001–0004. Le verifiche di compatibilità reale restano distinte dai build CI. |
-| Inbox, cattura rapida, attività, progetti, categorie/tag | Implementati su main | Step 2, 5, 13, 19 e step successivi; schema Inbox conserva `raw_text` e `source`. La provenienza di Share Intent, widget, tile Quick Settings e shortcut è registrata separatamente nella branch Codex; in corso. |
+| Inbox, cattura rapida, attività, progetti, categorie/tag | Implementati su main | Step 2, 5, 13, 19 e step successivi; schema Inbox conserva `raw_text` e `source`. |
 | Calendario interno e Planner giornaliero/settimanale | Implementati su main | Step 6–8, 19. Gli eventi Google entrano nel calendario e nel Planner dallo step 22 (#47) e si trascinano dallo step 22b (#50); dallo step 22c (#52) si spostano tra calendari. |
 | Ricorrenze, dipendenze, ritardi | Funzioni base e step 13b implementati su main (PR #29 e #39 integrate): ricorrenze, dipendenze, riepilogo ritardi, ripianificazione proposta. Restano differite regole condizionali/composte, secondo ADR 0006 e PR #42. |
 | Routine, timer, Focus, registro attività | Implementati su main | Step 3–4 e 19; il segnale realtime facoltativo è su main dalla PR #46; il timer multi-dispositivo resta da completare. |
@@ -31,21 +31,8 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni 
 
 ## Verifica locale senza GitHub Actions
 
-Nessun workflow Actions va avviato. I controlli, i pacchetti e le prove si eseguono sul PC Windows seguendo `docs/WORKFLOW_LOCALE.md`; i risultati si registrano per task. Una build locale riuscita non valida da sola piattaforma o prodotto (vedi Appendice F).
+Nessun workflow Actions va avviato. I controlli, i pacchetti e le prove si eseguono sul PC Windows seguendo il workflow locale non versionato; i risultati si registrano per task. Una build locale riuscita non valida da sola piattaforma o prodotto (vedi Appendice F).
 
 ## Verifiche v0.3 ancora da registrare
 
 L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, limiti, decisione e follow-up. Non considerare un gate chiuso solo perché il progetto compila. La documentazione attuale segnala test manuali mancanti per sync su dispositivi, notifiche, integrazioni Android/Windows, accessibilità e packaging. Tracciare ciascun risultato insieme al relativo task/ADR invece di marcare l'intera fase come validata.
-
-## Lavori Codex integrati
-
-Le PR #43, #44 e #46 sono integrate. Il segnale realtime della #46 è presente su main; la prova manuale tra dispositivi con RTDB configurato resta pendente in `docs/STATO.md`.
-
-## Stato del lavoro Claude
-
-- **Step 22e — copia degli eventi interni su Google Calendar (decisione di Matteo, 2026-11-27), PR #56 integrata:** calendario di destinazione e ordine dei dispositivi nelle impostazioni condivise; copia un dispositivo alla volta, il principale e poi le riserve in cascata quando il principale tace oltre il timeout (24 ore di default). Id Google deterministico (`mr` + UUID) contro i doppioni, legame `google_copy` sincronizzato, presenza dei dispositivi in `google_copy_device`. Migrazione `18.sqm` (DB 19). File: `18.sqm`, `GoogleCopy.sq`, `EventCopy.kt`, `GoogleCopier.kt`, `GoogleCalendarApi.kt` (`upsert`), `EventMapping.kt`, `GoogleCalendarSync.kt`, `CalendarCoordinator.kt`, `GoogleCopyViewModel.kt`, `GoogleCopySection.kt`, `SettingKeys.kt`. Agente Claude, branch `claude/project-thread-i4eh1n`. Verifiche: `GoogleCopierTest`, `EventCopiesTest`, `CopyElectionTest`; prova manuale in `docs/STATO.md`.
-- **Revoca dei dispositivi e timer multi-dispositivo:** ancora da fare. Claude non li ha iniziati e non sono presi in carico: liberi per chi li prende, dichiarandolo qui.
-
-## Passaggio di consegne tra agenti
-
-Si usa un solo clone Windows in alternanza: un responsabile scrive, l'altro revisiona in sola lettura. Prima di iniziare controllare questo registro e `docs/STATO.md`; per perimetro, verifiche, commit e push seguire `docs/WORKFLOW_LOCALE.md`. Aggiornare lo stato su main solo dopo l'integrazione.
