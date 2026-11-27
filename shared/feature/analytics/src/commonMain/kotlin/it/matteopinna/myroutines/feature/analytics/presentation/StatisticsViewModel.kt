@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.analytics.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.layout.SectionLayout
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.analytics.domain.ActivityRecord
 import it.matteopinna.myroutines.feature.analytics.domain.AnalyticsSource
@@ -17,6 +18,8 @@ import it.matteopinna.myroutines.feature.analytics.domain.PeriodKind
 import it.matteopinna.myroutines.feature.analytics.domain.Report
 import it.matteopinna.myroutines.feature.analytics.domain.Slice
 import it.matteopinna.myroutines.feature.analytics.domain.Statistics
+import it.matteopinna.myroutines.feature.analytics.domain.StatisticsLayoutStore
+import it.matteopinna.myroutines.feature.analytics.domain.StatisticsSection
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,6 +44,7 @@ data class StatisticsUiState(
     val slices: List<Slice>,
     val insights: List<Insight>,
     val settings: InsightSettings,
+    val layout: SectionLayout<StatisticsSection>,
 ) {
     /** Moving past today would only show empty periods. */
     val canGoForward: Boolean get() = period.end < today
@@ -58,6 +62,7 @@ private data class Computed(
 class StatisticsViewModel(
     private val source: AnalyticsSource,
     private val preferences: InsightPreferences,
+    private val layoutStore: StatisticsLayoutStore,
     private val clock: Clock,
     dispatchers: AppDispatchers,
 ) : ViewModel() {
@@ -75,7 +80,7 @@ class StatisticsViewModel(
             }.flowOn(dispatchers.default)
 
     val state: StateFlow<StatisticsUiState?> =
-        combine(computed, path, preferences.observe()) { data, drill, settings ->
+        combine(computed, path, preferences.observe(), layoutStore.observe()) { data, drill, settings, layout ->
             StatisticsUiState(
                 period = data.period,
                 today = data.today,
@@ -85,6 +90,7 @@ class StatisticsViewModel(
                 slices = Breakdown.slices(data.activities, drill),
                 insights = settings.visible(data.report.insights, data.period),
                 settings = settings,
+                layout = layout,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
@@ -134,6 +140,10 @@ class StatisticsViewModel(
 
     fun unmuteAll(types: Set<InsightType>) {
         viewModelScope.launch { types.forEach { preferences.setMuted(it, false) } }
+    }
+
+    fun setLayout(layout: SectionLayout<StatisticsSection>) {
+        viewModelScope.launch { layoutStore.save(layout) }
     }
 
     fun setInsightsEnabled(enabled: Boolean) {

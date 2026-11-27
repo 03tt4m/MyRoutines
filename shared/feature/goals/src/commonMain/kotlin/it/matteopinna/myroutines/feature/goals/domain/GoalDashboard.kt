@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.goals.domain
 
+import it.matteopinna.myroutines.core.layout.SectionLayout
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -38,48 +39,28 @@ enum class GoalDashboardPreset(
 
 /** Order of every block plus the ones switched off; one layout for all goals, shared across devices. */
 data class GoalDashboard(
-    val order: List<GoalWidget> = GoalWidget.entries,
-    val hidden: Set<GoalWidget> = emptySet(),
+    val layout: SectionLayout<GoalWidget> = SectionLayout(GoalWidget.entries),
 ) {
+    val order: List<GoalWidget> get() = layout.order
+    val hidden: Set<GoalWidget> get() = layout.hidden
+
     /** Blocks to draw for [kind], in order. */
-    fun visibleFor(kind: GoalKind): List<GoalWidget> = order.filter { it !in hidden && it.appliesTo(kind) }
+    fun visibleFor(kind: GoalKind): List<GoalWidget> = layout.visible.filter { it.appliesTo(kind) }
 
     /** The preset this layout matches, if any (the order must be the default one). */
     val preset: GoalDashboardPreset?
-        get() = GoalDashboardPreset.entries.firstOrNull { order == GoalWidget.entries && hidden == it.hidden }
+        get() = GoalDashboardPreset.entries.firstOrNull { layout.matches(GoalWidget.entries, it.hidden) }
 
-    fun toggled(widget: GoalWidget): GoalDashboard =
-        copy(hidden = if (widget in hidden) hidden - widget else hidden + widget)
+    fun toggled(widget: GoalWidget): GoalDashboard = GoalDashboard(layout.toggled(widget))
 
-    /** Moves [widget] one place up ([delta] < 0) or down; stays put at the edges. */
-    fun moved(widget: GoalWidget, delta: Int): GoalDashboard {
-        val from = order.indexOf(widget)
-        val to = (from + delta).coerceIn(0, order.lastIndex)
-        if (from < 0 || from == to) return this
-        return copy(order = order.toMutableList().apply { add(to, removeAt(from)) })
-    }
-
-    fun encodeOrder(): String = order.joinToString(SEPARATOR) { it.name }
-
-    fun encodeHidden(): String = hidden.sortedBy { it.ordinal }.joinToString(SEPARATOR) { it.name }
+    fun moved(widget: GoalWidget, delta: Int): GoalDashboard = GoalDashboard(layout.moved(widget, delta))
 
     companion object {
-        private const val SEPARATOR = ","
+        fun of(preset: GoalDashboardPreset): GoalDashboard =
+            GoalDashboard(SectionLayout(GoalWidget.entries, preset.hidden))
 
-        fun of(preset: GoalDashboardPreset): GoalDashboard = GoalDashboard(hidden = preset.hidden)
-
-        /** Unknown names are ignored; blocks missing from the stored order (added later) go last. */
         fun decode(order: String?, hidden: String?): GoalDashboard =
-            GoalDashboard(
-                order = (order.widgets() + GoalWidget.entries).distinct(),
-                hidden = hidden.widgets().toSet(),
-            )
-
-        private fun String?.widgets(): List<GoalWidget> =
-            this
-                ?.split(SEPARATOR)
-                ?.mapNotNull { name -> GoalWidget.entries.firstOrNull { it.name == name.trim() } }
-                .orEmpty()
+            GoalDashboard(SectionLayout.decode(GoalWidget.entries, order, hidden))
     }
 }
 

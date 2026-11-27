@@ -4,4 +4,7 @@
     <string name="error_save">Non sono riuscito a salvare. Riprova.</string>
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Annulla</string>
+    <string name="dialog_close">Chiudi</string>
+    <string name="layout_move_up">Sposta su</string>
+    <string name="layout_move_down">Sposta giù</string>
 </resources>
