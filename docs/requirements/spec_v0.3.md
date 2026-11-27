@@ -1085,27 +1085,6 @@ The product is successful if it:
 14. Codebase maintainable/documented/testable.
 15. Can evolve without implementing future features prematurely.
 
-## 30. Implementation agent instructions
-
-This is the product baseline, not proof of implementation.
-
-Before coding:
-1. Read spec and ADRs.
-2. Inspect repository/current state.
-3. Identify module/dependencies.
-4. Propose a vertical slice with acceptance criteria.
-5. Respect local-first/free-only/privacy/modularity/recovery.
-6. Validate technical assumptions with PoCs.
-7. No paid services, telemetry, mandatory AI, or unapproved architecture changes.
-8. Keep UI simple by default.
-9. Preserve data and test migrations/recovery.
-10. Run tests.
-11. Review diff.
-12. Update docs/ADRs.
-13. Report completed/tested/untested/uncertain/deferred honestly.
-
-Do not implement everything at once. Use roadmap, dependencies, feature lifecycle, validation, and vertical slices.
-
 ## Appendix — Decision coverage
 
 This expanded edition reconstructs the decision areas from the interview: product principles; routine engine; tasks/projects; timer/focus; Planner; goals; analytics; UI; privacy/security/sync/backup; integrations; stack; roadmap; navigation; task details; routine details; Activity Ledger; Timer/Focus; Planner; Calendar; Goals; Analytics; settings; notifications/automation; integrations; data model; Sync Engine; security/backup; quality; development strategy; distribution; edge cases; detailed data model; architecture; design system; screen flows; platform-specific features; validation; MVP; roadmap.
@@ -1764,29 +1743,7 @@ Each validation must produce a short written result, reproducible test, and deci
 
 ---
 
-# Appendix G — Implementation-agent operating contract
-
-Any coding agent working on the project must:
-
-1. Read this specification, README, architecture docs, relevant ADRs, issue/task, and module docs before coding.
-2. Identify the exact scope and acceptance criteria.
-3. Plan before major changes; use small, reviewable tasks and vertical slices.
-4. Respect approved architecture, technology, constraints, and module boundaries.
-5. Do not introduce paid services, billing, telemetry, or unapproved dependencies.
-6. Do not change architecture, sync protocol, data model, security rules, or major dependencies without explaining impact and obtaining approval where required.
-7. Use explicit domain models, validation, error handling, coroutine/Flow discipline, and tests.
-8. Preserve local data and backward compatibility; migrations require tests and recovery strategy.
-9. Never claim a feature is complete without verifying build, relevant tests, platform behavior, and acceptance criteria.
-10. Report changed files, implementation, tests run/results, limitations, decisions needed, and follow-up issues.
-11. Update documentation, ADRs, roadmap, changelog, and feature lifecycle as applicable.
-12. Keep experimental features behind flags and safe-disable paths.
-13. Review the diff for unrelated changes, secrets, accidental data loss, security issues, performance, and regressions.
-14. Prefer maintainable and understandable code over cleverness or premature abstraction.
-15. If the specification is ambiguous, identify the ambiguity and propose a minimal decision rather than inventing a product rule.
-
----
-
-# Appendix H — Open/validation items (not product decisions to silently change)
+# Appendix G — Open/validation items (not product decisions to silently change)
 
 The following items are technical choices to resolve through prototypes, not permission to alter accepted constraints:
 
@@ -1812,7 +1769,7 @@ These items must be tracked with owner, experiment, outcome, and ADR/decision re
 
 ---
 
-# Appendix I — Definition of a product decision record
+# Appendix H — Definition of a product decision record
 
 For future decisions, record:
 
@@ -1835,4 +1792,3 @@ Do not overwrite a prior decision silently. If a decision changes, record the ne
 # Final baseline statement
 
 This specification represents the consolidated product decisions made to date. It is deliberately broad and ambitious, but implementation must remain staged: validate risky foundations, establish a reliable daily-driver MVP, then expand in vertical slices. The defining characteristics are **personal, Android + Windows, customizable, local-first, offline-capable, free-only, privacy-preserving, unified through an Activity Ledger, and user-controlled with an intelligent Planner**. Any implementation or future proposal must preserve these characteristics unless the user explicitly changes the baseline.
-

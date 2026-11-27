@@ -474,7 +474,7 @@ Funzioni solo Windows. Le opzioni si impostano in Impostazioni > Windows.
 | Ctrl+Alt+P | Planner |
 | Ctrl+Alt+K | Cerca e comandi |
 
-Nota: la parte Windows non è ancora stata provata su un computer Windows reale (vedi test manuali pendenti in `docs/STATO.md`). Se qualcosa non funziona come descritto, segnalalo.
+Nota: la parte Windows non è ancora stata provata su un computer Windows reale (vedi le prove pendenti in `docs/QA-manuale.md`). Se qualcosa non funziona come descritto, segnalalo.
 
 ## 9. Scorciatoie da tastiera
 

@@ -4,7 +4,7 @@ App personale di produttività per Android e Windows: attività, routine, timer,
 
 ## Requisiti
 
-- JDK 21
+- JDK 21 per toolchain e runtime desktop; JDK 25 per il daemon Gradle (vedi `gradle/gradle-daemon-jvm.properties`)
 - Android SDK con platform 37 (per l'app Android)
 
 ## Comandi
@@ -19,7 +19,8 @@ App personale di produttività per Android e Windows: attività, routine, timer,
 
 ## Documentazione
 
-- Specifica: [docs/requirements/spec_v0.2.md](docs/requirements/spec_v0.2.md)
-- Linee guida grafiche: [docs/design/linee-guida-stile.md](docs/design/linee-guida-stile.md)
-- Architettura: [docs/architecture/overview.md](docs/architecture/overview.md)
-- Decisioni: [docs/adr](docs/adr)
+- [Indice e mappa dei documenti](docs/README.md)
+- Baseline di prodotto: [specifica v0.3](docs/requirements/spec_v0.3.md)
+- Stato di `main`: [docs/STATO.md](docs/STATO.md)
+- Manuale d'uso: [docs/manuale.md](docs/manuale.md)
+- Architettura e decisioni: [panoramica](docs/architecture/overview.md), [ADR](docs/adr/)

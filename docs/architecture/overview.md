@@ -7,4 +7,4 @@ Flusso: UI (Compose) → ViewModel (StateFlow) → use case → repository → S
 - Due stili grafici, un solo codice: `PlatformStyle.DESKTOP` ("Cruscotto") e `PlatformStyle.MOBILE`. Vedi `shared/designsystem`.
 - Dati desktop in `%APPDATA%\MyRoutines`. Si può spostare con `-Dmyroutines.dataDir=...`.
 
-Specifica completa: `docs/requirements/spec_v0.2.md`. Decisioni: `docs/adr/`.
+Baseline di prodotto: `docs/requirements/spec_v0.3.md`. Stato e copertura: `docs/STATO.md` e `docs/requirements/implementation-map-v0.3.md`. Decisioni: `docs/adr/`.
