@@ -110,14 +110,15 @@ class ReminderEngine internal constructor(
                         occurrenceKey = item.key,
                         reminderId = item.reminder.id,
                     )
-                } + overdueNotifications(
-                    since = since,
-                    now = now,
-                    minute = preferences.overdueMinute,
-                    mode = preferences.overdueMode,
-                    zone = zone,
-                    quietNow = quietNow,
-                )
+                } +
+                    overdueNotifications(
+                        since = since,
+                        now = now,
+                        minute = preferences.overdueMinute,
+                        mode = preferences.overdueMode,
+                        zone = zone,
+                        quietNow = quietNow,
+                    )
             val written =
                 database.write(dispatchers) {
                     val inserted = center.insertWithin(fresh, now)
