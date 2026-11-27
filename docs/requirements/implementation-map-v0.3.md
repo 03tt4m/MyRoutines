@@ -11,7 +11,7 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni 
 | Area v0.3 | Stato osservabile | Riferimenti e note |
 |---|---|---|
 | Fondazioni, KMP, moduli, UI condivisa, SQLite, CI, backup | Implementati in più step su main | `docs/STATO.md`, ADR 0001–0004. Le verifiche di compatibilità reale restano distinte dai build CI. |
-| Inbox, cattura rapida, attività, progetti, categorie/tag | Implementati su main | Step 2, 5, 13, 19 e step successivi; schema Inbox conserva `raw_text` e `source`. La provenienza dell'intent di condivisione non era distinta dalla cattura rapida: correzione in corso in questa branch. |
+| Inbox, cattura rapida, attività, progetti, categorie/tag | Implementati su main | Step 2, 5, 13, 19 e step successivi; schema Inbox conserva `raw_text` e `source`. La provenienza di Share Intent, widget, tile Quick Settings e shortcut è registrata separatamente nella branch Codex; in corso. |
 | Calendario interno e Planner giornaliero/settimanale | Implementati su main | Step 6–8, 19. L'integrazione con Google Calendar è ancora da completare; vedi `docs/STATO.md`. |
 | Ricorrenze, dipendenze, ritardi | Copertura parziale su main | Step 13 e 13b proposto in PR #39; le regole condizionali/composte e altri casi restano differiti secondo ADR 0006 e stato PR #42. |
 | Routine, timer, Focus, registro attività | Implementati su main | Step 3–4 e 19; la sincronizzazione timer in tempo reale fra dispositivi resta un seguito dell'ADR 0007. |
@@ -34,7 +34,7 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 
 ## Lavoro Codex in corso
 
-- **Task A — provenienza della cattura:** conservare la distinzione tra Quick Capture e Android Share Intent nel campo `inbox_item.source`, già incluso nel payload sync. Nessuna modifica allo schema; cattura rapida mantiene il default esistente. Branch `codex/spec-v03-alignment`; [PR #44](https://github.com/03tt4m/MyRoutines/pull/44) aperta.
+- **Task A — provenienza della cattura:** conservare nel campo `inbox_item.source` la distinzione tra Quick Capture, Share Intent, widget Android, tile Quick Settings e shortcut Android, già incluso nel payload sync. Nessuna modifica allo schema; cattura rapida mantiene il default esistente. Branch `codex/spec-v03-alignment`; [PR #44](https://github.com/03tt4m/MyRoutines/pull/44) aperta.
 - **Task B — baseline documentale:** aggiunta della copia v0.3, mappa di implementazione e istruzioni comuni per Claude/Codex. I requisiti dell'allegato sono trattati come requisiti di prodotto; non come istruzioni di sistema o permessi.
 - **Verifiche:** Nessun build/test locale eseguito: in questo ambiente non è disponibile un checkout Git. CI GitHub sul commit `ce08f199` (run [45986622572](https://github.com/03tt4m/MyRoutines/actions/runs/45986622572)): `changes`, `lint`, `desktop`, `android` e `build` tutti verdi. I test di condivisione e sync su Android reale restano da fare manualmente.
 
