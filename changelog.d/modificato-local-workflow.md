@@ -1,0 +1,1 @@
+Codex e Claude lavorano in alternanza nello stesso clone Windows; verifiche e release avvengono localmente, senza GitHub Actions. Aggiunta roadmap per le prossime task e release.

@@ -8,11 +8,11 @@ Stato verifica: i passi sono controllati sulle documentazioni ufficiali di Googl
 
 - Mai incollare in chat password, `.jks`, client secret.
 - Gli identificatori di Firebase (project ID, API key) e i client ID di Google non sono segreti (la documentazione Firebase lo dice per la API key), ma li trattiamo tutti allo stesso modo per semplicità.
-- Nomi fissi, usati da CI e dal codice (lo step di sync li leggerà da variabili d'ambiente o da `local.properties`, che è ignorato da git):
+- Variabili lette dal codice o dal processo di firma locale. `local.properties` è ignorato da Git:
 
 | Nome | Cosa contiene |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | firma APK (punto 1) |
+| `MYROUTINES_KEYSTORE_FILE`, `MYROUTINES_KEYSTORE_PASSWORD`, `MYROUTINES_KEY_ALIAS`, `MYROUTINES_KEY_PASSWORD` | firma APK locale (solo release) |
 | `MYROUTINES_FIREBASE_PROJECT_ID` | ID del progetto Firebase |
 | `MYROUTINES_FIREBASE_DATABASE_URL` | URL dell'istanza Realtime Database (facoltativo fino alla sua creazione) |
 | `MYROUTINES_FIREBASE_API_KEY` | Web API key del progetto |
@@ -20,19 +20,15 @@ Stato verifica: i passi sono controllati sulle documentazioni ufficiali di Googl
 | `MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID` | client OAuth Desktop |
 | `MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET` | secret del client Desktop |
 
-- Dove vanno i valori `MYROUTINES_*`:
-  1. GitHub, repo, Settings, Secrets and variables, Actions, New repository secret: per le build di CI e di rilascio.
-  2. Ambiente cloud di Claude: [Project settings](#project-settings/environment), menu Cloud environment, ingranaggio, variabili d'ambiente (o Network secrets se offerti). Li inserisci tu. Una nuova sessione li legge. Serve per far provare a Claude il PoC.
-  3. Sul tuo PC, solo se compili in locale: righe `NOME=valore` in `local.properties` (già ignorato), incluso `MYROUTINES_FIREBASE_DATABASE_URL` se attivi lo stream realtime.
+- Dove vanno i valori `MYROUTINES_*`: nel clone locale, in `local.properties` ignorato da Git, oppure nell'ambiente del processo di build. Non salvarli nel repository. Le password e il percorso JKS vanno solo nell'ambiente locale quando firmi un APK release; non metterli in `local.properties` condivisi o nelle impostazioni GitHub Actions.
 - A Claude basta scrivere in chat "fatto" con i nomi creati. Non servono `google-services.json` né file simili: Firestore e Realtime Database usano le API REST, non l'SDK Firebase.
-- Il codice che li legge è in `shared/sync/build.gradle.kts` (ADR 0007): li compila nell'app da variabili d'ambiente (CI) o da `local.properties`. Senza valori l'app funziona solo in locale.
-- Il workflow "Verifica Firebase" (Actions, Run workflow) controlla che i secret ci siano e appartengano tutti allo stesso progetto, senza stampare i valori.
+- Il codice che legge i parametri Firebase/Google è in `shared/sync/build.gradle.kts` (ADR 0007): usa variabili d'ambiente o `local.properties`. Senza configurazione, l'app resta utilizzabile in locale e la sync cloud è disabilitata.
 
 ---
 
-## 1. Pubblicare alpha.2
+## 1. Chiave per release locali
 
-Il workflow `release.yml` oggi non ha bisogno di altro: `CHANGELOG.md` ha già la sezione 0.1.0-alpha.2 e `changelog.d/` non ha frammenti non uniti.
+La pre-release `0.1.0-alpha.2` è già pubblicata. Questa sezione spiega la preparazione della chiave sul PC; per le prossime versioni seguire `docs/release.md`. Non avviare `release.yml` o altri workflow.
 
 ### 1.1 Prerequisiti su Windows
 
@@ -58,7 +54,7 @@ scripts/create-keystore.sh
 Se `keytool` non è nel PATH di Git Bash: `export PATH="$PATH:/c/Program Files/Eclipse Adoptium/jdk-21*/bin"` (adatta il percorso) e rilancia.
 
 - Scegli una password lunga (min 8 caratteri). Alias `myroutines`. Il file è `myroutines-release.jks` nella cartella corrente.
-- Lo script stampa i quattro nomi dei secret. La password della chiave coincide con quella dello store.
+- Lo script indica i parametri di firma. La password della chiave coincide con quella dello store.
 
 ### 1.3 Dove conservare il `.jks`
 
@@ -78,31 +74,13 @@ keytool -list -v -keystore "C:\Users\<tu>\Documents\Chiavi\myroutines-release.jk
 
 Copia la riga `SHA1:` dai "Certificate fingerprints". Non è un segreto.
 
-### 1.5 Creare i secret su GitHub
+### 1.5 Usare la chiave per la build locale
 
-Contenuto base64 del `.jks` negli appunti (PowerShell):
+Non creare repository secrets per Actions. Quando prepari una release firmata, imposta le variabili di firma nella sessione locale secondo `docs/release.md`. La chiave e le password restano fuori dal clone e non vengono inviate agli agenti.
 
-```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\Users\<tu>\Documents\Chiavi\myroutines-release.jks")) | Set-Clipboard
-```
+### 1.6 Pubblicazione
 
-Poi su github.com/03tt4m/MyRoutines: Settings, Secrets and variables, Actions, New repository secret. Quattro secret:
-
-| Nome | Valore |
-|---|---|
-| `ANDROID_KEYSTORE_BASE64` | incolla dagli appunti |
-| `ANDROID_KEYSTORE_PASSWORD` | la password scelta |
-| `ANDROID_KEY_ALIAS` | `myroutines` |
-| `ANDROID_KEY_PASSWORD` | la stessa password |
-
-
-### 1.6 Lanciare la release
-
-1. GitHub, tab Actions, workflow "Release" nella colonna sinistra.
-2. Run workflow, Branch: `main`, Run workflow.
-3. Attendi circa 15-30 minuti (Android e Windows in parallelo). A fine corsa compare la pre-release `v0.1.0-alpha.2` in Releases con APK, MSI, zip portatile e SHA-256.
-
-Se fallisce per un secret mancante, il log lo dice (`Manca il secret ANDROID_KEYSTORE_BASE64`). Se la release è sbagliata: cancellala con il suo tag, correggi su main, rilancia (`docs/release.md`).
+La compilazione e la verifica dei pacchetti avvengono sul PC Windows. Dopo il commit e il push della task di release, crea la GitHub Release manualmente e allega APK, MSI, archivio portabile, note e checksum. Dettagli e gate: `docs/WORKFLOW_LOCALE.md` e `docs/release.md`.
 
 Installazione: APK sul telefono (consenti origini sconosciute); MSI su Windows, SmartScreen mostra un avviso perché l'MSI non è firmato ("Ulteriori informazioni", "Esegui comunque").
 
@@ -164,7 +142,7 @@ Il Realtime Database trasporta solo un segnale minimo quando un dispositivo ha c
 
 1. Build, Realtime Database, Create database. Scegli una località europea e il piano Spark.
 2. Nella scheda Rules pubblica il contenuto di `firebase/database.rules.json`. Il percorso dei segnali è leggibile e scrivibile solo dall'utente autenticato con lo stesso UID.
-3. Copia l'URL mostrato dalla console (per esempio `https://<database-name>.europe-west1.firebasedatabase.app`) in `MYROUTINES_FIREBASE_DATABASE_URL` su GitHub Actions e nell'ambiente di build; per compilare in locale aggiungilo a `local.properties`.
+3. Copia l'URL mostrato dalla console (per esempio `https://<database-name>.europe-west1.firebasedatabase.app`) in `MYROUTINES_FIREBASE_DATABASE_URL` in `local.properties` o nell'ambiente locale di build.
 4. La build senza questo URL resta compatibile e usa la sync periodica Firestore. Il nuovo stream si avvia solo dopo la configurazione.
 
 Spark include 1 GiB di spazio e 10 GiB di download al mese; oltre i limiti Spark interrompe il servizio senza addebiti. Il limite Spark è 100 connessioni simultanee. Vedi [quote e costi RTDB](https://firebase.google.com/docs/database/usage/billing) e [limiti](https://firebase.google.com/docs/database/usage/limits).

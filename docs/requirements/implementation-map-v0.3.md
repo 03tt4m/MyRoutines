@@ -14,7 +14,7 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni 
 | Inbox, cattura rapida, attività, progetti, categorie/tag | Implementati su main | Step 2, 5, 13, 19 e step successivi; schema Inbox conserva `raw_text` e `source`. La provenienza di Share Intent, widget, tile Quick Settings e shortcut è registrata separatamente nella branch Codex; in corso. |
 | Calendario interno e Planner giornaliero/settimanale | Implementati su main | Step 6–8, 19. Gli eventi Google entrano nel calendario e nel Planner dallo step 22 (#47) e si trascinano dallo step 22b (#50); dallo step 22c (#52) si spostano tra calendari. |
 | Ricorrenze, dipendenze, ritardi | Funzioni base e step 13b implementati su main (PR #29 e #39 integrate): ricorrenze, dipendenze, riepilogo ritardi, ripianificazione proposta. Restano differite regole condizionali/composte, secondo ADR 0006 e PR #42. |
-| Routine, timer, Focus, registro attività | Implementati su main | Step 3–4 e 19; il segnale realtime facoltativo fra dispositivi è in PR #46; il timer multi-dispositivo resta da completare. |
+| Routine, timer, Focus, registro attività | Implementati su main | Step 3–4 e 19; il segnale realtime facoltativo è su main dalla PR #46; il timer multi-dispositivo resta da completare. |
 | Obiettivi e analytics | Implementati con confini espliciti | Step 9, 9b, 9c e 9d integrati su main (PR #13, #41, #49, #55): obiettivi base, consistenza, risultato misurato, insiemi con sotto-obiettivi, link per tag, fattore "aiuta un obiettivo a rischio" nel punteggio del Planner (contratto `GoalSignals`, ADR 0002). Criteri composti annidati restano differiti. |
 | Sync Android–Windows e account Google | Implementati su main | Step 21, ADR 0007; test manuali con account e dispositivi reali ancora pendenti. |
 | Sync Android in background | Fatto, su main | PR Claude #40 (WorkManager, 30 min + coda piena). Resta la prova manuale su dispositivo (STATO.md, test pendenti). |
@@ -29,18 +29,17 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni 
 - **Versioni minime piattaforma:** `CLAUDE.md` dichiara Android 15+ e Windows 10+. La v0.3 mantiene le versioni minime come gate tecnico da validare; trattare questi valori come target del repository, non come prova che ogni comportamento sia stato verificato su quei sistemi.
 - **Step differiti:** le funzioni segnate come rimandate in `docs/STATO.md` e ADR 0006/0007 restano differite; non trasformare elenchi ampi della specifica in lavoro automatico senza un task con criteri di accettazione e dipendenze.
 
-## Regola di verifica senza CI (dal 2026-11-27)
+## Verifica locale senza GitHub Actions
 
-GitHub Actions è disattivato (minuti gratuiti esauriti). Ogni agente (Claude, Codex) esegue in locale prima del merge i comandi elencati in `docs/STATO.md`, sezione "CI e verifica locale" (`spotlessCheck`, `-p build-logic test`, `desktopTest`, `createDistributable`, `:apps:android:assembleDebug`), scrive esiti e cosa non è eseguibile (MSI, Windows, dispositivi) nella descrizione della PR e unisce senza CI. Una build locale riuscita non valida piattaforma o prodotto (vedi Appendice F).
+Nessun workflow Actions va avviato. I controlli, i pacchetti e le prove si eseguono sul PC Windows seguendo `docs/WORKFLOW_LOCALE.md`; i risultati si registrano per task. Una build locale riuscita non valida da sola piattaforma o prodotto (vedi Appendice F).
 
 ## Verifiche v0.3 ancora da registrare
 
 L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, limiti, decisione e follow-up. Non considerare un gate chiuso solo perché il progetto compila. La documentazione attuale segnala test manuali mancanti per sync su dispositivi, notifiche, integrazioni Android/Windows, accessibilità e packaging. Tracciare ciascun risultato insieme al relativo task/ADR invece di marcare l'intera fase come validata.
 
-## Lavoro Codex in corso
+## Lavori Codex integrati
 
-- **PR #46 — segnale realtime per la sync:** branch `codex/realtime-sync-signal`, allineata a `main`. Firebase RTDB/SSE trasporta solo l'invalidazione; Firestore resta autorevole e la sync periodica resta il fallback. Verificata prima del merge. La prova tra due dispositivi richiede l'URL RTDB configurato da Matteo.
-- **Lavori Codex integrati:** provenienza Inbox e baseline v0.3 in PR #44; notifiche individuali di ritardo in PR #43. Le prove manuali Android sono elencate in `docs/STATO.md`.
+Le PR #43, #44 e #46 sono integrate. Il segnale realtime della #46 è presente su main; la prova manuale tra dispositivi con RTDB configurato resta pendente in `docs/STATO.md`.
 
 ## Stato del lavoro Claude
 
@@ -49,4 +48,4 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 
 ## Passaggio di consegne tra agenti
 
-Prima di iniziare, controllare questo registro e le PR aperte. Aprire una branch propria, lavorare su un perimetro che non sovrascriva quello dell'altro agente e aggiornare la riga del task con branch/PR, avanzamento, file, verifiche e limiti. Nel riepilogo della PR dichiarare cosa è stato fatto e quali prove mancano. Rimuovere la riga di lavoro attivo quando la PR è stata integrata o abbandonata, aggiornando lo stato su main.
+Si usa un solo clone Windows in alternanza: un responsabile scrive, l'altro revisiona in sola lettura. Prima di iniziare controllare questo registro e `docs/STATO.md`; per perimetro, verifiche, commit e push seguire `docs/WORKFLOW_LOCALE.md`. Aggiornare lo stato su main solo dopo l'integrazione.
