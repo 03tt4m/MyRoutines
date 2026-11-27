@@ -3,6 +3,8 @@ package it.matteopinna.myroutines.feature.timer.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.timer.data.defaultTitle
 import it.matteopinna.myroutines.feature.timer.domain.Activity
 import it.matteopinna.myroutines.feature.timer.domain.ActivityOutcome
 import it.matteopinna.myroutines.feature.timer.domain.FocusMode
@@ -58,6 +61,11 @@ import it.matteopinna.myroutines.feature.timer.resources.mode_routine
 import it.matteopinna.myroutines.feature.timer.resources.mode_study
 import it.matteopinna.myroutines.feature.timer.resources.mode_work
 import it.matteopinna.myroutines.feature.timer.resources.mode_writing
+import it.matteopinna.myroutines.feature.timer.resources.other_timer_discard
+import it.matteopinna.myroutines.feature.timer.resources.other_timer_stop_last
+import it.matteopinna.myroutines.feature.timer.resources.other_timer_stop_now
+import it.matteopinna.myroutines.feature.timer.resources.other_timer_text
+import it.matteopinna.myroutines.feature.timer.resources.other_timer_title
 import it.matteopinna.myroutines.feature.timer.resources.preset_auto_break
 import it.matteopinna.myroutines.feature.timer.resources.preset_auto_break_hint
 import it.matteopinna.myroutines.feature.timer.resources.preset_auto_work
@@ -343,5 +351,39 @@ internal fun ForgottenTimerCard(
                 onEndAt(it)
             },
         )
+    }
+}
+
+/**
+ * Another session still open after offline starts on two devices (ADR 0009). It is never ended by itself:
+ * the user stops it at its last command (no time added), now, or throws it away.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun OtherTimerCard(
+    session: TimerSession,
+    onStopAtLast: () -> Unit,
+    onStopNow: () -> Unit,
+    onDiscard: () -> Unit,
+) {
+    TimerCard {
+        Text(
+            stringResource(Res.string.other_timer_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = AppTheme.semanticColors.warning,
+        )
+        Text(
+            stringResource(
+                Res.string.other_timer_text,
+                session.title.ifBlank { session.kind.defaultTitle() },
+                timeText(session.startedAt),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(onClick = onStopAtLast) { Text(stringResource(Res.string.other_timer_stop_last)) }
+            TextButton(onClick = onStopNow) { Text(stringResource(Res.string.other_timer_stop_now)) }
+            TextButton(onClick = onDiscard) { Text(stringResource(Res.string.other_timer_discard)) }
+        }
     }
 }

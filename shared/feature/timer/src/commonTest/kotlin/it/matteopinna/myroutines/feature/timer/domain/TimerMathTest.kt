@@ -2,7 +2,9 @@ package it.matteopinna.myroutines.feature.timer.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -65,5 +67,34 @@ class TimerMathTest {
         assertNull(session(TimerKind.POMODORO_WORK).targetReachedAt())
         assertEquals(at(25), session(TimerKind.COUNTDOWN).targetReachedAt())
         assertNull(session(TimerKind.COUNTDOWN, paused = true).targetAt())
+    }
+
+    @Test
+    fun commandsAfterTheFirstEndChangeNothing() {
+        // Another device resumed and paused after this one ended: the session stays ended at minute 10.
+        val events =
+            listOf(
+                event(TimerEventKind.START, 0),
+                event(TimerEventKind.END, 10),
+                event(TimerEventKind.RESUME, 12),
+                event(TimerEventKind.END, 20),
+            )
+        assertEquals(10.minutes, TimerMath.runningTime(events, at(30)))
+        assertEquals(at(10), TimerMath.endAt(events))
+        assertFalse(TimerMath.isPaused(events))
+    }
+
+    @Test
+    fun duplicatePausesFromTwoDevicesCountOnce() {
+        val events =
+            listOf(
+                event(TimerEventKind.START, 0),
+                event(TimerEventKind.PAUSE, 10),
+                event(TimerEventKind.PAUSE, 11),
+                event(TimerEventKind.RESUME, 15),
+            )
+        assertEquals(15.minutes, TimerMath.runningTime(events, at(20)))
+        assertFalse(TimerMath.isPaused(events))
+        assertTrue(TimerMath.isPaused(events.dropLast(1)))
     }
 }

@@ -27,6 +27,13 @@ data class LedgerEntry(
     val interruptions: Int = 0,
     /** Logged for a goal directly, as from a goal block (step 9d). */
     val goalId: String? = null,
+    /**
+     * A fixed id, device and creation time, for entries two devices may write for the same thing
+     * (a timer session, ADR 0009): the same values on both sides make sync see one row, not a conflict.
+     */
+    val id: String? = null,
+    val deviceId: String? = null,
+    val createdAt: Instant? = null,
 )
 
 /**
@@ -39,9 +46,11 @@ class ActivityLedger(
     private val ids: IdGenerator,
     private val clock: Clock,
 ) {
+    /** Writes a new entry. With a fixed [LedgerEntry.id] already present, nothing changes and that id is returned. */
     fun insert(entry: LedgerEntry): String {
-        val id = ids.newId()
-        val now = clock.now().toEpochMilliseconds()
+        val id = entry.id ?: ids.newId()
+        if (entry.id != null && database.activityEntryQueries.selectById(id).executeAsOneOrNull() != null) return id
+        val now = (entry.createdAt ?: clock.now()).toEpochMilliseconds()
         database.activityEntryQueries.insert(
             id = id,
             source = entry.source,
@@ -54,7 +63,7 @@ class ActivityLedger(
             pause_ms = entry.pause.inWholeMilliseconds,
             outcome = entry.outcome,
             notes = entry.notes,
-            device_id = outbox.deviceId(),
+            device_id = entry.deviceId ?: outbox.deviceId(),
             created_at = now,
             updated_at = now,
             interruptions = entry.interruptions.toLong(),
@@ -63,6 +72,40 @@ class ActivityLedger(
         )
         record(id)
         return id
+    }
+
+    /**
+     * Rewrites end, duration, pause and outcome of an entry from its source, as when the end of a timer
+     * session changes after sync (ADR 0009). An entry the user corrected stays as it is. Returns whether it changed.
+     */
+    fun refresh(id: String, endedAt: Instant, duration: Duration, pause: Duration, outcome: String): Boolean {
+        val row = database.activityEntryQueries.selectById(id).executeAsOneOrNull() ?: return false
+        if (database.activityCorrectionQueries
+                .selectForActivity(id)
+                .executeAsList()
+                .isNotEmpty()
+        ) {
+            return false
+        }
+        val same =
+            row.ended_at == endedAt.toEpochMilliseconds() && row.duration_ms == duration.inWholeMilliseconds &&
+                row.pause_ms == pause.inWholeMilliseconds && row.outcome == outcome
+        if (same) return false
+        database.activityEntryQueries.update(
+            title = row.title,
+            taskId = row.task_id,
+            startedAt = row.started_at,
+            endedAt = endedAt.toEpochMilliseconds(),
+            durationMs = duration.inWholeMilliseconds,
+            pauseMs = pause.inWholeMilliseconds,
+            outcome = outcome,
+            notes = row.notes,
+            // One past the row it fixes, not the clock: devices fixing the same row write the same values.
+            updatedAt = row.updated_at + 1,
+            id = id,
+        )
+        record(id)
+        return true
     }
 
     /** Queues the current state of an entry for sync, after any change to it. */

@@ -291,6 +291,8 @@ Focus. Il pulsante Focus nasconde la navigazione e lascia sullo schermo solo la 
 
 Timer dimenticato. Se un timer resta acceso troppo a lungo, l'app lo nota e ti chiede quando hai smesso davvero (Scegli quando ho finito oppure Va bene così).
 
+Su più dispositivi. Il timer avviato sul telefono si vede e si comanda dal PC, e viceversa. Se due dispositivi danno comandi diversi mentre non si vedono, conta il primo Ferma: un comando arrivato dopo non riapre la sessione e il tempo finisce nel registro una volta sola. Se hai avviato due timer su due dispositivi senza connessione, quando si ritrovano resta in primo piano quello avviato per ultimo e compare l'avviso C'è un altro timer acceso: Fermalo all'ultima azione (non aggiunge tempo), Fermalo adesso oppure Scartalo. Finché non scegli, quel timer non va nel registro.
+
 Registro. Sotto il timer c'è il Registro del giorno, con le sessioni e il totale. Puoi sfogliare i giorni, aggiungere una sessione a mano (Aggiungi sessione), modificarla o eliminarla. Una sessione ha inizio, fine, pausa, esito (Completata, Parziale, Interrotta, Abbandonata) e note. Le sessioni corrette a mano sono segnate come tali, e puoi lasciare il motivo della correzione.
 
 Avvisi. Alla fine del lavoro o della pausa arriva una notifica (Obiettivo raggiunto, Pausa finita, Tempo scaduto). Il prossimo Pomodoro parte quando vuoi tu, a meno che tu non abbia attivato Ripresa automatica.

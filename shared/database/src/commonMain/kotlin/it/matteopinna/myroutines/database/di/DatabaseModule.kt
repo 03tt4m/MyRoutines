@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.database.backup.AutomaticBackups
 import it.matteopinna.myroutines.database.backup.BackupService
 import it.matteopinna.myroutines.database.export.CsvExporter
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
+import it.matteopinna.myroutines.database.sync.SyncReconciler
 import it.matteopinna.myroutines.database.sync.SyncRows
 import it.matteopinna.myroutines.database.task.TaskSync
 import org.koin.core.scope.Scope
@@ -28,13 +29,19 @@ val databaseModule =
         single { BackupService(get(), get(), get(), get(), get(), get(), get()) }
         single { AutomaticBackups(get(), get(), get(), get(), get()) }
         single { CsvExporter(get(), get(), get()) }
-        single { SyncRows(get(), get(), get(), get(), get(), get(), get(), sharedSettings()) }
+        single { SyncRows(get(), get(), get(), get(), get(), get(), get(), sharedSettings(), reconcilers()) }
     }
 
 /** Shared setting keys, from the app module when present (tests of single modules run without it). */
 private fun Scope.sharedSettings(): () -> Set<String> {
     val scope = this
     return { scope.getOrNull<SharedSettings>()?.keys.orEmpty() }
+}
+
+/** Feature modules that fix derived rows after a download (ADR 0009), read when a sync applies. */
+private fun Scope.reconcilers(): () -> List<SyncReconciler> {
+    val scope = this
+    return { scope.getAll<SyncReconciler>() }
 }
 
 internal const val DATABASE_FILE_NAME = "myroutines.db"

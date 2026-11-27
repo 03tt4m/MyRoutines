@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.id.UuidV7Generator
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -20,6 +21,7 @@ import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
 import it.matteopinna.myroutines.feature.timer.domain.TimerEvent
 import it.matteopinna.myroutines.feature.timer.domain.TimerEventKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
+import it.matteopinna.myroutines.feature.timer.domain.TimerMath
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.domain.TimerRequest
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -64,6 +67,13 @@ internal class SqlTimerRepository(
             .selectActive()
             .asFlow()
             .map { query -> query.executeAsOneOrNull()?.toDomain() }
+            .flowOn(dispatchers.io)
+
+    override fun observeOthers(): Flow<List<TimerSession>> =
+        sessions
+            .selectAllActive()
+            .asFlow()
+            .map { query -> query.executeAsList().drop(1).map { it.toDomain() } }
             .flowOn(dispatchers.io)
 
     override fun observeLastEnded(): Flow<EndedSession?> =
@@ -155,10 +165,10 @@ internal class SqlTimerRepository(
                 val session = sessions.selectActive().executeAsOneOrNull()?.toDomain() ?: return@writing
                 val reachedAt = session.targetReachedAt() ?: return@writing
                 if (reachedAt > now) return@writing
-                end(session, reachedAt, discarded = false)
+                end(session, reachedAt, discarded = false, automatic = true)
                 when {
                     session.kind == TimerKind.POMODORO_WORK -> {
-                        startBreakAfter(session, reachedAt)
+                        startBreakAfter(session, reachedAt, automatic = true)
                     }
 
                     session.kind.isBreak && session.autoNext && now - reachedAt <= AUTO_NEXT_GRACE -> {
@@ -217,7 +227,7 @@ internal class SqlTimerRepository(
         return if (reachedAt != null && reachedAt < requested) reachedAt else requested
     }
 
-    private fun startBreakAfter(work: TimerSession, at: Instant) {
+    private fun startBreakAfter(work: TimerSession, at: Instant, automatic: Boolean = false) {
         val settings = work.pomodoro
         val seriesId = work.seriesId ?: work.id
         val breakKind = settings.breakAfter(sessions.countWorkInSeries(seriesId).executeAsOne().toInt())
@@ -234,6 +244,7 @@ internal class SqlTimerRepository(
                 autoNext = settings.autoStartWork,
             ),
             startedAt = at,
+            after = if (automatic) work else null,
         )
     }
 
@@ -252,12 +263,18 @@ internal class SqlTimerRepository(
                 autoEnd = settings.autoStartBreak,
             ),
             startedAt = at,
+            after = pause,
         )
     }
 
-    private fun insertSession(request: TimerRequest, startedAt: Instant): String {
-        val id = ids.newId()
-        val now = clock.now().toEpochMilliseconds()
+    /**
+     * With [after], this is the automatic next phase of that session: its id, times and device come from it,
+     * so another device doing the same transition writes the same rows and sync merges them (ADR 0009).
+     */
+    private fun insertSession(request: TimerRequest, startedAt: Instant, after: TimerSession? = null): String {
+        val id = after?.let { UuidV7Generator.derived(startedAt.toEpochMilliseconds(), "${it.id}|next") } ?: ids.newId()
+        if (after != null && sessions.selectById(id).executeAsOneOrNull() != null) return id
+        val now = if (after != null) startedAt.toEpochMilliseconds() else clock.now().toEpochMilliseconds()
         sessions.insert(
             id = id,
             kind = request.kind.name,
@@ -268,30 +285,26 @@ internal class SqlTimerRepository(
             cycle = request.cycle?.toLong(),
             state = STATE_RUNNING,
             started_at = startedAt.toEpochMilliseconds(),
-            device_id = outbox.deviceId(),
+            device_id = after?.deviceId?.ifBlank { null } ?: outbox.deviceId(),
             created_at = now,
             updated_at = now,
             preset_id = request.presetId,
             auto_end = if (request.autoEnd) 1L else 0L,
             auto_next = if (request.autoNext) 1L else 0L,
         )
-        command(id, TimerEventKind.START, startedAt)
+        val automaticFor = if (after != null) sessions.selectById(id).executeAsOne().toDomain() else null
+        command(id, TimerEventKind.START, startedAt, automaticFor)
         recordSession(id)
         return id
     }
 
     /** Writes the END event and, for productive time, the ledger entry. Returns the entry id. */
-    private fun end(session: TimerSession, at: Instant, discarded: Boolean): String? {
-        command(session.id, TimerEventKind.END, at)
+    private fun end(session: TimerSession, at: Instant, discarded: Boolean, automatic: Boolean = false): String? {
+        command(session.id, TimerEventKind.END, at, automaticFor = if (automatic) session else null)
         closeInterruption(session.id, at)
         val running = session.elapsedAt(at)
         val target = session.target
-        val outcome =
-            when {
-                discarded -> OUTCOME_DISCARDED
-                target == null || running >= target -> OUTCOME_COMPLETED
-                else -> OUTCOME_PARTIAL
-            }
+        val outcome = outcomeOf(target, running, discarded)
         val activityId =
             if (!discarded && session.kind.logsActivity && running >= MIN_LOGGED) {
                 ledger.insert(
@@ -308,6 +321,10 @@ internal class SqlTimerRepository(
                     source = ActivitySource.TIMER,
                     sessionId = session.id,
                     interruptions = session.interruptions.size,
+                    // The session id: two devices ending the same session write one entry (ADR 0009).
+                    id = session.id,
+                    deviceId = if (automatic) session.deviceId.ifBlank { null } else null,
+                    createdAt = if (automatic) at else null,
                 )
             } else {
                 null
@@ -316,12 +333,91 @@ internal class SqlTimerRepository(
             endedAt = at.toEpochMilliseconds(),
             outcome = outcome,
             activityId = activityId,
-            updatedAt = clock.now().toEpochMilliseconds(),
+            updatedAt = if (automatic) at.toEpochMilliseconds() else clock.now().toEpochMilliseconds(),
             id = session.id,
         )
         recordSession(session.id)
         return activityId
     }
+
+    /**
+     * Brings a session in line with its commands after sync (ADR 0009). The first END closes it whatever
+     * the row says, and its ledger entry follows that end; without an END the commands decide running or
+     * paused. Fixes are written one past the row's update time, so devices fixing the same row agree.
+     * Call it inside the sync transaction.
+     */
+    internal fun reconcile(sessionId: String) {
+        val row = sessions.selectById(sessionId).executeAsOneOrNull() ?: return
+        val session = row.toDomain()
+        val endAt = TimerMath.endAt(session.events)
+        if (endAt == null) {
+            // Ended, but its END command is still on the way: nothing to undo.
+            if (row.state == STATE_ENDED) return
+            val state = if (session.isPaused) STATE_PAUSED else STATE_RUNNING
+            if (row.state == state) return
+            sessions.updateState(state = state, updatedAt = row.updated_at + 1, id = row.id)
+            recordSession(row.id)
+            return
+        }
+        val discarded = row.state == STATE_ENDED && row.outcome == OUTCOME_DISCARDED
+        val running = session.elapsedAt(endAt)
+        val outcome = outcomeOf(session.target, running, discarded)
+        val activityId =
+            if (!discarded && session.kind.logsActivity && running >= MIN_LOGGED) {
+                reconcileEntry(row, session, endAt, outcome)
+            } else {
+                row.activity_id
+            }
+        val unchanged =
+            row.state == STATE_ENDED && row.ended_at == endAt.toEpochMilliseconds() && row.outcome == outcome &&
+                row.activity_id == activityId
+        if (unchanged) return
+        closeInterruption(row.id, endAt)
+        sessions.finish(
+            endedAt = endAt.toEpochMilliseconds(),
+            outcome = outcome,
+            activityId = activityId,
+            updatedAt = row.updated_at + 1,
+            id = row.id,
+        )
+        recordSession(row.id)
+    }
+
+    /** The ledger entry of an ended session, created or brought to [endAt]. Returns its id. */
+    private fun reconcileEntry(row: Timer_session, session: TimerSession, endAt: Instant, outcome: String): String {
+        val running = session.elapsedAt(endAt)
+        val pause = (endAt - session.startedAt) - running
+        val activityOutcome = if (outcome == OUTCOME_COMPLETED) ActivityOutcome.COMPLETED else ActivityOutcome.PARTIAL
+        val id = row.activity_id ?: session.id
+        if (database.activityEntryQueries.selectById(id).executeAsOneOrNull() != null) {
+            ledger.refresh(id, endAt, running, pause, activityOutcome)
+            return id
+        }
+        return ledger.insert(
+            ActivityDraft(
+                title = session.title.ifBlank { session.kind.defaultTitle() },
+                taskId = session.taskId,
+                startedAt = session.startedAt,
+                endedAt = endAt,
+                pause = pause,
+                outcome = activityOutcome,
+                notes = session.notes,
+            ),
+            source = ActivitySource.TIMER,
+            sessionId = session.id,
+            interruptions = session.interruptions.size,
+            id = session.id,
+            deviceId = row.device_id,
+            createdAt = endAt,
+        )
+    }
+
+    private fun outcomeOf(target: Duration?, running: Duration, discarded: Boolean): String =
+        when {
+            discarded -> OUTCOME_DISCARDED
+            target == null || running >= target -> OUTCOME_COMPLETED
+            else -> OUTCOME_PARTIAL
+        }
 
     private fun closeInterruption(sessionId: String, at: Instant) {
         val open = interruptions.selectForSession(sessionId).executeAsList().filter { it.ended_at == null }
@@ -330,15 +426,21 @@ internal class SqlTimerRepository(
         open.forEach { recordInterruption(it.id) }
     }
 
-    private fun command(sessionId: String, kind: TimerEventKind, at: Instant) {
-        val id = ids.newId()
+    /**
+     * Records a command. [automaticFor] marks one the app gives by itself at a target: its id, device and
+     * creation time come from that session, so every device that gives it records the same row (ADR 0009).
+     */
+    private fun command(sessionId: String, kind: TimerEventKind, at: Instant, automaticFor: TimerSession? = null) {
+        val id =
+            automaticFor?.let { UuidV7Generator.derived(at.toEpochMilliseconds(), "${it.id}|${kind.name}") }
+                ?: ids.newId()
         events.insert(
             id = id,
             session_id = sessionId,
             kind = kind.name,
             at = at.toEpochMilliseconds(),
-            device_id = outbox.deviceId(),
-            created_at = clock.now().toEpochMilliseconds(),
+            device_id = automaticFor?.deviceId?.ifBlank { null } ?: outbox.deviceId(),
+            created_at = if (automaticFor != null) at.toEpochMilliseconds() else clock.now().toEpochMilliseconds(),
         )
         val row = events.selectById(id).executeAsOne()
         outbox.record(
@@ -384,8 +486,12 @@ internal class SqlTimerRepository(
         )
     }
 
-    private fun Timer_session.toDomain(): TimerSession =
-        TimerSession(
+    private fun Timer_session.toDomain(): TimerSession {
+        val commands =
+            events.selectForSession(id).executeAsList().map {
+                TimerEvent(TimerEventKind.valueOf(it.kind), Instant.fromEpochMilliseconds(it.at))
+            }
+        return TimerSession(
             id = id,
             kind = TimerKind.fromStorage(kind),
             title = title,
@@ -393,12 +499,10 @@ internal class SqlTimerRepository(
             target = target_ms?.milliseconds,
             seriesId = series_id,
             cycle = cycle?.toInt(),
-            isPaused = state == STATE_PAUSED,
+            // From the commands, not the row: a row from another device may lag behind them (ADR 0009).
+            isPaused = TimerMath.isPaused(commands),
             startedAt = Instant.fromEpochMilliseconds(started_at),
-            events =
-                events.selectForSession(id).executeAsList().map {
-                    TimerEvent(TimerEventKind.valueOf(it.kind), Instant.fromEpochMilliseconds(it.at))
-                },
+            events = commands,
             autoEnd = auto_end != 0L,
             autoNext = auto_next != 0L,
             presetId = preset_id,
@@ -416,7 +520,9 @@ internal class SqlTimerRepository(
                         endedAt = it.ended_at?.let(Instant::fromEpochMilliseconds),
                     )
                 },
+            deviceId = device_id,
         )
+    }
 
     private suspend fun <T> writing(block: () -> T): Outcome<T> = database.write(dispatchers, block)
 

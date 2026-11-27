@@ -135,4 +135,9 @@
     <string name="forgotten_pick_end">Scegli quando ho finito</string>
     <string name="forgotten_fine">Va bene così</string>
     <string name="error_forgotten_time">Quell\'orario non va bene: deve stare tra l\'ultima azione sul timer e adesso.</string>
+    <string name="other_timer_title">C\'è un altro timer acceso</string>
+    <string name="other_timer_text">%1$s, partito alle %2$s mentre i dispositivi non si vedevano. Non lo fermo da solo: scegli tu.</string>
+    <string name="other_timer_stop_last">Fermalo all\'ultima azione</string>
+    <string name="other_timer_stop_now">Fermalo adesso</string>
+    <string name="other_timer_discard">Scartalo</string>
 </resources>

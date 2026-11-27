@@ -1,6 +1,6 @@
 # ADR 0009: Timer su più dispositivi
 
-Stato: proposto (2026-11-27), da approvare da Matteo prima dell'implementazione.
+Stato: accettato (2026-11-27, approvato da Matteo)
 
 ## Contesto
 
@@ -49,18 +49,18 @@ La fase che `settle()` avvia dopo il traguardo (la pausa dopo il lavoro, il lavo
 Se dopo una sync ci sono due sessioni attive (avvii offline su due dispositivi):
 
 - Diventa principale quella avviata per ultima. Le schermate, i widget e le notifiche mostrano quella.
-- L'altra non si chiude da sola, perché non so quando l'utente ha smesso davvero. Compare un avviso: "C'è un altro timer acceso" con titolo, dispositivo e ora di avvio. Le scelte sono: **Fermalo all'ultimo comando**, che chiude la sessione all'orario dell'ultimo comando noto senza aggiungere tempo; **Fermalo adesso**; **Scartalo**, che non va nel registro.
+- L'altra non si chiude da sola, perché non so quando l'utente ha smesso davvero. Nella schermata Timer compare un avviso: "C'è un altro timer acceso" con titolo e ora di avvio. Le scelte sono: **Fermalo all'ultimo comando**, che chiude la sessione all'orario dell'ultimo comando noto senza aggiungere tempo; **Fermalo adesso**; **Scartalo**, che non va nel registro.
 - Finché l'utente non sceglie, la sessione secondaria resta aperta e non scrive niente nel registro. Se intanto sembra dimenticata (regola esistente `looksForgotten`), vale la scelta già presente per i timer dimenticati.
 
 ### 5. Orari e dispositivi
 
-- Gli orari dei comandi sono quelli del dispositivo che li dà, come oggi. Non si usa l'ora del server, che richiederebbe scritture in più su Firestore. Un comando con un orario nel futuro di oltre 2 minuti rispetto a chi lo riceve si tratta come se fosse arrivato adesso.
-- Ogni comando ha il suo `device_id`. La scheda della sessione mostra da dove è stata avviata e, se diverso, da dove è stata fermata.
+- Gli orari dei comandi sono quelli del dispositivo che li dà, come oggi. Non si usa l'ora del server, che richiederebbe scritture in più su Firestore; con orologi sballati di molto l'ordine dei comandi può sbagliare, ed è accettato.
+- Ogni comando ha il suo `device_id`, come oggi. I comandi automatici (traguardo, fase successiva) portano il `device_id` del dispositivo che ha avviato la sessione, così sono identici su tutti i dispositivi.
 
 ### 6. Offline e notifiche
 
 - Offline il timer funziona come oggi. I comandi vanno nella coda con priorità realtime e partono al ritorno della rete.
-- Quando dalla sync arriva la chiusura di una sessione che su questo dispositivo era attiva, si tolgono la notifica, il servizio in primo piano Android, l'allarme del traguardo e l'icona della tray. Non suona niente: il suono di fine resta solo sul dispositivo che ha chiuso la sessione o che ha visto il traguardo mentre era attivo.
+- Quando dalla sync arriva la chiusura di una sessione che su questo dispositivo era attiva, si tolgono la notifica Android con il suo allarme del traguardo e lo stato nella tray di Windows: lo fa già la superficie del timer (`TimerSurface.show(null)`), che segue il timer attivo.
 
 ## Fuori da questo ADR
 

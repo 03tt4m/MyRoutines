@@ -53,6 +53,8 @@ data class TimerSession(
     val pomodoro: PomodoroSettings = PomodoroSettings(),
     val notes: String = "",
     val interruptions: List<Interruption> = emptyList(),
+    /** The device that started it: automatic phases after it are written as if from there (ADR 0009). */
+    val deviceId: String = "",
 ) {
     fun elapsedAt(now: Instant): Duration = TimerMath.runningTime(events, now)
 

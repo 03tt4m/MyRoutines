@@ -288,6 +288,14 @@ private fun TimerPane(
 ) {
     val active = state.active
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.cardGap)) {
+        state.others.forEach { other ->
+            OtherTimerCard(
+                session = other,
+                onStopAtLast = { viewModel.finishAtLastCommand(other) },
+                onStopNow = { viewModel.finish(other) },
+                onDiscard = { viewModel.discard(other) },
+            )
+        }
         if (active != null) {
             if (active.looksForgotten(now) && !state.forgottenDismissed) {
                 ForgottenTimerCard(

@@ -52,7 +52,7 @@ Step che richiedono Matteo:
 
 Seguiti di Google Calendar (ADR 0008): orari di una serie intera, regole di copia per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
 
-Seguiti della sync (ADR 0007, "Conseguenze"): il segnale realtime facoltativo della PR #46 è già su main; l'elenco dei dispositivi si ripulisce a mano e al logout (branch `codex/device-list-cleanup`, non è una revoca di accesso: una revoca vera richiede un backend, fuori dai vincoli Spark); restano merge per campo e cifratura end-to-end da valutare, e il timer multi-dispositivo (ADR 0009 proposto, in carico a Claude).
+Seguiti della sync (ADR 0007, "Conseguenze"): il segnale realtime facoltativo della PR #46 è già su main; l'elenco dei dispositivi si ripulisce a mano e al logout (branch `codex/device-list-cleanup`, non è una revoca di accesso: una revoca vera richiede un backend, fuori dai vincoli Spark); restano merge per campo e cifratura end-to-end da valutare, il timer multi-dispositivo (ADR 0009) è nella branch `claude/project-thread-udradd`, da integrare.
 
 Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
@@ -85,6 +85,7 @@ Per modifiche Kotlin/Gradle, usare Git Bash e i controlli pertinenti: `spotlessC
 
 ## Test manuali pendenti (Matteo)
 
+- Timer multi-dispositivo (ADR 0009, dopo il merge): con telefono e PC collegati, avviare sul telefono e fermare dal PC; fermare la stessa sessione su entrambi offline e poi rete (una sola voce nel registro, alla prima fermata); Pomodoro con pausa automatica arrivato al traguardo con l'app aperta su entrambi (una sola pausa, nessuna voce in Versioni messe da parte); due avvii offline e l'avviso C'è un altro timer acceso con le tre scelte; notifica e tray che spariscono quando la sessione viene fermata dall'altro dispositivo.
 - Step 22 (APK release firmato e Windows reale): collega Google Calendar (consenso, account giusto), elenco calendari, Mostra/Nel Planner/privacy; eventi in Calendario, Oggi e Planner, libero e occupato, tutto il giorno su più giorni, fuso orario; creazione, modifica, eliminazione e Annulla su un calendario abilitato, evento con invitati (conferma), occorrenza di una serie; modifica offline poi rete; conflitto cambiando lo stesso evento su Google; Scollega e ricollega.
 - Step 13b: ripetizione "il secondo giovedì" e "l'ultimo venerdì" (scelte nell'editor in base alla data), riepilogo dei ritardi all'ora scelta (Android ad app chiusa compreso), proposta del Planner con Sposta così e Non ora.
 - Step 9b: obiettivo Giorni di fila (serie che regge fino a sera, si interrompe dopo un giorno saltato), Risultato misurato in discesa (peso) e in salita, Insieme con due sotto-obiettivi e Quanti ne servono 1 o 2, collegamento a un tag.

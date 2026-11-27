@@ -61,3 +61,7 @@ UPDATE timer_session SET
     state = 'ENDED', ended_at = :endedAt, outcome = :outcome, activity_id = :activityId,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
+
+-- Every session still open, newest first: more than one only after offline starts on two devices (ADR 0009).
+selectAllActive:
+SELECT * FROM timer_session WHERE state != 'ENDED' AND deleted_at IS NULL ORDER BY started_at DESC;
