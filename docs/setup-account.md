@@ -24,7 +24,8 @@ Stato verifica: i passi sono controllati sulle documentazioni ufficiali di Googl
   2. Ambiente cloud di Claude: [Project settings](#project-settings/environment), menu Cloud environment, ingranaggio, variabili d'ambiente (o Network secrets se offerti). Li inserisci tu. Una nuova sessione li legge. Serve per far provare a Claude il PoC.
   3. Sul tuo PC, solo se compili in locale: righe `NOME=valore` in `local.properties` (già ignorato).
 - A Claude basta scrivere in chat "fatto" con i nomi creati. Non servono `google-services.json` né file simili: la sync usa le API REST, non l'SDK Firebase.
-- Il codice che legge questi valori lo scrive lo step di sync (non esiste ancora). Finché non c'è, i secret restano inutilizzati e non rompono niente.
+- Il codice che li legge è in `shared/sync/build.gradle.kts` (ADR 0007): li compila nell'app da variabili d'ambiente (CI) o da `local.properties`. Senza valori l'app funziona solo in locale.
+- Il workflow "Verifica Firebase" (Actions, Run workflow) controlla che i secret ci siano e appartengano tutti allo stesso progetto, senza stampare i valori.
 
 ---
 

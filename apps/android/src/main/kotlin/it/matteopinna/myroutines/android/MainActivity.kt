@@ -25,6 +25,7 @@ import it.matteopinna.myroutines.feature.timer.platform.TimerSurface
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.engine.NotificationActions
 import it.matteopinna.myroutines.notifications.platform.AndroidNotificationPoster
+import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
@@ -40,6 +41,12 @@ class MainActivity : ComponentActivity() {
             NotificationPermission()
             App(style = PlatformStyle.MOBILE, appInfo = AppInfo(versionName), fileTransfer = fileTransfer)
         }
+    }
+
+    /** Coming back to the app picks up what other devices changed meanwhile. */
+    override fun onResume() {
+        super.onResume()
+        KoinPlatform.getKoin().get<SyncCoordinator>().request()
     }
 
     override fun onNewIntent(intent: Intent) {

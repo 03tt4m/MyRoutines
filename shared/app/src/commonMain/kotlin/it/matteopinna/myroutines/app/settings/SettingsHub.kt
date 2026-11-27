@@ -69,6 +69,8 @@ import it.matteopinna.myroutines.app.resources.settings_scope_device
 import it.matteopinna.myroutines.app.resources.settings_scope_shared
 import it.matteopinna.myroutines.app.resources.settings_search
 import it.matteopinna.myroutines.app.resources.settings_start_page
+import it.matteopinna.myroutines.app.resources.settings_sync
+import it.matteopinna.myroutines.app.resources.settings_sync_keywords
 import it.matteopinna.myroutines.app.resources.settings_theme
 import it.matteopinna.myroutines.app.resources.settings_theme_dark
 import it.matteopinna.myroutines.app.resources.settings_theme_light
@@ -88,6 +90,7 @@ import it.matteopinna.myroutines.app.resources.windows_mini
 import it.matteopinna.myroutines.app.resources.windows_shortcuts
 import it.matteopinna.myroutines.app.resources.windows_startup
 import it.matteopinna.myroutines.app.settings.backup.BackupSection
+import it.matteopinna.myroutines.app.settings.backup.TableLabels
 import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsSection
 import it.matteopinna.myroutines.core.storage.SettingScope
@@ -99,6 +102,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsSection
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodaySection
 import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsSection
+import it.matteopinna.myroutines.sync.presentation.SyncSection
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -148,6 +152,10 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
         SettingsSection.entries.forEach { section ->
             if (visible.none { it.section == section }) return@forEach
             when (section) {
+                SettingsSection.SYNC -> {
+                    SyncSection(tableLabel = TableLabels::of)
+                }
+
                 SettingsSection.APPEARANCE -> {
                     SectionTitle(Res.string.settings_appearance, SettingScope.DEVICE)
                     SettingsCard {
@@ -274,7 +282,9 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
     val remindersKeywords = stringResource(Res.string.settings_reminders_keywords)
     val backup = stringResource(Res.string.backup_title)
     val backupKeywords = stringResource(Res.string.settings_backup_keywords)
-    return remember(appearance, home, overdue, reminders, labels, backup, windowsAvailable, windowsTitle) {
+    val sync = stringResource(Res.string.settings_sync)
+    val syncKeywords = stringResource(Res.string.settings_sync_keywords)
+    return remember(sync, appearance, home, overdue, reminders, labels, backup, windowsAvailable, windowsTitle) {
         val windowsEntries =
             if (windowsAvailable) {
                 listOf(
@@ -308,6 +318,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
                 emptyList()
             }
         listOf(
+            SettingsEntry("sync", SettingsSection.SYNC, sync, syncKeywords),
             SettingsEntry("theme", SettingsSection.APPEARANCE, theme, "$appearance $appearanceKeywords"),
             SettingsEntry("density", SettingsSection.APPEARANCE, density, "$appearance $appearanceKeywords"),
             SettingsEntry(

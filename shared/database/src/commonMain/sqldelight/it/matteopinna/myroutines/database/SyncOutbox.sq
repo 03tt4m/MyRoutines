@@ -23,9 +23,6 @@ INSERT OR IGNORE INTO sync_outbox(
     idempotency_key, entity_type, entity_id, operation, payload, payload_version, device_id, priority, created_at
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
-selectNextBatch:
-SELECT * FROM sync_outbox WHERE state = 'PENDING' ORDER BY priority DESC, id LIMIT ?;
-
 countPending:
 SELECT count(*) FROM sync_outbox WHERE state IN ('PENDING', 'FAILED');
 
@@ -34,3 +31,15 @@ DELETE FROM sync_outbox WHERE id = ?;
 
 deleteAll:
 DELETE FROM sync_outbox;
+
+selectSendable:
+SELECT * FROM sync_outbox WHERE state IN ('PENDING', 'FAILED') ORDER BY priority DESC, id LIMIT ?;
+
+markFailed:
+UPDATE sync_outbox SET state = 'FAILED', attempts = attempts + 1, last_error = ? WHERE id = ?;
+
+deleteForEntity:
+DELETE FROM sync_outbox WHERE entity_type = ? AND entity_id = ?;
+
+countForEntity:
+SELECT count(*) FROM sync_outbox WHERE entity_type = ? AND entity_id = ?;

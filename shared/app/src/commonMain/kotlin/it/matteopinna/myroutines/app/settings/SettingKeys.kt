@@ -21,6 +21,12 @@ internal object SettingKeys {
     val windowsClose = SettingDefinition("windows.close_behavior", SettingScope.DEVICE)
     val windowsMiniWindow = SettingDefinition("windows.mini_window", SettingScope.DEVICE)
 
+    // Written by feature modules; listed here so the sync knows they are shared.
+    val overduePolicy = SettingDefinition("tasks.overdue_policy", SettingScope.SHARED)
+    val insightsEnabled = SettingDefinition("analytics.insights.enabled", SettingScope.SHARED)
+    val insightsMuted = SettingDefinition("analytics.insights.muted", SettingScope.SHARED)
+    val insightsDismissed = SettingDefinition("analytics.insights.dismissed", SettingScope.SHARED)
+
     val all =
         listOf(
             themeMode,
@@ -34,6 +40,10 @@ internal object SettingKeys {
             windowsStartup,
             windowsClose,
             windowsMiniWindow,
+            overduePolicy,
+            insightsEnabled,
+            insightsMuted,
+            insightsDismissed,
         )
     val shared = all.filter { it.scope == SettingScope.SHARED }
 }

@@ -49,7 +49,7 @@ Windows:
 1. Esegui l'MSI. Aggiorna sul posto e conserva i dati. In alternativa decomprimi lo zip portatile.
 2. L'installer non è firmato, quindi SmartScreen mostra un avviso. Scegli Maggiori informazioni, poi Esegui comunque.
 
-Non serve nessun account: l'app funziona subito, senza registrazione e senza connessione.
+Non serve nessun account: l'app funziona subito, senza registrazione e senza connessione. Se vuoi gli stessi dati sul telefono e sul PC, accedi con Google da Impostazioni > Account e sincronizzazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
 
 ## 2. Come è fatta l'app
 
@@ -354,33 +354,40 @@ In cima il campo Cerca nelle impostazioni trova qualunque voce per nome o parola
 
 Le sezioni, nell'ordine in cui compaiono:
 
-1. Aspetto (solo questo dispositivo)
+1. Account e sincronizzazione
+   - Senza accesso: Accedi con Google. Su Android si apre la scelta dell'account; su Windows si apre il browser, scegli l'account e torna all'app quando la pagina dice Fatto.
+   - Con accesso: l'account, l'ultima sincronizzazione, quante modifiche aspettano di partire e gli eventuali problemi (niente rete, quota gratuita finita, sessione scaduta).
+   - Sincronizza ora: non serve di solito, l'app sincronizza da sola.
+   - Esci: ferma la sincronizzazione su questo dispositivo. I dati restano.
+   - Versioni messe da parte: compare solo se lo stesso elemento è cambiato su due dispositivi. Ripristina riporta la versione scartata, Ignora la toglie dall'elenco.
+   - Dispositivi collegati: Mostra i dispositivi elenca i dispositivi con l'ultima sincronizzazione di ciascuno.
+2. Aspetto (solo questo dispositivo)
    - Tema: Sistema, Chiaro, Scuro.
    - Nero pieno (AMOLED): solo lo sfondo diventa nero, le schede restano grigie.
    - Densità: Compatta, Standard, Comoda.
    - Riduci movimento: le liste non scorrono più per mettersi a posto, le righe saltano direttamente al loro posto.
-2. Home (uguale su tutti i dispositivi)
+3. Home (uguale su tutti i dispositivi)
    - Pagina iniziale: Oggi o Planner.
    - Sezioni di Oggi: cosa vedere e in che ordine (vedi [Oggi](#31-oggi)).
-3. Attività in ritardo
+4. Attività in ritardo (uguale su tutti i dispositivi)
    - Solo segnate: restano nella sezione In ritardo.
    - Proponi di spostarle: in Oggi un riquadro per spostarle a oggi o a domani.
    - Spostale da sole: ogni mattina le scadenze flessibili passano a oggi. Quelle rigide te le propone e basta.
    - Le scadenze di partenza restano nella storia dell'attività.
-4. Promemoria e notifiche
+5. Promemoria e notifiche
    - Promemoria attivi (vale per questo dispositivo).
    - Ora dei promemoria senza orario (per scadenze ed eventi di tutto il giorno).
    - Durata del rinvio.
    - Promemoria per i nuovi eventi.
    - Ore di silenzio: fasce con ora di inizio e fine, giorni della settimana, anche oltre la mezzanotte. In queste fasce i promemoria arrivano senza suono, tranne quelli segnati Importante.
-5. Windows (compare solo su Windows)
+6. Windows (compare solo su Windows)
    - Scorciatoie globali: Annota al volo, Timer, Focus, Oggi, Planner, Cerca e comandi. Servono Ctrl, Alt o Win più una lettera, un numero, F1-F12 o Spazio. Se un altro programma usa già la combinazione l'app lo dice. Scorciatoie predefinite le ripristina.
    - Avvio con Windows: Non avviare, Solo nel tray, Finestra aperta.
    - Pulsante di chiusura: Resta nel tray oppure Chiudi l'app.
    - Mini finestra: annota e timer si aprono in una finestrella sopra le altre.
-6. Categorie e tag: crea, modifica ed elimina categorie (una per attività o progetto, con un colore che resta lo stesso anche nei grafici) e tag (quanti ne vuoi per attività). Eliminando, le attività restano senza quell'etichetta. Per eliminare tocca due volte.
-7. Backup e esportazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
-8. Versione dell'app, in fondo.
+7. Categorie e tag: crea, modifica ed elimina categorie (una per attività o progetto, con un colore che resta lo stesso anche nei grafici) e tag (quanti ne vuoi per attività). Eliminando, le attività restano senza quell'etichetta. Per eliminare tocca due volte.
+8. Backup e esportazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
+9. Versione dell'app, in fondo.
 
 ---
 
@@ -460,12 +467,29 @@ Solo Windows. L'elenco completo si apre con Ctrl+/.
 
 ## 10. Dati, backup e privacy
 
-I dati stanno solo sul dispositivo, in un database locale. Ogni modifica viene salvata subito e l'app funziona senza connessione. Non c'è nessun account e niente viene inviato altrove. Ogni dispositivo ha dati propri finché non arriverà la sincronizzazione (vedi [sezione 11](#11-funzioni-non-ancora-disponibili)): per passare i dati da un dispositivo all'altro, usa il backup su file.
+I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifica viene salvata subito e l'app funziona senza connessione.
+
+### Sincronizzazione
+
+Percorso: Impostazioni > Account e sincronizzazione.
+
+- Facoltativa. Senza accesso niente esce dal dispositivo e ogni dispositivo ha dati propri.
+- Con l'accesso Google le modifiche partono pochi secondi dopo, e ogni 10 minuti l'app controlla cosa è cambiato sugli altri dispositivi. Su Android controlla anche quando riapri l'app.
+- Offline lavori come sempre: le modifiche restano in coda e partono quando torna la rete.
+- Al primo accesso i dati già presenti si uniscono a quelli del cloud, senza cancellare niente.
+- Se lo stesso elemento cambia su due dispositivi vince la modifica più recente. L'altra finisce in Versioni messe da parte, da dove puoi ripristinarla.
+- Viaggiano attività, progetti, routine, eventi, obiettivi, timer, promemoria e le impostazioni segnate "uguale su tutti i dispositivi". Restano sul dispositivo l'aspetto, le impostazioni di Windows, quelle dei promemoria, il centro notifiche e lo storico degli stati delle attività.
+- Il cloud è un progetto Firebase gratuito (piano Spark). Se la quota giornaliera finisce, la sincronizzazione si ferma fino alla mezzanotte del Pacifico (le 9 del mattino in Italia) e riprende da sola; intanto tutto funziona in locale.
+- I dati nel cloud sono protetti dall'accesso Google: ogni account vede solo i suoi. Non sono cifrati end-to-end.
+- Android: l'accesso funziona con l'APK delle release. Gli APK di prova costruiti dalla CI hanno una firma diversa e Google li rifiuta.
+- Dopo un ripristino da backup, alla sincronizzazione successiva i dati ripristinati vengono inviati di nuovo; dove il cloud ha una versione più recente vince quella.
+
+### Backup
 
 Percorso: Impostazioni > Backup e esportazione.
 
 - Copie automatiche: ogni giorno l'app salva da sola una copia e tiene le più recenti. Ne fa una in più prima di un aggiornamento che cambia il database e una prima di ogni ripristino.
-- Salva un backup su file: crea un file JSON che conservi dove vuoi. È il modo per spostare i dati su un altro dispositivo.
+- Salva un backup su file: crea un file JSON che conservi dove vuoi. Senza sincronizzazione è il modo per spostare i dati su un altro dispositivo.
 - Salva una copia nell'app: una copia manuale, tenuta dentro l'app.
 - Ripristina da file e Copie salvate nell'app: ripristinare sostituisce tutti i dati di adesso. Prima di sostituirli l'app mostra la data e il numero di righe del backup, avvisa se arriva da un altro dispositivo e salva una copia dei dati attuali, così puoi tornare indietro.
 - Un backup viene rifiutato, senza toccare niente, se non è un file di MyRoutines, se è danneggiato o modificato, se viene da una versione più recente dell'app o se i dati sono incoerenti.
@@ -475,10 +499,11 @@ Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su f
 
 ## 11. Funzioni non ancora disponibili
 
-- Sincronizzazione tra dispositivi: in preparazione, richiede un servizio cloud ancora da configurare. Fino ad allora Android e Windows hanno dati separati. Le impostazioni segnate "uguale su tutti i dispositivi" lo diventeranno con la sincronizzazione.
 - Google Calendar: la connessione non c'è ancora. Il calendario dell'app è interno.
 - Obiettivi: restano per dopo i tipi consistenza, risultato e percentuale-composti, i criteri annidati, i sotto-obiettivi, i collegamenti per tag e le regole automatiche.
 - Attività: restano per dopo le ricorrenze condizionali o personalizzate, le dipendenze condizionali, una notifica dedicata al ritardo e la proposta di ripianificazione nel Planner.
-- Timer su più dispositivi insieme: arriva con la sincronizzazione.
+- Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.
+- Sincronizzazione in background su Android ad app chiusa: le modifiche fatte dai widget partono quando riapri l'app.
+- Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso.
 
 Lo stato aggiornato del progetto è in `docs/STATO.md`.
