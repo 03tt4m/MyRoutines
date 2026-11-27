@@ -4,6 +4,11 @@ Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
+# Lavoro in corso
+
+- **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; manuale e frammento di changelog sono aggiornati. CI verde su lint, desktop e Android; verifica manuale su Android ancora da fare.
+- **Claude Code** — PR [#42](https://github.com/03tt4m/MyRoutines/pull/42): allineamento dello stato del progetto ai merge recenti. La PR #40 sulla sincronizzazione Android in background è già su `main`.
+
 ## Fatto (su main)
 
 | Step | Contenuto | PR | DB |
@@ -73,6 +78,7 @@ Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali
 
 ## Test manuali pendenti (Matteo)
 
+- Formato delle notifiche di ritardo (PR #43): provare riepilogo e notifica singola, apertura diretta dell'attività, azione Completa su Android, ore di silenzio e caso senza attività in ritardo.
 - Step 21b: modifica da un widget ad app chiusa, in modalità aereo poi rete; controllo che la periodica parta (adb shell cmd jobscheduler o log "Sync"). Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
 
 - Step 12: promemoria Android ad app chiusa e schermo spento, dopo un riavvio, azioni Completa e Rinvia dalla notifica; toast e suono dalla tray su Windows.
