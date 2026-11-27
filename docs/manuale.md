@@ -248,7 +248,9 @@ Nella scheda di un obiettivo:
 - Sotto-obiettivi (solo negli insiemi): ognuno con il suo stato; toccarlo apre la sua scheda. L'insieme è A rischio se uno dei sotto-obiettivi lo è.
 - Aggiunti a mano: progressi che inserisci tu (numero diverso da zero, anche negativo per correggere).
 - Storico: cambi di obiettivo, scadenza e stato.
-- Altre azioni: Metti in pausa, Riprendi, Segna come completato, Abbandona, Archivia, Riattiva, Elimina. Eliminare toglie anche tappe e progressi; per conservarli usa Archivia.
+- Altre azioni: Metti in pausa, Riprendi, Segna come completato, Abbandona, Archivia, Riattiva, Personalizza la scheda, Elimina. Eliminare toglie anche tappe e progressi; per conservarli usa Archivia.
+
+Personalizza la scheda sceglie quali sezioni vedere sotto Progressi e in che ordine: frecce per spostarle, interruttore per mostrarle o nasconderle. Completa mostra tutto; Essenziale lascia solo Previsione, Sotto-obiettivi e Tappe. La scelta vale per tutti gli obiettivi e arriva anche sugli altri dispositivi collegati. Progressi resta sempre in cima, e una sezione che non serve a un tipo di obiettivo lì non compare comunque (per esempio Previsione negli insiemi).
 
 ### 4.7 Calendario
 

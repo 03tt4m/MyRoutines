@@ -226,4 +226,12 @@
     <string name="reason_no_subgoals">Non ha ancora sotto-obiettivi.</string>
     <string name="reason_subgoals_behind">Sotto-obiettivi indietro: %1$d.</string>
     <string name="reason_streak_broken">La serie si è interrotta: l\'ultimo giorno buono è stato %1$d giorni fa.</string>
+    <string name="action_customize">Personalizza la scheda</string>
+    <string name="dashboard_title">Sezioni della scheda</string>
+    <string name="dashboard_hint">Valgono per tutti gli obiettivi. Progressi resta sempre in cima; una sezione che non serve a un tipo di obiettivo lì non compare.</string>
+    <string name="dashboard_preset_full">Completa</string>
+    <string name="dashboard_preset_essential">Essenziale</string>
+    <string name="dashboard_not_here">Non per questo obiettivo</string>
+    <string name="dashboard_move_up">Sposta su</string>
+    <string name="dashboard_move_down">Sposta giù</string>
 </resources>
