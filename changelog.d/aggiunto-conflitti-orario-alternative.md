@@ -1,0 +1,1 @@
+- Calendario: quando un evento si sovrappone a qualcosa, l'app dice se è un impegno vero o qualcosa che puoi spostare, conta anche eventi Google e routine, propone fino a tre orari liberi della stessa durata e chiede conferma prima di salvare sopra un impegno.

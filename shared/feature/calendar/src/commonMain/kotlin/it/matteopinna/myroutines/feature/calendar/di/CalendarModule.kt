@@ -40,7 +40,7 @@ val calendarModule =
         viewModelOf(::WeekPlanViewModel)
         viewModelOf(::TodayEventsViewModel)
         viewModel { (eventId: String, occurrence: String, newStart: String) ->
-            EventEditorViewModel(eventId, occurrence, newStart, get(), get(), get(), get(), get())
+            EventEditorViewModel(eventId, occurrence, newStart, get(), get(), get(), get(), get(), get(), get())
         }
         viewModel { (eventId: String, calendarId: String, newStart: String) ->
             GoogleEventEditorViewModel(eventId, calendarId, newStart, get(), get())

@@ -8,12 +8,18 @@ import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
+import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
+import it.matteopinna.myroutines.feature.calendar.domain.DayWindow
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
+import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
+import it.matteopinna.myroutines.feature.calendar.domain.TimeConflicts
+import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import it.matteopinna.myroutines.feature.calendar.domain.withAllDay
 import it.matteopinna.myroutines.feature.calendar.domain.withStart
@@ -33,9 +39,12 @@ import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import it.matteopinna.myroutines.notifications.domain.fitTo
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -58,6 +67,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
 private const val STOP_TIMEOUT_MS = 5_000L
+private const val CONFLICT_DEBOUNCE_MS = 150L
 
 /**
  * One event. A new event starts at [newStart] (ISO date-time); an existing one opens on the occurrence
@@ -70,6 +80,8 @@ class EventEditorViewModel(
     newStart: String,
     private val events: EventRepository,
     targets: TaskTargets,
+    private val feed: CalendarFeed,
+    private val planner: PlannerSource,
     clock: Clock,
     private val reminderRepository: ReminderRepository,
     reminderSettings: ReminderSettings,
@@ -94,31 +106,49 @@ class EventEditorViewModel(
     val tasks: StateFlow<List<TaskTarget>> =
         targets.observeOpen().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
-    /** Titles of the other events and blocks at the same time as the draft (spec §8 conflicts). */
-    val overlaps: StateFlow<List<String>> =
+    /**
+     * What the draft overlaps (events, Google events, blocks, routines), how much it matters and free times
+     * to move it to (spec §8 conflicts). Other occurrences of the same series do not count; all-day drafts
+     * never clash.
+     */
+    @OptIn(FlowPreview::class)
+    val conflicts: StateFlow<ConflictCheck> =
         mutableDraft
             .filterNotNull()
             .map { it.copy(title = "x", recurrence = it.recurrence.copy(frequency = Frequency.NONE)) }
             .distinctUntilChanged()
+            .debounce(CONFLICT_DEBOUNCE_MS)
             .flatMapLatest { probe ->
-                if (probe.allDay) return@flatMapLatest flowOf(emptyList())
                 val zone = TimeZone.currentSystemDefault()
-                val mine =
-                    probe.toItems(probe.startDate, probe.endDate, zone).firstOrNull()
-                        ?: return@flatMapLatest flowOf(emptyList())
-                events
-                    .observeBetween(
-                        probe.startDate.minus(1, DateTimeUnit.DAY),
-                        probe.endDate.plus(1, DateTimeUnit.DAY),
-                    ).map { list ->
-                        list
-                            .filter { it.id != eventId }
-                            .flatMap { it.toItems(probe.startDate, probe.endDate, zone) }
-                            .filter { !it.allDay && it.start < mine.end && it.end > mine.start }
-                            .map { it.title }
-                            .distinct()
+                val mine = probe.toItems(probe.startDate, probe.endDate, zone).firstOrNull()
+                if (probe.allDay || mine == null) return@flatMapLatest flowOf(ConflictCheck.NONE)
+                val day = mine.start.date
+                val nextDay = day.plus(1, DateTimeUnit.DAY)
+                val last = maxOf(mine.end.date, nextDay)
+                val own =
+                    events.observeBetween(day.minus(1, DateTimeUnit.DAY), last.plus(1, DateTimeUnit.DAY)).map {
+                        it.filter { event -> event.id != eventId }.flatMap { event -> event.toItems(day, last, zone) }
                     }
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+                combine(own, feed.observe(day, last, zone), window(day), window(nextDay)) { mineList, others, a, b ->
+                    TimeConflicts.check(mine.start, mine.end, mineList + others) { if (it == day) a else b }
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
+
+    /** The Planner's hours for [day], so the proposals fall when the user is available. */
+    private fun window(day: LocalDate) =
+        planner.observeProfile(day).flatMapLatest { profile ->
+            planner.observeAvailability(profile).map { DayWindow(it.start, it.end) }
+        }
+
+    /** Moves the draft to a proposed free time, keeping everything else. */
+    fun moveTo(slot: TimeSlot) {
+        val zone = TimeZone.currentSystemDefault()
+        update { event ->
+            val start = slot.start.toInstant(zone).toLocalDateTime(event.timeZone)
+            val end = slot.end.toInstant(zone).toLocalDateTime(event.timeZone)
+            event.copy(startDate = start.date, startTime = start.time, endDate = end.date, endTime = end.time)
+        }
+    }
 
     init {
         viewModelScope.launch {

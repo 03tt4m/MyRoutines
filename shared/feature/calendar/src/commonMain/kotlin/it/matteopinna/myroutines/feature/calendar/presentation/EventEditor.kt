@@ -19,7 +19,6 @@ import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -50,6 +49,7 @@ import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
@@ -73,7 +73,6 @@ import it.matteopinna.myroutines.feature.calendar.resources.event_kind
 import it.matteopinna.myroutines.feature.calendar.resources.event_location
 import it.matteopinna.myroutines.feature.calendar.resources.event_notes
 import it.matteopinna.myroutines.feature.calendar.resources.event_open_task
-import it.matteopinna.myroutines.feature.calendar.resources.event_overlaps
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_clear
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_forever
@@ -159,9 +158,13 @@ internal fun EventEditor(
         }
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
-    val overlaps by viewModel.overlaps.collectAsStateWithLifecycle()
+    val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var pending by remember { mutableStateOf<PendingAction?>(null) }
+    var confirming by remember { mutableStateOf(false) }
+    val saveOrAskScope = {
+        if (viewModel.isRecurring) pending = PendingAction.SAVE else viewModel.save(EditScope.ALL, onClose)
+    }
     val current = draft
     val spacing = AppTheme.spacing
 
@@ -193,16 +196,7 @@ internal fun EventEditor(
                 }
             }
             Button(
-                onClick = {
-                    if (viewModel.isRecurring) {
-                        pending = PendingAction.SAVE
-                    } else {
-                        viewModel.save(
-                            EditScope.ALL,
-                            onClose,
-                        )
-                    }
-                },
+                onClick = { if (conflicts.serious) confirming = true else saveOrAskScope() },
                 enabled = current != null,
             ) { Text(stringResource(Res.string.save)) }
         }
@@ -210,7 +204,14 @@ internal fun EventEditor(
             if (viewModel.isNew) {
                 CalendarChoice(googleCalendars, selected = null) { onSwitchCalendar(it, current.startDateTime()) }
             }
-            EditorFields(current, viewModel, tasks, overlaps, onOpenTask)
+            EditorFields(current, viewModel, tasks, conflicts, onOpenTask)
+        }
+    }
+
+    if (confirming) {
+        ConflictConfirmDialog(conflicts, onDismiss = { confirming = false }) {
+            confirming = false
+            saveOrAskScope()
         }
     }
 
@@ -240,7 +241,7 @@ private fun EditorFields(
     event: CalendarEvent,
     viewModel: EventEditorViewModel,
     tasks: List<TaskTarget>,
-    overlaps: List<String>,
+    conflicts: ConflictCheck,
     onOpenTask: (String) -> Unit,
 ) {
     OutlinedTextField(
@@ -290,15 +291,7 @@ private fun EditorFields(
             today = viewModel.today,
             onChange = viewModel::setEnd,
         )
-        if (overlaps.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.Warning, contentDescription = null, tint = AppTheme.semanticColors.warning)
-                Text(
-                    stringResource(Res.string.event_overlaps, overlaps.joinToString(", ")),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
+        ConflictPanel(conflicts, viewModel.today, onMove = viewModel::moveTo)
     }
 
     EditorCard { RecurrenceFields(event, viewModel.today, onChange = viewModel::update) }
