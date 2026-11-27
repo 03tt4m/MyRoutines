@@ -67,7 +67,7 @@ class FirebaseRealtimeSyncSignal(
             }
         http.jsonCall(
             HttpMethod.Put,
-            "\${signalUrl(uid)}?auth=\${token.encodeURLParameter()}",
+            "${signalUrl(uid)}?auth=${token.encodeURLParameter()}",
             body.toString(),
             ContentType.Application.Json,
         )
@@ -79,7 +79,7 @@ class FirebaseRealtimeSyncSignal(
     ) {
         val token = auth.idToken()
         http
-            .prepareGet("\${signalUrl(uid)}?auth=\${token.encodeURLParameter()}") {
+            .prepareGet("${signalUrl(uid)}?auth=${token.encodeURLParameter()}") {
                 header(HttpHeaders.Accept, EVENT_STREAM)
             }.execute { response ->
                 if (!response.status.isSuccess()) {
@@ -130,7 +130,7 @@ class FirebaseRealtimeSyncSignal(
         }.getOrNull()
 
     private fun signalUrl(uid: String): String =
-        "\${config.realtimeDatabaseUrl.trimEnd('/')}/users/\${uid.encodeURLParameter()}/syncSignal.json"
+        "${config.realtimeDatabaseUrl.trimEnd('/')}/users/${uid.encodeURLParameter()}/syncSignal.json"
 
     private companion object {
         const val EVENT_STREAM = "text/event-stream"
