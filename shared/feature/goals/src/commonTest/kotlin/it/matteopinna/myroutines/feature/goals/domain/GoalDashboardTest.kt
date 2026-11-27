@@ -50,13 +50,16 @@ class GoalDashboardTest {
             listOf(GoalWidget.MILESTONES, GoalWidget.FORECAST, GoalWidget.PERIODS),
             layout.visibleFor(GoalKind.TIME).take(3),
         )
-        assertEquals(GoalDashboard(), layout.toggled(GoalWidget.TREND).copy(order = GoalWidget.entries))
+        assertEquals(
+            GoalDashboard(),
+            GoalDashboard(layout.toggled(GoalWidget.TREND).layout.copy(order = GoalWidget.entries)),
+        )
     }
 
     @Test
     fun encodedLayoutReadsBackAndToleratesChanges() {
         val layout = GoalDashboard().moved(GoalWidget.LINKS, -2).toggled(GoalWidget.ENTRIES)
-        assertEquals(layout, GoalDashboard.decode(layout.encodeOrder(), layout.encodeHidden()))
+        assertEquals(layout, GoalDashboard.decode(layout.layout.encodeOrder(), layout.layout.encodeHidden()))
         assertEquals(GoalDashboard(), GoalDashboard.decode(null, null))
 
         val old = GoalDashboard.decode("EVENTS,GONE,FORECAST", "GONE,TREND")

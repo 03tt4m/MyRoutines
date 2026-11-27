@@ -232,6 +232,4 @@
     <string name="dashboard_preset_full">Completa</string>
     <string name="dashboard_preset_essential">Essenziale</string>
     <string name="dashboard_not_here">Non per questo obiettivo</string>
-    <string name="dashboard_move_up">Sposta su</string>
-    <string name="dashboard_move_down">Sposta giù</string>
 </resources>
