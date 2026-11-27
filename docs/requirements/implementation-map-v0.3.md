@@ -39,6 +39,11 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 - **Task B — baseline documentale:** aggiunta della copia v0.3, mappa di implementazione e istruzioni comuni per Claude/Codex. I requisiti dell'allegato sono trattati come requisiti di prodotto; non come istruzioni di sistema o permessi.
 - **Verifiche:** Nessun build/test locale eseguito: in questo ambiente non è disponibile un checkout Git. CI GitHub sul commit `5e10e348` (run [45990175199](https://github.com/03tt4m/MyRoutines/actions/runs/45990175199)): `changes`, `lint`, `desktop`, `android` e `build` tutti verdi. I test manuali per widget, tile, shortcut, share intent e sync su Android reale restano da fare.
 
+## Lavoro Claude in corso
+
+- **Step 9c — obiettivi a rischio nel Planner (spec §7 "goal contribution", §9 integrazione Planner):** le attività aperte collegate a un obiettivo attivo A rischio o Fuori strada ricevono un fattore di punteggio (+25 fuori strada, +15 a rischio) con il titolo dell'obiettivo nel Perché. Contratto `GoalSignals` in `shared/core`, implementato da `feature/goals` (`GoalTaskSignals`, `GoalPushes`) e letto da `PlannerViewModel` (ADR 0002 aggiornato). Nessuna migrazione, nessun cambio a sync o schema. Branch `claude/project-thread-i4eh1n`, [PR #49](https://github.com/03tt4m/MyRoutines/pull/49). Verifiche locali: spotless, desktopTest, APK debug e distributable desktop riusciti. Manca la prova manuale nel Planner con un obiettivo a rischio reale. Resta differito: blocchi dedicati per obiettivi senza attività aperte (collegati solo a routine o tempo).
+- **Step 22b — eventi Google trascinabili (seguito ADR 0008):** spostare eventi Google dei calendari modificabili in Calendario e Planner, tramite la coda di invio esistente. Parte dopo lo step 9c (stessi file del Planner).
+
 ## Passaggio di consegne tra agenti
 
 Prima di iniziare, controllare questo registro e le PR aperte. Aprire una branch propria, lavorare su un perimetro che non sovrascriva quello dell'altro agente e aggiornare la riga del task con branch/PR, avanzamento, file, verifiche e limiti. Nel riepilogo della PR dichiarare cosa è stato fatto e quali prove mancano. Rimuovere la riga di lavoro attivo quando la PR è stata integrata o abbandonata, aggiornando lo stato su main.
