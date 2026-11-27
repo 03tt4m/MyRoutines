@@ -144,9 +144,10 @@ class ReminderEngineTest {
             clock.current = at(9, 5)
             assertTrue(engine.tick().delivered.isEmpty(), "nothing late, nothing to say")
 
-            late = listOf("Bolletta", "Mail a Luca", "Spesa", "Tagliando", "Regalo").mapIndexed { index, title ->
-                OverdueTask("t${index + 1}", title, LocalDate(2026, 11, 20))
-            }
+            late =
+                listOf("Bolletta", "Mail a Luca", "Spesa", "Tagliando", "Regalo").mapIndexed { index, title ->
+                    OverdueTask("t${index + 1}", title, LocalDate(2026, 11, 20))
+                }
             settings.setOverdueMinute(10 * 60)
             clock.current = at(10, 1)
             val summary = engine.tick().delivered.single()
