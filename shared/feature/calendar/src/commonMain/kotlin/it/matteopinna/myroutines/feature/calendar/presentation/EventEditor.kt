@@ -412,13 +412,15 @@ internal fun DateTimeRow(
     date: LocalDate,
     time: LocalTime?,
     today: LocalDate,
+    /** False for a whole Google series: its days stay with Google, only the time changes. */
+    dateEditable: Boolean = true,
     onChange: (LocalDate, LocalTime?) -> Unit,
 ) {
     var pickingDate by remember { mutableStateOf(false) }
     var pickingTime by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        TextButton(onClick = { pickingDate = true }) { Text(shortDateLabel(date, today)) }
+        TextButton(onClick = { pickingDate = true }, enabled = dateEditable) { Text(shortDateLabel(date, today)) }
         if (time != null) {
             TextButton(onClick = { pickingTime = true }) { Text(timeText(time)) }
         }

@@ -147,7 +147,16 @@ internal class SqlGoogleEventRepository(
         return database.write(dispatchers) {
             val row = queries.selectGoogleEvent(id).executeAsOneOrNull() ?: throw missing(id)
             val series = row.recurring_id ?: throw missing(id)
-            queries.updateSeriesLocal(event.title, event.notes, event.location, id, now(), row.calendar_id, series)
+            val now = now()
+            queries.updateSeriesLocal(event.title, event.notes, event.location, id, now, row.calendar_id, series)
+            // Times change only for a timed series, on the same day: the day and the rule stay with Google.
+            if (row.start_date != null || event.startTime == null) return@write
+            val fields = event.toFields(row.time_zone ?: event.timeZone.id)
+            val shift = fields.startAt - row.start_at
+            val duration = fields.endAt - fields.startAt
+            if (shift == 0L && duration == row.end_at - row.start_at) return@write
+            queries.setSeriesOccurrenceTimes(fields.startAt, fields.endAt, id)
+            queries.shiftSeriesLocal(shift, duration, now, row.calendar_id, series, id)
         }
     }
 

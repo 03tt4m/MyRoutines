@@ -44,7 +44,7 @@
     <string name="google_masked">I dettagli sono nascosti dalle impostazioni di questo calendario.</string>
     <string name="google_scope_once">Solo questa volta</string>
     <string name="google_scope_series">Tutta la serie</string>
-    <string name="google_series_hint">Titolo, luogo e note cambiano in tutta la serie, tranne le volte modificate a parte. Gli orari della serie si cambiano da Google Calendar.</string>
+    <string name="google_series_hint">Titolo, luogo, note e orari cambiano in tutta la serie, tranne le volte modificate a parte. I giorni e la ripetizione si cambiano da Google Calendar.</string>
     <string name="google_occurrence">La modifica vale solo per questa volta.</string>
     <string name="google_open">Apri in Google Calendar</string>
     <plurals name="google_guests_title">

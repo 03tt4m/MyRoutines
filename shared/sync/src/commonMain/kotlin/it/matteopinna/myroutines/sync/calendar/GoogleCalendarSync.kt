@@ -6,11 +6,17 @@ import it.matteopinna.myroutines.database.Google_event
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectGooglePending
 import it.matteopinna.myroutines.sync.remote.CloudException
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 /** What one pass did, for the settings page. */
 data class CalendarReport(
@@ -204,20 +210,53 @@ internal class GoogleCalendarSync(
     }
 
     /**
-     * Title, place and notes on the series itself, with its current etag: Google updates every occurrence
-     * that has no change of its own.
+     * Title, place, notes and (step 22f) times on the series itself, with its current etag: Google updates every
+     * occurrence that has no change of its own. New times keep each occurrence on its day: the series starts on
+     * the same date at the occurrence's new time of day, with its new length.
      */
     private suspend fun patchSeries(row: SelectGooglePending, seriesId: String, notify: Boolean): JsonObject? {
         val master = api.event(row.calendar_google_id, seriesId) ?: return null
+        val times = seriesTimes(row, master)
         val body =
             buildJsonObject {
                 put("summary", row.title)
                 put("description", row.notes)
                 put("location", row.location)
+                times?.let { (start, end) ->
+                    put("start", start)
+                    put("end", end)
+                }
             }
-        api.patch(row.calendar_google_id, seriesId, master.string("etag"), body, notify) ?: return null
+        val patched = api.patch(row.calendar_google_id, seriesId, master.string("etag"), body, notify) ?: return null
+        if (times != null) {
+            // New times give the occurrences new ids on Google: a full download replaces the cached ones.
+            queries.resetSyncState(row.calendar_id)
+            return patched
+        }
         // The occurrence changed with its series: read it back for its new etag and link.
         return api.event(row.calendar_google_id, row.google_id ?: return null)
+    }
+
+    /** The new start and end of a timed series, or null when the occurrence still has the times Google has. */
+    private suspend fun seriesTimes(row: SelectGooglePending, master: JsonObject): Pair<JsonObject, JsonObject>? {
+        if (row.start_date != null) return null
+        val googleId = row.google_id ?: return null
+        val current = api.event(row.calendar_google_id, googleId)?.toRemoteEvent() ?: return null
+        if (current.startAt == row.start_at && current.endAt == row.end_at) return null
+        val firstStart = master.toRemoteEvent()?.startAt ?: return null
+        val zoneId = (master["start"] as? JsonObject)?.string("timeZone") ?: row.time_zone
+        val zone = zoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() } ?: TimeZone.currentSystemDefault()
+        val day = Instant.fromEpochMilliseconds(firstStart).toLocalDateTime(zone).date
+        val time = Instant.fromEpochMilliseconds(row.start_at).toLocalDateTime(zone).time
+        val start = LocalDateTime(day, time).toInstant(zone)
+        val end = start + (row.end_at - row.start_at).milliseconds
+
+        fun moment(at: Instant) =
+            buildJsonObject {
+                put("dateTime", at.toString())
+                put("timeZone", zone.id)
+            }
+        return moment(start) to moment(end)
     }
 
     /**

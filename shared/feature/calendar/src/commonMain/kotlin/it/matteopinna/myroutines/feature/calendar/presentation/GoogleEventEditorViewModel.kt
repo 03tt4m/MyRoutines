@@ -97,11 +97,14 @@ class GoogleEventEditorViewModel(
 
     private val mutableWholeSeries = MutableStateFlow(false)
 
-    /** For an occurrence: the change goes to the whole series (title, place and notes only). */
+    /** For an occurrence: the change goes to the whole series (title, place, notes and times of day). */
     val wholeSeries: StateFlow<Boolean> = mutableWholeSeries
 
     fun setWholeSeries(whole: Boolean) {
         mutableWholeSeries.value = whole
+        // A series keeps its days: only the times move, so a date picked for this occurrence alone goes back.
+        val stored = mutableStored.value?.event ?: return
+        if (whole) update { it.copy(startDate = stored.startDate, endDate = stored.endDate) }
     }
 
     fun setTargetCalendar(calendarId: String) {

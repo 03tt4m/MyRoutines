@@ -203,3 +203,15 @@ DELETE FROM google_event WHERE calendar_id = ?;
 
 selectAllEventsForTest:
 SELECT * FROM google_event;
+
+-- Step 22f: new times for a whole series from one occurrence. The occurrence carries them to Google; the
+-- other cached occurrences without changes of their own move by the same shift and take the new length,
+-- so the calendar shows the change at once. The next full download brings Google's own times.
+setSeriesOccurrenceTimes:
+UPDATE google_event SET start_at = :start_at, end_at = :end_at WHERE id = :id;
+
+shiftSeriesLocal:
+UPDATE google_event
+SET start_at = start_at + :shift, end_at = start_at + :shift + :duration, updated_at = :updated_at
+WHERE calendar_id = :calendar_id AND recurring_id = :recurring_id AND id != :id AND pending IS NULL
+    AND start_date IS NULL;
