@@ -87,7 +87,30 @@ data class Candidate(
     val inProgress: Boolean,
     /** The most urgent goal at risk or off track that this task helps, if any. */
     val goal: GoalPush? = null,
-)
+) {
+    /** A block of time for [goal] itself, not a task (step 9d). */
+    val forGoal: Boolean get() = goal != null && id == goalCandidateId(goal.goalId)
+
+    companion object {
+        fun goalCandidateId(goalId: String): String = "goal:$goalId"
+
+        /** A block for a goal that needs time and has no open task to plan; the default length applies. */
+        fun forGoal(goal: GoalPush): Candidate =
+            Candidate(
+                id = goalCandidateId(goal.goalId),
+                title = goal.title,
+                priority = 0,
+                asap = false,
+                dueDate = null,
+                hardDeadline = false,
+                plannedDate = null,
+                estimateMinutes = null,
+                tier = PlanTier.TARGET,
+                inProgress = false,
+                goal = goal,
+            )
+    }
+}
 
 /** Why a task scores what it scores: every point has a reason the user can read. */
 enum class Reason {

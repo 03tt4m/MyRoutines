@@ -24,5 +24,21 @@ object GoalPushes {
                 pushes
             }
 
+    /**
+     * Active goals at risk or off track that grow with activity (time, frequency, days in a row) and have no open
+     * linked task: time in a block is what they need. Off track first, then by title.
+     */
+    fun needingTime(statuses: List<GoalStatus>): List<GoalPush> =
+        statuses
+            .flatMap { listOf(it) + it.subgoals }
+            .filter { it.goal.state == GoalState.ACTIVE && it.risk.level in NEEDS_PUSH }
+            .filter { it.goal.kind in TIME_KINDS }
+            .filter { status ->
+                status.data.facts.tasks
+                    .none { it.completedOn == null }
+            }.map { GoalPush(it.goal.id, it.goal.title, it.risk.level == RiskLevel.OFF_TRACK) }
+            .sortedWith(compareBy({ !it.offTrack }, { it.title }))
+
     private val NEEDS_PUSH = setOf(RiskLevel.AT_RISK, RiskLevel.OFF_TRACK)
+    private val TIME_KINDS = setOf(GoalKind.TIME, GoalKind.FREQUENCY, GoalKind.CONSISTENCY)
 }

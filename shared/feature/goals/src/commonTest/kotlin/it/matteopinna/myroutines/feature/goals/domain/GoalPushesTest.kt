@@ -13,12 +13,13 @@ class GoalPushesTest {
         tasks: List<LinkedTask>,
         state: GoalState = GoalState.ACTIVE,
         subgoals: List<GoalStatus> = emptyList(),
+        kind: GoalKind = GoalKind.TIME,
     ): GoalStatus {
         val goal =
             Goal(
                 id,
                 id,
-                GoalKind.TIME,
+                kind,
                 Levels(null, 600.0, null),
                 LocalDate(2026, 11, 1),
                 GoalPeriod.WEEK,
@@ -63,5 +64,21 @@ class GoalPushesTest {
         val child = status("child", RiskLevel.OFF_TRACK, listOf(open("s")))
         val parent = status("parent", RiskLevel.ON_TRACK, emptyList(), subgoals = listOf(child))
         assertEquals("child", GoalPushes.byTask(listOf(parent)).getValue("s").goalId)
+    }
+
+    @Test
+    fun goalsNeedingTimeHaveNoOpenTaskAndGrowWithActivity() {
+        val needing =
+            GoalPushes.needingTime(
+                listOf(
+                    status("b-risk", RiskLevel.AT_RISK, emptyList()),
+                    status("z-off", RiskLevel.OFF_TRACK, listOf(LinkedTask("done", today))),
+                    status("a-with-task", RiskLevel.OFF_TRACK, listOf(open("t"))),
+                    status("calm", RiskLevel.ON_TRACK, emptyList()),
+                    status("paused", RiskLevel.OFF_TRACK, emptyList(), GoalState.PAUSED),
+                    status("count", RiskLevel.OFF_TRACK, emptyList(), kind = GoalKind.QUANTITY),
+                ),
+            )
+        assertEquals(listOf("z-off", "b-risk"), needing.map { it.goalId })
     }
 }

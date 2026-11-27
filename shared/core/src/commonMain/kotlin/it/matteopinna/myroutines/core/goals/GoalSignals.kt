@@ -14,7 +14,13 @@ data class GoalPush(
  * Implemented by the goals feature and read by the Planner (spec §7 "goal contribution"), so neither
  * feature depends on the other (ADR 0002).
  */
-fun interface GoalSignals {
+interface GoalSignals {
     /** Open tasks linked to a goal at risk or off track, each with its most urgent goal. */
     fun observeTaskPushes(): Flow<Map<String, GoalPush>>
+
+    /**
+     * Goals at risk or off track that grow with time spent but have no open task to plan, most urgent first:
+     * the Planner proposes a block for each (step 9d).
+     */
+    fun observeGoalsNeedingTime(): Flow<List<GoalPush>>
 }

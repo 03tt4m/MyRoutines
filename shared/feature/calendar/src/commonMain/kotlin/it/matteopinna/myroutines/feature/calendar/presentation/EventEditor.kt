@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -27,6 +28,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -62,6 +64,8 @@ import it.matteopinna.myroutines.feature.calendar.resources.event_all_day
 import it.matteopinna.myroutines.feature.calendar.resources.event_block_hint
 import it.matteopinna.myroutines.feature.calendar.resources.event_color
 import it.matteopinna.myroutines.feature.calendar.resources.event_end
+import it.matteopinna.myroutines.feature.calendar.resources.event_goal_done
+import it.matteopinna.myroutines.feature.calendar.resources.event_goal_hint
 import it.matteopinna.myroutines.feature.calendar.resources.event_interval_less
 import it.matteopinna.myroutines.feature.calendar.resources.event_interval_more
 import it.matteopinna.myroutines.feature.calendar.resources.event_kind
@@ -252,6 +256,13 @@ private fun EditorFields(
         if (event.kind == EventKind.BLOCK) {
             TaskPicker(tasks, event.taskId, onSelected = viewModel::setTask, onOpenTask = onOpenTask)
             Hint(stringResource(Res.string.event_block_hint))
+        }
+        if (event.kind == EventKind.BLOCK && event.goalId != null && !viewModel.isNew) {
+            Hint(stringResource(Res.string.event_goal_hint))
+            OutlinedButton(onClick = viewModel::markGoalBlockDone) {
+                Icon(Icons.Rounded.CheckCircle, contentDescription = null)
+                Text(stringResource(Res.string.event_goal_done), modifier = Modifier.padding(start = 8.dp))
+            }
         }
     }
 

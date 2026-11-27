@@ -1,0 +1,3 @@
+-- Step 9d: Planner blocks for a goal, and the activity done in them, count for that goal.
+ALTER TABLE calendar_event ADD COLUMN goal_id TEXT;
+ALTER TABLE activity_entry ADD COLUMN goal_id TEXT;

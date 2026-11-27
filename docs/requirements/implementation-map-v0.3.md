@@ -41,9 +41,8 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 
 ## Lavoro Claude in corso
 
-- **Step 22d — titolo, luogo e note di una serie Google (seguito ADR 0008):** scelta Solo questa volta / Tutta la serie nella scheda di un'occorrenza; migrazione `16.sqm` (DB 17, `google_event.series`). Branch `claude/project-thread-i4eh1n`; PR da aprire.
-- Decisi da Matteo il 2026-11-27, da fare dopo: blocchi del Planner legati all'obiettivo (colonna `goal_id` sugli eventi, sincronizzata; il tempo nel blocco conta per l'obiettivo) e copia degli eventi interni su Google da tutti i dispositivi con legame sincronizzato (serve un disegno contro i doppioni nell'ADR 0008).
-
+- **Step 9d — blocchi del Planner legati all'obiettivo (decisione di Matteo, 2026-11-27):** gli obiettivi ACTIVE di tipo tempo, frequenza o giorni di fila, A rischio o Fuori strada e senza attività aperte collegate, entrano nel Planner come candidati (`GoalSignals.observeGoalsNeedingTime`). Migrazione `17.sqm` (DB 18): `calendar_event.goal_id` e `activity_entry.goal_id`, sincronizzati con la riga (payload eventi v3, Ledger v4). Segna come fatto nella scheda del blocco scrive una voce MANUAL nel Ledger con `goal_id`, una per occorrenza; `selectLinkedActivity` la conta per l'obiettivo. File: `17.sqm`, `CalendarEvent.sq`, `ActivityEntry.sq`, `Goal.sq`, `ActivityLedger`, `SqlEventRepository`, `DayPlanner`, `PlannerViewModel`, `EventEditor*`, `GoalPushes`, `GoalTaskSignals`. Agente Claude, branch `claude/project-thread-i4eh1n`. Verifiche: test di dominio e repository; prova manuale in `docs/STATO.md`.
+- **Prossimo (Claude):** copia degli eventi interni su Google Calendar con legame sincronizzato; dispositivo principale e riserve in cascata (decisione di Matteo, 2026-11-27). Disegno da scrivere prima nell'ADR 0008.
 ## Passaggio di consegne tra agenti
 
 Prima di iniziare, controllare questo registro e le PR aperte. Aprire una branch propria, lavorare su un perimetro che non sovrascriva quello dell'altro agente e aggiornare la riga del task con branch/PR, avanzamento, file, verifiche e limiti. Nel riepilogo della PR dichiarare cosa è stato fatto e quali prove mancano. Rimuovere la riga di lavoro attivo quando la PR è stata integrata o abbandonata, aggiornando lo stato su main.
