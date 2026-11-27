@@ -6,12 +6,10 @@ import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarApi
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
 import it.matteopinna.myroutines.sync.calendar.GoogleCopier
-import it.matteopinna.myroutines.sync.calendar.GoogleCopier
 import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncEngine
 import it.matteopinna.myroutines.sync.presentation.CalendarAccountViewModel
-import it.matteopinna.myroutines.sync.presentation.GoogleCopyViewModel
 import it.matteopinna.myroutines.sync.presentation.GoogleCopyViewModel
 import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 import it.matteopinna.myroutines.sync.remote.CloudStore
@@ -57,7 +55,6 @@ val syncModule =
 
         single { GoogleCalendarApi(get(), get()) }
         single { GoogleCopier(get(), get(), get(), get(), get(), get()) }
-        single { GoogleCopier(get(), get(), get(), get(), get(), get()) }
         single { GoogleCalendarSync(get(), get(), get(), get(), get()) }
         single {
             CalendarCoordinator(
@@ -71,7 +68,6 @@ val syncModule =
             )
         }
         viewModelOf(::CalendarAccountViewModel)
-        viewModelOf(::GoogleCopyViewModel)
         viewModelOf(::GoogleCopyViewModel)
     }
 
