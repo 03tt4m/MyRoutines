@@ -4,6 +4,7 @@ Registro delle attività concluse e da fare. Ogni voce indica il proprio autore 
 
 ## Concluse
 
+- **2026-11-27 — Codex (GPT-6):** durante la revisione pre-PR allineata la checklist ai flussi integrati dalla PR #62 (timer multi-dispositivo e rimozione dei dispositivi) e la mappa v0.3 alla nuova regola sugli artefatti di prova da CI manuale. Nessuna casella QA spuntata; solo documentazione.
 - **2026-11-27 — Codex (GPT-6):** chiarite le responsabilità di test automatici e QA manuale; CI manuale per APK debug/distributable di prova solo a milestone utili; valutazione di pre-release obbligatoria a fine task e responsabilità principale di Matteo a progetto completo. Allineate la guida release, il workflow locale e la descrizione della CI. `git diff --check` superato; nessun test applicativo eseguito (modifica documentale/configurazione commento).
 - **2026-11-27 — Codex (GPT-6):** Home/Oggi ora usa `SectionLayout` per ordine e visibilità delle sezioni, come Obiettivi e Statistiche. Conservate le chiavi condivise `home.today_order` e `home.today_hidden` e la compatibilità dei valori salvati; nessuna migrazione o modifica visibile. Nessun test eseguito.
 - **2026-11-27 — Codex (GPT-6):** seconda passata di riordino: spostata la specifica v0.2 nell'archivio e marcata come superata; rimossi dalle specifiche v0.2/v0.3 i blocchi operativi duplicati per agenti; ridotte le istruzioni root a un solo flusso; checklist QA resa fonte unica e aggiornati i rimandi. Controllo link Markdown e `git diff --check` superati; nessuna build/test applicativa (soli documenti).

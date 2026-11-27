@@ -89,7 +89,10 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Registro: aggiungi, modifica, elimina sessione.
 - [ ] A: notifica del timer con comandi, ad app chiusa.
 - [ ] W: timer continua con finestra chiusa (chiusura = tray).
-- [ ] **Timer multi-dispositivo: NON ancora provabile.** ADR 0009 proposto, implementazione in corso nel thread del timer. Dopo l'integrazione aggiungere: avvio su un dispositivo → compare sull'altro; pausa/ferma dall'altro; fine Pomodoro con due dispositivi senza doppia pausa; chiusura offline su entrambi senza doppia voce nel registro; due avvii offline → un solo timer attivo.
+- [ ] Timer multi-dispositivo: avvio sul telefono e pausa/stop dal PC (e viceversa) dopo la sync.
+- [ ] Pomodoro aperto su due dispositivi: il traguardo avvia una sola pausa.
+- [ ] Stessa sessione fermata su entrambi offline: al riconnettere compare una sola voce nel registro.
+- [ ] Due avvii offline: dopo la sync compare "C'è un altro timer acceso"; prova Fermalo all'ultima azione, Fermalo adesso e Scartalo.
 
 ### 4.9 Routine
 - [ ] Crea con varianti, fasi, passi facoltativi; Avvia Guidata e Lista; Fatto/Salta; Pausa; Termina; Interrompi (tempo nel registro come interrotto); Salta oggi; serie e record.
@@ -170,7 +173,7 @@ Con `MYROUTINES_FIREBASE_DATABASE_URL` configurato.
 
 ## 10. Dispositivi collegati e rimozione
 
-Dispositivi collegati dal manuale §5.2.1. **Attenzione:** la funzione "Rimuovi dalla lista" è nel branch `codex/device-list-cleanup` (commit `ad411b8`), **non ancora su main**: prova solo se la build la contiene.
+Dispositivi collegati dal manuale §5.2.1. La funzione "Rimuovi dalla lista" è su `main` dalla PR #62; rimuove solo la voce di elenco e non revoca l'accesso.
 
 - [ ] Mostra i dispositivi: elenca telefono e PC con ultima sync.
 - [ ] Due dispositivi con lo stesso nome → compare parte dell'ID.
