@@ -100,6 +100,7 @@ internal fun GoogleEventEditor(
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     val stored by viewModel.stored.collectAsStateWithLifecycle()
     val calendars by viewModel.calendars.collectAsStateWithLifecycle()
+    val targetCalendar by viewModel.targetCalendar.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var asking by remember { mutableStateOf<GuestAction?>(null) }
     val current = draft
@@ -142,6 +143,10 @@ internal fun GoogleEventEditor(
                 selected = target.googleNewCalendar,
                 onSelect = { onSwitchCalendar(it, current.startDateTime()) },
             )
+        } else if (event != null && editable && !event.occurrence && calendars.size > 1 &&
+            calendars.any { it.id == event.calendar.id }
+        ) {
+            MoveChoice(calendars, targetCalendar ?: event.calendar.id, viewModel::setTargetCalendar)
         } else if (event != null) {
             SourceLine(event.calendar)
         }
@@ -301,6 +306,25 @@ internal fun CalendarChoice(calendars: List<GoogleCalendarRef>, selected: String
                 FilterChip(
                     selected = selected == calendar.id,
                     onClick = { if (selected != calendar.id) onSelect(calendar.id) },
+                    label = { Text(calendar.title) },
+                    leadingIcon = { ColorDot(calendar.color) },
+                )
+            }
+        }
+    }
+}
+
+/** Which of the writable Google calendars an existing event belongs to; another choice moves it on save. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MoveChoice(calendars: List<GoogleCalendarRef>, selected: String, onSelect: (String) -> Unit) {
+    EditorCard {
+        Text(stringResource(Res.string.google_calendar_choice), style = MaterialTheme.typography.bodyLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            calendars.forEach { calendar ->
+                FilterChip(
+                    selected = selected == calendar.id,
+                    onClick = { onSelect(calendar.id) },
                     label = { Text(calendar.title) },
                     leadingIcon = { ColorDot(calendar.color) },
                 )

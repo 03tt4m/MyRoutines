@@ -135,6 +135,15 @@ internal class GoogleCalendarApi(
             }
         }
 
+    /** Moves the event to [destination] (both calendar ids on Google); null when the event is gone. */
+    suspend fun move(calendarId: String, eventId: String, destination: String, notifyGuests: Boolean): JsonObject? =
+        try {
+            val query = (listOf("destination" to destination) + notify(notifyGuests)).asQuery()
+            call(HttpMethod.Post, "${eventsUrl(calendarId)}/${eventId.encodeURLPathPart()}/move$query").jsonObject
+        } catch (error: CloudException.Server) {
+            if (error.status == HTTP_NOT_FOUND || error.status == HTTP_GONE) null else throw error
+        }
+
     /** Deleting an event that is already gone is not an error. */
     suspend fun delete(calendarId: String, eventId: String, notifyGuests: Boolean) {
         try {
