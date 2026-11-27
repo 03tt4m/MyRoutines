@@ -17,7 +17,7 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le sue istruzioni 
 | Routine, timer, Focus, registro attività | Implementati su main | Step 3–4 e 19; la sincronizzazione timer in tempo reale fra dispositivi resta un seguito dell'ADR 0007. |
 | Obiettivi e analytics | Implementati con confini espliciti | Step 9 e 9b integrati su main (PR #13 e #41): obiettivi base, consistenza, risultato misurato, insiemi con sotto-obiettivi e link per tag. Criteri composti annidati e integrazione Planner restano differiti, come precisa la PR #42. |
 | Sync Android–Windows e account Google | Implementati su main | Step 21, ADR 0007; test manuali con account e dispositivi reali ancora pendenti. |
-| Sync Android in background | Proposta, non ancora su main | PR Claude #40 aperta; richiede prova manuale su dispositivo. |
+| Sync Android in background | Fatto, su main | PR Claude #40 (WorkManager, 30 min + coda piena). Resta la prova manuale su dispositivo (STATO.md, test pendenti). |
 | Notifica individuale attività in ritardo | Proposta, non ancora su main | PR Codex #43 aperta; richiede prova manuale Android. |
 | Quick Settings, widget, scorciatoie, tray Windows, accessibilità | Implementati in parte su main | Step 17–19 e prove manuali elencate in `docs/STATO.md`; i gate v0.3 richiedono evidenze sulle piattaforme, non solo il codice. |
 | Integrazioni esterne, automazioni avanzate, viste personalizzate | Incompleti o differiti | Google Calendar è dipendenza funzionale ancora da chiudere; Google Tasks e integrazioni future sono fuori dal lavoro corrente. |
