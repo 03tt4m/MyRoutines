@@ -118,6 +118,7 @@
 
     <string name="event_saved">Evento salvato</string>
     <string name="event_moved">Evento spostato</string>
+    <string name="event_moved_over">Spostato sopra un impegno: %1$s</string>
     <string name="move_earlier">Anticipa di %1$d minuti</string>
     <string name="move_later">Posticipa di %1$d minuti</string>
     <string name="move_day_before">Sposta al giorno prima</string>

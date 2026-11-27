@@ -79,6 +79,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Evento ripetuto: Solo questo / Questo e successivi / Tutti.
 - [ ] Step 19: trascina eventi e blocchi (A dito, W mouse); W Alt+frecce; Annulla.
 - [ ] Step 6b: editor evento sopra un evento Google o un appuntamento: riga rossa, orari liberi proposti (un tocco sposta l'evento), conferma Salva lo stesso; sopra un blocco o una routine solo riga gialla e nessuna conferma.
+- [ ] Step 6c: trascina un blocco sopra un appuntamento (Calendario e Planner): avviso "Spostato sopra un impegno" con Annulla; trascinato in un orario libero resta "Evento spostato".
 - [ ] Step 9d: scheda blocco di un obiettivo: Segna come fatto una volta sola per occorrenza; cambiando tipo il legame si perde.
 - [ ] Google Calendar: vedi §11.
 
@@ -214,6 +215,7 @@ Per dispositivo; prova su **A firmato** e su **W**.
 - [ ] Trascina un evento modificabile senza invitati (Calendario e Planner): su Google cambia; Annulla lo rimette.
 - [ ] Evento con invitati non si trascina; si sposta dalla scheda con conferma.
 - [ ] Serie: si sposta solo l'occorrenza.
+- [ ] Step 6c: scheda di un evento Google modificabile spostato sopra un appuntamento: riga rossa, orari liberi (un tocco sposta), conferma Salva lo stesso, poi l'eventuale conferma per gli invitati; in Tutta la serie nessun orario proposto.
 - [ ] Con due calendari modificabili: sposta evento nell'altro (stesso link su Google); spostalo e riportalo indietro prima della sync; caso rifiuto Google → torna dov'era, modifica messa da parte.
 
 ### Modifiche a una serie intera (22d, 22f, 22g, 22h)

@@ -106,7 +106,7 @@ class PlannerViewModel(
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val mover = EventMover(events, google, queue, viewModelScope)
+    private val mover = EventMover(events, google, feed, source, queue, viewModelScope)
     private val day = MutableStateFlow(clock.today())
     private val excluded = MutableStateFlow<Set<String>>(emptySet())
     private val replanDismissed = MutableStateFlow(false)

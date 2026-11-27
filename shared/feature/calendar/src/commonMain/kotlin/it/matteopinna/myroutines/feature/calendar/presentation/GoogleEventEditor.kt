@@ -48,6 +48,7 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
@@ -108,11 +109,14 @@ internal fun GoogleEventEditor(
     val calendars by viewModel.calendars.collectAsStateWithLifecycle()
     val targetCalendar by viewModel.targetCalendar.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
+    val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
     var asking by remember { mutableStateOf<GuestAction?>(null) }
+    var confirming by remember { mutableStateOf(false) }
     val current = draft
     val event = stored
     val editable = viewModel.isNew || event?.editable == true
     val guests = event?.guests ?: 0
+    val saveOrAskGuests = { if (guests > 0) asking = GuestAction.SAVE else viewModel.save(onClose) }
     val spacing = AppTheme.spacing
 
     Column(
@@ -137,7 +141,7 @@ internal fun GoogleEventEditor(
             }
             if (editable) {
                 Button(
-                    onClick = { if (guests > 0) asking = GuestAction.SAVE else viewModel.save(onClose) },
+                    onClick = { if (conflicts.serious) confirming = true else saveOrAskGuests() },
                     enabled = current != null,
                 ) { Text(stringResource(Res.string.save)) }
             }
@@ -163,12 +167,19 @@ internal fun GoogleEventEditor(
             }
 
             editable -> {
-                GoogleFields(current, event, viewModel)
+                GoogleFields(current, event, conflicts, viewModel)
             }
 
             event != null -> {
                 ReadOnlyCard(event, current, viewModel.today)
             }
+        }
+    }
+
+    if (confirming) {
+        ConflictConfirmDialog(conflicts, onDismiss = { confirming = false }) {
+            confirming = false
+            saveOrAskGuests()
         }
     }
 
@@ -201,7 +212,12 @@ internal fun GoogleEventEditor(
 }
 
 @Composable
-private fun GoogleFields(draft: CalendarEvent, event: GoogleEvent?, viewModel: GoogleEventEditorViewModel) {
+private fun GoogleFields(
+    draft: CalendarEvent,
+    event: GoogleEvent?,
+    conflicts: ConflictCheck,
+    viewModel: GoogleEventEditorViewModel,
+) {
     OutlinedTextField(
         value = draft.title,
         onValueChange = { text -> viewModel.update { it.copy(title = text) } },
@@ -247,6 +263,12 @@ private fun GoogleFields(draft: CalendarEvent, event: GoogleEvent?, viewModel: G
         )
         SeriesRuleCard(draft, event, viewModel)
     }
+    // A free time is a single day: for a whole series only the clash is shown.
+    ConflictPanel(
+        if (wholeSeries) conflicts.copy(alternatives = emptyList()) else conflicts,
+        viewModel.today,
+        onMove = viewModel::moveTo,
+    )
     EditorCard {
         OutlinedTextField(
             value = draft.location,
