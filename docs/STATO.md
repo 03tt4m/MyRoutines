@@ -44,7 +44,7 @@ Nessuna task è assegnata al momento. Le prossime proposte sono QA locale dei fl
 | 9d | Blocchi del Planner per gli obiettivi di tempo, frequenza o giorni di fila A rischio o Fuori strada senza attività aperte: evento legato con `goal_id` (sincronizzato), Segna come fatto registra il tempo nel Ledger con `activity_entry.goal_id`, che conta per l'obiettivo una volta per occorrenza (ADR 0002) | #55 | 18 |
 | 22e | Copia degli eventi interni su un calendario Google scelto, un verso solo: id Google deterministico contro i doppioni, legame `google_copy` sincronizzato, un dispositivo alla volta (principale e riserve in cascata da `google_copy_device`, timeout configurabile) (ADR 0008) | #56 | 19 |
 | 21c | Segnale realtime facoltativo: RTDB/SSE invalida i peer attivi, Firestore resta autorevole e WorkManager/sync periodica restano il fallback | #46 | 19 |
-| 20 | Rilascio: workflow `release.yml` (APK firmato, MSI, zip portatile, note dal CHANGELOG), frammenti di changelog (`changelog.d/`), `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
+| 20 | Rilascio locale: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
 
@@ -72,14 +72,14 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 - Opus 5.5: orchestrazione e parti difficili (sync, timer multi-device, Planner, migrazioni, OAuth).
 - Ogni nuovo thread indica il modello consigliato.
 
-## Regole per i lavori in parallelo
+## Regole per task sequenziali
 
-- Ordine dei merge: prima lo step 9 (migrazione), poi gli altri dopo merge di main nel proprio branch.
+- Una task alla volta nel clone condiviso; gli agenti lavorano in alternanza. Se una migrazione è necessaria, completare e integrare prima quella task.
 - Una sola migrazione per volta: solo lo step che la dichiara nella tabella aggiunge `N.sqm`. Gli altri non toccano lo schema; se serve, lo dicono prima di farlo.
-- File condivisi dove i conflitti sono attesi e si risolvono facendo merge di main nel branch: `Destination.kt`, `DestinationContent.kt`, strings dell'app, `AppModule`, `settings.gradle.kts`.
+- File ad alto rischio di conflitto: `Destination.kt`, `DestinationContent.kt`, strings dell'app, `AppModule`, `settings.gradle.kts`; rivedere sempre il diff completo prima del push.
 - `CHANGELOG.md` e questo file non si toccano nelle PR di funzionalità (erano la fonte dei conflitti): la voce di changelog è un frammento in `changelog.d/<tipo>-<argomento>.md`; questo file lo aggiorna chi coordina dopo il merge.
 - Un modulo feature non dipende da un altro (ADR 0002): legge le tabelle altrui dallo schema condiviso. Le scritture condivise stanno in `shared/database` (`ActivityLedger`, `TaskSync`).
-- Prima del merge: verifica locale verde (`spotlessCheck`, `desktopTest`, build Android e desktop, vedi sotto), esito nella descrizione della PR, frammento in `changelog.d/`. Nessuna CI.
+- Prima del push: controlli locali pertinenti, esito registrato, frammento in `changelog.d/` quando richiesto. Nessuna CI o Actions.
 
 ## Verifica locale (Windows)
 
