@@ -69,7 +69,8 @@ jobs:
         run: |
           version='${{ needs.verify.outputs.version }}'
           apk=$(ls apps/android/build/outputs/apk/release/*.apk)
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk"
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$apksigner" verify --print-certs "$apk"
           mkdir -p out
           cp "$apk" "out/MyRoutines-$version.apk"
           (cd out && sha256sum "MyRoutines-$version.apk" > "MyRoutines-$version.apk.sha256")
