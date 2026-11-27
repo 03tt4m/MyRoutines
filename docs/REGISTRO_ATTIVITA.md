@@ -23,5 +23,5 @@ Registro delle attività concluse e da fare. Ogni voce indica il proprio autore 
 
 ## Da fare
 
-- **Autore/referente: Matteo, da assegnare —** selezionare il prossimo gruppo e fare QA locale dei flussi pendenti in `docs/QA-manuale.md`, inclusi sync, realtime, notifiche, Google Calendar, widget e funzioni Windows; registrare prove ed esiti.
+- **Autore/referente: Matteo, da assegnare —** selezionare il prossimo gruppo e fare QA locale dei flussi pendenti in `docs/QA-manuale.md`, inclusi sync, realtime, notifiche, Google Calendar, widget e funzioni Windows; registrare prove ed esiti. Verifica preliminare Codex (2026-11-27): `desktopTest` superato; Oggi si apre e le cinque sezioni configurabili compaiono nelle impostazioni avanzate, ma la prova di riordino/visibilità non è stata completata e la checklist resta invariata. `:apps:desktop:createDistributable` si ferma in `jpackage` (“Destination directory ... app is not writable”); nessun dispositivo ADB collegato.
 - **Decisa — revoca dei dispositivi (Matteo con Codex, 2026-11-27):** non serve come funzione di sicurezza; basta tenere ordinato l'elenco ("rimuovi dalla lista", fatto in `ad411b8`). Una revoca vera per dispositivo richiede un'autorità server ed è fuori dai vincoli (Spark, niente Cloud Functions). Uno storico dei dispositivi rimossi si aggiunge solo se servirà.
