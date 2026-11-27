@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 16 (ultima migrazione `15.sqm`).
+Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 18 (ultima migrazione `17.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
@@ -40,6 +40,8 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 9c | Obiettivi nel Planner: le attività aperte collegate a un obiettivo A rischio o Fuori strada salgono nel punteggio (+25/+15) e il Perché dice quale obiettivo aiutano. Contratto `GoalSignals` in `shared/core` (ADR 0002) | #49 | 15 |
 | 22b | Eventi Google trascinabili in Calendario e Planner: solo calendari modificabili, eventi senza invitati e con dettagli visibili; passa dalla coda di invio come l'editor, con Annulla (ADR 0008) | #50 | 15 |
 | 22c | Spostare un evento Google in un altro calendario modificabile dalla sua scheda: `events.move` nella sync, ritorno e modifica messa da parte se Google rifiuta, non per le occorrenze (ADR 0008) | #52 | 16 |
+| 22d | Serie Google: dalla scheda di un'occorrenza, Solo questa volta oppure Tutta la serie per titolo, luogo e note (patch del master con etag; orari della serie da Google) (ADR 0008) | #54 | 17 |
+| 9d | Blocchi del Planner per gli obiettivi di tempo, frequenza o giorni di fila A rischio o Fuori strada senza attività aperte: evento legato con `goal_id` (sincronizzato), Segna come fatto registra il tempo nel Ledger con `activity_entry.goal_id`, che conta per l'obiettivo una volta per occorrenza (ADR 0002) | da aprire | 18 |
 | 20 | Rilascio: workflow `release.yml` (APK firmato, MSI, zip portatile, note dal CHANGELOG), frammenti di changelog (`changelog.d/`), `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
@@ -58,7 +60,7 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
 - Criteri AND/OR annidati su più livelli; livelli bonus e massimo.
 - Collegamenti per modelli, regole automatiche di collegamento; tappe condizionali.
-- Integrazione con Planner: blocchi dedicati per gli obiettivi senza attività aperte (il fattore di punteggio è fatto, step 9c); widget personalizzabili della dashboard.
+- Widget personalizzabili della dashboard (l'integrazione con il Planner è fatta: step 9c e 9d).
 
 Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole composte, dipendenze condizionali, occorrenze in anticipo per le serie dal completamento.
 
@@ -100,6 +102,8 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 - Step 9c: nel Planner, con un obiettivo A rischio collegato a un progetto o tag, le attività collegate salgono e Perché mostra "Aiuta un obiettivo a rischio (titolo)".
 - Step 22b: trascinare un evento Google modificabile senza invitati (arriva su Google, Annulla lo rimette); uno con invitati non si trascina; di una serie si sposta solo l'occorrenza.
 - Step 22c: con due calendari Google modificabili, spostare un evento (stesso link su Google nell'altro calendario), spostarlo e riportarlo indietro prima della sync, caso in cui Google rifiuta.
+- Step 22d: su un'occorrenza di una serie Google, Tutta la serie cambia titolo, luogo e note su Google per tutte le volte non modificate a parte; Solo questa volta tocca solo quella.
+- Step 9d: con un obiettivo di tempo A rischio senza attività aperte, il Planner propone il blocco; Metti nel calendario, Segna come fatto nella scheda del blocco, il progresso dell'obiettivo sale e un secondo tocco non conta di nuovo; il blocco arriva sull'altro dispositivo con il legame.
 - Step 19: selezione multipla e azioni in blocco con annulla, swipe sulle righe su Android, drag di eventi e blocchi nel calendario e nel Planner, Ctrl+1..9, Ctrl+Z, Ctrl+/, lettore di schermo (TalkBack e Narrator), Riduci movimento.
 
 ## Manuale d'uso

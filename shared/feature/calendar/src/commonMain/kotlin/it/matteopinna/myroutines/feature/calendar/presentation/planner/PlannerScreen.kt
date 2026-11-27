@@ -379,7 +379,8 @@ private fun PriorityList(
             PriorityRow(
                 scored = scored,
                 block = block,
-                onOpen = { onOpenTask(scored.candidate.id) },
+                // A goal block has no task behind it: nothing to open.
+                onOpen = { if (!scored.candidate.forGoal) onOpenTask(scored.candidate.id) },
                 onExclude = { onToggleExcluded(scored.candidate.id) },
             )
         }

@@ -1,0 +1,1 @@
+- Gli obiettivi indietro che si misurano in tempo, volte o giorni di fila e non hanno attività aperte ricevono un blocco nel Planner. Nella scheda del blocco, Segna come fatto conta il suo tempo per l'obiettivo.

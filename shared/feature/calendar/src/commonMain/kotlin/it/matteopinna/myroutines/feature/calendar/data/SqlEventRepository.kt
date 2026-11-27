@@ -10,6 +10,8 @@ import it.matteopinna.myroutines.database.Calendar_event
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.ledger.ActivityLedger
+import it.matteopinna.myroutines.database.ledger.LedgerEntry
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
@@ -26,12 +28,15 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
+import kotlin.time.Duration
 
 internal class SqlEventRepository(
     private val database: MyRoutinesDatabase,
@@ -39,6 +44,7 @@ internal class SqlEventRepository(
     private val ids: IdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
+    private val ledger: ActivityLedger,
 ) : EventRepository {
     private val events = database.calendarEventQueries
 
@@ -160,6 +166,32 @@ internal class SqlEventRepository(
         }
     }
 
+    override suspend fun logGoalBlock(id: String, occurrence: LocalDate): Outcome<Unit> =
+        database.write(dispatchers) {
+            val event = events.selectById(id).executeAsOneOrNull()?.toDomain() ?: error("Event $id not found")
+            val goalId = event.goalId ?: error("Event $id is not a goal block")
+            val startTime = event.startTime ?: error("Event $id has no time")
+            val endTime = event.endTime ?: error("Event $id has no time")
+            val start = occurrence.atTime(startTime).toInstant(event.timeZone)
+            val end = occurrence.plus(event.spanDays, DateTimeUnit.DAY).atTime(endTime).toInstant(event.timeZone)
+            if (end <= start) return@write
+            if (database.activityEntryQueries.countForGoalAt(goalId, start.toEpochMilliseconds()).executeAsOne() > 0) {
+                return@write
+            }
+            ledger.insert(
+                LedgerEntry(
+                    source = "MANUAL",
+                    title = event.title,
+                    startedAt = start,
+                    endedAt = end,
+                    duration = end - start,
+                    pause = Duration.ZERO,
+                    outcome = "COMPLETED",
+                    goalId = goalId,
+                ),
+            )
+        }
+
     /** A single event, or the first occurrence of a series, has no "this one only" or "from here on". */
     private fun effectiveScope(series: CalendarEvent, occurrence: LocalDate, scope: EditScope): EditScope =
         when {
@@ -204,6 +236,7 @@ internal class SqlEventRepository(
                 created_at = now,
                 updated_at = now,
                 origin = event.origin.name,
+                goal_id = event.goalId,
             )
         } else {
             events.update(
@@ -224,6 +257,7 @@ internal class SqlEventRepository(
                 repeatUntil = recurrence.until?.toString(),
                 excludedDates = excluded,
                 origin = event.origin.name,
+                goalId = event.goalId,
                 updatedAt = now,
                 id = id,
             )
@@ -248,7 +282,9 @@ internal class SqlEventRepository(
 
     private companion object {
         const val ENTITY = "calendar_event"
-        const val PAYLOAD_VERSION = 2L
+
+        /** 3 adds goalId. */
+        const val PAYLOAD_VERSION = 3L
         val json = Json { encodeDefaults = true }
     }
 }
@@ -284,6 +320,7 @@ internal fun Calendar_event.toDomain(): CalendarEvent =
                 .filter { it.isNotBlank() }
                 .mapTo(mutableSetOf()) { LocalDate.parse(it) },
         origin = EventOrigin.fromStorage(origin),
+        goalId = goal_id,
     )
 
 /** A zone id from another device may be unknown here; the event then follows the local zone. */
@@ -318,6 +355,7 @@ private fun Calendar_event.toPayload() =
         deleted_at,
         version,
         origin,
+        goal_id,
     )
 
 /** Versioned sync DTO (spec §15). */
@@ -345,4 +383,5 @@ private data class CalendarEventPayload(
     val deletedAt: Long?,
     val version: Long,
     val origin: String,
+    val goalId: String?,
 )

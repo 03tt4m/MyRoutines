@@ -25,6 +25,8 @@ data class LedgerEntry(
     val sessionId: String? = null,
     val routineId: String? = null,
     val interruptions: Int = 0,
+    /** Logged for a goal directly, as from a goal block (step 9d). */
+    val goalId: String? = null,
 )
 
 /**
@@ -57,6 +59,7 @@ class ActivityLedger(
             updated_at = now,
             interruptions = entry.interruptions.toLong(),
             routine_id = entry.routineId,
+            goal_id = entry.goalId,
         )
         record(id)
         return id
@@ -89,14 +92,15 @@ class ActivityLedger(
                 version = row.version,
                 interruptions = row.interruptions,
                 routineId = row.routine_id,
+                goalId = row.goal_id,
             ),
         )
 
     companion object {
         const val ENTITY = "activity_entry"
 
-        /** 3 adds routineId. */
-        const val PAYLOAD_VERSION = 3L
+        /** 3 adds routineId, 4 goalId. */
+        const val PAYLOAD_VERSION = 4L
 
         private val json = Json { encodeDefaults = true }
     }
@@ -122,4 +126,5 @@ private data class ActivityPayload(
     val version: Long,
     val interruptions: Long,
     val routineId: String?,
+    val goalId: String?,
 )

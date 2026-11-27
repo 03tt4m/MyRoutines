@@ -123,6 +123,7 @@ Due schede:
 - Piano: l'elenco delle attività con l'ora a cui sono proposte (Alle ...), il tempo libero, il tempo pianificabile e il tempo effettivamente messo nel piano. Se manca tempo lo dice (Mancano ...) e indica le attività Essenziali che non ci stanno.
 - Attività in ritardo che non ci stanno: il Planner propone un giorno per ciascuna nei 7 giorni successivi, il primo in cui entra senza scalzare quello che c'è già (In ritardo e fuori dal piano ... Proposta: ...). Sposta così le pianifica in quei giorni e, se la scadenza è flessibile, sposta anche quella; le scadenze rigide restano. Non ora nasconde la proposta fino al cambio di giorno. La scadenza di partenza resta nella storia.
 - Priorità: tutte le attività candidate con il punteggio. Il pulsante Perché spiega da cosa deriva (in ritardo, scade oggi, scadenza rigida, già iniziata, appena possibile, e così via). Le attività collegate a un obiettivo a rischio o fuori strada salgono di qualche punto, e il Perché dice quale obiettivo aiutano (vedi [Obiettivi](#46-obiettivi)).
+- Obiettivi indietro senza attività aperte: un obiettivo di tempo, di frequenza o di giorni di fila che è A rischio o Fuori strada e non ha attività da fare entra nel piano come blocco con il suo nome, lungo quanto la durata da usare se manca la stima. Con Metti nel calendario diventa un blocco legato all'obiettivo (vedi [Calendario](#47-calendario)).
 
 Comandi principali:
 - Tipo di giornata: Normale, Studio, Allenamento, Libera, Recupero, Poco tempo, In viaggio.
@@ -243,7 +244,7 @@ Nella scheda di un obiettivo:
 - Previsione: ritmo attuale, dove arrivi, cosa serve, data stimata, affidabilità. Il rischio è spiegato in parole (In linea, A rischio, Fuori strada, Presto per dirlo, Raggiunto).
 - Proposte quando sei indietro: abbassare l'obiettivo, spostare la scadenza, segnarlo come completato, collegare qualcosa. Il valore iniziale e ogni cambio restano nello storico.
 - Tappe: passi intermedi, che si raggiungono da soli a una soglia oppure si spuntano a mano. Negli obiettivi che si ripetono si spuntano a mano.
-- Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse). Quando l'obiettivo è A rischio o Fuori strada, il Planner dà più spazio alle attività aperte collegate.
+- Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse). Quando l'obiettivo è A rischio o Fuori strada, il Planner dà più spazio alle attività aperte collegate; se non ce ne sono e l'obiettivo si misura in tempo, volte o giorni di fila, gli riserva un blocco. Il tempo dei blocchi segnati come fatti conta per l'obiettivo.
 - Sotto-obiettivi (solo negli insiemi): ognuno con il suo stato; toccarlo apre la sua scheda. L'insieme è A rischio se uno dei sotto-obiettivi lo è.
 - Aggiunti a mano: progressi che inserisci tu (numero diverso da zero, anche negativo per correggere).
 - Storico: cambi di obiettivo, scadenza e stato.
@@ -260,6 +261,7 @@ Il calendario dell'app. Mostra anche gli eventi di Google Calendar, se lo colleg
 - Nuovo crea un elemento. Tipi: Evento, Blocco (riserva tempo per un'attività senza cambiarne la scadenza), Margine, Spostamento. Campi: titolo, tutto il giorno, inizio e fine, attività collegata, luogo, note, colore, ripetizione.
 - Ripetizione: mai, ogni giorno, settimana, mese, anno, con intervallo da 1 a 99 e data di fine facoltativa. Quando modifichi o elimini un evento che si ripete scegli: Solo questo, Questo e i successivi, Tutti.
 - Se un evento si sovrappone a un altro, l'app lo segnala.
+- Blocchi per un obiettivo: li crea il Planner (vedi [Planner](#41-planner)). Nella scheda del blocco, Segna come fatto registra il tempo del blocco tra le cose fatte e lo conta per l'obiettivo; per ogni volta del blocco vale una sola volta. Se cambi il tipo del blocco il legame con l'obiettivo si perde.
 - Spostare: trascina con il dito o il mouse. Con la tastiera, su Windows, Alt+frecce sposta l'evento selezionato. Compare un avviso con Annulla.
 - Le attività con scadenza e le attività pianificate compaiono nel calendario come scadenza, scadenza rigida e pianificata.
 - Eventi di Google Calendar: hanno il colore del loro calendario e stanno nel livello Eventi. Compaiono anche in Oggi, nel Planner e nella Settimana, dove occupano tempo come gli altri impegni. Gli eventi segnati "libero" su Google, e quelli dei calendari che tieni fuori dal Planner, si vedono più chiari e non tolgono tempo.

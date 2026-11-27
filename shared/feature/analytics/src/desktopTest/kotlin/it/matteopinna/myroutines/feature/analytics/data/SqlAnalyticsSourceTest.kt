@@ -67,6 +67,7 @@ class SqlAnalyticsSourceTest {
             startedAt,
             interruptions.toLong(),
             null,
+            null,
         )
     }
 

@@ -72,6 +72,9 @@
     <string name="event_interval_less">Meno spesso</string>
     <string name="event_interval_more">Più spesso</string>
     <string name="event_overlaps">Si sovrappone a: %1$s</string>
+    <string name="event_goal_hint">Il Planner ha messo questo blocco per un obiettivo indietro. Quando l\'hai fatto, segnalo: il tempo conta per l\'obiettivo.</string>
+    <string name="event_goal_done">Segna come fatto</string>
+    <string name="event_goal_logged">Tempo registrato per l\'obiettivo</string>
     <string name="event_block_hint">Il blocco riserva tempo per l\'attività. Non cambia la sua scadenza.</string>
 
     <string name="repeat_none">Mai</string>
