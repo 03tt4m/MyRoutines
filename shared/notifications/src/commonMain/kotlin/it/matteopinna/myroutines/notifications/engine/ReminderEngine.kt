@@ -109,7 +109,7 @@ class ReminderEngine internal constructor(
                         occurrenceKey = item.key,
                         reminderId = item.reminder.id,
                     )
-                } + listOfNotNull(overdueNotifications(since, now, preferences.overdueMinute, preferences.overdueMode, zone, quietNow))
+                } + overdueNotifications(since, now, preferences.overdueMinute, preferences.overdueMode, zone, quietNow)
             val written =
                 database.write(dispatchers) {
                     val inserted = center.insertWithin(fresh, now)
@@ -130,8 +130,8 @@ class ReminderEngine internal constructor(
         }
 
     /**
-     * The daily summary of late tasks, when its time fell within this pass. The key holds the day, so it
-     * arrives once a day whatever the number of passes; with nothing late, nothing arrives.
+     * The daily overdue reminder, when its time fell within this pass. Its occurrence key prevents duplicates;
+     * with nothing late, nothing arrives.
      */
     private suspend fun overdueNotifications(
         since: Instant,
