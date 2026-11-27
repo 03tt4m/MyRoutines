@@ -1,6 +1,6 @@
 # Come si rilascia
 
-Il processo è locale: si compila e si verifica sul PC Windows, poi si pubblica manualmente su GitHub Releases. Non usare `.github/workflows/release.yml` o GitHub Actions. Versioni e tag seguono `docs/adr/0003-versioning.md`; prerequisiti e comandi locali sono in `docs/WORKFLOW_LOCALE.md`.
+Per provare uno stato intermedio, la CI manuale su GitHub genera un APK debug e il distributable Windows come artefatti temporanei. Usarla solo quando il lavoro è abbastanza maturo da meritare una prova, non a ogni modifica. La procedura qui sotto riguarda invece una pre-release o release pubblicata: il workflow GitHub `Release` compila, verifica e pubblica APK, MSI e archivio portabile. Versioni e tag seguono `docs/adr/0003-versioning.md`; i controlli locali sono in `docs/WORKFLOW_LOCALE.md`.
 
 ## Una tantum: chiave di firma Android
 
@@ -15,19 +15,15 @@ Il processo è locale: si compila e si verifica sul PC Windows, poi si pubblica 
 
 L'MSI Windows non è firmato, per evitare costi. SmartScreen mostrerà l'avviso descritto nelle note di rilascio.
 
-## Per ogni rilascio
+## Per ogni pre-release o rilascio
 
-1. Scegliere i contenuti e i gate di rilascio con Matteo. Aprire una branch release dal `main` aggiornato.
-2. Aggiornare `myroutines.version` in `gradle.properties`. Da Git Bash unire i frammenti con `scripts/release-changelog.sh <versione> [AAAA-MM-GG]`; controllare `CHANGELOG.md`, `docs/STATO.md` e le prove manuali pendenti in `docs/QA-manuale.md`.
-3. Sul PC Windows eseguire i controlli locali completi descritti in `docs/WORKFLOW_LOCALE.md`; generare:
-   - APK firmato con `./gradlew :apps:android:assembleRelease`;
-   - MSI con `./gradlew :apps:desktop:packageMsi`;
-   - distributable portabile con `./gradlew :apps:desktop:createDistributable`.
-4. Verificare nome/versione e firma dell'APK con `apksigner`. Calcolare SHA-256 di APK, MSI e archivio portabile. Annotare gli esiti e non pubblicare pacchetti con controlli falliti.
-5. Dopo la revisione del diff, fare il commit Conventional Commit e un solo push della branch. Integrare la branch in `main` secondo il flusso concordato.
-6. Su GitHub, creare manualmente una Release dal tag `vX.Y.Z[-stadio.N]`, allegando APK, MSI, archivio portabile, checksum e note della sezione corrispondente di `CHANGELOG.md`. Segnare alpha, beta e rc come pre-release. Non premere “Run workflow”.
+1. A fine task l'AI valuta esplicitamente sì o no se sia il momento di una pre-release aggiornata e comunica la motivazione. Scegliere contenuti e gate con Matteo; non pubblicare una release senza il suo esplicito via libera.
+2. Dopo l'approvazione, portare su `main` il codice e la versione candidata. Aggiornare `myroutines.version` in `gradle.properties`. Da Git Bash unire i frammenti con `scripts/release-changelog.sh <versione> [AAAA-MM-GG]`; controllare `CHANGELOG.md`, `docs/STATO.md` e le prove manuali pendenti in `docs/QA-manuale.md`.
+3. Eseguire i controlli locali pertinenti descritti in `docs/WORKFLOW_LOCALE.md`. Il workflow `Release` ripete i controlli automatici e genera l'APK firmato, l'MSI e il distributable portabile; verifica la firma e calcola i checksum.
+4. Dopo la decisione di rilascio di Matteo, avviare manualmente su GitHub Actions il workflow `Release` dal branch `main`. Il workflow crea il tag `vX.Y.Z[-stadio.N]` e la GitHub Release, segnando alpha, beta e rc come pre-release.
+5. Controllare la release pubblicata e i relativi artefatti. Non pubblicare pacchetti con controlli falliti.
 
-Se la release è sbagliata, correggere il problema in una nuova task e pubblicare una versione successiva secondo SemVer; non sovrascrivere un tag già pubblicato. Per il ripristino lato utente, reinstallare la versione precedente e usare il backup.
+Se la release è sbagliata, correggere il problema in una nuova task e pubblicare una versione successiva secondo SemVer; non sovrascrivere un tag già pubblicato. A progetto completato, la gestione delle pre-release e delle release ricade principalmente su Matteo.
 
 ## Changelog senza conflitti
 
