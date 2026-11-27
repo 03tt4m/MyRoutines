@@ -1,6 +1,6 @@
 name: CI
 
-# Solo manuale: i minuti gratuiti di Actions sono finiti. Le verifiche si eseguono in locale (CLAUDE.md, docs/STATO.md).
+# Solo manuale: avviare quando lo stato è utile da provare. Esegue test automatici e genera APK debug e distributable Windows temporanei.
 on:
   workflow_dispatch:
 

@@ -21,7 +21,7 @@ Questa pagina indica quale documento consultare e quale fonte fa fede. Le istruz
 | [Manuale d'uso](manuale.md) | Documentazione rivolta a chi usa l'app; descrive le funzioni presenti su `main`. |
 | [Setup account](setup-account.md) | Configurazione Firebase e Google richiesta per le integrazioni. |
 | [Architettura](architecture/overview.md) e [ADR](adr/) | Struttura tecnica e decisioni approvate. Gli ADR chiariscono le scelte quando la specifica lascia alternative. |
-| [Guida alle release](release.md) | Preparazione locale dei pacchetti e pubblicazione manuale. |
+| [Guida alle release](release.md) | Artefatti di test con CI manuale e pre-release/release tramite GitHub Actions. |
 | [Stile UI](design/linee-guida-stile.md) | Convenzioni visive e di testo. |
 
 La directory `changelog.d/` contiene frammenti per le modifiche non ancora incluse in una release; `CHANGELOG.md` è lo storico pubblicato e si aggiorna durante il rilascio.

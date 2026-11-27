@@ -29,9 +29,9 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operativ
 - **Versioni minime piattaforma:** `CLAUDE.md` dichiara Android 15+ e Windows 10+. La v0.3 mantiene le versioni minime come gate tecnico da validare; trattare questi valori come target del repository, non come prova che ogni comportamento sia stato verificato su quei sistemi.
 - **Step differiti:** le funzioni segnate come rimandate in `docs/STATO.md` e ADR 0006/0007 restano differite; non trasformare elenchi ampi della specifica in lavoro automatico senza un task con criteri di accettazione e dipendenze.
 
-## Verifica locale senza GitHub Actions
+## Verifiche locali e artefatti di prova
 
-Nessun workflow Actions va avviato. I controlli, i pacchetti e le prove si eseguono sul PC Windows seguendo `docs/WORKFLOW_LOCALE.md`; i risultati si registrano per task. Una build locale riuscita non valida da sola piattaforma o prodotto (vedi Appendice F).
+Scegliere i controlli locali pertinenti seguendo `docs/WORKFLOW_LOCALE.md`. Quando un gruppo di modifiche è abbastanza maturo per una prova, la CI manuale può generare un APK debug e il distributable Windows temporanei; non avviarla a ogni task. Le prove su account, dispositivi e sistemi reali restano distinte e si registrano solo dopo averle svolte. Una build riuscita non valida da sola piattaforma o prodotto (vedi Appendice F).
 
 ## Verifiche v0.3 ancora da registrare
 

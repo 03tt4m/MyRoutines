@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.app.settings
 
 import it.matteopinna.myroutines.app.navigation.Destination
+import it.matteopinna.myroutines.core.layout.SectionLayout
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodaySection
 import kotlinx.coroutines.flow.Flow
@@ -16,39 +17,26 @@ enum class StartPage(
 
 /** Order of all Today blocks plus the ones the user switched off. */
 data class TodayLayout(
-    val order: List<TodaySection> = TodaySection.default,
-    val hidden: Set<TodaySection> = emptySet(),
+    val sections: SectionLayout<TodaySection> = SectionLayout(TodaySection.default),
 ) {
-    val visible: List<TodaySection> get() = order.filter { it !in hidden }
+    val order: List<TodaySection> get() = sections.order
+    val hidden: Set<TodaySection> get() = sections.hidden
+    val visible: List<TodaySection> get() = sections.visible
 
     fun toggled(section: TodaySection): TodayLayout =
-        copy(hidden = if (section in hidden) hidden - section else hidden + section)
+        copy(sections = sections.toggled(section))
 
     /** Moves [section] one place up ([delta] < 0) or down; stays put at the edges. */
-    fun moved(section: TodaySection, delta: Int): TodayLayout {
-        val from = order.indexOf(section)
-        val to = (from + delta).coerceIn(0, order.lastIndex)
-        if (from < 0 || from == to) return this
-        val moved = order.toMutableList().apply { add(to, removeAt(from)) }
-        return copy(order = moved)
-    }
+    fun moved(section: TodaySection, delta: Int): TodayLayout = copy(sections = sections.moved(section, delta))
 
-    internal fun encodeOrder(): String = order.joinToString(SEPARATOR) { it.name }
+    internal fun encodeOrder(): String = sections.encodeOrder()
 
-    internal fun encodeHidden(): String = hidden.joinToString(SEPARATOR) { it.name }
+    internal fun encodeHidden(): String = sections.encodeHidden()
 
     internal companion object {
-        private const val SEPARATOR = ","
-
         /** Unknown names are ignored and sections missing from the stored order (added later) go last. */
-        fun decode(order: String?, hidden: String?): TodayLayout {
-            val stored = order.names().mapNotNull { name -> TodaySection.entries.firstOrNull { it.name == name } }
-            val full = (stored + TodaySection.entries).distinct()
-            val hiddenSet = hidden.names().mapNotNull { name -> TodaySection.entries.firstOrNull { it.name == name } }
-            return TodayLayout(order = full, hidden = hiddenSet.toSet())
-        }
-
-        private fun String?.names() = this?.split(SEPARATOR)?.filter { it.isNotBlank() }.orEmpty()
+        fun decode(order: String?, hidden: String?): TodayLayout =
+            TodayLayout(SectionLayout.decode(TodaySection.entries, order, hidden))
     }
 }
 
