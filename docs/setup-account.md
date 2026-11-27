@@ -175,7 +175,7 @@ Impostazioni progetto, General, Your apps (o Google Cloud Console, API e servizi
 
 ### 2.7 Cosa passare a Claude
 
-Crea i tre nomi `MYROUTINES_FIREBASE_PROJECT_ID`, `MYROUTINES_FIREBASE_API_KEY`, `MYROUTINES_GOOGLE_WEB_CLIENT_ID` come descritto in "Regole per le credenziali" (GitHub secret e ambiente cloud). In chat scrivi solo "Firebase pronto".
+Crea i nomi `MYROUTINES_FIREBASE_PROJECT_ID`, `MYROUTINES_FIREBASE_API_KEY`, `MYROUTINES_GOOGLE_WEB_CLIENT_ID` e, se hai attivato i segnali realtime (§2.5), `MYROUTINES_FIREBASE_DATABASE_URL` come descritto in "Regole per le credenziali" (GitHub secret e ambiente cloud). In chat scrivi solo "Firebase pronto".
 
 ---
 

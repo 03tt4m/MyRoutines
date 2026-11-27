@@ -46,4 +46,3 @@ val syncModule =
     }
 
 private const val REALTIME_HTTP = "realtimeHttp"
-    }
