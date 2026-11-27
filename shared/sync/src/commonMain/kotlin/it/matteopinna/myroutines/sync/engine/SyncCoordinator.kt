@@ -112,11 +112,17 @@ class SyncCoordinator(
 
     suspend fun devices(): List<CloudDevice> = engine.devices()
 
-    private suspend fun runOnce(manual: Boolean) {
-        if (auth.account.value == null) return
+    /**
+     * One pass for a background job (WorkManager). Waits for a pass already running, respects the quota pause.
+     * Returns the problem that stopped it, or null when the data is aligned (or there is nothing to do).
+     */
+    suspend fun syncOnce(): SyncProblem? = runOnce(manual = false)
+
+    private suspend fun runOnce(manual: Boolean): SyncProblem? {
+        if (!config.isComplete || auth.account.value == null) return null
         val paused = _status.value.pausedUntil
-        if (!manual && paused != null && paused > now()) return
-        mutex.withLock {
+        if (!manual && paused != null && paused > now()) return SyncProblem.QUOTA
+        return mutex.withLock {
             _status.update { it.copy(running = true) }
             try {
                 val report = engine.run()
@@ -131,6 +137,7 @@ class SyncCoordinator(
                         lastReport = report,
                     )
                 }
+                null
             } catch (error: CloudException) {
                 logger.warn(TAG, "Sync failed: ${error.message}")
                 fail(error)
@@ -143,7 +150,7 @@ class SyncCoordinator(
         }
     }
 
-    private fun fail(error: Exception) {
+    private fun fail(error: Exception): SyncProblem {
         val problem =
             when (error) {
                 is CloudException.Offline -> SyncProblem.OFFLINE
@@ -154,7 +161,7 @@ class SyncCoordinator(
             }
         val pausedUntil = if (problem == SyncProblem.QUOTA) nextQuotaReset() else null
         _status.update { it.copy(running = false, problem = problem, pausedUntil = pausedUntil) }
-        if (problem == SyncProblem.QUOTA || problem == SyncProblem.SIGNED_OUT) return
+        if (problem == SyncProblem.QUOTA || problem == SyncProblem.SIGNED_OUT) return problem
         failures++
         val wait = (BASE_RETRY_MS shl (failures - 1).coerceAtMost(MAX_SHIFT)).coerceAtMost(MAX_RETRY_MS)
         retryJob?.cancel()
@@ -163,6 +170,7 @@ class SyncCoordinator(
                 delay(wait)
                 request()
             }
+        return problem
     }
 
     /** Firestore free quotas reset at midnight Pacific time. */
