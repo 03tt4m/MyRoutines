@@ -4,6 +4,11 @@ Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
+## Lavoro in corso
+
+- **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; impostazione, test e manuale saranno aggiornati nella stessa PR.
+- **Claude Code** — PR [#40](https://github.com/03tt4m/MyRoutines/pull/40): sincronizzazione Android in background; PR [#42](https://github.com/03tt4m/MyRoutines/pull/42): aggiornamento dello stato dopo i merge recenti.
+
 ## Fatto (su main)
 
 | Step | Contenuto | PR | DB |
