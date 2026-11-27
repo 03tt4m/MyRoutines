@@ -83,5 +83,4 @@ internal class SqlInboxRepository(
     }
 
     private suspend fun <T> writing(block: () -> T): Outcome<T> = database.write(dispatchers, block)
-
 }
