@@ -1,1 +1,1 @@
-Codex e Claude lavorano in alternanza nello stesso clone Windows; verifiche e release avvengono localmente, senza GitHub Actions. Aggiunta roadmap per le prossime task e release.
+Il workflow operativo e il promemoria agente/modello/task restano locali e non versionati. Aggiunto un registro condiviso con autore per attività concluse e da fare; configurato il daemon Gradle per la JDK 25 già installata.

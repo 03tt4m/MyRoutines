@@ -2,11 +2,7 @@
 
 Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 19 (ultima migrazione `18.sqm`).
 
-Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
-
-## Lavoro in corso
-
-Nessuna task è assegnata al momento. Le prossime proposte sono QA locale dei flussi pendenti, revoca dispositivi e timer multi-dispositivo; priorità e responsabile si concordano prima di iniziare. Procedura e roadmap: `docs/WORKFLOW_LOCALE.md`.
+Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
 ## Fatto (su main)
 
@@ -83,7 +79,7 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 
 ## Verifica locale (Windows)
 
-Nessuna GitHub Actions: non lanciare workflow manuali e non aggiungere trigger. Le task si verificano nel clone Windows secondo `docs/WORKFLOW_LOCALE.md`.
+Nessuna GitHub Actions: non lanciare workflow manuali e non aggiungere trigger. Le task si verificano nel clone Windows secondo il workflow locale non versionato.
 
 Per modifiche Kotlin/Gradle, usare Git Bash e i controlli pertinenti: `spotlessCheck`, `-p build-logic test`, `desktopTest`, distributable desktop, MSI Windows e APK Android debug. Prima di una release eseguire anche i pacchetti release firmati e registrare le verifiche manuali. Un controllo non eseguito va indicato come tale.
 
