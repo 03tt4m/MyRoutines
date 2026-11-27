@@ -6,7 +6,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 
 ## Lavoro in corso
 
-- **ChatGPT Codex — branch `codex/realtime-sync-signal`**: segnale realtime tra dispositivi via Firebase Realtime Database SSE; Firestore rimane autorevole. Stream opzionale, costo zero nel piano Spark entro le quote. CI e revisione finale pendenti.
+- **ChatGPT Codex — branch `codex/realtime-sync-signal`**: segnale realtime tra dispositivi via Firebase Realtime Database SSE; Firestore rimane autorevole. Stream opzionale, costo zero nel piano Spark entro le quote. CI verde (lint, desktop, Android), revisione del blocco completata; test manuale tra due dispositivi pendente.
 - **Claude Code — Google Calendar**: integrazione in pausa; riallineare la branch di lavoro a `main` alla ripresa.
 
 ## Fatto (su main)
