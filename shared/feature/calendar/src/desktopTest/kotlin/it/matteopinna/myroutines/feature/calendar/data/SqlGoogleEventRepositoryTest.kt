@@ -6,10 +6,13 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
+import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -62,6 +65,7 @@ class SqlGoogleEventRepositoryTest {
         endAt: Long,
         dates: Pair<String, String>? = null,
         busy: Long = 1,
+        recurringId: String? = null,
     ) = queries.insertEvent(
         id,
         calendar,
@@ -76,7 +80,7 @@ class SqlGoogleEventRepositoryTest {
         dates?.second,
         "Europe/Rome",
         busy,
-        null,
+        recurringId,
         0,
         1,
         null,
@@ -177,4 +181,64 @@ class SqlGoogleEventRepositoryTest {
             assertFalse(repository.observe("b").first()!!.editable)
             assertTrue(repository.observeWritableCalendars().first().none { it.id == "readonly" })
         }
+
+    @Test
+    fun seriesRuleIsShownAndANewOneTravelsWithTheOccurrence() =
+        runTest {
+            calendar("work")
+            remote("a", "work", "Corso", at(9), at(10), recurringId = "m")
+            remote("b", "work", "Corso", at(9) + WEEK, at(10) + WEEK, recurringId = "m")
+            queries.setSeriesRule("RRULE:FREQ=WEEKLY;BYDAY=TU", "work", "m")
+
+            val stored = repository.observe("a").first()!!
+            val weekly = Recurrence(Frequency.WEEKLY, days = setOf(DayOfWeek.TUESDAY))
+            assertEquals(weekly, stored.seriesRecurrence)
+            assertEquals(weekly, stored.event.recurrence)
+
+            val wanted =
+                weekly.copy(
+                    days = setOf(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY),
+                    until = LocalDate(2026, 12, 31),
+                )
+            repository.updateSeries("a", stored.event.copy(recurrence = wanted))
+
+            val row = queries.selectGoogleEvent("a").executeAsOne()
+            // The last second of the 31st in Rome, in UTC.
+            assertEquals("RRULE:FREQ=WEEKLY;BYDAY=TU,TH;UNTIL=20261231T225959Z", row.pending_rule)
+            assertEquals("UPDATE", row.pending)
+            assertEquals(1L, row.series)
+            val other = queries.selectGoogleEvent("b").executeAsOne()
+            assertNull(other.pending)
+            assertNull(other.pending_rule)
+            assertEquals(wanted, repository.observe("b").first()!!.seriesRecurrence)
+            assertEquals(wanted, repository.observe("a").first()!!.seriesRecurrence)
+        }
+
+    @Test
+    fun unchangedOrUnknownRulesStayWithGoogle() =
+        runTest {
+            calendar("work")
+            remote("a", "work", "Corso", at(9), at(10), recurringId = "m")
+            remote("c", "work", "Turno", at(11), at(12), recurringId = "n")
+            queries.setSeriesRule("RRULE:FREQ=WEEKLY;BYDAY=TU", "work", "m")
+            queries.setSeriesRule("RRULE:FREQ=WEEKLY;COUNT=5", "work", "n")
+
+            val known = repository.observe("a").first()!!
+            repository.updateSeries("a", known.event.copy(title = "Corso di inglese"))
+            assertNull(queries.selectGoogleEvent("a").executeAsOne().pending_rule)
+
+            val counted = repository.observe("c").first()!!
+            assertNull(counted.seriesRecurrence)
+            repository.updateSeries("c", counted.event.copy(title = "Turno lungo"))
+            assertNull(queries.selectGoogleEvent("c").executeAsOne().pending_rule)
+
+            // A change for this occurrence alone drops a rule chosen for the series.
+            queries.setPendingRule("RRULE:FREQ=DAILY", "a")
+            repository.update("a", known.event)
+            assertNull(queries.selectGoogleEvent("a").executeAsOne().pending_rule)
+        }
+
+    private companion object {
+        const val WEEK = 7 * 24 * 3_600_000L
+    }
 }

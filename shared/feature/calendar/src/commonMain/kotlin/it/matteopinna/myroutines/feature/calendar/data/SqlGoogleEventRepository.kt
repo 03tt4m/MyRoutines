@@ -16,8 +16,10 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleRule
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
+import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.google_busy
 import it.matteopinna.myroutines.feature.calendar.resources.google_untitled
@@ -149,7 +151,8 @@ internal class SqlGoogleEventRepository(
             val series = row.recurring_id ?: throw missing(id)
             val now = now()
             queries.updateSeriesLocal(event.title, event.notes, event.location, id, now, row.calendar_id, series)
-            // Times change only for a timed series, on the same day: the day and the rule stay with Google.
+            updateSeriesRule(row, event)
+            // Times change only for a timed series, on the same day: the first day stays with Google.
             if (row.start_date != null || event.startTime == null) return@write
             val fields = event.toFields(row.time_zone ?: event.timeZone.id)
             val shift = fields.startAt - row.start_at
@@ -194,11 +197,43 @@ internal class SqlGoogleEventRepository(
         )
     }
 
+    /**
+     * Step 22g: a new rule for the whole series travels with this occurrence, the other cached occurrences show it
+     * at once. A rule the app cannot show stays as Google has it.
+     */
+    private fun updateSeriesRule(row: SelectGoogleEvent, event: CalendarEvent) {
+        val series = row.recurring_id ?: return
+        val stored =
+            seriesRule(series, row.pending_rule ?: row.series_rule, row.start_date, row.start_at, row.time_zone)
+        if (stored == null || !event.recurrence.repeats || event.recurrence == stored) return
+        val rule = GoogleRule.format(event.recurrence, allDay = row.start_date != null, seriesZone(row.time_zone))
+        queries.setPendingRule(rule, row.id)
+        queries.showSeriesRuleLocal(rule, row.calendar_id, series)
+    }
+
+    /** The rule of an occurrence's series, read on the occurrence's day in the series' zone. */
+    private fun seriesRule(
+        recurringId: String?,
+        rule: String?,
+        startDate: String?,
+        startAt: Long,
+        zoneId: String?,
+    ): Recurrence? {
+        if (recurringId == null) return null
+        val zone = seriesZone(zoneId)
+        val day = startDate?.let(LocalDate::parse) ?: Instant.fromEpochMilliseconds(startAt).toLocalDateTime(zone).date
+        return GoogleRule.parse(rule, day, zone)
+    }
+
+    private fun seriesZone(id: String?): TimeZone =
+        id?.let { runCatching { TimeZone.of(it) }.getOrNull() } ?: TimeZone.currentSystemDefault()
+
     private fun SelectGoogleEvent.toDomain(): GoogleEvent {
         val zone = TimeZone.currentSystemDefault()
         val (start, end) = span(start_date, end_date, start_at, end_at, zone)
         val allDay = start_date != null
         val masked = privacy != PRIVACY_FULL
+        val rule = seriesRule(recurring_id, pending_rule ?: series_rule, start_date, start_at, time_zone)
         val event =
             CalendarEvent(
                 id = id,
@@ -210,6 +245,7 @@ internal class SqlGoogleEventRepository(
                 timeZone = zone,
                 notes = if (masked) "" else notes,
                 location = if (masked) "" else location,
+                recurrence = rule ?: Recurrence.NONE,
             )
         return GoogleEvent(
             id = id,
@@ -218,6 +254,7 @@ internal class SqlGoogleEventRepository(
             editable = !masked && writable == 1L && access_role in WRITER_ROLES && can_edit == 1L,
             guests = guests.toInt(),
             occurrence = recurring_id != null,
+            seriesRecurrence = rule,
             link = link,
             masked = masked,
         )

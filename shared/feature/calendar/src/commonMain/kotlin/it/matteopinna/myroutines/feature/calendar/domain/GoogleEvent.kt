@@ -26,6 +26,11 @@ data class GoogleEvent(
     val guests: Int,
     /** One occurrence of a Google series: changes apply to this occurrence only. */
     val occurrence: Boolean,
+    /**
+     * For an occurrence: how its series repeats (step 22g), also in [event]. Null when the app does not know the
+     * rule yet or cannot show it (a count, positions in the month): it is then changed from Google Calendar.
+     */
+    val seriesRecurrence: Recurrence? = null,
     val link: String?,
     /** Details hidden by the calendar's privacy setting. */
     val masked: Boolean,
@@ -52,7 +57,10 @@ interface GoogleEventRepository {
      */
     suspend fun update(id: String, event: CalendarEvent, calendarId: String? = null): Outcome<Unit>
 
-    /** Title, place and notes of [id]'s whole series; times stay as they are (ADR 0008). */
+    /**
+     * Title, place, notes, times of day and (step 22g) repeat rule of [id]'s whole series; the days of the
+     * occurrences follow the rule (ADR 0008).
+     */
     suspend fun updateSeries(id: String, event: CalendarEvent): Outcome<Unit>
 
     /** Hidden at once, deleted on Google at the next pass. [undoDelete] brings it back before that. */

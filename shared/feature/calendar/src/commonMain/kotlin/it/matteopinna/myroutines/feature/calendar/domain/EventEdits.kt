@@ -28,3 +28,16 @@ fun CalendarEvent.withStart(date: LocalDate, time: LocalTime?): CalendarEvent {
     val end = LocalDateTime(date, time).toInstant(timeZone).plus(length).toLocalDateTime(timeZone)
     return copy(startDate = date, startTime = time, endDate = end.date, endTime = end.time)
 }
+
+/** A weekly series with no day picked starts on the day of the event. */
+fun CalendarEvent.withFrequency(frequency: Frequency): CalendarEvent {
+    val days =
+        if (frequency == Frequency.WEEKLY &&
+            recurrence.days.isEmpty()
+        ) {
+            setOf(startDate.dayOfWeek)
+        } else {
+            recurrence.days
+        }
+    return copy(recurrence = recurrence.copy(frequency = frequency, days = days))
+}

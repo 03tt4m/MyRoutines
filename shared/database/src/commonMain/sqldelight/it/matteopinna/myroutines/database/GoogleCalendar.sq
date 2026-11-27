@@ -51,6 +51,8 @@ CREATE TABLE google_event (
     updated_at INTEGER NOT NULL,
     moved_from_calendar_id TEXT,
     series INTEGER NOT NULL DEFAULT 0,
+    series_rule TEXT,
+    pending_rule TEXT,
     UNIQUE (calendar_id, google_id)
 );
 
@@ -135,13 +137,14 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 updateFromGoogle:
 UPDATE google_event
 SET etag = ?, title = ?, notes = ?, location = ?, start_at = ?, end_at = ?, start_date = ?, end_date = ?,
-    time_zone = ?, busy = ?, recurring_id = ?, guests = ?, can_edit = ?, link = ?, pending = NULL, updated_at = ?
+    time_zone = ?, busy = ?, recurring_id = ?, guests = ?, can_edit = ?, link = ?, pending = NULL,
+    series_rule = NULL, pending_rule = NULL, updated_at = ?
 WHERE id = ?;
 
 updateLocal:
 UPDATE google_event
 SET title = ?, notes = ?, location = ?, start_at = ?, end_at = ?, start_date = ?, end_date = ?, time_zone = ?,
-    pending = ?, updated_at = ?, series = 0
+    pending = ?, updated_at = ?, series = 0, pending_rule = NULL
 WHERE id = ?;
 
 -- Title, place and notes for the whole series: this occurrence carries the change to Google, the other cached
@@ -176,18 +179,22 @@ UPDATE google_event SET calendar_id = moved_from_calendar_id, moved_from_calenda
 WHERE id = ? AND moved_from_calendar_id IS NOT NULL;
 
 setPending:
-UPDATE google_event SET pending = ?, updated_at = ? WHERE id = ?;
+UPDATE google_event
+SET pending = :pending, updated_at = :updated_at,
+    pending_rule = CASE WHEN :pending IS NULL THEN NULL ELSE pending_rule END
+WHERE id = :id;
 
 -- A change made while the push was on the way stays pending; a create becomes an update of the new event.
 markPushed:
 UPDATE google_event
 SET google_id = :google_id, etag = :etag, link = :link,
-    pending = CASE WHEN updated_at = :seen_updated_at THEN NULL WHEN pending = 'CREATE' THEN 'UPDATE' ELSE pending END
+    pending = CASE WHEN updated_at = :seen_updated_at THEN NULL WHEN pending = 'CREATE' THEN 'UPDATE' ELSE pending END,
+    pending_rule = CASE WHEN updated_at = :seen_updated_at THEN NULL ELSE pending_rule END
 WHERE id = :id;
 
 -- Deleted on Google while a local change waited: the row stays as the user's version, no longer linked.
 detachEvent:
-UPDATE google_event SET google_id = NULL, etag = NULL, pending = NULL, conflict = ? WHERE id = ?;
+UPDATE google_event SET google_id = NULL, etag = NULL, pending = NULL, pending_rule = NULL, conflict = ? WHERE id = ?;
 
 setConflict:
 UPDATE google_event SET conflict = ? WHERE id = ?;
@@ -215,3 +222,25 @@ UPDATE google_event
 SET start_at = start_at + :shift, end_at = start_at + :shift + :duration, updated_at = :updated_at
 WHERE calendar_id = :calendar_id AND recurring_id = :recurring_id AND id != :id AND pending IS NULL
     AND start_date IS NULL;
+
+-- Step 22g: repeat rules of Google series. Only for calendars the app may write, where the rule can change.
+selectSeriesWithoutRule:
+SELECT DISTINCT e.recurring_id FROM google_event e JOIN google_calendar c ON c.id = e.calendar_id
+WHERE e.calendar_id = ? AND e.recurring_id IS NOT NULL AND e.series_rule IS NULL AND c.writable = 1;
+
+setSeriesRule:
+UPDATE google_event SET series_rule = :rule
+WHERE calendar_id = :calendar_id AND recurring_id = :recurring_id AND series_rule IS NULL;
+
+-- A full download reads every rule again: Google may have changed one without touching the occurrences.
+clearSeriesRules:
+UPDATE google_event SET series_rule = NULL WHERE calendar_id = ?;
+
+-- The rule the user chose for the whole series travels with this occurrence; the other cached occurrences show
+-- it at once, and the download after the change brings Google's own.
+setPendingRule:
+UPDATE google_event SET pending_rule = ? WHERE id = ?;
+
+showSeriesRuleLocal:
+UPDATE google_event SET series_rule = :rule
+WHERE calendar_id = :calendar_id AND recurring_id = :recurring_id AND pending IS NULL;

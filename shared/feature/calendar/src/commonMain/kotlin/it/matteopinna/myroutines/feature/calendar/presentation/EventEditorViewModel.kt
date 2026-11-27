@@ -180,19 +180,6 @@ class EventEditorViewModel(
 
     fun setEnd(date: LocalDate, time: LocalTime?) = update { it.copy(endDate = date, endTime = time ?: it.endTime) }
 
-    fun setFrequency(frequency: Frequency) =
-        update {
-            val days =
-                if (frequency == Frequency.WEEKLY &&
-                    it.recurrence.days.isEmpty()
-                ) {
-                    setOf(it.startDate.dayOfWeek)
-                } else {
-                    it.recurrence.days
-                }
-            it.copy(recurrence = it.recurrence.copy(frequency = frequency, days = days))
-        }
-
     fun setKind(kind: EventKind) =
         update {
             it.copy(

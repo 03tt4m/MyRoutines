@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.withAllDay
 import it.matteopinna.myroutines.feature.calendar.domain.withStart
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -97,14 +98,24 @@ class GoogleEventEditorViewModel(
 
     private val mutableWholeSeries = MutableStateFlow(false)
 
-    /** For an occurrence: the change goes to the whole series (title, place, notes and times of day). */
+    /** For an occurrence: the change goes to the whole series (title, place, notes, times of day and rule). */
     val wholeSeries: StateFlow<Boolean> = mutableWholeSeries
 
     fun setWholeSeries(whole: Boolean) {
         mutableWholeSeries.value = whole
         // A series keeps its days: only the times move, so a date picked for this occurrence alone goes back.
         val stored = mutableStored.value?.event ?: return
-        if (whole) update { it.copy(startDate = stored.startDate, endDate = stored.endDate) }
+        // The rule belongs to the series: back to the stored one when the change is for this occurrence only.
+        update {
+            if (whole) {
+                it.copy(
+                    startDate = stored.startDate,
+                    endDate = stored.endDate,
+                )
+            } else {
+                it.copy(recurrence = stored.recurrence)
+            }
+        }
     }
 
     fun setTargetCalendar(calendarId: String) {
@@ -128,7 +139,7 @@ class GoogleEventEditorViewModel(
                 } else if (mutableWholeSeries.value && mutableStored.value?.occurrence == true) {
                     repository.updateSeries(eventId, current)
                 } else {
-                    repository.update(eventId, current, mutableTargetCalendar.value)
+                    repository.update(eventId, current.copy(recurrence = Recurrence.NONE), mutableTargetCalendar.value)
                 }
             when (outcome) {
                 is Outcome.Success -> onSaved()

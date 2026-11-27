@@ -505,6 +505,48 @@ class GoogleCalendarSyncTest {
             assertEquals("2026-11-28T13:00:00Z", (master["end"] as JsonObject)["dateTime"]!!.jsonPrimitive.content)
         }
 
+    private fun occurrenceOf(googleId: String) =
+        queries.selectAllEventsForTest().executeAsList().first { it.google_id == googleId }
+
+    @Test
+    fun seriesRuleIsReadForWritableCalendarsAndANewRuleKeepsTheDaysTakenOut() =
+        runTest {
+            val excluded = "EXDATE;TZID=Europe/Rome:20261205T110000"
+            google.put(
+                "m",
+                timed("Corso", "2026-11-28T10:00:00Z", "2026-11-28T11:00:00Z") +
+                    mapOf(
+                        "recurrence" to
+                            JsonArray(listOf(JsonPrimitive("RRULE:FREQ=WEEKLY;BYDAY=SA"), JsonPrimitive(excluded))),
+                    ),
+            )
+            google.put(
+                "m_1",
+                timed("Corso", "2026-11-28T10:00:00Z", "2026-11-28T11:00:00Z") +
+                    mapOf("recurringEventId" to JsonPrimitive("m")),
+            )
+            sync.run()
+            // Read only once the app may write to the calendar.
+            assertNull(occurrenceOf("m_1").series_rule)
+            allowWriting()
+            sync.run()
+            val occurrence = occurrenceOf("m_1")
+            assertEquals("RRULE:FREQ=WEEKLY;BYDAY=SA", occurrence.series_rule)
+
+            queries.updateSeriesLocal("Corso", "", "", occurrence.id, clock.millis + 1, occurrence.calendar_id, "m")
+            queries.setPendingRule("RRULE:FREQ=WEEKLY;BYDAY=SA,SU", occurrence.id)
+            val report = sync.run()
+
+            assertEquals(1, report.uploaded)
+            val recurrence = (google.event("m")!!["recurrence"] as JsonArray).map { it.jsonPrimitive.content }
+            assertEquals(listOf(excluded, "RRULE:FREQ=WEEKLY;BYDAY=SA,SU"), recurrence)
+            val after = occurrenceOf("m_1")
+            assertNull(after.pending)
+            assertNull(after.pending_rule)
+            // The full download after the change reads the new rule back.
+            assertEquals("RRULE:FREQ=WEEKLY;BYDAY=SA,SU", after.series_rule)
+        }
+
     @Test
     fun localDeleteIsSentAndTheRowGoes() =
         runTest {

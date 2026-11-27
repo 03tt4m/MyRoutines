@@ -48,6 +48,7 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -71,6 +72,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.google_read_only
 import it.matteopinna.myroutines.feature.calendar.resources.google_scope_once
 import it.matteopinna.myroutines.feature.calendar.resources.google_scope_series
 import it.matteopinna.myroutines.feature.calendar.resources.google_series_hint
+import it.matteopinna.myroutines.feature.calendar.resources.google_series_rule_google
 import it.matteopinna.myroutines.feature.calendar.resources.google_source
 import it.matteopinna.myroutines.feature.calendar.resources.google_untitled
 import it.matteopinna.myroutines.feature.calendar.resources.local_calendar
@@ -227,8 +229,9 @@ private fun GoogleFields(draft: CalendarEvent, event: GoogleEvent?, viewModel: G
     }
     if (!wholeSeries) {
         TimesCard(draft, viewModel)
-    } else if (!draft.allDay) {
-        TimesCard(draft, viewModel, series = true)
+    } else {
+        if (!draft.allDay) TimesCard(draft, viewModel, series = true)
+        SeriesRuleCard(draft, event, viewModel)
     }
     EditorCard {
         OutlinedTextField(
@@ -247,6 +250,18 @@ private fun GoogleFields(draft: CalendarEvent, event: GoogleEvent?, viewModel: G
         modifier = Modifier.fillMaxWidth(),
     )
     event?.link?.let { OpenInGoogle(it) }
+}
+
+/** Step 22g: how the whole series repeats, when the app can show its rule. */
+@Composable
+private fun SeriesRuleCard(draft: CalendarEvent, event: GoogleEvent?, viewModel: GoogleEventEditorViewModel) {
+    EditorCard {
+        if (event?.seriesRecurrence == null) {
+            Hint(stringResource(Res.string.google_series_rule_google))
+        } else {
+            RecurrenceFields(draft, viewModel.today, SERIES_FREQUENCIES, onChange = viewModel::update)
+        }
+    }
 }
 
 /** Times of the event. With [series] they are the times of day of a whole series: no all-day switch, no dates. */
@@ -393,3 +408,6 @@ private fun whenText(event: CalendarEvent, today: LocalDate): String {
     }
     return "$first · ${timeRange(LocalDateTime(event.startDate, start), LocalDateTime(event.endDate, end))}"
 }
+
+/** A whole series keeps repeating: turning it into a single event is done on Google. */
+private val SERIES_FREQUENCIES = Frequency.entries - Frequency.NONE

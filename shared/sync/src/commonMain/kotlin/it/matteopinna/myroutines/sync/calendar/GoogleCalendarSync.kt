@@ -10,8 +10,12 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -217,6 +221,7 @@ internal class GoogleCalendarSync(
     private suspend fun patchSeries(row: SelectGooglePending, seriesId: String, notify: Boolean): JsonObject? {
         val master = api.event(row.calendar_google_id, seriesId) ?: return null
         val times = seriesTimes(row, master)
+        val recurrence = seriesRecurrence(row, master)
         val body =
             buildJsonObject {
                 put("summary", row.title)
@@ -226,15 +231,27 @@ internal class GoogleCalendarSync(
                     put("start", start)
                     put("end", end)
                 }
+                recurrence?.let { put("recurrence", it) }
             }
         val patched = api.patch(row.calendar_google_id, seriesId, master.string("etag"), body, notify) ?: return null
-        if (times != null) {
-            // New times give the occurrences new ids on Google: a full download replaces the cached ones.
+        if (times != null || recurrence != null) {
+            // New times or a new rule give the occurrences new ids on Google: a full download replaces the cached ones.
             queries.resetSyncState(row.calendar_id)
             return patched
         }
         // The occurrence changed with its series: read it back for its new etag and link.
         return api.event(row.calendar_google_id, row.google_id ?: return null)
+    }
+
+    /**
+     * Step 22g: the series' recurrence with the rule the user chose in place of its RRULE lines, keeping the days
+     * taken out and added on Google. Null when there is no new rule or Google already has it.
+     */
+    private fun seriesRecurrence(row: SelectGooglePending, master: JsonObject): JsonArray? {
+        val wanted = row.pending_rule?.takeIf { it.isNotBlank() } ?: return null
+        val lines = (master["recurrence"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: return null
+        if (master.ruleLines() == wanted) return null
+        return JsonArray((lines.filterNot { it.isRule() } + wanted.lines()).map(::JsonPrimitive))
     }
 
     /** The new start and end of a timed series, or null when the occurrence still has the times Google has. */
@@ -271,19 +288,43 @@ internal class GoogleCalendarSync(
         if (fresh) {
             try {
                 val page = api.events(calendar.google_id, token, null, null)
-                return apply(calendar, page, full = false, windowEnd = windowEnd)
+                return apply(calendar, page, full = false, windowEnd = windowEnd).also { fillSeriesRules(calendar) }
             } catch (_: SyncTokenExpired) {
                 // Fall through to a full download.
             }
         }
         val to = now + WINDOW_AHEAD
         val page = api.events(calendar.google_id, null, now - WINDOW_BEHIND, to)
-        return apply(calendar, page, full = true, windowEnd = to.toEpochMilliseconds())
+        return apply(
+            calendar,
+            page,
+            full = true,
+            windowEnd = to.toEpochMilliseconds(),
+        ).also { fillSeriesRules(calendar) }
+    }
+
+    /**
+     * Step 22g: the repeat rule of each series of a writable calendar that has none yet, read from the series
+     * itself (the download lists occurrences only). One call per series, and only when its occurrences changed
+     * or after a full download. A series Google no longer has, or one the account cannot read, gets an empty rule.
+     */
+    private suspend fun fillSeriesRules(calendar: Google_calendar) {
+        queries.selectSeriesWithoutRule(calendar.id).executeAsList().forEach { seriesId ->
+            val master =
+                try {
+                    api.event(calendar.google_id, seriesId)
+                } catch (error: CloudException.Server) {
+                    if (error.status !in CLIENT_ERRORS) throw error
+                    null
+                }
+            queries.setSeriesRule(master?.ruleLines().orEmpty(), calendar.id, seriesId)
+        }
     }
 
     private fun apply(calendar: Google_calendar, page: EventPage, full: Boolean, windowEnd: Long?): Int {
         var changed = 0
         database.transaction {
+            if (full) queries.clearSeriesRules(calendar.id)
             val seen = mutableSetOf<String>()
             page.events.forEach { json ->
                 val remote = json.toRemoteEvent() ?: return@forEach
@@ -431,3 +472,13 @@ internal class GoogleCalendarSync(
 }
 
 private fun Boolean.toLong(): Long = if (this) 1L else 0L
+
+/** The RRULE lines of a Google series, one per line; empty for an event that does not repeat. */
+internal fun JsonObject.ruleLines(): String =
+    (this["recurrence"] as? JsonArray)
+        ?.mapNotNull { it.jsonPrimitive.contentOrNull }
+        ?.filter { it.isRule() }
+        ?.joinToString("\n")
+        .orEmpty()
+
+private fun String.isRule(): Boolean = startsWith("RRULE:", ignoreCase = true)
