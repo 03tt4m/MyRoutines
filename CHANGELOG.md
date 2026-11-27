@@ -101,6 +101,7 @@ Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/
 - Le statistiche sono calcolate sul dispositivo, senza telemetria e senza cambiare lo schema del database. Le definizioni delle metriche hanno una versione (1).
 - Oggi: sezione "Obiettivi da seguire" con quelli a rischio o fuori strada e gli obiettivi giornalieri, al massimo tre. Un tocco apre Obiettivi.
 - Statistiche: sezione Obiettivi con obiettivi attivi, raggiunti e lasciati nel periodo, ridimensionamenti, pause e tappe segnate a mano. Le tappe raggiunte dal progresso non compaiono perché non hanno una data salvata.
+- Guida passo passo per firmare e pubblicare le versioni, creare il progetto Firebase gratuito e i client Google per il calendario (`docs/setup-account.md`).
 
 ### Modificato
 - Colori più scuri per i testi con significato su Android chiaro e bordo dei campi su Windows scuro, per raggiungere il contrasto AA.
