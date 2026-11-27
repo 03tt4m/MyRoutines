@@ -6,8 +6,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 
 ## Lavoro in corso
 
-- **ChatGPT Codex — PR #46, branch `codex/realtime-sync-signal`**: segnale facoltativo Firebase RTDB/SSE dopo gli upload Firestore; i peer attivi avviano il pull Firestore. verificata in locale; prova manuale dopo la configurazione RTDB.
-- **Claude Code**: step 9d e 22e integrati in #55–#57 (DB 19). Nessun lavoro in corso. Revoca dei dispositivi e timer multi-dispositivo sono ancora da fare: Claude non li ha iniziati e non sono presi in carico da nessuno.
+Nessuna task è assegnata al momento. Le prossime proposte sono QA locale dei flussi pendenti, revoca dispositivi e timer multi-dispositivo; priorità e responsabile si concordano prima di iniziare. Procedura e roadmap: `docs/WORKFLOW_LOCALE.md`.
 
 ## Fatto (su main)
 
@@ -44,11 +43,12 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 22d | Serie Google: dalla scheda di un'occorrenza, Solo questa volta oppure Tutta la serie per titolo, luogo e note (patch del master con etag; orari della serie da Google) (ADR 0008) | #54 | 17 |
 | 9d | Blocchi del Planner per gli obiettivi di tempo, frequenza o giorni di fila A rischio o Fuori strada senza attività aperte: evento legato con `goal_id` (sincronizzato), Segna come fatto registra il tempo nel Ledger con `activity_entry.goal_id`, che conta per l'obiettivo una volta per occorrenza (ADR 0002) | #55 | 18 |
 | 22e | Copia degli eventi interni su un calendario Google scelto, un verso solo: id Google deterministico contro i doppioni, legame `google_copy` sincronizzato, un dispositivo alla volta (principale e riserve in cascata da `google_copy_device`, timeout configurabile) (ADR 0008) | #56 | 19 |
+| 21c | Segnale realtime facoltativo: RTDB/SSE invalida i peer attivi, Firestore resta autorevole e WorkManager/sync periodica restano il fallback | #46 | 19 |
 | 20 | Rilascio: workflow `release.yml` (APK firmato, MSI, zip portatile, note dal CHANGELOG), frammenti di changelog (`changelog.d/`), `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
 
-Step di codice in questa PR: segnale realtime facoltativo per la sync. La pre-release alpha.2 è già pubblicata; il prossimo rilascio segue la revisione a blocchi.
+La versione `0.1.0-alpha.2` è pubblicata. Le prossime task proposte e i gate per alpha.3, beta e stabile sono in `docs/WORKFLOW_LOCALE.md`.
 
 Step che richiedono Matteo:
 
@@ -56,7 +56,7 @@ Step che richiedono Matteo:
 
 Seguiti di Google Calendar (ADR 0008): orari di una serie intera, regole di copia per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
 
-Seguiti della sync (ADR 0007, "Conseguenze"): PR #46 aggiunge segnali realtime facoltativi per aggiornare i peer con l'app attiva; restano revoca remota dei dispositivi, merge per campo e cifratura end-to-end da valutare.
+Seguiti della sync (ADR 0007, "Conseguenze"): il segnale realtime facoltativo della PR #46 è già su main; restano revoca remota dei dispositivi, merge per campo e cifratura end-to-end da valutare.
 
 Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
@@ -81,19 +81,11 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 - Un modulo feature non dipende da un altro (ADR 0002): legge le tabelle altrui dallo schema condiviso. Le scritture condivise stanno in `shared/database` (`ActivityLedger`, `TaskSync`).
 - Prima del merge: verifica locale verde (`spotlessCheck`, `desktopTest`, build Android e desktop, vedi sotto), esito nella descrizione della PR, frammento in `changelog.d/`. Nessuna CI.
 
-## CI e verifica locale
+## Verifica locale (Windows)
 
-- **GitHub Actions disattivato (2026-11-27, minuti gratuiti finiti).** `ci.yml`, `firebase-check.yml` e `release.yml` hanno solo `workflow_dispatch`: nessun trigger su push, PR o schedule. I workflow non sono stati cancellati; si possono rilanciare a mano da Actions, o riattivare i trigger quando i minuti tornano.
-- Verifica locale prima del merge, per Claude e Codex (equivale al job CI `lint` + `desktop` + `android`), da `./gradlew` con `--max-workers=2`:
-  1. `./gradlew spotlessCheck` (o `spotlessApply`)
-  2. `./gradlew -p build-logic test`
-  3. `./gradlew desktopTest`
-  4. `./gradlew :apps:desktop:createDistributable`
-  5. `./gradlew :apps:android:assembleDebug`
-  Se la PR tocca solo `docs/`, `scripts/` o `*.md` bastano i controlli pertinenti (nessuna build). Esiti e comandi vanno nella descrizione della PR; il merge avviene senza CI se tutto è verde.
-- Non eseguibile in locale su Linux: `:apps:desktop:packageMsi` (Windows + WiX; solo nel workflow Release, lanciato a mano) e ogni prova su Windows o dispositivi Android reali (test manuali di Matteo). Segnalarlo come non eseguito, non come passato.
-- Cache Gradle e build cache: scritte da main, lette dalle PR.
-- Ambiente cloud: `scripts/cloud-setup.sh` va incollato in Project settings, ambiente, setup script. Installa SDK Android e un mirror Maven (`maven-central.storage-download.googleapis.com`) per i 429 di Maven Central. Dopo, `./gradlew :apps:android:assembleDebug` funziona in locale.
+Nessuna GitHub Actions: non lanciare workflow manuali e non aggiungere trigger. Le task si verificano nel clone Windows secondo `docs/WORKFLOW_LOCALE.md`.
+
+Per modifiche Kotlin/Gradle, usare Git Bash e i controlli pertinenti: `spotlessCheck`, `-p build-logic test`, `desktopTest`, distributable desktop, MSI Windows e APK Android debug. Prima di una release eseguire anche i pacchetti release firmati e registrare le verifiche manuali. Un controllo non eseguito va indicato come tale.
 
 ## Test manuali pendenti (Matteo)
 
@@ -103,8 +95,7 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 
 - Formato delle notifiche di ritardo (PR #43): provare riepilogo e notifica singola, apertura diretta dell'attività, azione Completa su Android, ore di silenzio e caso senza attività in ritardo.
 - PR #46: configurare RTDB e provare una modifica su un dispositivo e la ricezione/pull Firestore con l'app attiva sull'altro; ripetere senza URL per verificare il fallback. Android ad app chiusa resta coperto da WorkManager.
-- Step 21b: modifica da un widget ad app chiusa, in modalità aereo poi rete; controllo che la periodica parta (adb shell cmd jobscheduler o log "Sync"). Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
-- Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
+- Step 21b: modifica da un widget ad app chiusa, in modalità aereo poi rete; controllo che la periodica parta (adb shell cmd jobscheduler o log "Sync"). Step 21 (serve l'APK firmato della release): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
 
 - Step 12: promemoria Android ad app chiusa e schermo spento, dopo un riavvio, azioni Completa e Rinvia dalla notifica; toast e suono dalla tray su Windows.
 - Step 13: ripetizione di un'attività (completa, annulla, salta, non ripetere più), conferma su un'attività bloccata, riquadro del ritardo in Oggi, impostazione "Spostale da sole" alla prima apertura del giorno.
