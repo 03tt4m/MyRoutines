@@ -1,0 +1,1 @@
+- In Statistiche, Personalizza sceglie quali sezioni vedere e in che ordine, con i modelli Completa ed Essenziale. Vale su tutti i dispositivi.

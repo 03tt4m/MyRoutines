@@ -41,16 +41,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.layout.SectionLayout
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LayoutPreset
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.SectionLayoutDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.analytics.domain.Level
 import it.matteopinna.myroutines.feature.analytics.domain.PeriodKind
 import it.matteopinna.myroutines.feature.analytics.domain.Report
 import it.matteopinna.myroutines.feature.analytics.domain.Slice
+import it.matteopinna.myroutines.feature.analytics.domain.StatisticsPreset
+import it.matteopinna.myroutines.feature.analytics.domain.StatisticsSection
 import it.matteopinna.myroutines.feature.analytics.resources.Res
 import it.matteopinna.myroutines.feature.analytics.resources.breakdown_all
 import it.matteopinna.myroutines.feature.analytics.resources.breakdown_back
@@ -89,6 +94,11 @@ import it.matteopinna.myroutines.feature.analytics.resources.insights_muted
 import it.matteopinna.myroutines.feature.analytics.resources.insights_none
 import it.matteopinna.myroutines.feature.analytics.resources.insights_show
 import it.matteopinna.myroutines.feature.analytics.resources.insights_unmute
+import it.matteopinna.myroutines.feature.analytics.resources.layout_customize
+import it.matteopinna.myroutines.feature.analytics.resources.layout_hint
+import it.matteopinna.myroutines.feature.analytics.resources.layout_preset_essential
+import it.matteopinna.myroutines.feature.analytics.resources.layout_preset_full
+import it.matteopinna.myroutines.feature.analytics.resources.layout_title
 import it.matteopinna.myroutines.feature.analytics.resources.plan_estimates
 import it.matteopinna.myroutines.feature.analytics.resources.plan_late
 import it.matteopinna.myroutines.feature.analytics.resources.plan_missed
@@ -119,6 +129,7 @@ import it.matteopinna.myroutines.feature.analytics.resources.tile_focus
 import it.matteopinna.myroutines.feature.analytics.resources.tile_interruptions
 import it.matteopinna.myroutines.feature.analytics.resources.tile_tasks
 import it.matteopinna.myroutines.feature.analytics.resources.tile_tracked
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -130,6 +141,7 @@ private val TILE_MIN_WIDTH = 150.dp
 fun StatisticsScreen(title: String, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<StatisticsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var customizing by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -138,7 +150,11 @@ fun StatisticsScreen(title: String, modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .padding(horizontal = AppTheme.spacing.pageHorizontal),
         ) {
-            PageHeader(title = title)
+            PageHeader(title = title) {
+                if (state != null) {
+                    TextButton(onClick = { customizing = true }) { Text(stringResource(Res.string.layout_customize)) }
+                }
+            }
             val current = state ?: return@Column
             PeriodBar(current, viewModel)
             LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -148,9 +164,53 @@ fun StatisticsScreen(title: String, modifier: Modifier = Modifier) {
                     content(current, viewModel)
                 }
             }
+            if (customizing) {
+                LayoutDialog(current.layout, onChange = viewModel::setLayout, onDismiss = { customizing = false })
+            }
         }
     }
 }
+
+@Composable
+private fun LayoutDialog(
+    layout: SectionLayout<StatisticsSection>,
+    onChange: (SectionLayout<StatisticsSection>) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    SectionLayoutDialog(
+        title = stringResource(Res.string.layout_title),
+        hint = stringResource(Res.string.layout_hint),
+        layout = layout,
+        presets =
+            StatisticsPreset.entries.map { preset ->
+                LayoutPreset(
+                    stringResource(
+                        when (preset) {
+                            StatisticsPreset.FULL -> Res.string.layout_preset_full
+                            StatisticsPreset.ESSENTIAL -> Res.string.layout_preset_essential
+                        },
+                    ),
+                    preset.layout(),
+                )
+            },
+        label = { stringResource(it.label()) },
+        onChange = onChange,
+        onDismiss = onDismiss,
+    )
+}
+
+private fun StatisticsSection.label(): StringResource =
+    when (this) {
+        StatisticsSection.INSIGHTS -> Res.string.section_insights
+        StatisticsSection.TIMELINE -> Res.string.section_timeline
+        StatisticsSection.BREAKDOWN -> Res.string.section_breakdown
+        StatisticsSection.HEATMAP -> Res.string.section_heatmap
+        StatisticsSection.FOCUS -> Res.string.section_focus
+        StatisticsSection.PLAN -> Res.string.section_plan
+        StatisticsSection.ROUTINES -> Res.string.section_routines
+        StatisticsSection.GOALS -> Res.string.section_goals
+        StatisticsSection.REVIEWS -> Res.string.section_reviews
+    }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -210,21 +270,52 @@ private fun PeriodBar(state: StatisticsUiState, viewModel: StatisticsViewModel) 
 private fun LazyListScope.content(state: StatisticsUiState, viewModel: StatisticsViewModel) {
     val report = state.report
     item(key = "tiles") { Tiles(report) }
-    item(key = "insights") { InsightsSection(state, viewModel) }
-    item(key = "timeline") {
-        SectionHeader(stringResource(Res.string.section_timeline))
-        Card { TimelineChart(report.timeline) }
+    state.layout.visible.forEach { section ->
+        when (section) {
+            StatisticsSection.INSIGHTS -> {
+                item(key = "insights") { InsightsSection(state, viewModel) }
+            }
+
+            StatisticsSection.TIMELINE -> {
+                item(key = "timeline") {
+                    SectionHeader(stringResource(Res.string.section_timeline))
+                    Card { TimelineChart(report.timeline) }
+                }
+            }
+
+            StatisticsSection.BREAKDOWN -> {
+                item(key = "breakdown") { BreakdownSection(state, viewModel) }
+            }
+
+            StatisticsSection.HEATMAP -> {
+                item(key = "heatmap") {
+                    SectionHeader(stringResource(Res.string.section_heatmap))
+                    Card { HeatmapChart(report.heatmap) }
+                }
+            }
+
+            StatisticsSection.FOCUS -> {
+                item(key = "focus") { FocusSection(report) }
+            }
+
+            StatisticsSection.PLAN -> {
+                item(key = "plan") { PlanSection(report) }
+            }
+
+            StatisticsSection.ROUTINES -> {
+                if (report.routines.isNotEmpty()) item(key = "routines") { RoutinesSection(report) }
+            }
+
+            StatisticsSection.GOALS -> {
+                if (!report.goals.isEmpty) item(key = "goals") { GoalsSection(report) }
+            }
+
+            StatisticsSection.REVIEWS -> {
+                val reviewed = report.reviews.closedDays + report.reviews.skippedDays > 0
+                if (reviewed) item(key = "reviews") { ReviewsSection(report) }
+            }
+        }
     }
-    item(key = "breakdown") { BreakdownSection(state, viewModel) }
-    item(key = "heatmap") {
-        SectionHeader(stringResource(Res.string.section_heatmap))
-        Card { HeatmapChart(report.heatmap) }
-    }
-    item(key = "focus") { FocusSection(report) }
-    item(key = "plan") { PlanSection(report) }
-    if (report.routines.isNotEmpty()) item(key = "routines") { RoutinesSection(report) }
-    if (!report.goals.isEmpty) item(key = "goals") { GoalsSection(report) }
-    if (report.reviews.closedDays + report.reviews.skippedDays > 0) item(key = "reviews") { ReviewsSection(report) }
 }
 
 @Composable

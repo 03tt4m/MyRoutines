@@ -120,4 +120,9 @@
     <string name="goals_row">Attivi %1$d, raggiunti nel periodo %2$d, lasciati %3$d</string>
     <string name="goals_completed">raggiunto</string>
     <string name="goals_changes">Ridimensionati %1$d, messi in pausa %2$d</string>
+    <string name="layout_customize">Personalizza</string>
+    <string name="layout_title">Sezioni delle statistiche</string>
+    <string name="layout_hint">I riquadri del riepilogo restano sempre in cima; una sezione senza dati nel periodo non compare comunque.</string>
+    <string name="layout_preset_full">Completa</string>
+    <string name="layout_preset_essential">Essenziale</string>
 </resources>

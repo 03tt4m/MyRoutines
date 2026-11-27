@@ -14,8 +14,8 @@ class StoreGoalDashboard(
         combine(store.observe(ORDER), store.observe(HIDDEN)) { order, hidden -> GoalDashboard.decode(order, hidden) }
 
     override suspend fun save(dashboard: GoalDashboard) {
-        store.put(ORDER, dashboard.encodeOrder())
-        store.put(HIDDEN, dashboard.encodeHidden())
+        store.put(ORDER, dashboard.layout.encodeOrder())
+        store.put(HIDDEN, dashboard.layout.encodeHidden())
     }
 
     companion object {

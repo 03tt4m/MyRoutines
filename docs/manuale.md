@@ -340,6 +340,8 @@ Sono calcolate su quello che hai registrato: timer, attività, routine, revision
 - Piano e realtà: tempo pianificato contro registrato, attività pianificate fatte, rimaste indietro, finite dopo la scadenza, precisione delle stime e dove hai sforato di più.
 - Routine, Obiettivi, Revisioni della giornata: riepiloghi del periodo.
 
+Personalizza, in alto a destra, sceglie quali sezioni vedere sotto i riquadri e in che ordine: frecce per spostarle, interruttore per mostrarle o nasconderle. Completa mostra tutto; Essenziale lascia Cosa emerge, Dove va il tempo, Piano e realtà e Obiettivi. La scelta arriva anche sugli altri dispositivi collegati. I riquadri restano sempre in cima, e una sezione senza dati nel periodo non compare comunque.
+
 ---
 
 ## 5. Strumenti

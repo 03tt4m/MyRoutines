@@ -1,34 +1,14 @@
 package it.matteopinna.myroutines.feature.goals.presentation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.LayoutPreset
+import it.matteopinna.myroutines.designsystem.component.SectionLayoutDialog
 import it.matteopinna.myroutines.feature.goals.domain.GoalDashboard
 import it.matteopinna.myroutines.feature.goals.domain.GoalDashboardPreset
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.domain.GoalWidget
 import it.matteopinna.myroutines.feature.goals.resources.Res
-import it.matteopinna.myroutines.feature.goals.resources.close
 import it.matteopinna.myroutines.feature.goals.resources.dashboard_hint
-import it.matteopinna.myroutines.feature.goals.resources.dashboard_move_down
-import it.matteopinna.myroutines.feature.goals.resources.dashboard_move_up
 import it.matteopinna.myroutines.feature.goals.resources.dashboard_not_here
 import it.matteopinna.myroutines.feature.goals.resources.dashboard_preset_essential
 import it.matteopinna.myroutines.feature.goals.resources.dashboard_preset_full
@@ -52,71 +32,20 @@ internal fun DashboardDialog(
     onChange: (GoalDashboard) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.dashboard_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    stringResource(Res.string.dashboard_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GoalDashboardPreset.entries.forEach { preset ->
-                        FilterChip(
-                            selected = dashboard.preset == preset,
-                            onClick = { onChange(GoalDashboard.of(preset)) },
-                            label = { Text(stringResource(preset.label())) },
-                        )
-                    }
-                }
-                dashboard.order.forEachIndexed { index, widget ->
-                    WidgetRow(
-                        widget = widget,
-                        shown = widget !in dashboard.hidden,
-                        appliesHere = widget.appliesTo(kind),
-                        canMoveUp = index > 0,
-                        canMoveDown = index < dashboard.order.lastIndex,
-                        onMove = { delta -> onChange(dashboard.moved(widget, delta)) },
-                        onToggle = { onChange(dashboard.toggled(widget)) },
-                    )
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) } },
+    val notHere = stringResource(Res.string.dashboard_not_here)
+    SectionLayoutDialog(
+        title = stringResource(Res.string.dashboard_title),
+        hint = stringResource(Res.string.dashboard_hint),
+        layout = dashboard.layout,
+        presets =
+            GoalDashboardPreset.entries.map {
+                LayoutPreset(stringResource(it.label()), GoalDashboard.of(it).layout)
+            },
+        label = { stringResource(it.label()) },
+        note = { if (it.appliesTo(kind)) null else notHere },
+        onChange = { onChange(GoalDashboard(it)) },
+        onDismiss = onDismiss,
     )
-}
-
-@Composable
-private fun WidgetRow(
-    widget: GoalWidget,
-    shown: Boolean,
-    appliesHere: Boolean,
-    canMoveUp: Boolean,
-    canMoveDown: Boolean,
-    onMove: (Int) -> Unit,
-    onToggle: () -> Unit,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(widget.label()), style = MaterialTheme.typography.bodyMedium)
-            if (!appliesHere) {
-                Text(
-                    stringResource(Res.string.dashboard_not_here),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        IconButton(onClick = { onMove(-1) }, enabled = canMoveUp) {
-            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(Res.string.dashboard_move_up))
-        }
-        IconButton(onClick = { onMove(1) }, enabled = canMoveDown) {
-            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(Res.string.dashboard_move_down))
-        }
-        Switch(checked = shown, onCheckedChange = { onToggle() })
-    }
 }
 
 private fun GoalDashboardPreset.label(): StringResource =
