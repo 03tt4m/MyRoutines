@@ -6,7 +6,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 
 ## Lavoro in corso
 
-- **ChatGPT Codex — PR #46, branch `codex/realtime-sync-signal`**: segnale facoltativo Firebase RTDB/SSE dopo gli upload Firestore; i peer attivi avviano il pull Firestore. In attesa di CI sul branch riallineato; prova manuale dopo la configurazione RTDB.
+- **ChatGPT Codex — PR #46, branch `codex/realtime-sync-signal`**: segnale facoltativo Firebase RTDB/SSE dopo gli upload Firestore; i peer attivi avviano il pull Firestore. CI verde (lint, desktop, Android); prova manuale dopo la configurazione RTDB.
 - **Claude Code**: step 9d e 22e integrati in #55–#57 (DB 19). Prossimo lavoro dichiarato: revoca dispositivi e timer multi-dispositivo, dopo la chiusura di #46; coordinamento in `docs/requirements/implementation-map-v0.3.md`.
 
 ## Fatto (su main)

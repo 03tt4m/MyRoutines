@@ -35,7 +35,7 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 
 ## Lavoro Codex in corso
 
-- **PR #46 — segnale realtime per la sync:** branch `codex/realtime-sync-signal`, allineata a `main` e in verifica. Firebase RTDB/SSE trasporta solo l'invalidazione; Firestore resta autorevole e la sync periodica resta il fallback. CI del nuovo head da attendere. La prova tra due dispositivi richiede l'URL RTDB configurato da Matteo.
+- **PR #46 — segnale realtime per la sync:** branch `codex/realtime-sync-signal`, allineata a `main`. Firebase RTDB/SSE trasporta solo l'invalidazione; Firestore resta autorevole e la sync periodica resta il fallback. CI verde su lint, desktop e Android. La prova tra due dispositivi richiede l'URL RTDB configurato da Matteo.
 - **Lavori Codex integrati:** provenienza Inbox e baseline v0.3 in PR #44; notifiche individuali di ritardo in PR #43. Le prove manuali Android sono elencate in `docs/STATO.md`.
 
 ## Stato del lavoro Claude
