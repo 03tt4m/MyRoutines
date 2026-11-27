@@ -105,10 +105,11 @@ class SyncTestDevice(
     val database = MyRoutinesDatabase(driver)
     private var counter = 0
     private val ids = IdGenerator { "$name-${++counter}" }
-    private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
+    val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
     val rows = DeviceIdentityFactory.syncRows(database, driver, ids, clock, dispatchers, setOf("home.start_page"))
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
-    val engine = SyncEngine(rows, tokens, cloud, DeviceDescription(name, "Test"), dispatchers, clock)
+    val deviceDescription = DeviceDescription(name, "Test")
+    val engine = SyncEngine(rows, tokens, cloud, deviceDescription, dispatchers, clock)
 
     fun createProject(id: String, name: String, record: Boolean = true) {
         val now = clock.millis

@@ -482,6 +482,7 @@ Percorso: Impostazioni > Account e sincronizzazione.
 
 - Facoltativa. Senza accesso niente esce dal dispositivo e ogni dispositivo ha dati propri.
 - Con l'accesso Google le modifiche partono pochi secondi dopo, e ogni 10 minuti l'app controlla cosa è cambiato sugli altri dispositivi. Su Android controlla anche quando riapri l'app.
+- Android, app chiusa: ogni mezz'ora circa il telefono sincronizza da solo, se c'è rete e la batteria non è in riserva. Le modifiche fatte con i widget partono appena torna la rete, senza riaprire l'app. Il sistema può spostare i controlli quando il telefono è fermo o in risparmio energetico.
 - Offline lavori come sempre: le modifiche restano in coda e partono quando torna la rete.
 - Al primo accesso i dati già presenti si uniscono a quelli del cloud, senza cancellare niente.
 - Se lo stesso elemento cambia su due dispositivi vince la modifica più recente. L'altra finisce in Versioni messe da parte, da dove puoi ripristinarla.
@@ -510,7 +511,6 @@ Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su f
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
 - Attività: restano per dopo le ricorrenze condizionali e le dipendenze condizionali.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.
-- Sincronizzazione in background su Android ad app chiusa: le modifiche fatte dai widget partono quando riapri l'app.
 - Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso.
 
 Lo stato aggiornato del progetto è in `docs/STATO.md`.
