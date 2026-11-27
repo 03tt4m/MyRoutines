@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-26. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 12 (ultima migrazione `11.sqm`).
+Aggiornato: 2026-11-27. Versione: 0.1.0-alpha.2 (release da lanciare, vedi `docs/release.md`). Database: versione 13 (ultima migrazione `12.sqm`).
 
 Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. Si aggiorna a ogni merge.
 
@@ -28,6 +28,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 17 | Android: widget Oggi, Timer e Annota, riquadri Impostazioni rapide (Timer, Focus, Annota), scorciatoie statiche e dinamiche, condivisione verso l'Inbox (RemoteViews, nessuna nuova dipendenza) | #25 | 12 |
 | 18 | Windows: scorciatoie globali, avvio con il sistema, chiusura configurabile, mini finestra (ADR 0005) | #26 | 12 |
 | 19 | Interazioni e accessibilità: selezione multipla e azioni in blocco, swipe su Android, drag nel calendario e nel Planner, scorciatoie da tastiera, Riduci movimento, contrasti verificati da test | #28 | 12 |
+| 21 | Sync cloud (`shared/sync`, ADR 0007): Firebase Auth e Firestore via REST, righe intere con merge LWW, versioni perse in `sync_conflict`, accesso Google (Credential Manager, loopback PKCE), sessione in Keystore/DPAPI, impostazioni condivise, Impostazioni > Account e sincronizzazione | #36 | 13 |
 | 20 | Rilascio: workflow `release.yml` (APK firmato, MSI, zip portatile, note dal CHANGELOG), frammenti di changelog (`changelog.d/`), `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
@@ -36,8 +37,9 @@ Step autonomi: nessuno. Il prossimo rilascio (alpha.2) parte quando Matteo crea 
 
 Step che richiedono Matteo:
 
-- Sync: progetto Firebase Spark e credenziali per il PoC (§17-18). Mai Blaze, mai Cloud Functions.
-- Google Calendar: client OAuth (§8, §14).
+- Google Calendar: i client OAuth ci sono già (secret `MYROUTINES_GOOGLE_DESKTOP_*` verificati dal workflow "Verifica Firebase"); resta lo step di integrazione (§8, §14).
+
+Seguiti della sync (ADR 0007, "Conseguenze"): timer multi-device in tempo reale, sync in background su Android (WorkManager), revoca remota dei dispositivi, merge per campo, cifratura end-to-end da valutare.
 
 Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
@@ -69,6 +71,8 @@ Parti della spec §3 rimandate dallo step 13 (ADR 0006): ricorrenze condizionali
 - Ambiente cloud: `scripts/cloud-setup.sh` va incollato in Project settings, ambiente, setup script. Installa SDK Android e un mirror Maven (`maven-central.storage-download.googleapis.com`) per i 429 di Maven Central. Dopo, `./gradlew :apps:android:assembleDebug` funziona in locale.
 
 ## Test manuali pendenti (Matteo)
+
+- Step 21 (serve l'APK firmato della release, non quello debug della CI): accesso Google su Android e Windows, prima sync con dati già presenti, modifica su un dispositivo e arrivo sull'altro, modifica offline e invio al ritorno della rete, conflitto (stesso elemento cambiato sui due dispositivi) e Ripristina, Esci e nuovo accesso, elenco dei dispositivi.
 
 - Step 12: promemoria Android ad app chiusa e schermo spento, dopo un riavvio, azioni Completa e Rinvia dalla notifica; toast e suono dalla tray su Windows.
 - Step 13: ripetizione di un'attività (completa, annulla, salta, non ripetere più), conferma su un'attività bloccata, riquadro del ritardo in Oggi, impostazione "Spostale da sole" alla prima apertura del giorno.
