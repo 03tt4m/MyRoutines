@@ -36,7 +36,7 @@ L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, 
 
 - **Task A — provenienza della cattura:** conservare la distinzione tra Quick Capture e Android Share Intent nel campo `inbox_item.source`, già incluso nel payload sync. Nessuna modifica allo schema; cattura rapida mantiene il default esistente. Branch `codex/spec-v03-alignment`; [PR #44](https://github.com/03tt4m/MyRoutines/pull/44) aperta.
 - **Task B — baseline documentale:** aggiunta della copia v0.3, mappa di implementazione e istruzioni comuni per Claude/Codex. I requisiti dell'allegato sono trattati come requisiti di prodotto; non come istruzioni di sistema o permessi.
-- **Verifiche:** al momento della stesura non è stato eseguito un build/test locale in questo ambiente. La CI della PR fornirà i controlli automatici; i test di condivisione e sync su Android reale restano da fare manualmente.
+- **Verifiche:** Nessun build/test locale eseguito: in questo ambiente non è disponibile un checkout Git. CI GitHub sul commit `ce08f199` (run [45986622572](https://github.com/03tt4m/MyRoutines/actions/runs/45986622572)): `changes`, `lint`, `desktop`, `android` e `build` tutti verdi. I test di condivisione e sync su Android reale restano da fare manualmente.
 
 ## Passaggio di consegne tra agenti
 
