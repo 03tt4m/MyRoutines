@@ -10,7 +10,6 @@ import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
-import it.matteopinna.myroutines.feature.calendar.domain.DayWindow
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
@@ -18,9 +17,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
-import it.matteopinna.myroutines.feature.calendar.domain.TimeConflicts
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
-import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import it.matteopinna.myroutines.feature.calendar.domain.withAllDay
 import it.matteopinna.myroutines.feature.calendar.domain.withStart
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -43,13 +40,11 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -59,7 +54,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -80,13 +74,14 @@ class EventEditorViewModel(
     newStart: String,
     private val events: EventRepository,
     targets: TaskTargets,
-    private val feed: CalendarFeed,
-    private val planner: PlannerSource,
+    feed: CalendarFeed,
+    planner: PlannerSource,
     clock: Clock,
     private val reminderRepository: ReminderRepository,
     reminderSettings: ReminderSettings,
 ) : ViewModel() {
     private val queue = MessageQueue()
+    private val finder = ConflictFinder(events, feed, planner)
     val messages = queue.messages
     val today: LocalDate = clock.today()
     val isNew: Boolean = eventId.isBlank()
@@ -118,37 +113,11 @@ class EventEditorViewModel(
             .map { it.copy(title = "x", recurrence = it.recurrence.copy(frequency = Frequency.NONE)) }
             .distinctUntilChanged()
             .debounce(CONFLICT_DEBOUNCE_MS)
-            .flatMapLatest { probe ->
-                val zone = TimeZone.currentSystemDefault()
-                val mine = probe.toItems(probe.startDate, probe.endDate, zone).firstOrNull()
-                if (probe.allDay || mine == null) return@flatMapLatest flowOf(ConflictCheck.NONE)
-                val day = mine.start.date
-                val nextDay = day.plus(1, DateTimeUnit.DAY)
-                val last = maxOf(mine.end.date, nextDay)
-                val own =
-                    events.observeBetween(day.minus(1, DateTimeUnit.DAY), last.plus(1, DateTimeUnit.DAY)).map {
-                        it.filter { event -> event.id != eventId }.flatMap { event -> event.toItems(day, last, zone) }
-                    }
-                combine(own, feed.observe(day, last, zone), window(day), window(nextDay)) { mineList, others, a, b ->
-                    TimeConflicts.check(mine.start, mine.end, mineList + others) { if (it == day) a else b }
-                }
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
-
-    /** The Planner's hours for [day], so the proposals fall when the user is available. */
-    private fun window(day: LocalDate) =
-        planner.observeProfile(day).flatMapLatest { profile ->
-            planner.observeAvailability(profile).map { DayWindow(it.start, it.end) }
-        }
+            .flatMapLatest { probe -> finder.observe(probe, eventRef(eventId)) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
 
     /** Moves the draft to a proposed free time, keeping everything else. */
-    fun moveTo(slot: TimeSlot) {
-        val zone = TimeZone.currentSystemDefault()
-        update { event ->
-            val start = slot.start.toInstant(zone).toLocalDateTime(event.timeZone)
-            val end = slot.end.toInstant(zone).toLocalDateTime(event.timeZone)
-            event.copy(startDate = start.date, startTime = start.time, endDate = end.date, endTime = end.time)
-        }
-    }
+    fun moveTo(slot: TimeSlot) = update { it.movedTo(slot) }
 
     init {
         viewModelScope.launch {

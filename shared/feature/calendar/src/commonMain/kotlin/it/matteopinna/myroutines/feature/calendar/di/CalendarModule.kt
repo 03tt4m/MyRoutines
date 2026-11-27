@@ -43,6 +43,6 @@ val calendarModule =
             EventEditorViewModel(eventId, occurrence, newStart, get(), get(), get(), get(), get(), get(), get())
         }
         viewModel { (eventId: String, calendarId: String, newStart: String) ->
-            GoogleEventEditorViewModel(eventId, calendarId, newStart, get(), get())
+            GoogleEventEditorViewModel(eventId, calendarId, newStart, get(), get(), get(), get(), get())
         }
     }

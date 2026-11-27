@@ -5,26 +5,38 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
+import it.matteopinna.myroutines.feature.calendar.domain.ConflictSeverity
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
+import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.isMovable
 import it.matteopinna.myroutines.feature.calendar.domain.movedBy
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.event_moved
+import it.matteopinna.myroutines.feature.calendar.resources.event_moved_over
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** Moves an event after a drag or an accessibility action and offers "Annulla". Shared by Calendar and Planner. */
+/**
+ * Moves an event after a drag or an accessibility action and offers "Annulla". Shared by Calendar and Planner.
+ * A move onto an appointment, a Google event or a trip says so in the message (spec §8 conflicts), so the
+ * user can undo it; lighter overlaps keep the plain message.
+ */
 internal class EventMover(
     private val events: EventRepository,
     private val google: GoogleEventRepository,
+    feed: CalendarFeed,
+    planner: PlannerSource,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
 ) {
+    private val finder = ConflictFinder(events, feed, planner)
+
     fun move(item: CalendarItem, days: Int, minutes: Int) {
         if (!item.isMovable || (days == 0 && minutes == 0)) return
         when (val ref = item.ref) {
@@ -48,9 +60,9 @@ internal class EventMover(
             val saved = google.update(ref.id, after)
             if (saved is Outcome.Success) {
                 queue.send(
-                    UserMessage(Res.string.event_moved, undo = {
+                    movedMessage(after, googleRef(ref.id)) {
                         scope.launch { queue.reportFailure(google.update(ref.id, before.event)) }
-                    }),
+                    },
                 )
             } else {
                 queue.reportFailure(saved)
@@ -70,11 +82,27 @@ internal class EventMover(
             }
             val saved = events.save(after)
             if (saved is Outcome.Success) {
-                queue.send(UserMessage(Res.string.event_moved, undo = { restore(before) }))
+                queue.send(movedMessage(after, eventRef(ref.id)) { restore(before) })
             } else {
                 queue.reportFailure(saved)
             }
         }
+    }
+
+    private suspend fun movedMessage(
+        moved: CalendarEvent,
+        isSelf: (ItemRef) -> Boolean,
+        undo: () -> Unit,
+    ): UserMessage {
+        val serious =
+            finder
+                .observe(moved, isSelf)
+                .first()
+                .conflicts
+                .filter { it.severity == ConflictSeverity.SERIOUS }
+        if (serious.isEmpty()) return UserMessage(Res.string.event_moved, undo = undo)
+        val titles = serious.map { it.title }.distinct().joinToString(", ")
+        return UserMessage(Res.string.event_moved_over, args = listOf(titles), undo = undo)
     }
 
     private fun restore(before: CalendarEvent) {

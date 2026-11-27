@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -96,12 +97,13 @@ class CalendarViewModel(
     events: EventRepository,
     feed: CalendarFeed,
     google: GoogleEventRepository,
+    planner: PlannerSource,
     private val settings: KeyValueStore,
     private val clock: Clock,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val mover = EventMover(events, google, queue, viewModelScope)
+    private val mover = EventMover(events, google, feed, planner, queue, viewModelScope)
     private val view = MutableStateFlow<CalendarView?>(null)
     private val anchor = MutableStateFlow(clock.today())
     private val hidden = MutableStateFlow<Set<CalendarLayer>>(emptySet())

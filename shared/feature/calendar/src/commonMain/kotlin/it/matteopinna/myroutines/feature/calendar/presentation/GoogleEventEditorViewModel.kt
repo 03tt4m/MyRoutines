@@ -8,10 +8,15 @@ import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
+import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
+import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
+import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
 import it.matteopinna.myroutines.feature.calendar.domain.withAllDay
 import it.matteopinna.myroutines.feature.calendar.domain.withSeriesStart
 import it.matteopinna.myroutines.feature.calendar.domain.withStart
@@ -19,10 +24,17 @@ import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.error_end
 import it.matteopinna.myroutines.feature.calendar.resources.error_title
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,14 +51,19 @@ import kotlin.time.Duration.Companion.hours
  * A Google Calendar event: an existing one by local id ([eventId]), or a new one in [newCalendarId] starting
  * at [newStart] (ISO date-time). Saved locally at once; the calendar sync sends it to Google.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class GoogleEventEditorViewModel(
     private val eventId: String,
     private val newCalendarId: String,
     newStart: String,
     private val repository: GoogleEventRepository,
+    events: EventRepository,
+    feed: CalendarFeed,
+    planner: PlannerSource,
     clock: Clock,
 ) : ViewModel() {
     private val queue = MessageQueue()
+    private val finder = ConflictFinder(events, feed, planner)
     val messages = queue.messages
     val today: LocalDate = clock.today()
     val isNew: Boolean = eventId.isBlank()
@@ -118,6 +135,23 @@ class GoogleEventEditorViewModel(
         }
     }
 
+    /**
+     * What the draft overlaps and free times to move it to, as in the editor of the app's own events
+     * (spec §8 conflicts). The event itself does not count; all-day drafts never clash.
+     */
+    @OptIn(FlowPreview::class)
+    val conflicts: StateFlow<ConflictCheck> =
+        mutableDraft
+            .filterNotNull()
+            .map { it.copy(title = "x", recurrence = Recurrence.NONE) }
+            .distinctUntilChanged()
+            .debounce(CONFLICT_DEBOUNCE_MS)
+            .flatMapLatest { probe -> finder.observe(probe, googleRef(eventId)) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
+
+    /** Moves the draft to a proposed free time, keeping everything else. */
+    fun moveTo(slot: TimeSlot) = update { it.movedTo(slot) }
+
     fun setTargetCalendar(calendarId: String) {
         mutableTargetCalendar.value = calendarId
     }
@@ -172,5 +206,6 @@ class GoogleEventEditorViewModel(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
+        const val CONFLICT_DEBOUNCE_MS = 150L
     }
 }
