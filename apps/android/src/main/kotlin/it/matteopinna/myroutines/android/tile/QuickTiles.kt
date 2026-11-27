@@ -6,6 +6,7 @@ import android.service.quicksettings.TileService
 import it.matteopinna.myroutines.android.R
 import it.matteopinna.myroutines.android.quick.QuickActions
 import it.matteopinna.myroutines.android.quick.QuickIntents
+import it.matteopinna.myroutines.feature.tasks.domain.InboxSource
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
@@ -137,5 +138,5 @@ class CaptureTileService : QuickTileService() {
             ),
         )
 
-    override fun onClick() = startActivityAndCollapse(QuickIntents.capture(this))
+    override fun onClick() = startActivityAndCollapse(QuickIntents.capture(this, InboxSource.ANDROID_QUICK_SETTINGS))
 }
