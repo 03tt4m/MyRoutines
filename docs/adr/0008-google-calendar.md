@@ -57,4 +57,5 @@ API Google Calendar gratuita; la quota del progetto (milioni di richieste al gio
 
 - Il consenso in modalità Testing scade dopo 7 giorni (documentazione Google): per l'uso continuo il progetto va pubblicato "In production" senza verifica (`docs/setup-account.md` §3.3).
 - Su Android serve la firma registrata nel progetto Google: con gli APK debug della CI l'autorizzazione fallisce.
-- Rimandati: drag degli eventi Google, modifica di una serie intera, spostamento tra calendari, copia degli eventi interni su Google (regole per entità, categoria e progetto), routine sul calendario Google, sync ad app chiusa, gravità dei conflitti di orario con proposte alternative.
+- Drag (dal 2026-11-27, step 22b): solo eventi modificabili senza invitati, con dettagli visibili; passa dalla stessa `update` dell'editor, quindi cache e coda di invio. Gli eventi con invitati si spostano dalla scheda, che chiede conferma.
+- Rimandati: modifica di una serie intera, spostamento tra calendari, copia degli eventi interni su Google (regole per entità, categoria e progetto), routine sul calendario Google, sync ad app chiusa, gravità dei conflitti di orario con proposte alternative.

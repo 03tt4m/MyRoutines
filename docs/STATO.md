@@ -6,6 +6,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 
 # Lavoro in corso
 
+- **Claude** — branch `claude/project-thread-i4eh1n`: step 22b, eventi Google trascinabili in Calendario e Planner (seguito ADR 0008).
 - **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; manuale e frammento di changelog sono aggiornati. CI verde su lint, desktop e Android; verifica manuale su Android ancora da fare.
 
 ## Fatto (su main)
@@ -37,6 +38,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 9b | Obiettivi: Giorni di fila, Risultato misurato (anche %), Insieme con sotto-obiettivi (tutti o almeno N, un livello), collegamento per tag | #41 | 14 |
 | 21b | Sync in background su Android: WorkManager periodico (30 min) e una tantum con la coda piena, `SyncScheduler`/`SyncWorker` in `shared/sync`, `SyncCoordinator.syncOnce()` (ADR 0007) | #40 | 13 |
 | 22 | Google Calendar (ADR 0008): accesso per dispositivo (AuthorizationClient su Android, loopback PKCE con refresh token DPAPI su Windows), cache `google_calendar`/`google_event` fuori da sync e backup, download incrementale e coda di invio, conflitti messi da parte, eventi in Calendario, Oggi, Planner e Settimana, privacy e Nel Planner per calendario, nessun calendario modificabile finché l'utente non lo abilita, Impostazioni > Google Calendar | #47 | 15 |
+| 9c | Obiettivi nel Planner: le attività aperte collegate a un obiettivo A rischio o Fuori strada salgono nel punteggio (+25/+15) e il Perché dice quale obiettivo aiutano. Contratto `GoalSignals` in `shared/core` (ADR 0002) | #49 | 15 |
 | 20 | Rilascio: workflow `release.yml` (APK firmato, MSI, zip portatile, note dal CHANGELOG), frammenti di changelog (`changelog.d/`), `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
@@ -55,7 +57,7 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
 - Criteri AND/OR annidati su più livelli; livelli bonus e massimo.
 - Collegamenti per modelli, regole automatiche di collegamento; tappe condizionali.
-- Integrazione con Planner (blocchi per gli obiettivi a rischio); widget personalizzabili della dashboard.
+- Integrazione con Planner: blocchi dedicati per gli obiettivi senza attività aperte (il fattore di punteggio è fatto, step 9c); widget personalizzabili della dashboard.
 
 Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole composte, dipendenze condizionali, occorrenze in anticipo per le serie dal completamento.
 
@@ -94,6 +96,7 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 - Step 13: ripetizione di un'attività (completa, annulla, salta, non ripetere più), conferma su un'attività bloccata, riquadro del ritardo in Oggi, impostazione "Spostale da sole" alla prima apertura del giorno.
 - Step 17 (Android): widget Oggi (spunta di un'attività, numero di righe al ridimensionamento), widget Timer (avvia Focus e cronometro, pausa, riprendi, ferma, tempo che scorre) e Annota; riquadri Timer, Focus e Annota nelle Impostazioni rapide; scorciatoie dal launcher (Annota, Cronometro, un Focus per preset, build debug compresa); condivisione di testo e link da un'altra app verso l'Inbox.
 - Step 18 (Windows): scorciatoie globali e rilevamento dei conflitti, avvio con il sistema (completo, tray, spento), chiusura configurabile, mini finestra di cattura e timer. Non provato su Windows reale.
+- Step 9c: nel Planner, con un obiettivo A rischio collegato a un progetto o tag, le attività collegate salgono e Perché mostra "Aiuta un obiettivo a rischio (titolo)".
 - Step 19: selezione multipla e azioni in blocco con annulla, swipe sulle righe su Android, drag di eventi e blocchi nel calendario e nel Planner, Ctrl+1..9, Ctrl+Z, Ctrl+/, lettore di schermo (TalkBack e Narrator), Riduci movimento.
 
 ## Manuale d'uso

@@ -167,6 +167,9 @@ internal class SqlGoogleEventRepository(
             color = calendar_color.toInt(),
             recurring = recurring_id != null,
             location = if (privacy == PRIVACY_FULL) location else "",
+            editable =
+                privacy == PRIVACY_FULL && writable == 1L && access_role in WRITER_ROLES && can_edit == 1L &&
+                    guests == 0L,
         )
     }
 

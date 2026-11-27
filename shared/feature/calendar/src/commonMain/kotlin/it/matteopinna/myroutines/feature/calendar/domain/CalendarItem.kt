@@ -85,6 +85,8 @@ data class CalendarItem(
     val recurring: Boolean = false,
     val hardDeadline: Boolean = false,
     val location: String = "",
+    /** A Google event the app may move without asking: writable calendar, no guests, details visible. */
+    val editable: Boolean = false,
 ) {
     fun touches(day: LocalDate): Boolean {
         if (allDay) return day in start.date..end.date

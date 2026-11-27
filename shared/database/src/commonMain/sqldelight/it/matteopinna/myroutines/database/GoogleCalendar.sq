@@ -92,7 +92,7 @@ deleteAllCalendars:
 DELETE FROM google_calendar;
 
 selectEventsBetween:
-SELECT e.*, c.title AS calendar_title, c.color AS calendar_color, c.privacy, c.in_planner
+SELECT e.*, c.title AS calendar_title, c.color AS calendar_color, c.privacy, c.in_planner, c.access_role, c.writable
 FROM google_event e JOIN google_calendar c ON c.id = e.calendar_id
 WHERE c.selected = 1 AND c.removed_at IS NULL AND e.pending IS NOT 'DELETE'
   AND e.start_at < :to AND e.end_at > :from;

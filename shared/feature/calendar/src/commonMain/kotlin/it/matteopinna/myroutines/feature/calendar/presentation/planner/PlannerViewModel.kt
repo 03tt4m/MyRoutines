@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.PLAN_BUSY_TYPES
@@ -98,13 +99,14 @@ private data class DayData(
 class PlannerViewModel(
     private val events: EventRepository,
     feed: CalendarFeed,
+    google: GoogleEventRepository,
     private val source: PlannerSource,
     private val clock: Clock,
     goals: GoalSignals,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val mover = EventMover(events, queue, viewModelScope)
+    private val mover = EventMover(events, google, queue, viewModelScope)
     private val day = MutableStateFlow(clock.today())
     private val excluded = MutableStateFlow<Set<String>>(emptySet())
     private val replanDismissed = MutableStateFlow(false)
