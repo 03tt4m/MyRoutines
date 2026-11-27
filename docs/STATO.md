@@ -6,7 +6,6 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 
 # Lavoro in corso
 
-- **Claude** — branch `claude/project-thread-i4eh1n`: step 22b, eventi Google trascinabili in Calendario e Planner (seguito ADR 0008).
 - **ChatGPT Codex** — branch `codex/overdue-notification`: notifica giornaliera dedicata alle singole attività in ritardo, con collegamento diretto all'attività. Il riepilogo esistente resta disponibile; manuale e frammento di changelog sono aggiornati. CI verde su lint, desktop e Android; verifica manuale su Android ancora da fare.
 
 ## Fatto (su main)
@@ -39,6 +38,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 | 21b | Sync in background su Android: WorkManager periodico (30 min) e una tantum con la coda piena, `SyncScheduler`/`SyncWorker` in `shared/sync`, `SyncCoordinator.syncOnce()` (ADR 0007) | #40 | 13 |
 | 22 | Google Calendar (ADR 0008): accesso per dispositivo (AuthorizationClient su Android, loopback PKCE con refresh token DPAPI su Windows), cache `google_calendar`/`google_event` fuori da sync e backup, download incrementale e coda di invio, conflitti messi da parte, eventi in Calendario, Oggi, Planner e Settimana, privacy e Nel Planner per calendario, nessun calendario modificabile finché l'utente non lo abilita, Impostazioni > Google Calendar | #47 | 15 |
 | 9c | Obiettivi nel Planner: le attività aperte collegate a un obiettivo A rischio o Fuori strada salgono nel punteggio (+25/+15) e il Perché dice quale obiettivo aiutano. Contratto `GoalSignals` in `shared/core` (ADR 0002) | #49 | 15 |
+| 22b | Eventi Google trascinabili in Calendario e Planner: solo calendari modificabili, eventi senza invitati e con dettagli visibili; passa dalla coda di invio come l'editor, con Annulla (ADR 0008) | #50 | 15 |
 | 20 | Rilascio: workflow `release.yml` (APK firmato, MSI, zip portatile, note dal CHANGELOG), frammenti di changelog (`changelog.d/`), `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
 ## Da fare
@@ -49,7 +49,7 @@ Step che richiedono Matteo:
 
 - Google Calendar per l'uso continuo: pubblicare la schermata di consenso "In production" (`docs/setup-account.md` §3.3, altrimenti il consenso scade dopo 7 giorni) e controllare che Google Calendar API sia abilitata nel progetto.
 
-Seguiti di Google Calendar (ADR 0008): drag degli eventi Google, modifica di serie intere, spostamento tra calendari, copia degli eventi interni su Google con regole per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
+Seguiti di Google Calendar (ADR 0008): modifica di serie intere, spostamento tra calendari, copia degli eventi interni su Google con regole per entità/categoria/progetto, aggiornamento ad app chiusa, proposte alternative ai conflitti di orario.
 
 Seguiti della sync (ADR 0007, "Conseguenze"): timer multi-device in tempo reale, revoca remota dei dispositivi, merge per campo, cifratura end-to-end da valutare.
 
@@ -97,6 +97,7 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 - Step 17 (Android): widget Oggi (spunta di un'attività, numero di righe al ridimensionamento), widget Timer (avvia Focus e cronometro, pausa, riprendi, ferma, tempo che scorre) e Annota; riquadri Timer, Focus e Annota nelle Impostazioni rapide; scorciatoie dal launcher (Annota, Cronometro, un Focus per preset, build debug compresa); condivisione di testo e link da un'altra app verso l'Inbox.
 - Step 18 (Windows): scorciatoie globali e rilevamento dei conflitti, avvio con il sistema (completo, tray, spento), chiusura configurabile, mini finestra di cattura e timer. Non provato su Windows reale.
 - Step 9c: nel Planner, con un obiettivo A rischio collegato a un progetto o tag, le attività collegate salgono e Perché mostra "Aiuta un obiettivo a rischio (titolo)".
+- Step 22b: trascinare un evento Google modificabile senza invitati (arriva su Google, Annulla lo rimette); uno con invitati non si trascina; di una serie si sposta solo l'occorrenza.
 - Step 19: selezione multipla e azioni in blocco con annulla, swipe sulle righe su Android, drag di eventi e blocchi nel calendario e nel Planner, Ctrl+1..9, Ctrl+Z, Ctrl+/, lettore di schermo (TalkBack e Narrator), Riduci movimento.
 
 ## Manuale d'uso
