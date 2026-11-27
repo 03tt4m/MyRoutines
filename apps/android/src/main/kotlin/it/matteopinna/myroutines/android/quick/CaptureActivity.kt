@@ -41,13 +41,25 @@ class CaptureActivity : ComponentActivity() {
                 CaptureDialog(
                     onSave = { text ->
                         val context = applicationContext
-                        actions.launch { context.toast(capture(text), R.string.toast_capture_saved) }
+                        actions.launch { context.toast(capture(text, captureSource()), R.string.toast_capture_saved) }
                         finish()
                     },
                     onDismiss = ::finish,
                 )
             }
         }
+    }
+
+    private fun captureSource(): InboxSource =
+        when {
+            intent.action == ACTION_SHORTCUT_CAPTURE -> InboxSource.ANDROID_SHORTCUT
+            else -> InboxSource.values().firstOrNull { it.storedValue == intent.getStringExtra(EXTRA_SOURCE) }
+                ?: InboxSource.QUICK_CAPTURE
+        }
+
+    companion object {
+        const val EXTRA_SOURCE = "inbox_capture_source"
+        const val ACTION_SHORTCUT_CAPTURE = "it.matteopinna.myroutines.android.CAPTURE_SHORTCUT"
     }
 }
 
