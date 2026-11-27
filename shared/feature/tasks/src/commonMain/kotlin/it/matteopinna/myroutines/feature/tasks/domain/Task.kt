@@ -57,6 +57,11 @@ data class ChecklistItem(
     val done: Boolean,
 )
 
+enum class InboxSource(val storedValue: String) {
+    QUICK_CAPTURE("QUICK_CAPTURE"),
+    SHARE_INTENT("SHARE_INTENT"),
+}
+
 data class InboxItem(
     val id: String,
     val rawText: String,
