@@ -518,7 +518,7 @@ Percorso: Impostazioni > Google Calendar.
 
 - Facoltativo e per dispositivo: lo colleghi sul telefono, sul PC o su entrambi. Non dipende dall'account di sincronizzazione e gli eventi Google non passano dal cloud di MyRoutines: ogni dispositivo li prende direttamente da Google.
 - L'app chiede a Google due permessi: vedere l'elenco dei tuoi calendari e leggere e scrivere gli eventi. Scrive solo nei calendari che hai segnato Modificabile dall'app e in quello scelto per la copia degli eventi di MyRoutines.
-- Gli eventi stanno in una copia sul dispositivo: si vedono anche offline, e le modifiche fatte offline partono quando torna la rete. L'app controlla Google all'apertura, ogni 10 minuti mentre è aperta, pochi secondi dopo una tua modifica e, su Android, quando la riapri. Ad app chiusa non controlla.
+- Gli eventi stanno in una copia sul dispositivo: si vedono anche offline, e le modifiche fatte offline partono quando torna la rete. L'app controlla Google all'apertura, ogni 10 minuti mentre è aperta, pochi secondi dopo una tua modifica e, su Android, quando la riapri. Su Android controlla anche ad app chiusa, ogni mezz'ora circa, e manda appena torna la rete le modifiche rimaste da inviare; solo con rete e batteria non in riserva, e il sistema può spostare i controlli quando il telefono è fermo o in risparmio energetico. Così Oggi, il Planner e i widget mostrano gli eventi aggiornati e la copia su Google parte anche senza aprire l'app. Su Windows controlla finché l'app resta aperta o nel tray.
 - Scarica gli ultimi tre mesi e poco più di un anno in avanti.
 - Se un evento cambia sia nell'app sia su Google prima che l'app riesca a mandarlo, vince Google e la tua versione resta in Modifiche messe da parte.
 - Gli eventi Google non entrano nei backup e nella sincronizzazione di MyRoutines: dopo un ripristino o su un altro dispositivo si riscaricano da Google.
@@ -541,7 +541,7 @@ Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su f
 
 ## 11. Funzioni non ancora disponibili
 
-- Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; altrimenti si usa Google Calendar. La copia su Google vale per tutti gli eventi insieme, non per categoria o progetto. Ad app chiusa Google Calendar non si aggiorna e la copia non parte.
+- Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; altrimenti si usa Google Calendar. La copia su Google vale per tutti gli eventi insieme, non per categoria o progetto. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
 - Attività: restano per dopo le ricorrenze condizionali e le dipendenze condizionali.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.

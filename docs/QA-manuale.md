@@ -198,6 +198,7 @@ Per dispositivo; prova su **A firmato** e su **W**.
 - [ ] Libero/occupato: "libero" più chiaro e non toglie tempo.
 - [ ] Evento tutto il giorno su più giorni; fusi orari corretti.
 - [ ] Offline: gli eventi restano visibili.
+- [ ] 22i, A ad app chiusa: crea o cambia un evento su Google dal web, chiudi l'app (anche dai recenti) e aspetta circa 30-40 minuti con rete: riaprendo, l'evento è già aggiornato in Oggi e nel widget prima del controllo all'apertura (in Impostazioni > Google Calendar l'ultimo aggiornamento è di prima della riapertura). Cambia un evento Google nell'app offline, chiudi l'app, riattiva la rete: entro un minuto circa la modifica arriva su Google senza riaprire. Scollega Google Calendar: i controlli ad app chiusa si fermano.
 
 ### Scrittura (calendario Modificabile)
 - [ ] Crea (Nuovo → scegli Calendario), modifica, elimina, Annulla.
