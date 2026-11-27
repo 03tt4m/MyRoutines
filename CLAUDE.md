@@ -13,7 +13,9 @@ Regole fisse del progetto:
 - Local-first: ogni scrittura va in SQLite subito. Le modifiche da sincronizzare entrano in `sync_outbox` nella stessa transazione.
 - Ogni nuova tabella: UUID v7 come ID, timestamp in millisecondi UTC, soft delete dove serve.
 
-Prima di consegnare: `./gradlew spotlessApply desktopTest`, poi build Android e desktop.
+GitHub Actions è disattivato (minuti gratuiti esauriti): nessun workflow parte su push o PR, tutti sono solo `workflow_dispatch`. Non c'è CI. La verifica è locale, prima del merge, e l'esito va scritto nella descrizione della PR (comandi eseguiti, passati/falliti, cosa non eseguibile). Si unisce senza CI se la verifica locale è verde.
+
+Prima di consegnare (equivale al vecchio job CI): `./gradlew spotlessCheck` (o `spotlessApply`), `./gradlew -p build-logic test`, `./gradlew desktopTest`, `./gradlew :apps:desktop:createDistributable`, `./gradlew :apps:android:assembleDebug`. Non eseguibili su Linux: `:apps:desktop:packageMsi` (serve Windows + WiX; resta nel workflow Release manuale) e le prove su Windows/dispositivi, che restano test manuali di Matteo.
 
 Verifica in locale (ambiente cloud): se `ANDROID_HOME` è vuoto, esegui `scripts/cloud-setup.sh` (installa l'SDK Android e un mirror Maven contro i 429 di Maven Central; idempotente, `--warm` scarica anche le dipendenze). Poi:
 `./gradlew spotlessApply desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable --max-workers=2`.

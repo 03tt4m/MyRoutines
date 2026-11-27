@@ -6,7 +6,7 @@ Questo file è la fonte di verità per chi lavora sulla repo, persone o agenti. 
 
 ## Lavoro in corso
 
-- **ChatGPT Codex — PR #46, branch `codex/realtime-sync-signal`**: segnale facoltativo Firebase RTDB/SSE dopo gli upload Firestore; i peer attivi avviano il pull Firestore. CI verde (lint, desktop, Android); prova manuale dopo la configurazione RTDB.
+- **ChatGPT Codex — PR #46, branch `codex/realtime-sync-signal`**: segnale facoltativo Firebase RTDB/SSE dopo gli upload Firestore; i peer attivi avviano il pull Firestore. verificata in locale; prova manuale dopo la configurazione RTDB.
 - **Claude Code**: step 9d e 22e integrati in #55–#57 (DB 19). Prossimo lavoro dichiarato: revoca dispositivi e timer multi-dispositivo, dopo la chiusura di #46; coordinamento in `docs/requirements/implementation-map-v0.3.md`.
 
 ## Fatto (su main)
@@ -79,11 +79,19 @@ Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole comp
 - File condivisi dove i conflitti sono attesi e si risolvono facendo merge di main nel branch: `Destination.kt`, `DestinationContent.kt`, strings dell'app, `AppModule`, `settings.gradle.kts`.
 - `CHANGELOG.md` e questo file non si toccano nelle PR di funzionalità (erano la fonte dei conflitti): la voce di changelog è un frammento in `changelog.d/<tipo>-<argomento>.md`; questo file lo aggiorna chi coordina dopo il merge.
 - Un modulo feature non dipende da un altro (ADR 0002): legge le tabelle altrui dallo schema condiviso. Le scritture condivise stanno in `shared/database` (`ActivityLedger`, `TaskSync`).
-- Prima del merge: CI verde (`spotlessCheck`, `desktopTest`, build Android e desktop), frammento in `changelog.d/`.
+- Prima del merge: verifica locale verde (`spotlessCheck`, `desktopTest`, build Android e desktop, vedi sotto), esito nella descrizione della PR, frammento in `changelog.d/`. Nessuna CI.
 
 ## CI e verifica locale
 
-- CI (`.github/workflows/ci.yml`): `lint` (spotless, test di build-logic), `desktop` (desktopTest, distributable), `android` (APK debug) in parallelo. Il job `changes` salta quello che non serve nelle PR (solo `docs/`, `scripts/`, `*.md`; solo `apps/android` o solo `apps/desktop`); su main gira tutto. Il controllo da richiedere è `build`, che riassume gli altri: i job saltati contano come riusciti.
+- **GitHub Actions disattivato (2026-11-27, minuti gratuiti finiti).** `ci.yml`, `firebase-check.yml` e `release.yml` hanno solo `workflow_dispatch`: nessun trigger su push, PR o schedule. I workflow non sono stati cancellati; si possono rilanciare a mano da Actions, o riattivare i trigger quando i minuti tornano.
+- Verifica locale prima del merge, per Claude e Codex (equivale al job CI `lint` + `desktop` + `android`), da `./gradlew` con `--max-workers=2`:
+  1. `./gradlew spotlessCheck` (o `spotlessApply`)
+  2. `./gradlew -p build-logic test`
+  3. `./gradlew desktopTest`
+  4. `./gradlew :apps:desktop:createDistributable`
+  5. `./gradlew :apps:android:assembleDebug`
+  Se la PR tocca solo `docs/`, `scripts/` o `*.md` bastano i controlli pertinenti (nessuna build). Esiti e comandi vanno nella descrizione della PR; il merge avviene senza CI se tutto è verde.
+- Non eseguibile in locale su Linux: `:apps:desktop:packageMsi` (Windows + WiX; solo nel workflow Release, lanciato a mano) e ogni prova su Windows o dispositivi Android reali (test manuali di Matteo). Segnalarlo come non eseguito, non come passato.
 - Cache Gradle e build cache: scritte da main, lette dalle PR.
 - Ambiente cloud: `scripts/cloud-setup.sh` va incollato in Project settings, ambiente, setup script. Installa SDK Android e un mirror Maven (`maven-central.storage-download.googleapis.com`) per i 429 di Maven Central. Dopo, `./gradlew :apps:android:assembleDebug` funziona in locale.
 
