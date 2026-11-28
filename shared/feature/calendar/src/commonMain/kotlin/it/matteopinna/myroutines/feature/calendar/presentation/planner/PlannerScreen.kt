@@ -160,7 +160,7 @@ fun PlannerScreen(
             PageHeader(title = title)
             val current = state
             if (current != null) {
-                DayBar(current, viewModel)
+                DayBar(current, viewModel::goToday, { viewModel.shiftDay(-1) }, { viewModel.shiftDay(1) })
                 ProfileRow(current.profile, viewModel::setProfile, onEditAvailability = { editingAvailability = true })
                 SituationRow(current.situation, viewModel::setSituation)
                 Summary(
@@ -238,16 +238,16 @@ fun PlannerScreen(
 }
 
 @Composable
-private fun DayBar(state: PlannerUiState, viewModel: PlannerViewModel) {
+private fun DayBar(state: PlannerUiState, onToday: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(onClick = viewModel::goToday) { Text(stringResource(Res.string.go_today)) }
-        IconButton(onClick = { viewModel.shiftDay(-1) }) {
+        OutlinedButton(onClick = onToday) { Text(stringResource(Res.string.go_today)) }
+        IconButton(onClick = onPrev) {
             Icon(
                 Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
                 contentDescription = stringResource(Res.string.go_previous),
             )
         }
-        IconButton(onClick = { viewModel.shiftDay(1) }) {
+        IconButton(onClick = onNext) {
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = stringResource(Res.string.go_next))
         }
         Text(
