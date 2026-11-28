@@ -11,6 +11,7 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -42,17 +43,26 @@ fun SwipeActionRow(
 ) {
     val currentStart by rememberUpdatedState(start)
     val currentEnd by rememberUpdatedState(end)
-    val state =
-        rememberSwipeToDismissBoxState(
-            confirmValueChange = { value ->
-                when (value) {
-                    SwipeToDismissBoxValue.StartToEnd -> currentStart?.onTrigger?.invoke()
-                    SwipeToDismissBoxValue.EndToStart -> currentEnd?.onTrigger?.invoke()
-                    SwipeToDismissBoxValue.Settled -> Unit
-                }
-                false
-            },
-        )
+    val state = rememberSwipeToDismissBoxState()
+    // The box snaps back after the action: no confirmValueChange (deprecated), the anchors are
+    // driven by the enable flags and the state is reset once the action has fired.
+    LaunchedEffect(state.currentValue) {
+        when (state.currentValue) {
+            SwipeToDismissBoxValue.StartToEnd -> {
+                currentStart?.onTrigger?.invoke()
+                state.snapTo(SwipeToDismissBoxValue.Settled)
+            }
+
+            SwipeToDismissBoxValue.EndToStart -> {
+                currentEnd?.onTrigger?.invoke()
+                state.snapTo(SwipeToDismissBoxValue.Settled)
+            }
+
+            SwipeToDismissBoxValue.Settled -> {
+                Unit
+            }
+        }
+    }
     SwipeToDismissBox(
         state = state,
         modifier = modifier,
