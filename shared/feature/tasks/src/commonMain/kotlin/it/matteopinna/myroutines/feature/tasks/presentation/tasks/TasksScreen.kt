@@ -122,7 +122,8 @@ fun TasksScreen(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= LIST_DETAIL_FROM
-        val board = state?.layout == TaskLayout.BOARD
+        // Board and timeline need the whole width; the list leaves room for the editor.
+        val fullWidth = state?.layout?.let { it != TaskLayout.LIST } == true
         val listWidth = minOf(maxWidth * 0.46f, LIST_MAX_WIDTH)
         val editorWidth = minOf(maxWidth * 0.4f, BOARD_EDITOR_WIDTH)
         val list: @Composable (Modifier) -> Unit = { listModifier ->
@@ -148,11 +149,20 @@ fun TasksScreen(
                 onDismissBatch = viewModel::dismissPreview,
                 onSwipeToggle = viewModel::toggleCompleted,
                 onDelete = viewModel::delete,
+                savedViewActions =
+                    SavedViewActions(viewModel::applySavedView, viewModel::saveCurrentView, viewModel::deleteSavedView),
+                timelineActions =
+                    TimelineActions(
+                        onOpen = { selectedId = it },
+                        onShift = viewModel::shiftTimeline,
+                        onToday = viewModel::timelineToday,
+                        onDays = viewModel::setTimelineDays,
+                    ),
                 modifier = listModifier,
             )
         }
-        if (wide && board) {
-            // The board takes the whole width; the editor opens beside it only while a task is open.
+        if (wide && fullWidth) {
+            // The board or timeline takes the whole width; the editor opens beside it only while a task is open.
             Row(Modifier.fillMaxSize()) {
                 list(Modifier.weight(1f).fillMaxHeight())
                 val id = selectedId
@@ -225,6 +235,8 @@ private fun TaskList(
     onDismissBatch: () -> Unit,
     onSwipeToggle: (Task) -> Unit,
     onDelete: (Task) -> Unit,
+    savedViewActions: SavedViewActions,
+    timelineActions: TimelineActions,
     modifier: Modifier = Modifier,
 ) {
     val selecting = state?.selection?.active == true
@@ -268,6 +280,8 @@ private fun TaskList(
             onStartSelecting = onStartSelecting,
             onSwipeToggle = onSwipeToggle,
             onDelete = onDelete,
+            savedViewActions = savedViewActions,
+            timelineActions = timelineActions,
             modifier = Modifier.fillMaxSize(),
         )
         if (state != null && selecting) {
@@ -306,11 +320,31 @@ private fun TaskListContent(
     onStartSelecting: () -> Unit,
     onSwipeToggle: (Task) -> Unit,
     onDelete: (Task) -> Unit,
+    savedViewActions: SavedViewActions,
+    timelineActions: TimelineActions,
     modifier: Modifier = Modifier,
 ) {
     val spacing = AppTheme.spacing
     val header: @Composable () -> Unit = {
-        ListHeader(title, state, onAdd, onView, onFilter, onFit, onGrouping, onLayout, onStartSelecting)
+        ListHeader(
+            title,
+            state,
+            onAdd,
+            HeaderActions(onView, onFilter, onFit, onGrouping, onLayout, onStartSelecting),
+            savedViewActions,
+        )
+    }
+    if (state != null && state.layout == TaskLayout.TIMELINE && !state.isEmpty) {
+        Column(modifier) {
+            Box(Modifier.padding(horizontal = spacing.pageHorizontal)) { header() }
+            TaskTimelineView(
+                state = state,
+                selectedId = selectedId,
+                actions = timelineActions,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            )
+        }
+        return
     }
     if (state != null && state.layout == TaskLayout.BOARD && !state.isEmpty) {
         Column(modifier) {
@@ -384,22 +418,30 @@ private fun TaskListContent(
     }
 }
 
+/** Callbacks of the header controls: view, filters, display and selection. */
+private class HeaderActions(
+    val onView: (TaskView) -> Unit,
+    val onFilter: (TaskFilter?) -> Unit,
+    val onFit: (FitFilter) -> Unit,
+    val onGrouping: (TaskGrouping) -> Unit,
+    val onLayout: (TaskLayout) -> Unit,
+    val onStartSelecting: () -> Unit,
+)
+
 @Composable
 private fun ListHeader(
     title: String,
     state: TasksUiState?,
     onAdd: (String) -> Unit,
-    onView: (TaskView) -> Unit,
-    onFilter: (TaskFilter?) -> Unit,
-    onFit: (FitFilter) -> Unit,
-    onGrouping: (TaskGrouping) -> Unit,
-    onLayout: (TaskLayout) -> Unit,
-    onStartSelecting: () -> Unit,
+    actions: HeaderActions,
+    savedViewActions: SavedViewActions,
 ) {
     Column {
         PageHeader(title = title) {
-            if (state != null && !state.isEmpty && !state.selection.active) {
-                TextButton(onClick = onStartSelecting) { Text(stringResource(Res.string.action_select)) }
+            // The timeline has no rows to pick, so no selection there.
+            val canSelect = state != null && !state.isEmpty && state.layout != TaskLayout.TIMELINE
+            if (canSelect && state?.selection?.active != true) {
+                TextButton(onClick = actions.onStartSelecting) { Text(stringResource(Res.string.action_select)) }
             }
         }
         CaptureField(
@@ -408,10 +450,15 @@ private fun ListHeader(
             onSubmit = onAdd,
             modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
         )
-        if (state != null && state.hasTasks) ViewRow(state.view, onView)
-        if (state != null) FilterRow(state, onFilter)
-        if (state != null) FitRow(state, onFit)
-        if (state != null && state.hasTasks) DisplayRow(state.grouping, state.layout, onGrouping, onLayout)
+        if (state != null && state.hasTasks) {
+            SavedViewsRow(state.savedViews, state.activeSavedView, savedViewActions)
+        }
+        if (state != null && state.hasTasks) ViewRow(state.view, actions.onView)
+        if (state != null) FilterRow(state, actions.onFilter)
+        if (state != null) FitRow(state, actions.onFit)
+        if (state != null && state.hasTasks) {
+            DisplayRow(state.grouping, state.layout, actions.onGrouping, actions.onLayout)
+        }
         Spacer(Modifier.height(AppTheme.spacing.cardGap))
     }
 }
