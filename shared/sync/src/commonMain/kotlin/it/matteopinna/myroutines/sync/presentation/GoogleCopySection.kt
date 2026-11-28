@@ -44,6 +44,7 @@ import it.matteopinna.myroutines.sync.resources.copy_off
 import it.matteopinna.myroutines.sync.resources.copy_remove
 import it.matteopinna.myroutines.sync.resources.copy_remove_text
 import it.matteopinna.myroutines.sync.resources.copy_remove_title
+import it.matteopinna.myroutines.sync.resources.copy_routines
 import it.matteopinna.myroutines.sync.resources.copy_timeout
 import it.matteopinna.myroutines.sync.resources.copy_title
 import it.matteopinna.myroutines.sync.resources.copy_up
@@ -91,6 +92,14 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
                     modifier = Modifier.weight(1f),
                 )
                 Switch(checked = state.blocks, onCheckedChange = viewModel::setBlocks)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(Res.string.copy_routines),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(checked = state.routines, onCheckedChange = viewModel::setRoutines)
             }
         }
         if (state.copies > 0) Hint(stringResource(Res.string.copy_count, state.copies.toInt()))

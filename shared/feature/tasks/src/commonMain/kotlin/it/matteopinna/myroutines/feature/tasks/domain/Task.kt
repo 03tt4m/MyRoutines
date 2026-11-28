@@ -30,6 +30,7 @@ data class Task(
     val originalDueDate: LocalDate? = null,
     val openStrict: Int = 0,
     val openRecommended: Int = 0,
+    val dependencyOperator: DependencyOperator = DependencyOperator.AND,
     /** Where it can be done and how much energy it takes (spec §3 Context/energy); null when not set. */
     val context: WorkContext? = null,
     val energy: Energy? = null,

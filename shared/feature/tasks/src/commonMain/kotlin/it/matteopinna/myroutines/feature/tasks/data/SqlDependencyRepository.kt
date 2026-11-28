@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyGraph
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
@@ -32,17 +33,25 @@ internal class SqlDependencyRepository(
     override fun observe(taskId: String): Flow<TaskDependencies> =
         combine(
             queries
-                .selectPrerequisites(
-                    taskId,
-                ) { id, kind, otherId, title, state -> link(id, kind, otherId, title, state) }
+                .selectPrerequisites(taskId) { id, kind, operator, otherId, title, state ->
+                    link(id, kind, operator, otherId, title, state)
+                }
                 .asFlow()
                 .mapToList(dispatchers.io),
             queries
-                .selectDependents(taskId) { id, kind, otherId, title, state -> link(id, kind, otherId, title, state) }
+                .selectDependents(taskId) { id, kind, operator, otherId, title, state ->
+                    link(id, kind, operator, otherId, title, state)
+                }
                 .asFlow()
                 .mapToList(dispatchers.io),
-            ::TaskDependencies,
-        )
+        ) { prerequisites, dependents ->
+            TaskDependencies(
+                prerequisites = prerequisites,
+                dependents = dependents,
+                operator =
+                    prerequisites.firstOrNull()?.operator ?: DependencyOperator.AND,
+            )
+        }
 
     override suspend fun add(taskId: String, prerequisiteId: String, kind: DependencyKind): Outcome<Unit> =
         database
@@ -54,7 +63,8 @@ internal class SqlDependencyRepository(
                 }
                 val id = ids.newId()
                 val now = clock.now().toEpochMilliseconds()
-                queries.insert(id, taskId, prerequisiteId, kind.name, now, now)
+                val operator = queries.selectOperator(taskId).executeAsOneOrNull() ?: DependencyOperator.AND.name
+                queries.insert(id, taskId, prerequisiteId, kind.name, operator, now, now)
                 record(id)
             }.unwrapValidation()
 
@@ -62,6 +72,13 @@ internal class SqlDependencyRepository(
         database.write(dispatchers) {
             queries.setKind(kind = kind.name, updatedAt = clock.now().toEpochMilliseconds(), id = dependencyId)
             record(dependencyId)
+        }
+
+    override suspend fun setOperator(taskId: String, operator: DependencyOperator): Outcome<Unit> =
+        database.write(dispatchers) {
+            val now = clock.now().toEpochMilliseconds()
+            queries.setOperator(operator = operator.name, updatedAt = now, taskId = taskId)
+            queries.selectActiveForTask(taskId).executeAsList().forEach { record(it.id) }
         }
 
     override suspend fun remove(dependencyId: String): Outcome<Unit> =
@@ -84,8 +101,15 @@ internal class SqlDependencyRepository(
         )
     }
 
-    private fun link(id: String, kind: String, otherId: String, title: String, state: String) =
-        DependencyLink(id, DependencyKind.fromStorage(kind), otherId, title, TaskState.fromStorage(state))
+    private fun link(id: String, kind: String, operator: String, otherId: String, title: String, state: String) =
+        DependencyLink(
+            id,
+            DependencyKind.fromStorage(kind),
+            otherId,
+            title,
+            TaskState.fromStorage(state),
+            DependencyOperator.fromStorage(operator),
+        )
 
     companion object {
         const val FIELD_CYCLE = "cycle"

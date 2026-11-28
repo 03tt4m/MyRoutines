@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -40,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.shortDateLabel
@@ -75,7 +77,19 @@ import it.matteopinna.myroutines.feature.calendar.resources.event_notes
 import it.matteopinna.myroutines.feature.calendar.resources.event_open_task
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_clear
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_count
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_count_hint
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_forever
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_last_weekday
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_1
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_2
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_3
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_4
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_5
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_last
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_position
+import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_set_position
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_until
 import it.matteopinna.myroutines.feature.calendar.resources.event_start
 import it.matteopinna.myroutines.feature.calendar.resources.event_task
@@ -440,6 +454,7 @@ internal fun RecurrenceFields(
     event: CalendarEvent,
     today: LocalDate,
     frequencies: List<Frequency> = Frequency.entries,
+    advancedGoogle: Boolean = false,
     onChange: ((CalendarEvent) -> CalendarEvent) -> Unit,
 ) {
     val recurrence = event.recurrence
@@ -490,6 +505,96 @@ internal fun RecurrenceFields(
             }
         }
     }
+    if (advancedGoogle && recurrence.frequency == Frequency.MONTHLY) {
+        Text(stringResource(Res.string.event_repeat_ordinal), style = MaterialTheme.typography.bodyLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            MONTHLY_ORDINALS.forEach { (position, label) ->
+                FilterChip(
+                    selected = recurrence.weekdayOrdinal == position && recurrence.bySetPosition == null,
+                    onClick = {
+                        setRecurrence {
+                            it.copy(
+                                days = setOf(it.days.singleOrNull() ?: event.startDate.dayOfWeek),
+                                weekdayOrdinal = position,
+                                bySetPosition = null,
+                            )
+                        }
+                    },
+                    label = { Text(stringResource(label)) },
+                )
+            }
+            FilterChip(
+                selected = recurrence.bySetPosition == -1,
+                onClick = {
+                    setRecurrence {
+                        it.copy(
+                            days = WEEKDAYS,
+                            weekdayOrdinal = null,
+                            bySetPosition = -1,
+                        )
+                    }
+                },
+                label = { Text(stringResource(Res.string.event_repeat_last_weekday)) },
+            )
+        }
+        Text(stringResource(Res.string.event_repeat_set_position), style = MaterialTheme.typography.bodyMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            MONTHLY_POSITIONS.forEach { position ->
+                FilterChip(
+                    selected = recurrence.bySetPosition == position,
+                    onClick = {
+                        setRecurrence {
+                            it.copy(
+                                days = it.days.ifEmpty { WEEKDAYS },
+                                weekdayOrdinal = null,
+                                bySetPosition = position,
+                            )
+                        }
+                    },
+                    label = { Text(stringResource(Res.string.event_repeat_position, position)) },
+                )
+            }
+        }
+        if (recurrence.weekdayOrdinal != null || recurrence.bySetPosition != null) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                DayOfWeek.entries.forEach { day ->
+                    val selected = day in recurrence.days
+                    FilterChip(
+                        selected = selected,
+                        onClick = {
+                            setRecurrence {
+                                val next = if (selected) it.days - day else it.days + day
+                                it.copy(
+                                    days =
+                                        if (it.weekdayOrdinal != null) {
+                                            setOf(day)
+                                        } else {
+                                            next
+                                        },
+                                    bySetPosition = if (next.isEmpty()) null else it.bySetPosition,
+                                )
+                            }
+                        },
+                        label = { Text(day.shortName()) },
+                    )
+                }
+            }
+        }
+    }
+    if (advancedGoogle) {
+        OutlinedTextField(
+            value = recurrence.count?.toString().orEmpty(),
+            onValueChange = { value ->
+                val count = value.filter(Char::isDigit).take(5).toIntOrNull()
+                setRecurrence { it.copy(count = count, until = if (count == null) it.until else null) }
+            },
+            label = { Text(stringResource(Res.string.event_repeat_count)) },
+            supportingText = { Text(stringResource(Res.string.event_repeat_count_hint)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     var pickingUntil by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -512,10 +617,23 @@ internal fun RecurrenceFields(
     if (pickingUntil) {
         DatePickDialog(recurrence.until ?: event.startDate, onDismiss = { pickingUntil = false }) { day ->
             pickingUntil = false
-            setRecurrence { it.copy(until = day) }
+            setRecurrence { it.copy(until = day, count = null) }
         }
     }
 }
+
+private val MONTHLY_ORDINALS =
+    listOf(
+        1 to Res.string.event_repeat_ordinal_1,
+        2 to Res.string.event_repeat_ordinal_2,
+        3 to Res.string.event_repeat_ordinal_3,
+        4 to Res.string.event_repeat_ordinal_4,
+        5 to Res.string.event_repeat_ordinal_5,
+        -1 to Res.string.event_repeat_ordinal_last,
+    )
+private val MONTHLY_POSITIONS = listOf(1, 2, 3, 4, 5, -1, -2, -3, -4, -5)
+private val WEEKDAYS =
+    setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
 
 @Composable
 private fun intervalText(recurrence: Recurrence): String {

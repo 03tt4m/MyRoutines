@@ -78,9 +78,9 @@ class CalendarCoordinator internal constructor(
                 .collect { request() }
         }
         scope.launch {
-            // Copies of internal events (step 22e): the copier itself decides whether there is anything to do.
+            // Copies of internal events and scheduled routines: the copier decides whether there is anything to do.
             database.googleCopyQueries
-                .lastEventChange()
+                .lastCopyableChange()
                 .asFlow()
                 .mapToOne(Dispatchers.Default)
                 .drop(1)

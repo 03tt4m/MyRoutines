@@ -3,11 +3,17 @@ package it.matteopinna.myroutines.sync.calendar
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectCopyCandidates
+import it.matteopinna.myroutines.database.SelectRoutineCopyCandidates
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.sync.config.DeviceDescription
 import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import kotlin.time.Clock
 
 /** A device that may copy, as the election sees it. */
@@ -36,6 +42,7 @@ object CopySettings {
     /** Google id of the destination calendar; empty = copy off. */
     const val CALENDAR = "google_calendar.copy_calendar"
     const val BLOCKS = "google_calendar.copy_blocks"
+    const val ROUTINES = "google_calendar.copy_routines"
 
     /** Device ids, comma separated: the first is the primary. */
     const val ORDER = "google_calendar.copy_order"
@@ -45,7 +52,7 @@ object CopySettings {
     const val CLEANUP = "google_calendar.copy_cleanup"
 
     const val DEFAULT_TIMEOUT_HOURS = 24
-    val keys = setOf(CALENDAR, BLOCKS, ORDER, TIMEOUT_HOURS, CLEANUP)
+    val keys = setOf(CALENDAR, BLOCKS, ROUTINES, ORDER, TIMEOUT_HOURS, CLEANUP)
 }
 
 /** What one copy pass did. */
@@ -54,6 +61,9 @@ internal data class CopyReport(
     val removed: Int = 0,
     val refused: Int = 0,
 )
+
+private operator fun CopyReport.plus(other: CopyReport) =
+    CopyReport(copied + other.copied, removed + other.removed, refused + other.refused)
 
 /**
  * Copies internal events to the chosen Google calendar, one way (ADR 0008, step 22e). Runs on every device with
@@ -155,15 +165,47 @@ internal class GoogleCopier(
                     }
                 }
         }
+        val routines = copyRoutinesTo(target, writable, settings.observe(CopySettings.ROUTINES).first() == "1")
+        return report + routines
+    }
+
+    private suspend fun copyRoutinesTo(target: String, writable: Set<String>, enabled: Boolean): CopyReport {
+        var report = CopyReport()
+        database.googleCopyQueries.selectRoutineCopyCandidates().executeAsList().forEach { row ->
+            val copy = if (row.deleted_at == null && enabled) row.routineCopy(target) else null
+            val copyId = routineCopyKey(row.id)
+            val current = row.copy_calendar_id
+            report =
+                when {
+                    copy != null && current == target && row.copy_hash == copy.hash -> report
+                    copy != null -> {
+                        tryOn(report) {
+                            if (current != null && current != target && current in writable) {
+                                api.delete(current, EventCopies.googleId(row.id), notifyGuests = false)
+                            }
+                            api.upsert(target, EventCopies.googleId(row.id), copy.body)
+                            saveCopy(copyId, target, copy.hash)
+                            report.copy(copied = report.copied + 1)
+                        }
+                    }
+                    current != null -> {
+                        tryOn(report) {
+                            remove(copyId, current, writable)
+                            report.copy(removed = report.removed + 1)
+                        }
+                    }
+                    else -> report
+                }
+        }
         return report
     }
 
     private suspend fun removeAll(writable: Set<String>): CopyReport {
         var report = CopyReport()
         queries
-            .selectCopyCandidates()
+            .selectLiveCopies()
             .executeAsList()
-            .mapNotNull { row -> row.copy_calendar_id?.let { row.id to it } }
+            .map { row -> row.id to row.calendar_id }
             .forEach { (id, calendar) ->
                 report =
                     tryOn(report) {
@@ -181,7 +223,7 @@ internal class GoogleCopier(
 
     /** A copy in a calendar this device cannot reach is forgotten: the user can remove it from Google. */
     private suspend fun remove(eventId: String, calendar: String, writable: Set<String>) {
-        if (calendar in writable) api.delete(calendar, EventCopies.googleId(eventId), notifyGuests = false)
+        if (calendar in writable) api.delete(calendar, googleIdForCopy(eventId), notifyGuests = false)
         database.transaction {
             queries.markCopyDeleted(now(), eventId)
             recordCopy(eventId)
@@ -220,6 +262,13 @@ internal class GoogleCopier(
         outbox.record("google_copy_device", id, row.version, SyncOperation.UPSERT, """{"id":"$id"}""")
     }
 
+    private fun googleIdForCopy(id: String): String =
+        if (id.startsWith(ROUTINE_COPY_PREFIX)) {
+            EventCopies.googleId(id.removePrefix(ROUTINE_COPY_PREFIX))
+        } else {
+            EventCopies.googleId(id)
+        }
+
     private fun SelectCopyCandidates.source() =
         CopySource(
             id = id,
@@ -239,6 +288,36 @@ internal class GoogleCopier(
             excludedDates = excluded_dates,
         )
 
+    private fun SelectRoutineCopyCandidates.routineCopy(target: String): EventCopy? {
+        val preferred = preferred_minute ?: return null
+        if (days == 0L || chosen_step_count == 0L || missing_estimates > 0L || duration_minutes <= 0L) return null
+        val firstWeekday = DayOfWeek.entries.firstOrNull { days and (1L shl it.ordinal) != 0L } ?: return null
+        val start = ROUTINE_ANCHOR.plus(firstWeekday.ordinal, DateTimeUnit.DAY)
+        val endMinuteTotal = preferred + duration_minutes
+        val end = start.plus((endMinuteTotal / MINUTES_PER_DAY).toInt(), DateTimeUnit.DAY)
+        val source =
+            CopySource(
+                id = id,
+                title = title,
+                notes = notes,
+                location = "",
+                kind = "EVENT",
+                startDate = start.toString(),
+                startMinute = preferred,
+                endDate = end.toString(),
+                endMinute = endMinuteTotal % MINUTES_PER_DAY,
+                timeZone = TimeZone.currentSystemDefault().id,
+                recurrence = "WEEKLY",
+                interval = 1,
+                days = days,
+                until = null,
+                excludedDates = "",
+            )
+        return EventCopies.copyOf(source, target, includeBlocks = false)
+    }
+
+    private fun routineCopyKey(id: String): String = ROUTINE_COPY_PREFIX + id
+
     private fun now(): Long = clock.now().toEpochMilliseconds()
 
     private companion object {
@@ -247,5 +326,8 @@ internal class GoogleCopier(
         const val HEARTBEAT_MS = 6 * HOUR_MS
         const val HTTP_BAD_REQUEST = 400
         const val HTTP_FORBIDDEN = 403
+        const val ROUTINE_COPY_PREFIX = "routine:"
+        const val MINUTES_PER_DAY = 24L * 60
+        val ROUTINE_ANCHOR = LocalDate(2000, 1, 3) // Monday: stable DTSTART so the copy does not shift daily.
     }
 }

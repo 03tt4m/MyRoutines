@@ -57,5 +57,13 @@ fun CalendarEvent.withFrequency(frequency: Frequency): CalendarEvent {
         } else {
             recurrence.days
         }
-    return copy(recurrence = recurrence.copy(frequency = frequency, days = days))
+    return copy(
+        recurrence =
+            recurrence.copy(
+                frequency = frequency,
+                days = days,
+                weekdayOrdinal = if (frequency == Frequency.MONTHLY) recurrence.weekdayOrdinal else null,
+                bySetPosition = if (frequency == Frequency.MONTHLY) recurrence.bySetPosition else null,
+            ),
+    )
 }

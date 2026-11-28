@@ -48,20 +48,27 @@ enum class Frequency {
 }
 
 /**
- * How a series repeats. Monthly and yearly series keep the day of the start: a series on the 31st
- * skips the months without one, and one on 29 February appears only in leap years.
+ * How a series repeats. A fixed monthly or yearly day keeps the day of the start; a monthly rule may instead
+ * select an ordinal weekday or a position from a set of weekdays.
  */
 data class Recurrence(
     val frequency: Frequency = Frequency.NONE,
     val interval: Int = 1,
     val days: Set<DayOfWeek> = emptySet(),
     val until: LocalDate? = null,
+    /** Finite series. The first occurrence counts as one. */
+    val count: Int? = null,
+    /** RFC 5545 ordinal for one monthly weekday, for example 2 = second Thursday, -1 = last Thursday. */
+    val weekdayOrdinal: Int? = null,
+    /** Selects a position from the monthly days in [days], for example -1 = last weekday. */
+    val bySetPosition: Int? = null,
 ) {
     val repeats: Boolean get() = frequency != Frequency.NONE
 
     companion object {
         val NONE = Recurrence()
         const val MAX_INTERVAL = 99
+        const val MAX_COUNT = 10_000
     }
 }
 
@@ -126,6 +133,31 @@ data class CalendarEvent(
                 AppError.Validation("until", "Ends before it starts")
             }
 
+            recurrence.count != null && recurrence.count !in 1..Recurrence.MAX_COUNT -> {
+                AppError.Validation("count", "Out of range")
+            }
+
+            recurrence.count != null && recurrence.until != null -> {
+                AppError.Validation("count", "A series cannot have both a count and an end date")
+            }
+
+            recurrence.weekdayOrdinal != null &&
+                (recurrence.frequency != Frequency.MONTHLY ||
+                    recurrence.days.size != 1 ||
+                    recurrence.weekdayOrdinal !in -5..5 ||
+                    recurrence.weekdayOrdinal == 0) -> {
+                AppError.Validation("weekdayOrdinal", "Unsupported monthly weekday")
+            }
+
+            recurrence.bySetPosition != null &&
+                (recurrence.frequency != Frequency.MONTHLY ||
+                    recurrence.days.isEmpty() ||
+                    recurrence.bySetPosition !in -5..5 ||
+                    recurrence.bySetPosition == 0 ||
+                    recurrence.weekdayOrdinal != null) -> {
+                AppError.Validation("bySetPosition", "Unsupported monthly position")
+            }
+
             else -> {
                 null
             }
@@ -139,7 +171,15 @@ data class CalendarEvent(
         if (!recurrence.repeats) return if (startDate in earliest..to) listOf(startDate) else emptyList()
         val last = recurrence.until?.let { minOf(it, to) } ?: to
         if (last < startDate) return emptyList()
-        return candidates(maxOf(earliest, startDate), last)
+        val occurrences =
+            if (recurrence.count != null) {
+                // COUNT is relative to DTSTART. Walk from the series start so month/week selectors do not
+                // accidentally reset the limit when the visible calendar window moves forward.
+                candidates(startDate, last).take(recurrence.count)
+            } else {
+                candidates(maxOf(earliest, startDate), last)
+            }
+        return occurrences
             .filter { it >= startDate && it >= earliest && it !in excludedDates }
             .toList()
     }
@@ -173,7 +213,17 @@ data class CalendarEvent(
                 val skipped = maxOf(0, first.monthIndex() - startIndex - 1) / step * step
                 generateSequence(startIndex + skipped) { it + step }
                     .takeWhile { it <= last.monthIndex() }
-                    .mapNotNull { index -> dateOrNull(index / 12, index % 12 + 1, startDate.day) }
+                    .mapNotNull { index ->
+                        val year = index / 12
+                        val month = index % 12 + 1
+                        when {
+                            recurrence.weekdayOrdinal != null ->
+                                ordinalWeekday(year, month, recurrence.days.single(), recurrence.weekdayOrdinal)
+                            recurrence.bySetPosition != null ->
+                                positionedWeekday(year, month, recurrence.days, recurrence.bySetPosition)
+                            else -> dateOrNull(year, month, startDate.day)
+                        }
+                    }
                     .takeWhile { it <= last }
             }
 
@@ -185,6 +235,29 @@ data class CalendarEvent(
                     .takeWhile { it <= last }
             }
         }
+    }
+
+    private fun ordinalWeekday(year: Int, month: Int, day: DayOfWeek, ordinal: Int): LocalDate? {
+        val first = LocalDate(year, month, 1)
+        val firstMatch = first.plus((day.ordinal - first.dayOfWeek.ordinal).mod(7), DateTimeUnit.DAY)
+        if (ordinal == -1) {
+            val lastDay = first.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
+            return lastDay.minus((lastDay.dayOfWeek.ordinal - day.ordinal).mod(7), DateTimeUnit.DAY)
+        }
+        val candidate = firstMatch.plus((ordinal - 1) * 7, DateTimeUnit.DAY)
+        return candidate.takeIf { it.month == first.month }
+    }
+
+    private fun positionedWeekday(year: Int, month: Int, days: Set<DayOfWeek>, position: Int): LocalDate? {
+        val first = LocalDate(year, month, 1)
+        val nextMonth = first.plus(1, DateTimeUnit.MONTH)
+        val matches =
+            generateSequence(first) { it.plus(1, DateTimeUnit.DAY) }
+                .takeWhile { it < nextMonth }
+                .filter { it.dayOfWeek in days }
+                .toList()
+        val index = if (position > 0) position - 1 else matches.size + position
+        return matches.getOrNull(index)
     }
 }
 

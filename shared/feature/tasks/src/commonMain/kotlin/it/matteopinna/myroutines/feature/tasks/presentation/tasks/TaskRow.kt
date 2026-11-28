@@ -32,11 +32,13 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.action_delete
 import it.matteopinna.myroutines.feature.tasks.resources.action_select
 import it.matteopinna.myroutines.feature.tasks.resources.complete_task
 import it.matteopinna.myroutines.feature.tasks.resources.deps_blocked_row
+import it.matteopinna.myroutines.feature.tasks.resources.deps_blocked_or_row
 import it.matteopinna.myroutines.feature.tasks.resources.deps_waiting_row
 import it.matteopinna.myroutines.feature.tasks.resources.due_on
 import it.matteopinna.myroutines.feature.tasks.resources.planned_on
@@ -136,7 +138,13 @@ fun TaskRow(
                         )
                     }
                     if (task.isBlocked) {
-                        add(stringResource(Res.string.deps_blocked_row, task.openStrict) to semantic.warning)
+                        add(
+                            stringResource(
+                                if (task.dependencyOperator == DependencyOperator.OR) Res.string.deps_blocked_or_row
+                                else Res.string.deps_blocked_row,
+                                task.openStrict,
+                            ) to semantic.warning,
+                        )
                     } else if (task.state.isOpen && task.openRecommended > 0) {
                         val waiting = stringResource(Res.string.deps_waiting_row, task.openRecommended)
                         add(waiting to colors.onSurfaceVariant)

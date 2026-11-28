@@ -1,6 +1,7 @@
 -- Copies of internal events on Google Calendar (step 22e, ADR 0008). The copy goes one way: MyRoutines to Google.
--- google_copy: one row per copied event, id = calendar_event.id. calendar_id is the Google calendar holding the
--- copy, content_hash what was last sent. A row apart from calendar_event, so writing it never races a user edit.
+-- google_copy: one row per copied source, id = calendar_event.id or "routine:" + routine.id. calendar_id is the
+-- Google calendar holding the copy, content_hash what was last sent. A row apart from its source, so writing it
+-- never races a user edit.
 -- google_copy_device: one row per device with Google Calendar, id = device_info.device_id. ready = it sees the
 -- destination calendar with write access; seen_at = its last Calendar pass, refreshed every few hours. The first
 -- device of the shared order that is ready and seen within the timeout does the copying.
@@ -34,8 +35,29 @@ FROM calendar_event e
 LEFT JOIN google_copy c ON c.id = e.id AND c.deleted_at IS NULL
 WHERE e.deleted_at IS NULL OR c.id IS NOT NULL;
 
+selectRoutineCopyCandidates:
+SELECT r.id, r.title, r.notes, r.days, r.preferred_minute, r.default_variant, r.deleted_at,
+    c.calendar_id AS copy_calendar_id, c.content_hash AS copy_hash,
+    coalesce(sum(CASE WHEN s.is_phase = 0 AND
+        (s.variants & CASE r.default_variant WHEN 'SHORT' THEN 1 WHEN 'FULL' THEN 4 ELSE 2 END) != 0
+        THEN 1 ELSE 0 END), 0) AS chosen_step_count,
+    coalesce(sum(CASE WHEN s.is_phase = 0 AND
+        (s.variants & CASE r.default_variant WHEN 'SHORT' THEN 1 WHEN 'FULL' THEN 4 ELSE 2 END) != 0 AND
+        s.minutes IS NULL THEN 1 ELSE 0 END), 0) AS missing_estimates,
+    coalesce(sum(CASE WHEN s.is_phase = 0 AND
+        (s.variants & CASE r.default_variant WHEN 'SHORT' THEN 1 WHEN 'FULL' THEN 4 ELSE 2 END) != 0
+        THEN coalesce(s.minutes, 0) ELSE 0 END), 0) AS duration_minutes
+FROM routine r
+LEFT JOIN routine_step s ON s.routine_id = r.id AND s.deleted_at IS NULL
+LEFT JOIN google_copy c ON c.id = 'routine:' || r.id AND c.deleted_at IS NULL
+WHERE r.deleted_at IS NULL OR c.id IS NOT NULL
+GROUP BY r.id;
+
 selectCopy:
 SELECT * FROM google_copy WHERE id = ?;
+
+selectLiveCopies:
+SELECT * FROM google_copy WHERE deleted_at IS NULL;
 
 upsertCopy:
 INSERT INTO google_copy(id, calendar_id, content_hash, copied_at, created_at, updated_at, deleted_at, version)
@@ -69,3 +91,10 @@ UPDATE google_copy_device SET deleted_at = :now, updated_at = :now, version = ve
 -- Any change to internal events: a Calendar pass follows, so the copy keeps up.
 lastEventChange:
 SELECT coalesce(max(updated_at), 0) FROM calendar_event;
+
+lastCopyableChange:
+SELECT coalesce(max(updated_at), 0) FROM (
+    SELECT updated_at FROM calendar_event
+    UNION ALL SELECT updated_at FROM routine
+    UNION ALL SELECT updated_at FROM routine_step
+);

@@ -262,7 +262,36 @@ internal class TaskRecurrences(
         record(id)
         copyTags(template.id, id, now)
         copyChecklist(template.id, id, now)
+        copyDependencies(template.id, id, now)
         return id
+    }
+
+    /** Every occurrence inherits the series template's prerequisites and their AND/OR operator. */
+    private fun copyDependencies(from: String, to: String, now: Long) {
+        val dependencies = database.taskDependencyQueries
+        dependencies.selectActiveForTask(from).executeAsList().forEach { dependency ->
+            // A copied prerequisite must not point back to the template occurrence itself.
+            if (dependency.depends_on_id == from) return@forEach
+            val id = ids.newId()
+            dependencies.insert(
+                id = id,
+                task_id = to,
+                depends_on_id = dependency.depends_on_id,
+                kind = dependency.kind,
+                dependency_operator = dependency.dependency_operator,
+                created_at = now,
+                updated_at = now,
+            )
+            val row = dependencies.selectById(id).executeAsOne()
+            outbox.record(
+                SyncPayloads.TASK_DEPENDENCY,
+                id,
+                row.version,
+                SyncOperation.UPSERT,
+                SyncPayloads.dependency(row),
+                SyncPayloads.VERSION,
+            )
+        }
     }
 
     private fun copyTags(from: String, to: String, now: Long) {

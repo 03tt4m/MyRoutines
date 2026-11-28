@@ -42,9 +42,9 @@ internal object SyncPayloads {
     /**
      * 2: tasks carry projectId and categoryId; projects, categories and tags added. 3: task tier.
      * 4: series and dependencies. 5: task context and energy. 6: task milestone, project milestones and links.
-     * 7: project parent, project tags and history, custom fields and values, templates.
+     * 7: project parent, project tags and history, custom fields and values, templates. 8: dependency operator.
      */
-    const val VERSION = TaskSync.PAYLOAD_VERSION
+    const val VERSION = 8L
 
     private val json = Json { encodeDefaults = true }
 
@@ -244,6 +244,7 @@ internal object SyncPayloads {
                 taskId = row.task_id,
                 dependsOnId = row.depends_on_id,
                 kind = row.kind,
+                operator = row.dependency_operator,
                 createdAt = row.created_at,
                 updatedAt = row.updated_at,
                 deletedAt = row.deleted_at,
@@ -456,6 +457,7 @@ internal data class DependencyPayload(
     val taskId: String,
     val dependsOnId: String,
     val kind: String,
+    val operator: String,
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long?,
