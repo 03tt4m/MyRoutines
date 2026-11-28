@@ -46,9 +46,9 @@ class TaskSync(
 
         /**
          * 3: tier added. 4: recurrenceId, occurrenceDate, originalDueDate; series and dependencies added.
-         * 5: context and energy.
+         * 5: context and energy. 6: milestoneId.
          */
-        const val PAYLOAD_VERSION = 5L
+        const val PAYLOAD_VERSION = 6L
 
         private val json = Json { encodeDefaults = true }
 
@@ -81,6 +81,7 @@ class TaskSync(
                     originalDueDate = row.original_due_date,
                     context = row.context,
                     energy = row.energy,
+                    milestoneId = row.milestone_id,
                 ),
             )
     }
@@ -114,4 +115,5 @@ internal data class TaskPayload(
     val originalDueDate: String? = null,
     val context: String? = null,
     val energy: String? = null,
+    val milestoneId: String? = null,
 )

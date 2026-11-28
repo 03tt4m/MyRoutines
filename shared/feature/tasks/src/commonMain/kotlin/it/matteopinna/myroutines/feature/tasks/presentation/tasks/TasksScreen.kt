@@ -106,11 +106,20 @@ fun TasksScreen(
     openTaskId: String? = null,
     onOpenTaskHandled: () -> Unit = {},
     onStartTimer: (String) -> Unit = {},
+    filterProjectId: String? = null,
+    onFilterHandled: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<TasksViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     // A task opened from elsewhere (Oggi) becomes the selection once.
+    // A project page asked for its tasks: the list opens filtered on it, with the device's board or timeline.
+    LaunchedEffect(filterProjectId) {
+        if (filterProjectId != null) {
+            viewModel.setFilter(TaskFilter.ByProject(filterProjectId))
+            onFilterHandled()
+        }
+    }
     LaunchedEffect(openTaskId) {
         if (openTaskId != null) {
             selectedId = openTaskId

@@ -1,0 +1,5 @@
+- Progetti a sezioni: Panoramica, Attività, Tappe, Calendario, Registro, Documenti e Analisi.
+- Tappe del progetto con data, avanzamento dalle attività collegate e segno di tappa raggiunta; ogni attività può entrare in una tappa dal suo editor.
+- Attività del progetto raggruppate per tappa o stato, e un tasto per aprire Bacheca e Timeline già filtrate sul progetto.
+- Calendario del mese del progetto, registro del tempo e analisi delle ultime 8 settimane.
+- Documenti del progetto: link a pagine e a file o cartelle di Google Drive, routine collegate e obiettivi che contano il progetto.

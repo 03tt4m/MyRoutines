@@ -165,4 +165,31 @@ class MigrationTest {
         assertEquals(columns(fresh), columns(migrated))
         assertTrue("context" in columns(migrated) && "energy" in columns(migrated))
     }
+
+    @Test
+    fun projectMilestonesAndLinksMigrateLikeAFreshDatabase() {
+        val migrated = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        migrated.execute(
+            null,
+            "CREATE TABLE app_setting (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)",
+            0,
+        )
+        MyRoutinesDatabase.Schema.migrate(migrated, oldVersion = 1, newVersion = MyRoutinesDatabase.Schema.version)
+        val fresh = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        MyRoutinesDatabase.Schema.create(fresh)
+
+        val columns = { driver: JdbcSqliteDriver, table: String ->
+            driver
+                .executeQuery(null, "SELECT name FROM pragma_table_info('$table')", { cursor ->
+                    val names = mutableListOf<String>()
+                    while (cursor.next().value) names += cursor.getString(0)!!
+                    QueryResult.Value(names.toSet())
+                }, 0)
+                .value
+        }
+        for (table in listOf("task", "project_milestone", "project_link")) {
+            assertEquals(columns(fresh, table), columns(migrated, table), table)
+        }
+        assertTrue("milestone_id" in columns(migrated, "task"))
+    }
 }

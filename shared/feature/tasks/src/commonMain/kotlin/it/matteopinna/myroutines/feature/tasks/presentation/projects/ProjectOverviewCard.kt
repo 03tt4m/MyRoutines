@@ -221,7 +221,7 @@ private fun dueText(days: Int?, health: ProjectHealth): String? {
 private const val MINUTES_PER_HOUR = 60
 
 @Composable
-private fun minutesText(minutes: Int): String =
+internal fun minutesText(minutes: Int): String =
     when {
         minutes < MINUTES_PER_HOUR -> stringResource(Res.string.project_duration_min, minutes)
         minutes % MINUTES_PER_HOUR == 0 -> stringResource(Res.string.project_duration_h, minutes / MINUTES_PER_HOUR)

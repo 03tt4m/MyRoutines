@@ -3,6 +3,8 @@ package it.matteopinna.myroutines.feature.tasks.data
 import it.matteopinna.myroutines.database.Category
 import it.matteopinna.myroutines.database.Checklist_item
 import it.matteopinna.myroutines.database.Inbox_item
+import it.matteopinna.myroutines.database.Project_link
+import it.matteopinna.myroutines.database.Project_milestone
 import it.matteopinna.myroutines.database.Tag
 import it.matteopinna.myroutines.database.Task_dependency
 import it.matteopinna.myroutines.database.Task_recurrence
@@ -24,10 +26,12 @@ internal object SyncPayloads {
     const val TASK_TAG = "task_tag"
     const val TASK_RECURRENCE = "task_recurrence"
     const val TASK_DEPENDENCY = "task_dependency"
+    const val PROJECT_MILESTONE = "project_milestone"
+    const val PROJECT_LINK = "project_link"
 
     /**
      * 2: tasks carry projectId and categoryId; projects, categories and tags added. 3: task tier.
-     * 4: series and dependencies. 5: task context and energy.
+     * 4: series and dependencies. 5: task context and energy. 6: task milestone, project milestones and links.
      */
     const val VERSION = TaskSync.PAYLOAD_VERSION
 
@@ -53,6 +57,40 @@ internal object SyncPayloads {
                 updatedAt = row.updated_at,
                 deletedAt = row.deleted_at,
                 version = row.version,
+            ),
+        )
+
+    fun milestone(row: Project_milestone): String =
+        json.encodeToString(
+            MilestonePayload(
+                row.id,
+                row.project_id,
+                row.title,
+                row.notes,
+                row.due_date,
+                row.reached_at,
+                row.position,
+                row.created_at,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
+            ),
+        )
+
+    fun link(row: Project_link): String =
+        json.encodeToString(
+            LinkPayload(
+                row.id,
+                row.project_id,
+                row.kind,
+                row.title,
+                row.url,
+                row.target_id,
+                row.position,
+                row.created_at,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
             ),
         )
 
@@ -159,6 +197,36 @@ internal data class ProjectPayload(
     val dueDate: String?,
     val categoryId: String?,
     val color: Long,
+    val position: Long,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+    val version: Long,
+)
+
+@Serializable
+internal data class MilestonePayload(
+    val id: String,
+    val projectId: String,
+    val title: String,
+    val notes: String,
+    val dueDate: String?,
+    val reachedAt: Long?,
+    val position: Long,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+    val version: Long,
+)
+
+@Serializable
+internal data class LinkPayload(
+    val id: String,
+    val projectId: String,
+    val kind: String,
+    val title: String,
+    val url: String?,
+    val targetId: String?,
     val position: Long,
     val createdAt: Long,
     val updatedAt: Long,

@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.LabelColorPicker
@@ -65,8 +66,11 @@ import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.LABEL_COLOR_COUNT
 import it.matteopinna.myroutines.designsystem.theme.labelColor
+import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.domain.nextOpen
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
@@ -81,6 +85,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.delete
 import it.matteopinna.myroutines.feature.tasks.resources.editor_category
 import it.matteopinna.myroutines.feature.tasks.resources.editor_no_category
 import it.matteopinna.myroutines.feature.tasks.resources.editor_notes
+import it.matteopinna.myroutines.feature.tasks.resources.milestone_next
+import it.matteopinna.myroutines.feature.tasks.resources.milestone_next_due
 import it.matteopinna.myroutines.feature.tasks.resources.progress_of
 import it.matteopinna.myroutines.feature.tasks.resources.project_color
 import it.matteopinna.myroutines.feature.tasks.resources.project_delete_text
@@ -90,10 +96,10 @@ import it.matteopinna.myroutines.feature.tasks.resources.project_name
 import it.matteopinna.myroutines.feature.tasks.resources.project_new
 import it.matteopinna.myroutines.feature.tasks.resources.project_objective
 import it.matteopinna.myroutines.feature.tasks.resources.project_save
+import it.matteopinna.myroutines.feature.tasks.resources.project_sections_after_save
 import it.matteopinna.myroutines.feature.tasks.resources.project_select_hint
 import it.matteopinna.myroutines.feature.tasks.resources.project_start
 import it.matteopinna.myroutines.feature.tasks.resources.project_tasks
-import it.matteopinna.myroutines.feature.tasks.resources.project_tasks_after_save
 import it.matteopinna.myroutines.feature.tasks.resources.project_tasks_closed
 import it.matteopinna.myroutines.feature.tasks.resources.projects_closed
 import it.matteopinna.myroutines.feature.tasks.resources.projects_empty
@@ -104,6 +110,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.state_project_completed
 import it.matteopinna.myroutines.feature.tasks.resources.state_project_on_hold
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_new
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_new_placeholder
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -131,6 +138,9 @@ fun ProjectsScreen(
     title: String,
     onOpenTask: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenInTasks: (projectId: String) -> Unit = {},
+    onOpenRoutines: () -> Unit = {},
+    onOpenGoals: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<ProjectsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -156,6 +166,7 @@ fun ProjectsScreen(
                 onClose = { selected = null },
                 onSaved = { selected = it },
                 onOpenTask = onOpenTask,
+                links = ProjectLinks(onOpenInTasks, onOpenRoutines, onOpenGoals),
             )
         }
         if (wide) {
@@ -273,6 +284,7 @@ private fun ProjectEditor(
     onClose: () -> Unit,
     onSaved: (String) -> Unit,
     onOpenTask: (String) -> Unit,
+    links: ProjectLinks,
 ) {
     val viewModel = koinViewModel<ProjectEditorViewModel>(key = "project-$projectId") { parametersOf(projectId) }
     val loaded by viewModel.draft.collectAsStateWithLifecycle()
@@ -281,6 +293,8 @@ private fun ProjectEditor(
     val overview by viewModel.overview.collectAsStateWithLifecycle()
     val time by viewModel.time.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val milestones by viewModel.milestones.collectAsStateWithLifecycle()
+    var section by rememberSaveable(projectId) { mutableStateOf(ProjectSection.OVERVIEW) }
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
     var confirmDelete by remember { mutableStateOf(false) }
@@ -315,92 +329,82 @@ private fun ProjectEditor(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
-            value = project.objective,
-            onValueChange = { objective -> viewModel.update { it.copy(objective = objective) } },
-            label = { Text(stringResource(Res.string.project_objective)) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ProjectState.entries.forEach { state ->
-                FilterChip(
-                    selected = project.state == state,
-                    onClick = { viewModel.setState(state) },
-                    label = { Text(stringResource(state.label())) },
-                )
-            }
-        }
-        EditorCard {
-            PrioritySelector(project.priority) { priority -> viewModel.update { it.copy(priority = priority) } }
-            DateRow(stringResource(Res.string.project_start), project.startDate, viewModel.today) { date ->
-                viewModel.update { it.copy(startDate = date) }
-            }
-            DateRow(stringResource(Res.string.project_due), project.dueDate, viewModel.today) { date ->
-                viewModel.update { it.copy(dueDate = date) }
-            }
-            LinkPicker(
-                label = stringResource(Res.string.editor_category),
-                items = categories,
-                selected = categories.firstOrNull { it.id == project.categoryId },
-                noneLabel = stringResource(Res.string.editor_no_category),
-                name = { it.name },
-                color = { it.color },
-                onSelected = { category -> viewModel.update { it.copy(categoryId = category?.id) } },
-            )
-            ColorPicker(project.color) { color -> viewModel.update { it.copy(color = color) } }
-        }
-        OutlinedTextField(
-            value = project.notes,
-            onValueChange = { notes -> viewModel.update { it.copy(notes = notes) } },
-            label = { Text(stringResource(Res.string.editor_notes)) },
-            minLines = 3,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        overview?.takeIf { !viewModel.isNew }?.let {
-            ProjectOverviewCard(it, time, viewModel.today, onOpenTask)
-        }
-        SectionHeader(stringResource(Res.string.project_tasks))
         if (viewModel.isNew) {
             Text(
-                stringResource(Res.string.project_tasks_after_save),
+                stringResource(Res.string.project_sections_after_save),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            val progress = stored?.progress
-            if (progress != null && progress.total > 0) {
-                Text(
-                    stringResource(Res.string.progress_of, progress.done, progress.total),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                LinearProgressIndicator(progress = { progress.fraction }, modifier = Modifier.fillMaxWidth())
-            }
-            CaptureField(
-                placeholder = stringResource(Res.string.tasks_new_placeholder),
-                actionLabel = stringResource(Res.string.tasks_new),
-                onSubmit = viewModel::addTask,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            val (openTasks, closedTasks) = tasks.partition { it.state.isOpen }
-            openTasks.forEach { task ->
-                TaskRow(
-                    task = task,
-                    today = viewModel.today,
-                    onToggle = { viewModel.toggleTask(task) },
-                    onOpen = { onOpenTask(task.id) },
-                )
-            }
-            if (closedTasks.isNotEmpty()) {
-                SectionHeader(stringResource(Res.string.project_tasks_closed))
-                closedTasks.forEach { task ->
-                    TaskRow(
-                        task = task,
-                        today = viewModel.today,
-                        onToggle = { viewModel.toggleTask(task) },
-                        onOpen = { onOpenTask(task.id) },
-                    )
+            ProjectSectionTabs(section) { section = it }
+        }
+        when (if (viewModel.isNew) ProjectSection.OVERVIEW else section) {
+            ProjectSection.OVERVIEW -> {
+                ProjectFields(project, categories, viewModel)
+                overview?.takeIf { !viewModel.isNew }?.let {
+                    ProjectOverviewCard(it, time, viewModel.today, onOpenTask)
                 }
+                NextMilestone(milestones, viewModel.today) { section = ProjectSection.MILESTONES }
+            }
+
+            ProjectSection.TASKS -> {
+                ProjectTasksPanel(
+                    tasks = tasks,
+                    milestones = milestones,
+                    progress = stored?.progress,
+                    today = viewModel.today,
+                    onAdd = viewModel::addTaskTo,
+                    onToggle = viewModel::toggleTask,
+                    onOpenTask = onOpenTask,
+                    onOpenInTasks = { links.onOpenInTasks(projectId) },
+                )
+            }
+
+            ProjectSection.MILESTONES -> {
+                ProjectMilestonesPanel(
+                    milestones,
+                    viewModel.today,
+                    MilestoneActions(
+                        onAdd = viewModel::addMilestone,
+                        onSave = viewModel::saveMilestone,
+                        onReached = viewModel::setReached,
+                        onDelete = viewModel::deleteMilestone,
+                    ),
+                )
+            }
+
+            ProjectSection.CALENDAR -> {
+                ProjectCalendarPanel(tasks, milestones, viewModel.today, viewModel::toggleTask, onOpenTask)
+            }
+
+            ProjectSection.LOG -> {
+                val entries by viewModel.entries.collectAsStateWithLifecycle()
+                ProjectLogPanel(entries, viewModel.today, LOG_LIMIT)
+            }
+
+            ProjectSection.DOCS -> {
+                val projectLinks by viewModel.links.collectAsStateWithLifecycle()
+                val routines by viewModel.routines.collectAsStateWithLifecycle()
+                val goals by viewModel.goals.collectAsStateWithLifecycle()
+                ProjectDocsPanel(
+                    projectLinks,
+                    routines,
+                    goals,
+                    DocsActions(
+                        onAddLink = viewModel::addLink,
+                        onUpdateLink = viewModel::updateLink,
+                        onLinkRoutine = viewModel::linkRoutine,
+                        onRemove = viewModel::removeLink,
+                        onOpenFailed = viewModel::reportOpenFailure,
+                        onOpenRoutines = links.onOpenRoutines,
+                        onOpenGoals = links.onOpenGoals,
+                    ),
+                )
+            }
+
+            ProjectSection.ANALYSIS -> {
+                val weeks by viewModel.weeks.collectAsStateWithLifecycle()
+                ProjectAnalysisPanel(weeks, tasks, time, viewModel.today)
             }
         }
         Spacer(Modifier.height(48.dp))
@@ -423,6 +427,76 @@ private fun ProjectEditor(
                 ) { Text(stringResource(Res.string.cancel)) }
             },
         )
+    }
+}
+
+/** Where the project page leads outside the project area: the shell opens those screens. */
+internal class ProjectLinks(
+    val onOpenInTasks: (String) -> Unit,
+    val onOpenRoutines: () -> Unit,
+    val onOpenGoals: () -> Unit,
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ProjectFields(project: Project, categories: List<Label>, viewModel: ProjectEditorViewModel) {
+    OutlinedTextField(
+        value = project.objective,
+        onValueChange = { objective -> viewModel.update { it.copy(objective = objective) } },
+        label = { Text(stringResource(Res.string.project_objective)) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ProjectState.entries.forEach { state ->
+            FilterChip(
+                selected = project.state == state,
+                onClick = { viewModel.setState(state) },
+                label = { Text(stringResource(state.label())) },
+            )
+        }
+    }
+    EditorCard {
+        PrioritySelector(project.priority) { priority -> viewModel.update { it.copy(priority = priority) } }
+        DateRow(stringResource(Res.string.project_start), project.startDate, viewModel.today) { date ->
+            viewModel.update { it.copy(startDate = date) }
+        }
+        DateRow(stringResource(Res.string.project_due), project.dueDate, viewModel.today) { date ->
+            viewModel.update { it.copy(dueDate = date) }
+        }
+        LinkPicker(
+            label = stringResource(Res.string.editor_category),
+            items = categories,
+            selected = categories.firstOrNull { it.id == project.categoryId },
+            noneLabel = stringResource(Res.string.editor_no_category),
+            name = { it.name },
+            color = { it.color },
+            onSelected = { category -> viewModel.update { it.copy(categoryId = category?.id) } },
+        )
+        ColorPicker(project.color) { color -> viewModel.update { it.copy(color = color) } }
+    }
+    OutlinedTextField(
+        value = project.notes,
+        onValueChange = { notes -> viewModel.update { it.copy(notes = notes) } },
+        label = { Text(stringResource(Res.string.editor_notes)) },
+        minLines = 3,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** The milestone to reach next; tapping it opens the milestones. */
+@Composable
+private fun NextMilestone(milestones: List<ProjectMilestone>, today: LocalDate, onOpen: () -> Unit) {
+    val next = milestones.nextOpen() ?: return
+    val due = next.dueDate
+    val text =
+        if (due != null) {
+            stringResource(Res.string.milestone_next_due, next.title, shortDateLabel(due, today))
+        } else {
+            stringResource(Res.string.milestone_next, next.title)
+        }
+    TextButton(onClick = onOpen) {
+        Icon(ProjectIcons.Flag, contentDescription = null, tint = next.status(today).color())
+        Text(text, Modifier.padding(start = ButtonDefaults.IconSpacing))
     }
 }
 

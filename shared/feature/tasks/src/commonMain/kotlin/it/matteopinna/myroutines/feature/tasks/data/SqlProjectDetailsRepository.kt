@@ -1,0 +1,263 @@
+package it.matteopinna.myroutines.feature.tasks.data
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.SyncOperation
+import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.write
+import it.matteopinna.myroutines.feature.tasks.domain.LinkedGoal
+import it.matteopinna.myroutines.feature.tasks.domain.Progress
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectEntry
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectLink
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
+import it.matteopinna.myroutines.feature.tasks.domain.RoutineChoice
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+internal class SqlProjectDetailsRepository(
+    private val database: MyRoutinesDatabase,
+    private val outbox: SyncOutbox,
+    private val tasks: SqlTaskRepository,
+    private val ids: IdGenerator,
+    private val clock: Clock,
+    private val dispatchers: AppDispatchers,
+) : ProjectDetailsRepository {
+    private val milestones = database.projectMilestoneQueries
+    private val links = database.projectLinkQueries
+
+    override fun observeMilestones(projectId: String): Flow<List<ProjectMilestone>> =
+        combine(
+            milestones.selectForProject(projectId).asFlow().mapToList(dispatchers.io),
+            milestones.countTasks(projectId).asFlow().mapToList(dispatchers.io),
+        ) { rows, counts ->
+            val progress =
+                counts.associate { (it.milestone_id ?: "") to Progress((it.done ?: 0L).toInt(), it.total.toInt()) }
+            rows.map { row ->
+                ProjectMilestone(
+                    id = row.id,
+                    projectId = row.project_id,
+                    title = row.title,
+                    notes = row.notes,
+                    dueDate = row.due_date?.let(LocalDate::parse),
+                    reachedAt = row.reached_at?.let(Instant::fromEpochMilliseconds),
+                    progress = progress[row.id] ?: Progress.NONE,
+                )
+            }
+        }
+
+    override suspend fun saveMilestone(milestone: ProjectMilestone): Outcome<String> {
+        milestone.validate()?.let { return Outcome.Failure(it) }
+        return database.write(dispatchers) {
+            val now = now()
+            val existing =
+                milestone.id.takeIf { it.isNotBlank() }?.let {
+                    milestones
+                        .selectById(
+                            it,
+                        ).executeAsOneOrNull()
+                }
+            val id = existing?.id ?: ids.newId()
+            if (existing == null) {
+                milestones.insert(
+                    id = id,
+                    project_id = milestone.projectId,
+                    title = milestone.title.trim(),
+                    notes = milestone.notes,
+                    due_date = milestone.dueDate?.toString(),
+                    position = milestones.maxPosition(milestone.projectId).executeAsOne() + 1,
+                    created_at = now,
+                    updated_at = now,
+                )
+            } else {
+                milestones.update(
+                    title = milestone.title.trim(),
+                    notes = milestone.notes,
+                    dueDate = milestone.dueDate?.toString(),
+                    updatedAt = now,
+                    id = id,
+                )
+            }
+            recordMilestone(id)
+            id
+        }
+    }
+
+    override suspend fun setReached(id: String, reached: Boolean): Outcome<Unit> =
+        database.write(dispatchers) {
+            val current = milestones.selectById(id).executeAsOneOrNull() ?: return@write
+            if ((current.reached_at != null) == reached) return@write
+            val now = now()
+            milestones.setReached(reachedAt = if (reached) now else null, updatedAt = now, id = id)
+            recordMilestone(id)
+        }
+
+    override suspend fun deleteMilestone(id: String): Outcome<Unit> =
+        database.write(dispatchers) { removeMilestone(id, now()) }
+
+    override fun observeLinks(projectId: String): Flow<List<ProjectLink>> =
+        links.selectForProject(projectId).asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.map {
+                ProjectLink(
+                    id = it.id,
+                    kind = ProjectLinkKind.fromStorage(it.kind),
+                    title = it.title,
+                    url = it.url,
+                    targetId = it.target_id,
+                    targetTitle = it.routine_title,
+                )
+            }
+        }
+
+    override suspend fun addUrl(projectId: String, title: String, url: String): Outcome<String> =
+        insertLink(projectId, ProjectLinkKind.URL, title, url, targetId = null)
+
+    override suspend fun addRoutine(projectId: String, routineId: String): Outcome<String> {
+        val routine =
+            database.routineQueries
+                .selectById(routineId)
+                .executeAsOneOrNull()
+                ?.takeIf { it.deleted_at == null }
+                ?: return Outcome.Failure(AppError.Validation("routine", "Routine not found"))
+        return insertLink(projectId, ProjectLinkKind.ROUTINE, routine.title, url = null, targetId = routineId)
+    }
+
+    private suspend fun insertLink(
+        projectId: String,
+        kind: ProjectLinkKind,
+        title: String,
+        url: String?,
+        targetId: String?,
+    ): Outcome<String> {
+        if (title.isBlank()) return Outcome.Failure(AppError.Validation("title", "Title is empty"))
+        return database.write(dispatchers) {
+            val id = ids.newId()
+            val now = now()
+            links.insert(
+                id = id,
+                project_id = projectId,
+                kind = kind.name,
+                title = title.trim(),
+                url = url,
+                target_id = targetId,
+                position = links.maxPosition(projectId).executeAsOne() + 1,
+                created_at = now,
+                updated_at = now,
+            )
+            recordLink(id)
+            id
+        }
+    }
+
+    override suspend fun updateLink(id: String, title: String, url: String?): Outcome<Unit> {
+        if (title.isBlank()) return Outcome.Failure(AppError.Validation("title", "Title is empty"))
+        return database.write(dispatchers) {
+            val current = links.selectById(id).executeAsOneOrNull() ?: return@write
+            // A routine link keeps no address: only its title changes.
+            val kept = if (current.kind == ProjectLinkKind.ROUTINE.name) null else url ?: current.url
+            links.update(title = title.trim(), url = kept, updatedAt = now(), id = id)
+            recordLink(id)
+        }
+    }
+
+    override suspend fun deleteLink(id: String): Outcome<Unit> =
+        database.write(dispatchers) {
+            val now = now()
+            links.setDeleted(deletedAt = now, updatedAt = now, id = id)
+            recordLink(id)
+        }
+
+    override fun observeRoutines(): Flow<List<RoutineChoice>> =
+        database.routineQueries.selectAll().asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.map { RoutineChoice(it.id, it.title) }.sortedBy { it.title.lowercase() }
+        }
+
+    override fun observeGoals(projectId: String): Flow<List<LinkedGoal>> =
+        database.projectQueries.selectGoals(projectId).asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.map { LinkedGoal(it.id, it.title, it.state) }
+        }
+
+    override fun observeEntries(projectId: String, limit: Long): Flow<List<ProjectEntry>> =
+        database.projectQueries
+            .selectEntries(projectId = projectId, limit = limit)
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows ->
+                rows.map {
+                    ProjectEntry(
+                        id = it.id,
+                        title = it.title,
+                        taskTitle = it.task_title,
+                        startedAt = Instant.fromEpochMilliseconds(it.started_at),
+                        minutes = (it.duration_ms / MS_PER_MINUTE).toInt(),
+                    )
+                }
+            }
+
+    override fun observeEntryTimes(projectId: String, sinceMs: Long): Flow<List<Pair<Instant, Long>>> =
+        database.projectQueries
+            .selectEntryTimes(since = sinceMs, projectId = projectId)
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.map { Instant.fromEpochMilliseconds(it.started_at) to it.duration_ms } }
+
+    /**
+     * Removes what the project holds besides its tasks, inside the project's delete transaction:
+     * milestones (their tasks lose them) and links.
+     */
+    internal fun removeAllOf(projectId: String, now: Long) {
+        milestones.selectIdsForProject(projectId).executeAsList().forEach { removeMilestone(it, now) }
+        links.selectIdsForProject(projectId).executeAsList().forEach { id ->
+            links.setDeleted(deletedAt = now, updatedAt = now, id = id)
+            recordLink(id)
+        }
+    }
+
+    private fun removeMilestone(id: String, now: Long) {
+        val linked = database.taskQueries.selectIdsForMilestone(id).executeAsList()
+        database.taskQueries.clearMilestone(updatedAt = now, milestoneId = id)
+        linked.forEach(tasks::recordTask)
+        milestones.setDeleted(deletedAt = now, updatedAt = now, id = id)
+        recordMilestone(id)
+    }
+
+    private fun recordMilestone(id: String) {
+        val row = milestones.selectById(id).executeAsOne()
+        val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
+        outbox.record(
+            SyncPayloads.PROJECT_MILESTONE,
+            id,
+            row.version,
+            operation,
+            SyncPayloads.milestone(row),
+            SyncPayloads.VERSION,
+        )
+    }
+
+    private fun recordLink(id: String) {
+        val row = links.selectById(id).executeAsOne()
+        val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
+        outbox.record(
+            SyncPayloads.PROJECT_LINK,
+            id,
+            row.version,
+            operation,
+            SyncPayloads.link(row),
+            SyncPayloads.VERSION,
+        )
+    }
+
+    private fun now(): Long = clock.now().toEpochMilliseconds()
+}
+
+private const val MS_PER_MINUTE = 60_000L

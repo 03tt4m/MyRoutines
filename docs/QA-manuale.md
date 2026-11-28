@@ -74,6 +74,10 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 
 ### 4.5 Progetti
 - [ ] Crea, cambia stato, elimina (le attività restano senza progetto).
+- [ ] Progetti completi: le sette sezioni compaiono solo dopo Salva; Tappe: aggiungi, cambia data, segna raggiunta e riapri, elimina (le attività restano senza tappa); Attività raggruppate per tappa con il campo sotto ogni tappa; Bacheca e timeline apre Attività filtrata sul progetto.
+- [ ] Progetti, Tappa nell'editor dell'attività: compare solo con un progetto che ha tappe, cambiando progetto si toglie.
+- [ ] Progetti, Calendario (cambio mese, giorno con tappa, scadenze e pianificate), Registro (voci per giorno), Analisi (8 settimane), Documenti: link a Drive aperto nel browser (A e W), indirizzo non valido rifiutato, routine collegata, obiettivo collegato visibile.
+- [ ] Progetti su due dispositivi: tappe, link e tappa delle attività arrivano con la sync; eliminando il progetto spariscono anche sull'altro.
 
 ### 4.6 Obiettivi
 - [ ] Step 9b Giorni di fila: serie regge fino a sera; si interrompe dopo un giorno saltato e lo dice.

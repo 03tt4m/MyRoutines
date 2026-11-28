@@ -85,6 +85,7 @@ internal fun AppShell(
     var pendingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTimerTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRunId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingProjectFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var focusRequested by remember { mutableStateOf(false) }
     // Focus hides navigation so only the running session is on screen (spec §6 Focus mode).
     var focusing by remember { mutableStateOf(false) }
@@ -129,6 +130,12 @@ internal fun AppShell(
                 navigate(Destination.ROUTINES)
             },
             onPendingRunHandled = { pendingRunId = null },
+            pendingProjectFilter = pendingProjectFilter,
+            onOpenProjectTasks = { id ->
+                pendingProjectFilter = id
+                navigate(Destination.TASKS)
+            },
+            onPendingProjectHandled = { pendingProjectFilter = null },
             modifier = modifier,
         )
     }
