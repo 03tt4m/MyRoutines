@@ -60,6 +60,7 @@ data class ProjectTemplateContent(
     val objective: String = "",
     val notes: String = "",
     val priority: Priority = Priority.NONE,
+    val fields: Map<String, String> = emptyMap(),
     val dueOffsetDays: Int? = null,
     val milestones: List<String> = emptyList(),
     val taskTitles: List<String> = emptyList(),

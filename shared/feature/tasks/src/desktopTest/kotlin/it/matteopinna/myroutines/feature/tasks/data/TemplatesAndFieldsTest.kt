@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
+import it.matteopinna.myroutines.feature.tasks.domain.FieldValues
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectEventKind
@@ -366,6 +367,25 @@ class TemplatesAndFieldsTest {
     @Test
     fun projectTemplatesCanBeBuiltFromScratchWithRelativeDeadlineMilestonesAndTasks() =
         runTest {
+            val budgetField = ok(fields.saveField(CustomField("", FieldScope.PROJECT, "Budget", FieldKind.NUMBER)))
+            val stageField =
+                ok(
+                    fields.saveField(
+                        CustomField(
+                            "",
+                            FieldScope.PROJECT,
+                            "Fase",
+                            FieldKind.SELECT,
+                            options = listOf("Pianificazione", "In corso"),
+                        ),
+                    ),
+                )
+            val annualField =
+                ok(
+                    fields.saveField(
+                        CustomField("", FieldScope.PROJECT, "Budget annuo", FieldKind.CALCULATED, formula = "{Budget} * 12"),
+                    ),
+                )
             val templateId =
                 ok(
                     templates.createProjectFromScratch(
@@ -376,6 +396,7 @@ class TemplatesAndFieldsTest {
                                 objective = "Superare l'esame",
                                 notes = "Partire dal programma",
                                 priority = Priority.HIGH,
+                                fields = mapOf(budgetField to "25.5", stageField to "Pianificazione"),
                                 dueOffsetDays = 30,
                                 milestones = listOf("Raccogliere il materiale", "Completare il ripasso"),
                                 taskTitles = listOf("Scaricare il programma", "Studiare il primo capitolo"),
@@ -386,6 +407,7 @@ class TemplatesAndFieldsTest {
             val template = templates.observe(TemplateKind.PROJECT).first().single()
             assertEquals("Esame" to "Preparazione completa", template.name to template.description)
             assertEquals(2 to 2, template.summary.milestones to template.summary.tasks)
+            assertEquals(2, template.summary.fields)
 
             val start = LocalDate(2026, 6, 1)
             val projectId = ok(templates.createProject(templateId, "Esame di fisica", start))
@@ -393,6 +415,13 @@ class TemplatesAndFieldsTest {
             assertEquals("Esame di fisica", project.name)
             assertEquals("Superare l'esame" to "Partire dal programma", project.objective to project.notes)
             assertEquals(Priority.HIGH to LocalDate(2026, 7, 1), project.priority to project.dueDate)
+            val projectFields = fields.observeFields(FieldScope.PROJECT).first()
+            val projectValues = fields.observeValues(projectId).first()
+            assertEquals(
+                mapOf(budgetField to "25.5", stageField to "Pianificazione"),
+                projectValues,
+            )
+            assertEquals(306.0, FieldValues.calculated(projectFields, projectValues)[annualField])
             assertEquals(
                 listOf("Raccogliere il materiale", "Completare il ripasso"),
                 details.observeMilestones(projectId).first().map { it.title },
@@ -402,6 +431,7 @@ class TemplatesAndFieldsTest {
                 projects.observeTasks(projectId).first().map { it.title },
             )
             assertTrue(templateId in queued(SyncPayloads.ITEM_TEMPLATE))
+            assertEquals(2, queued(SyncPayloads.CUSTOM_FIELD_VALUE).size)
         }
 
     @Test

@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
@@ -46,6 +47,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
+import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
 import it.matteopinna.myroutines.feature.tasks.domain.LinkTarget
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
@@ -107,6 +109,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -114,6 +118,7 @@ import org.koin.compose.viewmodel.koinViewModel
 class TemplatesViewModel(
     private val fields: CustomFieldRepository,
     private val templates: TemplateRepository,
+    clock: Clock,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -122,6 +127,8 @@ class TemplatesViewModel(
     val projectFields: StateFlow<List<CustomField>> = fields.observeFields(FieldScope.PROJECT).shared()
     val taskTemplates: StateFlow<List<ItemTemplate>> = templates.observe(TemplateKind.TASK).shared()
     val projectTemplates: StateFlow<List<ItemTemplate>> = templates.observe(TemplateKind.PROJECT).shared()
+    val projectLinkTargets: StateFlow<List<LinkChoice>> = fields.observeLinkTargets().shared()
+    val today: LocalDate = clock.today()
 
     /** Closes the dialog through [onSaved] only when the field is valid; otherwise says what is wrong. */
     fun saveField(field: CustomField, onSaved: () -> Unit) {
@@ -239,6 +246,7 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<TemplatesViewModel>()
     val taskFields by viewModel.taskFields.collectAsStateWithLifecycle()
     val projectFields by viewModel.projectFields.collectAsStateWithLifecycle()
+    val projectLinkTargets by viewModel.projectLinkTargets.collectAsStateWithLifecycle()
     val taskTemplates by viewModel.taskTemplates.collectAsStateWithLifecycle()
     val projectTemplates by viewModel.projectTemplates.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
@@ -303,6 +311,9 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
             )
         } else {
             ProjectTemplateDialog(
+                fields = projectFields,
+                linkTargets = projectLinkTargets,
+                today = viewModel.today,
                 onDismiss = { creating = null },
                 onConfirm = { name, description, content ->
                     viewModel.createProjectTemplate(name, description, content) { creating = null }

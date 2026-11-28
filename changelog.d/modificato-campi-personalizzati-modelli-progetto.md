@@ -1,0 +1,1 @@
+I modelli di progetto creati da zero possono includere valori per i campi personalizzati esistenti, compresi quelli a scelta e i collegamenti. I campi calcolati si aggiornano in base ai valori del nuovo progetto.

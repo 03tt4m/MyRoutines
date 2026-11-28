@@ -133,6 +133,7 @@ internal class SqlTemplateRepository(
                     objective = content.objective.trim(),
                     notes = content.notes.trim(),
                     priority = content.priority.level,
+                    fields = content.fields,
                     dueOffset = content.dueOffsetDays,
                     milestones =
                         content.milestones
