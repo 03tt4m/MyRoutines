@@ -38,6 +38,12 @@ Stato: accettato (2026-11-26)
 - La migrazione assegna `AND` ai legami esistenti. Il modello non supporta ancora gruppi annidati o condizioni basate su stato/campi.
 - Le occorrenze ricorrenti ereditano le dipendenze dell'ultima occorrenza, compreso l'operatore scelto, mantenendo i legami sincronizzati come normali dipendenze.
 
+## Dipendenze annidate (2026-11-28, incremento 1, senza migrazione)
+
+- Modello ad albero `DependencyNode` in `feature/tasks/domain`: `Task(taskId, kind)` foglia e `Group(operator, children)` con `AND`/`OR`, annidabili ("A e (B o C)"). `DependencyNode.of(links, operator)` costruisce un gruppo piatto dal modello pre-annidamento (una foglia se c'è un solo prerequisito, null se nessuno).
+- Valutatore puro `DependencyEvaluator`: `isSatisfied` (tutte le foglie chiuse secondo i gruppi; AND vuoto vero, OR vuoto falso), `isBlocked` (non soddisfatto e almeno un `STRICT` aperto), `needsConfirmation` (bloccato o un `RECOMMENDED` aperto, che avvisa sempre). Puro e condiviso tra Planner, avviso di completamento ed editor.
+- Nessuna migrazione, nessuna UI: persistenza dell'albero, wiring al blocco del Planner/editore e condizioni basate su stato/campi restano incrementi successivi.
+
 ## Rimandato
 
-Ricorrenze condizionali e regole composte, dipendenze condizionali.
+Ricorrenze condizionali e regole composte, dipendenze condizionali (condizioni basate su stato/campi); persistenza e UI delle dipendenze annidate.
