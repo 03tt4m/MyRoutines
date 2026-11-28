@@ -241,7 +241,7 @@
     <string name="repeat_end_count_suffix">volte</string>
     <string name="repeat_more">Altre opzioni</string>
     <string name="repeat_horizon">Crea in anticipo</string>
-    <string name="repeat_horizon_hint">Le prossime volte compaiono già tra le attività, per pianificarle.</string>
+    <string name="repeat_horizon_hint">Le prossime volte compaiono già tra le attività, anche per le serie dal completamento.</string>
     <string name="repeat_horizon_none">Solo la prossima</string>
     <string name="repeat_horizon_days">%1$d giorni</string>
     <string name="repeat_missed">Se resta indietro</string>

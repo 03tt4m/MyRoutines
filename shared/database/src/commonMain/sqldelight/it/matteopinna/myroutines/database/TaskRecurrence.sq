@@ -4,7 +4,7 @@
 -- (the next date counts from the day the previous occurrence was closed). start_date: the day the rule is
 -- aligned to (every 2 weeks from it, the 31st of each month...). next_date: the day of the next
 -- occurrence still to create, null once the series is over. generated: occurrences created so far, for max_count.
--- horizon_days: how far ahead SCHEDULE series create occurrences. missed: KEEP (late occurrences stay open)
+-- horizon_days: how far ahead the series create occurrences. missed: KEEP (late occurrences stay open)
 -- or SKIP (a late occurrence is closed as skipped when a newer one is due). keep_days: closed occurrences
 -- older than this are removed, null keeps them all. ended_at: when the user stopped the series.
 CREATE TABLE task_recurrence (

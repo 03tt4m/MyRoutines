@@ -111,9 +111,36 @@ internal class TaskRecurrences(
     /** An occurrence was completed, cancelled or skipped: series counted from completion move on from [closedOn]. */
     fun onClosed(task: TaskRow, closedOn: LocalDate, today: LocalDate): List<CreatedOccurrence> {
         val row = activeSeries(task) ?: return emptyList()
-        if (RepeatAnchor.fromStorage(row.anchor) == RepeatAnchor.COMPLETION && openOccurrences(row.id).isEmpty()) {
-            val next = row.toRule().nextFromCompletion(closedOn)
-            series.advance(nextDate = next?.toString(), generated = row.generated, updatedAt = now(), id = row.id)
+        if (RepeatAnchor.fromStorage(row.anchor) == RepeatAnchor.COMPLETION) {
+            val rebaseHorizon = row.horizon_days > 0
+            if (rebaseHorizon || openOccurrences(row.id).isEmpty()) {
+                val untouched =
+                    if (rebaseHorizon) {
+                        tasks
+                            .selectOccurrences(row.id)
+                            .executeAsList()
+                            .filter {
+                                it.occurrence_date.orEmpty() > closedOn.toString() &&
+                                    it.state == TaskState.TODO.name &&
+                                    it.version == 1L
+                            }
+                    } else {
+                        emptyList()
+                    }
+                val timestamp = now()
+                untouched.forEach {
+                    tasks.setDeleted(deletedAt = timestamp, updatedAt = timestamp, id = it.id)
+                    record(it.id)
+                }
+                val next = row.toRule().nextFromCompletion(closedOn)
+                series.advance(
+                    nextDate = next?.toString(),
+                    generated = row.generated - untouched.size,
+                    updatedAt = timestamp,
+                    id = row.id,
+                )
+                recordSeries(row.id)
+            }
         }
         return ensure(row.id, today)
     }
@@ -158,6 +185,17 @@ internal class TaskRecurrences(
         val rule = row.toRule()
         val start = LocalDate.parse(row.start_date)
         val schedule = rule.anchor == RepeatAnchor.SCHEDULE
+        val completionHorizon = !schedule && rule.horizonDays > 0
+        val existingDates =
+            if (completionHorizon) {
+                tasks
+                    .selectOccurrences(recurrenceId)
+                    .executeAsList()
+                    .mapNotNull { it.occurrence_date }
+                    .toMutableSet()
+            } else {
+                mutableSetOf()
+            }
         var next = row.next_date?.let(LocalDate::parse)
         var generated = row.generated
         val created = mutableListOf<CreatedOccurrence>()
@@ -175,13 +213,23 @@ internal class TaskRecurrences(
                 next = null
                 break
             }
+            if (completionHorizon && next.toString() in existingDates) {
+                next = rule.nextFromCompletion(next)
+                continue
+            }
             val noneOpen = openOccurrences(recurrenceId).isEmpty()
-            val due = noneOpen || (schedule && next <= horizon)
+            val due = noneOpen || ((schedule || completionHorizon) && next <= horizon)
             if (!due) break
             val template = tasks.selectLatestOccurrence(recurrenceId).executeAsOneOrNull() ?: break
             created += CreatedOccurrence(createOccurrence(template, recurrenceId, next), template.id)
+            if (completionHorizon) existingDates += next.toString()
             generated++
-            next = if (schedule) rule.nextAfter(next, start) else null
+            next =
+                when {
+                    schedule -> rule.nextAfter(next, start)
+                    completionHorizon -> rule.nextFromCompletion(next)
+                    else -> null
+                }
         }
         if (next?.toString() != row.next_date || generated != row.generated) {
             series.advance(nextDate = next?.toString(), generated = generated, updatedAt = now(), id = recurrenceId)

@@ -1,6 +1,6 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-11-27. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-11-28. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
 Segna una prova solo dopo averla eseguita (`[x]` ok, `[!]` problema) e annota sotto dispositivo, versione e risultato. Le caselle vuote indicano che l'esito non è registrato qui.
 
@@ -69,6 +69,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Step 2f trascinamento: in Bacheca (Priorità, Progetto, Stato) pressione lunga su una scheda e rilascio su un'altra colonna la sposta con Annulla, la colonna di arrivo si evidenzia, ai bordi la bacheca scorre; in Chiuse completa; con Data e Durata non trascina; con selezione attiva non trascina; in Timeline il trascinamento laterale di una barra sposta pianificata e scadenza insieme con Annulla, le scadenze rigide e le chiuse non si muovono; provato con dito su Android e mouse su Windows.
 - [ ] Step 2e viste salvate: Salva vista con un nome, il chip rimette vista, filtri, posto, energia, raggruppamento e disposizione; chip evidenziato quando la vista è quella attuale; crocetta elimina con Annulla che la rimette al suo posto; stesso nome aggiorna; dopo la sync l'altro dispositivo vede le viste; progetto eliminato → la vista mostra tutto.
 - [ ] Step 13b: "Il secondo giovedì" e "L'ultimo venerdì" scelti in base alla data nell'editor; mese senza quinto giovedì → ultimo.
+- [ ] Step 13b: serie contata dal completamento con Crea in anticipo: le occorrenze entrano nella finestra scelta e la finestra avanza ogni giorno; chiudendo in anticipo o in ritardo, le future non modificate si riallineano, quelle ritoccate restano senza date duplicate; dopo la sync, controlla il risultato su un secondo dispositivo.
 - [ ] Step 19 A: tieni premuto → selezione multipla; azioni di gruppo con conteggio e Annulla; swipe (completa/riapri, elimina).
 - [ ] Step 19 W: Ctrl+A, Canc, Esc, Ctrl+Z.
 

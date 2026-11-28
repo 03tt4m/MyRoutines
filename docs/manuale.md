@@ -220,7 +220,7 @@ Ripetizione. Ogni giorno, settimana (anche in giorni scelti), mese o anno, ogni 
 - Ogni mese, Quale giorno: lo stesso numero (Il giorno 14), lo stesso giorno della settimana (Il secondo giovedì) oppure, se la data cade nell'ultima settimana del mese, l'ultimo (L'ultimo venerdì). Le scelte dipendono dalla data dell'attività. Se un mese non ha il quinto giovedì vale l'ultimo.
 - La prossima volta conta: dal calendario (torna nei giorni stabiliti anche se la finisci in ritardo) oppure da quando la finisci.
 - Fine: mai, a una data, dopo N volte.
-- Altre opzioni: crea in anticipo (da solo la prossima, fino a 30 giorni), se resta indietro (resta in ritardo oppure si salta), quante volte completate tenere.
+- Altre opzioni: crea in anticipo (solo la prossima oppure entro 30 giorni), anche per le serie contate da quando finisci; se resta indietro (resta in ritardo oppure si salta); quante volte completate tenere. Quando chiudi una volta, le occorrenze future non modificate si riallineano alla data di chiusura; quelle che hai ritoccato restano.
 - Nell'editor: Salta questa volta e Non ripetere più.
 - Ogni volta è un'attività a sé. Le sotto-attività non si ripetono: imposta la ripetizione sull'attività principale.
 
