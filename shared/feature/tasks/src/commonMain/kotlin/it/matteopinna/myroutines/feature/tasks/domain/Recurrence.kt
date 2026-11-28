@@ -79,12 +79,49 @@ data class RecurrenceRule(
 
     fun validate(start: LocalDate): AppError.Validation? =
         when {
-            interval !in 1..MAX_INTERVAL -> AppError.Validation("interval", "Interval out of range")
-            until != null && until < start -> AppError.Validation("until", "End before start")
-            maxCount != null && maxCount < 1 -> AppError.Validation("maxCount", "Count below one")
-            horizonDays !in 0..MAX_HORIZON_DAYS -> AppError.Validation("horizonDays", "Horizon out of range")
-            keepDays != null && keepDays < 1 -> AppError.Validation("keepDays", "Retention below one day")
-            else -> null
+            interval !in 1..MAX_INTERVAL -> {
+                AppError.Validation(
+                    "interval",
+                    "Interval out of range",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                )
+            }
+
+            until != null && until < start -> {
+                AppError.Validation(
+                    "until",
+                    "End before start",
+                    AppError.Validation.Reason.END_BEFORE_START,
+                )
+            }
+
+            maxCount != null && maxCount < 1 -> {
+                AppError.Validation(
+                    "maxCount",
+                    "Count below one",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                )
+            }
+
+            horizonDays !in 0..MAX_HORIZON_DAYS -> {
+                AppError.Validation(
+                    "horizonDays",
+                    "Horizon out of range",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                )
+            }
+
+            keepDays != null && keepDays < 1 -> {
+                AppError.Validation(
+                    "keepDays",
+                    "Retention below one day",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                )
+            }
+
+            else -> {
+                null
+            }
         }
 
     /** The first date of the schedule after [date], aligned to [start]; null past [until]. */

@@ -90,12 +90,28 @@ internal class SqlTemplateRepository(
         content: TaskTemplateContent,
     ): Outcome<String> {
         if (name.isBlank()) return blankName()
-        if (content.title.isBlank()) return Outcome.Failure(AppError.Validation(FIELD_TITLE, "Title is empty"))
+        if (content.title.isBlank()) {
+            return Outcome.Failure(
+                AppError.Validation(FIELD_TITLE, "Title is empty", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         if (content.estimateMinutes != null && content.estimateMinutes < 0) {
-            return Outcome.Failure(AppError.Validation(FIELD_ESTIMATE, "Estimate cannot be negative"))
+            return Outcome.Failure(
+                AppError.Validation(
+                    FIELD_ESTIMATE,
+                    "Estimate cannot be negative",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                ),
+            )
         }
         if (listOfNotNull(content.dueOffsetDays, content.plannedOffsetDays).any { it < 0 }) {
-            return Outcome.Failure(AppError.Validation(FIELD_DATE_OFFSET, "Date offset cannot be negative"))
+            return Outcome.Failure(
+                AppError.Validation(
+                    FIELD_DATE_OFFSET,
+                    "Date offset cannot be negative",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                ),
+            )
         }
         return database.write(dispatchers) {
             val blueprint =
@@ -126,7 +142,13 @@ internal class SqlTemplateRepository(
     ): Outcome<String> {
         if (name.isBlank()) return blankName()
         if (content.dueOffsetDays != null && content.dueOffsetDays < 0) {
-            return Outcome.Failure(AppError.Validation(FIELD_DATE_OFFSET, "Date offset cannot be negative"))
+            return Outcome.Failure(
+                AppError.Validation(
+                    FIELD_DATE_OFFSET,
+                    "Date offset cannot be negative",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                ),
+            )
         }
         return database.write(dispatchers) {
             val blueprint =
@@ -227,7 +249,13 @@ internal class SqlTemplateRepository(
                     val payload = templates.selectById(templateId).executeAsOne().payload
                     val blueprint =
                         TemplatePayloads.task(payload)
-                            ?: throw ValidationException(AppError.Validation(FIELD_TEMPLATE, "Unreadable template"))
+                            ?: throw ValidationException(
+                                AppError.Validation(
+                                    FIELD_TEMPLATE,
+                                    "Unreadable template",
+                                    AppError.Validation.Reason.INVALID,
+                                ),
+                            )
                     val project = (projectId ?: blueprint.projectId)?.takeIf(::projectExists)
                     buildTask(blueprint, project, milestoneId = null, anchor = clock.today())
                 }.unwrapValidation()
@@ -242,7 +270,13 @@ internal class SqlTemplateRepository(
                     val template = templates.selectById(templateId).executeAsOne()
                     val blueprint =
                         TemplatePayloads.project(template.payload)
-                            ?: throw ValidationException(AppError.Validation(FIELD_TEMPLATE, "Unreadable template"))
+                            ?: throw ValidationException(
+                                AppError.Validation(
+                                    FIELD_TEMPLATE,
+                                    "Unreadable template",
+                                    AppError.Validation.Reason.INVALID,
+                                ),
+                            )
                     val now = now()
                     val projectId =
                         parts.projects.insertProject(
@@ -421,7 +455,10 @@ internal class SqlTemplateRepository(
             .executeAsOneOrNull()
             ?.let { it.deleted_at == null } == true
 
-    private fun blankName(): Outcome.Failure = Outcome.Failure(AppError.Validation("name", "Name is empty"))
+    private fun blankName(): Outcome.Failure =
+        Outcome.Failure(
+            AppError.Validation("name", "Name is empty", AppError.Validation.Reason.MISSING_TEXT),
+        )
 
     private fun record(id: String) {
         val row = templates.selectById(id).executeAsOne()

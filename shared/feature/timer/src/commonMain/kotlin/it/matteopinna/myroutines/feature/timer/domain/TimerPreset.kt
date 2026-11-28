@@ -44,12 +44,45 @@ data class TimerPreset(
 
     fun validate(): AppError.Validation? =
         when {
-            name.isBlank() -> AppError.Validation("name", "Name is empty")
-            workMinutes !in 1..MAX_MINUTES -> AppError.Validation("workMinutes", "Out of range")
-            shortBreakMinutes !in 1..MAX_MINUTES -> AppError.Validation("shortBreakMinutes", "Out of range")
-            longBreakMinutes !in 1..MAX_MINUTES -> AppError.Validation("longBreakMinutes", "Out of range")
-            cycles !in 1..MAX_CYCLES -> AppError.Validation("cycles", "Out of range")
-            else -> null
+            name.isBlank() -> {
+                AppError.Validation("name", "Name is empty", AppError.Validation.Reason.MISSING_TEXT)
+            }
+
+            workMinutes !in 1..MAX_MINUTES -> {
+                AppError.Validation(
+                    "workMinutes",
+                    "Out of range",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                )
+            }
+
+            shortBreakMinutes !in 1..MAX_MINUTES -> {
+                AppError.Validation(
+                    "shortBreakMinutes",
+                    "Out of range",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                )
+            }
+
+            longBreakMinutes !in 1..MAX_MINUTES -> {
+                AppError.Validation(
+                    "longBreakMinutes",
+                    "Out of range",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                )
+            }
+
+            cycles !in 1..MAX_CYCLES -> {
+                AppError.Validation(
+                    "cycles",
+                    "Out of range",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                )
+            }
+
+            else -> {
+                null
+            }
         }
 
     companion object {

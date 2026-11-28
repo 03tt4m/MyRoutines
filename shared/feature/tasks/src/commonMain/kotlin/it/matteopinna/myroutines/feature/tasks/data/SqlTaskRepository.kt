@@ -292,7 +292,11 @@ internal class SqlTaskRepository(
 
     override suspend fun addChecklistItem(taskId: String, title: String): Outcome<Unit> {
         val text = title.trim()
-        if (text.isEmpty()) return Outcome.Failure(AppError.Validation("title", "Empty checklist item"))
+        if (text.isEmpty()) {
+            return Outcome.Failure(
+                AppError.Validation("title", "Empty checklist item", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         return writing {
             val id = ids.newId()
             val position = checklist.maxPosition(taskId).executeAsOne() + 1
@@ -309,7 +313,11 @@ internal class SqlTaskRepository(
 
     override suspend fun renameChecklistItem(itemId: String, title: String): Outcome<Unit> {
         val text = title.trim()
-        if (text.isEmpty()) return Outcome.Failure(AppError.Validation("title", "Empty checklist item"))
+        if (text.isEmpty()) {
+            return Outcome.Failure(
+                AppError.Validation("title", "Empty checklist item", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         return writing {
             checklist.rename(title = text, updatedAt = now(), id = itemId)
             recordChecklistItem(itemId)
@@ -406,12 +414,18 @@ internal class SqlTaskRepository(
     private fun validate(details: TaskDetails): Outcome.Failure? =
         when {
             details.title.isBlank() -> {
-                Outcome.Failure(AppError.Validation("title", "Title is required"))
+                Outcome.Failure(
+                    AppError.Validation("title", "Title is required", AppError.Validation.Reason.MISSING_TEXT),
+                )
             }
 
             (details.estimateMinutes ?: 0) < 0 -> {
                 Outcome.Failure(
-                    AppError.Validation("estimateMinutes", "Negative estimate"),
+                    AppError.Validation(
+                        "estimateMinutes",
+                        "Negative estimate",
+                        AppError.Validation.Reason.OUT_OF_RANGE,
+                    ),
                 )
             }
 

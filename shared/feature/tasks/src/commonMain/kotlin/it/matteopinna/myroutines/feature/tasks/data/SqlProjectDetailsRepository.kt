@@ -166,12 +166,16 @@ internal class SqlProjectDetailsRepository(
         if (reference.eventId.isBlank() ||
             (reference.source == ProjectCalendarSource.GOOGLE && reference.calendarId.isNullOrBlank())
         ) {
-            return Outcome.Failure(AppError.Validation("event", "Invalid calendar event reference"))
+            return Outcome.Failure(
+                AppError.Validation("event", "Invalid calendar event reference", AppError.Validation.Reason.INVALID),
+            )
         }
         if (projectId != null) {
             val project = database.projectQueries.selectById(projectId).executeAsOneOrNull()
             if (project == null || project.deleted_at != null) {
-                return Outcome.Failure(AppError.Validation("project", "Project not found"))
+                return Outcome.Failure(
+                    AppError.Validation("project", "Project not found", AppError.Validation.Reason.NOT_FOUND),
+                )
             }
         }
         return database.write(dispatchers) {
@@ -221,7 +225,9 @@ internal class SqlProjectDetailsRepository(
                 .selectById(routineId)
                 .executeAsOneOrNull()
                 ?.takeIf { it.deleted_at == null }
-                ?: return Outcome.Failure(AppError.Validation("routine", "Routine not found"))
+                ?: return Outcome.Failure(
+                    AppError.Validation("routine", "Routine not found", AppError.Validation.Reason.NOT_FOUND),
+                )
         return insertLink(projectId, ProjectLinkKind.ROUTINE, routine.title, url = null, targetId = routineId)
     }
 
@@ -232,7 +238,11 @@ internal class SqlProjectDetailsRepository(
         url: String?,
         targetId: String?,
     ): Outcome<String> {
-        if (title.isBlank()) return Outcome.Failure(AppError.Validation("title", "Title is empty"))
+        if (title.isBlank()) {
+            return Outcome.Failure(
+                AppError.Validation("title", "Title is empty", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         return database.write(dispatchers) {
             val id = ids.newId()
             val now = now()
@@ -253,7 +263,11 @@ internal class SqlProjectDetailsRepository(
     }
 
     override suspend fun updateLink(id: String, title: String, url: String?): Outcome<Unit> {
-        if (title.isBlank()) return Outcome.Failure(AppError.Validation("title", "Title is empty"))
+        if (title.isBlank()) {
+            return Outcome.Failure(
+                AppError.Validation("title", "Title is empty", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         return database.write(dispatchers) {
             val current = links.selectById(id).executeAsOneOrNull() ?: return@write
             // A routine link keeps no address: only its title changes.

@@ -53,7 +53,9 @@ internal class SqlRecurrenceRepository(
                 if (task.parent_id !=
                     null
                 ) {
-                    throw ValidationException(AppError.Validation("parent", "Subtasks do not repeat"))
+                    throw ValidationException(
+                        AppError.Validation("parent", "Subtasks do not repeat", AppError.Validation.Reason.INVALID),
+                    )
                 }
                 val start =
                     (task.occurrence_date ?: task.due_date ?: task.planned_date)?.let(LocalDate::parse) ?: clock.today()

@@ -151,7 +151,13 @@ internal class SqlProjectRepository(
         var current = parentId
         val seen = mutableSetOf<String>()
         while (current != null && seen.add(current)) {
-            if (current == id) throw ValidationException(AppError.Validation(FIELD_PARENT, "Parent inside project"))
+            if (current ==
+                id
+            ) {
+                throw ValidationException(
+                    AppError.Validation(FIELD_PARENT, "Parent inside project", AppError.Validation.Reason.CYCLE),
+                )
+            }
             current = projects.selectById(current).executeAsOneOrNull()?.parent_id
         }
     }

@@ -52,7 +52,9 @@ internal class SqlReviewRepository(
     override suspend fun save(review: PlanReview): Outcome<Unit> {
         val rating = review.rating
         if (rating != null && rating !in PlanReview.MIN_RATING..PlanReview.MAX_RATING) {
-            return Outcome.Failure(AppError.Validation("rating", "Rating out of range"))
+            return Outcome.Failure(
+                AppError.Validation("rating", "Rating out of range", AppError.Validation.Reason.OUT_OF_RANGE),
+            )
         }
         return database.write(dispatchers) {
             val now = clock.now().toEpochMilliseconds()

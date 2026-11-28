@@ -42,9 +42,13 @@ internal class SqlQuietHoursRepository(
     override suspend fun save(period: QuietPeriod): Outcome<Unit> {
         val range = 0 until MINUTES_PER_DAY
         if (period.startMinute !in range || period.endMinute !in range) {
-            return Outcome.Failure(AppError.Validation("time", "Out of range"))
+            return Outcome.Failure(AppError.Validation("time", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE))
         }
-        if (period.days.isEmpty()) return Outcome.Failure(AppError.Validation("days", "No day"))
+        if (period.days.isEmpty()) {
+            return Outcome.Failure(
+                AppError.Validation("days", "No day", AppError.Validation.Reason.INVALID),
+            )
+        }
         return database.write(dispatchers) {
             val now = clock.now().toEpochMilliseconds()
             val id = period.id.ifBlank { ids.newId() }

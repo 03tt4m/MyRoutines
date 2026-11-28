@@ -37,6 +37,7 @@ import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.backup_title
 import it.matteopinna.myroutines.app.resources.destination_planner
 import it.matteopinna.myroutines.app.resources.destination_today
+import it.matteopinna.myroutines.app.resources.diagnostics_title
 import it.matteopinna.myroutines.app.resources.settings_accessibility_keywords
 import it.matteopinna.myroutines.app.resources.settings_advanced_hint
 import it.matteopinna.myroutines.app.resources.settings_advanced_show
@@ -53,6 +54,7 @@ import it.matteopinna.myroutines.app.resources.settings_density_comfortable
 import it.matteopinna.myroutines.app.resources.settings_density_compact
 import it.matteopinna.myroutines.app.resources.settings_density_hint
 import it.matteopinna.myroutines.app.resources.settings_density_standard
+import it.matteopinna.myroutines.app.resources.settings_diagnostics_keywords
 import it.matteopinna.myroutines.app.resources.settings_home
 import it.matteopinna.myroutines.app.resources.settings_home_keywords
 import it.matteopinna.myroutines.app.resources.settings_labels
@@ -95,6 +97,7 @@ import it.matteopinna.myroutines.app.resources.windows_shortcuts
 import it.matteopinna.myroutines.app.resources.windows_startup
 import it.matteopinna.myroutines.app.settings.backup.BackupSection
 import it.matteopinna.myroutines.app.settings.backup.TableLabels
+import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsSection
 import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsSection
 import it.matteopinna.myroutines.core.storage.SettingScope
@@ -247,6 +250,10 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
                     BackupSection()
                 }
 
+                SettingsSection.DIAGNOSTICS -> {
+                    DiagnosticsSection(appInfo.versionName)
+                }
+
                 SettingsSection.ABOUT -> {
                     Text(
                         text = stringResource(Res.string.settings_version, appInfo.versionName),
@@ -300,6 +307,8 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
     val remindersKeywords = stringResource(Res.string.settings_reminders_keywords)
     val backup = stringResource(Res.string.backup_title)
     val backupKeywords = stringResource(Res.string.settings_backup_keywords)
+    val diagnostics = stringResource(Res.string.diagnostics_title)
+    val diagnosticsKeywords = stringResource(Res.string.settings_diagnostics_keywords)
     val sync = stringResource(Res.string.settings_sync)
     val syncKeywords = stringResource(Res.string.settings_sync_keywords)
     val calendar = stringResource(Res.string.settings_calendar)
@@ -315,6 +324,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
         labels,
         templates,
         backup,
+        diagnostics,
         windowsAvailable,
         windowsTitle,
     ) {
@@ -375,6 +385,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
             SettingsEntry("labels", SettingsSection.LABELS, labels, labelsKeywords),
             SettingsEntry("templates", SettingsSection.TEMPLATES, templates, templatesKeywords),
             SettingsEntry("backup", SettingsSection.BACKUP, backup, backupKeywords),
+            SettingsEntry("diagnostics", SettingsSection.DIAGNOSTICS, diagnostics, diagnosticsKeywords),
             SettingsEntry("about", SettingsSection.ABOUT, "", ""),
         ) + windowsEntries
     }

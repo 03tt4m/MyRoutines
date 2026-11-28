@@ -47,13 +47,14 @@ data class Project(
     fun validate(): AppError.Validation? =
         when {
             name.isBlank() -> {
-                AppError.Validation("name", "Name is empty")
+                AppError.Validation("name", "Name is empty", AppError.Validation.Reason.MISSING_TEXT)
             }
 
             startDate != null && dueDate != null && dueDate < startDate -> {
                 AppError.Validation(
                     "dueDate",
                     "Due before start",
+                    AppError.Validation.Reason.END_BEFORE_START,
                 )
             }
 

@@ -32,7 +32,16 @@ data class ProjectMilestone(
             else -> MilestoneStatus.OPEN
         }
 
-    fun validate(): AppError.Validation? = if (title.isBlank()) AppError.Validation("title", "Title is empty") else null
+    fun validate(): AppError.Validation? =
+        if (title.isBlank()) {
+            AppError.Validation(
+                "title",
+                "Title is empty",
+                AppError.Validation.Reason.MISSING_TEXT,
+            )
+        } else {
+            null
+        }
 }
 
 /** [READY]: every task is done but the milestone is not marked reached yet. */

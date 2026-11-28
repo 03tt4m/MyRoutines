@@ -477,7 +477,8 @@ Le sezioni, nell'ordine in cui compaiono:
 8. Categorie e tag: crea, modifica ed elimina categorie (una per attività o progetto, con un colore che resta lo stesso anche nei grafici) e tag (quanti ne vuoi per attività e progetto). Eliminando, le attività restano senza quell'etichetta. Per eliminare tocca due volte.
 9. Modelli e campi: i campi personalizzati delle attività e dei progetti (Aggiungi campo, tocca un campo per cambiarlo o eliminarlo, frecce per l'ordine) e i modelli salvati, con quello che contengono (tocca per cambiare nome e descrizione, cestino per eliminare: le attività e i progetti già creati restano).
 10. Backup e esportazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
-11. Versione dell'app, in fondo.
+11. Diagnostica: Esporta diagnostica salva un file di testo con il registro dell'app (vedi [sezione 10](#10-dati-backup-e-privacy)).
+12. Versione dell'app, in fondo.
 
 ---
 
@@ -605,11 +606,19 @@ Percorso: Impostazioni > Backup e esportazione.
 
 Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su file.
 
+### Diagnostica ed errori
+
+Percorso: Impostazioni > Diagnostica.
+
+- L'app tiene sul dispositivo un registro con orari, avvisi ed errori, compresi gli arresti improvvisi. Occupa al massimo circa mezzo megabyte: i messaggi più vecchi lasciano il posto ai nuovi.
+- Esporta diagnostica salva un file di testo dove scegli tu, con la versione dell'app e del database, il fuso orario e il registro. Non contiene attività, eventi o note, e l'app non lo manda a nessuno: lo alleghi tu quando chiedi aiuto.
+- Quando una modifica non si può salvare, il messaggio in basso dice perché: manca il titolo o il nome, la fine viene prima dell'inizio, un valore è fuori dai limiti, si creerebbe un giro chiuso, il nome è già usato, l'elemento non c'è più oppure è cambiato nel frattempo. Se il problema è del database il messaggio chiede di riprovare.
+
 ## 11. Funzioni non ancora disponibili
 
-- Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. La copia su Google vale per tutti gli eventi insieme, non per categoria o progetto. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
+- Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
-- Attività: le occorrenze generate ereditano le dipendenze AND/OR della serie. Restano per dopo condizioni annidate e regole che si attivano in base a campi o stati.
+- Attività: le dipendenze si possono annidare in gruppi AND/OR e far valere solo a certe condizioni (stato o campo di un'altra attività, luogo, evento in calendario), e una ripetizione può creare una volta solo se una condizione è vera. Restano per dopo stati personalizzati, cestino ed eliminazione definitiva.
 - Modelli: i modelli di attività da zero possono contenere i dettagli principali, checklist, sotto-attività e valori dei campi personalizzati; quelli di progetto possono includere obiettivo, note, priorità, valori dei campi personalizzati, scadenza relativa, tappe e attività iniziali. Non ci sono regole automatiche né criteri di completamento composti, e cambiare un modello non aggiorna le attività o i progetti già creati.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.
 - Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso.

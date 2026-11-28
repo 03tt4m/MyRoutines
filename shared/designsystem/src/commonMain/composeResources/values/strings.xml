@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="undo">Annulla</string>
+    <string name="error_missing_text">Non salvato: manca il titolo o il nome.</string>
+    <string name="error_end_before_start">Non salvato: la fine viene prima dell'inizio.</string>
+    <string name="error_out_of_range">Non salvato: un valore è fuori dai limiti. Controlla numeri e durate.</string>
+    <string name="error_cycle">Non salvato: così si creerebbe un giro chiuso, con un elemento che aspetta sé stesso.</string>
+    <string name="error_duplicate_name">Non salvato: c'è già un elemento con questo nome.</string>
+    <string name="error_not_found">Non trovato: forse è stato eliminato, anche da un altro dispositivo.</string>
+    <string name="error_conflict">Non salvato: è cambiato nel frattempo. Riapri e riprova.</string>
+    <string name="error_invalid">Non salvato: controlla i valori inseriti.</string>
     <string name="error_save">Non sono riuscito a salvare. Riprova.</string>
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Annulla</string>

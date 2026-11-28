@@ -73,23 +73,23 @@ data class CustomField(
         val siblings = others.filter { it.scope == scope && it.id != id }
         return when {
             clean.isEmpty() -> {
-                AppError.Validation(FIELD_NAME, "Name is empty")
+                AppError.Validation(FIELD_NAME, "Name is empty", AppError.Validation.Reason.MISSING_TEXT)
             }
 
             clean.contains('{') || clean.contains('}') -> {
-                AppError.Validation(FIELD_NAME, "Braces in name")
+                AppError.Validation(FIELD_NAME, "Braces in name", AppError.Validation.Reason.INVALID)
             }
 
             siblings.any { it.name.trim().equals(clean, ignoreCase = true) } -> {
-                AppError.Validation(FIELD_DUPLICATE, "Name already used")
+                AppError.Validation(FIELD_DUPLICATE, "Name already used", AppError.Validation.Reason.DUPLICATE_NAME)
             }
 
             kind == FieldKind.SELECT && options.none { it.isNotBlank() } -> {
-                AppError.Validation(FIELD_OPTIONS, "No options")
+                AppError.Validation(FIELD_OPTIONS, "No options", AppError.Validation.Reason.INVALID)
             }
 
             kind == FieldKind.CALCULATED && !Formula.isValid(formula, siblings) -> {
-                AppError.Validation(FIELD_FORMULA, "Invalid formula")
+                AppError.Validation(FIELD_FORMULA, "Invalid formula", AppError.Validation.Reason.INVALID)
             }
 
             else -> {
