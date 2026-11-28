@@ -141,4 +141,32 @@ class TaskTimelineTest {
     fun noDatedTaskInTheWindowIsAnEmptyTimeline() {
         assertTrue(buildTimeline(listOf(group(task("a"))), window, today).isEmpty)
     }
+
+    @Test
+    fun draggingShiftsPlannedAndDueTogether() {
+        val shifted = task("a", planned = day(1), due = day(4)).shiftedDates(2)
+        assertEquals(day(3), shifted?.plannedDate)
+        assertEquals(day(6), shifted?.dueDate)
+        val back = task("b", due = day(2)).shiftedDates(-3)
+        assertNull(back?.plannedDate)
+        assertEquals(day(-1), back?.dueDate)
+    }
+
+    @Test
+    fun noShiftWithoutMovementDatesHardDeadlineOrClosedTask() {
+        assertNull(task("a", due = day(1)).shiftedDates(0))
+        assertNull(task("b").shiftedDates(2))
+        assertNull(task("c", due = day(1), state = TaskState.COMPLETED).shiftedDates(2))
+        assertNull(task("d", due = day(1)).copy(hardDeadline = true).shiftedDates(2))
+        assertFalse(task("d", due = day(1)).copy(hardDeadline = true).canShiftDates())
+        assertTrue(task("e", planned = day(1)).canShiftDates())
+    }
+
+    @Test
+    fun dragDistanceRoundsToWholeDays() {
+        assertEquals(0, daysDragged(30f, 100f))
+        assertEquals(1, daysDragged(60f, 100f))
+        assertEquals(-2, daysDragged(-190f, 100f))
+        assertEquals(0, daysDragged(500f, 0f))
+    }
 }

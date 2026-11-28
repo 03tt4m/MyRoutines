@@ -233,6 +233,8 @@ class TasksViewModel(
 
     fun move(task: Task, target: GroupKey) = actions.move(task, target)
 
+    fun shiftDates(task: Task, days: Int) = actions.shiftDates(task, days)
+
     /** Moves the timeline by whole windows: -1 back, +1 forward. */
     fun shiftTimeline(windows: Int) {
         val current = state.value?.timeline?.window ?: return

@@ -1,19 +1,23 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.MoreVert
@@ -29,14 +33,26 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
@@ -209,14 +225,91 @@ internal fun TaskBoard(
     modifier: Modifier = Modifier,
 ) {
     val spacing = AppTheme.spacing
-    LazyRow(
-        modifier = modifier,
-        contentPadding = PaddingValues(start = spacing.pageHorizontal, end = spacing.pageHorizontal, bottom = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(spacing.cardGap),
-    ) {
-        items(state.groups, key = { it.key.toString() }) { group ->
-            BoardColumn(group, state, selectedId, actions)
+    val drag = remember { BoardDrag() }
+    // A plain scrolling row, so the column a card is dragged from stays composed while the board scrolls.
+    val scroll = rememberScrollState()
+    val edge = with(LocalDensity.current) { EDGE_SCROLL.toPx() }
+    // While a card is held near the left or right edge, the columns scroll that way.
+    LaunchedEffect(drag.task != null) {
+        while (drag.task != null) {
+            val bounds = drag.boardBounds
+            val x = drag.pointer.x
+            when {
+                bounds != null && x < bounds.left + edge -> scroll.scrollBy(-EDGE_STEP)
+                bounds != null && x > bounds.right - edge -> scroll.scrollBy(EDGE_STEP)
+            }
+            kotlinx.coroutines.delay(EDGE_TICK_MS)
         }
+    }
+    Box(modifier.onGloballyPositioned { drag.boardBounds = it.boundsInRoot() }) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxHeight()
+                    .horizontalScroll(scroll)
+                    .padding(start = spacing.pageHorizontal, end = spacing.pageHorizontal, bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(spacing.cardGap),
+        ) {
+            state.groups.forEach { group ->
+                BoardColumn(group, state, selectedId, actions, drag)
+            }
+        }
+        val dragged = drag.task
+        val bounds = drag.boardBounds
+        if (dragged != null && bounds != null) {
+            DragChip(dragged.title, drag.pointer - bounds.topLeft)
+        }
+    }
+}
+
+/** What a long press and drag of a card needs: the card in hand, where it is, and where the columns are. */
+internal class BoardDrag {
+    var task: Task? by mutableStateOf(null)
+    var pointer: Offset by mutableStateOf(Offset.Zero)
+    var boardBounds: Rect? = null
+    val columns: SnapshotStateMap<String, Rect> = mutableStateMapOf()
+    private var targets: List<GroupKey> = emptyList()
+
+    /** The column under the pointer where the card in hand can go, if any. */
+    val hovered: GroupKey?
+        get() = targets.firstOrNull { columns[it.toString()]?.contains(pointer) == true }
+
+    fun start(task: Task, at: Offset, targets: List<GroupKey>) {
+        this.task = task
+        this.targets = targets
+        pointer = at
+    }
+
+    fun end(): Pair<Task, GroupKey>? {
+        val held = task
+        val target = hovered
+        task = null
+        targets = emptyList()
+        return if (held != null && target != null) held to target else null
+    }
+}
+
+private val EDGE_SCROLL = 48.dp
+private const val EDGE_STEP = 24f
+private const val EDGE_TICK_MS = 16L
+
+@Composable
+private fun DragChip(title: String, at: Offset) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shadowElevation = 6.dp,
+        modifier =
+            Modifier
+                .zIndex(1f)
+                .width(COLUMN_WIDTH - 40.dp)
+                .offset {
+                    androidx.compose.ui.unit
+                        .IntOffset(at.x.toInt(), at.y.toInt())
+                },
+    ) {
+        Text(title, maxLines = 1, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
     }
 }
 
@@ -226,10 +319,25 @@ private fun BoardColumn(
     state: TasksUiState,
     selectedId: String?,
     actions: BoardActions,
+    drag: BoardDrag,
 ) {
     val spacing = AppTheme.spacing
+    val key = group.key.toString()
+    val hovered = drag.task != null && drag.hovered == group.key
+    DisposableEffect(key) { onDispose { drag.columns.remove(key) } }
     Surface(
-        modifier = Modifier.width(COLUMN_WIDTH).fillMaxHeight(),
+        modifier =
+            Modifier
+                .width(COLUMN_WIDTH)
+                .fillMaxHeight()
+                .onGloballyPositioned { drag.columns[key] = it.boundsInRoot() }
+                .then(
+                    if (hovered) {
+                        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
+                    } else {
+                        Modifier
+                    },
+                ),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
@@ -240,7 +348,7 @@ private fun BoardColumn(
                 verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
             ) {
                 items(group.tasks, key = { it.id }) { task ->
-                    BoardCard(task, state, selectedId, actions)
+                    BoardCard(task, state, selectedId, actions, drag)
                 }
             }
         }
@@ -272,8 +380,30 @@ private fun BoardCard(
     state: TasksUiState,
     selectedId: String?,
     actions: BoardActions,
+    drag: BoardDrag,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    val targets = state.moveTargetsOf(task)
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val draggable =
+        if (targets.isNotEmpty() && !state.selection.active) {
+            Modifier.pointerInput(task.id, targets) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { offset -> drag.start(task, origin + offset, targets) },
+                    onDrag = { change, amount ->
+                        change.consume()
+                        drag.pointer += amount
+                    },
+                    onDragEnd = { drag.end()?.let { (held, target) -> actions.onMove(held, target) } },
+                    onDragCancel = { drag.end() },
+                )
+            }
+        } else {
+            Modifier
+        }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = draggable.onGloballyPositioned { origin = it.positionInRoot() },
+    ) {
         TaskRow(
             task = task,
             today = state.today,
@@ -286,7 +416,6 @@ private fun BoardCard(
             onPick = { actions.onPick(task) },
             onDelete = { actions.onDelete(task) },
         )
-        val targets = state.moveTargetsOf(task)
         if (targets.isNotEmpty() && !state.selection.active) {
             MoveMenu(task, targets, state.projectNames) { actions.onMove(task, it) }
         }

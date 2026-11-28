@@ -157,6 +157,7 @@ fun TasksScreen(
                         onShift = viewModel::shiftTimeline,
                         onToday = viewModel::timelineToday,
                         onDays = viewModel::setTimelineDays,
+                        onMoveDates = viewModel::shiftDates,
                     ),
                 modifier = listModifier,
             )
