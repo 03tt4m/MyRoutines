@@ -68,7 +68,16 @@ class PlannerViewModelTest {
         SqlEventRepository(database, outbox, ids, clock, dispatchers, ActivityLedger(database, outbox, ids, clock))
     private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
     private val feed = SqlCalendarFeed(database, dispatchers, google, clock)
-    private val source = SqlPlannerSource(database, settings, dispatchers, TaskSync(database, outbox, clock))
+    private val source =
+        SqlPlannerSource(
+            database,
+            settings,
+            dispatchers,
+            TaskSync(database, outbox, clock),
+            object : it.matteopinna.myroutines.core.task.DependencyBlocker {
+                override fun observeBlocked() = kotlinx.coroutines.flow.flowOf(emptySet<String>())
+            },
+        )
 
     @BeforeTest
     fun setup() {

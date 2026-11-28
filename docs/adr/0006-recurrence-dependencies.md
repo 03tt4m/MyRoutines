@@ -55,6 +55,11 @@ Stato: accettato (2026-11-26)
 - `SqlTaskRepository` calcola lo stato "bloccata" e l'avviso di completamento dai tre: `treeSummaries` valuta l'albero (`DependencyEvaluator.isBlocked`/`needsConfirmation`) contro lo stato di tutte le attività; `openPrerequisites` unisce i riassunti piatti con quelli dell'albero (l'albero vince per le task che ne hanno uno). Così `Task.isBlocked` e `needsBypass()` onorano l'albero.
 - Resta da escludere dal Planner le task con albero bloccato: `selectPlannable` è in SQL e il valutatore è in `feature/tasks` (ADR 0002 vieta a `feature/calendar` di dipendere da tasks). Follow-up: spostare `DependencyNode`/`DependencyEvaluator` in `shared/core` (contratto condiviso) e filtrare in `SqlPlannerSource`.
 
+## Esclusione dal Planner (2026-11-28, incremento 4)
+
+- Contratto `DependencyBlocker` in `shared/core/task` (ADR 0002): `feature/tasks` lo implementa (`SqlDependencyBlocker`, riusa `DependencyEvaluator`+`DependencyTreeCodec` e le query `selectTreeTasks`/`selectAllStates`), `feature/calendar` lo legge. `SqlPlannerSource.observeCandidates` filtra i candidati bloccati dall'albero; i task con solo legami piatti restano gestiti da `selectPlannable`.
+- `SqlPlannerSource` riceve `DependencyBlocker` dal DI (CalendarModule); i test passano un blocker finto. Nessuna migrazione.
+
 ## Rimandato
 
-Esclusione dal Planner delle task con albero bloccato (richiede il valutatore in `shared/core`); UI dell'editor; ricorrenze condizionali e condizioni basate su stato/campi.
+UI dell'editor per annidare AND/OR; ricorrenze condizionali e condizioni basate su stato/campi.

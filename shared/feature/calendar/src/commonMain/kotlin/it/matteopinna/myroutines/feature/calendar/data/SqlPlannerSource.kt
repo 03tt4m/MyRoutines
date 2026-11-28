@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -32,30 +33,33 @@ internal class SqlPlannerSource(
     private val settings: KeyValueStore,
     private val dispatchers: AppDispatchers,
     private val tasks: TaskSync,
+    private val blocker: DependencyBlocker,
 ) : PlannerSource {
     override fun observeCandidates(): Flow<List<Candidate>> =
-        database.taskQueries
-            .selectPlannable()
-            .asFlow()
-            .mapToList(dispatchers.io)
-            .map { rows ->
-                rows.map {
-                    Candidate(
-                        id = it.id,
-                        title = it.title,
-                        priority = it.priority.toInt(),
-                        asap = it.asap != 0L,
-                        dueDate = it.due_date?.let(LocalDate::parse),
-                        hardDeadline = it.hard_deadline != 0L,
-                        plannedDate = it.planned_date?.let(LocalDate::parse),
-                        estimateMinutes = it.estimate_minutes?.toInt(),
-                        tier = PlanTier.fromStorage(it.tier),
-                        inProgress = it.state == "IN_PROGRESS",
-                        context = WorkContext.fromStorage(it.context),
-                        energy = Energy.fromStorage(it.energy),
-                    )
-                }
+        combine(
+            database.taskQueries
+                .selectPlannable()
+                .asFlow()
+                .mapToList(dispatchers.io),
+            blocker.observeBlocked(),
+        ) { rows, blocked ->
+            rows.filterNot { it.id in blocked }.map {
+                Candidate(
+                    id = it.id,
+                    title = it.title,
+                    priority = it.priority.toInt(),
+                    asap = it.asap != 0L,
+                    dueDate = it.due_date?.let(LocalDate::parse),
+                    hardDeadline = it.hard_deadline != 0L,
+                    plannedDate = it.planned_date?.let(LocalDate::parse),
+                    estimateMinutes = it.estimate_minutes?.toInt(),
+                    tier = PlanTier.fromStorage(it.tier),
+                    inProgress = it.state == "IN_PROGRESS",
+                    context = WorkContext.fromStorage(it.context),
+                    energy = Energy.fromStorage(it.energy),
+                )
             }
+        }
 
     override fun observeProfile(day: LocalDate): Flow<DayProfile> =
         settings

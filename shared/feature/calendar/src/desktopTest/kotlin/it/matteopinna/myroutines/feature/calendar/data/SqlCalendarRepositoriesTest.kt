@@ -479,7 +479,16 @@ class SqlCalendarRepositoriesTest {
             insert("waiting", "WAITING")
             insert("done", "COMPLETED")
             insert("alone", "IN_PROGRESS")
-            val source = SqlPlannerSource(database, FakeSettings(), dispatchers, TaskSync(database, outbox, clock))
+            val source =
+                SqlPlannerSource(
+                    database,
+                    FakeSettings(),
+                    dispatchers,
+                    TaskSync(database, outbox, clock),
+                    object : it.matteopinna.myroutines.core.task.DependencyBlocker {
+                        override fun observeBlocked() = kotlinx.coroutines.flow.flowOf(emptySet<String>())
+                    },
+                )
 
             val candidates = source.observeCandidates().first().associateBy { it.id }
             assertEquals(setOf("child", "alone"), candidates.keys)
@@ -516,7 +525,16 @@ class SqlCalendarRepositoriesTest {
                 )
             insert("flexible", 0)
             insert("hard", 1)
-            val source = SqlPlannerSource(database, FakeSettings(), dispatchers, TaskSync(database, outbox, clock))
+            val source =
+                SqlPlannerSource(
+                    database,
+                    FakeSettings(),
+                    dispatchers,
+                    TaskSync(database, outbox, clock),
+                    object : it.matteopinna.myroutines.core.task.DependencyBlocker {
+                        override fun observeBlocked() = kotlinx.coroutines.flow.flowOf(emptySet<String>())
+                    },
+                )
 
             source.reschedule(mapOf("flexible" to monday, "hard" to monday))
 
@@ -532,7 +550,16 @@ class SqlCalendarRepositoriesTest {
     @Test
     fun profilesAndAvailabilityHaveDefaultsAndCanChange() =
         runTest {
-            val source = SqlPlannerSource(database, FakeSettings(), dispatchers, TaskSync(database, outbox, clock))
+            val source =
+                SqlPlannerSource(
+                    database,
+                    FakeSettings(),
+                    dispatchers,
+                    TaskSync(database, outbox, clock),
+                    object : it.matteopinna.myroutines.core.task.DependencyBlocker {
+                        override fun observeBlocked() = kotlinx.coroutines.flow.flowOf(emptySet<String>())
+                    },
+                )
             assertEquals(DayProfile.NORMAL, source.observeProfile(monday).first())
             assertEquals(DayProfile.STUDY.defaults, source.observeAvailability(DayProfile.STUDY).first())
 
@@ -546,7 +573,16 @@ class SqlCalendarRepositoriesTest {
     @Test
     fun routineVariantChoicesPersistPerDayAndCanBeCleared() =
         runTest {
-            val source = SqlPlannerSource(database, FakeSettings(), dispatchers, TaskSync(database, outbox, clock))
+            val source =
+                SqlPlannerSource(
+                    database,
+                    FakeSettings(),
+                    dispatchers,
+                    TaskSync(database, outbox, clock),
+                    object : it.matteopinna.myroutines.core.task.DependencyBlocker {
+                        override fun observeBlocked() = kotlinx.coroutines.flow.flowOf(emptySet<String>())
+                    },
+                )
             assertEquals(emptyMap(), source.observeRoutineVariants(monday).first())
 
             source.setRoutineVariant(monday, "r1", RoutineVariant.SHORT)
@@ -761,6 +797,50 @@ class SqlCalendarRepositoriesTest {
                     .map { it.title }
             assertTrue("Presto" in titles)
             assertTrue("Tardi" !in titles)
+        }
+
+    @Test
+    fun plannerExcludesTasksBlockedByNestedTree() =
+        runTest {
+            val now = clock.now().toEpochMilliseconds()
+
+            fun insert(id: String) =
+                database.taskQueries.insert(
+                    id,
+                    null,
+                    id,
+                    "",
+                    "TODO",
+                    0,
+                    0,
+                    null,
+                    0,
+                    null,
+                    null,
+                    0,
+                    null,
+                    now,
+                    now,
+                    null,
+                    null,
+                    "TARGET",
+                )
+            insert("free")
+            insert("blocked")
+            val blocker =
+                object : it.matteopinna.myroutines.core.task.DependencyBlocker {
+                    override fun observeBlocked() = kotlinx.coroutines.flow.flowOf(setOf("blocked"))
+                }
+            val source =
+                SqlPlannerSource(database, FakeSettings(), dispatchers, TaskSync(database, outbox, clock), blocker)
+            val ids =
+                source
+                    .observeCandidates()
+                    .first()
+                    .map { it.id }
+                    .toSet()
+            assertTrue("free" in ids)
+            assertTrue("blocked" !in ids)
         }
 }
 
