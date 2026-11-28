@@ -3,7 +3,7 @@ package it.matteopinna.myroutines.feature.routines.domain
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.routine.RoutineTrigger
-import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
+import it.matteopinna.myroutines.core.rule.RuleContext
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -137,7 +137,7 @@ data class Routine(
      * Whether the routine is due on [day]: the weekly/day schedule, or a trigger that fires (spec §4
      * Scheduling/triggers, ADR 0011). An empty trigger never fires, so this equals [isPlannedOn] then.
      */
-    fun isDueOn(day: LocalDate, context: RoutineTriggerContext): Boolean =
+    fun isDueOn(day: LocalDate, context: RuleContext): Boolean =
         schedule.isPlannedOn(day) || trigger.matches(context)
 
     /** The steps a run of [variant] starts with. A phase stays only if one of its steps does. */

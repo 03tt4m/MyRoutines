@@ -6,10 +6,10 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.routine.RepeatUnit
-import it.matteopinna.myroutines.core.routine.RoutineCondition
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import it.matteopinna.myroutines.core.routine.TriggerMode
+import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
@@ -402,10 +402,10 @@ class SqlRoutineRepositoriesTest {
                     mode = TriggerMode.ANY,
                     conditions =
                         listOf(
-                            RoutineCondition.ProfileIs(setOf("RECOVERY", "LOW_TIME")),
-                            RoutineCondition.EnergyIs(Energy.LOW),
-                            RoutineCondition.RoutineCompleted("r9"),
-                            RoutineCondition.AfterTime(LocalTime(18, 30)),
+                            RuleCondition.ProfileIs(setOf("RECOVERY", "LOW_TIME")),
+                            RuleCondition.EnergyIs(Energy.LOW),
+                            RuleCondition.Completed("r9"),
+                            RuleCondition.AfterTime(LocalTime(18, 30)),
                         ),
                 )
             val id = assertIs<Outcome.Success<String>>(routines.save(template.copy(trigger = trigger))).value
@@ -417,7 +417,7 @@ class SqlRoutineRepositoriesTest {
 
             // A routine cannot trigger on its own completion.
             val loopId = assertIs<Outcome.Success<String>>(routines.save(template.copy(title = "Loop"))).value
-            val selfTrigger = RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted(loopId)))
+            val selfTrigger = RoutineTrigger(conditions = listOf(RuleCondition.Completed(loopId)))
             assertTrue(routines.save(template.copy(id = loopId, trigger = selfTrigger)) is Outcome.Failure)
         }
 
@@ -431,7 +431,7 @@ class SqlRoutineRepositoriesTest {
                         Routine(
                             id = "",
                             title = "Presto",
-                            trigger = RoutineTrigger(conditions = listOf(RoutineCondition.AfterTime(LocalTime(0, 0)))),
+                            trigger = RoutineTrigger(conditions = listOf(RuleCondition.AfterTime(LocalTime(0, 0)))),
                             steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
                         ),
                     ),
@@ -444,7 +444,7 @@ class SqlRoutineRepositoriesTest {
                             title = "Tardi",
                             trigger =
                                 RoutineTrigger(
-                                    conditions = listOf(RoutineCondition.AfterTime(LocalTime(23, 59))),
+                                    conditions = listOf(RuleCondition.AfterTime(LocalTime(23, 59))),
                                 ),
                             steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
                         ),

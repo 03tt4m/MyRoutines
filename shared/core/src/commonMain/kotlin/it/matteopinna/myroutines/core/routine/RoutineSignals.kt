@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.core.routine
 
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.rule.RuleContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
@@ -44,7 +45,7 @@ data class RoutinePlanCandidate(
  */
 interface RoutineSignals {
     /** Routines due on [day] (schedule or a firing trigger), plus any active run on today. */
-    fun observePlannedOn(day: LocalDate, context: RoutineTriggerContext): Flow<List<RoutinePlanCandidate>>
+    fun observePlannedOn(day: LocalDate, context: RuleContext): Flow<List<RoutinePlanCandidate>>
 
     /** Starts [routineId] in [variant] and returns the new run id. */
     suspend fun start(routineId: String, variant: RoutineVariant): Outcome<String>

@@ -121,32 +121,7 @@ object DependencyEvaluator {
         state: (String) -> TaskState,
         fields: (String, String) -> String? = { _, _ -> null },
         signals: RuleContextProvider = EmptyRuleContextProvider,
-    ): Boolean {
-        val ids = node.referencedEntityIds
-        val context =
-            RuleContext(
-                now = LocalTime(0, 0),
-                openEntities = ids.filter { state(it).isOpen }.toSet(),
-                states = ids.associate { it to state(it).name },
-                fields = fields,
-                places = signals.places(),
-                calendarDays = signals.calendarDays(),
-            )
-        return RuleEvaluator.isSatisfied(node.toRuleNode(), context)
-    }
-
-    private fun conditionHolds(
-        condition: DependencyCondition,
-        state: (String) -> TaskState,
-        fields: (String, String) -> String?,
-        signals: RuleContextProvider,
-    ): Boolean =
-        when (condition) {
-            is DependencyCondition.StateIs -> state(condition.taskId) == condition.state
-            is DependencyCondition.FieldIs -> fields(condition.taskId, condition.fieldId) in condition.values
-            is DependencyCondition.PlaceIs -> condition.places.any { it in signals.places() }
-            is DependencyCondition.CalendarEventOn -> condition.day in signals.calendarDays()
-        }
+    ): Boolean = RuleEvaluator.isSatisfied(node.toRuleNode(), contextFor(node, state, fields, signals))
 
     /** True when the task is blocked: not satisfied and at least one open STRICT prerequisite remains. */
     fun isBlocked(
@@ -154,9 +129,11 @@ object DependencyEvaluator {
         state: (String) -> TaskState,
         fields: (String, String) -> String? = { _, _ -> null },
         signals: RuleContextProvider = EmptyRuleContextProvider,
-    ): Boolean =
-        !isSatisfied(node, state, fields, signals) &&
-            hasOpen(node, state, setOf(DependencyKind.STRICT), fields, signals)
+    ): Boolean {
+        val context = contextFor(node, state, fields, signals)
+        return !RuleEvaluator.isSatisfied(node.toRuleNode(), context) &&
+            hasOpen(node, state, setOf(DependencyKind.STRICT), context)
+    }
 
     /**
      * True when completing the task needs a confirmation: it is blocked, or an open RECOMMENDED prerequisite
@@ -169,14 +146,31 @@ object DependencyEvaluator {
         signals: RuleContextProvider = EmptyRuleContextProvider,
     ): Boolean =
         isBlocked(node, state, fields, signals) ||
-            hasOpen(node, state, setOf(DependencyKind.RECOMMENDED), fields, signals)
+            hasOpen(node, state, setOf(DependencyKind.RECOMMENDED), contextFor(node, state, fields, signals))
+
+    /** One context per evaluation: the guards of `When` nodes read it through the shared [RuleEvaluator]. */
+    private fun contextFor(
+        node: DependencyNode,
+        state: (String) -> TaskState,
+        fields: (String, String) -> String?,
+        signals: RuleContextProvider,
+    ): RuleContext {
+        val ids = node.referencedEntityIds
+        return RuleContext(
+            now = LocalTime(0, 0),
+            openEntities = ids.filter { state(it).isOpen }.toSet(),
+            states = ids.associateWith { state(it).name },
+            fields = fields,
+            places = signals.places(),
+            calendarDays = signals.calendarDays(),
+        )
+    }
 
     private fun hasOpen(
         node: DependencyNode,
         state: (String) -> TaskState,
         kinds: Set<DependencyKind>,
-        fields: (String, String) -> String?,
-        signals: RuleContextProvider,
+        context: RuleContext,
     ): Boolean =
         when (node) {
             is DependencyNode.Task -> {
@@ -184,12 +178,12 @@ object DependencyEvaluator {
             }
 
             is DependencyNode.Group -> {
-                node.children.any { hasOpen(it, state, kinds, fields, signals) }
+                node.children.any { hasOpen(it, state, kinds, context) }
             }
 
             is DependencyNode.When -> {
-                conditionHolds(node.condition, state, fields, signals) &&
-                    hasOpen(node.node, state, kinds, fields, signals)
+                RuleEvaluator.isSatisfied(RuleNode.Leaf(node.condition.toRuleCondition()), context) &&
+                    hasOpen(node.node, state, kinds, context)
             }
         }
 }

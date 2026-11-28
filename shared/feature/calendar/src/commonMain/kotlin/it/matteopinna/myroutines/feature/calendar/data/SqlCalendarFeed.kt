@@ -5,7 +5,7 @@ import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.routine.RoutineTrigger
-import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
+import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Routine
 import it.matteopinna.myroutines.database.Routine_step
@@ -227,6 +227,6 @@ internal class SqlCalendarFeed(
         if (trigger.isEmpty) return false
         val completed =
             closedRuns.mapNotNullTo(mutableSetOf()) { (id, runDay) -> id.takeIf { runDay == day.toString() } }
-        return trigger.matches(RoutineTriggerContext(now = now, completedRoutineIds = completed))
+        return trigger.matches(RuleContext(now = now, completed = completed))
     }
 }

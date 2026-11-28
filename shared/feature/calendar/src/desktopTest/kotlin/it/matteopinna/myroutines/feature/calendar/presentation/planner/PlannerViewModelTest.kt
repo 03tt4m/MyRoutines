@@ -8,8 +8,8 @@ import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineSignals
-import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
 import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -184,7 +184,7 @@ class PlannerViewModelTest {
                 object : RoutineSignals {
                     override fun observePlannedOn(
                         day: LocalDate,
-                        context: RoutineTriggerContext,
+                        context: RuleContext,
                     ): Flow<List<RoutinePlanCandidate>> =
                         flowOf(listOf(candidate))
 

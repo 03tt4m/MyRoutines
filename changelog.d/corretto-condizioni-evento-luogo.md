@@ -1,0 +1,2 @@
+- Condizioni "Evento in calendario": contano anche le volte di un evento che si ripete, tutti i giorni di un evento lungo e gli eventi di Google Calendar. Prima contava solo il primo giorno della serie e solo gli eventi dell'app. I blocchi messi dal Planner non contano.
+- Condizioni "Luogo" su ripetizioni e dipendenze: dopo mezzanotte valgono i luoghi del nuovo giorno, non più quelli di ieri.

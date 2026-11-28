@@ -1,6 +1,6 @@
 # ADR 0011: Motore di trigger e condizioni delle routine
 
-Stato: proposto (2026-11-28)
+Stato: accettato (2026-11-29); i tipi di condizione sono stati unificati in `core.rule` dall'ADR 0012
 
 ## Contesto
 

@@ -3,9 +3,10 @@ package it.matteopinna.myroutines.feature.routines.data
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineSignals
-import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
-import it.matteopinna.myroutines.core.routine.RoutineTriggerGraph
 import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.core.routine.asRules
+import it.matteopinna.myroutines.core.rule.RuleContext
+import it.matteopinna.myroutines.core.rule.RuleGraph
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.routines.domain.RoutineInsights
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
@@ -32,7 +33,7 @@ internal class PlannerRoutineSignals(
     private val runs: RunRepository,
     private val clock: Clock,
 ) : RoutineSignals {
-    override fun observePlannedOn(day: LocalDate, context: RoutineTriggerContext): Flow<List<RoutinePlanCandidate>> {
+    override fun observePlannedOn(day: LocalDate, context: RuleContext): Flow<List<RoutinePlanCandidate>> {
         val today = clock.today()
         return combine(
             routines.observeAll(),
@@ -46,9 +47,9 @@ internal class PlannerRoutineSignals(
                     val outcome = Streaks.dayOutcomes(byRoutine[routine.id].orEmpty())[day]
                     routine.id.takeIf { outcome == RunState.COMPLETED || outcome == RunState.PARTIAL }
                 }
-            val dayContext = context.copy(completedRoutineIds = completed)
+            val dayContext = context.copy(completed = completed)
             // A routine in a trigger cycle can never fire first: it falls back to its schedule (spec §4).
-            val cyclic = RoutineTriggerGraph.cyclicIds(all.associate { it.id to it.trigger })
+            val cyclic = RuleGraph.cyclicIds(all.associate { it.id to it.trigger }.asRules())
             all.mapNotNull { routine ->
                 val activeRun = active.firstOrNull { it.routineId == routine.id && (it.day == day || day == today) }
                 val planned =
