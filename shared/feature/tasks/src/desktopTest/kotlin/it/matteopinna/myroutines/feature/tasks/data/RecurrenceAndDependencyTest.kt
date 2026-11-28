@@ -15,7 +15,12 @@ import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
+import it.matteopinna.myroutines.feature.tasks.domain.CustomField
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyCondition
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
+import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
+import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.MissedOccurrences
 import it.matteopinna.myroutines.feature.tasks.domain.MonthlyBy
 import it.matteopinna.myroutines.feature.tasks.domain.OverduePolicy
@@ -574,5 +579,42 @@ class RecurrenceAndDependencyTest {
             store.put("planner.contexts.$today", WorkContext.encodeSet(setOf(WorkContext.GYM)))
             val provider = SqlRuleContextProvider(database, store, clock, dispatchers)
             assertTrue(WorkContext.GYM.name in provider.places())
+        }
+
+    @Test
+    fun fieldConditionInTreeBlocksWhenTheFieldMatches() =
+        runTest {
+            val a = create("A")
+            val b = create("B")
+            val c = create("C")
+            val fields = SqlCustomFieldRepository(database, outbox, ids, clock, dispatchers)
+            val fieldId =
+                (
+                    fields.saveField(
+                        CustomField(id = "", scope = FieldScope.TASK, name = "Prio", kind = FieldKind.TEXT),
+                    ) as Outcome.Success<String>
+                ).value
+            fields.setValue(fieldId, a, "HIGH")
+            val provider = TaskFieldValuesProvider(fields, dispatchers)
+            val tasksWithFields =
+                SqlTaskRepository(
+                    database,
+                    outbox,
+                    ids,
+                    clock,
+                    dispatchers,
+                    recurrences,
+                    copier,
+                    provider,
+                    EmptyRuleContextProvider,
+                )
+            dependencies.saveTree(
+                b,
+                DependencyNode.When(
+                    DependencyCondition.FieldIs(a, fieldId, setOf("HIGH")),
+                    DependencyNode.leaf(c),
+                ),
+            )
+            assertTrue(tasksWithFields.observeTask(b).first()!!.isBlocked)
         }
 }
