@@ -1,7 +1,9 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import it.matteopinna.myroutines.core.rule.EmptyRuleContextProvider
 import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.rule.RuleContext
+import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.rule.RuleEvaluator
 import it.matteopinna.myroutines.core.rule.RuleNode
 import it.matteopinna.myroutines.core.rule.RuleOperator
@@ -119,6 +121,7 @@ object DependencyEvaluator {
         node: DependencyNode,
         state: (String) -> TaskState,
         fields: (String, String) -> String? = { _, _ -> null },
+        signals: RuleContextProvider = EmptyRuleContextProvider,
     ): Boolean {
         val ids = node.referencedEntityIds
         val context =
@@ -127,6 +130,8 @@ object DependencyEvaluator {
                 openEntities = ids.filter { state(it).isOpen }.toSet(),
                 states = ids.associate { it to state(it).name },
                 fields = fields,
+                places = signals.places(),
+                calendarDays = signals.calendarDays(),
             )
         return RuleEvaluator.isSatisfied(node.toRuleNode(), context)
     }
@@ -146,7 +151,9 @@ object DependencyEvaluator {
         node: DependencyNode,
         state: (String) -> TaskState,
         fields: (String, String) -> String? = { _, _ -> null },
-    ): Boolean = !isSatisfied(node, state, fields) && hasOpen(node, state, setOf(DependencyKind.STRICT), fields)
+        signals: RuleContextProvider = EmptyRuleContextProvider,
+    ): Boolean =
+        !isSatisfied(node, state, fields, signals) && hasOpen(node, state, setOf(DependencyKind.STRICT), fields)
 
     /**
      * True when completing the task needs a confirmation: it is blocked, or an open RECOMMENDED prerequisite
@@ -156,7 +163,9 @@ object DependencyEvaluator {
         node: DependencyNode,
         state: (String) -> TaskState,
         fields: (String, String) -> String? = { _, _ -> null },
-    ): Boolean = isBlocked(node, state, fields) || hasOpen(node, state, setOf(DependencyKind.RECOMMENDED), fields)
+        signals: RuleContextProvider = EmptyRuleContextProvider,
+    ): Boolean =
+        isBlocked(node, state, fields, signals) || hasOpen(node, state, setOf(DependencyKind.RECOMMENDED), fields)
 
     private fun hasOpen(
         node: DependencyNode,

@@ -1,7 +1,9 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.rule.EmptyRuleContextProvider
 import it.matteopinna.myroutines.core.rule.RuleContext
+import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.rule.RuleEvaluator
 import it.matteopinna.myroutines.core.rule.RuleNodeCodec
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -39,6 +41,7 @@ internal class TaskRecurrences(
     private val outbox: SyncOutbox,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val signals: RuleContextProvider = EmptyRuleContextProvider,
 ) {
     private val series = database.taskRecurrenceQueries
     private val tasks = database.taskQueries
@@ -232,6 +235,8 @@ internal class TaskRecurrences(
                     RuleContext(
                         now = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).time,
                         today = next,
+                        places = signals.places(),
+                        calendarDays = signals.calendarDays(),
                     )
                 if (!RuleEvaluator.isSatisfied(rule.condition, context)) {
                     next =

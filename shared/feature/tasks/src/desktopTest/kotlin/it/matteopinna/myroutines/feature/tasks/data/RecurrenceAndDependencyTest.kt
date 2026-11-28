@@ -5,6 +5,10 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.rule.EmptyRuleContextProvider
+import it.matteopinna.myroutines.core.rule.RuleCondition
+import it.matteopinna.myroutines.core.rule.RuleContextProvider
+import it.matteopinna.myroutines.core.rule.RuleNode
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
@@ -493,5 +497,37 @@ class RecurrenceAndDependencyTest {
             val free = tasks.observeTask(task).first()!!
             assertTrue(!free.isBlocked)
             assertTrue(!free.needsBypass())
+        }
+
+    @Test
+    fun recurrenceWithPlaceConditionFollowsTheContextProvider() =
+        runTest {
+            val id = create("Chiamata")
+            val task = database.taskQueries.selectById(id).executeAsOne()
+            val rule =
+                RecurrenceRule(
+                    frequency = RepeatFrequency.WEEKLY,
+                    horizonDays = 7,
+                    condition = RuleNode.leaf(RuleCondition.PlaceIs(setOf("HOME"))),
+                )
+
+            // No place in the context: the condition never holds, so no new occurrence is generated.
+            val withoutPlace = TaskRecurrences(database, outbox, ids, clock, EmptyRuleContextProvider)
+            withoutPlace.setRule(task, rule, MONDAY)
+            assertEquals(1, open().size)
+
+            // The provider reports HOME: the next occurrence is generated.
+            val withPlace =
+                TaskRecurrences(
+                    database,
+                    outbox,
+                    ids,
+                    clock,
+                    object : RuleContextProvider {
+                        override fun places(): Set<String> = setOf("HOME")
+                    },
+                )
+            withPlace.setRule(task, rule, MONDAY)
+            assertEquals(2, open().size)
         }
 }
