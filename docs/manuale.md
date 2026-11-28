@@ -178,6 +178,10 @@ Viste, sotto il campo in alto:
 
 Le viste si combinano con i filtri per progetto e tag. Le sezioni restano le stesse.
 
+Raggruppa per: sotto i filtri, il menu sceglie come dividere le attività. Data è la divisione di sempre (In ritardo, Oggi, Appena possibile...). Priorità va da Alta a Senza priorità. Progetto segue l'ordine dei progetti e mette in fondo Nessun progetto. Durata usa la stima: Fino a 15 minuti, Fino a un'ora, Più di un'ora, Senza stima. Stato ha un gruppo per ogni stato (Da fare, In corso, In attesa...). Con Priorità, Progetto e Durata le attività completate, annullate e archiviate finiscono in fondo, in Chiuse. Compaiono solo i gruppi con qualcosa dentro.
+
+Elenco o Bacheca: accanto al menu. La bacheca mostra gli stessi gruppi in colonne affiancate, da scorrere di lato. Con Priorità, Progetto o Stato ogni scheda ha il pulsante con i tre puntini, Sposta in: scegli la colonna e cambia solo quel campo, con Annulla. Spostare in Chiuse o in Completata completa l'attività come la spunta, quindi chiede conferma se aspetta un'altra attività e crea la volta successiva se si ripete. Spostare un'attività chiusa in un'altra colonna la riapre. Con Data e Durata le colonne dipendono dalle date e dalla stima, quindi non c'è Sposta in: cambia l'attività dall'editor. Su uno schermo largo, aprendo un'attività l'editor compare a destra della bacheca. Raggruppamento ed Elenco o Bacheca restano come li hai lasciati, su ogni dispositivo per conto suo.
+
 Contesto ed energia: sotto i filtri compaiono i posti (per esempio Casa, Palestra) e i livelli di energia (Poca, Media, Molta energia) usati da almeno un'attività. Toccane uno per vedere solo quelle attività, toccalo di nuovo per toglierlo. Si possono scegliere un posto e un livello insieme, e si combinano con le viste e con il filtro per progetto o tag. Nella riga dell'attività il posto e l'energia compaiono accanto ai tag.
 
 Aggiungere: scrivi nel campo in alto (Cosa devi fare?) e conferma.

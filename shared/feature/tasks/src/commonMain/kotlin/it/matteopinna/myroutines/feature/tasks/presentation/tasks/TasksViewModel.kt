@@ -8,20 +8,25 @@ import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.Selection
+import it.matteopinna.myroutines.feature.tasks.data.TaskListSettings
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.BatchPreview
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
+import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.domain.TaskGroup
+import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
+import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
-import it.matteopinna.myroutines.feature.tasks.domain.TaskSection
 import it.matteopinna.myroutines.feature.tasks.domain.TaskView
-import it.matteopinna.myroutines.feature.tasks.domain.groupTasks
+import it.matteopinna.myroutines.feature.tasks.domain.groupTasksBy
+import it.matteopinna.myroutines.feature.tasks.domain.moveTargets
 import it.matteopinna.myroutines.feature.tasks.domain.previewBatch
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,8 +52,13 @@ sealed interface TaskFilter {
 
 data class TasksUiState(
     val today: LocalDate,
-    val sections: Map<TaskSection, List<Task>>,
+    val groups: List<TaskGroup>,
+    /** Open projects: filters, batch moves and board moves. */
     val projects: List<Project> = emptyList(),
+    /** Every project by id, closed ones too, for the titles of the project groups. */
+    val projectNames: Map<String, Project> = emptyMap(),
+    val grouping: TaskGrouping = TaskGrouping.DATE,
+    val layout: TaskLayout = TaskLayout.LIST,
     val tags: List<Label> = emptyList(),
     val filter: TaskFilter? = null,
     val view: TaskView = TaskView.ALL,
@@ -57,17 +67,28 @@ data class TasksUiState(
     val contexts: List<WorkContext> = emptyList(),
     val energies: List<Energy> = emptyList(),
     /** At least one task exists, whatever the view and the filter show. */
-    val hasTasks: Boolean = sections.isNotEmpty(),
+    val hasTasks: Boolean = groups.isNotEmpty(),
     val selection: Selection = Selection.NONE,
     /** A batch waiting for the user's confirmation. */
     val preview: BatchPreview? = null,
 ) {
-    val isEmpty: Boolean get() = sections.isEmpty()
+    val isEmpty: Boolean get() = groups.isEmpty()
 
-    val visibleTasks: List<Task> get() = sections.values.flatten()
+    val visibleTasks: List<Task> get() = groups.flatMap { it.tasks }
+
+    /** Groups the task can be moved to on the board; empty when the grouping is derived (date, duration). */
+    fun moveTargetsOf(task: Task): List<GroupKey> = moveTargets(task, grouping, projects.map { it.id })
 
     val selectedTasks: List<Task> get() = visibleTasks.filter { selection.isSelected(it.id) }
 }
+
+/** Selection, pending batch and the device's way of showing the list, combined in one flow. */
+private data class Shown(
+    val selection: Selection,
+    val preview: BatchPreview?,
+    val grouping: TaskGrouping,
+    val layout: TaskLayout,
+)
 
 class TasksViewModel(
     private val repository: TaskRepository,
@@ -75,6 +96,7 @@ class TasksViewModel(
     projects: ProjectRepository,
     labels: LabelRepository,
     dependencies: DependencyRepository,
+    private val listSettings: TaskListSettings,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -93,8 +115,8 @@ class TasksViewModel(
             projects.observeAll(),
             labels.observeTags(),
             combine(filter, view, fit, ::Triple),
-            combine(selection, preview, ::Pair),
-        ) { tasks, all, tags, (current, shownView, chosenFit), (picked, pending) ->
+            combine(selection, preview, listSettings.observeGrouping(), listSettings.observeLayout(), ::Shown),
+        ) { tasks, all, tags, (current, shownView, chosenFit), (picked, pending, grouping, layout) ->
             val today = clock.today()
             val open = all.filter { it.state.isOpen }
             // A filter on something deleted meanwhile shows everything again.
@@ -111,12 +133,21 @@ class TasksViewModel(
                     null -> tasks
                 }
             val validFit = chosenFit.validFor(tasks)
-            val sections = groupTasks(shown.filter { shownView.includes(it) && validFit.includes(it) }, today)
-            val visible = sections.values.flatMapTo(mutableSetOf()) { list -> list.map { it.id } }
+            val groups =
+                groupTasksBy(
+                    shown.filter { shownView.includes(it) && validFit.includes(it) },
+                    today,
+                    grouping,
+                    all.map { it.id },
+                )
+            val visible = groups.flatMapTo(mutableSetOf()) { group -> group.tasks.map { it.id } }
             TasksUiState(
                 today = today,
-                sections = sections,
+                groups = groups,
                 projects = open,
+                projectNames = all.associateBy { it.id },
+                grouping = grouping,
+                layout = layout,
                 tags = tags,
                 filter = valid,
                 view = shownView,
@@ -141,6 +172,16 @@ class TasksViewModel(
     fun setFit(value: FitFilter) {
         fit.value = value
     }
+
+    fun setGrouping(value: TaskGrouping) {
+        viewModelScope.launch { listSettings.setGrouping(value) }
+    }
+
+    fun setLayout(value: TaskLayout) {
+        viewModelScope.launch { listSettings.setLayout(value) }
+    }
+
+    fun move(task: Task, target: GroupKey) = actions.move(task, target)
 
     fun startSelecting() {
         selection.value = selection.value.enter()

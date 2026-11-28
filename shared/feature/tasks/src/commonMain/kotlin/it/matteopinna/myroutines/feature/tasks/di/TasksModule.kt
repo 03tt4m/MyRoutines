@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlOverdueRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlProjectRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
+import it.matteopinna.myroutines.feature.tasks.data.TaskListSettings
 import it.matteopinna.myroutines.feature.tasks.data.TaskMaintenance
 import it.matteopinna.myroutines.feature.tasks.data.TaskOverdueSource
 import it.matteopinna.myroutines.feature.tasks.data.TaskRecurrences
@@ -47,6 +48,7 @@ val tasksModule =
         single<DependencyRepository> { SqlDependencyRepository(get(), get(), get(), get(), get()) }
         single<OverdueRepository> { SqlOverdueRepository(get(), get(), get(), get()) }
         single { OverdueSettings(get()) }
+        single { TaskListSettings(get()) }
         single { TaskMaintenance(get(), get(), get(), get(), get(), get(), get()) }
         single<TaskRepository> { get<SqlTaskRepository>() }
         single { TaskReminderSource(get(), get(), get()) } bind ReminderSource::class
