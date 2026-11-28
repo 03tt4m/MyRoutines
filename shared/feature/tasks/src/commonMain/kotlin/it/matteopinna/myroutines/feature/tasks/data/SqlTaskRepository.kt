@@ -8,6 +8,8 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.error.map
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.rule.EmptyRuleContextProvider
+import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
@@ -46,10 +48,16 @@ internal class SqlTaskRepository(
     private val dispatchers: AppDispatchers,
     private val recurrences: TaskRecurrences,
     private val reminders: ReminderCopier,
+    private val fieldValues: TaskFieldValuesProvider? = null,
+    private val signals: RuleContextProvider = EmptyRuleContextProvider,
 ) : TaskRepository {
     private val tasks = database.taskQueries
     private val checklist = database.checklistItemQueries
     private val history = database.taskStateChangeQueries
+
+    /** Reads a custom field value of a task, or null when no provider is wired. */
+    private val fields: (String, String) -> String? =
+        fieldValues?.let { provider -> { id, fieldId -> provider.get(id, fieldId) } } ?: { _, _ -> null }
 
     private val childProgress: Flow<Map<String, Progress>> =
         tasks.countChildren().asFlow().mapToList(dispatchers.io).map { rows ->
@@ -133,8 +141,8 @@ internal class SqlTaskRepository(
             val state = { id: String -> states[id] ?: TaskState.TODO }
             treeRows.associate { row ->
                 val node = DependencyTreeRuleCodec.decode(row.dependency_tree)
-                val blocked = node != null && DependencyEvaluator.isBlocked(node, state)
-                val confirm = node != null && DependencyEvaluator.needsConfirmation(node, state)
+                val blocked = node != null && DependencyEvaluator.isBlocked(node, state, fields, signals)
+                val confirm = node != null && DependencyEvaluator.needsConfirmation(node, state, fields, signals)
                 row.id to
                     PrerequisiteSummary(
                         strictOpen = if (blocked) 1 else 0,

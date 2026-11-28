@@ -7,9 +7,10 @@ plugins {
 kotlin {
     sourceSets {
         // Android and desktop are both JVM: backup files and ZIP export share java.io code here.
-        val jvmShared = create("jvmShared") {
-            dependsOn(commonMain.get())
-        }
+        val jvmShared =
+            create("jvmShared") {
+                dependsOn(commonMain.get())
+            }
         commonMain.dependencies {
             implementation(projects.shared.core)
             api(libs.sqldelight.coroutines)
