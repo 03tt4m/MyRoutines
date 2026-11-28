@@ -765,7 +765,7 @@ class SqlCalendarRepositoriesTest {
                 null,
                 0,
                 "ALL",
-                "T:00:00",
+                "LT00:00",
             )
             database.routineQueries.insert(
                 "r-late",
@@ -787,7 +787,7 @@ class SqlCalendarRepositoriesTest {
                 null,
                 0,
                 "ALL",
-                "T:23:00",
+                "LT23:00",
             )
             val titles =
                 feed

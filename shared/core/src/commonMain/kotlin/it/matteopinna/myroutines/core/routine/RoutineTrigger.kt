@@ -15,11 +15,6 @@ import kotlinx.datetime.LocalTime
 enum class TriggerMode {
     ALL,
     ANY,
-    ;
-
-    companion object {
-        fun fromStorage(value: String?): TriggerMode = if (value == ANY.name) ANY else ALL
-    }
 }
 
 /**

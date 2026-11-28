@@ -120,13 +120,6 @@ class RoutineTriggerTest {
         assertFalse(RoutineTriggerGraph.hasCycle(acyclic))
     }
 
-    @Test
-    fun triggerModeRoundTripsThroughStorage() {
-        assertEquals(TriggerMode.ALL, TriggerMode.fromStorage(null))
-        assertEquals(TriggerMode.ANY, TriggerMode.fromStorage("ANY"))
-        assertEquals(TriggerMode.ALL, TriggerMode.fromStorage("ALL"))
-    }
-
     private fun RoutineCondition.matches(ctx: RoutineTriggerContext): Boolean =
         RoutineTrigger(conditions = listOf(this)).matches(ctx)
 

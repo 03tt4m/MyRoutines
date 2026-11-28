@@ -118,9 +118,9 @@ class DependencyNodeTest {
                     ),
                 ),
             )
-        assertEquals(tree, DependencyTreeCodec.decode(DependencyTreeCodec.encode(tree)))
-        assertNull(DependencyTreeCodec.decode(""))
-        assertNull(DependencyTreeCodec.decode(null))
+        assertEquals(tree, DependencyTreeRuleCodec.decode(DependencyTreeRuleCodec.encode(tree)))
+        assertNull(DependencyTreeRuleCodec.decode(""))
+        assertNull(DependencyTreeRuleCodec.decode(null))
     }
 
     @Test
