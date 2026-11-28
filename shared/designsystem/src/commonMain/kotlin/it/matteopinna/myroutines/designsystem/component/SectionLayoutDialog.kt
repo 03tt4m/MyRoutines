@@ -47,6 +47,7 @@ fun <T : Enum<T>> SectionLayoutDialog(
     onChange: (SectionLayout<T>) -> Unit,
     onDismiss: () -> Unit,
     note: @Composable (T) -> String? = { null },
+    footer: (@Composable () -> Unit)? = null,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -100,6 +101,7 @@ fun <T : Enum<T>> SectionLayoutDialog(
                         )
                     }
                 }
+                footer?.invoke()
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.dialog_close)) } },

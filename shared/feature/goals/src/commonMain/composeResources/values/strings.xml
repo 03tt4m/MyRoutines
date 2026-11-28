@@ -232,5 +232,8 @@
     <string name="dashboard_preset_full">Completa</string>
     <string name="dashboard_preset_essential">Essenziale</string>
     <string name="dashboard_not_here">Non per questo obiettivo</string>
+    <string name="dashboard_this_goal">Queste modifiche valgono solo per questo obiettivo.</string>
+    <string name="dashboard_apply_all">Applica a tutti gli obiettivi</string>
+    <string name="dashboard_reset">Ripristina predefinita</string>
     <string name="section_notes">Note</string>
 </resources>

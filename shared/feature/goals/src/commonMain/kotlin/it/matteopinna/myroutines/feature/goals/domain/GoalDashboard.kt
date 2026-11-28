@@ -76,7 +76,20 @@ data class GoalDashboard(
 
 /** Where the layout is kept. */
 interface GoalDashboardStore {
+    /** The shared layout, used by every goal without its own. */
     fun observe(): Flow<GoalDashboard>
 
+    /** The effective layout for [goalId]: its own override, or the shared one. */
+    fun observeFor(goalId: String): Flow<GoalDashboard>
+
+    /** The override of [goalId], or null when it follows the shared layout. */
+    fun observeOverride(goalId: String): Flow<GoalDashboard?>
+
     suspend fun save(dashboard: GoalDashboard)
+
+    /** Saves a layout for [goalId] only (spec §9 "different layouts per goal"). */
+    suspend fun saveFor(goalId: String, dashboard: GoalDashboard)
+
+    /** Drops [goalId]'s override so it follows the shared layout again. */
+    suspend fun clearOverride(goalId: String)
 }

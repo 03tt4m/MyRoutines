@@ -302,7 +302,7 @@ Nella scheda di un obiettivo:
 - Storico: cambi di obiettivo, scadenza e stato.
 - Altre azioni: Metti in pausa, Riprendi, Segna come completato, Abbandona, Archivia, Riattiva, Personalizza la scheda, Elimina. Eliminare toglie anche tappe e progressi; per conservarli usa Archivia.
 
-Personalizza la scheda sceglie quali sezioni vedere sotto Progressi e in che ordine: frecce per spostarle, interruttore per mostrarle o nasconderle. Completa mostra tutto; Essenziale lascia solo Previsione, Sotto-obiettivi e Tappe. La scelta vale per tutti gli obiettivi e arriva anche sugli altri dispositivi collegati. Progressi resta sempre in cima, e una sezione che non serve a un tipo di obiettivo lì non compare comunque (per esempio Previsione negli insiemi). La sezione Note mostra le note dell'obiettivo, se ci sono.
+Personalizza la scheda sceglie quali sezioni vedere sotto Progressi e in che ordine: frecce per spostarle, interruttore per mostrarle o nasconderle. Completa mostra tutto; Essenziale lascia solo Previsione, Sotto-obiettivi e Tappe. La scelta vale per tutti gli obiettivi e arriva anche sugli altri dispositivi collegati. Progressi resta sempre in cima, e una sezione che non serve a un tipo di obiettivo lì non compare comunque (per esempio Previsione negli insiemi). La sezione Note mostra le note dell'obiettivo, se ci sono. Le modifiche valgono per il singolo obiettivo; con **Applica a tutti gli obiettivi** diventano la base per tutti, e **Ripristina predefinita** riporta questo obiettivo alla base.
 
 ### 4.7 Calendario
 

@@ -57,11 +57,28 @@ class GoalDetailViewModel(
 
     val linkOptions: StateFlow<List<LinkOption>> = repository.observeLinkOptions().stateIn(emptyList())
 
-    /** Which blocks the page shows and in what order; the same for every goal. */
-    val dashboard: StateFlow<GoalDashboard> = dashboardStore.observe().stateIn(GoalDashboard())
+    /** Which blocks the page shows and in what order: this goal's own layout, or the shared one. */
+    val dashboard: StateFlow<GoalDashboard> = dashboardStore.observeFor(goalId).stateIn(GoalDashboard())
+
+    /** Whether this goal has its own layout, different from the shared default. */
+    val isOverride: StateFlow<Boolean> =
+        dashboardStore.observeOverride(goalId).map { it != null }.stateIn(false)
 
     fun setDashboard(layout: GoalDashboard) {
-        viewModelScope.launch { dashboardStore.save(layout) }
+        viewModelScope.launch { dashboardStore.saveFor(goalId, layout) }
+    }
+
+    /** Saves [layout] as the default for every goal and drops this goal's override. */
+    fun applyDashboardToAll(layout: GoalDashboard) {
+        viewModelScope.launch {
+            dashboardStore.save(layout)
+            dashboardStore.clearOverride(goalId)
+        }
+    }
+
+    /** Drops this goal's override so it follows the shared layout again. */
+    fun resetDashboard() {
+        viewModelScope.launch { dashboardStore.clearOverride(goalId) }
     }
 
     fun setState(state: GoalState, reason: String = "") = save { repository.setState(goalId, state, reason) }

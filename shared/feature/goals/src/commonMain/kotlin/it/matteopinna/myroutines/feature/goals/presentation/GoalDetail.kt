@@ -189,6 +189,7 @@ fun GoalDetail(
     val history by viewModel.history.collectAsStateWithLifecycle()
     val options by viewModel.linkOptions.collectAsStateWithLifecycle()
     val dashboard by viewModel.dashboard.collectAsStateWithLifecycle()
+    val isOverride by viewModel.isOverride.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var dialog by remember { mutableStateOf<DetailDialog?>(null) }
     val status = loaded ?: return
@@ -362,7 +363,10 @@ fun GoalDetail(
             DashboardDialog(
                 dashboard = dashboard,
                 kind = goal.kind,
+                isOverride = isOverride,
                 onChange = viewModel::setDashboard,
+                onApplyToAll = { viewModel.applyDashboardToAll(dashboard) },
+                onReset = viewModel::resetDashboard,
                 onDismiss = { dialog = null },
             )
         }
