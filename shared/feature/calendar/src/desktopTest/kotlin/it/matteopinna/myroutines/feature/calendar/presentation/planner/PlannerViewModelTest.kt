@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineSignals
+import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
@@ -103,6 +104,8 @@ class PlannerViewModelTest {
                 target_minutes = null,
                 weekly_target = null,
                 streak_grace = 0,
+                trigger_mode = "ALL",
+                trigger_conditions = "",
             )
             database.routineStepQueries.insert(
                 id = "s1",
@@ -170,7 +173,10 @@ class PlannerViewModelTest {
                 )
             val routineSignals =
                 object : RoutineSignals {
-                    override fun observePlannedOn(day: LocalDate): Flow<List<RoutinePlanCandidate>> =
+                    override fun observePlannedOn(
+                        day: LocalDate,
+                        context: RoutineTriggerContext,
+                    ): Flow<List<RoutinePlanCandidate>> =
                         flowOf(listOf(candidate))
 
                     override suspend fun start(routineId: String, variant: RoutineVariant): Outcome<String> =

@@ -209,6 +209,8 @@ class SqlAnalyticsSourceTest {
                 null,
                 null,
                 0,
+                "ALL",
+                "",
             )
             database.routineRunQueries.insert(
                 "run1",

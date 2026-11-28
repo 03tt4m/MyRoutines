@@ -12,19 +12,20 @@ Spec v0.3 §4 chiede che le routine possano essere avviate anche da trigger (tem
 2. **Condizioni del primo set.** `ProfileIs`, `EnergyIs`, `RoutineCompleted`, `AfterTime`. Uno trigger vuoto non scatta mai, così una routine senza trigger segue solo la programmazione settimanale/giornaliera.
 3. **Valutazione pura.** `RoutineTrigger.matches(context)` combina le condizioni secondo il modo. `RoutineTriggerContext` è costruito dal chiamante (routine, calendario, Planner) a partire dai propri dati.
 4. **Prevenzione dei cicli.** `RoutineTrigger.validate(selfId)` vieta l'auto-riferimento; `RoutineTriggerGraph.findCycle/hasCycle` rileva i cicli tra routine nella dipendenza "completamento di". Un gruppo in ciclo non scatterebbe mai, quindi va rifiutato in fase di salvataggio.
-5. **Persistenza (incremento 2).** Migrazione `26.sqm` (DB 27): `routine.trigger_mode` (`ALL`/`ANY`) e `routine.trigger_conditions` (lista serializzata; vuota = nessun trigger). `Routine` porta il campo `trigger` e lo valida; `SqlRoutineRepository` lo legge e lo scrive; il payload di sync passa alla versione 3. La sync per righe intere (ADR 0007) porta le colonne nuove senza codice dedicato; i backup vecchi si ripristinano con i default. Il wiring alla programmazione (una routine con trigger è "in programma" quando la condizione è vera), ai promemori e al Planner, e la UI dell'editor arrivano nei prossimi incrementi.
+5. **Persistenza (incremento 2).** Migrazione `26.sqm` (DB 27): `routine.trigger_mode` (`ALL`/`ANY`) e `routine.trigger_conditions` (lista serializzata; vuota = nessun trigger). `Routine` porta il campo `trigger` e lo valida; `SqlRoutineRepository` lo legge e lo scrive; il payload di sync passa alla versione 3. La sync per righe intere (ADR 0007) porta le colonne nuove senza codice dedicato; i backup vecchi si ripristinano con i default.
+6. **Wiring nel Planner (incremento 3).** `Routine.isDueOn(day, context)` unisce programmazione e trigger; `RoutineSignals.observePlannedOn(day, context)` riceve il contesto (ora, nome profilo, energia) che il Planner costruisce da `DayProfile`/`DaySituation`; `PlannerRoutineSignals` aggiunge le routine completate del giorno e sopprime i trigger delle routine in ciclo (`RoutineTriggerGraph.cyclicIds`), che ricadono sulla sola programmazione. Così una routine con trigger compare nel Planner quando la condizione è vera, senza modificare il modello. Restano da collegare calendario e promemori (che usano ancora la sola programmazione) e la UI dell'editor.
 
 ## Compatibilità
 
 - Modulo `shared/core` più la migrazione `26.sqm` (DB 27): le routine esistenti hanno `trigger_conditions` vuoto e restano invariate, seguendo solo la programmazione settimanale/giornaliera.
 - La sync per righe intere (ADR 0007) porta le colonne nuove senza codice dedicato; un dispositivo con DB 26 ignora le colonne che non conosce e uno con DB 27 riceve i default dalle righe vecchie. Il cambio di `schemaVersion` fa ripartire la sync completa, come per le migrazioni precedenti.
 - Il backup legge per colonne: i backup vecchi si ripristinano con i default, quelli nuovi su un'app vecchia perdono solo le colonne nuove.
-- La catena di risoluzione dei trigger (una routine "in programma" quando la condizione è vera, con prevenzione dei cicli su più routine) è rinviata all'incremento di wiring.
+- Nel Planner una routine con trigger compare quando la condizione è vera; un trigger in ciclo non scatta e la routine ricade sulla programmazione. Calendario e promemori non considerano ancora i trigger (seguono la sola programmazione).
 
 ## Rimandati
 
 - AND/OR annidati su più livelli (oggi un solo livello `ALL`/`ANY`).
 - Condizioni `TaskStateIs`, evento del calendario, posizione e azione dell'utente come trigger esplicito.
-- Wiring alla programmazione, ai promemori e al Planner, e UI nell'editor.
+- Wiring a calendario e promemori, e UI nell'editor.
 - Esecuzione automatica all'avvio e notifica "routine da trigger" (coerente con il divieto di Cloud Functions e con le quote gratuite).
 - Progettazione congiunta con le ricorrenze condizionali dell'ADR 0006 per un unico motore di regole.

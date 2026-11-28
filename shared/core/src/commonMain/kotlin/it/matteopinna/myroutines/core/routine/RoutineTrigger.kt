@@ -183,4 +183,19 @@ object RoutineTriggerGraph {
     }
 
     fun hasCycle(triggers: Map<String, RoutineTrigger>): Boolean = findCycle(triggers) != null
+
+    /**
+     * Every routine id that takes part in a dependency cycle. Such a routine can never be the first to
+     * complete, so its trigger must not fire (spec §4 "prevent loops"); it falls back to its schedule.
+     */
+    fun cyclicIds(triggers: Map<String, RoutineTrigger>): Set<String> {
+        fun reaches(start: String, current: String, seen: MutableSet<String>): Boolean {
+            for (dependency in triggers[current]?.referencedRoutineIds.orEmpty()) {
+                if (dependency == start) return true
+                if (dependency in triggers && seen.add(dependency) && reaches(start, dependency, seen)) return true
+            }
+            return false
+        }
+        return triggers.keys.filterTo(mutableSetOf()) { reaches(it, it, mutableSetOf()) }
+    }
 }

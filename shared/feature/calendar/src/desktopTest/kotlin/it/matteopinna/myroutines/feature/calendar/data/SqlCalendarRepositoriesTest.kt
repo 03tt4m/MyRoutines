@@ -356,6 +356,8 @@ class SqlCalendarRepositoriesTest {
                 null,
                 null,
                 0,
+                "ALL",
+                "",
             )
             // Step 4b: every three days from Monday, without Thursday.
             database.routineQueries.insert(
@@ -377,6 +379,8 @@ class SqlCalendarRepositoriesTest {
                 null,
                 null,
                 0,
+                "ALL",
+                "",
             )
 
             val items = feed.observe(monday, LocalDate(2026, 11, 8), rome).first()

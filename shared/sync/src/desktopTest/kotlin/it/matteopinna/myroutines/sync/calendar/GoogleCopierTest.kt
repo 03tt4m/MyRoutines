@@ -179,6 +179,8 @@ class GoogleCopierTest {
             null,
             null,
             0,
+            "ALL",
+            "",
         )
         database.routineStepQueries.insert("s-$id", id, "Doccia", 0, "MANDATORY", 15, 7, 0, 0, 0)
     }

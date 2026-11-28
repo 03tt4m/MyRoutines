@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineSignals
+import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
@@ -156,13 +157,21 @@ class PlannerViewModel(
                     source.observeAvailability(profile).map { profile to it }
                 }
             val setup =
-                combine(
-                    profileAndAvailability,
-                    source.observeSituation(selected),
-                    routines.observePlannedOn(selected),
-                    source.observeRoutineVariants(selected),
-                ) { profileAvail, situation, plannedRoutines, chosenVariants ->
-                    SetupData(profileAvail.first, profileAvail.second, situation, plannedRoutines, chosenVariants)
+                combine(profileAndAvailability, source.observeSituation(selected)) { profileAvail, situation ->
+                    profileAvail to situation
+                }.flatMapLatest { (profileAvail, situation) ->
+                    val context =
+                        RoutineTriggerContext(
+                            now = clock.now().toLocalDateTime(zone).time,
+                            profile = profileAvail.first.name,
+                            energy = situation.energy,
+                        )
+                    combine(
+                        routines.observePlannedOn(selected, context),
+                        source.observeRoutineVariants(selected),
+                    ) { plannedRoutines, chosenVariants ->
+                        SetupData(profileAvail.first, profileAvail.second, situation, plannedRoutines, chosenVariants)
+                    }
                 }
             val from = selected.plus(1, DateTimeUnit.DAY)
             val to = selected.plus(Replanner.DAYS_AHEAD, DateTimeUnit.DAY)

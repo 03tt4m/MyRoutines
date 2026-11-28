@@ -161,6 +161,8 @@ class SqlProjectDetailsRepositoryTest {
                 null,
                 null,
                 0,
+                "ALL",
+                "",
             )
             val drive = ok(details.addUrl(projectId, "Cartella", "https://drive.google.com/drive/folders/x"))
             ok(details.addRoutine(projectId, "r1"))

@@ -43,8 +43,8 @@ data class RoutinePlanCandidate(
  * feature module depends on the other.
  */
 interface RoutineSignals {
-    /** Routines planned on [day], plus any active run on today. */
-    fun observePlannedOn(day: LocalDate): Flow<List<RoutinePlanCandidate>>
+    /** Routines due on [day] (schedule or a firing trigger), plus any active run on today. */
+    fun observePlannedOn(day: LocalDate, context: RoutineTriggerContext): Flow<List<RoutinePlanCandidate>>
 
     /** Starts [routineId] in [variant] and returns the new run id. */
     suspend fun start(routineId: String, variant: RoutineVariant): Outcome<String>

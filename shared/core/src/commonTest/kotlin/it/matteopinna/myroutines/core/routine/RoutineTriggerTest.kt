@@ -147,4 +147,17 @@ class RoutineTriggerTest {
         assertEquals(RoutineTrigger(), RoutineTrigger.fromStorage(null, null))
         assertEquals(RoutineTrigger(), RoutineTrigger.fromStorage("ALL", ""))
     }
+
+    @Test
+    fun cyclicIdsCollectsEveryRoutineInTheCycle() {
+        val triggers =
+            mapOf(
+                "a" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("b"))),
+                "b" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("a"))),
+                // c depends on a but a does not depend on c, so c is not in a cycle.
+                "c" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("a"))),
+                "d" to RoutineTrigger(),
+            )
+        assertEquals(setOf("a", "b"), RoutineTriggerGraph.cyclicIds(triggers))
+    }
 }

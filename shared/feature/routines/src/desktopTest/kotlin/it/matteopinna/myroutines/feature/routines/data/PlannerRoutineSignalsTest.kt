@@ -4,7 +4,10 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.routine.RoutineCondition
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
+import it.matteopinna.myroutines.core.routine.RoutineTrigger
+import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
@@ -66,6 +69,7 @@ class PlannerRoutineSignalsTest {
             dispatchers,
         )
     private val signals = PlannerRoutineSignals(routines, runs, clock)
+    private val context = RoutineTriggerContext(now = LocalTime(12, 0))
 
     @Test
     fun exposesAvailableVariantsAndPrefersHabitualDuration() =
@@ -96,7 +100,7 @@ class PlannerRoutineSignalsTest {
             val routineId = assertIs<Outcome.Success<String>>(saved).value
 
             // Before history: step estimates apply (SHORT = 10, STANDARD = 30, FULL = 30).
-            val initial = signals.observePlannedOn(today).first().single()
+            val initial = signals.observePlannedOn(today, context).first().single()
             assertEquals(10, initial.minutesFor(RoutineVariant.SHORT))
             assertEquals(30, initial.minutesFor(RoutineVariant.STANDARD))
             assertEquals(540, initial.preferredMinute)
@@ -122,10 +126,10 @@ class PlannerRoutineSignalsTest {
             }
             clock.current = startInstant
 
-            val withHistory = signals.observePlannedOn(today).first().single()
+            val withHistory = signals.observePlannedOn(today, context).first().single()
             assertEquals(8, withHistory.minutesFor(RoutineVariant.SHORT))
             assertEquals(30, withHistory.minutesFor(RoutineVariant.STANDARD))
-            assertTrue(signals.observePlannedOn(nextWeek).first().isNotEmpty())
+            assertTrue(signals.observePlannedOn(nextWeek, context).first().isNotEmpty())
         }
 
     @Test
@@ -144,10 +148,10 @@ class PlannerRoutineSignalsTest {
                 ).value
 
             // Unscheduled routine is absent until started.
-            assertTrue(signals.observePlannedOn(today).first().isEmpty())
+            assertTrue(signals.observePlannedOn(today, context).first().isEmpty())
 
             val runId = assertIs<Outcome.Success<String>>(signals.start(routineId, RoutineVariant.SHORT)).value
-            val active = signals.observePlannedOn(today).first().single()
+            val active = signals.observePlannedOn(today, context).first().single()
             assertEquals(runId, active.activeRunId)
             assertEquals(RoutineVariant.SHORT, active.activeVariant)
             assertFalse(active.doneOnDay)
@@ -175,10 +179,86 @@ class PlannerRoutineSignalsTest {
             assertIs<Outcome.Success<*>>(runs.finish(scheduledRun, ""))
             assertTrue(
                 signals
-                    .observePlannedOn(today)
+                    .observePlannedOn(today, context)
                     .first()
                     .single { it.routineId == scheduledId }
                     .doneOnDay,
             )
+        }
+
+    @Test
+    fun triggeredRoutineIsPlannedOnlyWhenTheProfileMatches() =
+        runTest {
+            val today = clock.today()
+            val id =
+                assertIs<Outcome.Success<String>>(
+                    routines.save(
+                        Routine(
+                            id = "",
+                            title = "Recupero",
+                            trigger =
+                                RoutineTrigger(
+                                    conditions = listOf(RoutineCondition.ProfileIs(setOf("RECOVERY"))),
+                                ),
+                            steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
+                        ),
+                    ),
+                ).value
+
+            // Unscheduled: absent with a non-matching profile, present when the profile matches.
+            assertTrue(signals.observePlannedOn(today, context.copy(profile = "NORMAL")).first().isEmpty())
+            val planned = signals.observePlannedOn(today, context.copy(profile = "RECOVERY")).first().single()
+            assertEquals(id, planned.routineId)
+        }
+
+    @Test
+    fun triggerCycleIsSuppressedEvenWhenADependencyCompleted() =
+        runTest {
+            val today = clock.today()
+
+            val aId =
+                assertIs<Outcome.Success<String>>(
+                    routines.save(
+                        Routine(
+                            id = "",
+                            title = "A",
+                            steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
+                        ),
+                    ),
+                ).value
+            val bId =
+                assertIs<Outcome.Success<String>>(
+                    routines.save(
+                        Routine(
+                            id = "",
+                            title = "B",
+                            steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
+                        ),
+                    ),
+                ).value
+            // A triggers on B and B triggers on A: a cycle that must not fire.
+            routines.save(
+                Routine(
+                    id = aId,
+                    title = "A",
+                    trigger = RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted(bId))),
+                    steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
+                ),
+            )
+            routines.save(
+                Routine(
+                    id = bId,
+                    title = "B",
+                    trigger = RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted(aId))),
+                    steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
+                ),
+            )
+
+            // Complete B today: without the cycle guard A would fire, but the cycle suppresses both.
+            val runId = assertIs<Outcome.Success<String>>(runs.start(bId, Variant.STANDARD)).value
+            clock.advance(5.minutes)
+            assertIs<Outcome.Success<*>>(runs.finish(runId, ""))
+
+            assertTrue(signals.observePlannedOn(today, context).first().isEmpty())
         }
 }
