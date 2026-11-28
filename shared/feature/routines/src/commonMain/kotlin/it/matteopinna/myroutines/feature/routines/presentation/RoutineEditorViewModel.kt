@@ -25,8 +25,11 @@ import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import it.matteopinna.myroutines.notifications.domain.fitTo
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -53,6 +56,13 @@ class RoutineEditorViewModel(
     private var newSteps = 0
 
     val isNew: Boolean get() = routineId.isBlank()
+
+    /** Other routines, to pick one for a "completed routine" trigger condition. */
+    val others: StateFlow<List<Routine>> =
+        routines
+            .observeAll()
+            .map { list -> list.filter { it.id != routineId } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Saved with the routine on "Salva", like the rest of the draft. */
     private val mutableReminders = MutableStateFlow<List<ReminderSpec>>(emptyList())

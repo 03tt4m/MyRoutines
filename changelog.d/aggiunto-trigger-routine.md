@@ -1,0 +1,1 @@
+- Nell'editor della routine puoi aggiungere un **Trigger**: la routine è dovuta anche quando una condizione è vera (tipo di giornata, energia, orario o completamento di un'altra routine), combinando le condizioni con Tutte (AND) o Almeno una (OR). Nel Planner la routine compare quando la condizione è vera, senza cambiare il modello.

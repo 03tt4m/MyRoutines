@@ -160,4 +160,12 @@ class RoutineTriggerTest {
             )
         assertEquals(setOf("a", "b"), RoutineTriggerGraph.cyclicIds(triggers))
     }
+
+    @Test
+    fun profilesListMatchesTheDayProfiles() {
+        assertEquals(
+            listOf("NORMAL", "STUDY", "WORKOUT", "FREE", "RECOVERY", "LOW_TIME", "TRAVEL"),
+            RoutineTriggerProfiles.ALL,
+        )
+    }
 }
