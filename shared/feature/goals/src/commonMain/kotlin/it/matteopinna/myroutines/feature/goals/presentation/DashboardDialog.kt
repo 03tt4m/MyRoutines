@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.feature.goals.resources.section_forecast
 import it.matteopinna.myroutines.feature.goals.resources.section_history
 import it.matteopinna.myroutines.feature.goals.resources.section_links
 import it.matteopinna.myroutines.feature.goals.resources.section_milestones
+import it.matteopinna.myroutines.feature.goals.resources.section_notes
 import it.matteopinna.myroutines.feature.goals.resources.section_subgoals
 import it.matteopinna.myroutines.feature.goals.resources.section_trend
 import org.jetbrains.compose.resources.StringResource
@@ -64,4 +65,5 @@ private fun GoalWidget.label(): StringResource =
         GoalWidget.LINKS -> Res.string.section_links
         GoalWidget.ENTRIES -> Res.string.section_entries
         GoalWidget.EVENTS -> Res.string.section_events
+        GoalWidget.NOTES -> Res.string.section_notes
     }

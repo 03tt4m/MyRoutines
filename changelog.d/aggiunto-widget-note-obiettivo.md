@@ -1,0 +1,1 @@
+- Nella scheda dell'obiettivo c'è la nuova sezione **Note**: mostra le note dell'obiettivo sotto Progressi, come gli altri blocchi puoi spostarla o nasconderla da Personalizza la scheda.

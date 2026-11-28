@@ -136,6 +136,7 @@ import it.matteopinna.myroutines.feature.goals.resources.section_forecast
 import it.matteopinna.myroutines.feature.goals.resources.section_history
 import it.matteopinna.myroutines.feature.goals.resources.section_links
 import it.matteopinna.myroutines.feature.goals.resources.section_milestones
+import it.matteopinna.myroutines.feature.goals.resources.section_notes
 import it.matteopinna.myroutines.feature.goals.resources.section_subgoals
 import it.matteopinna.myroutines.feature.goals.resources.section_trend
 import it.matteopinna.myroutines.feature.goals.resources.subgoals_empty
@@ -273,6 +274,10 @@ fun GoalDetail(
 
                 GoalWidget.EVENTS -> {
                     EventsSection(goal, history, today)
+                }
+
+                GoalWidget.NOTES -> {
+                    NotesSection(goal)
                 }
             }
         }
@@ -933,5 +938,14 @@ private fun SectionTitle(text: String, action: String, onAction: () -> Unit) {
             Icon(Icons.Rounded.Add, contentDescription = null)
             Text(action, Modifier.padding(start = 6.dp))
         }
+    }
+}
+
+@Composable
+private fun NotesSection(goal: Goal) {
+    if (goal.notes.isBlank()) return
+    Card {
+        SectionHeader(stringResource(Res.string.section_notes))
+        Text(goal.notes, style = MaterialTheme.typography.bodyMedium)
     }
 }

@@ -16,6 +16,7 @@ enum class GoalWidget {
     LINKS,
     ENTRIES,
     EVENTS,
+    NOTES,
     ;
 
     /** Whether the block has something to say for [kind]. */
@@ -25,7 +26,7 @@ enum class GoalWidget {
             TREND, PERIODS, ENTRIES -> kind != GoalKind.COMPOUND
             SUBGOALS -> kind == GoalKind.COMPOUND
             LINKS -> kind.usesLinks
-            MILESTONES, EVENTS -> true
+            MILESTONES, EVENTS, NOTES -> true
         }
 }
 
@@ -34,7 +35,16 @@ enum class GoalDashboardPreset(
     val hidden: Set<GoalWidget>,
 ) {
     FULL(emptySet()),
-    ESSENTIAL(setOf(GoalWidget.TREND, GoalWidget.PERIODS, GoalWidget.LINKS, GoalWidget.ENTRIES, GoalWidget.EVENTS)),
+    ESSENTIAL(
+        setOf(
+            GoalWidget.TREND,
+            GoalWidget.PERIODS,
+            GoalWidget.LINKS,
+            GoalWidget.ENTRIES,
+            GoalWidget.EVENTS,
+            GoalWidget.NOTES,
+        ),
+    ),
 }
 
 /** Order of every block plus the ones switched off; one layout for all goals, shared across devices. */
