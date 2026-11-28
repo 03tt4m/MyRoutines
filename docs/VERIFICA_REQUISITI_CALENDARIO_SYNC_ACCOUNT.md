@@ -14,7 +14,7 @@ Legenda: ✅ implementato e testato · ⚠️ parziale/di secondo passo · ❌ m
 | Occorrenza routine in calendario/planner | ✅ | step 4/5, `RoutineVariant` |
 | Conflitti: severità, alternative, conferma configurabile | ✅ | 6b/6c, `TimeConflicts`/`ConflictFinder`/`ConflictConfirmationPolicy` |
 | Viste giorno/settimana/mese/agenda/timeline/multi-day | ✅ | step 6/7 |
-| Posti e stime di viaggio/mode/buffer | ⚠️ | luoghi/contesti nel Planner; stime di viaggio non complete |
+| Posti e stime di viaggio/mode/buffer | ⚠️ | `DayProfile.TRAVEL` + `Availability.bufferMinutes` (buffer tra blocchi) e luoghi/contesti nel Planner; **stima punto-punto del trasferimento** non implementata: richiede una sorgente di routing (mappe) non disponibile offline → decisione di prodotto rimandata |
 | Disponibilità = calendario + regole + eccezioni + profilo + buffer + vincoli | ✅ | `DayPlanner`/`PlannerScoring` |
 
 ## 2. Sincronizzazione calendario (§8 Google + §17)
@@ -26,7 +26,7 @@ Legenda: ✅ implementato e testato · ⚠️ parziale/di secondo passo · ❌ m
 | Risoluzione conflitti (source/timestamp/version/origin/manuale) | ✅ | `ConflictReason`, colonna `conflict`, `setAside` |
 | Offline: cache utilizzabile, code locali | ✅ | `google_event` + outbox |
 | Timezone/DST/date-only/evento locale/fuso originale | ✅ | `time_zone`, all-day |
-| Privacy full/title/freebusy/excluded | ⚠️ | impostazioni privacy/partecipanti; da rifinire |
+| Privacy full/title/freebusy/excluded | ✅ | `SqlGoogleEventRepository`: `PRIVACY_FULL`/`PRIVACY_BUSY` con maschera di titolo/luogo e edit solo se full |
 | Cancellazione: locale/esterno, tombstone/recovery | ✅ | `deleted_at`, `resetSyncState` |
 | RRULE estese, serie (solo questa/tutta) | ✅ | 22g/22h, `series_rule`/`pending_rule` |
 | Copia interno→Google (una via), regole di copia | ✅ | 22e, `google_copy` |
@@ -47,8 +47,8 @@ Legenda: ✅ implementato e testato · ⚠️ parziale/di secondo passo · ❌ m
 | Coda persistente (op, payload/version, device, retries, checkpoint) | ✅ | `SyncRows`, `sync_outbox` |
 
 ## 4. Esito
-- **Calendario (organizzazione):** ✅ sostanzialmente completo; ⚠️ solo stime di viaggio e privacy da rifinire.
+- **Calendario (organizzazione):** ✅ completo; ⚠️ solo la stima punto-punto del trasferimento (richiede routing esterno).
 - **Sync calendario:** ✅ completo (incrementale, conflitti, serie, copia, background).
 - **Account:** ✅ completo (Firebase, device registry, revoke, quota, realtime).
 
-Nessun requisito ❌ critico. I ⚠️ sono rifiniture di secondo passo, non bloccanti.
+Nessun requisito ❌ critico. L'unico ⚠️ rimasto (travel point-to-point) è bloccato da una dipendenza esterna (mappe/routing), non da codice mancante.
