@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
@@ -49,7 +50,7 @@ fun TodayEvents(onOpenCalendar: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<TodayEventsViewModel>()
     val items by viewModel.items.collectAsStateWithLifecycle()
     if (items.isEmpty()) return
-    Column(modifier.widthIn(max = 720.dp)) {
+    Column(modifier.widthIn(max = LayoutWidths.contentMax)) {
         SectionHeader(stringResource(Res.string.today_calendar))
         items.forEach { item -> AgendaRow(item, onClick = { onOpenCalendar() }) }
     }

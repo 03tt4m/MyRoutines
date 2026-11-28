@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
@@ -90,8 +91,6 @@ import it.matteopinna.myroutines.feature.calendar.resources.review_unplan
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private val CONTENT_MAX_WIDTH = 760.dp
-
 /** Daily review (spec §7): optional, filled in from the data, closed by the user. */
 @Composable
 fun DayReviewScreen(
@@ -107,7 +106,7 @@ fun DayReviewScreen(
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier
-                .widthIn(max = CONTENT_MAX_WIDTH)
+                .widthIn(max = LayoutWidths.contentMax)
                 .fillMaxSize()
                 .padding(horizontal = AppTheme.spacing.pageHorizontal),
         ) {
@@ -230,7 +229,7 @@ private fun SavedStatus(saved: PlanReview) {
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .padding(AppTheme.spacing.cardPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         Icon(
             if (saved.state == ReviewState.DONE) Icons.Rounded.CheckCircle else Icons.Rounded.Info,
@@ -264,9 +263,12 @@ private fun Numbers(state: DayReviewUiState) {
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        ) {
             if (summary.planned.isNotEmpty()) {
                 Stat(stringResource(Res.string.review_plan_done, summary.plannedDone, summary.planned.size))
             }
@@ -312,7 +314,7 @@ private fun TaskRow(task: ReviewTask, onOpen: () -> Unit, actions: @Composable (
             .clickable(onClick = onOpen)
             .padding(vertical = 6.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         Icon(
             Icons.Rounded.CheckCircle,
@@ -362,7 +364,10 @@ private fun Tomorrow(profile: DayProfile, onProfile: (DayProfile) -> Unit, onOpe
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+    ) {
         DayProfile.entries.forEach { option ->
             FilterChip(
                 selected = option == profile,
@@ -379,10 +384,10 @@ private fun Tomorrow(profile: DayProfile, onProfile: (DayProfile) -> Unit, onOpe
 private fun Feeling(saved: PlanReview?, onClose: (Int?, String) -> Unit, onSkip: () -> Unit) {
     var rating by rememberSaveable(saved) { mutableStateOf(saved?.rating) }
     var note by rememberSaveable(saved) { mutableStateOf(saved?.note.orEmpty()) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         SectionHeader(stringResource(Res.string.review_section_feeling))
         Text(stringResource(Res.string.review_rating), style = MaterialTheme.typography.bodyMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             (PlanReview.MIN_RATING..PlanReview.MAX_RATING).forEach { value ->
                 FilterChip(
                     selected = rating == value,
@@ -398,7 +403,7 @@ private fun Feeling(saved: PlanReview?, onClose: (Int?, String) -> Unit, onSkip:
             minLines = 3,
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             Button(onClick = { onClose(rating, note) }) { Text(stringResource(Res.string.review_close)) }
             if (saved == null) OutlinedButton(onClick = onSkip) { Text(stringResource(Res.string.review_skip)) }
         }

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictConfirmationPolicy
@@ -67,7 +68,7 @@ fun ConflictConfirmationSettingsSection(modifier: Modifier = Modifier) {
     val spacing = AppTheme.spacing
 
     Column(
-        modifier.widthIn(max = 720.dp).padding(top = spacing.sectionGap),
+        modifier.widthIn(max = LayoutWidths.contentMax).padding(top = spacing.sectionGap),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         Text(

@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.analytics.domain.Granularity
 import it.matteopinna.myroutines.feature.analytics.domain.Heatmap
 import it.matteopinna.myroutines.feature.analytics.domain.Timeline
@@ -61,7 +62,7 @@ internal fun TimelineChart(timeline: Timeline, modifier: Modifier = Modifier) {
     val maxText = durationText(timeline.maxMs)
     val description = stringResource(Res.string.chart_timeline_description, maxText)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Canvas(Modifier.fillMaxWidth().height(TIMELINE_HEIGHT).semantics { contentDescription = description }) {
             val axis = AXIS_HEIGHT.toPx()
             val top = labelStyle.fontSize.toPx() + 4.dp.toPx()
@@ -129,7 +130,10 @@ private fun axisLabels(timeline: Timeline): List<String?> {
 
 @Composable
 internal fun LegendItem(color: Color, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
+    ) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(color))
         Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -145,7 +149,7 @@ internal fun HeatmapChart(heatmap: Heatmap, modifier: Modifier = Modifier) {
     val description = stringResource(Res.string.chart_heatmap_description)
     val max = heatmap.maxMs.coerceAtLeast(1)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Canvas(
             Modifier
                 .fillMaxWidth()
@@ -180,7 +184,10 @@ internal fun HeatmapChart(heatmap: Heatmap, modifier: Modifier = Modifier) {
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
+        ) {
             Text(stringResource(Res.string.heatmap_less), style = MaterialTheme.typography.labelSmall)
             listOf(0f, 0.35f, 0.7f, 1f).forEach { level ->
                 Box(

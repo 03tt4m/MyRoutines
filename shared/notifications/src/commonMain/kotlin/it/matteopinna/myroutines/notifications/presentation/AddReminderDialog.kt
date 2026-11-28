@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.notifications.domain.MINUTES_PER_DAY
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderLabels
@@ -89,7 +90,10 @@ internal fun AddReminderDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.reminder_dialog_title)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
+            ) {
                 if (anchors.size > 1) {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         anchors.forEachIndexed { index, choice ->
@@ -103,8 +107,8 @@ internal fun AddReminderDialog(
                     }
                 }
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+                    verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
                 ) {
                     val presets = if (isTimed) TIMED_PRESETS else DAY_PRESETS
                     presets.forEach { value ->

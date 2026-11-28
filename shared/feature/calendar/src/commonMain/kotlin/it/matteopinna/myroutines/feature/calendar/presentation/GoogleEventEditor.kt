@@ -246,7 +246,7 @@ private fun GoogleFields(
     val wholeSeries by viewModel.wholeSeries.collectAsStateWithLifecycle()
     if (event?.occurrence == true) {
         EditorCard {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 FilterChip(
                     selected = !wholeSeries,
                     onClick = { viewModel.setWholeSeries(false) },
@@ -438,7 +438,7 @@ internal fun CalendarChoice(calendars: List<GoogleCalendarRef>, selected: String
     if (calendars.isEmpty()) return
     EditorCard {
         Text(stringResource(Res.string.google_calendar_choice), style = MaterialTheme.typography.bodyLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilterChip(
                 selected = selected == null,
                 onClick = { if (selected != null) onSelect(null) },
@@ -462,7 +462,7 @@ internal fun CalendarChoice(calendars: List<GoogleCalendarRef>, selected: String
 private fun MoveChoice(calendars: List<GoogleCalendarRef>, selected: String, onSelect: (String) -> Unit) {
     EditorCard {
         Text(stringResource(Res.string.google_calendar_choice), style = MaterialTheme.typography.bodyLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             calendars.forEach { calendar ->
                 FilterChip(
                     selected = selected == calendar.id,

@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.Goal
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.domain.GoalPeriod
@@ -89,7 +90,7 @@ internal fun ReasonDialog(title: String, onDismiss: () -> Unit, onConfirm: (Stri
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 Text(stringResource(Res.string.state_reason_title))
                 ReasonField(reason, stringResource(Res.string.state_reason_hint)) { reason = it }
             }
@@ -124,7 +125,7 @@ internal fun ProposalDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 Text(
                     if (lower != null) {
                         stringResource(Res.string.proposal_lower_text, lower)
@@ -160,8 +161,8 @@ internal fun LinkDialog(options: List<LinkOption>, onDismiss: () -> Unit, onPick
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.link_choose)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     LinkType.entries.forEach { entry ->
                         FilterChip(
                             selected = type == entry,
@@ -213,7 +214,7 @@ internal fun MilestoneDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.milestone_new)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
@@ -293,7 +294,7 @@ internal fun EntryDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (measure) Res.string.entry_add_measure else Res.string.entry_add)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 OutlinedTextField(
                     value = amount,
                     onValueChange = { amount = it },

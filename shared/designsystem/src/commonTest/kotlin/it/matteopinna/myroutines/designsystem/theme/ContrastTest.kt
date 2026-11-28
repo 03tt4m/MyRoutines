@@ -61,6 +61,25 @@ class ContrastTest {
     }
 
     @Test
+    fun everyAccentTheUserCanPickKeepsButtonsReadable() {
+        for ((style, dark, name) in variants) {
+            for (accent in Accent.choices(style)) {
+                val scheme = colorSchemeOf(style, dark, amoled = false, accent = accent.color)
+                val label = "$name ${accent.name}"
+                assertTrue(contrastRatio(scheme.onPrimary, scheme.primary) >= CONTRAST_AA_TEXT, "onPrimary $label")
+                assertTrue(
+                    contrastRatio(scheme.primary, scheme.surfaceContainerLow) >= CONTRAST_AA_LARGE,
+                    "primary $label",
+                )
+                assertTrue(
+                    contrastRatio(scheme.onSurface, scheme.secondaryContainer) >= CONTRAST_AA_TEXT,
+                    "selected row $label",
+                )
+            }
+        }
+    }
+
+    @Test
     fun semanticColorsAreReadableOnCards() {
         for ((style, dark, name) in variants) {
             val scheme = colorSchemeOf(style, dark, amoled = false, accent = defaultAccent(style))

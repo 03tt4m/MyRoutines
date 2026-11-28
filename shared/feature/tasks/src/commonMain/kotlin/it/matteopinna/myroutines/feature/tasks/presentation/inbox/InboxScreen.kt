@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -61,7 +62,7 @@ fun InboxScreen(title: String, emptyText: String, modifier: Modifier = Modifier)
                     placeholder = stringResource(Res.string.capture_placeholder),
                     actionLabel = stringResource(Res.string.capture_button),
                     onSubmit = viewModel::capture,
-                    modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
+                    modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax),
                 )
                 Spacer(Modifier.height(spacing.cardGap))
             }
@@ -82,7 +83,7 @@ fun InboxScreen(title: String, emptyText: String, modifier: Modifier = Modifier)
                         item = item,
                         onConvert = { viewModel.convertToTask(item) },
                         onDelete = { viewModel.delete(item) },
-                        modifier = itemMotion().widthIn(max = 720.dp),
+                        modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
                     )
                 }
             }

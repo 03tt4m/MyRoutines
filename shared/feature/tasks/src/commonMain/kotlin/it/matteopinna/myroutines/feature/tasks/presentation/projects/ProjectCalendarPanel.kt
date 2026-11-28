@@ -42,6 +42,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarSource
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectDay
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.Task
@@ -143,7 +144,7 @@ internal fun ProjectCalendarPanel(
             selectedText = today.toString()
         }) { Text(stringResource(Res.string.calendar_this_month)) }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
         Row(Modifier.fillMaxWidth()) {
             WEEKDAYS.forEach {
                 Text(
@@ -156,7 +157,7 @@ internal fun ProjectCalendarPanel(
             }
         }
         weeks.forEach { week ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
                 week.forEach { day ->
                     DayCell(
                         day = day,
@@ -178,7 +179,10 @@ internal fun ProjectCalendarPanel(
     } else {
         if (day.calendarEvents.isNotEmpty()) SectionHeader(stringResource(Res.string.calendar_events))
         day.calendarEvents.forEach { event ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            ) {
                 Column(Modifier.weight(1f)) {
                     Text(event.title, style = MaterialTheme.typography.bodyLarge)
                     if (event.reference.source == ProjectCalendarSource.GOOGLE) {
@@ -194,7 +198,10 @@ internal fun ProjectCalendarPanel(
             }
         }
         day.milestones.forEach { milestone ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            ) {
                 Icon(ProjectIcons.Flag, contentDescription = null, tint = milestone.status(today).color())
                 Text(
                     "${stringResource(Res.string.calendar_milestone)}: ${milestone.title}",
@@ -220,7 +227,7 @@ internal fun ProjectCalendarPanel(
                 if (candidates.isEmpty()) {
                     Text(stringResource(Res.string.calendar_events_none))
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
                         candidates.forEach { event ->
                             TextButton(
                                 onClick = {

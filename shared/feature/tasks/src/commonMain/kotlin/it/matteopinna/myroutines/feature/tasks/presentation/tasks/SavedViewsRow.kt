@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.SAVED_VIEW_NAME_MAX
 import it.matteopinna.myroutines.feature.tasks.domain.SavedTaskView
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -60,8 +61,8 @@ internal fun SavedViewsRow(
     var saving by rememberSaveable { mutableStateOf(false) }
     FlowRow(
         modifier = Modifier.padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         views.forEach { view ->
             val selected = view.id == active?.id
@@ -118,7 +119,7 @@ private fun SaveViewDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.saved_view_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 Text(stringResource(Res.string.saved_view_text))
                 OutlinedTextField(
                     value = name,

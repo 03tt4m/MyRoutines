@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.HealthReason
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectHealth
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectOverview
@@ -67,7 +68,10 @@ internal fun ProjectOverviewCard(
     val colors = MaterialTheme.colorScheme
     SectionHeader(stringResource(Res.string.project_overview))
     EditorCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
+        ) {
             Text(
                 stringResource(overview.health.label()),
                 style = MaterialTheme.typography.titleMedium,
@@ -143,7 +147,7 @@ internal fun ProjectOverviewCard(
 private fun TaskLine(task: Task, today: LocalDate, onOpenTask: (String) -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable { onOpenTask(task.id) }.padding(vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

@@ -52,6 +52,7 @@ import it.matteopinna.myroutines.app.resources.cancel
 import it.matteopinna.myroutines.app.resources.ok
 import it.matteopinna.myroutines.database.backup.BackupReason
 import it.matteopinna.myroutines.database.backup.RejectReason
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -71,7 +72,10 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
     val spacing = AppTheme.spacing
     ShowMessages(viewModel.messages)
 
-    Column(modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(spacing.cardGap)) {
+    Column(
+        modifier.widthIn(max = LayoutWidths.contentMax),
+        verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
+    ) {
         SectionHeader(stringResource(Res.string.backup_title))
         Card {
             Text(
@@ -79,7 +83,7 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 Button(onClick = { viewModel.saveBackup(transfer) }, enabled = !state.busy) {
                     Text(stringResource(Res.string.backup_save_file))
                 }
@@ -144,7 +148,7 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
             onDismissRequest = viewModel::dismiss,
             title = { Text(stringResource(Res.string.backup_restore_title, dateTimeLabel(preview.createdAt))) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     Text(stringResource(Res.string.backup_restore_totals, preview.totalRows, preview.tables.size))
                     preview.tables.forEach {
                         Text("${TableLabels.of(it.table)}: ${it.rows}", style = MaterialTheme.typography.bodySmall)

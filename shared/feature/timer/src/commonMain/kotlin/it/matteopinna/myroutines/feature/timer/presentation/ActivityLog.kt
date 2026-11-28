@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.Activity
 import it.matteopinna.myroutines.feature.timer.domain.ActivityOutcome
 import it.matteopinna.myroutines.feature.timer.domain.ActivitySource
@@ -51,7 +52,7 @@ internal fun ActivityLog(
     onAdd: () -> Unit,
     onOpen: (Activity) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionHeader(stringResource(Res.string.log_title), Modifier.weight(1f))
             TextButton(onClick = onAdd) {
@@ -97,7 +98,7 @@ private fun ActivityRow(activity: Activity, onClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
     ) {
         Text(
             "${timeText(activity.startedAt)}–${timeText(activity.endedAt)}",

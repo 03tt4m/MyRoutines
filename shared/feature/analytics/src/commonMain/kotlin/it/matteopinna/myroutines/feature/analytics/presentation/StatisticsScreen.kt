@@ -216,7 +216,10 @@ private fun StatisticsSection.label(): StringResource =
 @Composable
 private fun PeriodBar(state: StatisticsUiState, viewModel: StatisticsViewModel) {
     var picking by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+    ) {
         PeriodKind.entries.forEach { kind ->
             FilterChip(
                 selected = state.period.kind == kind,
@@ -242,7 +245,7 @@ private fun PeriodBar(state: StatisticsUiState, viewModel: StatisticsViewModel) 
         )
     }
     if (state.period.kind == PeriodKind.CUSTOM) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             TextButton(onClick = { picking = true }) {
                 Text(stringResource(Res.string.custom_from, state.period.start.shortLabel(true)))
             }
@@ -326,7 +329,7 @@ private fun Card(content: @Composable () -> Unit) {
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) { content() }
 }
 
@@ -339,8 +342,8 @@ private fun Tiles(report: Report) {
     val before = report.previousTotals
     FlowRow(
         Modifier.padding(top = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         Tile(
             stringResource(Res.string.tile_tracked),
@@ -465,7 +468,7 @@ private fun InsightsSection(state: StatisticsUiState, viewModel: StatisticsViewM
         }
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         if (state.insights.isEmpty()) {
             Text(
                 stringResource(Res.string.insights_none),
@@ -476,14 +479,17 @@ private fun InsightsSection(state: StatisticsUiState, viewModel: StatisticsViewM
         state.insights.forEach { insight ->
             var open by rememberSaveable(insight.type, insight.subject) { mutableStateOf(false) }
             Card {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+                ) {
                     Icon(
                         Icons.Rounded.Info,
                         null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),
                     )
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
                         Text(insight.text(), style = MaterialTheme.typography.bodyLarge)
                         Text(
                             "${stringResource(insight.nature.label())} · ${stringResource(insight.confidence.label())}",
@@ -585,9 +591,12 @@ private fun SliceRow(slice: Slice, level: Level, onClick: () -> Unit) {
             .clip(MaterialTheme.shapes.small)
             .then(if (level == Level.SESSION) Modifier else Modifier.clickable(onClick = onClick))
             .padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        ) {
             Box(Modifier.size(10.dp).clip(CircleShape).background(color))
             Text(
                 name,

@@ -19,6 +19,7 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.resources.Res
@@ -26,8 +27,6 @@ import it.matteopinna.myroutines.feature.routines.resources.select_hint
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private val LIST_DETAIL_FROM = 1000.dp
-private val LIST_MAX_WIDTH = 580.dp
 private const val EDIT = "edit:"
 private const val RUN = "run:"
 private const val HISTORY = "history:"
@@ -99,8 +98,8 @@ fun RoutinesScreen(
     }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val wide = maxWidth >= LIST_DETAIL_FROM
-        val listWidth = minOf(maxWidth * 0.46f, LIST_MAX_WIDTH)
+        val wide = maxWidth >= LayoutWidths.wideFrom
+        val listWidth = minOf(maxWidth * 0.46f, LayoutWidths.listMax)
         val current = selection
         if (wide) {
             Row(Modifier.fillMaxSize()) {

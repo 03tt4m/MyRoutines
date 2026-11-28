@@ -36,7 +36,7 @@ fun MiniTimer(modifier: Modifier = Modifier) {
     val session = state?.active
     val now = rememberNow(ticking = session?.isPaused == false, now = viewModel::now)
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         if (session == null) {
             Button(onClick = viewModel::start, enabled = state != null, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.start))
@@ -65,7 +65,10 @@ fun MiniTimer(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.displayMedium,
             color = if (overtime) AppTheme.semanticColors.warning else MaterialTheme.colorScheme.onSurface,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            modifier = Modifier.padding(top = 4.dp),
+        ) {
             if (session.isPaused) {
                 Button(onClick = { viewModel.resume(session) }) { Text(stringResource(Res.string.resume)) }
             } else {

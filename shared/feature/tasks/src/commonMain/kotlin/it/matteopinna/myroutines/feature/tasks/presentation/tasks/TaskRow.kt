@@ -160,7 +160,7 @@ fun TaskRow(
                     task.tags.forEach { add("#${it.name}" to labelColor(it.color)) }
                 }
             if (meta.isNotEmpty() && !task.isCompleted) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                     meta.forEach { (text, color) ->
                         Text(text, style = MaterialTheme.typography.bodySmall, color = color)
                     }

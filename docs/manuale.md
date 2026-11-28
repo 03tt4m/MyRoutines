@@ -97,6 +97,8 @@ Mostra la giornata in blocchi, che puoi accendere, spegnere e riordinare:
 
 Come cambiare i blocchi: Impostazioni > Home > Sezioni di Oggi. Per ogni blocco puoi spegnerlo e spostarlo su o giù.
 
+Con una finestra larga (sul computer, o su un tablet in orizzontale) la pagina si divide in due colonne: a sinistra Inbox da smistare e Attività, a destra Eventi, Routine e Obiettivi, nell'ordine che hai scelto.
+
 Toccare un'attività apre i suoi dettagli (vedi [Attività](#44-attività)). Se hai attività in ritardo e la gestione è impostata su Proponi di spostarle, in cima compare un riquadro con i pulsanti Sposta a oggi, A domani e Non ora.
 
 ### 3.2 Inbox
@@ -313,6 +315,7 @@ Il calendario dell'app. Mostra anche gli eventi di Google Calendar, se lo colleg
 - Viste: Giorno, 3 giorni, Settimana, Mese, Agenda. Con Oggi e le frecce ti sposti nel tempo.
 - Filtri: accendi o spegni i livelli Eventi, Blocchi, Attività, Routine, Fatto davvero (quello che hai registrato con il timer).
 - Nuovo crea un elemento. Tipi: Evento, Blocco (riserva tempo per un'attività senza cambiarne la scadenza), Margine, Spostamento. Campi: titolo, tutto il giorno, inizio e fine, attività collegata, luogo, note, colore, ripetizione.
+- Con una finestra larga l'editor di un evento mostra due colonne: a sinistra titolo, tipo, orari, sovrapposizioni e ripetizione; a destra promemoria, luogo, colore, note e progetto.
 - Ripetizione: mai, ogni giorno, settimana, mese, anno, con intervallo da 1 a 99 e data di fine facoltativa. Quando modifichi o elimini un evento che si ripete scegli: Solo questo, Questo e i successivi, Tutti.
 - Sovrapposizioni: mentre scegli gli orari, l'app ti dice con cosa si sovrappone l'evento, contando anche gli eventi Google, i blocchi e le routine. In rosso gli impegni veri (eventi, eventi Google, spostamenti) quando si accavallano per più di 15 minuti; in giallo il resto, che di solito puoi spostare. Sotto trovi fino a tre orari liberi della stessa durata: il primo più tardi nella giornata, il più vicino prima e lo stesso orario il giorno dopo (o il primo libero di quel giorno). Toccane uno per spostarci l'evento. Gli orari proposti stanno nelle ore disponibili del Planner per quel giorno. Se salvi sopra un impegno, l'app chiede conferma con Salva lo stesso.
 - Conferma delle sovrapposizioni: la descrizione qui sopra vale con Solo gravi, la modalità predefinita. In Impostazioni > Conflitti di orario puoi scegliere anche Tutte (conferma pure blocchi e routine) o Nessuna (senza dialogo). La scelta vale per gli editor degli eventi MyRoutines e Google ed è condivisa con gli altri dispositivi collegati. Gli avvisi restano visibili anche con Nessuna; il trascinamento continua a mostrare Annulla.
@@ -452,7 +455,8 @@ Le sezioni, nell'ordine in cui compaiono:
 3. Aspetto (solo questo dispositivo)
    - Tema: Sistema, Chiaro, Scuro.
    - Nero pieno (AMOLED): solo lo sfondo diventa nero, le schede restano grigie.
-   - Densità: Compatta, Standard, Comoda.
+   - Densità: Compatta, Standard, Comoda. Cambia lo spazio tra righe, pulsanti e schede in tutte le pagine.
+   - Colore principale: il colore di pulsanti, voce attiva del menu e grafici. Su Windows Menta (predefinito), Blu, Verde, Rosso, Marrone, Ambra, Petrolio, Ardesia; su Android gli stessi senza Menta, con Blu predefinito. I colori con un significato (ritardo, avviso, errore) non cambiano. Ripristina lo riporta al predefinito.
    - Riduci movimento: le liste non scorrono più per mettersi a posto, le righe saltano direttamente al loro posto.
 4. Home (uguale su tutti i dispositivi)
    - Pagina iniziale: Oggi o Planner.

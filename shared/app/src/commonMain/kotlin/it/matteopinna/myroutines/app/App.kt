@@ -37,6 +37,7 @@ fun App(
         amoled = appearance.amoled,
         density = appearance.density,
         reducedMotion = appearance.reducedMotion,
+        accent = appearance.accent?.color,
     ) {
         CompositionLocalProvider(
             LocalFileTransfer provides fileTransfer,

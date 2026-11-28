@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
@@ -66,7 +67,7 @@ internal fun ProjectTemplateDialog(
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
             ) {
                 OutlinedTextField(
                     value = name,

@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.database.Google_calendar
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.copy_blocks
 import it.matteopinna.myroutines.sync.resources.copy_cleaning
@@ -86,7 +87,10 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
     )
     Card {
         Hint(stringResource(Res.string.copy_hint))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        ) {
             FilterChip(
                 selected = state.calendarId.isBlank(),
                 onClick = { viewModel.setCalendar("") },
@@ -146,7 +150,7 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
                 )
             }
             Text(stringResource(Res.string.copy_timeout), style = MaterialTheme.typography.bodyLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 TIMEOUTS.forEach { hours ->
                     FilterChip(
                         selected = state.timeoutHours == hours,
@@ -199,7 +203,7 @@ private fun CopyRulesDialog(
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
             ) {
                 Text(stringResource(Res.string.copy_rule_dialog_hint))
                 Text(stringResource(Res.string.copy_rule_categories), style = MaterialTheme.typography.titleSmall)
@@ -244,9 +248,12 @@ private fun CopyRuleRow(
     followLabel: String,
     onChange: (Boolean?) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+        ) {
             FilterChip(
                 selected = value == null,
                 onClick = { onChange(null) },

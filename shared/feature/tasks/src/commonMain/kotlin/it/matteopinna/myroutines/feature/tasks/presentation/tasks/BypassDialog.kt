@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.bypass_confirm
 import it.matteopinna.myroutines.feature.tasks.resources.bypass_reason
@@ -40,7 +41,7 @@ internal fun BypassDialog(actions: TaskActions) {
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 Text(stringResource(Res.string.bypass_text, current.waitingFor.joinToString(", ")))
                 OutlinedTextField(
                     value = reason,

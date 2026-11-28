@@ -33,7 +33,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.agenda_empty
@@ -170,13 +172,13 @@ internal fun AgendaList(
 internal fun AgendaRow(item: CalendarItem, onClick: (CalendarItem) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .widthIn(max = 720.dp)
+            .widthIn(max = LayoutWidths.contentMax)
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .clickable { onClick(item) }
             .padding(vertical = 8.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
     ) {
         Text(
             if (item.allDay) stringResource(Res.string.all_day) else timeRange(item.start, item.end),

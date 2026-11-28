@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTaskGrouping
@@ -84,7 +85,7 @@ internal fun ProjectTasksPanel(
         )
         LinearProgressIndicator(progress = { progress.fraction }, modifier = Modifier.fillMaxWidth())
     }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
         OutlinedButton(onClick = onOpenInTasks) {
             Text(stringResource(Res.string.project_open_in_tasks))
             Icon(
@@ -105,7 +106,7 @@ internal fun ProjectTasksPanel(
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(end = 8.dp),
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             ProjectTaskGrouping.entries.forEach { option ->
                 FilterChip(
                     selected = grouping == option,

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLink
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
@@ -94,7 +95,7 @@ internal fun ProjectDocsPanel(
     val open = { url: String -> runCatching { uriHandler.openUri(url) }.onFailure { actions.onOpenFailed() } }
 
     SectionHeader(stringResource(Res.string.docs_links))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         OutlinedButton(onClick = { adding = true }) {
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Text(stringResource(Res.string.docs_add_link), Modifier.padding(start = ButtonDefaults.IconSpacing))
@@ -153,7 +154,10 @@ internal fun ProjectDocsPanel(
         )
     }
     goals.forEach { goal ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
+        ) {
             Icon(ProjectIcons.Flag, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Text(goal.title, style = MaterialTheme.typography.bodyLarge)
         }
@@ -193,7 +197,10 @@ private fun LinkRow(link: ProjectLink, onOpen: () -> Unit, onEdit: () -> Unit, o
             else -> link.url.orEmpty()
         }
     EditorCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
+        ) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f).clickable(onClick = onOpen)) {
                 Text(
@@ -246,7 +253,7 @@ private fun LinkDialog(
         icon = { Icon(ProjectIcons.Link, contentDescription = null) },
         title = { Text(stringResource(if (title.isEmpty()) Res.string.docs_add_link else Res.string.docs_edit)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 if (address != null) {
                     OutlinedTextField(
                         value = addressText,

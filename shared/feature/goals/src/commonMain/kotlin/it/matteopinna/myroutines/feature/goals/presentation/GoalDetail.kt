@@ -515,7 +515,7 @@ private fun ProgressCard(status: GoalStatus, today: LocalDate, onProposal: (Prop
         }
         val actions = proposals.filter { it !is Proposal.KeepPace }
         if (actions.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 actions.forEach { proposal ->
                     val label =
                         when (proposal) {
@@ -724,7 +724,10 @@ private fun LinksSection(links: List<GoalLink>, onAdd: () -> Unit, onRemove: (Go
         Hint(stringResource(Res.string.links_empty))
         return
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+    ) {
         links.forEach { link ->
             InputChip(
                 selected = false,

@@ -216,8 +216,8 @@ internal fun ActiveTimerCard(
         }
 
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
         ) {
             when (session.kind) {
                 TimerKind.POMODORO_WORK -> {
@@ -278,7 +278,7 @@ internal fun NextPomodoroCard(
             style = MaterialTheme.typography.bodyLarge,
         )
         if (next.title.isNotBlank()) Text(next.title, style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             Button(onClick = onStart) { Text(stringResource(Res.string.start_next_pomodoro)) }
             TextButton(onClick = onEndSeries) { Text(stringResource(Res.string.end_series)) }
         }
@@ -354,7 +354,7 @@ internal fun SetupCard(
                         Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.more_time))
                     }
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     QUICK_MINUTES.forEach { minutes ->
                         FilterChip(
                             selected = setup.countdownMinutes == minutes,
@@ -439,8 +439,8 @@ private fun PresetPicker(
     onEdit: (TimerPreset?) -> Unit,
 ) {
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         presets.forEach { preset ->
             FilterChip(
@@ -462,13 +462,13 @@ private fun PresetPicker(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun InterruptionPicker(selected: InterruptionCategory?, onSelected: (InterruptionCategory) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
         Text(
             stringResource(Res.string.interruption_question),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             InterruptionCategory.entries.forEach { category ->
                 FilterChip(
                     selected = category == selected,

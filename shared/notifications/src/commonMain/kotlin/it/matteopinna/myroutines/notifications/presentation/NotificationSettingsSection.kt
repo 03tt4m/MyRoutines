@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -89,7 +90,7 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
     val spacing = AppTheme.spacing
 
     Column(
-        modifier.widthIn(max = 720.dp).padding(top = spacing.sectionGap),
+        modifier.widthIn(max = LayoutWidths.contentMax).padding(top = spacing.sectionGap),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         Text(
@@ -125,9 +126,9 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
                     )
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 Text(stringResource(Res.string.settings_overdue_format), style = MaterialTheme.typography.bodyLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     OverdueNotificationMode.entries.forEach { mode ->
                         FilterChip(
                             selected = preferences.overdueMode == mode,
@@ -145,9 +146,9 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
                     }
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 Text(stringResource(Res.string.settings_snooze), style = MaterialTheme.typography.bodyLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     ReminderPreferences.SNOOZE_CHOICES.forEach { minutes ->
                         FilterChip(
                             selected = preferences.snoozeMinutes == minutes,
@@ -157,9 +158,9 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
                     }
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 Text(stringResource(Res.string.settings_event_default), style = MaterialTheme.typography.bodyLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     ReminderPreferences.EVENT_DEFAULT_CHOICES.forEach { minutes ->
                         FilterChip(
                             selected = preferences.eventDefaultMinutes == minutes,
@@ -287,9 +288,9 @@ private fun QuietPeriodDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.quiet_dialog_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(stringResource(Res.string.quiet_from))
@@ -305,7 +306,7 @@ private fun QuietPeriodDialog(
                     )
                 }
                 Text(stringResource(Res.string.quiet_days), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
                     DayOfWeek.entries.forEach { day ->
                         FilterChip(
                             selected = day in period.days,

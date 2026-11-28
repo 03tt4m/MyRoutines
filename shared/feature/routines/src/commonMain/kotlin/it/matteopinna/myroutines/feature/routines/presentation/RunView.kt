@@ -256,7 +256,7 @@ private fun TemplateChangedBanner(onApply: () -> Unit, onKeep: () -> Unit) {
             .clip(MaterialTheme.shapes.medium)
             .background(colors.secondaryContainer)
             .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         Text(
             stringResource(Res.string.run_template_changed),
@@ -268,7 +268,7 @@ private fun TemplateChangedBanner(onApply: () -> Unit, onKeep: () -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSecondaryContainer,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             Button(onClick = onApply) { Text(stringResource(Res.string.run_template_apply)) }
             TextButton(onClick = onKeep) { Text(stringResource(Res.string.run_template_keep)) }
         }
@@ -299,7 +299,10 @@ private fun ActiveRun(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             FilterChip(
                 selected = guided,
                 onClick = { guided = true },
@@ -346,7 +349,10 @@ private fun ActiveRun(
         }
         AddStepField(onAdd = viewModel::addStep)
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+        ) {
             Button(onClick = onFinish) {
                 Icon(Icons.Rounded.Check, contentDescription = null)
                 Text(stringResource(Res.string.finish), Modifier.padding(start = 8.dp))
@@ -388,7 +394,7 @@ private fun GuidedStep(
             .clip(MaterialTheme.shapes.medium)
             .background(colors.surfaceContainerLow)
             .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
     ) {
         if (step == null) {
             Text(stringResource(Res.string.all_done), style = MaterialTheme.typography.titleMedium)
@@ -408,7 +414,7 @@ private fun CurrentStep(
     onSkip: (RunStep) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
         val index = run.steps.indexOf(step)
         run.steps.take(index).lastOrNull { it.isPhase }?.let { phase ->
             Text(phase.title, style = MaterialTheme.typography.labelLarge, color = colors.primary)
@@ -435,7 +441,7 @@ private fun CurrentStep(
                 color = if (left.isPositive()) colors.onSurface else AppTheme.semanticColors.warning,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             Button(onClick = { onDone(step) }) { Text(stringResource(Res.string.step_done)) }
             if (step.requirement.canSkip) {
                 OutlinedButton(onClick = { onSkip(step) }) { Text(stringResource(Res.string.skip)) }
@@ -567,7 +573,10 @@ private fun AddStepField(onAdd: (String) -> Unit) {
         onAdd(text)
         text = ""
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
@@ -626,7 +635,7 @@ private fun FinishDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.finish_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 Text(message)
                 OutlinedTextField(
                     value = notes,

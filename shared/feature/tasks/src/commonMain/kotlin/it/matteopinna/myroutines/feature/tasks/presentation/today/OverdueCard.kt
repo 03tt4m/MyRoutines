@@ -42,7 +42,7 @@ internal fun OverdueCard(
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         Text(
             stringResource(Res.string.overdue_card_title, count),
@@ -54,7 +54,7 @@ internal fun OverdueCard(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilledTonalButton(onClick = onMoveToday) { Text(stringResource(Res.string.overdue_move_today)) }
             OutlinedButton(onClick = onMoveTomorrow) { Text(stringResource(Res.string.overdue_move_tomorrow)) }
             TextButton(onClick = onLater) { Text(stringResource(Res.string.overdue_later)) }

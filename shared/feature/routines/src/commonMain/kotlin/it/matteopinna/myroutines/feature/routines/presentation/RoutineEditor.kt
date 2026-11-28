@@ -229,7 +229,7 @@ private fun EditorCard(content: @Composable ColumnScope.() -> Unit) {
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
         content = content,
     )
 }
@@ -238,7 +238,7 @@ private fun EditorCard(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun KindSelector(kind: RoutineKind, onSelected: (RoutineKind) -> Unit) {
     FieldLabel(stringResource(Res.string.editor_kind))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         RoutineKind.entries.forEach { entry ->
             FilterChip(
                 selected = entry == kind,
@@ -285,7 +285,7 @@ private fun TimeRow(time: LocalTime?, onChange: (LocalTime?) -> Unit) {
 @Composable
 private fun VariantSelector(routine: Routine, onSelected: (Variant) -> Unit) {
     FieldLabel(stringResource(Res.string.editor_default_variant))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Variant.entries.forEach { variant ->
             val minutes = routine.minutesFor(variant)
             FilterChip(
@@ -314,7 +314,7 @@ private fun StepEditor(
             .clip(MaterialTheme.shapes.medium)
             .background(if (step.isPhase) colors.secondaryContainer else colors.surfaceContainerLow)
             .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         val phaseLabel: (@Composable () -> Unit)? =
             if (step.isPhase) {
@@ -348,8 +348,8 @@ private fun StepEditor(
         }
         if (!step.isPhase) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 RequirementChips(step.requirement) { onChange(step.copy(requirement = it)) }
@@ -413,7 +413,7 @@ private fun NewStepRow(onAdd: (String, Boolean) -> Unit) {
         onAdd(text, phase)
         text = ""
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
@@ -423,7 +423,7 @@ private fun NewStepRow(onAdd: (String, Boolean) -> Unit) {
             keyboardActions = KeyboardActions(onDone = { add(false) }),
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             Button(onClick = { add(false) }, enabled = text.isNotBlank()) { Text(stringResource(Res.string.add_step)) }
             OutlinedButton(
                 onClick = { add(true) },

@@ -25,6 +25,12 @@ data class Spacing(
     val sectionGap: Dp,
     val cardPadding: Dp,
     val denseRowGap: Dp,
+    /** Between an icon and its label, or chips in a tight row. */
+    val tight: Dp = 4.dp,
+    /** Between related items of one group: buttons, fields, chips. */
+    val item: Dp = 8.dp,
+    /** Between groups inside one card or panel. */
+    val group: Dp = 12.dp,
 ) {
     /** Page margins stay put: density only changes the space between and inside elements. */
     private fun scaled(factor: Float) =
@@ -33,6 +39,9 @@ data class Spacing(
             sectionGap = sectionGap * factor,
             cardPadding = cardPadding * factor,
             denseRowGap = denseRowGap * factor,
+            tight = tight * factor,
+            item = item * factor,
+            group = group * factor,
         )
 
     internal companion object {

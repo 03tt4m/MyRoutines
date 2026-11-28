@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.designsystem.component.label
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.editor_context
 import it.matteopinna.myroutines.feature.tasks.resources.editor_context_any
@@ -46,7 +47,7 @@ internal fun WorkFitSelectors(
     onContext: (WorkContext?) -> Unit,
     onEnergy: (Energy?) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         ContextSelector(context, onContext)
         EnergySelector(energy, onEnergy)
         Text(
@@ -97,7 +98,7 @@ private fun EnergySelector(energy: Energy?, onSelected: (Energy?) -> Unit) {
             Energy.MEDIUM to stringResource(Res.string.editor_energy_medium),
             Energy.HIGH to stringResource(Res.string.editor_energy_high),
         )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(stringResource(Res.string.editor_energy), style = MaterialTheme.typography.bodyLarge)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             options.forEachIndexed { index, option ->

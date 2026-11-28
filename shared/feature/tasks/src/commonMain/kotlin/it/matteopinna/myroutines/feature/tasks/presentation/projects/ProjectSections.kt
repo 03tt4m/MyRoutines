@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.project_section_analysis
 import it.matteopinna.myroutines.feature.tasks.resources.project_section_calendar
@@ -43,7 +44,7 @@ internal enum class ProjectSection(
 internal fun ProjectSectionTabs(selected: ProjectSection, onSelect: (ProjectSection) -> Unit) {
     Row(
         Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         ProjectSection.entries.forEach { section ->
             FilterChip(

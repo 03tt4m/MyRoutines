@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.MissedOccurrences
 import it.matteopinna.myroutines.feature.tasks.domain.MonthlyBy
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
@@ -163,7 +164,7 @@ internal fun RepeatSection(
             }
         }
         if (rule != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 if (isOpen) OutlinedButton(onClick = onSkip) { Text(stringResource(Res.string.repeat_skip)) }
                 TextButton(onClick = onStop) { Text(stringResource(Res.string.repeat_stop)) }
             }
@@ -293,7 +294,7 @@ private fun RecurrenceDialog(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
                 ) {
                     Text(stringResource(Res.string.repeat_every))
                     OutlinedTextField(
@@ -341,7 +342,7 @@ private fun RecurrenceDialog(
 
                 if (rule.frequency == RepeatFrequency.WEEKLY && rule.anchor == RepeatAnchor.SCHEDULE) {
                     Labeled(stringResource(Res.string.repeat_on_days)) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
                             DayOfWeek.entries.forEach { day ->
                                 val selected = day in rule.effectiveDays(start)
                                 FilterChip(
@@ -401,7 +402,7 @@ private fun RecurrenceDialog(
                         EndKind.COUNT -> {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
                             ) {
                                 OutlinedTextField(
                                     value = countText,
@@ -504,7 +505,7 @@ private fun RecurrenceDialog(
 
 @Composable
 private fun Labeled(label: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         content()
     }
@@ -532,7 +533,7 @@ private fun <T> Segmented(options: List<T>, selected: T, label: @Composable (T) 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> ChipChoice(options: List<T>, selected: T, label: @Composable (T) -> String, onSelected: (T) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         options.forEach { option ->
             FilterChip(selected = option == selected, onClick = { onSelected(option) }, label = { Text(label(option)) })
         }

@@ -38,6 +38,7 @@ import it.matteopinna.myroutines.app.resources.backup_title
 import it.matteopinna.myroutines.app.resources.destination_planner
 import it.matteopinna.myroutines.app.resources.destination_today
 import it.matteopinna.myroutines.app.resources.diagnostics_title
+import it.matteopinna.myroutines.app.resources.settings_accent
 import it.matteopinna.myroutines.app.resources.settings_accessibility_keywords
 import it.matteopinna.myroutines.app.resources.settings_advanced_hint
 import it.matteopinna.myroutines.app.resources.settings_advanced_show
@@ -101,7 +102,10 @@ import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsSection
 import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsSection
 import it.matteopinna.myroutines.core.storage.SettingScope
+import it.matteopinna.myroutines.designsystem.component.AccentPicker
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.Accent
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
@@ -116,8 +120,6 @@ import it.matteopinna.myroutines.sync.presentation.SyncSection
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val CONTENT_MAX_WIDTH = 720.dp
-
 /** Searchable settings hub: basic items first, advanced on demand, defaults restorable per section. */
 @Composable
 internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: SettingsActions) {
@@ -131,7 +133,7 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
     val visibleIds = visible.map { it.id }.toSet()
 
     Column(
-        modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH),
+        modifier = Modifier.widthIn(max = LayoutWidths.contentMax),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         OutlinedTextField(
@@ -180,6 +182,15 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
                             ThemeModeRow(settings.appearance.themeMode, actions::onThemeModeSelected)
                         }
                         if ("density" in visibleIds) DensityRow(settings.appearance.density, actions::onDensitySelected)
+                        if ("accent" in visibleIds) {
+                            val style = AppTheme.platformStyle
+                            AccentPicker(
+                                title = stringResource(Res.string.settings_accent),
+                                choices = Accent.choices(style),
+                                selected = settings.appearance.accent ?: Accent.default(style),
+                                onSelected = actions::onAccentSelected,
+                            )
+                        }
                         if ("amoled" in visibleIds) {
                             SwitchRow(
                                 title = stringResource(Res.string.settings_amoled),
@@ -284,6 +295,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
     val appearanceKeywords = stringResource(Res.string.settings_appearance_keywords)
     val theme = stringResource(Res.string.settings_theme)
     val density = stringResource(Res.string.settings_density)
+    val accent = stringResource(Res.string.settings_accent)
     val amoled = stringResource(Res.string.settings_amoled)
     val reducedMotion = stringResource(Res.string.settings_reduced_motion)
     val accessibilityKeywords = stringResource(Res.string.settings_accessibility_keywords)
@@ -365,6 +377,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
             SettingsEntry("calendar", SettingsSection.CALENDAR, calendar, calendarKeywords),
             SettingsEntry("theme", SettingsSection.APPEARANCE, theme, "$appearance $appearanceKeywords"),
             SettingsEntry("density", SettingsSection.APPEARANCE, density, "$appearance $appearanceKeywords"),
+            SettingsEntry("accent", SettingsSection.APPEARANCE, accent, "$appearance $appearanceKeywords"),
             SettingsEntry(
                 "amoled",
                 SettingsSection.APPEARANCE,
@@ -454,7 +467,7 @@ private fun <T> ChoiceRow(
     label: @Composable (T) -> String,
     onSelected: (T) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         if (hint != null) {
             Text(

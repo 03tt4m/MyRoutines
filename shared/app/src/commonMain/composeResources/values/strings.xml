@@ -33,6 +33,7 @@
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_light">Chiaro</string>
     <string name="settings_theme_dark">Scuro</string>
+    <string name="settings_accent">Colore principale</string>
     <string name="settings_amoled">Nero pieno (AMOLED)</string>
     <string name="settings_amoled_hint">Solo lo sfondo diventa nero, le schede restano grigie.</string>
     <string name="settings_search">Cerca nelle impostazioni</string>

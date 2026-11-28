@@ -48,11 +48,7 @@ fun MyRoutinesTheme(
     }
 }
 
-fun defaultAccent(style: PlatformStyle): Color =
-    when (style) {
-        PlatformStyle.DESKTOP -> Palette.defaultDesktopAccent
-        PlatformStyle.MOBILE -> Palette.defaultMobileAccent
-    }
+fun defaultAccent(style: PlatformStyle): Color = Accent.default(style).color
 
 /** Shortcuts to the app-specific tokens, next to MaterialTheme's own. */
 object AppTheme {

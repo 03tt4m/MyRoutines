@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.LayoutPreset
 import it.matteopinna.myroutines.designsystem.component.SectionLayoutDialog
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.GoalDashboard
 import it.matteopinna.myroutines.feature.goals.domain.GoalDashboardPreset
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
@@ -64,7 +65,7 @@ internal fun DashboardDialog(
         onChange = { onChange(GoalDashboard(it)) },
         onDismiss = onDismiss,
         footer = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 TextButton(onClick = onReset, enabled = isOverride) {
                     Text(stringResource(Res.string.dashboard_reset))
                 }

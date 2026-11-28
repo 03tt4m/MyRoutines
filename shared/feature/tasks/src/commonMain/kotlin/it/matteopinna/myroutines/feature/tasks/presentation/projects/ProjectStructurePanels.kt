@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
@@ -166,7 +167,7 @@ private fun dayText(value: String?, today: LocalDate): String =
 internal fun SubprojectsList(projects: List<Project>, onOpen: (Project) -> Unit) {
     if (projects.isEmpty()) return
     SectionHeader(stringResource(Res.string.project_subprojects))
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
         projects.forEach { project ->
             Column(
                 Modifier
@@ -175,7 +176,7 @@ internal fun SubprojectsList(projects: List<Project>, onOpen: (Project) -> Unit)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .clickable { onOpen(project) }
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

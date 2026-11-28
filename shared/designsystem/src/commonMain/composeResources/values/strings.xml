@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="undo">Annulla</string>
+    <string name="accent_mint">Menta</string>
+    <string name="accent_blue">Blu</string>
+    <string name="accent_green">Verde</string>
+    <string name="accent_red">Rosso</string>
+    <string name="accent_brown">Marrone</string>
+    <string name="accent_amber">Ambra</string>
+    <string name="accent_teal">Petrolio</string>
+    <string name="accent_slate">Ardesia</string>
     <string name="error_missing_text">Non salvato: manca il titolo o il nome.</string>
     <string name="error_end_before_start">Non salvato: la fine viene prima dell'inizio.</string>
     <string name="error_out_of_range">Non salvato: un valore è fuori dai limiti. Controlla numeri e durate.</string>

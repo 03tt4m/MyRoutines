@@ -188,8 +188,8 @@ internal fun DisplayRow(
 ) {
     FlowRow(
         modifier = Modifier.padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         var open by remember { mutableStateOf(false) }
@@ -400,7 +400,10 @@ private fun ColumnHeader(
     projects: Map<String, Project>,
     customFieldChoices: List<TaskCustomFieldChoices>,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
         val project = (group.key as? GroupKey.ByProject)?.projectId?.let { projects[it] }
         if (project != null) ColorDot(labelColor(project.color))
         Text(

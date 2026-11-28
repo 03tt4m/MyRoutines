@@ -31,6 +31,7 @@ import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
@@ -96,7 +97,7 @@ fun LabelsManager(modifier: Modifier = Modifier) {
     ShowMessages(viewModel.messages)
     var editing by remember { mutableStateOf<Pair<Label, Boolean>?>(null) }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         SectionHeader(stringResource(Res.string.label_categories))
         Hint(stringResource(Res.string.label_category_hint))
         categories.forEach { LabelRow(it) { editing = it to true } }
@@ -143,7 +144,7 @@ private fun LabelRow(label: Label, onEdit: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onEdit).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
     ) {
         ColorDot(labelColor(label.color))
         Text(label.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -159,7 +160,7 @@ private fun LabelDialog(initial: Label, onDismiss: () -> Unit, onSave: (Label) -
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.label_edit)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 OutlinedTextField(
                     value = label.name,
                     onValueChange = { label = label.copy(name = it) },

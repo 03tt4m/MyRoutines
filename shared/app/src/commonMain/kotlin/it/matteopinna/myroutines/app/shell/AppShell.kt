@@ -277,7 +277,7 @@ internal fun AppShell(
                         if (!focusing) {
                             Column(
                                 horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
                             ) {
                                 SmallFloatingActionButton(onClick = { searching = true }) {
                                     Icon(Icons.Rounded.Search, contentDescription = stringResource(Res.string.search))

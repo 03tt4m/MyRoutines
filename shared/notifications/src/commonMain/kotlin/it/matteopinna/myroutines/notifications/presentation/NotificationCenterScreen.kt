@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
@@ -83,8 +84,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Instant
 
-private val CONTENT_MAX_WIDTH = 760.dp
-
 /** Notification center (spec §13): what arrived, by day, with its actions, and what is coming. */
 @Composable
 fun NotificationCenterScreen(title: String, modifier: Modifier = Modifier) {
@@ -111,7 +110,7 @@ fun NotificationCenterScreen(title: String, modifier: Modifier = Modifier) {
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 val labels =
                     mapOf(
                         CenterFilter.ALL to stringResource(Res.string.filter_all),
@@ -134,7 +133,7 @@ fun NotificationCenterScreen(title: String, modifier: Modifier = Modifier) {
             item { SectionHeader(stringResource(Res.string.upcoming)) }
             items(state.upcoming) { next ->
                 val at = next.at.toLocalDateTime(zone)
-                Row(Modifier.widthIn(max = CONTENT_MAX_WIDTH), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.widthIn(max = LayoutWidths.contentMax), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         if (next.important) Icons.Rounded.Warning else Icons.Rounded.Notifications,
                         contentDescription = null,
@@ -201,7 +200,7 @@ private fun EntryCard(
     var snoozeMenu by remember { mutableStateOf(false) }
     Column(
         Modifier
-            .widthIn(max = CONTENT_MAX_WIDTH)
+            .widthIn(max = LayoutWidths.contentMax)
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
@@ -265,7 +264,7 @@ private fun EntryCard(
                 }
             }
         }
-        Row(Modifier.padding(start = 28.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.padding(start = 28.dp), horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
             if (entry.canComplete) {
                 TextButton(onClick = onComplete) { Text(stringResource(Res.string.action_complete)) }
             }
