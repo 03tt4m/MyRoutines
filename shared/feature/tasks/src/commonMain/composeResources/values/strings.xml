@@ -430,4 +430,102 @@
     <string name="analysis_totals">Ultime %1$d settimane: %2$s registrati, %3$d attività completate</string>
     <string name="analysis_estimate">Stima delle attività fatte: %1$s · tempo registrato sul progetto: %2$s</string>
     <string name="analysis_empty">Ancora niente da analizzare: registra del tempo o completa qualche attività.</string>
+    <!-- Custom fields (spec §3 Templates/custom fields) -->
+    <string name="fields_title">Campi personalizzati</string>
+    <string name="fields_tasks">Campi delle attività</string>
+    <string name="fields_projects">Campi dei progetti</string>
+    <string name="fields_empty">Nessun campo. Aggiungine uno per annotare quello che ti serve su ogni attività o progetto.</string>
+    <string name="fields_add">Aggiungi campo</string>
+    <string name="field_new">Nuovo campo</string>
+    <string name="field_edit">Modifica campo</string>
+    <string name="field_name">Nome</string>
+    <string name="field_kind">Tipo</string>
+    <string name="field_kind_fixed">Il tipo non si cambia dopo averlo creato.</string>
+    <string name="field_kind_text">Testo</string>
+    <string name="field_kind_number">Numero</string>
+    <string name="field_kind_boolean">Sì o no</string>
+    <string name="field_kind_date">Data</string>
+    <string name="field_kind_datetime">Data e ora</string>
+    <string name="field_kind_select">Scelta</string>
+    <string name="field_kind_rating">Voto</string>
+    <string name="field_kind_duration">Durata</string>
+    <string name="field_kind_percentage">Percentuale</string>
+    <string name="field_kind_calculated">Calcolato</string>
+    <string name="field_kind_link">Collegamento</string>
+    <string name="field_options">Scelte, una per riga</string>
+    <string name="field_formula">Formula</string>
+    <string name="field_formula_hint">Usa i nomi dei campi numerici tra graffe, per esempio {Ore} * {Costo orario}.</string>
+    <string name="field_target">Collega a</string>
+    <string name="link_target_task">Attività</string>
+    <string name="link_target_project">Progetto</string>
+    <string name="link_target_goal">Obiettivo</string>
+    <string name="link_target_routine">Routine</string>
+    <string name="field_error_name">Dai un nome al campo, senza graffe.</string>
+    <string name="field_error_duplicate">C\'è già un campo con questo nome.</string>
+    <string name="field_error_options">Scrivi almeno una scelta.</string>
+    <string name="field_error_formula">La formula non torna: controlla i nomi tra graffe e i segni.</string>
+    <string name="field_delete_title">Eliminare il campo %1$s?</string>
+    <string name="field_delete_text">Spariscono anche i valori già scritti su attività e progetti.</string>
+    <string name="field_move_up">Sposta su</string>
+    <string name="field_move_down">Sposta giù</string>
+    <string name="field_invalid">Valore non valido</string>
+    <string name="field_none">Nessuno</string>
+    <string name="field_calculated_empty">Manca qualche valore</string>
+    <string name="field_minutes">Minuti</string>
+    <string name="field_rating_of">%1$d su 5</string>
+    <string name="field_time">Ora</string>
+    <string name="fields_manage_hint">I campi si aggiungono in Impostazioni, Modelli e campi.</string>
+    <!-- Templates -->
+    <string name="more_actions">Altre azioni</string>
+    <string name="templates_title">Modelli</string>
+    <string name="templates_tasks">Modelli di attività</string>
+    <string name="templates_projects">Modelli di progetto</string>
+    <string name="templates_empty">Nessun modello. Apri un\'attività o un progetto e scegli Salva come modello.</string>
+    <string name="template_save">Salva come modello</string>
+    <string name="template_name">Nome del modello</string>
+    <string name="template_description">Descrizione</string>
+    <string name="template_saved">Modello salvato</string>
+    <string name="template_from">Da modello</string>
+    <string name="template_use_project">Nuovo progetto da modello</string>
+    <string name="template_pick">Modello</string>
+    <string name="template_project_name">Nome del progetto</string>
+    <string name="template_start">Inizio</string>
+    <string name="template_create">Crea</string>
+    <string name="template_edit">Modifica modello</string>
+    <string name="template_delete_title">Eliminare il modello %1$s?</string>
+    <string name="template_delete_text">Le attività e i progetti già creati restano come sono.</string>
+    <string name="template_error_name">Dai un nome al modello.</string>
+    <string name="template_error">Non sono riuscito a usare il modello.</string>
+    <string name="template_save_task_hint">Copia priorità, durata, contesto, checklist, sotto-attività aperte, ripetizione, promemoria, tag e campi personalizzati. Le date diventano giorni a partire da quando lo usi.</string>
+    <string name="template_save_project_hint">Copia obiettivo, note, tappe, documenti, tag, campi personalizzati e le attività aperte con le loro checklist. Le date contano dall\'inizio del progetto.</string>
+    <plurals name="template_count_tasks"><item quantity="one">%1$d attività</item><item quantity="other">%1$d attività</item></plurals>
+    <plurals name="template_count_subtasks"><item quantity="one">%1$d sotto-attività</item><item quantity="other">%1$d sotto-attività</item></plurals>
+    <plurals name="template_count_checklist"><item quantity="one">%1$d voce di checklist</item><item quantity="other">%1$d voci di checklist</item></plurals>
+    <plurals name="template_count_milestones"><item quantity="one">%1$d tappa</item><item quantity="other">%1$d tappe</item></plurals>
+    <plurals name="template_count_links"><item quantity="one">%1$d documento</item><item quantity="other">%1$d documenti</item></plurals>
+    <plurals name="template_count_fields"><item quantity="one">%1$d campo</item><item quantity="other">%1$d campi</item></plurals>
+    <plurals name="template_count_reminders"><item quantity="one">%1$d promemoria</item><item quantity="other">%1$d promemoria</item></plurals>
+    <string name="template_repeats">si ripete</string>
+    <!-- Nested projects, project tags and history -->
+    <string name="project_parent">Dentro il progetto</string>
+    <string name="project_no_parent">Nessuno</string>
+    <string name="project_error_parent">Un progetto non può stare dentro sé stesso o dentro un suo sottoprogetto.</string>
+    <string name="project_subprojects">Sottoprogetti</string>
+    <string name="project_section_history">Storico</string>
+    <string name="history_empty">Ancora niente nello storico.</string>
+    <string name="history_created">Progetto creato</string>
+    <string name="history_created_from">Progetto creato dal modello %1$s</string>
+    <string name="history_renamed">Rinominato da %1$s a %2$s</string>
+    <string name="history_state">Stato da %1$s a %2$s</string>
+    <string name="history_priority">Priorità da %1$s a %2$s</string>
+    <string name="history_start">Inizio da %1$s a %2$s</string>
+    <string name="history_due">Scadenza da %1$s a %2$s</string>
+    <string name="history_parent">Spostato da %1$s a %2$s</string>
+    <string name="history_no_date">nessuna data</string>
+    <string name="history_top_level">nessun progetto</string>
+    <string name="history_milestone_added">Tappa aggiunta: %1$s</string>
+    <string name="history_milestone_reached">Tappa raggiunta: %1$s</string>
+    <string name="history_milestone_reopened">Tappa riaperta: %1$s</string>
+    <string name="history_milestone_removed">Tappa eliminata: %1$s</string>
+    <string name="history_task_completed">Completata: %1$s</string>
 </resources>

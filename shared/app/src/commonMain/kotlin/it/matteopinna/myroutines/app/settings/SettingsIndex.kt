@@ -10,6 +10,7 @@ internal enum class SettingsSection {
     REMINDERS,
     WINDOWS,
     LABELS,
+    TEMPLATES,
     BACKUP,
     ABOUT,
 }

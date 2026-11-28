@@ -1,0 +1,27 @@
+-- History of a project, never rewritten (spec §3 Projects "template/history"). kind: CREATED (new_value: the
+-- template it came from, if any), RENAMED, STATE, PRIORITY, START, DUE, PARENT (old and new project names),
+-- MILESTONE_ADDED, MILESTONE_REACHED, MILESTONE_REOPENED, MILESTONE_REMOVED (new_value: the milestone title).
+CREATE TABLE project_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES project(id),
+    kind TEXT NOT NULL,
+    old_value TEXT,
+    new_value TEXT,
+    happened_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX project_event_project ON project_event(project_id, happened_at);
+
+selectForProject:
+SELECT * FROM project_event WHERE project_id = ? AND deleted_at IS NULL ORDER BY happened_at DESC LIMIT :limit;
+
+selectById:
+SELECT * FROM project_event WHERE id = ?;
+
+insert:
+INSERT INTO project_event(id, project_id, kind, old_value, new_value, happened_at, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);

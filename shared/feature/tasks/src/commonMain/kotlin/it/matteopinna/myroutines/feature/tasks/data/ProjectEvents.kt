@@ -1,0 +1,29 @@
+package it.matteopinna.myroutines.feature.tasks.data
+
+import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.SyncOperation
+import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectEventKind
+
+/** Appends to a project's history inside the caller's transaction; events are never changed afterwards. */
+internal class ProjectEvents(
+    private val database: MyRoutinesDatabase,
+    private val outbox: SyncOutbox,
+    private val ids: IdGenerator,
+) {
+    fun record(projectId: String, kind: ProjectEventKind, oldValue: String?, newValue: String?, at: Long) {
+        val id = ids.newId()
+        val events = database.projectEventQueries
+        events.insert(id, projectId, kind.name, oldValue, newValue, at, at, at)
+        val row = events.selectById(id).executeAsOne()
+        outbox.record(
+            SyncPayloads.PROJECT_EVENT,
+            id,
+            row.version,
+            SyncOperation.UPSERT,
+            SyncPayloads.projectEvent(row),
+            SyncPayloads.VERSION,
+        )
+    }
+}

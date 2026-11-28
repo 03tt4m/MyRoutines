@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.project_section_analysis
 import it.matteopinna.myroutines.feature.tasks.resources.project_section_calendar
 import it.matteopinna.myroutines.feature.tasks.resources.project_section_docs
+import it.matteopinna.myroutines.feature.tasks.resources.project_section_history
 import it.matteopinna.myroutines.feature.tasks.resources.project_section_log
 import it.matteopinna.myroutines.feature.tasks.resources.project_section_milestones
 import it.matteopinna.myroutines.feature.tasks.resources.project_section_overview
@@ -20,7 +21,10 @@ import it.matteopinna.myroutines.feature.tasks.resources.project_section_tasks
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The views of a project (spec §3 Projects: overview, tasks, milestones, calendar, activity, docs, analytics). */
+/**
+ * The views of a project (spec §3 Projects: overview, tasks, milestones, calendar, activity, docs, analytics,
+ * history).
+ */
 internal enum class ProjectSection(
     val label: StringResource,
 ) {
@@ -31,6 +35,7 @@ internal enum class ProjectSection(
     LOG(Res.string.project_section_log),
     DOCS(Res.string.project_section_docs),
     ANALYSIS(Res.string.project_section_analysis),
+    HISTORY(Res.string.project_section_history),
 }
 
 /** One chip per view, scrolled sideways on narrow windows. */

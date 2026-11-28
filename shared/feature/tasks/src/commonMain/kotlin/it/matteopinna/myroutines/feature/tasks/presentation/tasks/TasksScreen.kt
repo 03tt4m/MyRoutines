@@ -68,6 +68,8 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskSection
 import it.matteopinna.myroutines.feature.tasks.domain.TaskView
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditor
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.FromTemplateButton
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateMenu
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.action_select
 import it.matteopinna.myroutines.feature.tasks.resources.editor_select_hint
@@ -111,6 +113,7 @@ fun TasksScreen(
 ) {
     val viewModel = koinViewModel<TasksViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val templates by viewModel.taskTemplates.collectAsStateWithLifecycle()
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     // A task opened from elsewhere (Oggi) becomes the selection once.
     // A project page asked for its tasks: the list opens filtered on it, with the device's board or timeline.
@@ -141,6 +144,13 @@ fun TasksScreen(
                 state = state,
                 selectedId = selectedId.takeIf { wide },
                 onAdd = { viewModel.add(it) },
+                templateMenu =
+                    TemplateMenu(templates) { template ->
+                        viewModel.addFromTemplate(template) {
+                            selectedId =
+                                it
+                        }
+                    },
                 onToggle = viewModel::toggleCompleted,
                 onOpen = { selectedId = it.id },
                 onFilter = viewModel::setFilter,
@@ -228,6 +238,7 @@ private fun TaskList(
     state: TasksUiState?,
     selectedId: String?,
     onAdd: (String) -> Unit,
+    templateMenu: TemplateMenu,
     onToggle: (Task) -> Unit,
     onOpen: (Task) -> Unit,
     onFilter: (TaskFilter?) -> Unit,
@@ -278,6 +289,7 @@ private fun TaskList(
             state = state,
             selectedId = selectedId,
             onAdd = onAdd,
+            templateMenu = templateMenu,
             onToggle = onToggle,
             onOpen = onOpen,
             onFilter = onFilter,
@@ -318,6 +330,7 @@ private fun TaskListContent(
     state: TasksUiState?,
     selectedId: String?,
     onAdd: (String) -> Unit,
+    templateMenu: TemplateMenu,
     onToggle: (Task) -> Unit,
     onOpen: (Task) -> Unit,
     onFilter: (TaskFilter?) -> Unit,
@@ -340,7 +353,7 @@ private fun TaskListContent(
             title,
             state,
             onAdd,
-            HeaderActions(onView, onFilter, onFit, onGrouping, onLayout, onStartSelecting),
+            HeaderActions(onView, onFilter, onFit, onGrouping, onLayout, onStartSelecting, templateMenu),
             savedViewActions,
         )
     }
@@ -436,6 +449,7 @@ private class HeaderActions(
     val onGrouping: (TaskGrouping) -> Unit,
     val onLayout: (TaskLayout) -> Unit,
     val onStartSelecting: () -> Unit,
+    val templateMenu: TemplateMenu,
 )
 
 @Composable
@@ -448,6 +462,7 @@ private fun ListHeader(
 ) {
     Column {
         PageHeader(title = title) {
+            FromTemplateButton(actions.templateMenu)
             // The timeline has no rows to pick, so no selection there.
             val canSelect = state != null && !state.isEmpty && state.layout != TaskLayout.TIMELINE
             if (canSelect && state?.selection?.active != true) {

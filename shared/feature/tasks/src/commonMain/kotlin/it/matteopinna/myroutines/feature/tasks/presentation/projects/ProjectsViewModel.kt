@@ -7,13 +7,17 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
+import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
+import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectEntry
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectHistoryItem
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLink
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectOverview
@@ -25,11 +29,15 @@ import it.matteopinna.myroutines.feature.tasks.domain.RoutineChoice
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
+import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
+import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.domain.analysisStart
 import it.matteopinna.myroutines.feature.tasks.domain.normalizeUrl
+import it.matteopinna.myroutines.feature.tasks.domain.parentCandidates
 import it.matteopinna.myroutines.feature.tasks.domain.projectOverview
 import it.matteopinna.myroutines.feature.tasks.domain.projectWeeks
 import it.matteopinna.myroutines.feature.tasks.domain.titleFromUrl
+import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomValues
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -38,6 +46,10 @@ import it.matteopinna.myroutines.feature.tasks.resources.docs_open_error
 import it.matteopinna.myroutines.feature.tasks.resources.milestone_error_title
 import it.matteopinna.myroutines.feature.tasks.resources.project_error_dates
 import it.matteopinna.myroutines.feature.tasks.resources.project_error_name
+import it.matteopinna.myroutines.feature.tasks.resources.project_error_parent
+import it.matteopinna.myroutines.feature.tasks.resources.template_error
+import it.matteopinna.myroutines.feature.tasks.resources.template_error_name
+import it.matteopinna.myroutines.feature.tasks.resources.template_saved
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,6 +57,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -59,6 +72,9 @@ private const val RECENT_DAYS = 7
 /** Entries shown in the project's Registro. */
 internal const val LOG_LIMIT = 50L
 
+/** Lines shown in the project Storico. */
+internal const val HISTORY_LIMIT = 100
+
 data class ProjectsUiState(
     val open: List<Project>,
     val closed: List<Project>,
@@ -68,12 +84,32 @@ data class ProjectsUiState(
 class ProjectsViewModel(
     projects: ProjectRepository,
     labels: LabelRepository,
+    private val templates: TemplateRepository,
+    clock: Clock,
 ) : ViewModel() {
+    private val queue = MessageQueue()
+    val messages = queue.messages
+    val today: LocalDate = clock.today()
+
     val state: StateFlow<ProjectsUiState?> =
         combine(projects.observeAll(), labels.observeCategories()) { all, categories ->
             val (open, closed) = all.partition { it.state.isOpen }
             ProjectsUiState(open, closed, categories)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    val projectTemplates: StateFlow<List<ItemTemplate>> =
+        templates
+            .observe(TemplateKind.PROJECT)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    fun createFromTemplate(template: ItemTemplate, name: String, start: LocalDate, onCreated: (String) -> Unit) {
+        viewModelScope.launch {
+            when (val outcome = templates.createProject(template.id, name, start)) {
+                is Outcome.Success -> onCreated(outcome.value)
+                is Outcome.Failure -> queue.send(UserMessage(Res.string.template_error))
+            }
+        }
+    }
 }
 
 /** One project: its fields in a draft saved with "Salva", its tasks saved as they change. */
@@ -81,14 +117,17 @@ class ProjectEditorViewModel(
     private val projectId: String,
     private val projects: ProjectRepository,
     private val tasks: TaskRepository,
-    labels: LabelRepository,
+    private val labels: LabelRepository,
     clock: Clock,
     dependencies: DependencyRepository,
     private val details: ProjectDetailsRepository,
+    fields: CustomFieldRepository,
+    private val templates: TemplateRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
     internal val actions = TaskActions(tasks, dependencies, queue, viewModelScope)
+    internal val customValues = CustomValues(fields, projectId, FieldScope.PROJECT, queue, viewModelScope)
     private val mutableDraft = MutableStateFlow<Project?>(null)
     val draft: StateFlow<Project?> = mutableDraft
     val today: LocalDate = clock.today()
@@ -131,6 +170,24 @@ class ProjectEditorViewModel(
     val goals: StateFlow<List<LinkedGoal>> = live(emptyList()) { details.observeGoals(projectId) }
     val entries: StateFlow<List<ProjectEntry>> = live(emptyList()) { details.observeEntries(projectId, LOG_LIMIT) }
     val routines: StateFlow<List<RoutineChoice>> = live(emptyList()) { details.observeRoutines() }
+    val history: StateFlow<List<ProjectHistoryItem>> =
+        live(emptyList()) { details.observeHistory(projectId, HISTORY_LIMIT) }
+
+    val tags: StateFlow<List<Label>> =
+        labels.observeTags().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    private val allProjects: StateFlow<List<Project>> =
+        projects.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** Where the project can sit: open projects that are neither this one nor inside it. */
+    val parents: StateFlow<List<Project>> =
+        combine(allProjects, mutableDraft) { all, draft ->
+            parentCandidates(projectId, all).filter { it.state.isOpen || it.id == draft?.parentId }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** Projects directly inside this one. */
+    val subprojects: StateFlow<List<Project>> =
+        live(emptyList()) { allProjects.map { all -> all.filter { it.parentId == projectId } } }
 
     /** The last weeks of Ledger time and completed tasks, oldest first. */
     val weeks: StateFlow<List<ProjectWeek>> =
@@ -167,6 +224,10 @@ class ProjectEditorViewModel(
                             queue.send(
                                 UserMessage(Res.string.project_error_name),
                             )
+                        }
+
+                        error is AppError.Validation && error.field == "parent" -> {
+                            queue.send(UserMessage(Res.string.project_error_parent))
                         }
 
                         error is AppError.Validation -> {
@@ -265,6 +326,64 @@ class ProjectEditorViewModel(
 
     fun removeLink(link: ProjectLink) {
         viewModelScope.launch { queue.reportFailure(details.deleteLink(link.id)) }
+    }
+
+    fun toggleTag(tag: Label) {
+        val current =
+            stored.value
+                ?.tags
+                .orEmpty()
+                .map { it.id }
+                .toSet()
+        setTags(if (tag.id in current) current - tag.id else current + tag.id)
+    }
+
+    /** Links the tag with this name, creating it when it does not exist yet. */
+    fun addTag(name: String) {
+        if (name.isBlank() || isNew) return
+        viewModelScope.launch {
+            when (val outcome = labels.tagNamed(name)) {
+                is Outcome.Success -> {
+                    setTags(
+                        stored.value
+                            ?.tags
+                            .orEmpty()
+                            .map { it.id }
+                            .toSet() + outcome.value,
+                    )
+                }
+
+                is Outcome.Failure -> {
+                    queue.reportFailure(outcome)
+                }
+            }
+        }
+    }
+
+    private fun setTags(ids: Set<String>) {
+        if (isNew) return
+        viewModelScope.launch { queue.reportFailure(labels.setProjectTags(projectId, ids)) }
+    }
+
+    /** Copies the project as it is saved now into a new template. */
+    fun saveAsTemplate(name: String, description: String) {
+        if (isNew) return
+        customValues.flush()
+        viewModelScope.launch {
+            when (val outcome = templates.saveProject(projectId, name, description)) {
+                is Outcome.Success -> {
+                    queue.send(UserMessage(Res.string.template_saved))
+                }
+
+                is Outcome.Failure -> {
+                    if (outcome.error is AppError.Validation) {
+                        queue.send(UserMessage(Res.string.template_error_name))
+                    } else {
+                        queue.reportFailure(outcome)
+                    }
+                }
+            }
+        }
     }
 
     fun reportOpenFailure() {

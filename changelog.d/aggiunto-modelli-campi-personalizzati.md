@@ -1,0 +1,4 @@
+- Campi personalizzati su attività e progetti: testo, numero, sì o no, data, data e ora, scelta, voto, durata, percentuale, calcolato con formula e collegamento ad attività, progetti, obiettivi o routine.
+- Modelli di attività e di progetto: Salva come modello dall'editor e Da modello in Attività e Progetti, con checklist, sotto-attività, ripetizione, promemoria, tappe, documenti e date spostate dal giorno in cui li usi.
+- Progetti dentro altri progetti, tag sui progetti e Storico del progetto con cambi, tappe e attività completate.
+- Impostazioni > Modelli e campi per creare, ordinare ed eliminare campi e modelli.

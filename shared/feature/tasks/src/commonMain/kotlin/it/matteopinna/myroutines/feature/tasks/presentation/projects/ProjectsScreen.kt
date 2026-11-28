@@ -43,6 +43,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,14 +71,20 @@ import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.domain.nested
 import it.matteopinna.myroutines.feature.tasks.domain.nextOpen
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.LinkPicker
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.MoreMenu
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.PrioritySelector
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.TagsEditor
+import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.ProjectFromTemplateDialog
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import it.matteopinna.myroutines.feature.tasks.resources.close
@@ -94,7 +101,9 @@ import it.matteopinna.myroutines.feature.tasks.resources.project_delete_title
 import it.matteopinna.myroutines.feature.tasks.resources.project_due
 import it.matteopinna.myroutines.feature.tasks.resources.project_name
 import it.matteopinna.myroutines.feature.tasks.resources.project_new
+import it.matteopinna.myroutines.feature.tasks.resources.project_no_parent
 import it.matteopinna.myroutines.feature.tasks.resources.project_objective
+import it.matteopinna.myroutines.feature.tasks.resources.project_parent
 import it.matteopinna.myroutines.feature.tasks.resources.project_save
 import it.matteopinna.myroutines.feature.tasks.resources.project_sections_after_save
 import it.matteopinna.myroutines.feature.tasks.resources.project_select_hint
@@ -110,6 +119,9 @@ import it.matteopinna.myroutines.feature.tasks.resources.state_project_completed
 import it.matteopinna.myroutines.feature.tasks.resources.state_project_on_hold
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_new
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_new_placeholder
+import it.matteopinna.myroutines.feature.tasks.resources.template_from
+import it.matteopinna.myroutines.feature.tasks.resources.template_save
+import it.matteopinna.myroutines.feature.tasks.resources.template_save_project_hint
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -118,6 +130,8 @@ import org.koin.core.parameter.parametersOf
 
 private val LIST_DETAIL_FROM = 1000.dp
 private val LIST_MAX_WIDTH = 580.dp
+private val NEST_INDENT = 20.dp
+private const val MAX_INDENT_LEVELS = 4
 
 /** New project: the detail pane is open on an empty draft. */
 private const val NEW = ""
@@ -144,7 +158,21 @@ fun ProjectsScreen(
 ) {
     val viewModel = koinViewModel<ProjectsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val templates by viewModel.projectTemplates.collectAsStateWithLifecycle()
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var fromTemplate by rememberSaveable { mutableStateOf(false) }
+    ShowMessages(viewModel.messages)
+    if (fromTemplate && templates.isNotEmpty()) {
+        ProjectFromTemplateDialog(
+            templates = templates,
+            today = viewModel.today,
+            onDismiss = { fromTemplate = false },
+            onCreate = { template, name, start ->
+                fromTemplate = false
+                viewModel.createFromTemplate(template, name, start) { selected = it }
+            },
+        )
+    }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= LIST_DETAIL_FROM
@@ -154,6 +182,7 @@ fun ProjectsScreen(
                 state = state,
                 selectedId = selected.takeIf { wide },
                 onNew = { selected = NEW },
+                onFromTemplate = if (templates.isEmpty()) null else ({ fromTemplate = true }),
                 onOpen = { selected = it.id },
                 modifier = listModifier,
             )
@@ -165,6 +194,7 @@ fun ProjectsScreen(
                 projectId = id,
                 onClose = { selected = null },
                 onSaved = { selected = it },
+                onOpenProject = { selected = it },
                 onOpenTask = onOpenTask,
                 links = ProjectLinks(onOpenInTasks, onOpenRoutines, onOpenGoals),
             )
@@ -195,6 +225,7 @@ private fun ProjectList(
     state: ProjectsUiState?,
     selectedId: String?,
     onNew: () -> Unit,
+    onFromTemplate: (() -> Unit)?,
     onOpen: (Project) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -206,6 +237,9 @@ private fun ProjectList(
     ) {
         item {
             PageHeader(title = title) {
+                if (onFromTemplate != null) {
+                    TextButton(onClick = onFromTemplate) { Text(stringResource(Res.string.template_from)) }
+                }
                 FilledTonalButton(onClick = onNew) {
                     Icon(
                         Icons.Rounded.Add,
@@ -220,11 +254,13 @@ private fun ProjectList(
         if (state.open.isEmpty() && state.closed.isEmpty()) {
             item { EmptyState(stringResource(Res.string.projects_empty), Modifier.padding(top = 48.dp)) }
         }
-        items(state.open, key = { it.id }) { project ->
+        // Open projects as a tree: a project inside another one comes right after it, indented.
+        items(nested(state.open), key = { it.project.id }) { (project, depth) ->
             ProjectRow(
                 project,
                 project.id == selectedId,
                 state.categories.firstOrNull { it.id == project.categoryId }?.name,
+                depth,
             ) {
                 onOpen(project)
             }
@@ -239,10 +275,11 @@ private fun ProjectList(
 }
 
 @Composable
-private fun ProjectRow(project: Project, selected: Boolean, category: String?, onOpen: () -> Unit) {
+private fun ProjectRow(project: Project, selected: Boolean, category: String?, depth: Int = 0, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(
         Modifier
+            .padding(start = NEST_INDENT * minOf(depth, MAX_INDENT_LEVELS))
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(if (selected) colors.secondaryContainer else colors.surfaceContainerLow)
@@ -264,6 +301,7 @@ private fun ProjectRow(project: Project, selected: Boolean, category: String?, o
             buildList {
                 if (project.state != ProjectState.ACTIVE) add(stringResource(project.state.label()))
                 category?.let(::add)
+                project.tags.forEach { add("#" + it.name) }
                 if (project.progress.total > 0) {
                     add(stringResource(Res.string.progress_of, project.progress.done, project.progress.total))
                 }
@@ -283,6 +321,7 @@ private fun ProjectEditor(
     projectId: String,
     onClose: () -> Unit,
     onSaved: (String) -> Unit,
+    onOpenProject: (String) -> Unit,
     onOpenTask: (String) -> Unit,
     links: ProjectLinks,
 ) {
@@ -298,6 +337,8 @@ private fun ProjectEditor(
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
     var confirmDelete by remember { mutableStateOf(false) }
+    var savingTemplate by rememberSaveable { mutableStateOf(false) }
+    DisposableEffect(viewModel) { onDispose { viewModel.customValues.flush() } }
     val project = loaded ?: return
     val spacing = AppTheme.spacing
 
@@ -320,6 +361,7 @@ private fun ProjectEditor(
                 }
             }
             Button(onClick = { viewModel.save(onSaved) }) { Text(stringResource(Res.string.project_save)) }
+            if (!viewModel.isNew) MoreMenu(stringResource(Res.string.template_save)) { savingTemplate = true }
         }
         OutlinedTextField(
             value = project.name,
@@ -341,10 +383,16 @@ private fun ProjectEditor(
         when (if (viewModel.isNew) ProjectSection.OVERVIEW else section) {
             ProjectSection.OVERVIEW -> {
                 ProjectFields(project, categories, viewModel)
+                if (!viewModel.isNew) {
+                    val fields by viewModel.customValues.state.collectAsStateWithLifecycle()
+                    CustomFieldsCard(fields, viewModel.today, viewModel.customValues::set)
+                }
                 overview?.takeIf { !viewModel.isNew }?.let {
                     ProjectOverviewCard(it, time, viewModel.today, onOpenTask)
                 }
                 NextMilestone(milestones, viewModel.today) { section = ProjectSection.MILESTONES }
+                val subprojects by viewModel.subprojects.collectAsStateWithLifecycle()
+                SubprojectsList(subprojects) { onOpenProject(it.id) }
             }
 
             ProjectSection.TASKS -> {
@@ -406,8 +454,26 @@ private fun ProjectEditor(
                 val weeks by viewModel.weeks.collectAsStateWithLifecycle()
                 ProjectAnalysisPanel(weeks, tasks, time, viewModel.today)
             }
+
+            ProjectSection.HISTORY -> {
+                val history by viewModel.history.collectAsStateWithLifecycle()
+                ProjectHistoryPanel(history, viewModel.today)
+            }
         }
         Spacer(Modifier.height(48.dp))
+    }
+
+    if (savingTemplate) {
+        TemplateNameDialog(
+            title = stringResource(Res.string.template_save),
+            hint = stringResource(Res.string.template_save_project_hint),
+            initialName = project.name,
+            onDismiss = { savingTemplate = false },
+            onConfirm = { name, description ->
+                savingTemplate = false
+                viewModel.saveAsTemplate(name, description)
+            },
+        )
     }
 
     if (confirmDelete) {
@@ -473,6 +539,26 @@ private fun ProjectFields(project: Project, categories: List<Label>, viewModel: 
             onSelected = { category -> viewModel.update { it.copy(categoryId = category?.id) } },
         )
         ColorPicker(project.color) { color -> viewModel.update { it.copy(color = color) } }
+        val parents by viewModel.parents.collectAsStateWithLifecycle()
+        LinkPicker(
+            label = stringResource(Res.string.project_parent),
+            items = parents,
+            selected = parents.firstOrNull { it.id == project.parentId },
+            noneLabel = stringResource(Res.string.project_no_parent),
+            name = { it.name },
+            color = { it.color },
+            onSelected = { parent -> viewModel.update { it.copy(parentId = parent?.id) } },
+        )
+        if (!viewModel.isNew) {
+            val stored by viewModel.stored.collectAsStateWithLifecycle()
+            val tags by viewModel.tags.collectAsStateWithLifecycle()
+            TagsEditor(
+                linked = stored?.tags.orEmpty(),
+                all = tags,
+                onToggle = viewModel::toggleTag,
+                onAdd = viewModel::addTag,
+            )
+        }
     }
     OutlinedTextField(
         value = project.notes,

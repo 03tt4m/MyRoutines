@@ -255,7 +255,15 @@ internal class SqlTaskRepository(
             }
         }
 
-    private fun insertTask(details: TaskDetails, parentId: String?, sourceInboxId: String?): String {
+    /** Appends a checklist item inside the caller's transaction (templates use it). */
+    internal fun insertChecklistItem(taskId: String, title: String) {
+        val id = ids.newId()
+        checklist.insert(id, taskId, title.trim(), checklist.maxPosition(taskId).executeAsOne() + 1, now(), now())
+        recordChecklistItem(id)
+    }
+
+    /** Creates a task inside the caller's transaction; templates build on it. */
+    internal fun insertTask(details: TaskDetails, parentId: String?, sourceInboxId: String? = null): String {
         val id = ids.newId()
         val now = now()
         tasks.insert(

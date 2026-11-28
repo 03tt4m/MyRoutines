@@ -39,6 +39,10 @@ data class Project(
     val color: Int = 0,
     /** Top-level tasks of the project, cancelled ones excluded. */
     val progress: Progress = Progress.NONE,
+    /** The project this one sits inside; null at the top level (nested projects are optional). */
+    val parentId: String? = null,
+    /** Read-only here: tags change with [LabelRepository.setProjectTags]. */
+    val tags: List<Label> = emptyList(),
 ) {
     fun validate(): AppError.Validation? =
         when {

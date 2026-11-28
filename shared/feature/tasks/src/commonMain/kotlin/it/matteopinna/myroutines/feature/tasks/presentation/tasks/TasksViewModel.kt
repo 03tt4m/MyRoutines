@@ -17,6 +17,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.BatchPreview
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
+import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ListSetup
@@ -31,6 +32,8 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskTimeline
 import it.matteopinna.myroutines.feature.tasks.domain.TaskView
+import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
+import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TimelineWindow
 import it.matteopinna.myroutines.feature.tasks.domain.buildTimeline
 import it.matteopinna.myroutines.feature.tasks.domain.groupTasksBy
@@ -44,6 +47,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_M
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.saved_view_deleted
 import it.matteopinna.myroutines.feature.tasks.resources.saved_view_saved
+import it.matteopinna.myroutines.feature.tasks.resources.template_error
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -137,6 +141,7 @@ class TasksViewModel(
     private val listSettings: TaskListSettings,
     private val savedViews: SavedViewStore,
     private val ids: IdGenerator,
+    private val templates: TemplateRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -337,6 +342,23 @@ class TasksViewModel(
             val projectId = (state.value?.filter as? TaskFilter.ByProject)?.id
             val outcome = repository.create(TaskDetails(title = title, projectId = projectId))
             if (outcome is Outcome.Success) onCreated(outcome.value) else queue.reportFailure(outcome)
+        }
+    }
+
+    val taskTemplates: StateFlow<List<ItemTemplate>> =
+        templates
+            .observe(
+                TemplateKind.TASK,
+            ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** A new task from [template]; while filtering by project it goes into that project. */
+    fun addFromTemplate(template: ItemTemplate, onCreated: (String) -> Unit) {
+        viewModelScope.launch {
+            val projectId = (state.value?.filter as? TaskFilter.ByProject)?.id
+            when (val outcome = templates.createTask(template.id, projectId)) {
+                is Outcome.Success -> onCreated(outcome.value)
+                is Outcome.Failure -> queue.send(UserMessage(Res.string.template_error))
+            }
         }
     }
 

@@ -78,6 +78,10 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Progetti, Tappa nell'editor dell'attività: compare solo con un progetto che ha tappe, cambiando progetto si toglie.
 - [ ] Progetti, Calendario (cambio mese, giorno con tappa, scadenze e pianificate), Registro (voci per giorno), Analisi (8 settimane), Documenti: link a Drive aperto nel browser (A e W), indirizzo non valido rifiutato, routine collegata, obiettivo collegato visibile.
 - [ ] Progetti su due dispositivi: tappe, link e tappa delle attività arrivano con la sync; eliminando il progetto spariscono anche sull'altro.
+- [ ] Step 5d, campi personalizzati: in Impostazioni > Modelli e campi crea un campo per tipo (testo, numero con virgola, sì o no, data, data e ora, scelta, voto, durata, percentuale, calcolato con {Nome}, collegamento); compilali in un'attività e in un progetto, valore non valido segnato in rosso, calcolato che si aggiorna, tipo non modificabile dopo, eliminazione con conferma.
+- [ ] Step 5d, modelli: Salva come modello da un'attività con checklist, sotto-attività, ripetizione, promemoria e scadenza tra 3 giorni; Da modello in Attività (anche filtrata su un progetto) crea la copia con le date spostate e la apre. Da un progetto con tappe e attività: Da modello nell'elenco con nome e inizio diverso, tappe e scadenze spostate.
+- [ ] Step 5d, progetti annidati, tag e storico: Dentro il progetto (niente cicli, messaggio), elenco rientrato, Sottoprogetti nella Panoramica, eliminazione del genitore (i figli salgono); tag sul progetto; Storico con creazione, rinomina, stato, tappe e attività completate.
+- [ ] Step 5d su due dispositivi: campi, valori, modelli, tag dei progetti, storico e sottoprogetti arrivano con la sync.
 
 ### 4.6 Obiettivi
 - [ ] Step 9b Giorni di fila: serie regge fino a sera; si interrompe dopo un giorno saltato e lo dice.

@@ -14,10 +14,13 @@ import it.matteopinna.myroutines.feature.tasks.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectEntry
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectEventKind
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectHistoryItem
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLink
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.RoutineChoice
+import it.matteopinna.myroutines.feature.tasks.domain.projectHistory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -29,6 +32,7 @@ internal class SqlProjectDetailsRepository(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
     private val tasks: SqlTaskRepository,
+    private val events: ProjectEvents,
     private val ids: IdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
@@ -79,6 +83,7 @@ internal class SqlProjectDetailsRepository(
                     created_at = now,
                     updated_at = now,
                 )
+                events.record(milestone.projectId, ProjectEventKind.MILESTONE_ADDED, null, milestone.title.trim(), now)
             } else {
                 milestones.update(
                     title = milestone.title.trim(),
@@ -99,11 +104,19 @@ internal class SqlProjectDetailsRepository(
             if ((current.reached_at != null) == reached) return@write
             val now = now()
             milestones.setReached(reachedAt = if (reached) now else null, updatedAt = now, id = id)
+            val kind = if (reached) ProjectEventKind.MILESTONE_REACHED else ProjectEventKind.MILESTONE_REOPENED
+            events.record(current.project_id, kind, null, current.title, now)
             recordMilestone(id)
         }
 
     override suspend fun deleteMilestone(id: String): Outcome<Unit> =
-        database.write(dispatchers) { removeMilestone(id, now()) }
+        database.write(dispatchers) {
+            val now = now()
+            milestones.selectById(id).executeAsOneOrNull()?.takeIf { it.deleted_at == null }?.let {
+                events.record(it.project_id, ProjectEventKind.MILESTONE_REMOVED, null, it.title, now)
+            }
+            removeMilestone(id, now)
+        }
 
     override fun observeLinks(projectId: String): Flow<List<ProjectLink>> =
         links.selectForProject(projectId).asFlow().mapToList(dispatchers.io).map { rows ->
@@ -210,6 +223,76 @@ internal class SqlProjectDetailsRepository(
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { Instant.fromEpochMilliseconds(it.started_at) to it.duration_ms } }
+
+    override fun observeHistory(projectId: String, limit: Int): Flow<List<ProjectHistoryItem>> =
+        combine(
+            database.projectEventQueries
+                .selectForProject(projectId, limit.toLong())
+                .asFlow()
+                .mapToList(dispatchers.io),
+            database.projectQueries
+                .selectCompletedTasks(projectId, limit.toLong())
+                .asFlow()
+                .mapToList(dispatchers.io),
+        ) { events, completed ->
+            projectHistory(
+                events.mapNotNull { row ->
+                    ProjectEventKind.fromStorage(row.kind)?.let {
+                        ProjectHistoryItem(
+                            it,
+                            Instant.fromEpochMilliseconds(row.happened_at),
+                            row.old_value,
+                            row.new_value,
+                        )
+                    }
+                },
+                completed.mapNotNull { row ->
+                    row.completed_at?.let { row.title to Instant.fromEpochMilliseconds(it) }
+                },
+                limit,
+            )
+        }
+
+    /** A milestone of a project created from a template, inside the caller's transaction. Returns its id. */
+    internal fun insertMilestone(projectId: String, title: String, notes: String, due: LocalDate?, now: Long): String {
+        val id = ids.newId()
+        milestones.insert(
+            id = id,
+            project_id = projectId,
+            title = title,
+            notes = notes,
+            due_date = due?.toString(),
+            position = milestones.maxPosition(projectId).executeAsOne() + 1,
+            created_at = now,
+            updated_at = now,
+        )
+        recordMilestone(id)
+        return id
+    }
+
+    /** A link of a project created from a template, inside the caller's transaction. */
+    internal fun insertLinkRow(
+        projectId: String,
+        kind: ProjectLinkKind,
+        title: String,
+        url: String?,
+        targetId: String?,
+        now: Long,
+    ) {
+        val id = ids.newId()
+        links.insert(
+            id = id,
+            project_id = projectId,
+            kind = kind.name,
+            title = title,
+            url = url,
+            target_id = targetId,
+            position = links.maxPosition(projectId).executeAsOne() + 1,
+            created_at = now,
+            updated_at = now,
+        )
+        recordLink(id)
+    }
 
     /**
      * Removes what the project holds besides its tasks, inside the project's delete transaction:

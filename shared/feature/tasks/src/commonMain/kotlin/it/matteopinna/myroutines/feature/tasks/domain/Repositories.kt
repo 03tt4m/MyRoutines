@@ -74,7 +74,7 @@ interface ProjectRepository {
     /** Creates the project when its id is blank. Returns the id. */
     suspend fun save(project: Project): Outcome<String>
 
-    /** Deletes the project; its tasks stay, without a project. */
+    /** Deletes the project; its tasks stay, without a project, and the projects inside it move up one level. */
     suspend fun delete(id: String): Outcome<Unit>
 }
 
@@ -112,6 +112,53 @@ interface ProjectDetailsRepository {
 
     /** Start and milliseconds of the project's Ledger entries from [sinceMs] on. */
     fun observeEntryTimes(projectId: String, sinceMs: Long): Flow<List<Pair<Instant, Long>>>
+
+    /** Changes, milestones and completed tasks, newest first. */
+    fun observeHistory(projectId: String, limit: Int): Flow<List<ProjectHistoryItem>>
+}
+
+/** Custom fields of tasks and projects and their values (spec §3 Templates/custom fields). */
+interface CustomFieldRepository {
+    fun observeFields(scope: FieldScope): Flow<List<CustomField>>
+
+    /** Creates the field when its id is blank. Returns the id. The kind of an existing field stays as it is. */
+    suspend fun saveField(field: CustomField): Outcome<String>
+
+    /** Moves a field up (-1) or down (+1) among those of its scope. */
+    suspend fun moveField(id: String, offset: Int): Outcome<Unit>
+
+    /** Deletes the field and its values. */
+    suspend fun deleteField(id: String): Outcome<Unit>
+
+    /** Stored values of a task or project: field id to value. */
+    fun observeValues(entityId: String): Flow<Map<String, String>>
+
+    /** Sets a value already in stored form ([FieldValues.normalize]); "" clears it. */
+    suspend fun setValue(fieldId: String, entityId: String, value: String): Outcome<Unit>
+
+    /** What LINK fields can point to. */
+    fun observeLinkTargets(): Flow<List<LinkChoice>>
+}
+
+/** Reusable task and project templates (spec §3 Templates/custom fields). */
+interface TemplateRepository {
+    fun observe(kind: TemplateKind): Flow<List<ItemTemplate>>
+
+    /** Copies the task, with checklist, subtasks, recurrence, reminders, tags and custom values. */
+    suspend fun saveTask(taskId: String, name: String, description: String = ""): Outcome<String>
+
+    /** Copies the project, with milestones, links, tags, custom values and its open tasks. */
+    suspend fun saveProject(projectId: String, name: String, description: String = ""): Outcome<String>
+
+    suspend fun rename(id: String, name: String, description: String): Outcome<Unit>
+
+    suspend fun delete(id: String): Outcome<Unit>
+
+    /** A new task from the template; [projectId] overrides the template's project. Returns its id. */
+    suspend fun createTask(templateId: String, projectId: String? = null): Outcome<String>
+
+    /** A new project from the template, its dates counted from [start]. Returns its id. */
+    suspend fun createProject(templateId: String, name: String, start: LocalDate): Outcome<String>
 }
 
 interface LabelRepository {
@@ -132,6 +179,8 @@ interface LabelRepository {
     suspend fun deleteTag(id: String): Outcome<Unit>
 
     suspend fun setTaskTags(taskId: String, tagIds: Set<String>): Outcome<Unit>
+
+    suspend fun setProjectTags(projectId: String, tagIds: Set<String>): Outcome<Unit>
 }
 
 interface RecurrenceRepository {

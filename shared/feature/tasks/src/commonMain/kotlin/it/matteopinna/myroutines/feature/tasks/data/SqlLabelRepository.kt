@@ -99,20 +99,56 @@ internal class SqlLabelRepository(
 
     /** Adds and removes links so the task ends up with exactly [tagIds]. */
     override suspend fun setTaskTags(taskId: String, tagIds: Set<String>): Outcome<Unit> =
-        database.write(dispatchers) {
-            val now = now()
-            val links = labels.selectTaskTagLinks(taskId).executeAsList().filter { it.deleted_at == null }
-            links.filter { it.tag_id !in tagIds }.forEach { link ->
-                labels.setTaskTagDeleted(deletedAt = now, updatedAt = now, id = link.id)
-                recordTaskTag(link.id)
-            }
-            val present = links.map { it.tag_id }.toSet()
-            (tagIds - present).forEach { tagId ->
-                val id = ids.newId()
-                labels.insertTaskTag(id, taskId, tagId, now, now)
-                recordTaskTag(id)
-            }
+        database.write(dispatchers) { linkTaskTags(taskId, tagIds, now()) }
+
+    /** Adds and removes links so the project ends up with exactly [tagIds]. */
+    override suspend fun setProjectTags(projectId: String, tagIds: Set<String>): Outcome<Unit> =
+        database.write(dispatchers) { linkProjectTags(projectId, tagIds, now()) }
+
+    /** Same as [setTaskTags] inside the caller's transaction; tags deleted meanwhile are skipped. */
+    internal fun linkTaskTags(taskId: String, tagIds: Set<String>, now: Long) {
+        val links = labels.selectTaskTagLinks(taskId).executeAsList().filter { it.deleted_at == null }
+        links.filter { it.tag_id !in tagIds }.forEach { link ->
+            labels.setTaskTagDeleted(deletedAt = now, updatedAt = now, id = link.id)
+            recordTaskTag(link.id)
         }
+        val present = links.map { it.tag_id }.toSet()
+        (tagIds - present).filter(::tagExists).forEach { tagId ->
+            val id = ids.newId()
+            labels.insertTaskTag(id, taskId, tagId, now, now)
+            recordTaskTag(id)
+        }
+    }
+
+    internal fun linkProjectTags(projectId: String, tagIds: Set<String>, now: Long) {
+        val links = labels.selectProjectTagLinks(projectId).executeAsList().filter { it.deleted_at == null }
+        links.filter { it.tag_id !in tagIds }.forEach { link ->
+            labels.setProjectTagDeleted(deletedAt = now, updatedAt = now, id = link.id)
+            recordProjectTag(link.id)
+        }
+        val present = links.map { it.tag_id }.toSet()
+        (tagIds - present).filter(::tagExists).forEach { tagId ->
+            val id = ids.newId()
+            labels.insertProjectTag(id, projectId, tagId, now, now)
+            recordProjectTag(id)
+        }
+    }
+
+    private fun tagExists(id: String): Boolean =
+        labels.selectTag(id).executeAsOneOrNull()?.let { it.deleted_at == null } == true
+
+    private fun recordProjectTag(id: String) {
+        val row = labels.selectProjectTagLink(id).executeAsOne()
+        val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
+        outbox.record(
+            SyncPayloads.PROJECT_TAG,
+            id,
+            row.version,
+            operation,
+            SyncPayloads.projectTag(row),
+            SyncPayloads.VERSION,
+        )
+    }
 
     private fun insertTag(name: String): String {
         val id = ids.newId()
