@@ -6,8 +6,12 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.routine.RepeatUnit
+import it.matteopinna.myroutines.core.routine.RoutineCondition
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
+import it.matteopinna.myroutines.core.routine.RoutineTrigger
+import it.matteopinna.myroutines.core.routine.TriggerMode
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
@@ -24,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
 import java.util.Properties
 import kotlin.test.Test
@@ -387,5 +392,32 @@ class SqlRoutineRepositoriesTest {
                     .first()!!
                     .steps.size,
             )
+        }
+
+    @Test
+    fun triggerRoundTripsThroughStorageAndRejectsSelfReference() =
+        runTest {
+            val trigger =
+                RoutineTrigger(
+                    mode = TriggerMode.ANY,
+                    conditions =
+                        listOf(
+                            RoutineCondition.ProfileIs(setOf("RECOVERY", "LOW_TIME")),
+                            RoutineCondition.EnergyIs(Energy.LOW),
+                            RoutineCondition.RoutineCompleted("r9"),
+                            RoutineCondition.AfterTime(LocalTime(18, 30)),
+                        ),
+                )
+            val id = assertIs<Outcome.Success<String>>(routines.save(template.copy(trigger = trigger))).value
+            assertEquals(trigger, routines.observe(id).first()!!.trigger)
+
+            // No trigger stays empty, so existing routines keep following their schedule only.
+            val plainId = assertIs<Outcome.Success<String>>(routines.save(template.copy(title = "Sera"))).value
+            assertEquals(RoutineTrigger(), routines.observe(plainId).first()!!.trigger)
+
+            // A routine cannot trigger on its own completion.
+            val loopId = assertIs<Outcome.Success<String>>(routines.save(template.copy(title = "Loop"))).value
+            val selfTrigger = RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted(loopId)))
+            assertTrue(routines.save(template.copy(id = loopId, trigger = selfTrigger)) is Outcome.Failure)
         }
 }

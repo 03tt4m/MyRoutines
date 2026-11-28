@@ -5,7 +5,8 @@
 -- (every repeat_interval days from anchor_day; days then holds 127 for older apps). excluded_dates: ISO
 -- dates, comma separated. completion: STEPS, TIME, STEPS_AND_TIME, MANUAL; target_minutes for TIME.
 -- weekly_target: runs per week for the weekly streak, null = none. streak_grace: missed planned days in a
--- row that do not break the streak.
+-- row that do not break the streak. trigger_mode (ALL/ANY) and trigger_conditions (serialized list, empty =
+-- no trigger) let a routine also be due when a trigger fires (ADR 0011).
 CREATE TABLE routine (
     id TEXT NOT NULL PRIMARY KEY,
     title TEXT NOT NULL,
@@ -26,7 +27,9 @@ CREATE TABLE routine (
     completion TEXT NOT NULL DEFAULT 'STEPS',
     target_minutes INTEGER,
     weekly_target INTEGER,
-    streak_grace INTEGER NOT NULL DEFAULT 0
+    streak_grace INTEGER NOT NULL DEFAULT 0,
+    trigger_mode TEXT NOT NULL DEFAULT 'ALL',
+    trigger_conditions TEXT NOT NULL DEFAULT ''
 );
 
 selectAll:
@@ -38,9 +41,10 @@ SELECT * FROM routine WHERE id = ?;
 insert:
 INSERT INTO routine(
     id, title, kind, notes, days, preferred_minute, default_variant, position, created_at, updated_at,
-    repeat_unit, repeat_interval, anchor_day, excluded_dates, completion, target_minutes, weekly_target, streak_grace
+    repeat_unit, repeat_interval, anchor_day, excluded_dates, completion, target_minutes, weekly_target, streak_grace,
+    trigger_mode, trigger_conditions
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 update:
 UPDATE routine SET
@@ -48,6 +52,7 @@ UPDATE routine SET
     default_variant = :defaultVariant, repeat_unit = :repeatUnit, repeat_interval = :repeatInterval,
     anchor_day = :anchorDay, excluded_dates = :excludedDates, completion = :completion,
     target_minutes = :targetMinutes, weekly_target = :weeklyTarget, streak_grace = :streakGrace,
+    trigger_mode = :triggerMode, trigger_conditions = :triggerConditions,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 

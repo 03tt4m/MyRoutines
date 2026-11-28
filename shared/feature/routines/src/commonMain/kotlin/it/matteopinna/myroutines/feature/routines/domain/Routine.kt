@@ -2,6 +2,8 @@ package it.matteopinna.myroutines.feature.routines.domain
 
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
+import it.matteopinna.myroutines.core.routine.RoutineTrigger
+import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -121,6 +123,8 @@ data class Routine(
     /** Minutes for [CompletionRule.TIME] and [CompletionRule.STEPS_AND_TIME]. */
     val targetMinutes: Int? = null,
     val streakRules: StreakRules = StreakRules(),
+    /** Extra "due" conditions beyond the schedule (spec §4 Scheduling/triggers, ADR 0011). */
+    val trigger: RoutineTrigger = RoutineTrigger(),
     /** Template version, raised at every save; a run remembers the one it started from. */
     val version: Long = 0,
 ) {
@@ -128,6 +132,13 @@ data class Routine(
     val days: Set<DayOfWeek> get() = schedule.days
 
     fun isPlannedOn(day: LocalDate): Boolean = schedule.isPlannedOn(day)
+
+    /**
+     * Whether the routine is due on [day]: the weekly/day schedule, or a trigger that fires (spec §4
+     * Scheduling/triggers, ADR 0011). An empty trigger never fires, so this equals [isPlannedOn] then.
+     */
+    fun isDueOn(day: LocalDate, context: RoutineTriggerContext): Boolean =
+        schedule.isPlannedOn(day) || trigger.matches(context)
 
     /** The steps a run of [variant] starts with. A phase stays only if one of its steps does. */
     fun stepsFor(variant: Variant): List<RoutineStep> {
@@ -147,8 +158,9 @@ data class Routine(
     /** Active time the completion rule asks for, if any. */
     val targetTime: Duration? get() = targetMinutes?.takeIf { completion.needsMinutes }?.minutes
 
-    fun validate(): AppError.Validation? =
-        when {
+    fun validate(): AppError.Validation? {
+        RoutineTrigger.validate(trigger, id)?.let { return it }
+        return when {
             title.isBlank() -> {
                 AppError.Validation("title", "Title is empty")
             }
@@ -182,6 +194,7 @@ data class Routine(
                 null
             }
         }
+    }
 
     companion object {
         const val MAX_STEP_MINUTES = 600

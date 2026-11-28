@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
+import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Routine_step
 import it.matteopinna.myroutines.database.write
@@ -110,6 +111,8 @@ internal class SqlRoutineRepository(
                 target_minutes = target,
                 weekly_target = routine.streakRules.weeklyTarget?.toLong(),
                 streak_grace = routine.streakRules.grace.toLong(),
+                trigger_mode = routine.trigger.storedMode(),
+                trigger_conditions = routine.trigger.storedConditions(),
             )
         } else {
             routines.update(
@@ -127,6 +130,8 @@ internal class SqlRoutineRepository(
                 targetMinutes = target,
                 weeklyTarget = routine.streakRules.weeklyTarget?.toLong(),
                 streakGrace = routine.streakRules.grace.toLong(),
+                triggerMode = routine.trigger.storedMode(),
+                triggerConditions = routine.trigger.storedConditions(),
                 updatedAt = now,
                 id = id,
             )
@@ -224,5 +229,6 @@ internal fun RoutineRow.toDomain(stepRows: List<Routine_step>) =
         completion = CompletionRule.fromStorage(completion),
         targetMinutes = target_minutes?.toInt(),
         streakRules = StreakRules(streak_grace.toInt().coerceAtLeast(0), weekly_target?.toInt()),
+        trigger = RoutineTrigger.fromStorage(trigger_mode, trigger_conditions),
         version = version,
     )

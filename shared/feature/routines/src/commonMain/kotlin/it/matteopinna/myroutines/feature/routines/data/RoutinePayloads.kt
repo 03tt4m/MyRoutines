@@ -41,6 +41,8 @@ internal class RoutinePayloads(
                     row.target_minutes,
                     row.weekly_target,
                     row.streak_grace,
+                    row.trigger_mode,
+                    row.trigger_conditions,
                 ),
             ),
             VERSION,
@@ -134,7 +136,8 @@ internal class RoutinePayloads(
         const val ROUTINE_RUN_STEP = "routine_run_step"
 
         // 2: step 4b fields (schedule, completion, streak rules, template version, removed run steps).
-        const val VERSION = 2L
+        // 3: routine trigger (mode + serialized conditions, ADR 0011).
+        const val VERSION = 3L
         val json = Json { encodeDefaults = true }
     }
 }
@@ -161,6 +164,8 @@ private data class RoutinePayload(
     val targetMinutes: Long? = null,
     val weeklyTarget: Long? = null,
     val streakGrace: Long = 0,
+    val triggerMode: String = "ALL",
+    val triggerConditions: String = "",
 )
 
 @Serializable

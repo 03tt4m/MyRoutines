@@ -128,4 +128,36 @@ class RoutineTriggerTest {
 
     private fun RoutineCondition.matches(ctx: RoutineTriggerContext): Boolean =
         RoutineTrigger(conditions = listOf(this)).matches(ctx)
+
+    @Test
+    fun triggerRoundTripsThroughStorage() {
+        val trigger =
+            RoutineTrigger(
+                mode = TriggerMode.ANY,
+                conditions =
+                    listOf(
+                        RoutineCondition.ProfileIs(setOf("RECOVERY", "LOW_TIME")),
+                        RoutineCondition.EnergyIs(Energy.HIGH),
+                        RoutineCondition.RoutineCompleted("r-1"),
+                        RoutineCondition.AfterTime(LocalTime(7, 5)),
+                    ),
+            )
+        assertEquals(trigger, RoutineTrigger.fromStorage(trigger.storedMode(), trigger.storedConditions()))
+        // No trigger, or an empty one, reads back as an empty trigger.
+        assertEquals(RoutineTrigger(), RoutineTrigger.fromStorage(null, null))
+        assertEquals(RoutineTrigger(), RoutineTrigger.fromStorage("ALL", ""))
+    }
+
+    @Test
+    fun cyclicIdsCollectsEveryRoutineInTheCycle() {
+        val triggers =
+            mapOf(
+                "a" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("b"))),
+                "b" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("a"))),
+                // c depends on a but a does not depend on c, so c is not in a cycle.
+                "c" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("a"))),
+                "d" to RoutineTrigger(),
+            )
+        assertEquals(setOf("a", "b"), RoutineTriggerGraph.cyclicIds(triggers))
+    }
 }
