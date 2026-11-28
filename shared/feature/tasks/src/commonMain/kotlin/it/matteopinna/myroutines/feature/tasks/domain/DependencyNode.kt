@@ -26,6 +26,17 @@ sealed interface DependencyNode {
         val children: List<DependencyNode>,
     ) : DependencyNode
 
+    /**
+     * A guarded subtree (spec §3 "conditional"): [node] applies only when [condition] holds; otherwise the
+     * dependency is treated as satisfied (it does not apply).
+     */
+    @Serializable
+    @SerialName("when")
+    data class When(
+        val condition: DependencyCondition,
+        val node: DependencyNode,
+    ) : DependencyNode
+
     companion object {
         /**
          * A flat set of prerequisites under one operator, the pre-nesting model. Returns null when there are
@@ -40,6 +51,18 @@ sealed interface DependencyNode {
         /** A single prerequisite. */
         fun leaf(taskId: String, kind: DependencyKind = DependencyKind.STRICT): DependencyNode = Task(taskId, kind)
     }
+}
+
+/** A guard that decides whether a [DependencyNode.When] subtree applies (spec §3 conditional). */
+@Serializable
+sealed interface DependencyCondition {
+    /** The dependency applies only when [taskId] is in [state]. */
+    @Serializable
+    @SerialName("state")
+    data class StateIs(
+        val taskId: String,
+        val state: TaskState,
+    ) : DependencyCondition
 }
 
 /**
@@ -62,6 +85,16 @@ object DependencyEvaluator {
                     DependencyOperator.OR -> node.children.any { isSatisfied(it, state) }
                 }
             }
+
+            // A guarded subtree that does not apply is treated as satisfied.
+            is DependencyNode.When -> {
+                !conditionHolds(node.condition, state) || isSatisfied(node.node, state)
+            }
+        }
+
+    private fun conditionHolds(condition: DependencyCondition, state: (String) -> TaskState): Boolean =
+        when (condition) {
+            is DependencyCondition.StateIs -> state(condition.taskId) == condition.state
         }
 
     /** True when the task is blocked: not satisfied and at least one open STRICT prerequisite remains. */
@@ -79,5 +112,6 @@ object DependencyEvaluator {
         when (node) {
             is DependencyNode.Task -> node.kind in kinds && state(node.taskId).isOpen
             is DependencyNode.Group -> node.children.any { hasOpen(it, state, kinds) }
+            is DependencyNode.When -> conditionHolds(node.condition, state) && hasOpen(node.node, state, kinds)
         }
 }

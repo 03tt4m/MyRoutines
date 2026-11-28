@@ -60,6 +60,11 @@ Stato: accettato (2026-11-26)
 - Contratto `DependencyBlocker` in `shared/core/task` (ADR 0002): `feature/tasks` lo implementa (`SqlDependencyBlocker`, riusa `DependencyEvaluator`+`DependencyTreeCodec` e le query `selectTreeTasks`/`selectAllStates`), `feature/calendar` lo legge. `SqlPlannerSource.observeCandidates` filtra i candidati bloccati dall'albero; i task con solo legami piatti restano gestiti da `selectPlannable`.
 - `SqlPlannerSource` riceve `DependencyBlocker` dal DI (CalendarModule); i test passano un blocker finto. Nessuna migrazione.
 
+## UI e condizioni (2026-11-28, incrementi 5 e 6)
+
+- **UI (incremento 5):** `DependencyTreeEditor` nel task editor. Se la task ha un albero lo mostra e lo modifica (gruppi AND/OR annidabili, aggiungi/togli condizione e gruppo, scegli attività, cambia tipo); "Trasforma in gruppi" converte i legami piatti e "Semplifica" torna ai piatti. `TaskEditorViewModel.tree`/`setDependencyTree` leggono/scrivono l'albero; riusa `KindMenu`/`TaskPickerDialog`.
+- **Condizioni (incremento 6):** `DependencyNode.When(condition, node)` con `DependencyCondition.StateIs(taskId, state)` (primo set). Il valutatore tratta un ramo che non si applica come soddisfatto; `hasOpen` lo considera solo quando la condizione è vera. UI minimale: la riga mostra "Se <attività> · <stato>" con il sotto-albero modificabile e un pulsante "Aggiungi regola". Il codec JSON li serializza automaticamente.
+
 ## Rimandato
 
-UI dell'editor per annidare AND/OR; ricorrenze condizionali e condizioni basate su stato/campi.
+Condizioni basate su campi (valori di campi personalizzati), evento del calendario, posizione; ricorrenze condizionali; progettazione congiunta con l'ADR 0006 per un unico motore di regole.

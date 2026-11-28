@@ -121,4 +121,19 @@ class DependencyNodeTest {
         assertNull(DependencyTreeCodec.decode(""))
         assertNull(DependencyTreeCodec.decode(null))
     }
+
+    @Test
+    fun whenConditionGatesTheSubtree() {
+        val tree =
+            DependencyNode.When(
+                DependencyCondition.StateIs("gate", TaskState.IN_PROGRESS),
+                DependencyNode.leaf("a"),
+            )
+        // The gate is not in progress: the condition does not apply, so the tree is satisfied.
+        assertTrue(DependencyEvaluator.isSatisfied(tree) { TaskState.TODO })
+        // The gate is in progress and "a" is open: the subtree applies and blocks.
+        val states = { id: String -> if (id == "gate") TaskState.IN_PROGRESS else TaskState.TODO }
+        assertFalse(DependencyEvaluator.isSatisfied(tree, states))
+        assertTrue(DependencyEvaluator.isBlocked(tree, states))
+    }
 }
