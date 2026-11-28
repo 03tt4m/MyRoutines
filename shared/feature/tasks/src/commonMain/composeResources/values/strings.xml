@@ -328,6 +328,9 @@
     <string name="grouping_STATE">Stato</string>
     <string name="layout_LIST">Elenco</string>
     <string name="layout_BOARD">Bacheca</string>
+    <string name="custom_field_filter_all">Tutti i valori</string>
+    <string name="custom_field_filter_yes">Sì</string>
+    <string name="custom_field_filter_no">No</string>
     <string name="group_priority_none">Senza priorità</string>
     <string name="group_closed">Chiuse</string>
     <string name="duration_QUICK">Fino a 15 minuti</string>

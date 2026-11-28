@@ -58,6 +58,13 @@ JOIN custom_field f ON f.id = v.field_id AND f.deleted_at IS NULL
 WHERE v.entity_id = ? AND v.deleted_at IS NULL
 ORDER BY v.updated_at DESC, v.version DESC;
 
+selectTaskValues:
+SELECT v.* FROM custom_field_value v
+JOIN custom_field f ON f.id = v.field_id AND f.scope = 'TASK' AND f.deleted_at IS NULL
+JOIN task t ON t.id = v.entity_id AND t.deleted_at IS NULL AND t.parent_id IS NULL
+WHERE v.deleted_at IS NULL
+ORDER BY v.updated_at DESC, v.version DESC;
+
 selectValueRows:
 SELECT * FROM custom_field_value WHERE field_id = ? AND entity_id = ? AND deleted_at IS NULL;
 

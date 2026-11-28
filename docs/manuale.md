@@ -176,7 +176,7 @@ Viste, sotto il campo in alto:
 - In attesa: attività In attesa o Delegate.
 - Bloccate: attività segnate come Bloccata oppure ferme su un'attività obbligatoria non ancora finita.
 
-Le viste si combinano con i filtri per progetto e tag. Le sezioni restano le stesse.
+Le viste si combinano con i filtri per progetto, tag e campi personalizzati. Le sezioni restano le stesse.
 
 Raggruppa per: sotto i filtri, il menu sceglie come dividere le attività. Data è la divisione di sempre (In ritardo, Oggi, Appena possibile...). Priorità va da Alta a Senza priorità. Progetto segue l'ordine dei progetti e mette in fondo Nessun progetto. Durata usa la stima: Fino a 15 minuti, Fino a un'ora, Più di un'ora, Senza stima. Stato ha un gruppo per ogni stato (Da fare, In corso, In attesa...). Con Priorità, Progetto e Durata le attività completate, annullate e archiviate finiscono in fondo, in Chiuse. Compaiono solo i gruppi con qualcosa dentro.
 
@@ -184,9 +184,11 @@ Elenco o Bacheca: accanto al menu. La bacheca mostra gli stessi gruppi in colonn
 
 Timeline: la terza scelta accanto a Elenco e Bacheca. I giorni stanno in colonna, da oggi in avanti: sette sul telefono, fino a quattordici su una finestra larga. Ogni attività aperta con una data è una barra che va dal giorno pianificato alla scadenza; con una sola data occupa quel giorno. Le barre stanno nei gruppi scelti con Raggruppa per, la colonna di oggi è evidenziata e le scadenze già passate sono in rosso. Una barra che continua prima o dopo i giorni mostrati ha una freccia al lato. Con le frecce in alto vai ai giorni prima o dopo, Oggi riporta a oggi. In fondo trovi quante attività restano fuori: prima, dopo o senza data. Tocca una barra per aprire l'attività. In Timeline non c'è la selezione multipla: torna a Elenco o Bacheca per le azioni di gruppo. Per spostare le date trascina una barra di lato: giorno pianificato e scadenza si muovono insieme di tanti giorni quanti ne attraversi, con Annulla. Le scadenze rigide non si trascinano, e nemmeno le attività chiuse: usa l'editor.
 
-Viste salvate: sopra le viste c'è Salva vista. Dai un nome e la combinazione che vedi resta salvata: vista, filtro per progetto o tag, posto, energia, raggruppamento e disposizione. Compare come chip: toccalo per rimettere tutto com'era. Il chip della vista che stai guardando è evidenziato e ha la crocetta per eliminarla, con Annulla. Salvando con un nome già usato, quella vista prende le scelte nuove. Le viste salvate passano su tutti i dispositivi con la sincronizzazione; se intanto un progetto o un tag non c'è più, la vista mostra tutte le attività.
+Viste salvate: sopra le viste c'è Salva vista. Dai un nome e la combinazione che vedi resta salvata: vista, filtri per progetto, tag e campi personalizzati, posto, energia, raggruppamento e disposizione. Compare come chip: toccalo per rimettere tutto com'era. Il chip della vista che stai guardando è evidenziato e ha la crocetta per eliminarla, con Annulla. Salvando con un nome già usato, quella vista prende le scelte nuove. Le viste salvate passano su tutti i dispositivi con la sincronizzazione; se intanto un progetto, un tag o un valore personalizzato non c'è più, il filtro non resta attivo.
 
 Contesto ed energia: sotto i filtri compaiono i posti (per esempio Casa, Palestra) e i livelli di energia (Poca, Media, Molta energia) usati da almeno un'attività. Toccane uno per vedere solo quelle attività, toccalo di nuovo per toglierlo. Si possono scegliere un posto e un livello insieme, e si combinano con le viste e con il filtro per progetto o tag. Nella riga dell'attività il posto e l'energia compaiono accanto ai tag.
+
+Campi personalizzati: sotto i filtri compaiono i campi che hanno almeno un valore nelle attività. Tocca il campo e scegli un valore per vedere solo le attività che lo hanno; scegli Tutti i valori per togliere quel filtro. Puoi filtrare per più campi insieme: devono corrispondere tutti. I filtri funzionano anche con i valori calcolati e si salvano nelle viste salvate.
 
 Aggiungere: scrivi nel campo in alto (Cosa devi fare?) e conferma.
 

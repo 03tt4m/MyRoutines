@@ -1,0 +1,1 @@
+- Nella lista Attività puoi filtrare per i valori dei campi personalizzati, anche insieme, e ritrovare i filtri nelle viste salvate.

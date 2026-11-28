@@ -54,3 +54,29 @@ data class FitFilter(
             energy = energy?.takeIf { value -> tasks.any { it.energy == value } },
         )
 }
+
+/** Equality filters for custom task fields; multiple selected fields combine with AND. */
+data class CustomFieldFilters(
+    val selected: Map<String, String> = emptyMap(),
+) {
+    val isActive: Boolean get() = selected.isNotEmpty()
+
+    fun includes(values: Map<String, String>): Boolean = selected.all { (fieldId, value) -> values[fieldId] == value }
+
+    /** Drops filters whose field or selected value no longer exists. */
+    fun validFor(available: Map<String, Set<String>>): CustomFieldFilters =
+        copy(selected = selected.filter { (fieldId, value) -> value in available[fieldId].orEmpty() })
+
+    fun select(
+        fieldId: String,
+        value: String?,
+    ): CustomFieldFilters =
+        copy(
+            selected =
+                if (value == null) {
+                    selected - fieldId
+                } else {
+                    selected + (fieldId to value)
+                },
+        )
+}

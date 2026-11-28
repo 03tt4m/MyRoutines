@@ -114,6 +114,25 @@ class TemplatesAndFieldsTest {
         }
 
     @Test
+    fun taskValuesIncludeOnlyLiveTopLevelTasksAndTaskFields() =
+        runTest {
+            val taskField = ok(fields.saveField(CustomField("", FieldScope.TASK, "Fase", FieldKind.TEXT)))
+            val projectField = ok(fields.saveField(CustomField("", FieldScope.PROJECT, "Cliente", FieldKind.TEXT)))
+            val root = ok(tasks.create(TaskDetails(title = "Relazione")))
+            val child = ok(tasks.create(TaskDetails(title = "Fonti"), parentId = root))
+            val project = ok(projects.save(Project(id = "", name = "Tesi")))
+
+            ok(fields.setValue(taskField, root, "bozza"))
+            ok(fields.setValue(taskField, child, "fonti"))
+            ok(fields.setValue(projectField, project, "Università"))
+
+            assertEquals(
+                mapOf(root to mapOf(taskField to "bozza")),
+                fields.observeTaskValues().first(),
+            )
+        }
+
+    @Test
     fun aDuplicateValueFromAnotherDeviceGivesWayToTheNewest() =
         runTest {
             val stage = ok(fields.saveField(CustomField("", FieldScope.TASK, "Fase", FieldKind.TEXT)))

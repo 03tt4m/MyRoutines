@@ -9,6 +9,7 @@ data class ListSetup(
     val projectId: String? = null,
     val tagId: String? = null,
     val fit: FitFilter = FitFilter(),
+    val customFieldFilters: CustomFieldFilters = CustomFieldFilters(),
     val grouping: TaskGrouping = TaskGrouping.DATE,
     val layout: TaskLayout = TaskLayout.LIST,
 )
