@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -245,7 +246,7 @@ private fun PlaceChips(selected: Set<String>, onToggle: (Set<String>) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DateButton(day: LocalDate, onChange: (LocalDate) -> Unit) {
-    var picking by remember { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     TextButton(onClick = { picking = true }) { Text(day.toString()) }
     if (picking) {
         val state =
@@ -277,7 +278,7 @@ private fun DateButton(day: LocalDate, onChange: (LocalDate) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeButton(time: LocalTime, onChange: (LocalTime) -> Unit) {
-    var picking by remember { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     TextButton(onClick = { picking = true }) { Text(time.text()) }
     if (picking) {
         val state = rememberTimePickerState(initialHour = time.hour, initialMinute = time.minute, is24Hour = true)
