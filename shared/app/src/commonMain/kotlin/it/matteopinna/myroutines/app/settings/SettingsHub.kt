@@ -73,6 +73,8 @@ import it.matteopinna.myroutines.app.resources.settings_search
 import it.matteopinna.myroutines.app.resources.settings_start_page
 import it.matteopinna.myroutines.app.resources.settings_sync
 import it.matteopinna.myroutines.app.resources.settings_sync_keywords
+import it.matteopinna.myroutines.app.resources.settings_templates
+import it.matteopinna.myroutines.app.resources.settings_templates_keywords
 import it.matteopinna.myroutines.app.resources.settings_theme
 import it.matteopinna.myroutines.app.resources.settings_theme_dark
 import it.matteopinna.myroutines.app.resources.settings_theme_light
@@ -102,6 +104,7 @@ import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsSection
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplatesManager
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodaySection
 import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsSection
 import it.matteopinna.myroutines.sync.presentation.CalendarSection
@@ -234,6 +237,10 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
                     LabelsManager()
                 }
 
+                SettingsSection.TEMPLATES -> {
+                    TemplatesManager()
+                }
+
                 SettingsSection.BACKUP -> {
                     BackupSection()
                 }
@@ -283,6 +290,8 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
     val windowsMini = stringResource(Res.string.windows_mini)
     val labels = stringResource(Res.string.settings_labels)
     val labelsKeywords = stringResource(Res.string.settings_labels_keywords)
+    val templates = stringResource(Res.string.settings_templates)
+    val templatesKeywords = stringResource(Res.string.settings_templates_keywords)
     val overdue = stringResource(Res.string.settings_overdue)
     val overdueKeywords = stringResource(Res.string.settings_overdue_keywords)
     val reminders = stringResource(Res.string.settings_reminders)
@@ -301,6 +310,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
         overdue,
         reminders,
         labels,
+        templates,
         backup,
         windowsAvailable,
         windowsTitle,
@@ -360,6 +370,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
             SettingsEntry("overdue", SettingsSection.TASKS, overdue, overdueKeywords),
             SettingsEntry("reminders", SettingsSection.REMINDERS, reminders, remindersKeywords),
             SettingsEntry("labels", SettingsSection.LABELS, labels, labelsKeywords),
+            SettingsEntry("templates", SettingsSection.TEMPLATES, templates, templatesKeywords),
             SettingsEntry("backup", SettingsSection.BACKUP, backup, backupKeywords),
             SettingsEntry("about", SettingsSection.ABOUT, "", ""),
         ) + windowsEntries

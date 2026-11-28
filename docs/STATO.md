@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-28. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 22 (ultima migrazione `21.sqm`).
+Aggiornato: 2026-11-28. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 23 (ultima migrazione `22.sqm`).
 
 Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
@@ -15,6 +15,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 5 | Progetti, categorie, tag | #7 | 6 |
 | 5b | Panoramica del progetto (spec §3 Projects overview): salute con i motivi, conteggi, scaduti, ferme, stima rimasta, tempo del Ledger, prossime scadenze e attività da cui partire. Nessuna migrazione | #79 | 21 |
 | 5c | Progetti completi (spec §3 Projects, Notes/files): scheda a sezioni Panoramica, Attività (per tappa o stato, Bacheca e Timeline filtrate sul progetto), Tappe (`project_milestone`, `task.milestone_id`), Calendario del mese, Registro del Ledger, Documenti (`project_link`: link e Drive, routine; obiettivi collegati da `goal_link`), Analisi di 8 settimane. Payload task v6 | #80 | 22 |
+| 5d | Modelli e campi personalizzati (spec §3 Templates/custom fields, Projects): campi delle attività e dei progetti di undici tipi con formula per i calcolati (`custom_field`, `custom_field_value`), modelli di attività e di progetto come copie indipendenti con date relative (`item_template`), tag sui progetti (`project_tag`), storico del progetto (`project_event` più le attività completate), sottoprogetti (`project.parent_id`). Impostazioni > Modelli e campi, Da modello in Attività e Progetti. Payload v7 | in revisione | 23 |
 | 6 | Calendario interno (`shared/feature/calendar`) | #8 | 7 |
 | 6b | Conflitti di orario nell'editor degli eventi: Grave o Lieve, anche con eventi Google e routine, fino a tre orari liberi della stessa durata, conferma prima di salvare sopra un impegno (`TimeConflicts`) | #72 | 20 |
 | 6c | Stessi conflitti nella scheda degli eventi Google (riga, orari liberi, conferma; in Tutta la serie senza proposte) e dopo il trascinamento in Calendario e Planner (avviso "Spostato sopra un impegno" con Annulla). `ConflictFinder` condiviso; nessuna migrazione | #74 | 20 |
@@ -79,7 +80,7 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
 Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole composte, dipendenze condizionali, occorrenze in anticipo per le serie dal completamento.
 
-Parti della spec §3 Projects rimandate dopo lo step 5c: campi personalizzati e modelli di progetto (area Templates/custom fields), storico del progetto, tag sui progetti, progetti annidati (facoltativi per la spec), eventi del calendario legati a un progetto.
+Parti della spec §3 Projects e Templates/custom fields rimandate dopo lo step 5d: eventi del calendario legati a un progetto; nei modelli le regole automatiche, i criteri di completamento composti, la creazione da zero e l'aggiornamento delle copie già create; campi personalizzati nei filtri e nei raggruppamenti delle liste.
 
 ## QA manuale
 

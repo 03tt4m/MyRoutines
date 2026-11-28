@@ -206,6 +206,7 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Stima (minuti) | Usata dal Planner |
 | Progetto, Categoria, Tag | I tag si creano anche da qui |
 | Tappa | Compare quando il progetto ha delle tappe; cambiando progetto la tappa si toglie |
+| Campi personalizzati | Compaiono quando ne hai creati in Impostazioni > Modelli e campi (vedi sotto) |
 | Checklist | Voci da spuntare, riordinabili |
 | Sotto-attività | Attività annidate |
 | Ripetizione | Vedi sotto |
@@ -220,6 +221,17 @@ Ripetizione. Ogni giorno, settimana (anche in giorni scelti), mese o anno, ogni 
 - Altre opzioni: crea in anticipo (da solo la prossima, fino a 30 giorni), se resta indietro (resta in ritardo oppure si salta), quante volte completate tenere.
 - Nell'editor: Salta questa volta e Non ripetere più.
 - Ogni volta è un'attività a sé. Le sotto-attività non si ripetono: imposta la ripetizione sull'attività principale.
+
+Campi personalizzati. Sono informazioni tue da aggiungere a ogni attività o a ogni progetto, per esempio Ore previste, Cliente o Voto. Si creano in Impostazioni > Modelli e campi e compaiono nell'editor sotto Campi personalizzati; ogni valore si salva mentre scrivi. I tipi:
+- Testo, Numero (anche con la virgola), Sì o no, Data, Data e ora (prima il giorno, poi l'ora: parte dalle 9:00).
+- Scelta: una voce da un elenco che scrivi tu, una per riga.
+- Voto: da una a cinque stelle; toccando di nuovo la stella scelta si toglie.
+- Durata in minuti e Percentuale da 0 a 100.
+- Calcolato: una formula con i numeri degli altri campi, per esempio {Ore} * {Costo orario}. Usa + - * / e le parentesi; se manca un valore o si divide per zero mostra Manca qualche valore. Non si scrive a mano.
+- Collegamento: un'attività, un progetto, un obiettivo o una routine, scelta dall'elenco.
+- Un valore non valido (per esempio lettere in un numero) resta segnato in rosso e non si salva. Il tipo di un campo si sceglie quando lo crei e poi non si cambia; nome, scelte e formula sì. Eliminando un campo spariscono anche i suoi valori.
+
+Modelli. Un modello copia un'attività per rifarla uguale quando serve. Nell'editor dell'attività tocca i tre puntini, Salva come modello, e dagli un nome. Il modello tiene priorità, durata, posto ed energia, categoria, progetto, tag, checklist, sotto-attività ancora aperte, ripetizione, promemoria e campi personalizzati. Le date diventano giorni da oggi: un'attività con scadenza tra tre giorni dà, ogni volta che usi il modello, una scadenza tre giorni dopo quel giorno; una data già passata diventa il giorno stesso. In Attività, Da modello (compare quando hai almeno un modello) crea l'attività e la apre; se stai guardando un progetto, l'attività entra in quel progetto. Cambiare l'attività dopo non cambia il modello, e le attività create restano indipendenti. I modelli si rinominano e si eliminano in Impostazioni > Modelli e campi.
 
 Dipendenze. Una attività può aspettarne altre: Obbligatoria (il Planner aspetta che sia finita), Consigliata (te lo ricorda), Facoltativa (solo un promemoria). Le attività bloccate lo dicono nell'elenco. Completarle in anticipo chiede conferma, con un motivo facoltativo. Le dipendenze circolari vengono rifiutate.
 
@@ -248,7 +260,12 @@ Un progetto raccoglie le attività con un obiettivo comune, come la tesi o un tr
 - Registro: il tempo registrato sulle attività del progetto e sulle loro sotto-attività, dal più recente, diviso per giorno con il totale. Si vedono le ultime 50 voci.
 - Documenti: link a pagine web, file e cartelle di Google Drive (il file resta su Drive, nell'app c'è solo il collegamento) e routine collegate al progetto. Aggiungi un link chiede indirizzo e titolo: senza titolo usa il nome del sito, senza https:// lo aggiunge da sola. Toccando un link si apre nel browser; un link a Drive ha l'icona della cartella. Collega una routine sceglie tra le routine esistenti; toccandola si va alle Routine. Sotto ci sono gli obiettivi che contano il progetto: si collegano dalla scheda dell'obiettivo.
 - Analisi: le ultime 8 settimane, da lunedì a domenica, con il tempo registrato e le attività completate per settimana, e il confronto tra la stima delle attività fatte e il tempo registrato sul progetto.
-- Tappe, documenti e collegamenti passano sugli altri dispositivi con la sincronizzazione e finiscono nel backup.
+- Storico: cosa è successo al progetto, dal più recente e diviso per giorno: creato (e da quale modello), rinominato, cambi di stato, priorità, inizio e scadenza, spostato dentro un altro progetto, tappe aggiunte, raggiunte, riaperte o eliminate, attività completate. Lo storico non si modifica.
+- Dentro il progetto: nella Panoramica scegli un altro progetto aperto per metterci dentro questo, e premi Salva. Non si può mettere un progetto dentro sé stesso o dentro un suo sottoprogetto. Nell'elenco i progetti interni stanno sotto il loro, rientrati; nella Panoramica del progetto più grande c'è Sottoprogetti, con l'avanzamento di ciascuno: toccalo per aprirlo. Eliminando un progetto, i suoi sottoprogetti salgono di un livello.
+- Tag: nella Panoramica di un progetto salvato puoi aggiungere tag come per le attività; si salvano subito e compaiono nell'elenco dei progetti.
+- Campi personalizzati del progetto: nella Panoramica, sotto i campi, se ne hai creati per i progetti in Impostazioni > Modelli e campi.
+- Modello di progetto: dai tre puntini in alto, Salva come modello copia obiettivo, note, priorità, categoria, colore, tag, campi personalizzati, tappe, documenti e le attività aperte con checklist, sotto-attività, ripetizione e promemoria. Le date contano dall'inizio del progetto (o da oggi se non c'è). Nell'elenco dei progetti, Da modello chiede il modello, il nome e il giorno di inizio: tappe, scadenze e attività si spostano di conseguenza. Il nuovo progetto è indipendente dal modello.
+- Tappe, documenti, collegamenti, tag, storico, campi personalizzati e modelli passano sugli altri dispositivi con la sincronizzazione e finiscono nel backup.
 - Eliminare un progetto non elimina le sue attività: restano, senza progetto e senza tappa. Tappe e documenti del progetto vengono eliminati.
 - Categorie e tag si gestiscono in Impostazioni > Categorie e tag.
 
@@ -444,9 +461,10 @@ Le sezioni, nell'ordine in cui compaiono:
    - Avvio con Windows: Non avviare, Solo nel tray, Finestra aperta.
    - Pulsante di chiusura: Resta nel tray oppure Chiudi l'app.
    - Mini finestra: annota e timer si aprono in una finestrella sopra le altre.
-8. Categorie e tag: crea, modifica ed elimina categorie (una per attività o progetto, con un colore che resta lo stesso anche nei grafici) e tag (quanti ne vuoi per attività). Eliminando, le attività restano senza quell'etichetta. Per eliminare tocca due volte.
-9. Backup e esportazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
-10. Versione dell'app, in fondo.
+8. Categorie e tag: crea, modifica ed elimina categorie (una per attività o progetto, con un colore che resta lo stesso anche nei grafici) e tag (quanti ne vuoi per attività e progetto). Eliminando, le attività restano senza quell'etichetta. Per eliminare tocca due volte.
+9. Modelli e campi: i campi personalizzati delle attività e dei progetti (Aggiungi campo, tocca un campo per cambiarlo o eliminarlo, frecce per l'ordine) e i modelli salvati, con quello che contengono (tocca per cambiare nome e descrizione, cestino per eliminare: le attività e i progetti già creati restano).
+10. Backup e esportazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
+11. Versione dell'app, in fondo.
 
 ---
 
@@ -576,6 +594,7 @@ Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su f
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; altrimenti si usa Google Calendar. La copia su Google vale per tutti gli eventi insieme, non per categoria o progetto. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
 - Attività: restano per dopo le ricorrenze condizionali e le dipendenze condizionali.
+- Modelli: si creano da un'attività o da un progetto esistenti, non da zero; non portano regole automatiche né criteri di completamento composti, e cambiare un modello non aggiorna le attività già create.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.
 - Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso.
 

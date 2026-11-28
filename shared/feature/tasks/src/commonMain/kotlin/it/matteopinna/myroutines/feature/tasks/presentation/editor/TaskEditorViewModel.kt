@@ -9,9 +9,11 @@ import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
+import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
@@ -25,7 +27,9 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.domain.details
+import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomValues
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -33,6 +37,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.deps_cycle
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_error
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_skipped
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_stopped
+import it.matteopinna.myroutines.feature.tasks.resources.template_error_name
+import it.matteopinna.myroutines.feature.tasks.resources.template_saved
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -65,10 +71,13 @@ class TaskEditorViewModel(
     private val dependencies: DependencyRepository,
     private val recurrence: RecurrenceRepository,
     projectDetails: ProjectDetailsRepository,
+    fields: CustomFieldRepository,
+    private val templates: TemplateRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
     internal val actions = TaskActions(repository, dependencies, queue, viewModelScope)
+    internal val customValues = CustomValues(fields, taskId, FieldScope.TASK, queue, viewModelScope)
 
     val today: LocalDate = clock.today()
 
@@ -154,8 +163,29 @@ class TaskEditorViewModel(
 
     /** Saves a pending edit right away; the editor calls it when it closes. */
     fun flush() {
+        customValues.flush()
         val details = _draft.value ?: return
         if (pendingSave?.isActive == true) update(details, debounce = false)
+    }
+
+    /** Copies the task as it is now into a new template. */
+    fun saveAsTemplate(name: String, description: String) {
+        flush()
+        viewModelScope.launch {
+            when (val outcome = templates.saveTask(taskId, name, description)) {
+                is Outcome.Success -> {
+                    queue.send(UserMessage(Res.string.template_saved))
+                }
+
+                is Outcome.Failure -> {
+                    if (outcome.error is AppError.Validation) {
+                        queue.send(UserMessage(Res.string.template_error_name))
+                    } else {
+                        queue.reportFailure(outcome)
+                    }
+                }
+            }
+        }
     }
 
     /** Completing goes through the same confirmation as the lists when prerequisites are open. */

@@ -192,4 +192,34 @@ class MigrationTest {
         }
         assertTrue("milestone_id" in columns(migrated, "task"))
     }
+
+    @Test
+    fun customFieldsTemplatesAndProjectHistoryMigrateLikeAFreshDatabase() {
+        val migrated = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        migrated.execute(
+            null,
+            "CREATE TABLE app_setting (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)",
+            0,
+        )
+        MyRoutinesDatabase.Schema.migrate(migrated, oldVersion = 1, newVersion = MyRoutinesDatabase.Schema.version)
+        val fresh = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        MyRoutinesDatabase.Schema.create(fresh)
+
+        val columns = { driver: JdbcSqliteDriver, table: String ->
+            driver
+                .executeQuery(null, "SELECT name FROM pragma_table_info('$table')", { cursor ->
+                    val names = mutableListOf<String>()
+                    while (cursor.next().value) names += cursor.getString(0)!!
+                    QueryResult.Value(names.toSet())
+                }, 0)
+                .value
+        }
+        val tables =
+            listOf("project", "project_tag", "project_event", "custom_field", "custom_field_value", "item_template")
+        for (table in tables) {
+            assertEquals(columns(fresh, table), columns(migrated, table), table)
+            assertTrue(columns(migrated, table).isNotEmpty(), table)
+        }
+        assertTrue("parent_id" in columns(migrated, "project"))
+    }
 }

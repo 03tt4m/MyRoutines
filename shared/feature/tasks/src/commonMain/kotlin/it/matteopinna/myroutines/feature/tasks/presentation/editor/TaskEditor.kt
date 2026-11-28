@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +15,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +29,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,7 +44,9 @@ import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.close
 import it.matteopinna.myroutines.feature.tasks.resources.due_original
@@ -52,6 +62,9 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_notes
 import it.matteopinna.myroutines.feature.tasks.resources.editor_planned
 import it.matteopinna.myroutines.feature.tasks.resources.editor_start_timer
 import it.matteopinna.myroutines.feature.tasks.resources.editor_title
+import it.matteopinna.myroutines.feature.tasks.resources.more_actions
+import it.matteopinna.myroutines.feature.tasks.resources.template_save
+import it.matteopinna.myroutines.feature.tasks.resources.template_save_task_hint
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
@@ -81,6 +94,7 @@ fun TaskEditor(
     BypassDialog(viewModel.actions)
     DisposableEffect(viewModel) { onDispose { viewModel.flush() } }
 
+    var savingTemplate by rememberSaveable { mutableStateOf(false) }
     val current = draft ?: return
     val loadedTask = task ?: return
     val spacing = AppTheme.spacing
@@ -109,6 +123,19 @@ fun TaskEditor(
             IconButton(onClick = { viewModel.delete(onDeleted = onClose) }) {
                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.editor_delete))
             }
+            MoreMenu(stringResource(Res.string.template_save)) { savingTemplate = true }
+        }
+        if (savingTemplate) {
+            TemplateNameDialog(
+                title = stringResource(Res.string.template_save),
+                hint = stringResource(Res.string.template_save_task_hint),
+                initialName = current.title,
+                onDismiss = { savingTemplate = false },
+                onConfirm = { name, description ->
+                    savingTemplate = false
+                    viewModel.saveAsTemplate(name, description)
+                },
+            )
         }
 
         OutlinedTextField(
@@ -251,6 +278,9 @@ fun TaskEditor(
             TagsEditor(linked = loadedTask.tags, all = tags, onToggle = viewModel::toggleTag, onAdd = viewModel::addTag)
         }
 
+        val fields by viewModel.customValues.state.collectAsStateWithLifecycle()
+        CustomFieldsCard(fields, viewModel.today, viewModel.customValues::set)
+
         SubtasksSection(
             subtasks = subtasks,
             today = viewModel.today,
@@ -266,6 +296,23 @@ fun TaskEditor(
             minLines = 4,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+/** A "more" button with one action, for actions used rarely (Salva come modello). */
+@Composable
+internal fun MoreMenu(label: String, onSelect: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.more_actions))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(label) }, onClick = {
+                open = false
+                onSelect()
+            })
+        }
     }
 }
 

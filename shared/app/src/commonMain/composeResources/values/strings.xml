@@ -72,6 +72,8 @@ Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
     <string name="settings_move_down">Sposta giù</string>
     <string name="settings_labels">Categorie e tag</string>
     <string name="settings_labels_keywords">etichette categorie tag colori</string>
+    <string name="settings_templates">Modelli e campi</string>
+    <string name="settings_templates_keywords">modelli template campi personalizzati formula calcolato scelta voto attività progetti</string>
     <string name="settings_sync">Account e sincronizzazione</string>
     <string name="settings_calendar">Google Calendar</string>
     <string name="settings_calendar_keywords">google calendar calendario calendari agenda eventi appuntamenti collega scollega privacy planner occupato</string>

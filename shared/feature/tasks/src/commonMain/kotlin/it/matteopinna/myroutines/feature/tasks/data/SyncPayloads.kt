@@ -2,9 +2,14 @@ package it.matteopinna.myroutines.feature.tasks.data
 
 import it.matteopinna.myroutines.database.Category
 import it.matteopinna.myroutines.database.Checklist_item
+import it.matteopinna.myroutines.database.Custom_field
+import it.matteopinna.myroutines.database.Custom_field_value
 import it.matteopinna.myroutines.database.Inbox_item
+import it.matteopinna.myroutines.database.Item_template
+import it.matteopinna.myroutines.database.Project_event
 import it.matteopinna.myroutines.database.Project_link
 import it.matteopinna.myroutines.database.Project_milestone
+import it.matteopinna.myroutines.database.Project_tag
 import it.matteopinna.myroutines.database.Tag
 import it.matteopinna.myroutines.database.Task_dependency
 import it.matteopinna.myroutines.database.Task_recurrence
@@ -28,10 +33,16 @@ internal object SyncPayloads {
     const val TASK_DEPENDENCY = "task_dependency"
     const val PROJECT_MILESTONE = "project_milestone"
     const val PROJECT_LINK = "project_link"
+    const val PROJECT_TAG = "project_tag"
+    const val PROJECT_EVENT = "project_event"
+    const val CUSTOM_FIELD = "custom_field"
+    const val CUSTOM_FIELD_VALUE = "custom_field_value"
+    const val ITEM_TEMPLATE = "item_template"
 
     /**
      * 2: tasks carry projectId and categoryId; projects, categories and tags added. 3: task tier.
      * 4: series and dependencies. 5: task context and energy. 6: task milestone, project milestones and links.
+     * 7: project parent, project tags and history, custom fields and values, templates.
      */
     const val VERSION = TaskSync.PAYLOAD_VERSION
 
@@ -57,6 +68,78 @@ internal object SyncPayloads {
                 updatedAt = row.updated_at,
                 deletedAt = row.deleted_at,
                 version = row.version,
+                parentId = row.parent_id,
+            ),
+        )
+
+    fun projectTag(row: Project_tag): String =
+        json.encodeToString(
+            ProjectTagPayload(
+                row.id,
+                row.project_id,
+                row.tag_id,
+                row.created_at,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
+            ),
+        )
+
+    fun projectEvent(row: Project_event): String =
+        json.encodeToString(
+            ProjectEventPayload(
+                row.id,
+                row.project_id,
+                row.kind,
+                row.old_value,
+                row.new_value,
+                row.happened_at,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
+            ),
+        )
+
+    fun customField(row: Custom_field): String =
+        json.encodeToString(
+            CustomFieldPayload(
+                row.id,
+                row.scope,
+                row.name,
+                row.kind,
+                row.config,
+                row.position,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
+            ),
+        )
+
+    fun customFieldValue(row: Custom_field_value): String =
+        json.encodeToString(
+            CustomFieldValuePayload(
+                row.id,
+                row.field_id,
+                row.entity_id,
+                row.value_,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
+            ),
+        )
+
+    fun template(row: Item_template): String =
+        json.encodeToString(
+            TemplatePayload(
+                row.id,
+                row.kind,
+                row.name,
+                row.description,
+                row.payload,
+                row.payload_version,
+                row.updated_at,
+                row.deleted_at,
+                row.version,
             ),
         )
 
@@ -199,6 +282,68 @@ internal data class ProjectPayload(
     val color: Long,
     val position: Long,
     val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+    val version: Long,
+    val parentId: String? = null,
+)
+
+@Serializable
+internal data class ProjectTagPayload(
+    val id: String,
+    val projectId: String,
+    val tagId: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+    val version: Long,
+)
+
+@Serializable
+internal data class ProjectEventPayload(
+    val id: String,
+    val projectId: String,
+    val kind: String,
+    val oldValue: String?,
+    val newValue: String?,
+    val happenedAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+    val version: Long,
+)
+
+@Serializable
+internal data class CustomFieldPayload(
+    val id: String,
+    val scope: String,
+    val name: String,
+    val kind: String,
+    val config: String,
+    val position: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+    val version: Long,
+)
+
+@Serializable
+internal data class CustomFieldValuePayload(
+    val id: String,
+    val fieldId: String,
+    val entityId: String,
+    val value: String,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+    val version: Long,
+)
+
+@Serializable
+internal data class TemplatePayload(
+    val id: String,
+    val kind: String,
+    val name: String,
+    val description: String,
+    val payload: String,
+    val payloadVersion: Long,
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,

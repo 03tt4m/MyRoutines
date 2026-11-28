@@ -42,8 +42,10 @@ class SqlProjectAndLabelRepositoryTest {
             TaskRecurrences(database, outbox, ids, Clock.System),
             { _, _ -> },
         )
-    private val details = SqlProjectDetailsRepository(database, outbox, tasks, ids, Clock.System, dispatchers)
-    private val projects = SqlProjectRepository(database, outbox, tasks, details, ids, Clock.System, dispatchers)
+    private val events = ProjectEvents(database, outbox, ids)
+    private val details = SqlProjectDetailsRepository(database, outbox, tasks, events, ids, Clock.System, dispatchers)
+    private val projects =
+        SqlProjectRepository(database, outbox, tasks, details, events, ids, Clock.System, dispatchers)
     private val labels = SqlLabelRepository(database, outbox, tasks, ids, Clock.System, dispatchers)
 
     private suspend fun <T> ok(outcome: Outcome<T>): T = assertIs<Outcome.Success<T>>(outcome).value

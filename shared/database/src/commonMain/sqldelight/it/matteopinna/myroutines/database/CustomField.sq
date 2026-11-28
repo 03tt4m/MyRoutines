@@ -1,0 +1,84 @@
+-- Custom fields (spec §3 Templates/custom fields). scope: TASK or PROJECT. kind: TEXT, NUMBER, BOOLEAN, DATE,
+-- DATETIME, SELECT, RATING, DURATION, PERCENTAGE, CALCULATED, LINK. config: JSON with the options of a SELECT,
+-- the formula of a CALCULATED field and the target of a LINK.
+CREATE TABLE custom_field (
+    id TEXT NOT NULL PRIMARY KEY,
+    scope TEXT NOT NULL,
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    config TEXT NOT NULL DEFAULT '',
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+-- One value per field and task or project, stored as text in the field's format. Two devices may each add a
+-- row offline for the same pair: the newest one counts and the next write replaces the others.
+CREATE TABLE custom_field_value (
+    id TEXT NOT NULL PRIMARY KEY,
+    field_id TEXT NOT NULL REFERENCES custom_field(id),
+    entity_id TEXT NOT NULL,
+    value TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX custom_field_value_entity ON custom_field_value(entity_id, deleted_at);
+
+selectAll:
+SELECT * FROM custom_field WHERE deleted_at IS NULL ORDER BY position, created_at;
+
+selectById:
+SELECT * FROM custom_field WHERE id = ?;
+
+maxPosition:
+SELECT coalesce(max(position), -1) FROM custom_field WHERE scope = ?;
+
+insert:
+INSERT INTO custom_field(id, scope, name, kind, config, position, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE custom_field SET name = :name, config = :config, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setPosition:
+UPDATE custom_field SET position = :position, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setDeleted:
+UPDATE custom_field SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+-- Live values of an entity, newest first, on fields that still exist.
+selectValues:
+SELECT v.* FROM custom_field_value v
+JOIN custom_field f ON f.id = v.field_id AND f.deleted_at IS NULL
+WHERE v.entity_id = ? AND v.deleted_at IS NULL
+ORDER BY v.updated_at DESC, v.version DESC;
+
+selectValueRows:
+SELECT * FROM custom_field_value WHERE field_id = ? AND entity_id = ? AND deleted_at IS NULL;
+
+selectValueById:
+SELECT * FROM custom_field_value WHERE id = ?;
+
+insertValue:
+INSERT INTO custom_field_value(id, field_id, entity_id, value, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?);
+
+updateValue:
+UPDATE custom_field_value SET value = :value, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setValueDeleted:
+UPDATE custom_field_value SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+selectValueIdsForField:
+SELECT id FROM custom_field_value WHERE field_id = ? AND deleted_at IS NULL;
+
+-- What a LINK field can point to: top-level tasks, projects, goals and routines, with their title.
+selectLinkTargets:
+SELECT 'TASK' AS kind, id, title FROM task WHERE deleted_at IS NULL AND parent_id IS NULL
+UNION ALL SELECT 'PROJECT', id, name FROM project WHERE deleted_at IS NULL
+UNION ALL SELECT 'GOAL', id, title FROM goal WHERE deleted_at IS NULL
+UNION ALL SELECT 'ROUTINE', id, title FROM routine WHERE deleted_at IS NULL;

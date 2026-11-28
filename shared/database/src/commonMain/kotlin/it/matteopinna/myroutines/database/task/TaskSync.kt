@@ -46,9 +46,9 @@ class TaskSync(
 
         /**
          * 3: tier added. 4: recurrenceId, occurrenceDate, originalDueDate; series and dependencies added.
-         * 5: context and energy. 6: milestoneId.
+         * 5: context and energy. 6: milestoneId. 7: unchanged task, new project and template payloads.
          */
-        const val PAYLOAD_VERSION = 6L
+        const val PAYLOAD_VERSION = 7L
 
         private val json = Json { encodeDefaults = true }
 

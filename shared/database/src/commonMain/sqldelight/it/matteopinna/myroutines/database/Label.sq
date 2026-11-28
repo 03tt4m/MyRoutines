@@ -86,3 +86,33 @@ INSERT INTO task_tag(id, task_id, tag_id, created_at, updated_at) VALUES (?, ?, 
 
 setTaskTagDeleted:
 UPDATE task_tag SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+-- Tags of projects (spec §3 Projects: categories/tags), one row per project and tag like task_tag.
+CREATE TABLE project_tag (
+    id TEXT NOT NULL PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES project(id),
+    tag_id TEXT NOT NULL REFERENCES tag(id),
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX project_tag_project ON project_tag(project_id, deleted_at);
+
+selectProjectTags:
+SELECT project_tag.project_id, tag.id, tag.name, tag.color FROM project_tag JOIN tag ON tag.id = project_tag.tag_id
+WHERE project_tag.deleted_at IS NULL AND tag.deleted_at IS NULL
+ORDER BY tag.name COLLATE NOCASE;
+
+selectProjectTagLinks:
+SELECT * FROM project_tag WHERE project_id = ?;
+
+selectProjectTagLink:
+SELECT * FROM project_tag WHERE id = ?;
+
+insertProjectTag:
+INSERT INTO project_tag(id, project_id, tag_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?);
+
+setProjectTagDeleted:
+UPDATE project_tag SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
