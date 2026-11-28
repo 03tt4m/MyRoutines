@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.Label
@@ -244,6 +245,10 @@ class TaskEditorViewModel(
 
     fun setDependencyKind(link: DependencyLink, kind: DependencyKind) {
         viewModelScope.launch { queue.reportFailure(dependencies.setKind(link.id, kind)) }
+    }
+
+    fun setDependencyOperator(operator: DependencyOperator) {
+        viewModelScope.launch { queue.reportFailure(dependencies.setOperator(taskId, operator)) }
     }
 
     fun removeDependency(link: DependencyLink) {

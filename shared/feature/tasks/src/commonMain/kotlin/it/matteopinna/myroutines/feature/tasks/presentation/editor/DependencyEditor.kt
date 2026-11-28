@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -49,6 +51,10 @@ import it.matteopinna.myroutines.feature.tasks.resources.deps_kind_OPTIONAL
 import it.matteopinna.myroutines.feature.tasks.resources.deps_kind_RECOMMENDED
 import it.matteopinna.myroutines.feature.tasks.resources.deps_kind_STRICT
 import it.matteopinna.myroutines.feature.tasks.resources.deps_kind_hint
+import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_and
+import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_hint_or
+import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_or
+import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_title
 import it.matteopinna.myroutines.feature.tasks.resources.deps_needed_by
 import it.matteopinna.myroutines.feature.tasks.resources.deps_pick_empty
 import it.matteopinna.myroutines.feature.tasks.resources.deps_pick_search
@@ -66,6 +72,7 @@ internal fun DependenciesSection(
     candidates: List<Task>,
     onAdd: (Task) -> Unit,
     onKindChange: (DependencyLink, DependencyKind) -> Unit,
+    onOperatorChange: (DependencyOperator) -> Unit,
     onRemove: (DependencyLink) -> Unit,
     onOpenTask: (String) -> Unit,
 ) {
@@ -88,6 +95,21 @@ internal fun DependenciesSection(
         if (links.prerequisites.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(Res.string.deps_waits_for), style = MaterialTheme.typography.labelLarge)
+                if (links.prerequisites.any { it.kind == DependencyKind.STRICT }) {
+                    Text(stringResource(Res.string.deps_operator_title), style = MaterialTheme.typography.labelMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = links.operator == DependencyOperator.AND,
+                            onClick = { onOperatorChange(DependencyOperator.AND) },
+                            label = { Text(stringResource(Res.string.deps_operator_and)) },
+                        )
+                        FilterChip(
+                            selected = links.operator == DependencyOperator.OR,
+                            onClick = { onOperatorChange(DependencyOperator.OR) },
+                            label = { Text(stringResource(Res.string.deps_operator_or)) },
+                        )
+                    }
+                }
                 links.prerequisites.forEach { link ->
                     LinkRow(link, onOpen = { onOpenTask(link.taskId) }) {
                         KindMenu(link.kind) { onKindChange(link, it) }
@@ -99,6 +121,7 @@ internal fun DependenciesSection(
                         }
                     }
                 }
+                if (links.operator == DependencyOperator.OR) Hint(stringResource(Res.string.deps_operator_hint_or))
                 Hint(stringResource(Res.string.deps_kind_hint))
             }
         }

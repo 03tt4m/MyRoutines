@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
+import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
@@ -24,6 +25,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.error_end
 import it.matteopinna.myroutines.feature.calendar.resources.error_title
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
+import it.matteopinna.myroutines.feature.calendar.resources.google_untitled
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +46,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
@@ -57,7 +60,7 @@ class GoogleEventEditorViewModel(
     private val newCalendarId: String,
     newStart: String,
     private val repository: GoogleEventRepository,
-    events: EventRepository,
+    private val events: EventRepository,
     feed: CalendarFeed,
     planner: PlannerSource,
     clock: Clock,
@@ -77,6 +80,9 @@ class GoogleEventEditorViewModel(
     val draft: StateFlow<CalendarEvent?> = mutableDraft
 
     private val mutableTargetCalendar = MutableStateFlow<String?>(null)
+    private val mutableCopiedToApp = MutableStateFlow(false)
+
+    val copiedToApp: StateFlow<Boolean> = mutableCopiedToApp
 
     /** Where an existing event goes on save: its own calendar unless the user picked another one. */
     val targetCalendar: StateFlow<String?> = mutableTargetCalendar
@@ -157,6 +163,26 @@ class GoogleEventEditorViewModel(
     }
 
     fun update(transform: (CalendarEvent) -> CalendarEvent) = mutableDraft.update { it?.let(transform) }
+
+    /** Saves this visible Google occurrence as an independent event in MyRoutines. */
+    fun copyToApp() {
+        val event = mutableDraft.value ?: return
+        if (mutableCopiedToApp.value || mutableStored.value?.masked == true) return
+        viewModelScope.launch {
+            val snapshot =
+                event.copy(
+                    id = "",
+                    title = event.title.ifBlank { getString(Res.string.google_untitled) },
+                    recurrence = Recurrence.NONE,
+                    excludedDates = emptySet(),
+                    origin = EventOrigin.USER,
+                )
+            when (val outcome = events.save(snapshot)) {
+                is Outcome.Success -> mutableCopiedToApp.value = true
+                is Outcome.Failure -> queue.reportFailure(outcome)
+            }
+        }
+    }
 
     fun setAllDay(allDay: Boolean) = update { it.withAllDay(allDay) }
 

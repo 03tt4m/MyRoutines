@@ -142,11 +142,17 @@ WHERE t.deleted_at IS NULL AND t.state IN ('TODO', 'PLANNED', 'IN_PROGRESS')
         SELECT 1 FROM task c
         WHERE c.parent_id = t.id AND c.deleted_at IS NULL AND c.state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
     )
-    -- A strict dependency still open keeps the task out of the plan (spec §3 Dependencies).
+    -- Strict dependencies use the same task-level operator: AND waits for all, OR waits for at least one.
     AND NOT EXISTS (
         SELECT 1 FROM task_dependency d JOIN task b ON b.id = d.depends_on_id
         WHERE d.task_id = t.id AND d.deleted_at IS NULL AND d.kind = 'STRICT'
             AND b.deleted_at IS NULL AND b.state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+            AND (d.dependency_operator <> 'OR' OR NOT EXISTS (
+                SELECT 1 FROM task_dependency done JOIN task prerequisite ON prerequisite.id = done.depends_on_id
+                WHERE done.task_id = t.id AND done.deleted_at IS NULL AND done.kind = 'STRICT'
+                    AND done.dependency_operator = 'OR' AND prerequisite.deleted_at IS NULL
+                    AND prerequisite.state IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+            ))
     );
 
 setPlannedDate:

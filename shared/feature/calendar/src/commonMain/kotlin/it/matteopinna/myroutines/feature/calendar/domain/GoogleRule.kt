@@ -6,13 +6,13 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
+import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
 /**
- * The repeat rule of a Google series (RFC 5545 RRULE, step 22g) as the editor shows it. Only what [Recurrence]
- * can say is read: a rule with a count, positions in the month, several rules or other parts stays as it is and
- * is changed from Google Calendar.
+ * The repeat rule of a Google series (RFC 5545 RRULE, step 22g) as the editor shows it. The editor supports
+ * COUNT, monthly ordinal weekdays and one monthly BYSETPOS. Unsupported combinations remain read only.
  */
 object GoogleRule {
     /**
@@ -39,15 +39,47 @@ object GoogleRule {
         val frequency = FREQUENCIES[values["FREQ"]] ?: return null
         val interval = values["INTERVAL"]?.let { it.toIntOrNull() ?: return null } ?: 1
         if (interval !in 1..Recurrence.MAX_INTERVAL) return null
-        val days = values["BYDAY"]?.let { parseDays(it) ?: return null }
-        if (days != null && frequency != Frequency.WEEKLY) return null
+        val byDay = values["BYDAY"]?.let { parseDays(it) ?: return null }
+        val days = byDay?.days
+        val ordinal = byDay?.ordinal
+        if (days != null && frequency != Frequency.WEEKLY && frequency != Frequency.MONTHLY) return null
+        if (ordinal != null && (frequency != Frequency.MONTHLY || days?.size != 1)) return null
+        val bySetPosition = values["BYSETPOS"]?.let { it.toIntOrNull() ?: return null }
+        if (frequency == Frequency.MONTHLY && values["BYMONTHDAY"] != null && byDay != null) return null
+        if (frequency == Frequency.MONTHLY && days != null && ordinal == null && bySetPosition == null) return null
+        if (bySetPosition != null &&
+            (frequency != Frequency.MONTHLY ||
+                days.isNullOrEmpty() ||
+                bySetPosition !in -5..5 ||
+                bySetPosition == 0 ||
+                ordinal != null)
+        ) {
+            return null
+        }
+        val count = values["COUNT"]?.let { it.toIntOrNull() ?: return null }
+        if (count != null && (count !in 1..Recurrence.MAX_COUNT || values["UNTIL"] != null)) return null
+        if (values["WKST"]?.let { it != "MO" } == true) return null
         if (!fixedDayMatches(values, frequency, occurrence)) return null
+        if (ordinal != null &&
+            (byDay?.days?.singleOrNull() != occurrence.dayOfWeek || !isOrdinalWeekday(occurrence, ordinal))
+        ) {
+            return null
+        }
+        if (bySetPosition != null && !isSetPositionDay(occurrence, days.orEmpty(), bySetPosition)) return null
         val until = values["UNTIL"]?.let { parseUntil(it, zone) ?: return null }
         return Recurrence(
             frequency = frequency,
             interval = interval,
-            days = if (frequency == Frequency.WEEKLY) days ?: setOf(occurrence.dayOfWeek) else emptySet(),
+            days =
+                when (frequency) {
+                    Frequency.WEEKLY -> days ?: setOf(occurrence.dayOfWeek)
+                    Frequency.MONTHLY -> days.orEmpty()
+                    else -> emptySet()
+                },
             until = until,
+            count = count,
+            weekdayOrdinal = ordinal,
+            bySetPosition = bySetPosition,
         )
     }
 
@@ -60,7 +92,15 @@ object GoogleRule {
                 append(";BYDAY=")
                 append(recurrence.days.sortedBy { it.ordinal }.joinToString(",") { CODES.getValue(it) })
             }
-            recurrence.until?.let { until ->
+            if (recurrence.frequency == Frequency.MONTHLY && recurrence.weekdayOrdinal != null) {
+                append(";BYDAY=").append(recurrence.weekdayOrdinal).append(CODES.getValue(recurrence.days.single()))
+            } else if (recurrence.frequency == Frequency.MONTHLY && recurrence.bySetPosition != null) {
+                append(";BYDAY=")
+                append(recurrence.days.sortedBy { it.ordinal }.joinToString(",") { CODES.getValue(it) })
+                append(";BYSETPOS=").append(recurrence.bySetPosition)
+            }
+            recurrence.count?.let { append(";COUNT=").append(it) }
+            recurrence.until?.takeIf { recurrence.count == null }?.let { until ->
                 append(";UNTIL=")
                 if (allDay) {
                     append(until.compact())
@@ -71,9 +111,51 @@ object GoogleRule {
             }
         }
 
-    private fun parseDays(value: String): Set<DayOfWeek>? {
-        val days = value.split(',').map { code -> DAYS[code] ?: return null }
-        return days.toSet().takeIf { it.isNotEmpty() }
+    private data class ByDay(val days: Set<DayOfWeek>, val ordinal: Int?)
+
+    private fun parseDays(value: String): ByDay? {
+        val tokens = value.split(',')
+        if (tokens.isEmpty()) return null
+        val parsed = tokens.map { token ->
+            val code = token.takeLast(2)
+            val day = DAYS[code] ?: return null
+            val ordinalText = token.dropLast(2)
+            val ordinal = ordinalText.takeIf { it.isNotEmpty() }?.toIntOrNull()
+            if (ordinalText.isNotEmpty() && (ordinal == null || ordinal !in -5..5 || ordinal == 0)) return null
+            day to ordinal
+        }
+        if (parsed.map { it.second }.distinct().size > 1) return null
+        val ordinal = parsed.first().second
+        if (ordinal != null && parsed.size != 1) return null
+        val days = parsed.map { it.first }.toSet().takeIf { it.isNotEmpty() } ?: return null
+        return ByDay(days, ordinal)
+    }
+
+    private fun isOrdinalWeekday(day: LocalDate, ordinal: Int): Boolean {
+        val week = (day.day - 1) / 7 + 1
+        if (ordinal > 0) return week == ordinal
+        val first = LocalDate(day.year, day.month, 1)
+        val nextMonth = first.plus(1, kotlinx.datetime.DateTimeUnit.MONTH)
+        val weekdaysInMonth =
+            generateSequence(first) { it.plus(1, kotlinx.datetime.DateTimeUnit.DAY) }
+                .takeWhile { it < nextMonth }
+                .filter { it.dayOfWeek == day.dayOfWeek }
+                .toList()
+        val expected = weekdaysInMonth.size + ordinal + 1
+        return weekdaysInMonth.getOrNull(expected - 1) == day
+    }
+
+    private fun isSetPositionDay(day: LocalDate, days: Set<DayOfWeek>, position: Int): Boolean {
+        if (day.dayOfWeek !in days) return false
+        val first = LocalDate(day.year, day.month, 1)
+        val nextMonth = first.plus(1, kotlinx.datetime.DateTimeUnit.MONTH)
+        val matches =
+            generateSequence(first) { it.plus(1, kotlinx.datetime.DateTimeUnit.DAY) }
+                .takeWhile { it < nextMonth }
+                .filter { it.dayOfWeek in days }
+                .toList()
+        val index = if (position > 0) position - 1 else matches.lastIndex + position + 1
+        return matches.getOrNull(index) == day
     }
 
     /** A monthly or yearly rule on a fixed day is the same as one on the series' own day, if that is the day. */
@@ -124,7 +206,8 @@ object GoogleRule {
     private const val DATE_LENGTH = 8
     private const val TIME_LENGTH = 6
     private val LAST_SECOND = LocalTime(23, 59, 59)
-    private val KNOWN = setOf("FREQ", "INTERVAL", "BYDAY", "UNTIL", "BYMONTHDAY", "BYMONTH", "WKST")
+    private val KNOWN =
+        setOf("FREQ", "INTERVAL", "BYDAY", "UNTIL", "COUNT", "BYSETPOS", "BYMONTHDAY", "BYMONTH", "WKST")
     private val FREQUENCIES =
         mapOf(
             "DAILY" to Frequency.DAILY,

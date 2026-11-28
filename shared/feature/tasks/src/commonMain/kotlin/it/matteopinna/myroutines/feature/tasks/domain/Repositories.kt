@@ -205,6 +205,9 @@ interface DependencyRepository {
 
     suspend fun setKind(dependencyId: String, kind: DependencyKind): Outcome<Unit>
 
+    /** Sets how the task combines its strict prerequisites. */
+    suspend fun setOperator(taskId: String, operator: DependencyOperator): Outcome<Unit>
+
     suspend fun remove(dependencyId: String): Outcome<Unit>
 }
 

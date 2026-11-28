@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
@@ -76,12 +77,30 @@ internal class SqlTaskRepository(
             rows.groupBy({ it.task_id }, { Label(it.id, it.name, it.color.toInt()) })
         }
 
-    /** Open prerequisites per task: strict and recommended counts. */
-    private val openPrerequisites: Flow<Map<String, Pair<Int, Int>>> =
+    /** Open prerequisites per task, applying OR only to the strict prerequisite set. */
+    private val openPrerequisites: Flow<Map<String, PrerequisiteSummary>> =
         database.taskDependencyQueries.countOpenPrerequisites().asFlow().mapToList(dispatchers.io).map { rows ->
-            rows.groupBy { it.task_id }.mapValues { (_, counts) ->
-                fun of(kind: DependencyKind) = counts.filter { it.kind == kind.name }.sumOf { it.open_count }.toInt()
-                of(DependencyKind.STRICT) to of(DependencyKind.RECOMMENDED)
+            rows.groupBy { it.task_id }.mapValues { (_, groups) ->
+                val strict = groups.filter { it.kind == DependencyKind.STRICT.name }
+                val strictOpen =
+                    when {
+                        strict.isEmpty() -> 0
+                        strict.any { it.dependency_operator == DependencyOperator.AND.name } ->
+                            strict.sumOf { it.open_count }.toInt()
+                        strict.sumOf { it.closed_count } > 0 -> 0
+                        else -> strict.sumOf { it.open_count }.toInt()
+                    }
+                val recommended =
+                    groups
+                        .filter { it.kind == DependencyKind.RECOMMENDED.name }
+                        .sumOf { it.open_count }
+                        .toInt()
+                PrerequisiteSummary(
+                    strictOpen = strictOpen,
+                    recommendedOpen = recommended,
+                    operator =
+                        DependencyOperator.fromStorage(strict.firstOrNull()?.dependency_operator.orEmpty()),
+                )
             }
         }
 
@@ -89,9 +108,13 @@ internal class SqlTaskRepository(
     private val extras: Flow<TaskExtras> = combine(progressByTask, tagsByTask, openPrerequisites, ::TaskExtras)
 
     private fun TaskRow.withExtras(extras: TaskExtras): Task {
-        val (strict, recommended) = extras.prerequisites[id] ?: (0 to 0)
+        val prerequisites = extras.prerequisites[id] ?: PrerequisiteSummary()
         return toDomain(extras.progress[id] ?: Progress.NONE, extras.tags[id].orEmpty())
-            .copy(openStrict = strict, openRecommended = recommended)
+            .copy(
+                openStrict = prerequisites.strictOpen,
+                openRecommended = prerequisites.recommendedOpen,
+                dependencyOperator = prerequisites.operator,
+            )
     }
 
     override fun observeTopLevel(): Flow<List<Task>> =
@@ -355,7 +378,13 @@ private fun Boolean.toLong(): Long = if (this) 1L else 0L
 private class TaskExtras(
     val progress: Map<String, Progress>,
     val tags: Map<String, List<Label>>,
-    val prerequisites: Map<String, Pair<Int, Int>>,
+    val prerequisites: Map<String, PrerequisiteSummary>,
+)
+
+private data class PrerequisiteSummary(
+    val strictOpen: Int = 0,
+    val recommendedOpen: Int = 0,
+    val operator: DependencyOperator = DependencyOperator.AND,
 )
 
 internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList()): Task =

@@ -15,6 +15,17 @@ enum class DependencyKind {
     }
 }
 
+/** How the strict prerequisites of one task combine. AND keeps the historical behavior. */
+enum class DependencyOperator {
+    AND,
+    OR,
+    ;
+
+    companion object {
+        fun fromStorage(value: String): DependencyOperator = entries.firstOrNull { it.name == value } ?: AND
+    }
+}
+
 /** One side of a dependency as the editor shows it: the other task and whether it is still open. */
 data class DependencyLink(
     val id: String,
@@ -22,6 +33,7 @@ data class DependencyLink(
     val taskId: String,
     val title: String,
     val state: TaskState,
+    val operator: DependencyOperator = DependencyOperator.AND,
 )
 
 data class TaskDependencies(
@@ -29,6 +41,7 @@ data class TaskDependencies(
     val prerequisites: List<DependencyLink> = emptyList(),
     /** The tasks waiting for this one. */
     val dependents: List<DependencyLink> = emptyList(),
+    val operator: DependencyOperator = prerequisites.firstOrNull()?.operator ?: DependencyOperator.AND,
 )
 
 /** Edges are "task depends on other". */

@@ -37,6 +37,7 @@ data class CopyDeviceRow(
 data class CopyState(
     val calendarId: String = "",
     val blocks: Boolean = false,
+    val routines: Boolean = false,
     val timeoutHours: Int = CopySettings.DEFAULT_TIMEOUT_HOURS,
     val cleaning: Boolean = false,
     val devices: List<CopyDeviceRow> = emptyList(),
@@ -54,18 +55,24 @@ class GoogleCopyViewModel(
 ) : ViewModel() {
     private val choices =
         combine(
-            settings.observe(CopySettings.CALENDAR),
-            settings.observe(CopySettings.BLOCKS),
-            settings.observe(CopySettings.ORDER),
-            settings.observe(CopySettings.TIMEOUT_HOURS),
-            settings.observe(CopySettings.CLEANUP),
-        ) { calendar, blocks, order, hours, cleanup ->
+            combine(
+                settings.observe(CopySettings.CALENDAR),
+                settings.observe(CopySettings.BLOCKS),
+                settings.observe(CopySettings.ROUTINES),
+            ) { calendar, blocks, routines -> CopyChoices(calendar, blocks, routines) },
+            combine(
+                settings.observe(CopySettings.ORDER),
+                settings.observe(CopySettings.TIMEOUT_HOURS),
+                settings.observe(CopySettings.CLEANUP),
+            ) { order, hours, cleanup -> DeviceChoices(order, hours, cleanup) },
+        ) { copy, device ->
             Choices(
-                calendar.orEmpty(),
-                blocks == "1",
-                order.orEmpty().split(',').filter { it.isNotBlank() },
-                hours?.toIntOrNull() ?: CopySettings.DEFAULT_TIMEOUT_HOURS,
-                cleanup == "1",
+                copy.calendar.orEmpty(),
+                copy.blocks == "1",
+                copy.routines == "1",
+                device.order.orEmpty().split(',').filter { it.isNotBlank() },
+                device.hours?.toIntOrNull() ?: CopySettings.DEFAULT_TIMEOUT_HOURS,
+                device.cleanup == "1",
             )
         }
 
@@ -92,6 +99,7 @@ class GoogleCopyViewModel(
             CopyState(
                 calendarId = choice.calendar,
                 blocks = choice.blocks,
+                routines = choice.routines,
                 timeoutHours = choice.timeoutHours,
                 cleaning = choice.cleanup,
                 copies = copies,
@@ -119,6 +127,8 @@ class GoogleCopyViewModel(
         }
 
     fun setBlocks(on: Boolean) = change { settings.put(CopySettings.BLOCKS, if (on) "1" else "") }
+
+    fun setRoutines(on: Boolean) = change { settings.put(CopySettings.ROUTINES, if (on) "1" else "") }
 
     fun setTimeout(hours: Int) = change { settings.put(CopySettings.TIMEOUT_HOURS, hours.toString()) }
 
@@ -153,10 +163,15 @@ class GoogleCopyViewModel(
     private data class Choices(
         val calendar: String,
         val blocks: Boolean,
+        val routines: Boolean,
         val order: List<String>,
         val timeoutHours: Int,
         val cleanup: Boolean,
     )
+
+    private data class CopyChoices(val calendar: String?, val blocks: String?, val routines: String?)
+
+    private data class DeviceChoices(val order: String?, val hours: String?, val cleanup: String?)
 
     private companion object {
         const val STOP_MS = 5_000L

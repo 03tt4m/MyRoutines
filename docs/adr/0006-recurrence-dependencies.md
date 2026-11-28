@@ -9,7 +9,7 @@ Stato: accettato (2026-11-26)
 - Generazione a finestra mobile: c'è sempre una prossima occorrenza aperta; con `horizon_days` le serie a calendario creano anche quelle che cadono entro l'orizzonte. Limite di 62 per passata.
 - Ancora: `SCHEDULE` segue il calendario (allineato a `start_date`), `COMPLETION` conta l'intervallo dal giorno in cui l'occorrenza si chiude (completata, annullata o saltata).
 - Mensile e annuale tengono il giorno di partenza; nei mesi più corti si usa l'ultimo giorno (diverso dagli eventi, che saltano il mese: un'attività del 31 va fatta anche ad aprile).
-- La nuova occorrenza copia dall'ultima: titolo, note, priorità, livello, stima, progetto, categoria, tag, checklist (non spuntata) e promemoria. Non copia sotto-attività né dipendenze. La data va dove la serie la tiene: scadenza, o giorno pianificato se la serie usa solo quello.
+- La nuova occorrenza copia dall'ultima: titolo, note, priorità, livello, stima, progetto, categoria, tag, checklist (non spuntata), dipendenze e promemoria. I legami copiati mantengono tipo e operatore AND/OR e puntano agli stessi prerequisiti; non copia sotto-attività. La data va dove la serie la tiene: scadenza, o giorno pianificato se la serie usa solo quello.
 - Riaprire un'occorrenza (l'annulla dopo il completamento) toglie la successiva se nessuno l'ha toccata (`version = 1`, stato Da fare) e riporta indietro il cursore. Non vale con l'orizzonte attivo.
 - Occorrenze perse: `KEEP` le lascia in ritardo, `SKIP` chiude le vecchie come annullate con motivo `MISSED` quando ne è dovuta una più recente, e dopo una lunga assenza crea solo l'ultima dovuta. Saltare a mano scrive `SKIPPED`. `keep_days` elimina (soft delete) le occorrenze chiuse più vecchie.
 - Eliminare un'occorrenza ferma la serie (altrimenti tornerebbe il giorno dopo); ripristinarla la riattiva. "Non ripetere più" ferma la serie e lascia tutte le occorrenze.
@@ -23,6 +23,13 @@ Stato: accettato (2026-11-26)
 - Mensile per giorno della settimana: "il secondo giovedì" o "l'ultimo venerdì", presi dalla data di partenza. Niente colonna nuova: in `task_recurrence.days` i 7 bit bassi restano la maschera dei giorni, per le serie mensili il bit 0x80 vale "stesso giorno della settimana nella stessa settimana" e 0x100 "l'ultimo del mese". Le righe vecchie non li hanno mai. Un mese senza quinta occorrenza usa l'ultima. Solo per le serie a calendario.
 - Riepilogo giornaliero dei ritardi: `OverdueSource` (implementato dalle attività) e `reminders.overdue_minute` (per dispositivo, spento di default). Il motore dei promemoria lo consegna una volta al giorno con chiave `overdue@data`, solo se c'è qualcosa in ritardo.
 - Proposta di ripianificazione nel Planner: le attività in ritardo (scadenza passata o giorno pianificato passato) che non entrano nel giorno vanno, nell'ordine del punteggio, nel primo dei 7 giorni successivi in cui il Planner le farebbe stare senza scalzare le attività di quel giorno. Usa la disponibilità del giorno mostrato e gli impegni reali dei giorni dopo. Applicata solo su richiesta: giorno pianificato sempre, scadenza solo se flessibile (`TaskSync.reschedule`, che conserva `original_due_date`).
+
+## Operatore delle dipendenze (2026-11-28, migrazione 23)
+
+- Le dipendenze obbligatorie di un'attività si possono combinare con `AND` (tutte chiuse, comportamento predefinito e compatibile) oppure `OR` (ne basta una chiusa). L'operatore è unico per l'insieme delle dipendenze dell'attività, si sincronizza nel payload di ogni legame e viene applicato sia nel blocco del Planner sia nell'avviso al completamento.
+- `RECOMMENDED` e `OPTIONAL` non partecipano all'operatore: le consigliate continuano a generare un avviso, le facoltative restano informative. In `OR`, gli avvisi delle consigliate restano attivi anche dopo aver chiuso una delle obbligatorie.
+- La migrazione assegna `AND` ai legami esistenti. Il modello non supporta ancora gruppi annidati o condizioni basate su stato/campi.
+- Le occorrenze ricorrenti ereditano le dipendenze dell'ultima occorrenza, compreso l'operatore scelto, mantenendo i legami sincronizzati come normali dipendenze.
 
 ## Rimandato
 

@@ -63,6 +63,8 @@ import it.matteopinna.myroutines.feature.calendar.resources.event_notes
 import it.matteopinna.myroutines.feature.calendar.resources.event_start
 import it.matteopinna.myroutines.feature.calendar.resources.event_title
 import it.matteopinna.myroutines.feature.calendar.resources.google_calendar_choice
+import it.matteopinna.myroutines.feature.calendar.resources.google_copied_to_app
+import it.matteopinna.myroutines.feature.calendar.resources.google_copy_to_app
 import it.matteopinna.myroutines.feature.calendar.resources.google_guests_delete
 import it.matteopinna.myroutines.feature.calendar.resources.google_guests_save
 import it.matteopinna.myroutines.feature.calendar.resources.google_guests_title
@@ -171,7 +173,7 @@ internal fun GoogleEventEditor(
             }
 
             event != null -> {
-                ReadOnlyCard(event, current, viewModel.today)
+                ReadOnlyCard(event, current, viewModel.today, viewModel)
             }
         }
     }
@@ -286,6 +288,7 @@ private fun GoogleFields(
         modifier = Modifier.fillMaxWidth(),
     )
     event?.link?.let { OpenInGoogle(it) }
+    if (event != null && !event.masked) CopyToAppButton(viewModel)
 }
 
 /** Step 22g: how the whole series repeats, when the app can show its rule. */
@@ -295,7 +298,13 @@ private fun SeriesRuleCard(draft: CalendarEvent, event: GoogleEvent?, viewModel:
         if (event?.seriesRecurrence == null) {
             Hint(stringResource(Res.string.google_series_rule_google))
         } else {
-            RecurrenceFields(draft, viewModel.today, SERIES_FREQUENCIES, onChange = viewModel::update)
+            RecurrenceFields(
+                draft,
+                viewModel.today,
+                SERIES_FREQUENCIES,
+                advancedGoogle = true,
+                onChange = viewModel::update,
+            )
         }
     }
 }
@@ -339,7 +348,12 @@ private fun TimesCard(
 }
 
 @Composable
-private fun ReadOnlyCard(event: GoogleEvent, draft: CalendarEvent, today: LocalDate) {
+private fun ReadOnlyCard(
+    event: GoogleEvent,
+    draft: CalendarEvent,
+    today: LocalDate,
+    viewModel: GoogleEventEditorViewModel,
+) {
     EditorCard {
         Text(
             draft.title.ifBlank { stringResource(Res.string.google_untitled) },
@@ -351,6 +365,15 @@ private fun ReadOnlyCard(event: GoogleEvent, draft: CalendarEvent, today: LocalD
         Hint(stringResource(if (event.masked) Res.string.google_masked else Res.string.google_read_only))
     }
     event.link?.let { OpenInGoogle(it) }
+    if (!event.masked) CopyToAppButton(viewModel)
+}
+
+@Composable
+private fun CopyToAppButton(viewModel: GoogleEventEditorViewModel) {
+    val copied by viewModel.copiedToApp.collectAsStateWithLifecycle()
+    OutlinedButton(onClick = viewModel::copyToApp, enabled = !copied) {
+        Text(stringResource(if (copied) Res.string.google_copied_to_app else Res.string.google_copy_to_app))
+    }
 }
 
 @Composable

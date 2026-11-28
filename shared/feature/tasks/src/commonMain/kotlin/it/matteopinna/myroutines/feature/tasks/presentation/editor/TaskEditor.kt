@@ -247,6 +247,7 @@ fun TaskEditor(
             candidates = candidates,
             onAdd = viewModel::addPrerequisite,
             onKindChange = viewModel::setDependencyKind,
+            onOperatorChange = viewModel::setDependencyOperator,
             onRemove = viewModel::removeDependency,
             onOpenTask = onOpenSubtask,
         )

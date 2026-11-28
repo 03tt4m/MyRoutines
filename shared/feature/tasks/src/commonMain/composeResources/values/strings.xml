@@ -280,6 +280,10 @@
 
     <string name="deps_title">Dipendenze</string>
     <string name="deps_waits_for">Prima serve</string>
+    <string name="deps_operator_title">Come si combinano le obbligatorie</string>
+    <string name="deps_operator_and">Tutte (AND)</string>
+    <string name="deps_operator_or">Almeno una (OR)</string>
+    <string name="deps_operator_hint_or">Con OR basta completarne una per sbloccare l'attività; le consigliate continuano a mostrare un avviso.</string>
     <string name="deps_needed_by">Serve per</string>
     <string name="deps_empty">Nessuna. Aggiungi le attività da finire prima di questa.</string>
     <string name="deps_add">Aggiungi</string>
@@ -293,6 +297,7 @@
     <string name="deps_kind_OPTIONAL">Facoltativa</string>
     <string name="deps_kind_hint">Obbligatoria: il Planner aspetta che sia finita. Consigliata: te lo ricorda. Facoltativa: solo un promemoria qui.</string>
     <string name="deps_blocked_row">Bloccata: %1$d da finire prima</string>
+    <string name="deps_blocked_or_row">Bloccata: basta finirne una fra %1$d</string>
     <string name="deps_waiting_row">Prima ne consiglia %1$d</string>
     <string name="deps_done">Fatta</string>
     <string name="bypass_title_strict">Non è ancora il momento</string>
