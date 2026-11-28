@@ -43,6 +43,7 @@ data class TaskTemplateContent(
     val title: String,
     val notes: String = "",
     val priority: Priority = Priority.NONE,
+    val fields: Map<String, String> = emptyMap(),
     val asap: Boolean = false,
     val tier: Tier = Tier.TARGET,
     val estimateMinutes: Int? = null,

@@ -127,7 +127,7 @@ class TemplatesViewModel(
     val projectFields: StateFlow<List<CustomField>> = fields.observeFields(FieldScope.PROJECT).shared()
     val taskTemplates: StateFlow<List<ItemTemplate>> = templates.observe(TemplateKind.TASK).shared()
     val projectTemplates: StateFlow<List<ItemTemplate>> = templates.observe(TemplateKind.PROJECT).shared()
-    val projectLinkTargets: StateFlow<List<LinkChoice>> = fields.observeLinkTargets().shared()
+    val linkTargets: StateFlow<List<LinkChoice>> = fields.observeLinkTargets().shared()
     val today: LocalDate = clock.today()
 
     /** Closes the dialog through [onSaved] only when the field is valid; otherwise says what is wrong. */
@@ -246,7 +246,7 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<TemplatesViewModel>()
     val taskFields by viewModel.taskFields.collectAsStateWithLifecycle()
     val projectFields by viewModel.projectFields.collectAsStateWithLifecycle()
-    val projectLinkTargets by viewModel.projectLinkTargets.collectAsStateWithLifecycle()
+    val linkTargets by viewModel.linkTargets.collectAsStateWithLifecycle()
     val taskTemplates by viewModel.taskTemplates.collectAsStateWithLifecycle()
     val projectTemplates by viewModel.projectTemplates.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
@@ -304,6 +304,9 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
     creating?.let { kind ->
         if (kind == TemplateKind.TASK) {
             TaskTemplateDialog(
+                fields = taskFields,
+                linkTargets = linkTargets,
+                today = viewModel.today,
                 onDismiss = { creating = null },
                 onConfirm = { name, description, content ->
                     viewModel.createTaskTemplate(name, description, content) { creating = null }
@@ -312,7 +315,7 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
         } else {
             ProjectTemplateDialog(
                 fields = projectFields,
-                linkTargets = projectLinkTargets,
+                linkTargets = linkTargets,
                 today = viewModel.today,
                 onDismiss = { creating = null },
                 onConfirm = { name, description, content ->

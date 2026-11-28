@@ -21,6 +21,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
+import it.matteopinna.myroutines.feature.tasks.domain.CustomField
+import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.Tier
@@ -46,10 +48,14 @@ import it.matteopinna.myroutines.feature.tasks.resources.template_task_due_offse
 import it.matteopinna.myroutines.feature.tasks.resources.template_task_planned_offset
 import it.matteopinna.myroutines.feature.tasks.resources.template_task_subtasks
 import it.matteopinna.myroutines.feature.tasks.resources.template_task_title
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun TaskTemplateDialog(
+    fields: List<CustomField>,
+    linkTargets: List<LinkChoice>,
+    today: LocalDate,
     onDismiss: () -> Unit,
     onConfirm: (name: String, description: String, content: TaskTemplateContent) -> Unit,
 ) {
@@ -68,6 +74,7 @@ internal fun TaskTemplateDialog(
     var plannedOffset by rememberSaveable { mutableStateOf("") }
     var checklist by rememberSaveable { mutableStateOf("") }
     var subtasks by rememberSaveable { mutableStateOf("") }
+    var fieldValues by rememberSaveable { mutableStateOf(emptyMap<String, String>()) }
 
     val parsedEstimate = estimate.toIntOrNull()
     val parsedDueOffset = dueOffset.toIntOrNull()
@@ -128,6 +135,13 @@ internal fun TaskTemplateDialog(
                     onContext = { contextName = it?.name },
                     onEnergy = { energyName = it?.name },
                 )
+                TemplateCustomFields(
+                    fields = fields,
+                    values = fieldValues,
+                    linkTargets = linkTargets,
+                    today = today,
+                    onValuesChange = { fieldValues = it },
+                )
                 OutlinedTextField(
                     value = estimate,
                     onValueChange = { estimate = it.filter(Char::isDigit).take(4) },
@@ -187,6 +201,7 @@ internal fun TaskTemplateDialog(
                             title = title.trim(),
                             notes = notes,
                             priority = Priority.entries.first { it.name == priorityName },
+                            fields = fieldValues,
                             asap = asap,
                             tier = Tier.entries.first { it.name == tierName },
                             estimateMinutes = parsedEstimate,

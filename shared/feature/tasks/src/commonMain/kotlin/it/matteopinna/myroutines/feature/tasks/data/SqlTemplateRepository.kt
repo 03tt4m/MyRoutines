@@ -103,6 +103,7 @@ internal class SqlTemplateRepository(
                     title = content.title.trim(),
                     notes = content.notes.trim(),
                     priority = content.priority.level,
+                    fields = content.fields,
                     asap = content.asap,
                     tier = content.tier.name,
                     estimateMinutes = content.estimateMinutes,

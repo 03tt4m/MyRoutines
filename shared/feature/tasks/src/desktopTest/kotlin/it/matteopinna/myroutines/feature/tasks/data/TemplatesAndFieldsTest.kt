@@ -346,6 +346,53 @@ class TemplatesAndFieldsTest {
         }
 
     @Test
+    fun taskTemplatesFromScratchCopyCustomValuesAndRecalculateDerivedFields() =
+        runTest {
+            val pagesField = ok(fields.saveField(CustomField("", FieldScope.TASK, "Pagine", FieldKind.NUMBER)))
+            val stageField =
+                ok(
+                    fields.saveField(
+                        CustomField(
+                            "",
+                            FieldScope.TASK,
+                            "Fase",
+                            FieldKind.SELECT,
+                            options = listOf("Bozza", "Revisione"),
+                        ),
+                    ),
+                )
+            val doubledPagesField =
+                ok(
+                    fields.saveField(
+                        CustomField("", FieldScope.TASK, "Pagine doppie", FieldKind.CALCULATED, formula = "{Pagine} * 2"),
+                    ),
+                )
+            val templateId =
+                ok(
+                    templates.createTaskFromScratch(
+                        name = "Relazione",
+                        content =
+                            TaskTemplateContent(
+                                title = "Scrivere la relazione",
+                                fields = mapOf(pagesField to "12", stageField to "Bozza"),
+                            ),
+                    ),
+                )
+
+            val template = templates.observe(TemplateKind.TASK).first().single()
+            assertEquals(2, template.summary.fields)
+
+            val taskId = ok(templates.createTask(templateId))
+            val values = fields.observeValues(taskId).first()
+            assertEquals(mapOf(pagesField to "12", stageField to "Bozza"), values)
+            assertEquals(
+                24.0,
+                FieldValues.calculated(fields.observeFields(FieldScope.TASK).first(), values)[doubledPagesField],
+            )
+            assertEquals(2, queued(SyncPayloads.CUSTOM_FIELD_VALUE).size)
+        }
+
+    @Test
     fun taskTemplateFromScratchRejectsBlankTitleAndNegativeOffsets() =
         runTest {
             val blankTitle =

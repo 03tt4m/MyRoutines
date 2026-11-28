@@ -20,12 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
-import it.matteopinna.myroutines.feature.tasks.domain.FieldValues
 import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
-import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
-import it.matteopinna.myroutines.feature.tasks.presentation.fields.FieldsState
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.PrioritySelector
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
@@ -97,23 +94,13 @@ internal fun ProjectTemplateDialog(
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                CustomFieldsCard(
-                    state = FieldsState(fields, fieldValues, FieldValues.calculated(fields, fieldValues), linkTargets),
+                TemplateCustomFields(
+                    fields = fields,
+                    values = fieldValues,
+                    linkTargets = linkTargets,
                     today = today,
-                ) { field, input, _ ->
-                    val normalized = FieldValues.normalize(field, input)
-                    if (normalized == null) {
-                        false
-                    } else {
-                        fieldValues =
-                            if (normalized.isEmpty()) {
-                                fieldValues - field.id
-                            } else {
-                                fieldValues + (field.id to normalized)
-                            }
-                        true
-                    }
-                }
+                    onValuesChange = { fieldValues = it },
+                )
                 PrioritySelector(Priority.entries.first { it.name == priorityName }) { priorityName = it.name }
                 Text(stringResource(Res.string.template_project_dates_hint), style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(
