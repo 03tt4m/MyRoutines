@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -20,6 +21,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +37,7 @@ import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import it.matteopinna.myroutines.core.routine.RoutineTriggerProfiles
 import it.matteopinna.myroutines.core.routine.TriggerMode
 import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.cancel
@@ -56,8 +59,13 @@ import it.matteopinna.myroutines.feature.routines.resources.trigger_type_routine
 import it.matteopinna.myroutines.feature.routines.resources.trigger_type_time
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 /**
  * Editor of a routine trigger (spec §4 Scheduling/triggers, ADR 0011): a mode (ALL/ANY) and a list of
@@ -160,11 +168,11 @@ private fun ConditionRow(
             }
 
             is RoutineCondition.PlaceIs -> {
-                Text(condition.places.joinToString(", "))
+                PlaceChips(condition.places) { onChange(condition.copy(places = it)) }
             }
 
             is RoutineCondition.CalendarEventOn -> {
-                Text(condition.day.toString())
+                DateButton(condition.day) { onChange(condition.copy(day = it)) }
             }
         }
     }
@@ -217,6 +225,52 @@ private fun RoutinePicker(selectedId: String, others: List<Routine>, onSelect: (
                 label = { Text(routine.title) },
             )
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlaceChips(selected: Set<String>, onToggle: (Set<String>) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        WorkContext.entries.forEach { place ->
+            FilterChip(
+                selected = place.name in selected,
+                onClick = { onToggle(if (place.name in selected) selected - place.name else selected + place.name) },
+                label = { Text(place.name) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DateButton(day: LocalDate, onChange: (LocalDate) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    TextButton(onClick = { picking = true }) { Text(day.toString()) }
+    if (picking) {
+        val state =
+            rememberDatePickerState(
+                initialSelectedDateMillis = day.atTime(0, 0).toInstant(TimeZone.UTC).toEpochMilliseconds(),
+            )
+        AlertDialog(
+            onDismissRequest = { picking = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        picking = false
+                        state.selectedDateMillis?.let { millis ->
+                            onChange(Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date)
+                        }
+                    },
+                ) {
+                    Text(stringResource(Res.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { picking = false }) { Text(stringResource(Res.string.cancel)) }
+            },
+            text = { DatePicker(state = state) },
+        )
     }
 }
 
