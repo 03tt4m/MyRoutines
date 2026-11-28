@@ -16,6 +16,14 @@ enum class TriggerMode {
 }
 
 /**
+ * Day profile names a [RoutineCondition.ProfileIs] can match. Mirrors `feature/calendar`'s `DayProfile`
+ * (kept in sync by name) so this contract stays in `shared/core` without depending on that module (ADR 0002).
+ */
+object RoutineTriggerProfiles {
+    val ALL: List<String> = listOf("NORMAL", "STUDY", "WORKOUT", "FREE", "RECOVERY", "LOW_TIME", "TRAVEL")
+}
+
+/**
  * One condition of a routine trigger (spec §4). Every type is expressed with `shared/core` values, so the
  * contract stays shared and no feature module depends on another (ADR 0002, ADR 0011). The day profile is
  * matched by name because the `DayProfile` enum lives in `feature/calendar`.

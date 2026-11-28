@@ -58,7 +58,7 @@ class ConflictFinderTest {
     private val events =
         SqlEventRepository(database, outbox, ids, clock, dispatchers, ActivityLedger(database, outbox, ids, clock))
     private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
-    private val feed = SqlCalendarFeed(database, dispatchers, google)
+    private val feed = SqlCalendarFeed(database, dispatchers, google, clock)
     private val planner = FixedPlanner()
     private val finder = ConflictFinder(events, feed, planner)
 

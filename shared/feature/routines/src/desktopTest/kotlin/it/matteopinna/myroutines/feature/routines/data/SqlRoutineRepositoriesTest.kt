@@ -420,4 +420,43 @@ class SqlRoutineRepositoriesTest {
             val selfTrigger = RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted(loopId)))
             assertTrue(routines.save(template.copy(id = loopId, trigger = selfTrigger)) is Outcome.Failure)
         }
+
+    @Test
+    fun reminderSourceIncludesTriggeredRoutineOnlyWhenDue() =
+        runTest {
+            val today = clock.today()
+            val earlyId =
+                assertIs<Outcome.Success<String>>(
+                    routines.save(
+                        Routine(
+                            id = "",
+                            title = "Presto",
+                            trigger = RoutineTrigger(conditions = listOf(RoutineCondition.AfterTime(LocalTime(0, 0)))),
+                            steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
+                        ),
+                    ),
+                ).value
+            val lateId =
+                assertIs<Outcome.Success<String>>(
+                    routines.save(
+                        Routine(
+                            id = "",
+                            title = "Tardi",
+                            trigger =
+                                RoutineTrigger(
+                                    conditions = listOf(RoutineCondition.AfterTime(LocalTime(23, 59))),
+                                ),
+                            steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
+                        ),
+                    ),
+                ).value
+
+            val occurrences =
+                RoutineReminderSource(
+                    routines,
+                    runs,
+                    clock,
+                ).occurrences(setOf(earlyId, lateId), today, today)
+            assertEquals(listOf("Presto"), occurrences.map { it.title })
+        }
 }

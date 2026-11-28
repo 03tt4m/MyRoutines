@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.routines.presentation
 import androidx.compose.runtime.Composable
 import it.matteopinna.myroutines.core.routine.RepeatUnit
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
+import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.feature.routines.domain.CompletionRule
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.RoutineKind
@@ -17,6 +18,9 @@ import it.matteopinna.myroutines.feature.routines.resources.days_every
 import it.matteopinna.myroutines.feature.routines.resources.days_none
 import it.matteopinna.myroutines.feature.routines.resources.days_weekdays
 import it.matteopinna.myroutines.feature.routines.resources.days_weekend
+import it.matteopinna.myroutines.feature.routines.resources.energy_high
+import it.matteopinna.myroutines.feature.routines.resources.energy_low
+import it.matteopinna.myroutines.feature.routines.resources.energy_medium
 import it.matteopinna.myroutines.feature.routines.resources.kind_checklist
 import it.matteopinna.myroutines.feature.routines.resources.kind_custom
 import it.matteopinna.myroutines.feature.routines.resources.kind_evening
@@ -27,6 +31,13 @@ import it.matteopinna.myroutines.feature.routines.resources.kind_review
 import it.matteopinna.myroutines.feature.routines.resources.kind_study
 import it.matteopinna.myroutines.feature.routines.resources.kind_work
 import it.matteopinna.myroutines.feature.routines.resources.kind_workout
+import it.matteopinna.myroutines.feature.routines.resources.profile_free
+import it.matteopinna.myroutines.feature.routines.resources.profile_low_time
+import it.matteopinna.myroutines.feature.routines.resources.profile_normal
+import it.matteopinna.myroutines.feature.routines.resources.profile_recovery
+import it.matteopinna.myroutines.feature.routines.resources.profile_study
+import it.matteopinna.myroutines.feature.routines.resources.profile_travel
+import it.matteopinna.myroutines.feature.routines.resources.profile_workout
 import it.matteopinna.myroutines.feature.routines.resources.schedule_every_days
 import it.matteopinna.myroutines.feature.routines.resources.schedule_every_n_weeks_text
 import it.matteopinna.myroutines.feature.routines.resources.state_abandoned
@@ -73,6 +84,26 @@ internal fun Variant.label(): StringResource =
         Variant.SHORT -> Res.string.variant_short
         Variant.STANDARD -> Res.string.variant_standard
         Variant.FULL -> Res.string.variant_full
+    }
+
+/** Label for a day-profile name stored in a trigger; null for an unknown name. */
+internal fun String.profileLabel(): StringResource? =
+    when (this) {
+        "NORMAL" -> Res.string.profile_normal
+        "STUDY" -> Res.string.profile_study
+        "WORKOUT" -> Res.string.profile_workout
+        "FREE" -> Res.string.profile_free
+        "RECOVERY" -> Res.string.profile_recovery
+        "LOW_TIME" -> Res.string.profile_low_time
+        "TRAVEL" -> Res.string.profile_travel
+        else -> null
+    }
+
+internal fun Energy.label(): StringResource =
+    when (this) {
+        Energy.LOW -> Res.string.energy_low
+        Energy.MEDIUM -> Res.string.energy_medium
+        Energy.HIGH -> Res.string.energy_high
     }
 
 /** "Ogni giorno", "Nei giorni feriali", "lun, mer, ven", "Solo quando la avvii". */

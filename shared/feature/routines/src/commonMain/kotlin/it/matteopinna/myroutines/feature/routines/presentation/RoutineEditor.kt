@@ -166,6 +166,14 @@ internal fun RoutineEditor(
         EditorCard {
             StreakSection(routine.streakRules) { rules -> viewModel.update { it.copy(streakRules = rules) } }
         }
+        val others by viewModel.others.collectAsStateWithLifecycle()
+        EditorCard {
+            TriggerSection(
+                trigger = routine.trigger,
+                others = others,
+                onChange = { trigger -> viewModel.update { it.copy(trigger = trigger) } },
+            )
+        }
         SectionHeader(stringResource(Res.string.editor_steps))
         Text(
             stringResource(Res.string.editor_steps_hint),
