@@ -1,0 +1,6 @@
+-- Incremento 2 trigger/condizioni routine (spec §4 Scheduling/triggers, ADR 0011): a routine can also be
+-- due when a trigger fires. trigger_mode is ALL or ANY; trigger_conditions is the serialized condition list
+-- (entries joined by ';', each TYPE:argument: P profile, E energy, R routine, T time). Empty = no trigger,
+-- so existing routines keep following their weekly/day schedule only.
+ALTER TABLE routine ADD COLUMN trigger_mode TEXT NOT NULL DEFAULT 'ALL';
+ALTER TABLE routine ADD COLUMN trigger_conditions TEXT NOT NULL DEFAULT '';

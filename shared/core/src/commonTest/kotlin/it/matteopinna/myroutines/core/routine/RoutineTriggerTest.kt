@@ -128,4 +128,23 @@ class RoutineTriggerTest {
 
     private fun RoutineCondition.matches(ctx: RoutineTriggerContext): Boolean =
         RoutineTrigger(conditions = listOf(this)).matches(ctx)
+
+    @Test
+    fun triggerRoundTripsThroughStorage() {
+        val trigger =
+            RoutineTrigger(
+                mode = TriggerMode.ANY,
+                conditions =
+                    listOf(
+                        RoutineCondition.ProfileIs(setOf("RECOVERY", "LOW_TIME")),
+                        RoutineCondition.EnergyIs(Energy.HIGH),
+                        RoutineCondition.RoutineCompleted("r-1"),
+                        RoutineCondition.AfterTime(LocalTime(7, 5)),
+                    ),
+            )
+        assertEquals(trigger, RoutineTrigger.fromStorage(trigger.storedMode(), trigger.storedConditions()))
+        // No trigger, or an empty one, reads back as an empty trigger.
+        assertEquals(RoutineTrigger(), RoutineTrigger.fromStorage(null, null))
+        assertEquals(RoutineTrigger(), RoutineTrigger.fromStorage("ALL", ""))
+    }
 }
