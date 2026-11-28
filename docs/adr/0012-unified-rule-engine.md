@@ -25,6 +25,11 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 - Modulo `shared/core` più estensioni ai contratti esistenti; nessuna migrazione in questo incremento. I dati e i payload attuali restano validi.
 - La migrazione dei consumatori (routine, dipendenze, ricorrenze) al motore unico è per passi, con ADR e test dedicati.
 
+## Stato implementazione (incremento 8)
+
+- Modello unificato in `shared/core/rule`: `RuleCondition` (StateIs, FieldIs, ProfileIs, EnergyIs, AfterTime, Completed, PlaceIs, CalendarEventOn), `RuleNode` (Leaf/Group annidabili), `RuleContext` (tutti i segnali) e `RuleEvaluator` puro; `RuleGraph.findCycle/hasCycle/cyclicIds` per i cicli di completamento. Solo `shared/core`, nessuna migrazione, nessun consumer migrato.
+- I consumer attuali (`RoutineTrigger`, `DependencyNode`) restano; la migrazione al modello unico è per passi (incrementi successivi), così come calendario/posizione/ricorrenze condizionali e la UI dei campi.
+
 ## Rimandato
 
-Campi (incremento 7, questo ADR); calendario, posizione, ricorrenze condizionali e unificazione completa dei consumatori (incrementi successivi).
+Migrazione dei consumer (routine, dipendenze, ricorrenze) al modello unico; calendario/posizione/ricorrenze condizionali; UI di creazione delle condizioni.
