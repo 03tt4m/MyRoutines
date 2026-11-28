@@ -164,6 +164,8 @@ private fun DependencyCondition.summary(fieldNames: Map<String, String>): String
     when (this) {
         is DependencyCondition.StateIs -> state.name
         is DependencyCondition.FieldIs -> (fieldNames[fieldId] ?: fieldId) + " = " + values.joinToString(",")
+        is DependencyCondition.PlaceIs -> places.joinToString(",")
+        is DependencyCondition.CalendarEventOn -> day.toString()
     }
 
 @Composable
