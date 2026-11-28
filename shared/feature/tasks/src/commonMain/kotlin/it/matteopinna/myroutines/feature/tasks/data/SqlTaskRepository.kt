@@ -21,7 +21,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.DependencyEvaluator
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
-import it.matteopinna.myroutines.feature.tasks.domain.DependencyTreeCodec
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyTreeRuleCodec
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
@@ -132,7 +132,7 @@ internal class SqlTaskRepository(
             val states = stateRows.associate { it.id to TaskState.fromStorage(it.state) }
             val state = { id: String -> states[id] ?: TaskState.TODO }
             treeRows.associate { row ->
-                val node = DependencyTreeCodec.decode(row.dependency_tree)
+                val node = DependencyTreeRuleCodec.decode(row.dependency_tree)
                 val blocked = node != null && DependencyEvaluator.isBlocked(node, state)
                 val confirm = node != null && DependencyEvaluator.needsConfirmation(node, state)
                 row.id to

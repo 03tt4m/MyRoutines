@@ -17,7 +17,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
-import it.matteopinna.myroutines.feature.tasks.domain.DependencyTreeCodec
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyTreeRuleCodec
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.coroutines.flow.Flow
@@ -60,12 +60,12 @@ internal class SqlDependencyRepository(
             .selectDependencyTree(taskId)
             .asFlow()
             .mapToOne(dispatchers.io)
-            .map { DependencyTreeCodec.decode(it) }
+            .map { DependencyTreeRuleCodec.decode(it) }
 
     override suspend fun saveTree(taskId: String, node: DependencyNode?) {
         database.write(dispatchers) {
             database.taskQueries.setDependencyTree(
-                tree = DependencyTreeCodec.encode(node),
+                tree = DependencyTreeRuleCodec.encode(node),
                 updatedAt = clock.now().toEpochMilliseconds(),
                 id = taskId,
             )

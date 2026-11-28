@@ -172,4 +172,21 @@ class DependencyNodeTest {
         assertFalse(DependencyEvaluator.isSatisfied(tree, states, signals = home))
         assertTrue(DependencyEvaluator.isBlocked(tree, states, signals = home))
     }
+
+    @Test
+    fun ruleCodecRoundTripsKindAndWhen() {
+        val tree =
+            DependencyNode.Group(
+                DependencyOperator.AND,
+                listOf(
+                    DependencyNode.Task("a", DependencyKind.STRICT),
+                    DependencyNode.When(
+                        DependencyCondition.PlaceIs(setOf("HOME")),
+                        DependencyNode.Task("b", DependencyKind.RECOMMENDED),
+                    ),
+                ),
+            )
+        assertEquals(tree, DependencyTreeRuleCodec.decode(DependencyTreeRuleCodec.encode(tree)))
+        assertNull(DependencyTreeRuleCodec.decode(""))
+    }
 }

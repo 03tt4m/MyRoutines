@@ -55,9 +55,13 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 
 - `DependencyCondition` aggiunge `PlaceIs(places)` e `CalendarEventOn(day)` (mappate a `RuleCondition` e valutate con il `RuleContextProvider`); `hasOpen`/`conditionHolds` threadano il provider. Così le dipendenze condizionali usano lo stesso vocabolario di routine/ricorrenze (luoghi/eventi inclusi). UI: `summary` mostra i nuovi tipi. Test `DependencyNodeTest.placeConditionGatesTheSubtree`.
 
+## Migrazione persistenza dipendenze (incremento 9k)
+
+- `task.dependency_tree` ora è un `RuleNode` (JSON `RuleNodeCodec`) invece del JSON di `DependencyNode`; `kind` STRICT/RECOMMENDED è portato nel `tag` generico del `Leaf`. `DependencyTreeRuleCodec` (encode/decode) fa da ponte; `SqlDependencyRepository`, `SqlTaskRepository` e `SqlDependencyBlocker` usano il nuovo codec. `DependencyNode` resta il tipo in memoria/editor (convertito avanti/indietro). Estensione core: `RuleNode.Leaf.tag` + codec (backward-compatible). Test `DependencyNodeTest.ruleCodecRoundTripsKindAndWhen`.
+
 ## Rimandato
 
-Sostituzione completa di `DependencyNode` con `RuleNode` (da progettare: `kind` STRICT/RECOMMENDED non è esprimibile in `RuleNode`); QA manuale su dispositivo.
+QA manuale su dispositivo; eventuale rimozione del vecchio `DependencyTreeCodec` (JSON) e del codec testuale routine, non più usati per la persistenza.
 
 ## Ricorrenze condizionali (incremento 9b)
 
