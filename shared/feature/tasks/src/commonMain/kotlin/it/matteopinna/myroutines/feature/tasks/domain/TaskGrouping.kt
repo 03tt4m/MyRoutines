@@ -12,6 +12,7 @@ enum class TaskGrouping {
     PROJECT,
     DURATION,
     STATE,
+    CUSTOM_FIELD,
     ;
 
     /** Whether a task can be moved to another group by changing one field (board "Sposta in"). */
@@ -79,6 +80,11 @@ sealed interface GroupKey {
         val state: TaskState,
     ) : GroupKey
 
+    data class ByCustomField(
+        val fieldId: String,
+        val value: String?,
+    ) : GroupKey
+
     /** Completed, cancelled and archived tasks when the grouping is not by date or state. */
     data object Closed : GroupKey
 }
@@ -86,6 +92,12 @@ sealed interface GroupKey {
 data class TaskGroup(
     val key: GroupKey,
     val tasks: List<Task>,
+)
+
+data class CustomFieldGrouping(
+    val fieldId: String,
+    val valuesByTask: Map<String, String>,
+    val valueOrder: List<String>,
 )
 
 /**
@@ -98,7 +110,11 @@ fun groupTasksBy(
     today: LocalDate,
     grouping: TaskGrouping,
     projectOrder: List<String> = emptyList(),
+    customFieldGrouping: CustomFieldGrouping? = null,
 ): List<TaskGroup> {
+    if (grouping == TaskGrouping.CUSTOM_FIELD && customFieldGrouping == null) {
+        return groupTasks(tasks, today).map { (section, list) -> TaskGroup(GroupKey.Date(section), list) }
+    }
     if (grouping == TaskGrouping.DATE) {
         return groupTasks(tasks, today).map { (section, list) -> TaskGroup(GroupKey.Date(section), list) }
     }
@@ -106,26 +122,72 @@ fun groupTasksBy(
     val grouped =
         tasks.groupBy { task ->
             when {
-                grouping == TaskGrouping.STATE -> GroupKey.ByState(task.state)
-                !task.state.isOpen -> GroupKey.Closed
-                grouping == TaskGrouping.PRIORITY -> GroupKey.ByPriority(task.priority)
-                grouping == TaskGrouping.PROJECT -> GroupKey.ByProject(task.projectId?.takeIf { it in known })
-                else -> GroupKey.ByDuration(DurationBucket.of(task.estimateMinutes))
+                grouping == TaskGrouping.STATE -> {
+                    GroupKey.ByState(task.state)
+                }
+
+                !task.state.isOpen -> {
+                    GroupKey.Closed
+                }
+
+                grouping == TaskGrouping.PRIORITY -> {
+                    GroupKey.ByPriority(task.priority)
+                }
+
+                grouping == TaskGrouping.PROJECT -> {
+                    GroupKey.ByProject(task.projectId?.takeIf { it in known })
+                }
+
+                grouping == TaskGrouping.CUSTOM_FIELD -> {
+                    val selected = checkNotNull(customFieldGrouping)
+                    GroupKey.ByCustomField(selected.fieldId, selected.valuesByTask[task.id])
+                }
+
+                else -> {
+                    GroupKey.ByDuration(DurationBucket.of(task.estimateMinutes))
+                }
             }
         }
-    return groupOrder(grouping, projectOrder).mapNotNull { key ->
+    return groupOrder(grouping, projectOrder, customFieldGrouping).mapNotNull { key ->
         grouped[key]?.let { list -> TaskGroup(key, list.sortedWith(if (key.isClosed) CLOSED_ORDER else OPEN_ORDER)) }
     }
 }
 
 /** Every group [grouping] can have, in display order: the column order and the targets of a move. */
-fun groupOrder(grouping: TaskGrouping, projectOrder: List<String> = emptyList()): List<GroupKey> =
+fun groupOrder(
+    grouping: TaskGrouping,
+    projectOrder: List<String> = emptyList(),
+    customFieldGrouping: CustomFieldGrouping? = null,
+): List<GroupKey> =
     when (grouping) {
-        TaskGrouping.DATE -> TaskSection.entries.map { GroupKey.Date(it) }
-        TaskGrouping.PRIORITY -> Priority.entries.reversed().map { GroupKey.ByPriority(it) } + GroupKey.Closed
-        TaskGrouping.PROJECT -> (projectOrder + null).map { GroupKey.ByProject(it) } + GroupKey.Closed
-        TaskGrouping.DURATION -> DurationBucket.entries.map { GroupKey.ByDuration(it) } + GroupKey.Closed
-        TaskGrouping.STATE -> TaskState.entries.map { GroupKey.ByState(it) }
+        TaskGrouping.DATE -> {
+            TaskSection.entries.map { GroupKey.Date(it) }
+        }
+
+        TaskGrouping.PRIORITY -> {
+            Priority.entries.reversed().map { GroupKey.ByPriority(it) } + GroupKey.Closed
+        }
+
+        TaskGrouping.PROJECT -> {
+            (projectOrder + null).map { GroupKey.ByProject(it) } + GroupKey.Closed
+        }
+
+        TaskGrouping.DURATION -> {
+            DurationBucket.entries.map { GroupKey.ByDuration(it) } + GroupKey.Closed
+        }
+
+        TaskGrouping.STATE -> {
+            TaskState.entries.map { GroupKey.ByState(it) }
+        }
+
+        TaskGrouping.CUSTOM_FIELD -> {
+            customFieldGrouping?.let { selected ->
+                val orderedValues = (selected.valueOrder + selected.valuesByTask.values).distinct()
+                orderedValues.map { GroupKey.ByCustomField(selected.fieldId, it) } +
+                    GroupKey.ByCustomField(selected.fieldId, null) +
+                    GroupKey.Closed
+            } ?: emptyList()
+        }
     }
 
 /** Where a task can be moved on the board: every other group of a movable grouping, none otherwise. */
@@ -145,6 +207,8 @@ fun GroupKey.contains(task: Task): Boolean =
         is GroupKey.ByProject -> task.state.isOpen && task.projectId == projectId
 
         is GroupKey.ByState -> task.state == state
+
+        is GroupKey.ByCustomField -> false
 
         GroupKey.Closed -> !task.state.isOpen
     }
@@ -206,6 +270,10 @@ fun planMove(task: Task, target: GroupKey): TaskMove? {
 
         is GroupKey.ByProject -> {
             TaskMove.ToFields(task.details().copy(projectId = target.projectId), reopen)
+        }
+
+        is GroupKey.ByCustomField -> {
+            null
         }
     }
 }

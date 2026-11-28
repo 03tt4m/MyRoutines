@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectEventsBetween
 import it.matteopinna.myroutines.database.SelectGoogleEvent
@@ -249,6 +250,10 @@ internal class SqlGoogleEventRepository(
             editable =
                 privacy == PRIVACY_FULL && writable == 1L && access_role in WRITER_ROLES && can_edit == 1L &&
                     guests == 0L,
+            projectReference =
+                google_id
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { ProjectCalendarEventReference.google(calendar_google_id, it) },
         )
     }
 
@@ -312,6 +317,10 @@ internal class SqlGoogleEventRepository(
             seriesRecurrence = rule,
             link = link,
             masked = masked,
+            projectReference =
+                google_id
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { ProjectCalendarEventReference.google(calendar_google_id, it) },
         )
     }
 

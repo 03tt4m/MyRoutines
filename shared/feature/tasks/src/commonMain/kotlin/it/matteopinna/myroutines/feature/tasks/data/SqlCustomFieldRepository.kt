@@ -107,6 +107,13 @@ internal class SqlCustomFieldRepository(
             rows.groupBy { it.field_id }.mapValues { (_, values) -> values.first().value_ }
         }
 
+    override fun observeTaskValues(): Flow<Map<String, Map<String, String>>> =
+        fields.selectTaskValues().asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.groupBy { it.entity_id }.mapValues { (_, taskRows) ->
+                taskRows.groupBy { it.field_id }.mapValues { (_, values) -> values.first().value_ }
+            }
+        }
+
     override suspend fun setValue(fieldId: String, entityId: String, value: String): Outcome<Unit> =
         database.write(dispatchers) { writeValue(fieldId, entityId, value, now()) }
 

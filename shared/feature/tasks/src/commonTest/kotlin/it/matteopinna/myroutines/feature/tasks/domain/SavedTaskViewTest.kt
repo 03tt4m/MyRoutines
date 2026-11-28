@@ -14,7 +14,15 @@ class SavedTaskViewTest {
     private fun newId() = "id${next++}"
 
     private val board = ListSetup(grouping = TaskGrouping.PROJECT, layout = TaskLayout.BOARD)
-    private val ready = ListSetup(view = TaskView.READY, tagId = "t1", fit = FitFilter(WorkContext.HOME, Energy.LOW))
+    private val ready =
+        ListSetup(
+            view = TaskView.READY,
+            tagId = "t1",
+            fit = FitFilter(WorkContext.HOME, Energy.LOW),
+            customFieldFilters = CustomFieldFilters(mapOf("field-1" to "Ready")),
+            grouping = TaskGrouping.CUSTOM_FIELD,
+            customFieldGroupingId = "field-1",
+        )
 
     @Test
     fun savingAddsAtTheEndWithATrimmedName() {

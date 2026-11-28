@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
+import it.matteopinna.myroutines.feature.calendar.domain.ConflictConfirmationPolicy
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictSeverity
 import it.matteopinna.myroutines.feature.calendar.domain.TimeConflict
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
@@ -71,14 +72,19 @@ internal fun ConflictPanel(check: ConflictCheck, today: LocalDate, onMove: (Time
     }
 }
 
-/** Asked before saving over an appointment, a Google event or a trip. */
+/** Asked before saving over the conflicts selected by [policy]. */
 @Composable
-internal fun ConflictConfirmDialog(check: ConflictCheck, onDismiss: () -> Unit, onSave: () -> Unit) {
+internal fun ConflictConfirmDialog(
+    check: ConflictCheck,
+    policy: ConflictConfirmationPolicy,
+    onDismiss: () -> Unit,
+    onSave: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.event_conflict_confirm)) },
         text = {
-            val titles = check.conflicts.filter { it.severity == ConflictSeverity.SERIOUS }.titles()
+            val titles = policy.confirmedConflicts(check).titles()
             Text(stringResource(Res.string.event_conflict_confirm_text, titles))
         },
         confirmButton = {

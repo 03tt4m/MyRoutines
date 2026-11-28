@@ -114,6 +114,25 @@ class TemplatesAndFieldsTest {
         }
 
     @Test
+    fun taskValuesIncludeOnlyLiveTopLevelTasksAndTaskFields() =
+        runTest {
+            val taskField = ok(fields.saveField(CustomField("", FieldScope.TASK, "Fase", FieldKind.TEXT)))
+            val projectField = ok(fields.saveField(CustomField("", FieldScope.PROJECT, "Cliente", FieldKind.TEXT)))
+            val root = ok(tasks.create(TaskDetails(title = "Relazione")))
+            val child = ok(tasks.create(TaskDetails(title = "Fonti"), parentId = root))
+            val project = ok(projects.save(Project(id = "", name = "Tesi")))
+
+            ok(fields.setValue(taskField, root, "bozza"))
+            ok(fields.setValue(taskField, child, "fonti"))
+            ok(fields.setValue(projectField, project, "Università"))
+
+            assertEquals(
+                mapOf(root to mapOf(taskField to "bozza")),
+                fields.observeTaskValues().first(),
+            )
+        }
+
+    @Test
     fun aDuplicateValueFromAnotherDeviceGivesWayToTheNewest() =
         runTest {
             val stage = ok(fields.saveField(CustomField("", FieldScope.TASK, "Fase", FieldKind.TEXT)))
@@ -246,6 +265,31 @@ class TemplatesAndFieldsTest {
             assertEquals(RepeatFrequency.WEEKLY, series.observeRule(created).first()?.frequency)
             assertEquals(listOf(ReminderSpec(ReminderAnchor.DUE, 60)), reminders.observe(target(created)).first())
             assertTrue(templateId in queued(SyncPayloads.ITEM_TEMPLATE))
+        }
+
+    @Test
+    fun blankTemplatesCanBeCreatedAndUsedWithoutSourceItems() =
+        runTest {
+            val taskTemplate =
+                ok(templates.createBlank(TemplateKind.TASK, "Ripasso", "Da usare prima dell'esame"))
+            val projectTemplate =
+                ok(templates.createBlank(TemplateKind.PROJECT, "Esame", "Organizza lo studio"))
+
+            val task = ok(templates.createTask(taskTemplate))
+            val project = ok(templates.createProject(projectTemplate, "Esame di fisica", today))
+
+            assertEquals("Ripasso", tasks.observeTask(task).first()?.title)
+            assertEquals(
+                "Da usare prima dell'esame",
+                templates
+                    .observe(TemplateKind.TASK)
+                    .first()
+                    .single()
+                    .description,
+            )
+            assertEquals("Esame di fisica" to "", projects.observe(project).first()?.let { it.name to it.objective })
+            assertEquals(2, queued(SyncPayloads.ITEM_TEMPLATE).size)
+            assertEquals("name", validationField(templates.createBlank(TemplateKind.TASK, "  ")))
         }
 
     @Test

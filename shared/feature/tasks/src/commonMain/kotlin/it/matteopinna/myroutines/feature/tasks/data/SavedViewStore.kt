@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.data
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
+import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.ListSetup
 import it.matteopinna.myroutines.feature.tasks.domain.SavedTaskView
@@ -61,7 +62,9 @@ internal data class SavedViewDto(
     val tagId: String? = null,
     val context: String? = null,
     val energy: String? = null,
+    val customFieldFilters: Map<String, String> = emptyMap(),
     val grouping: String? = null,
+    val customFieldGroupingId: String? = null,
     val layout: String? = null,
 )
 
@@ -74,7 +77,9 @@ private fun SavedTaskView.toDto() =
         tagId = setup.tagId,
         context = setup.fit.context?.name,
         energy = setup.fit.energy?.name,
+        customFieldFilters = setup.customFieldFilters.selected,
         grouping = setup.grouping.name,
+        customFieldGroupingId = setup.customFieldGroupingId,
         layout = setup.layout.name,
     )
 
@@ -93,7 +98,9 @@ private fun SavedViewDto.toDomain() =
                         context = WorkContext.entries.firstOrNull { it.name == context },
                         energy = Energy.entries.firstOrNull { it.name == energy },
                     ),
+                customFieldFilters = CustomFieldFilters(customFieldFilters),
                 grouping = TaskGrouping.fromStorage(grouping),
+                customFieldGroupingId = customFieldGroupingId,
                 layout = TaskLayout.fromStorage(layout),
             ),
     )

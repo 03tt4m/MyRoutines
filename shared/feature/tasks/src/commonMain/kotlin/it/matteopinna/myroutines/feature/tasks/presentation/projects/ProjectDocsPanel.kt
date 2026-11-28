@@ -127,14 +127,16 @@ internal fun ProjectDocsPanel(
             }
         }
     }
-    if (links.isEmpty()) EmptyState(stringResource(Res.string.docs_empty))
-    links.forEach { link ->
+    val documentLinks = links.filter { it.kind != ProjectLinkKind.CALENDAR_EVENT }
+    if (documentLinks.isEmpty()) EmptyState(stringResource(Res.string.docs_empty))
+    documentLinks.forEach { link ->
         LinkRow(
             link = link,
             onOpen = {
                 when (link.kind) {
                     ProjectLinkKind.URL -> link.url?.let(open)
                     ProjectLinkKind.ROUTINE -> actions.onOpenRoutines()
+                    ProjectLinkKind.CALENDAR_EVENT -> Unit
                 }
             },
             onEdit = { editing = link },

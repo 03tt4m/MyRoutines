@@ -1,5 +1,5 @@
--- Documents and links of a project (spec §3 Projects, Notes/files). kind: URL (a web page, a Drive file or
--- folder: the file stays where it is, only its address is kept) or ROUTINE (target_id is a routine).
+-- Documents and links of a project (spec §3 Projects, Notes/files). CALENDAR_EVENT target_id stores only a
+-- stable event reference; Google event content remains local.
 CREATE TABLE project_link (
     id TEXT NOT NULL PRIMARY KEY,
     project_id TEXT NOT NULL REFERENCES project(id),
@@ -42,3 +42,18 @@ UPDATE project_link SET deleted_at = :deletedAt, updated_at = :updatedAt, versio
 
 selectIdsForProject:
 SELECT id FROM project_link WHERE project_id = ? AND deleted_at IS NULL;
+
+selectCalendarEventsForProject:
+SELECT id, target_id FROM project_link
+WHERE project_id = ? AND kind = 'CALENDAR_EVENT' AND deleted_at IS NULL
+ORDER BY position, created_at;
+
+selectCalendarEventLinks:
+SELECT id, project_id, target_id FROM project_link
+WHERE kind = 'CALENDAR_EVENT' AND target_id = ? AND deleted_at IS NULL
+ORDER BY updated_at DESC, id;
+
+moveCalendarEventLink:
+UPDATE project_link
+SET project_id = :project_id, position = :position, updated_at = :updated_at, version = version + 1
+WHERE id = :id;

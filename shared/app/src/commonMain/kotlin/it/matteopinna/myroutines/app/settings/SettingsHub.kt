@@ -102,6 +102,7 @@ import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsSection
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsSection
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplatesManager
@@ -163,6 +164,7 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
                 }
 
                 SettingsSection.CALENDAR -> {
+                    ConflictConfirmationSettingsSection()
                     CalendarSection()
                 }
 
@@ -305,6 +307,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
     return remember(
         sync,
         calendar,
+        calendarKeywords,
         appearance,
         home,
         overdue,

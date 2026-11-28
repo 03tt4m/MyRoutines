@@ -76,7 +76,7 @@ Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
     <string name="settings_templates_keywords">modelli template campi personalizzati formula calcolato scelta voto attività progetti</string>
     <string name="settings_sync">Account e sincronizzazione</string>
     <string name="settings_calendar">Google Calendar</string>
-    <string name="settings_calendar_keywords">google calendar calendario calendari agenda eventi appuntamenti collega scollega privacy planner occupato</string>
+    <string name="settings_calendar_keywords">google calendar calendario calendari agenda eventi appuntamenti collega scollega privacy planner occupato conflitto conflitti sovrapposizione sovrapposizioni orario orari</string>
     <string name="settings_sync_keywords">account google accesso login cloud firebase sincronizza sync dispositivi conflitti telefono pc esci</string>
     <string name="settings_backup_keywords">backup copia ripristino esporta csv dati</string>
     <string name="today_section_inbox">Inbox da smistare</string>

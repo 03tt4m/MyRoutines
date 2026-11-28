@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -97,6 +98,66 @@ class SqlCalendarRepositoriesTest {
             assertEquals(setOf(DayOfWeek.MONDAY), stored.recurrence.days)
             assertEquals("Europe/Rome", stored.timeZone.id)
             assertEquals(1L, database.syncOutboxQueries.countPending().executeAsOne())
+        }
+
+    @Test
+    fun projectEventSourceExpandsInternalSeriesWithStableReference() =
+        runTest {
+            val id = save(weekly)
+            val googleQueries = database.googleCalendarQueries
+            googleQueries.insertCalendar("work", "g-work", "Work", 0xFF4285F4, "owner", 0, 1, 1, 0, 0)
+            googleQueries.setCalendarOptions(1, 1, 1, "FULL", 0, "work")
+            val startAt = monday.atStartOfDayIn(rome).toEpochMilliseconds() + 12 * 60 * 60_000L
+            googleQueries.insertEvent(
+                "local-google",
+                "work",
+                "google-occurrence",
+                "\"1\"",
+                "Esame Google",
+                "",
+                "",
+                startAt,
+                startAt + 60 * 60_000L,
+                null,
+                null,
+                "Europe/Rome",
+                1,
+                null,
+                0,
+                1,
+                null,
+                null,
+                0,
+                0,
+            )
+            val source = SqlProjectCalendarEventSource(events, google)
+
+            val items =
+                source
+                    .observeBetween(monday, LocalDate(2026, 11, 16), rome)
+                    .first()
+
+            assertEquals(4, items.size)
+            assertEquals(
+                3,
+                items.count { it.reference == ProjectCalendarEventReference.internal(id) },
+            )
+            assertTrue(
+                items.any {
+                    it.reference == ProjectCalendarEventReference.google("g-work", "google-occurrence") &&
+                        it.title == "Esame Google"
+                },
+            )
+            assertEquals(
+                listOf(
+                    monday,
+                    LocalDate(2026, 11, 9),
+                    LocalDate(2026, 11, 16),
+                ),
+                items
+                    .filter { it.reference == ProjectCalendarEventReference.internal(id) }
+                    .map { it.start.date },
+            )
         }
 
     @Test

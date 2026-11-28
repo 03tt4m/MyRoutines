@@ -1,0 +1,1 @@
+- In Impostazioni > Google Calendar puoi regolare la copia degli eventi per categoria e progetto: la regola del progetto prevale su quella di categoria, mentre senza regole specifiche resta il comportamento attuale. La scelta si sincronizza tra dispositivi.

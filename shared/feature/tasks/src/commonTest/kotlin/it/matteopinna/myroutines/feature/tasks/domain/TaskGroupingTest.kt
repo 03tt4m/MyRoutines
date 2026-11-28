@@ -129,6 +129,39 @@ class TaskGroupingTest {
     }
 
     @Test
+    fun customFieldGroupsFollowValueOrderThenMissingAndClosed() {
+        val groups =
+            groupTasksBy(
+                listOf(
+                    task("ready"),
+                    task("done"),
+                    task("missing"),
+                    task("closed", state = TaskState.COMPLETED, completedAt = 1),
+                ),
+                today,
+                TaskGrouping.CUSTOM_FIELD,
+                customFieldGrouping =
+                    CustomFieldGrouping(
+                        fieldId = "status",
+                        valuesByTask = mapOf("ready" to "Ready", "done" to "Done", "closed" to "Ready"),
+                        valueOrder = listOf("Done", "Ready"),
+                    ),
+            )
+        assertEquals(
+            listOf(
+                GroupKey.ByCustomField("status", "Done"),
+                GroupKey.ByCustomField("status", "Ready"),
+                GroupKey.ByCustomField("status", null),
+                GroupKey.Closed,
+            ),
+            groups.map { it.key },
+        )
+        assertEquals(listOf("missing"), groups.ids()[GroupKey.ByCustomField("status", null)])
+        assertEquals(listOf("closed"), groups.ids()[GroupKey.Closed])
+        assertTrue(moveTargets(task("ready"), TaskGrouping.CUSTOM_FIELD).isEmpty())
+    }
+
+    @Test
     fun openTasksInAGroupAreOrderedByPriority() {
         val groups =
             groupTasksBy(

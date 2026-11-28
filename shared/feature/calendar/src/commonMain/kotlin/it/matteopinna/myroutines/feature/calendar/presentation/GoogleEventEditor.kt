@@ -110,8 +110,11 @@ internal fun GoogleEventEditor(
     val stored by viewModel.stored.collectAsStateWithLifecycle()
     val calendars by viewModel.calendars.collectAsStateWithLifecycle()
     val targetCalendar by viewModel.targetCalendar.collectAsStateWithLifecycle()
+    val projects by viewModel.projects.collectAsStateWithLifecycle()
+    val projectId by viewModel.projectId.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
+    val conflictConfirmationPolicy by viewModel.conflictConfirmationPolicy.collectAsStateWithLifecycle()
     var asking by remember { mutableStateOf<GuestAction?>(null) }
     var confirming by remember { mutableStateOf(false) }
     val current = draft
@@ -143,7 +146,13 @@ internal fun GoogleEventEditor(
             }
             if (editable) {
                 Button(
-                    onClick = { if (conflicts.serious) confirming = true else saveOrAskGuests() },
+                    onClick = {
+                        if (conflictConfirmationPolicy.requiresConfirmation(conflicts)) {
+                            confirming = true
+                        } else {
+                            saveOrAskGuests()
+                        }
+                    },
                     enabled = current != null,
                 ) { Text(stringResource(Res.string.save)) }
             }
@@ -163,6 +172,10 @@ internal fun GoogleEventEditor(
             SourceLine(event.calendar)
         }
 
+        if (event?.projectReference != null) {
+            ProjectSelector(projects, projectId, viewModel::setProject)
+        }
+
         when {
             current == null -> {
                 Unit
@@ -179,7 +192,7 @@ internal fun GoogleEventEditor(
     }
 
     if (confirming) {
-        ConflictConfirmDialog(conflicts, onDismiss = { confirming = false }) {
+        ConflictConfirmDialog(conflicts, conflictConfirmationPolicy, onDismiss = { confirming = false }) {
             confirming = false
             saveOrAskGuests()
         }

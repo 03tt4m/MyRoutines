@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
@@ -186,6 +187,83 @@ class SqlProjectDetailsRepositoryTest {
             val kept = assertNotNull(tasks.observeTask(task).first())
             assertNull(kept.projectId)
             assertNull(kept.milestoneId)
+        }
+
+    @Test
+    fun calendarLinksSyncOnlyReferencesMoveBetweenProjectsAndDoNotDeleteEvents() =
+        runTest {
+            val projectId = ok(projects.save(Project(id = "", name = "Tesi")))
+            val anotherProjectId = ok(projects.save(Project(id = "", name = "Ricerca")))
+            val eventId = "internal-event"
+            driver.execute(
+                null,
+                "INSERT INTO calendar_event (id, title, start_date, end_date, time_zone, created_at, updated_at) " +
+                    "VALUES ('$eventId', 'Colloquio', '2026-11-26', '2026-11-26', 'UTC', 1, 1)",
+                0,
+            )
+            database.googleCalendarQueries.insertCalendar(
+                "local-calendar",
+                "calendar@example.com",
+                "Personale",
+                0,
+                "owner",
+                0,
+                1,
+                1,
+                1,
+                1,
+            )
+            database.googleCalendarQueries.insertEvent(
+                "local-google-event",
+                "local-calendar",
+                "google-event",
+                "\"1\"",
+                "Riunione",
+                "",
+                "",
+                1,
+                2,
+                null,
+                null,
+                "UTC",
+                1,
+                null,
+                0,
+                1,
+                null,
+                null,
+                1,
+                1,
+            )
+            val internalReference = ProjectCalendarEventReference.internal(eventId)
+            val googleReference = ProjectCalendarEventReference.google("calendar@example.com", "google-event")
+
+            ok(details.setProject(internalReference, projectId))
+            ok(details.setProject(googleReference, projectId))
+
+            val initialLinks = details.observeProjectEventLinks(projectId).first()
+            assertEquals(setOf(internalReference, googleReference), initialLinks.map { it.reference }.toSet())
+            val googleLink = initialLinks.single { it.reference == googleReference }
+            val stored = database.projectLinkQueries.selectById(googleLink.id).executeAsOne()
+            assertEquals(ProjectLinkKind.CALENDAR_EVENT.name, stored.kind)
+            assertEquals("Evento del calendario", stored.title)
+            assertEquals(googleReference.encode(), stored.target_id)
+            assertEquals(projectId, details.observeProjectId(internalReference).first())
+
+            ok(details.setProject(internalReference, anotherProjectId))
+            assertTrue(details.observeProjectEventLinks(projectId).first().none { it.reference == internalReference })
+            assertEquals(
+                internalReference,
+                details.observeProjectEventLinks(anotherProjectId).first().single().reference,
+            )
+
+            ok(projects.delete(projectId))
+
+            assertTrue(details.observeProjectEventLinks(projectId).first().isEmpty())
+            assertEquals(anotherProjectId, details.observeProjectId(internalReference).first())
+            assertNull(database.calendarEventQueries.selectById(eventId).executeAsOne().deleted_at)
+            assertNotNull(database.googleCalendarQueries.selectGoogleEvent("local-google-event").executeAsOneOrNull())
+            assertTrue(initialLinks.map { it.id }.all { it in queued(SyncPayloads.PROJECT_LINK) })
         }
 
     @Test

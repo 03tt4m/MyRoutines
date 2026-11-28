@@ -133,6 +133,9 @@ interface CustomFieldRepository {
     /** Stored values of a task or project: field id to value. */
     fun observeValues(entityId: String): Flow<Map<String, String>>
 
+    /** Stored values of live top-level tasks, grouped by task id and then field id. */
+    fun observeTaskValues(): Flow<Map<String, Map<String, String>>>
+
     /** Sets a value already in stored form ([FieldValues.normalize]); "" clears it. */
     suspend fun setValue(fieldId: String, entityId: String, value: String): Outcome<Unit>
 
@@ -143,6 +146,9 @@ interface CustomFieldRepository {
 /** Reusable task and project templates (spec §3 Templates/custom fields). */
 interface TemplateRepository {
     fun observe(kind: TemplateKind): Flow<List<ItemTemplate>>
+
+    /** Creates a minimal template without copying an existing task or project. */
+    suspend fun createBlank(kind: TemplateKind, name: String, description: String = ""): Outcome<String>
 
     /** Copies the task, with checklist, subtasks, recurrence, reminders, tags and custom values. */
     suspend fun saveTask(taskId: String, name: String, description: String = ""): Outcome<String>

@@ -43,6 +43,7 @@ object CopySettings {
     const val CALENDAR = "google_calendar.copy_calendar"
     const val BLOCKS = "google_calendar.copy_blocks"
     const val ROUTINES = "google_calendar.copy_routines"
+    const val RULES = "google_calendar.copy_rules"
 
     /** Device ids, comma separated: the first is the primary. */
     const val ORDER = "google_calendar.copy_order"
@@ -52,7 +53,7 @@ object CopySettings {
     const val CLEANUP = "google_calendar.copy_cleanup"
 
     const val DEFAULT_TIMEOUT_HOURS = 24
-    val keys = setOf(CALENDAR, BLOCKS, ROUTINES, ORDER, TIMEOUT_HOURS, CLEANUP)
+    val keys = setOf(CALENDAR, BLOCKS, ROUTINES, RULES, ORDER, TIMEOUT_HOURS, CLEANUP)
 }
 
 /** What one copy pass did. */
@@ -132,9 +133,16 @@ internal class GoogleCopier(
 
     private suspend fun copyTo(target: String, writable: Set<String>): CopyReport {
         val blocks = settings.observe(CopySettings.BLOCKS).first() == "1"
+        val rules = CopyRulePreferences.decode(settings.observe(CopySettings.RULES).first())
         var report = CopyReport()
         queries.selectCopyCandidates().executeAsList().forEach { row ->
-            val copy = if (row.deleted_at == null) EventCopies.copyOf(row.source(), target, blocks) else null
+            val source = row.source()
+            val copy =
+                if (row.deleted_at == null && rules.shouldCopy(source)) {
+                    EventCopies.copyOf(source, target, blocks)
+                } else {
+                    null
+                }
             val current = row.copy_calendar_id
             report =
                 when {
@@ -286,6 +294,9 @@ internal class GoogleCopier(
             days = repeat_days,
             until = repeat_until,
             excludedDates = excluded_dates,
+            projectIds = listOfNotNull(calendar_project_id.takeIf(String::isNotBlank), task_project_id).toSet(),
+            categoryIds =
+                listOfNotNull(calendar_project_category_id, task_category_id, task_project_category_id).toSet(),
         )
 
     private fun SelectRoutineCopyCandidates.routineCopy(target: String): EventCopy? {

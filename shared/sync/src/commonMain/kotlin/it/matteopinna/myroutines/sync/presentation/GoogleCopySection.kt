@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -45,6 +48,18 @@ import it.matteopinna.myroutines.sync.resources.copy_remove
 import it.matteopinna.myroutines.sync.resources.copy_remove_text
 import it.matteopinna.myroutines.sync.resources.copy_remove_title
 import it.matteopinna.myroutines.sync.resources.copy_routines
+import it.matteopinna.myroutines.sync.resources.copy_rule_categories
+import it.matteopinna.myroutines.sync.resources.copy_rule_close
+import it.matteopinna.myroutines.sync.resources.copy_rule_dialog_hint
+import it.matteopinna.myroutines.sync.resources.copy_rule_dialog_title
+import it.matteopinna.myroutines.sync.resources.copy_rule_follow
+import it.matteopinna.myroutines.sync.resources.copy_rule_global
+import it.matteopinna.myroutines.sync.resources.copy_rule_none_categories
+import it.matteopinna.myroutines.sync.resources.copy_rule_none_projects
+import it.matteopinna.myroutines.sync.resources.copy_rule_projects
+import it.matteopinna.myroutines.sync.resources.copy_rule_rules
+import it.matteopinna.myroutines.sync.resources.copy_rule_skip
+import it.matteopinna.myroutines.sync.resources.copy_rule_yes
 import it.matteopinna.myroutines.sync.resources.copy_timeout
 import it.matteopinna.myroutines.sync.resources.copy_title
 import it.matteopinna.myroutines.sync.resources.copy_up
@@ -61,6 +76,7 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
     val viewModel = koinViewModel<GoogleCopyViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
+    var editRules by rememberSaveable { mutableStateOf(false) }
     val destinations = calendars.filter { it.access_role == "owner" || it.access_role == "writer" }
 
     Text(
@@ -101,6 +117,9 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
                 )
                 Switch(checked = state.routines, onCheckedChange = viewModel::setRoutines)
             }
+            TextButton(onClick = { editRules = true }) {
+                Text(stringResource(Res.string.copy_rule_rules))
+            }
         }
         if (state.copies > 0) Hint(stringResource(Res.string.copy_count, state.copies.toInt()))
         if (state.cleaning) Hint(stringResource(Res.string.copy_cleaning))
@@ -139,6 +158,15 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
         }
     }
 
+    if (editRules && state.calendarId.isNotBlank()) {
+        CopyRulesDialog(
+            state = state,
+            onCategoryRule = viewModel::setCategoryRule,
+            onProjectRule = viewModel::setProjectRule,
+            onDismiss = { editRules = false },
+        )
+    }
+
     if (confirmRemove) {
         AlertDialog(
             onDismissRequest = { confirmRemove = false },
@@ -154,6 +182,87 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
                 TextButton(onClick = { confirmRemove = false }) { Text(stringResource(Res.string.sync_cancel)) }
             },
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CopyRulesDialog(
+    state: CopyState,
+    onCategoryRule: (String, Boolean?) -> Unit,
+    onProjectRule: (String, Boolean?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.copy_rule_dialog_title)) },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(stringResource(Res.string.copy_rule_dialog_hint))
+                Text(stringResource(Res.string.copy_rule_categories), style = MaterialTheme.typography.titleSmall)
+                if (state.categories.isEmpty()) {
+                    Hint(stringResource(Res.string.copy_rule_none_categories))
+                } else {
+                    state.categories.forEach { category ->
+                        CopyRuleRow(
+                            title = category.name,
+                            value = state.categoryRules[category.id],
+                            followLabel = stringResource(Res.string.copy_rule_global),
+                            onChange = { onCategoryRule(category.id, it) },
+                        )
+                    }
+                }
+                Text(stringResource(Res.string.copy_rule_projects), style = MaterialTheme.typography.titleSmall)
+                if (state.projects.isEmpty()) {
+                    Hint(stringResource(Res.string.copy_rule_none_projects))
+                } else {
+                    state.projects.forEach { project ->
+                        CopyRuleRow(
+                            title = listOfNotNull(project.name, project.categoryName).joinToString(" · "),
+                            value = state.projectRules[project.id],
+                            followLabel = stringResource(Res.string.copy_rule_follow),
+                            onChange = { onProjectRule(project.id, it) },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.copy_rule_close)) }
+        },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CopyRuleRow(
+    title: String,
+    value: Boolean?,
+    followLabel: String,
+    onChange: (Boolean?) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            FilterChip(
+                selected = value == null,
+                onClick = { onChange(null) },
+                label = { Text(followLabel) },
+            )
+            FilterChip(
+                selected = value == true,
+                onClick = { onChange(true) },
+                label = { Text(stringResource(Res.string.copy_rule_yes)) },
+            )
+            FilterChip(
+                selected = value == false,
+                onClick = { onChange(false) },
+                label = { Text(stringResource(Res.string.copy_rule_skip)) },
+            )
+        }
     }
 }
 

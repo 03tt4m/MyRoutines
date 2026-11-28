@@ -24,6 +24,13 @@ Stato: accettato (2026-11-26)
 - Riepilogo giornaliero dei ritardi: `OverdueSource` (implementato dalle attività) e `reminders.overdue_minute` (per dispositivo, spento di default). Il motore dei promemoria lo consegna una volta al giorno con chiave `overdue@data`, solo se c'è qualcosa in ritardo.
 - Proposta di ripianificazione nel Planner: le attività in ritardo (scadenza passata o giorno pianificato passato) che non entrano nel giorno vanno, nell'ordine del punteggio, nel primo dei 7 giorni successivi in cui il Planner le farebbe stare senza scalzare le attività di quel giorno. Usa la disponibilità del giorno mostrato e gli impegni reali dei giorni dopo. Applicata solo su richiesta: giorno pianificato sempre, scadenza solo se flessibile (`TaskSync.reschedule`, che conserva `original_due_date`).
 
+## Orizzonte per le serie contate dal completamento (2026-11-28, decisione Matteo)
+
+- `horizon_days` vale anche per `COMPLETION`: la finestra mobile genera più occorrenze future e si aggiorna con la manutenzione giornaliera.
+- Dopo ogni chiusura, `next_date` riparte dalla data effettiva. Si eliminano con tombstone solo le occorrenze future ancora `TODO` e non modificate (`version = 1`); quelle ritoccate e quelle già chiuse restano. Il contatore `generated` diminuisce per le righe ritirate.
+- Se la data calcolata è già occupata da un'occorrenza conservata, il cursore avanza senza creare un duplicato. `max_count`, cursore, tombstone e outbox restano aggiornati nella transazione chiamante; il limite di 62 creazioni per passata non cambia.
+- Nessuna migrazione o modifica al payload/schema di sync: si usano i campi e le operazioni già presenti. Un client precedente può sincronizzare queste righe ma, finché non viene aggiornato, continua a generare una sola occorrenza per volta sulle serie `COMPLETION`.
+
 ## Operatore delle dipendenze (2026-11-28, migrazione 23)
 
 - Le dipendenze obbligatorie di un'attività si possono combinare con `AND` (tutte chiuse, comportamento predefinito e compatibile) oppure `OR` (ne basta una chiusa). L'operatore è unico per l'insieme delle dipendenze dell'attività, si sincronizza nel payload di ogni legame e viene applicato sia nel blocco del Planner sia nell'avviso al completamento.
@@ -33,4 +40,4 @@ Stato: accettato (2026-11-26)
 
 ## Rimandato
 
-Ricorrenze condizionali e regole composte, dipendenze condizionali, occorrenze generate in anticipo per le serie dal completamento.
+Ricorrenze condizionali e regole composte, dipendenze condizionali.

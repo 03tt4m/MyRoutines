@@ -1,10 +1,13 @@
 package it.matteopinna.myroutines.feature.calendar.di
 
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
+import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.data.EventReminderSource
 import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
 import it.matteopinna.myroutines.feature.calendar.data.SqlEventRepository
 import it.matteopinna.myroutines.feature.calendar.data.SqlGoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.data.SqlPlannerSource
+import it.matteopinna.myroutines.feature.calendar.data.SqlProjectCalendarEventSource
 import it.matteopinna.myroutines.feature.calendar.data.SqlReviewRepository
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
@@ -19,6 +22,7 @@ import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewMo
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsViewModel
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -29,7 +33,9 @@ import org.koin.dsl.module
 val calendarModule =
     module {
         single<EventRepository> { SqlEventRepository(get(), get(), get(), get(), get(), get()) }
+        single { ConflictConfirmationSettings(get()) }
         single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get()) }
+        single<ProjectCalendarEventSource> { SqlProjectCalendarEventSource(get(), get()) }
         single { SqlCalendarFeed(get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class
         single<PlannerSource> { SqlPlannerSource(get(), get(), get(), get()) }
@@ -39,10 +45,35 @@ val calendarModule =
         viewModelOf(::DayReviewViewModel)
         viewModelOf(::WeekPlanViewModel)
         viewModelOf(::TodayEventsViewModel)
+        viewModelOf(::ConflictConfirmationSettingsViewModel)
         viewModel { (eventId: String, occurrence: String, newStart: String) ->
-            EventEditorViewModel(eventId, occurrence, newStart, get(), get(), get(), get(), get(), get(), get())
+            EventEditorViewModel(
+                eventId = eventId,
+                occurrence = occurrence,
+                newStart = newStart,
+                events = get(),
+                targets = get(),
+                feed = get(),
+                planner = get(),
+                clock = get(),
+                reminderRepository = get(),
+                reminderSettings = get(),
+                projectLinks = get(),
+                conflictConfirmationSettings = get(),
+            )
         }
         viewModel { (eventId: String, calendarId: String, newStart: String) ->
-            GoogleEventEditorViewModel(eventId, calendarId, newStart, get(), get(), get(), get(), get())
+            GoogleEventEditorViewModel(
+                eventId = eventId,
+                newCalendarId = calendarId,
+                newStart = newStart,
+                repository = get(),
+                events = get(),
+                feed = get(),
+                planner = get(),
+                clock = get(),
+                projectLinks = get(),
+                conflictConfirmationSettings = get(),
+            )
         }
     }

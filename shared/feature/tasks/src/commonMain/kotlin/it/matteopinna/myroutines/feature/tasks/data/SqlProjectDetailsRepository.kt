@@ -6,6 +6,11 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.core.project.ProjectCalendarSource
+import it.matteopinna.myroutines.core.project.ProjectCalendarLink
+import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
+import it.matteopinna.myroutines.core.project.ProjectCalendarProject
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -36,7 +41,8 @@ internal class SqlProjectDetailsRepository(
     private val ids: IdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
-) : ProjectDetailsRepository {
+) : ProjectDetailsRepository,
+    ProjectCalendarLinkRepository {
     private val milestones = database.projectMilestoneQueries
     private val links = database.projectLinkQueries
 
@@ -131,6 +137,80 @@ internal class SqlProjectDetailsRepository(
                 )
             }
         }
+
+    override fun observeProjects(): Flow<List<ProjectCalendarProject>> =
+        database.projectQueries
+            .selectAll()
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.map { ProjectCalendarProject(it.id, it.name) } }
+
+    override fun observeProjectEventLinks(projectId: String): Flow<List<ProjectCalendarLink>> =
+        links.selectCalendarEventsForProject(projectId).asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.mapNotNull { row ->
+                row.target_id?.let(ProjectCalendarEventReference::decode)?.let { ProjectCalendarLink(row.id, it) }
+            }
+        }
+
+    override fun observeProjectId(reference: ProjectCalendarEventReference): Flow<String?> =
+        links
+            .selectCalendarEventLinks(reference.encode())
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.firstOrNull()?.project_id }
+
+    override suspend fun setProject(
+        reference: ProjectCalendarEventReference,
+        projectId: String?,
+    ): Outcome<Unit> {
+        if (reference.eventId.isBlank() ||
+            (reference.source == ProjectCalendarSource.GOOGLE && reference.calendarId.isNullOrBlank())
+        ) {
+            return Outcome.Failure(AppError.Validation("event", "Invalid calendar event reference"))
+        }
+        if (projectId != null) {
+            val project = database.projectQueries.selectById(projectId).executeAsOneOrNull()
+            if (project == null || project.deleted_at != null) {
+                return Outcome.Failure(AppError.Validation("project", "Project not found"))
+            }
+        }
+        return database.write(dispatchers) {
+            val now = now()
+            val existing = links.selectCalendarEventLinks(reference.encode()).executeAsList()
+            if (projectId == null) {
+                existing.forEach { row ->
+                    links.setDeleted(deletedAt = now, updatedAt = now, id = row.id)
+                    recordLink(row.id)
+                }
+            } else {
+                val current = existing.firstOrNull()
+                if (current == null) {
+                    insertLinkRow(
+                        projectId,
+                        ProjectLinkKind.CALENDAR_EVENT,
+                        CALENDAR_EVENT_LINK_TITLE,
+                        url = null,
+                        targetId = reference.encode(),
+                        now = now,
+                    )
+                } else {
+                    if (current.project_id != projectId) {
+                        links.moveCalendarEventLink(
+                            project_id = projectId,
+                            position = links.maxPosition(projectId).executeAsOne() + 1,
+                            updated_at = now,
+                            id = current.id,
+                        )
+                        recordLink(current.id)
+                    }
+                    existing.drop(1).forEach { duplicate ->
+                        links.setDeleted(deletedAt = now, updatedAt = now, id = duplicate.id)
+                        recordLink(duplicate.id)
+                    }
+                }
+            }
+        }
+    }
 
     override suspend fun addUrl(projectId: String, title: String, url: String): Outcome<String> =
         insertLink(projectId, ProjectLinkKind.URL, title, url, targetId = null)
@@ -341,6 +421,10 @@ internal class SqlProjectDetailsRepository(
     }
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
+
+    private companion object {
+        const val CALENDAR_EVENT_LINK_TITLE = "Evento del calendario"
+    }
 }
 
 private const val MS_PER_MINUTE = 60_000L

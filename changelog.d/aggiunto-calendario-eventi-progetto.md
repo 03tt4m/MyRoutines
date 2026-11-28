@@ -1,0 +1,1 @@
+- Nel Calendario di un progetto puoi collegare eventi MyRoutines e singole occorrenze Google, anche dall'editor. Scollegarli o eliminare il progetto non elimina gli eventi; per Google si sincronizza solo il riferimento, non i dettagli.

@@ -1,6 +1,6 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-11-27. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-11-28. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
 Segna una prova solo dopo averla eseguita (`[x]` ok, `[!]` problema) e annota sotto dispositivo, versione e risultato. Le caselle vuote indicano che l'esito non è registrato qui.
 
@@ -69,6 +69,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Step 2f trascinamento: in Bacheca (Priorità, Progetto, Stato) pressione lunga su una scheda e rilascio su un'altra colonna la sposta con Annulla, la colonna di arrivo si evidenzia, ai bordi la bacheca scorre; in Chiuse completa; con Data e Durata non trascina; con selezione attiva non trascina; in Timeline il trascinamento laterale di una barra sposta pianificata e scadenza insieme con Annulla, le scadenze rigide e le chiuse non si muovono; provato con dito su Android e mouse su Windows.
 - [ ] Step 2e viste salvate: Salva vista con un nome, il chip rimette vista, filtri, posto, energia, raggruppamento e disposizione; chip evidenziato quando la vista è quella attuale; crocetta elimina con Annulla che la rimette al suo posto; stesso nome aggiorna; dopo la sync l'altro dispositivo vede le viste; progetto eliminato → la vista mostra tutto.
 - [ ] Step 13b: "Il secondo giovedì" e "L'ultimo venerdì" scelti in base alla data nell'editor; mese senza quinto giovedì → ultimo.
+- [ ] Step 13b: serie contata dal completamento con Crea in anticipo: le occorrenze entrano nella finestra scelta e la finestra avanza ogni giorno; chiudendo in anticipo o in ritardo, le future non modificate si riallineano, quelle ritoccate restano senza date duplicate; dopo la sync, controlla il risultato su un secondo dispositivo.
 - [ ] Step 19 A: tieni premuto → selezione multipla; azioni di gruppo con conteggio e Annulla; swipe (completa/riapri, elimina).
 - [ ] Step 19 W: Ctrl+A, Canc, Esc, Ctrl+Z.
 
@@ -77,9 +78,11 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Progetti completi: le sette sezioni compaiono solo dopo Salva; Tappe: aggiungi, cambia data, segna raggiunta e riapri, elimina (le attività restano senza tappa); Attività raggruppate per tappa con il campo sotto ogni tappa; Bacheca e timeline apre Attività filtrata sul progetto.
 - [ ] Progetti, Tappa nell'editor dell'attività: compare solo con un progetto che ha tappe, cambiando progetto si toglie.
 - [ ] Progetti, Calendario (cambio mese, giorno con tappa, scadenze e pianificate), Registro (voci per giorno), Analisi (8 settimane), Documenti: link a Drive aperto nel browser (A e W), indirizzo non valido rifiutato, routine collegata, obiettivo collegato visibile.
-- [ ] Progetti su due dispositivi: tappe, link e tappa delle attività arrivano con la sync; eliminando il progetto spariscono anche sull'altro.
+- [ ] Progetti, Calendario: collega una serie MyRoutines e verifica le occorrenze nei giorni del mese; collega una singola occorrenza Google e verifica che le altre restino scollegate; scollega dal progetto e controlla che gli eventi restino nel calendario. Dall'editor di un evento MyRoutines e di un Google già importato assegna e rimuovi il progetto.
+- [ ] Progetti su due dispositivi: tappe, link, riferimenti agli eventi e tappa delle attività arrivano con la sync; per Google arrivano solo i riferimenti e i dettagli restano nella cache locale; eliminando il progetto i collegamenti spariscono anche sull'altro dispositivo ma gli eventi restano nel calendario.
 - [ ] Step 5d, campi personalizzati: in Impostazioni > Modelli e campi crea un campo per tipo (testo, numero con virgola, sì o no, data, data e ora, scelta, voto, durata, percentuale, calcolato con {Nome}, collegamento); compilali in un'attività e in un progetto, valore non valido segnato in rosso, calcolato che si aggiorna, tipo non modificabile dopo, eliminazione con conferma.
 - [ ] Step 5d, modelli: Salva come modello da un'attività con checklist, sotto-attività, ripetizione, promemoria e scadenza tra 3 giorni; Da modello in Attività (anche filtrata su un progetto) crea la copia con le date spostate e la apre. Da un progetto con tappe e attività: Da modello nell'elenco con nome e inizio diverso, tappe e scadenze spostate.
+- [ ] Step 5d, modelli da zero: in Impostazioni > Modelli e campi crea un modello di attività e uno di progetto senza sorgente; il primo crea un'attività col nome del modello, il secondo un progetto vuoto col nome e la data scelti. Rinomina i modelli e verifica che gli elementi già creati restino indipendenti.
 - [ ] Step 5d, progetti annidati, tag e storico: Dentro il progetto (niente cicli, messaggio), elenco rientrato, Sottoprogetti nella Panoramica, eliminazione del genitore (i figli salgono); tag sul progetto; Storico con creazione, rinomina, stato, tappe e attività completate.
 - [ ] Step 5d su due dispositivi: campi, valori, modelli, tag dei progetti, storico e sottoprogetti arrivano con la sync.
 
@@ -93,7 +96,8 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Viste Giorno/3 giorni/Settimana/Mese/Agenda; filtri livelli.
 - [ ] Evento ripetuto: Solo questo / Questo e successivi / Tutti.
 - [ ] Step 19: trascina eventi e blocchi (A dito, W mouse); W Alt+frecce; Annulla.
-- [ ] Step 6b: editor evento sopra un evento Google o un appuntamento: riga rossa, orari liberi proposti (un tocco sposta l'evento), conferma Salva lo stesso; sopra un blocco o una routine solo riga gialla e nessuna conferma.
+- [ ] Step 6b: editor evento sopra un evento Google o un appuntamento: riga rossa, orari liberi proposti (un tocco sposta l'evento), conferma Salva lo stesso con Solo gravi; sopra un blocco o una routine solo riga gialla e nessuna conferma con la modalità predefinita.
+- [ ] Conferma sovrapposizioni: prova Solo gravi (predefinito), Tutte e Nessuna negli editor interni e Google; gli avvisi restano sempre visibili. Dopo la sync, verifica che la scelta sia la stessa sull'altro dispositivo.
 - [ ] Step 6c: trascina un blocco sopra un appuntamento (Calendario e Planner): avviso "Spostato sopra un impegno" con Annulla; trascinato in un orario libero resta "Evento spostato".
 - [ ] Step 9d: scheda blocco di un obiettivo: Segna come fatto una volta sola per occorrenza; cambiando tipo il legame si perde.
 - [ ] Google Calendar: vedi §11.
@@ -242,6 +246,9 @@ Per dispositivo; prova su **A firmato** e su **W**.
 
 ### Copia su Google (22e)
 - [ ] Scegli calendario in Copia su Google; evento settimanale con un giorno tolto → su Google ripetizione e giorno escluso corretti, niente promemoria Google, nessun doppione nell'app.
+- [ ] Imposta Non copiare su una categoria collegata all'attività o al progetto → i relativi eventi non vengono copiati e le copie già presenti vengono rimosse; senza regole resta il comportamento globale.
+- [ ] Escludi una categoria e imposta Copia sul progetto specifico → il progetto prevale; imposta poi Non copiare sul progetto → prevale l'esclusione. Verifica eventi collegati al progetto e all'attività.
+- [ ] Cambia categoria dell'attività/progetto o collega e scollega un evento a un progetto → la copia Google si aggiorna senza modificare l'evento interno. Verifica che le regole siano uguali su un secondo dispositivo.
 - [ ] Modifica e cancella → su Google si aggiorna.
 - [ ] Modifica/cancella la copia su Google → alla modifica successiva nell'app torna come nell'app (un solo verso).
 - [ ] Copia anche i blocchi: i blocchi compaiono. Margini e spostamenti non si copiano.

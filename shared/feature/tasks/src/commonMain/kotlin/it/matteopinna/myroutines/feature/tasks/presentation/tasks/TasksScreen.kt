@@ -22,6 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -59,6 +61,9 @@ import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.designsystem.theme.itemMotion
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
+import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
+import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
+import it.matteopinna.myroutines.feature.tasks.domain.FieldValues
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.Task
@@ -72,6 +77,9 @@ import it.matteopinna.myroutines.feature.tasks.presentation.templates.FromTempla
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateMenu
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.action_select
+import it.matteopinna.myroutines.feature.tasks.resources.custom_field_filter_all
+import it.matteopinna.myroutines.feature.tasks.resources.custom_field_filter_no
+import it.matteopinna.myroutines.feature.tasks.resources.custom_field_filter_yes
 import it.matteopinna.myroutines.feature.tasks.resources.editor_select_hint
 import it.matteopinna.myroutines.feature.tasks.resources.filter_all
 import it.matteopinna.myroutines.feature.tasks.resources.section_asap
@@ -156,7 +164,9 @@ fun TasksScreen(
                 onFilter = viewModel::setFilter,
                 onView = viewModel::setView,
                 onFit = viewModel::setFit,
+                onCustomFieldFilters = viewModel::setCustomFieldFilters,
                 onGrouping = viewModel::setGrouping,
+                onCustomFieldGrouping = viewModel::setCustomFieldGrouping,
                 onLayout = viewModel::setLayout,
                 onMove = viewModel::move,
                 onPick = viewModel::toggleSelected,
@@ -244,7 +254,9 @@ private fun TaskList(
     onFilter: (TaskFilter?) -> Unit,
     onView: (TaskView) -> Unit,
     onFit: (FitFilter) -> Unit,
+    onCustomFieldFilters: (CustomFieldFilters) -> Unit,
     onGrouping: (TaskGrouping) -> Unit,
+    onCustomFieldGrouping: (String) -> Unit,
     onLayout: (TaskLayout) -> Unit,
     onMove: (Task, GroupKey) -> Unit,
     onPick: (Task) -> Unit,
@@ -295,7 +307,9 @@ private fun TaskList(
             onFilter = onFilter,
             onView = onView,
             onFit = onFit,
+            onCustomFieldFilters = onCustomFieldFilters,
             onGrouping = onGrouping,
+            onCustomFieldGrouping = onCustomFieldGrouping,
             onLayout = onLayout,
             onMove = onMove,
             onPick = onPick,
@@ -336,7 +350,9 @@ private fun TaskListContent(
     onFilter: (TaskFilter?) -> Unit,
     onView: (TaskView) -> Unit,
     onFit: (FitFilter) -> Unit,
+    onCustomFieldFilters: (CustomFieldFilters) -> Unit,
     onGrouping: (TaskGrouping) -> Unit,
+    onCustomFieldGrouping: (String) -> Unit,
     onLayout: (TaskLayout) -> Unit,
     onMove: (Task, GroupKey) -> Unit,
     onPick: (Task) -> Unit,
@@ -353,7 +369,17 @@ private fun TaskListContent(
             title,
             state,
             onAdd,
-            HeaderActions(onView, onFilter, onFit, onGrouping, onLayout, onStartSelecting, templateMenu),
+            HeaderActions(
+                onView,
+                onFilter,
+                onFit,
+                onCustomFieldFilters,
+                onGrouping,
+                onCustomFieldGrouping,
+                onLayout,
+                onStartSelecting,
+                templateMenu,
+            ),
             savedViewActions,
         )
     }
@@ -408,7 +434,10 @@ private fun TaskListContent(
             else -> {
                 state.groups.forEach { group ->
                     item(key = "section-${group.key}") {
-                        SectionHeader(text = groupTitle(group.key, state.projectNames), color = groupColor(group.key))
+                        SectionHeader(
+                            text = groupTitle(group.key, state.projectNames, state.customFieldChoices),
+                            color = groupColor(group.key),
+                        )
                     }
                     items(group.tasks, key = { it.id }) { task ->
                         SwipeActionRow(
@@ -446,7 +475,9 @@ private class HeaderActions(
     val onView: (TaskView) -> Unit,
     val onFilter: (TaskFilter?) -> Unit,
     val onFit: (FitFilter) -> Unit,
+    val onCustomFieldFilters: (CustomFieldFilters) -> Unit,
     val onGrouping: (TaskGrouping) -> Unit,
+    val onCustomFieldGrouping: (String) -> Unit,
     val onLayout: (TaskLayout) -> Unit,
     val onStartSelecting: () -> Unit,
     val templateMenu: TemplateMenu,
@@ -481,8 +512,19 @@ private fun ListHeader(
         if (state != null && state.hasTasks) ViewRow(state.view, actions.onView)
         if (state != null) FilterRow(state, actions.onFilter)
         if (state != null) FitRow(state, actions.onFit)
+        if (state != null) {
+            CustomFieldFilterRow(state.customFieldChoices, state.customFieldFilters, actions.onCustomFieldFilters)
+        }
         if (state != null && state.hasTasks) {
-            DisplayRow(state.grouping, state.layout, actions.onGrouping, actions.onLayout)
+            DisplayRow(
+                grouping = state.grouping,
+                layout = state.layout,
+                customFieldChoices = state.customFieldChoices,
+                customFieldGroupingId = state.customFieldGroupingId,
+                onGrouping = actions.onGrouping,
+                onCustomFieldGrouping = actions.onCustomFieldGrouping,
+                onLayout = actions.onLayout,
+            )
         }
         Spacer(Modifier.height(AppTheme.spacing.cardGap))
     }
@@ -585,3 +627,78 @@ private fun FitRow(state: TasksUiState, onFit: (FitFilter) -> Unit) {
         }
     }
 }
+
+/** Custom field filters combine with each other and the other list filters. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CustomFieldFilterRow(
+    choices: List<TaskCustomFieldChoices>,
+    selected: CustomFieldFilters,
+    onFilter: (CustomFieldFilters) -> Unit,
+) {
+    if (choices.isEmpty()) return
+    FlowRow(
+        modifier = Modifier.padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        choices.forEach { choice ->
+            val field = choice.field
+            val selectedValue = selected.selected[field.id]
+            val selectedOption = choice.options.firstOrNull { it.value == selectedValue }
+            var expanded by rememberSaveable(field.id) { mutableStateOf(false) }
+            Box {
+                FilterChip(
+                    selected = selectedOption != null,
+                    onClick = { expanded = true },
+                    label = {
+                        Text(
+                            if (selectedOption == null) {
+                                field.name
+                            } else {
+                                "${field.name}: ${filterOptionLabel(field.kind, selectedOption)}"
+                            },
+                        )
+                    },
+                )
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.custom_field_filter_all)) },
+                        onClick = {
+                            expanded = false
+                            onFilter(selected.select(field.id, null))
+                        },
+                    )
+                    choice.options.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(filterOptionLabel(field.kind, option)) },
+                            onClick = {
+                                expanded = false
+                                onFilter(selected.select(field.id, option.value))
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun filterOptionLabel(
+    kind: FieldKind,
+    option: TaskCustomFieldOption,
+): String =
+    when {
+        kind == FieldKind.BOOLEAN && option.value == FieldValues.TRUE -> {
+            stringResource(Res.string.custom_field_filter_yes)
+        }
+
+        kind == FieldKind.BOOLEAN && option.value == FieldValues.FALSE -> {
+            stringResource(Res.string.custom_field_filter_no)
+        }
+
+        else -> {
+            option.label
+        }
+    }

@@ -14,12 +14,20 @@ import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.feature.tasks.data.TaskListSettings
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.BatchPreview
+import it.matteopinna.myroutines.feature.tasks.domain.CustomField
+import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
+import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldGrouping
+import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
+import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
+import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
+import it.matteopinna.myroutines.feature.tasks.domain.FieldValues
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
+import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
 import it.matteopinna.myroutines.feature.tasks.domain.ListSetup
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
@@ -86,6 +94,9 @@ data class TasksUiState(
     /** Contexts and energy levels some task has: the only ones worth a chip. */
     val contexts: List<WorkContext> = emptyList(),
     val energies: List<Energy> = emptyList(),
+    val customFieldChoices: List<TaskCustomFieldChoices> = emptyList(),
+    val customFieldFilters: CustomFieldFilters = CustomFieldFilters(),
+    val customFieldGroupingId: String? = null,
     /** At least one task exists, whatever the view and the filter show. */
     val hasTasks: Boolean = groups.isNotEmpty(),
     val selection: Selection = Selection.NONE,
@@ -107,19 +118,47 @@ data class TasksUiState(
     val selectedTasks: List<Task> get() = visibleTasks.filter { selection.isSelected(it.id) }
 }
 
+data class TaskCustomFieldOption(
+    val value: String,
+    val label: String,
+)
+
+data class TaskCustomFieldChoices(
+    val field: CustomField,
+    val options: List<TaskCustomFieldOption>,
+)
+
 /** Selection, pending batch and the device's way of showing the list, combined in one flow. */
 private data class Shown(
     val selection: Selection,
     val preview: BatchPreview?,
     val grouping: TaskGrouping,
+    val customFieldGroupingId: String?,
     val layout: TaskLayout,
 )
 
+private data class TasksData(
+    val tasks: List<Task>,
+    val projects: List<Project>,
+    val tags: List<Label>,
+)
+
+private data class CustomData(
+    val fields: List<CustomField>,
+    val values: Map<String, Map<String, String>>,
+    val links: List<LinkChoice>,
+)
+
 /** What the user picked: view, filter and fit, plus the saved views and the timeline position. */
-private data class Picked(
+private data class PickedControls(
     val filter: TaskFilter?,
     val view: TaskView,
     val fit: FitFilter,
+    val customFieldFilters: CustomFieldFilters,
+)
+
+private data class Picked(
+    val controls: PickedControls,
     val saved: List<SavedTaskView>,
     val timeline: TimelinePosition,
 )
@@ -137,6 +176,7 @@ class TasksViewModel(
     private val clock: Clock,
     projects: ProjectRepository,
     labels: LabelRepository,
+    private val customFields: CustomFieldRepository,
     dependencies: DependencyRepository,
     private val listSettings: TaskListSettings,
     private val savedViews: SavedViewStore,
@@ -151,20 +191,80 @@ class TasksViewModel(
     private val filter = MutableStateFlow<TaskFilter?>(null)
     private val view = MutableStateFlow(TaskView.ALL)
     private val fit = MutableStateFlow(FitFilter())
+    private val customFieldFilters = MutableStateFlow(CustomFieldFilters())
     private val selection = MutableStateFlow(Selection.NONE)
     private val preview = MutableStateFlow<BatchPreview?>(null)
     private val timeline = MutableStateFlow(TimelinePosition())
 
+    private val tasksData =
+        combine(repository.observeTopLevel(), projects.observeAll(), labels.observeTags(), ::TasksData)
+    private val customData =
+        combine(
+            customFields.observeFields(FieldScope.TASK),
+            customFields.observeTaskValues(),
+            customFields.observeLinkTargets(),
+            ::CustomData,
+        )
+    private val picked =
+        combine(
+            combine(filter, view, fit, customFieldFilters, ::PickedControls),
+            savedViews.observe(),
+            timeline,
+            ::Picked,
+        )
+
     val state: StateFlow<TasksUiState?> =
         combine(
-            repository.observeTopLevel(),
-            projects.observeAll(),
-            labels.observeTags(),
-            combine(filter, view, fit, savedViews.observe(), timeline, ::Picked),
-            combine(selection, preview, listSettings.observeGrouping(), listSettings.observeLayout(), ::Shown),
-        ) { tasks, all, tags, (current, shownView, chosenFit, saved, position), (picked, pending, grouping, layout) ->
+            tasksData,
+            customData,
+            picked,
+            combine(
+                selection,
+                preview,
+                listSettings.observeGrouping(),
+                listSettings.observeCustomFieldGroupingId(),
+                listSettings.observeLayout(),
+                ::Shown,
+            ),
+        ) {
+            (tasks, all, tags),
+            (fields, storedValues, links),
+            (controls, saved, position),
+            (picked, pending, grouping, storedCustomFieldGroupingId, layout),
+            ->
+            val (current, shownView, chosenFit, chosenCustomFilters) = controls
             val today = clock.today()
             val open = all.filter { it.state.isOpen }
+            val valuesByTask = withCalculatedValues(fields, storedValues)
+            val customFieldChoices = taskCustomFieldChoices(fields, valuesByTask, links)
+            val customFieldGroupingId =
+                storedCustomFieldGroupingId
+                    ?.takeIf { id -> customFieldChoices.any { it.field.id == id } }
+                    .takeIf { grouping == TaskGrouping.CUSTOM_FIELD }
+            val effectiveGrouping =
+                if (grouping == TaskGrouping.CUSTOM_FIELD && customFieldGroupingId == null) {
+                    TaskGrouping.DATE
+                } else {
+                    grouping
+                }
+            val customFieldGrouping =
+                customFieldGroupingId?.let { fieldId ->
+                    val choices = customFieldChoices.first { it.field.id == fieldId }
+                    CustomFieldGrouping(
+                        fieldId = fieldId,
+                        valuesByTask =
+                            valuesByTask
+                                .mapNotNull { (taskId, values) ->
+                                    values[fieldId]?.let { taskId to it }
+                                }.toMap(),
+                        valueOrder = choices.options.map { it.value },
+                    )
+                }
+            val availableCustomValues =
+                customFieldChoices.associate { choices ->
+                    choices.field.id to choices.options.mapTo(mutableSetOf()) { it.value }
+                }
+            val validCustomFilters = chosenCustomFilters.validFor(availableCustomValues)
             // A filter on something deleted meanwhile shows everything again.
             val valid =
                 when (current) {
@@ -181,19 +281,33 @@ class TasksViewModel(
             val validFit = chosenFit.validFor(tasks)
             val groups =
                 groupTasksBy(
-                    shown.filter { shownView.includes(it) && validFit.includes(it) },
+                    shown.filter {
+                        shownView.includes(it) &&
+                            validFit.includes(it) &&
+                            validCustomFilters.includes(valuesByTask[it.id].orEmpty())
+                    },
                     today,
-                    grouping,
+                    effectiveGrouping,
                     all.map { it.id },
+                    customFieldGrouping,
                 )
             val visible = groups.flatMapTo(mutableSetOf()) { group -> group.tasks.map { it.id } }
-            val setup = setupOf(valid, shownView, validFit, grouping, layout)
+            val setup =
+                setupOf(
+                    valid,
+                    shownView,
+                    validFit,
+                    validCustomFilters,
+                    effectiveGrouping,
+                    customFieldGroupingId,
+                    layout,
+                )
             TasksUiState(
                 today = today,
                 groups = groups,
                 projects = open,
                 projectNames = all.associateBy { it.id },
-                grouping = grouping,
+                grouping = effectiveGrouping,
                 layout = layout,
                 tags = tags,
                 filter = valid,
@@ -201,6 +315,9 @@ class TasksViewModel(
                 fit = validFit,
                 contexts = WorkContext.entries.filter { value -> tasks.any { it.context == value } },
                 energies = Energy.entries.filter { value -> tasks.any { it.energy == value } },
+                customFieldChoices = customFieldChoices,
+                customFieldFilters = validCustomFilters,
+                customFieldGroupingId = customFieldGroupingId,
                 hasTasks = tasks.isNotEmpty(),
                 // Tasks that left the list (deleted, filtered out) leave the selection too.
                 selection = picked.retainOnly(visible),
@@ -228,8 +345,19 @@ class TasksViewModel(
         fit.value = value
     }
 
+    fun setCustomFieldFilters(value: CustomFieldFilters) {
+        customFieldFilters.value = value
+    }
+
     fun setGrouping(value: TaskGrouping) {
         viewModelScope.launch { listSettings.setGrouping(value) }
+    }
+
+    fun setCustomFieldGrouping(fieldId: String) {
+        viewModelScope.launch {
+            listSettings.setCustomFieldGroupingId(fieldId)
+            listSettings.setGrouping(TaskGrouping.CUSTOM_FIELD)
+        }
     }
 
     fun setLayout(value: TaskLayout) {
@@ -262,8 +390,10 @@ class TasksViewModel(
             setup.projectId?.let { TaskFilter.ByProject(it) } ?: setup.tagId?.let { TaskFilter.ByTag(it) }
         view.value = setup.view
         fit.value = setup.fit
+        customFieldFilters.value = setup.customFieldFilters
         selection.value = Selection.NONE
         viewModelScope.launch {
+            listSettings.setCustomFieldGroupingId(setup.customFieldGroupingId)
             listSettings.setGrouping(setup.grouping)
             listSettings.setLayout(setup.layout)
         }
@@ -272,7 +402,16 @@ class TasksViewModel(
     /** Saves what is on screen as [name]; an existing view with that name takes the new setup. */
     fun saveCurrentView(name: String) {
         val current = state.value ?: return
-        val setup = setupOf(current.filter, current.view, current.fit, current.grouping, current.layout)
+        val setup =
+            setupOf(
+                current.filter,
+                current.view,
+                current.fit,
+                current.customFieldFilters,
+                current.grouping,
+                current.customFieldGroupingId,
+                current.layout,
+            )
         viewModelScope.launch {
             val saved = savedViews.observe().first()
             val updated = saved.save(name, setup, ids::newId)
@@ -371,13 +510,74 @@ private fun setupOf(
     filter: TaskFilter?,
     view: TaskView,
     fit: FitFilter,
+    customFieldFilters: CustomFieldFilters,
     grouping: TaskGrouping,
+    customFieldGroupingId: String?,
     layout: TaskLayout,
 ) = ListSetup(
     view = view,
     projectId = (filter as? TaskFilter.ByProject)?.id,
     tagId = (filter as? TaskFilter.ByTag)?.id,
     fit = fit,
+    customFieldFilters = customFieldFilters,
     grouping = grouping,
+    customFieldGroupingId = customFieldGroupingId.takeIf { grouping == TaskGrouping.CUSTOM_FIELD },
     layout = layout,
 )
+
+private fun withCalculatedValues(
+    fields: List<CustomField>,
+    values: Map<String, Map<String, String>>,
+): Map<String, Map<String, String>> =
+    values.mapValues { (_, stored) ->
+        val calculated =
+            FieldValues
+                .calculated(fields, stored)
+                .mapNotNull { (fieldId, value) ->
+                    value?.let { fieldId to FieldValues.plain(it) }
+                }.toMap()
+        stored + calculated
+    }
+
+private fun taskCustomFieldChoices(
+    fields: List<CustomField>,
+    values: Map<String, Map<String, String>>,
+    links: List<LinkChoice>,
+): List<TaskCustomFieldChoices> =
+    fields.mapNotNull { field ->
+        val present = values.values.mapNotNull { it[field.id] }.toSet()
+        if (present.isEmpty()) return@mapNotNull null
+        val ordered =
+            when (field.kind) {
+                FieldKind.SELECT -> {
+                    field.options.filter { it in present }
+                }
+
+                FieldKind.BOOLEAN -> {
+                    listOf(FieldValues.TRUE, FieldValues.FALSE).filter { it in present }
+                }
+
+                FieldKind.NUMBER, FieldKind.DURATION, FieldKind.PERCENTAGE, FieldKind.RATING, FieldKind.CALCULATED -> {
+                    present.sortedBy { it.toDoubleOrNull() ?: Double.POSITIVE_INFINITY }
+                }
+
+                else -> {
+                    present.sortedBy(String::lowercase)
+                }
+            }
+        TaskCustomFieldChoices(
+            field = field,
+            options =
+                ordered.map { value ->
+                    TaskCustomFieldOption(
+                        value = value,
+                        label =
+                            if (field.kind == FieldKind.LINK) {
+                                links.firstOrNull { it.id == value }?.title ?: value
+                            } else {
+                                value
+                            },
+                    )
+                },
+        )
+    }

@@ -27,6 +27,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.OverdueRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
+import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
@@ -67,6 +68,7 @@ val tasksModule =
         single { ProjectEvents(get(), get(), get()) }
         single { SqlProjectDetailsRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<ProjectDetailsRepository> { get<SqlProjectDetailsRepository>() }
+        single<ProjectCalendarLinkRepository> { get<SqlProjectDetailsRepository>() }
         single { SqlProjectRepository(get(), get(), get(), get(), get(), get(), get(), get()) }
         single<ProjectRepository> { get<SqlProjectRepository>() }
         single { SqlLabelRepository(get(), get(), get(), get(), get(), get()) }
@@ -84,7 +86,7 @@ val tasksModule =
         viewModelOf(::OverdueSettingsViewModel)
         viewModelOf(::TemplatesViewModel)
         viewModel { (projectId: String) ->
-            ProjectEditorViewModel(projectId, get(), get(), get(), get(), get(), get(), get(), get())
+            ProjectEditorViewModel(projectId, get(), get(), get(), get(), get(), get(), get(), get(), get())
         }
         viewModel { (taskId: String) ->
             TaskEditorViewModel(taskId, get(), get(), get(), get(), get(), get(), get(), get(), get())

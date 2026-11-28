@@ -422,7 +422,17 @@ private fun ProjectEditor(
             }
 
             ProjectSection.CALENDAR -> {
-                ProjectCalendarPanel(tasks, milestones, viewModel.today, viewModel::toggleTask, onOpenTask)
+                val calendarEventLinks by viewModel.calendarEventLinks.collectAsStateWithLifecycle()
+                ProjectCalendarPanel(
+                    tasks = tasks,
+                    milestones = milestones,
+                    eventLinks = calendarEventLinks,
+                    today = viewModel.today,
+                    onToggle = viewModel::toggleTask,
+                    onOpenTask = onOpenTask,
+                    onLinkEvent = viewModel::linkCalendarEvent,
+                    onUnlinkEvent = viewModel::unlinkCalendarEvent,
+                )
             }
 
             ProjectSection.LOG -> {

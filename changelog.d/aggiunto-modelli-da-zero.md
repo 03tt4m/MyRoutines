@@ -1,0 +1,1 @@
+- Puoi creare da zero modelli minimi di attività e progetto, senza dover partire da un elemento esistente.

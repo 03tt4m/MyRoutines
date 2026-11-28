@@ -9,6 +9,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -33,7 +35,41 @@ internal data class CopySource(
     val days: Long,
     val until: String?,
     val excludedDates: String,
+    val projectIds: Set<String> = emptySet(),
+    val categoryIds: Set<String> = emptySet(),
 )
+
+@Serializable
+internal data class CopyRulePreferences(
+    val categories: Map<String, Boolean> = emptyMap(),
+    val projects: Map<String, Boolean> = emptyMap(),
+) {
+    fun shouldCopy(source: CopySource, fallback: Boolean = true): Boolean {
+        val projectRules = source.projectIds.mapNotNull(projects::get)
+        if (projectRules.isNotEmpty()) return projectRules.all { it }
+
+        val categoryRules = source.categoryIds.mapNotNull(categories::get)
+        if (categoryRules.isNotEmpty()) return categoryRules.all { it }
+        return fallback
+    }
+
+    fun encode(): String =
+        RULES_JSON.encodeToString(
+            serializer(),
+            copy(categories = categories.toSortedMap(), projects = projects.toSortedMap()),
+        )
+
+    companion object {
+        private val RULES_JSON = Json { ignoreUnknownKeys = true }
+
+        fun decode(value: String?): CopyRulePreferences =
+            if (value.isNullOrBlank()) {
+                CopyRulePreferences()
+            } else {
+                RULES_JSON.decodeFromString(serializer(), value)
+            }
+    }
+}
 
 /** What goes to Google for one internal event (ADR 0008, step 22e): the body and a hash to skip unchanged ones. */
 internal data class EventCopy(

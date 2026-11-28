@@ -69,17 +69,20 @@ import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.batch_no_project
 import it.matteopinna.myroutines.feature.tasks.resources.board_move
 import it.matteopinna.myroutines.feature.tasks.resources.board_move_task
+import it.matteopinna.myroutines.feature.tasks.resources.custom_field_group_empty
 import it.matteopinna.myroutines.feature.tasks.resources.duration_LONG
 import it.matteopinna.myroutines.feature.tasks.resources.duration_NONE
 import it.matteopinna.myroutines.feature.tasks.resources.duration_QUICK
 import it.matteopinna.myroutines.feature.tasks.resources.duration_SHORT
 import it.matteopinna.myroutines.feature.tasks.resources.group_closed
 import it.matteopinna.myroutines.feature.tasks.resources.group_priority_none
+import it.matteopinna.myroutines.feature.tasks.resources.grouping_CUSTOM_FIELD
 import it.matteopinna.myroutines.feature.tasks.resources.grouping_DATE
 import it.matteopinna.myroutines.feature.tasks.resources.grouping_DURATION
 import it.matteopinna.myroutines.feature.tasks.resources.grouping_PRIORITY
 import it.matteopinna.myroutines.feature.tasks.resources.grouping_PROJECT
 import it.matteopinna.myroutines.feature.tasks.resources.grouping_STATE
+import it.matteopinna.myroutines.feature.tasks.resources.grouping_custom_field_field
 import it.matteopinna.myroutines.feature.tasks.resources.grouping_title
 import it.matteopinna.myroutines.feature.tasks.resources.layout_BOARD
 import it.matteopinna.myroutines.feature.tasks.resources.layout_LIST
@@ -92,7 +95,11 @@ private val COLUMN_WIDTH = 300.dp
 
 /** The title of a group, in the list as a section header and on the board as a column title. */
 @Composable
-internal fun groupTitle(key: GroupKey, projects: Map<String, Project>): String =
+internal fun groupTitle(
+    key: GroupKey,
+    projects: Map<String, Project>,
+    customFieldChoices: List<TaskCustomFieldChoices> = emptyList(),
+): String =
     when (key) {
         is GroupKey.Date -> {
             stringResource(key.section.label())
@@ -116,6 +123,16 @@ internal fun groupTitle(key: GroupKey, projects: Map<String, Project>): String =
 
         is GroupKey.ByState -> {
             stringResource(key.state.stateLabel())
+        }
+
+        is GroupKey.ByCustomField -> {
+            key.value?.let { value ->
+                customFieldChoices
+                    .firstOrNull { it.field.id == key.fieldId }
+                    ?.options
+                    ?.firstOrNull { it.value == value }
+                    ?.label ?: value
+            } ?: stringResource(Res.string.custom_field_group_empty)
         }
 
         GroupKey.Closed -> {
@@ -147,6 +164,7 @@ private fun TaskGrouping.label(): StringResource =
         TaskGrouping.PROJECT -> Res.string.grouping_PROJECT
         TaskGrouping.DURATION -> Res.string.grouping_DURATION
         TaskGrouping.STATE -> Res.string.grouping_STATE
+        TaskGrouping.CUSTOM_FIELD -> Res.string.grouping_CUSTOM_FIELD
     }
 
 private fun TaskLayout.label(): StringResource =
@@ -162,7 +180,10 @@ private fun TaskLayout.label(): StringResource =
 internal fun DisplayRow(
     grouping: TaskGrouping,
     layout: TaskLayout,
+    customFieldChoices: List<TaskCustomFieldChoices>,
+    customFieldGroupingId: String?,
     onGrouping: (TaskGrouping) -> Unit,
+    onCustomFieldGrouping: (String) -> Unit,
     onLayout: (TaskLayout) -> Unit,
 ) {
     FlowRow(
@@ -174,16 +195,34 @@ internal fun DisplayRow(
         var open by remember { mutableStateOf(false) }
         Box {
             TextButton(onClick = { open = true }) {
-                Text("${stringResource(Res.string.grouping_title)}: ${stringResource(grouping.label())}")
+                val selectedField =
+                    customFieldChoices
+                        .firstOrNull { it.field.id == customFieldGroupingId }
+                        ?.takeIf { grouping == TaskGrouping.CUSTOM_FIELD }
+                val groupingName =
+                    selectedField?.let { stringResource(Res.string.grouping_custom_field_field, it.field.name) }
+                        ?: stringResource(grouping.label())
+                Text("${stringResource(Res.string.grouping_title)}: $groupingName")
                 Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                TaskGrouping.entries.forEach { option ->
+                TaskGrouping.entries.filterNot { it == TaskGrouping.CUSTOM_FIELD }.forEach { option ->
                     DropdownMenuItem(
                         text = { Text(stringResource(option.label())) },
                         onClick = {
                             open = false
                             onGrouping(option)
+                        },
+                    )
+                }
+                customFieldChoices.forEach { choices ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(stringResource(Res.string.grouping_custom_field_field, choices.field.name))
+                        },
+                        onClick = {
+                            open = false
+                            onCustomFieldGrouping(choices.field.id)
                         },
                     )
                 }
@@ -342,7 +381,7 @@ private fun BoardColumn(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(Modifier.padding(spacing.cardPadding)) {
-            ColumnHeader(group, state.projectNames)
+            ColumnHeader(group, state.projectNames, state.customFieldChoices)
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
@@ -356,12 +395,16 @@ private fun BoardColumn(
 }
 
 @Composable
-private fun ColumnHeader(group: TaskGroup, projects: Map<String, Project>) {
+private fun ColumnHeader(
+    group: TaskGroup,
+    projects: Map<String, Project>,
+    customFieldChoices: List<TaskCustomFieldChoices>,
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val project = (group.key as? GroupKey.ByProject)?.projectId?.let { projects[it] }
         if (project != null) ColorDot(labelColor(project.color))
         Text(
-            text = groupTitle(group.key, projects),
+            text = groupTitle(group.key, projects, customFieldChoices),
             style = MaterialTheme.typography.titleSmall,
             color = groupColor(group.key),
             modifier = Modifier.weight(1f),

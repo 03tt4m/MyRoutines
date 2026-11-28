@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.MissedOccurrences
 import it.matteopinna.myroutines.feature.tasks.domain.MonthlyBy
@@ -138,6 +139,116 @@ class RecurrenceAndDependencyTest {
             now = noonOf(LocalDate(2026, 11, 27))
             tasks.setState(id, TaskState.COMPLETED)
             assertEquals(LocalDate(2026, 12, 7), open().single().dueDate)
+        }
+
+    @Test
+    fun completionHorizonCreatesAndMaintainsOccurrencesAhead() =
+        runTest {
+            val id = create("Tagliare i capelli")
+            series.setRule(
+                id,
+                RecurrenceRule(RepeatFrequency.DAILY, anchor = RepeatAnchor.COMPLETION, horizonDays = 3),
+            )
+
+            tasks.setState(id, TaskState.COMPLETED)
+            assertEquals(
+                listOf(LocalDate(2026, 11, 24), LocalDate(2026, 11, 25), LocalDate(2026, 11, 26)),
+                open().mapNotNull { it.dueDate }.sorted(),
+            )
+
+            now = noonOf(LocalDate(2026, 11, 24))
+            maintenance.run()
+
+            assertEquals(
+                listOf(
+                    LocalDate(2026, 11, 24),
+                    LocalDate(2026, 11, 25),
+                    LocalDate(2026, 11, 26),
+                    LocalDate(2026, 11, 27),
+                ),
+                open().mapNotNull { it.dueDate }.sorted(),
+            )
+        }
+
+    @Test
+    fun completionRebasesOnlyUntouchedFutureOccurrences() =
+        runTest {
+            val id = create("Tagliare i capelli")
+            series.setRule(
+                id,
+                RecurrenceRule(RepeatFrequency.DAILY, anchor = RepeatAnchor.COMPLETION, horizonDays = 5),
+            )
+            tasks.setState(id, TaskState.COMPLETED)
+            val recurrenceId = database.taskQueries.selectById(id).executeAsOne().recurrence_id!!
+            val initial = database.taskQueries.selectOccurrences(recurrenceId).executeAsList()
+            val edited = initial.single { it.occurrence_date == "2026-11-26" }
+            val replacedIds =
+                initial
+                    .filter { it.occurrence_date == "2026-11-27" || it.occurrence_date == "2026-11-28" }
+                    .map { it.id }
+
+            assertIs<Outcome.Success<Unit>>(
+                tasks.updateDetails(
+                    edited.id,
+                    TaskDetails(title = "Taglio ritoccato", dueDate = LocalDate(2026, 12, 1)),
+                ),
+            )
+            now = noonOf(LocalDate(2026, 11, 25))
+            val nov24 = initial.single { it.occurrence_date == "2026-11-24" }
+            tasks.setState(nov24.id, TaskState.COMPLETED)
+
+            val active = database.taskQueries.selectOccurrences(recurrenceId).executeAsList()
+            assertTrue(replacedIds.all { database.taskQueries.selectById(it).executeAsOne().deleted_at != null })
+            val pending = database.syncOutboxQueries.selectSendable(10_000L).executeAsList()
+            assertTrue(
+                replacedIds.all { id ->
+                    pending.any { it.entity_id == id && it.operation == SyncOperation.DELETE.name }
+                },
+            )
+            assertEquals(
+                (23..30).map { LocalDate(2026, 11, it) },
+                active.mapNotNull { it.occurrence_date?.let(LocalDate::parse) }.sorted(),
+            )
+            assertEquals(active.size, active.map { it.occurrence_date }.distinct().size)
+            assertEquals(2L, database.taskQueries.selectById(edited.id).executeAsOne().version)
+            assertEquals("Taglio ritoccato", tasks.observeTask(edited.id).first()?.title)
+            assertEquals(LocalDate(2026, 12, 1), tasks.observeTask(edited.id).first()?.dueDate)
+            val row = database.taskRecurrenceQueries.selectById(recurrenceId).executeAsOne()
+            assertEquals(8L, row.generated)
+            assertEquals("2026-12-01", row.next_date)
+        }
+
+    @Test
+    fun completionHorizonRebasePreservesMaxCount() =
+        runTest {
+            val id = create("Tagliare i capelli")
+            series.setRule(
+                id,
+                RecurrenceRule(
+                    RepeatFrequency.DAILY,
+                    anchor = RepeatAnchor.COMPLETION,
+                    horizonDays = 5,
+                    maxCount = 3,
+                ),
+            )
+            tasks.setState(id, TaskState.COMPLETED)
+            val recurrenceId = database.taskQueries.selectById(id).executeAsOne().recurrence_id!!
+            val first = open().single { it.dueDate == LocalDate(2026, 11, 24) }
+            val oldNext = open().single { it.dueDate == LocalDate(2026, 11, 25) }
+
+            tasks.setState(first.id, TaskState.COMPLETED)
+
+            val row = database.taskRecurrenceQueries.selectById(recurrenceId).executeAsOne()
+            val active = database.taskQueries.selectOccurrences(recurrenceId).executeAsList()
+            assertEquals(3L, row.generated)
+            assertNull(row.next_date)
+            assertTrue(database.taskQueries.selectById(oldNext.id).executeAsOne().deleted_at != null)
+            assertEquals(
+                listOf(LocalDate(2026, 11, 23), LocalDate(2026, 11, 24), LocalDate(2026, 11, 25)),
+                active.mapNotNull { it.occurrence_date?.let(LocalDate::parse) }.sorted(),
+            )
+            assertEquals(1, open().size)
+            assertEquals(LocalDate(2026, 11, 25), open().single().dueDate)
         }
 
     @Test
