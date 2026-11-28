@@ -440,4 +440,36 @@ class RecurrenceAndDependencyTest {
                 LocalTime(12, 0),
             ).toInstant(TimeZone.currentSystemDefault())
     }
+
+    @Test
+    fun dependencyTreeRoundTripsAndClears() =
+        runTest {
+            val taskId = create("Compito")
+            assertNull(dependencies.observeTree(taskId).first())
+
+            val tree =
+                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode.Group(
+                    it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator.OR,
+                    listOf(
+                        it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
+                            .leaf("a"),
+                        it.matteopinna.myroutines.feature.tasks.domain.DependencyNode.Group(
+                            it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator.AND,
+                            listOf(
+                                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
+                                    .leaf("b"),
+                                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode.leaf(
+                                    "c",
+                                    DependencyKind.RECOMMENDED,
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+            dependencies.saveTree(taskId, tree)
+            assertEquals(tree, dependencies.observeTree(taskId).first())
+
+            dependencies.saveTree(taskId, null)
+            assertNull(dependencies.observeTree(taskId).first())
+        }
 }

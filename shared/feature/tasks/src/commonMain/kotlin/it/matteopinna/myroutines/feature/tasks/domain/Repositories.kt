@@ -220,6 +220,12 @@ interface RecurrenceRepository {
 interface DependencyRepository {
     fun observe(taskId: String): Flow<TaskDependencies>
 
+    /** The nested dependency tree of [taskId], or null when it uses the flat edges (ADR 0006). */
+    fun observeTree(taskId: String): Flow<DependencyNode?>
+
+    /** Replaces the nested tree of [taskId]; null clears it back to the flat edges. */
+    suspend fun saveTree(taskId: String, node: DependencyNode?)
+
     /** Fails with a validation error on "cycle" when [prerequisiteId] already waits for [taskId]. */
     suspend fun add(taskId: String, prerequisiteId: String, kind: DependencyKind = DependencyKind.STRICT): Outcome<Unit>
 

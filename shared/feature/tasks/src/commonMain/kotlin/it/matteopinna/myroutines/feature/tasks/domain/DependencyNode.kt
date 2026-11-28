@@ -1,18 +1,26 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
 /**
  * A node in a task's dependency tree (spec §3 Dependencies, ADR 0006 nested AND/OR). A leaf is a single
  * prerequisite; a group combines its children with AND (all closed) or OR (at least one closed). Nesting
  * lets a task wait for "A and (B or C)".
  */
+@Serializable
 sealed interface DependencyNode {
     /** A single prerequisite task and how much it matters. */
+    @Serializable
+    @SerialName("task")
     data class Task(
         val taskId: String,
         val kind: DependencyKind = DependencyKind.STRICT,
     ) : DependencyNode
 
     /** A group combining [children] with [operator]. */
+    @Serializable
+    @SerialName("group")
     data class Group(
         val operator: DependencyOperator,
         val children: List<DependencyNode>,

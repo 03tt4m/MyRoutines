@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOne
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
@@ -13,12 +14,15 @@ import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyGraph
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyTreeCodec
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
 internal class SqlDependencyRepository(
@@ -50,6 +54,23 @@ internal class SqlDependencyRepository(
                     prerequisites.firstOrNull()?.operator ?: DependencyOperator.AND,
             )
         }
+
+    override fun observeTree(taskId: String): Flow<DependencyNode?> =
+        database.taskQueries
+            .selectDependencyTree(taskId)
+            .asFlow()
+            .mapToOne(dispatchers.io)
+            .map { DependencyTreeCodec.decode(it) }
+
+    override suspend fun saveTree(taskId: String, node: DependencyNode?) {
+        database.write(dispatchers) {
+            database.taskQueries.setDependencyTree(
+                tree = DependencyTreeCodec.encode(node),
+                updatedAt = clock.now().toEpochMilliseconds(),
+                id = taskId,
+            )
+        }
+    }
 
     override suspend fun add(taskId: String, prerequisiteId: String, kind: DependencyKind): Outcome<Unit> =
         database

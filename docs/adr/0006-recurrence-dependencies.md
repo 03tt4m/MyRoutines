@@ -44,6 +44,12 @@ Stato: accettato (2026-11-26)
 - Valutatore puro `DependencyEvaluator`: `isSatisfied` (tutte le foglie chiuse secondo i gruppi; AND vuoto vero, OR vuoto falso), `isBlocked` (non soddisfatto e almeno un `STRICT` aperto), `needsConfirmation` (bloccato o un `RECOMMENDED` aperto, che avvisa sempre). Puro e condiviso tra Planner, avviso di completamento ed editor.
 - Nessuna migrazione, nessuna UI: persistenza dell'albero, wiring al blocco del Planner/editore e condizioni basate su stato/campi restano incrementi successivi.
 
+## Persistenza delle dipendenze annidate (2026-11-28, incremento 2, migrazione 27)
+
+- Migrazione `27.sqm` (DB 28): `task.dependency_tree TEXT NOT NULL DEFAULT ''`. Vuota = la task usa i legami piatti `task_dependency` (comportamento pre-annidamento); non vuota = albero JSON.
+- Codec `DependencyTreeCodec` (kotlinx.serialization) su `DependencyNode`; `DependencyRepository.observeTree/saveTree` e `SqlDependencyRepository` leggono/scrivono la colonna. I legami piatti restano invariati; la sync per righe intere porta la colonna nuova senza codice dedicato, i backup vecchi la ripristinano vuota.
+- Nessuna UI: wiring al blocco del Planner/avviso di completamento e condizioni basate su stato/campi restano incrementi successivi.
+
 ## Rimandato
 
-Ricorrenze condizionali e regole composte, dipendenze condizionali (condizioni basate su stato/campi); persistenza e UI delle dipendenze annidate.
+Wiring delle dipendenze annidate al blocco del Planner e all'avviso di completamento; UI dell'editor; ricorrenze condizionali e condizioni basate su stato/campi.

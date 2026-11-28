@@ -103,4 +103,22 @@ class DependencyNodeTest {
             pair,
         )
     }
+
+    @Test
+    fun codecRoundTripsThroughJson() {
+        val tree =
+            DependencyNode.Group(
+                DependencyOperator.OR,
+                listOf(
+                    DependencyNode.leaf("a"),
+                    DependencyNode.Group(
+                        DependencyOperator.AND,
+                        listOf(DependencyNode.leaf("b"), DependencyNode.leaf("c", DependencyKind.RECOMMENDED)),
+                    ),
+                ),
+            )
+        assertEquals(tree, DependencyTreeCodec.decode(DependencyTreeCodec.encode(tree)))
+        assertNull(DependencyTreeCodec.decode(""))
+        assertNull(DependencyTreeCodec.decode(null))
+    }
 }
