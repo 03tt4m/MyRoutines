@@ -1,7 +1,13 @@
 package it.matteopinna.myroutines.core.routine
 
 import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.rule.RuleCondition
+import it.matteopinna.myroutines.core.rule.RuleContext
+import it.matteopinna.myroutines.core.rule.RuleEvaluator
+import it.matteopinna.myroutines.core.rule.RuleNode
+import it.matteopinna.myroutines.core.rule.RuleOperator
 import it.matteopinna.myroutines.core.work.Energy
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
 /** How the conditions of a trigger combine (spec §4 Scheduling/triggers). Nested groups are deferred. */
@@ -48,6 +54,16 @@ sealed interface RoutineCondition {
     data class AfterTime(
         val time: LocalTime,
     ) : RoutineCondition
+
+    /** The user is in one of [places] (names, spec §3 Context/energy). */
+    data class PlaceIs(
+        val places: Set<String>,
+    ) : RoutineCondition
+
+    /** An event (internal or Google) exists on [day]. */
+    data class CalendarEventOn(
+        val day: LocalDate,
+    ) : RoutineCondition
 }
 
 /**
@@ -63,11 +79,36 @@ data class RoutineTrigger(
 
     fun matches(context: RoutineTriggerContext): Boolean {
         if (conditions.isEmpty()) return false
-        return when (mode) {
-            TriggerMode.ALL -> conditions.all { it.matches(context) }
-            TriggerMode.ANY -> conditions.any { it.matches(context) }
-        }
+        val node = RuleNode.of(conditions.map(::toRuleCondition), mode.toRuleOperator()) ?: return false
+        return RuleEvaluator.isSatisfied(
+            node,
+            RuleContext(
+                now = context.now,
+                today = context.today,
+                profile = context.profile,
+                energy = context.energy,
+                completed = context.completedRoutineIds,
+                places = context.places,
+                calendarDays = context.calendarDays,
+            ),
+        )
     }
+
+    private fun toRuleCondition(condition: RoutineCondition): RuleCondition =
+        when (condition) {
+            is RoutineCondition.ProfileIs -> RuleCondition.ProfileIs(condition.profiles)
+            is RoutineCondition.EnergyIs -> RuleCondition.EnergyIs(condition.energy)
+            is RoutineCondition.AfterTime -> RuleCondition.AfterTime(condition.time)
+            is RoutineCondition.RoutineCompleted -> RuleCondition.Completed(condition.routineId)
+            is RoutineCondition.PlaceIs -> RuleCondition.PlaceIs(condition.places)
+            is RoutineCondition.CalendarEventOn -> RuleCondition.CalendarEventOn(condition.day)
+        }
+
+    private fun TriggerMode.toRuleOperator(): RuleOperator =
+        when (this) {
+            TriggerMode.ALL -> RuleOperator.AND
+            TriggerMode.ANY -> RuleOperator.OR
+        }
 
     /** Routines whose completion this trigger depends on, for loop prevention. */
     val referencedRoutineIds: Set<String>
@@ -90,6 +131,8 @@ data class RoutineTrigger(
                 is RoutineCondition.EnergyIs -> "E:" + condition.energy.name
                 is RoutineCondition.RoutineCompleted -> "R:" + condition.routineId
                 is RoutineCondition.AfterTime -> "T:" + condition.time.toString()
+                is RoutineCondition.PlaceIs -> "H:" + condition.places.joinToString(",")
+                is RoutineCondition.CalendarEventOn -> "D:" + condition.day.toString()
             }
         }
 
@@ -140,6 +183,17 @@ data class RoutineTrigger(
                     runCatching { LocalTime.parse(argument) }.getOrNull()?.let(RoutineCondition::AfterTime)
                 }
 
+                "H" -> {
+                    argument
+                        .split(',')
+                        .mapNotNullTo(mutableSetOf()) { it.trim().takeIf(String::isNotEmpty) }
+                        .let { if (it.isEmpty()) null else RoutineCondition.PlaceIs(it) }
+                }
+
+                "D" -> {
+                    runCatching { LocalDate.parse(argument) }.getOrNull()?.let(RoutineCondition::CalendarEventOn)
+                }
+
                 else -> {
                     null
                 }
@@ -148,20 +202,17 @@ data class RoutineTrigger(
     }
 }
 
-private fun RoutineCondition.matches(context: RoutineTriggerContext): Boolean =
-    when (this) {
-        is RoutineCondition.ProfileIs -> context.profile != null && context.profile in profiles
-        is RoutineCondition.EnergyIs -> context.energy == energy
-        is RoutineCondition.RoutineCompleted -> routineId in context.completedRoutineIds
-        is RoutineCondition.AfterTime -> context.now >= time
-    }
-
 /** The signals a trigger is evaluated against on a given day (spec §4). */
 data class RoutineTriggerContext(
     val now: LocalTime,
+    val today: LocalDate? = null,
     val profile: String? = null,
     val energy: Energy? = null,
     val completedRoutineIds: Set<String> = emptySet(),
+    /** Where the user is today (names, spec §3 Context/energy). */
+    val places: Set<String> = emptySet(),
+    /** Days that have an event. */
+    val calendarDays: Set<LocalDate> = emptySet(),
 )
 
 /**

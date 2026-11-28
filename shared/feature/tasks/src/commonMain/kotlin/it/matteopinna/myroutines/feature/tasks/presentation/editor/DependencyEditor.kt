@@ -73,6 +73,7 @@ internal fun DependenciesSection(
     links: TaskDependencies,
     candidates: List<Task>,
     tree: DependencyNode?,
+    fieldNames: Map<String, String>,
     onAdd: (Task) -> Unit,
     onKindChange: (DependencyLink, DependencyKind) -> Unit,
     onOperatorChange: (DependencyOperator) -> Unit,
@@ -97,6 +98,7 @@ internal fun DependenciesSection(
             TreeEditor(
                 node = tree,
                 candidates = candidates,
+                fieldNames = fieldNames,
                 onChange = onTreeChange,
                 onClear = { onTreeChange(null) },
                 onOpenTask = onOpenTask,

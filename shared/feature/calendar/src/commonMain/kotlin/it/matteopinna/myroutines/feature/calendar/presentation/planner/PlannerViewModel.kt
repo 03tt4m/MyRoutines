@@ -157,14 +157,21 @@ class PlannerViewModel(
                     source.observeAvailability(profile).map { profile to it }
                 }
             val setup =
-                combine(profileAndAvailability, source.observeSituation(selected)) { profileAvail, situation ->
-                    profileAvail to situation
-                }.flatMapLatest { (profileAvail, situation) ->
+                combine(
+                    profileAndAvailability,
+                    source.observeSituation(selected),
+                    events.observeBetween(selected, selected),
+                ) { profileAvail, situation, dayEvents ->
+                    Triple(profileAvail, situation, dayEvents)
+                }.flatMapLatest { (profileAvail, situation, dayEvents) ->
                     val context =
                         RoutineTriggerContext(
                             now = clock.now().toLocalDateTime(zone).time,
+                            today = selected,
                             profile = profileAvail.first.name,
                             energy = situation.energy,
+                            places = situation.contexts.map { it.name }.toSet(),
+                            calendarDays = dayEvents.map { it.startDate }.toSet(),
                         )
                     combine(
                         routines.observePlannedOn(selected, context),

@@ -313,6 +313,7 @@ class BackupServiceTest {
                 90,
                 1,
                 1,
+                "",
             )
             listOf("t1" to "s1", "t2" to null).forEach { (id, series) ->
                 database.taskQueries.insertOccurrence(

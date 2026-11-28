@@ -1,6 +1,9 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.rule.RuleContext
+import it.matteopinna.myroutines.core.rule.RuleEvaluator
+import it.matteopinna.myroutines.core.rule.RuleNodeCodec
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -15,7 +18,9 @@ import it.matteopinna.myroutines.feature.tasks.domain.daysFromMask
 import it.matteopinna.myroutines.feature.tasks.domain.toMask
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import it.matteopinna.myroutines.database.Task as TaskRow
 
@@ -62,6 +67,7 @@ internal class TaskRecurrences(
                 keep_days = rule.keepDays?.toLong(),
                 created_at = now,
                 updated_at = now,
+                condition = RuleNodeCodec.encode(rule.condition),
             )
             // A task without dates gets its first occurrence as deadline: the series needs a day to repeat from.
             val due = task.due_date ?: if (task.planned_date == null) start.toString() else null
@@ -89,6 +95,7 @@ internal class TaskRecurrences(
                 horizonDays = rule.horizonDays.toLong(),
                 missed = rule.missed.name,
                 keepDays = rule.keepDays?.toLong(),
+                condition = RuleNodeCodec.encode(rule.condition),
                 updatedAt = now,
                 id = id,
             )
@@ -220,6 +227,22 @@ internal class TaskRecurrences(
             val noneOpen = openOccurrences(recurrenceId).isEmpty()
             val due = noneOpen || ((schedule || completionHorizon) && next <= horizon)
             if (!due) break
+            if (rule.condition != null) {
+                val context =
+                    RuleContext(
+                        now = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).time,
+                        today = next,
+                    )
+                if (!RuleEvaluator.isSatisfied(rule.condition, context)) {
+                    next =
+                        when {
+                            schedule -> rule.nextAfter(next, start)
+                            completionHorizon -> rule.nextFromCompletion(next)
+                            else -> null
+                        }
+                    continue
+                }
+            }
             val template = tasks.selectLatestOccurrence(recurrenceId).executeAsOneOrNull() ?: break
             created += CreatedOccurrence(createOccurrence(template, recurrenceId, next), template.id)
             if (completionHorizon) existingDates += next.toString()
@@ -449,6 +472,7 @@ internal fun Task_recurrence.toRule(): RecurrenceRule =
                 days and MONTHLY_WEEKDAY != 0L -> MonthlyBy.WEEKDAY
                 else -> MonthlyBy.DAY
             },
+        condition = RuleNodeCodec.decode(condition),
     )
 
 // task_recurrence.days keeps the weekday bitmask in its low 7 bits; monthly rules mark how they pick the day

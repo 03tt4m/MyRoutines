@@ -1,0 +1,3 @@
+-- Incremento 3 ricorrenze condizionali (spec §3, ADR 0012): a series generates an occurrence only when its
+-- condition (serialized RuleNode JSON) is true at generation time. Empty = always (unconditional series).
+ALTER TABLE task_recurrence ADD COLUMN condition TEXT NOT NULL DEFAULT '';

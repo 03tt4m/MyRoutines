@@ -68,6 +68,8 @@
     <string name="trigger_type_energy">Energia</string>
     <string name="trigger_type_routine">Completamento di un'altra routine</string>
     <string name="trigger_type_time">Orario</string>
+    <string name="trigger_type_place">Dove sei</string>
+    <string name="trigger_type_calendar">Evento in calendario</string>
     <string name="trigger_pick_routine">Scegli la routine</string>
     <string name="trigger_no_routine">Nessun'altra routine disponibile.</string>
     <string name="profile_normal">Normale</string>

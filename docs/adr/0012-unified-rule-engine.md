@@ -25,6 +25,23 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 - Modulo `shared/core` più estensioni ai contratti esistenti; nessuna migrazione in questo incremento. I dati e i payload attuali restano validi.
 - La migrazione dei consumatori (routine, dipendenze, ricorrenze) al motore unico è per passi, con ADR e test dedicati.
 
+## Stato implementazione (incremento 8)
+
+- Modello unificato in `shared/core/rule`: `RuleCondition` (StateIs, FieldIs, ProfileIs, EnergyIs, AfterTime, Completed, PlaceIs, CalendarEventOn), `RuleNode` (Leaf/Group annidabili), `RuleContext` (tutti i segnali) e `RuleEvaluator` puro; `RuleGraph.findCycle/hasCycle/cyclicIds` per i cicli di completamento. Solo `shared/core`, nessuna migrazione, nessun consumer migrato.
+- I consumer attuali migrano per passi: **incremento 9a** — `RoutineTrigger.matches` e `DependencyEvaluator.isSatisfied` ora delegano a `RuleEvaluator` (convertitori `toRuleNode`, `IsClosed`/`Not` per la semantica "prerequisito chiuso" e "quando"); `hasOpen`/blocked/confirm restano per la distinzione STRICT/RECOMMENDED. La migrazione completa dei tipi e la UI dei campi restano da fare.
+
+## Calendario e posizione (incremento 9c)
+
+- `RoutineCondition.PlaceIs(places)` e `CalendarEventOn(day)`; `RoutineTriggerContext` porta `today`, `places` e `calendarDays`; `RoutineTrigger.matches` li passa a `RuleEvaluator`. Il Planner riempie il contesto con i luoghi (`DaySituation.contexts`) e i giorni con eventi. La UI dell'editor mostra queste condizioni in sola lettura (creazione da dati). Le ricorrenze/dipendenze non hanno ancora questo contesto (seguono l'incremento di wiring dedicato).
+
+## UI dei campi (incremento 9d)
+
+- `TaskEditorViewModel.customFields` espone i campi personalizzati delle attività; `DependencyTreeEditor` riceve `fieldNames` e, per una condizione `FieldIs`, mostra il nome del campo e un campo di testo per i valori (separati da virgola). Così le condizioni su campi sono configurabili dall'editor. La creazione di condizioni luogo/calendario resta in sola lettura (derivano dai dati).
+
 ## Rimandato
 
-Campi (incremento 7, questo ADR); calendario, posizione, ricorrenze condizionali e unificazione completa dei consumatori (incrementi successivi).
+Migrazione completa dei tipi (routine/dipendenze/ricorrenze) al modello unico; wiring del contesto (luoghi/eventi) a ricorrenze/dipendenze; condizioni evento calendario/posizione in sola lettura.
+
+## Ricorrenze condizionali (incremento 9b)
+
+- Migrazione `28.sqm` (DB 29): `task_recurrence.condition` (JSON compatto `RuleNode` via `RuleNodeCodec`, senza dipendenze). `RecurrenceRule.condition`; `TaskRecurrences` lo serializza e, in `ensure`, genera l'occorrenza solo se `RuleEvaluator.isSatisfied(condition, RuleContext(now, today=next))`; se falsa avanza il cursore senza creare. Vuota = serie incondizionata (invariata). La UI dei campi e calendario/posizione restano differiti.
