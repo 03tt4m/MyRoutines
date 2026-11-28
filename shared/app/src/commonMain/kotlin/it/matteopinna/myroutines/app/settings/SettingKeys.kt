@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.core.storage.SettingDefinition
 import it.matteopinna.myroutines.core.storage.SettingScope
 import it.matteopinna.myroutines.feature.analytics.data.StoreStatisticsLayout
 import it.matteopinna.myroutines.feature.goals.data.StoreGoalDashboard
+import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.sync.calendar.CopySettings
 
 /**
@@ -33,6 +34,7 @@ internal object SettingKeys {
     val goalDashboardHidden = SettingDefinition(StoreGoalDashboard.HIDDEN, SettingScope.SHARED)
     val statisticsOrder = SettingDefinition(StoreStatisticsLayout.ORDER, SettingScope.SHARED)
     val statisticsHidden = SettingDefinition(StoreStatisticsLayout.HIDDEN, SettingScope.SHARED)
+    val taskSavedViews = SettingDefinition(SavedViewStore.KEY, SettingScope.SHARED)
 
     /** Copy of internal events to Google Calendar (ADR 0008): one choice for every device of the account. */
     val googleCopy = CopySettings.keys.map { SettingDefinition(it, SettingScope.SHARED) }
@@ -58,6 +60,7 @@ internal object SettingKeys {
             goalDashboardHidden,
             statisticsOrder,
             statisticsHidden,
+            taskSavedViews,
         ) + googleCopy
     val shared = all.filter { it.scope == SettingScope.SHARED }
 }

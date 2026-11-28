@@ -22,10 +22,11 @@ enum class TaskGrouping {
     }
 }
 
-/** List or Kanban board: the same groups, in rows or in columns. */
+/** List, Kanban board or timeline: the same groups, in rows, in columns or along the days. */
 enum class TaskLayout {
     LIST,
     BOARD,
+    TIMELINE,
     ;
 
     companion object {

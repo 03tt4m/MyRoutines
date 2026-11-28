@@ -304,4 +304,25 @@
     <string name="board_move">Sposta in</string>
     <string name="board_move_task">Sposta «%1$s»</string>
     <string name="tasks_moved">Attività spostata</string>
+    <string name="layout_TIMELINE">Timeline</string>
+    <string name="timeline_previous">Giorni prima</string>
+    <string name="timeline_next">Giorni dopo</string>
+    <string name="timeline_today">Oggi</string>
+    <string name="timeline_range">%1$s – %2$s</string>
+    <string name="timeline_empty">Nessuna attività aperta con una data in questi giorni.</string>
+    <string name="timeline_outside">Fuori da questi giorni</string>
+    <string name="timeline_before">%1$d prima</string>
+    <string name="timeline_after">%1$d dopo</string>
+    <string name="timeline_undated">%1$d senza data</string>
+    <string name="timeline_bar">%1$s, dal %2$s al %3$s</string>
+    <string name="timeline_bar_day">%1$s, %2$s</string>
+    <string name="saved_views_save">Salva vista</string>
+    <string name="saved_view_title">Salva questa vista</string>
+    <string name="saved_view_text">Tiene vista, filtri, raggruppamento e disposizione. La ritrovi su tutti i dispositivi.</string>
+    <string name="saved_view_name">Nome</string>
+    <string name="saved_view_exists">C\'è già una vista con questo nome: la aggiorno.</string>
+    <string name="saved_view_confirm">Salva</string>
+    <string name="saved_view_saved">Vista «%1$s» salvata</string>
+    <string name="saved_view_deleted">Vista «%1$s» eliminata</string>
+    <string name="saved_view_delete">Elimina la vista «%1$s»</string>
 </resources>

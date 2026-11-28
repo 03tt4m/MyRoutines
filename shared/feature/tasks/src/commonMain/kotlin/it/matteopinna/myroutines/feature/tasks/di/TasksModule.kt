@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.di
 import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
 import it.matteopinna.myroutines.feature.tasks.data.ReminderCopier
 import it.matteopinna.myroutines.feature.tasks.data.RepositoryReminderCopier
+import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlInboxRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
@@ -49,6 +50,7 @@ val tasksModule =
         single<OverdueRepository> { SqlOverdueRepository(get(), get(), get(), get()) }
         single { OverdueSettings(get()) }
         single { TaskListSettings(get()) }
+        single { SavedViewStore(get()) }
         single { TaskMaintenance(get(), get(), get(), get(), get(), get(), get()) }
         single<TaskRepository> { get<SqlTaskRepository>() }
         single { TaskReminderSource(get(), get(), get()) } bind ReminderSource::class

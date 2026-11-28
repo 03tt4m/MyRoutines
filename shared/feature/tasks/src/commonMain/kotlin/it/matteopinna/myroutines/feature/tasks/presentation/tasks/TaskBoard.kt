@@ -67,6 +67,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.grouping_STATE
 import it.matteopinna.myroutines.feature.tasks.resources.grouping_title
 import it.matteopinna.myroutines.feature.tasks.resources.layout_BOARD
 import it.matteopinna.myroutines.feature.tasks.resources.layout_LIST
+import it.matteopinna.myroutines.feature.tasks.resources.layout_TIMELINE
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.label as stateLabel
@@ -136,9 +137,10 @@ private fun TaskLayout.label(): StringResource =
     when (this) {
         TaskLayout.LIST -> Res.string.layout_LIST
         TaskLayout.BOARD -> Res.string.layout_BOARD
+        TaskLayout.TIMELINE -> Res.string.layout_TIMELINE
     }
 
-/** "Raggruppa per" menu and the Elenco/Bacheca switch, remembered on this device. */
+/** "Raggruppa per" menu and the Elenco/Bacheca/Timeline switch, remembered on this device. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DisplayRow(
