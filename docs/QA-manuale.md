@@ -246,6 +246,9 @@ Per dispositivo; prova su **A firmato** e su **W**.
 
 ### Copia su Google (22e)
 - [ ] Scegli calendario in Copia su Google; evento settimanale con un giorno tolto → su Google ripetizione e giorno escluso corretti, niente promemoria Google, nessun doppione nell'app.
+- [ ] Imposta Non copiare su una categoria collegata all'attività o al progetto → i relativi eventi non vengono copiati e le copie già presenti vengono rimosse; senza regole resta il comportamento globale.
+- [ ] Escludi una categoria e imposta Copia sul progetto specifico → il progetto prevale; imposta poi Non copiare sul progetto → prevale l'esclusione. Verifica eventi collegati al progetto e all'attività.
+- [ ] Cambia categoria dell'attività/progetto o collega e scollega un evento a un progetto → la copia Google si aggiorna senza modificare l'evento interno. Verifica che le regole siano uguali su un secondo dispositivo.
 - [ ] Modifica e cancella → su Google si aggiorna.
 - [ ] Modifica/cancella la copia su Google → alla modifica successiva nell'app torna come nell'app (un solo verso).
 - [ ] Copia anche i blocchi: i blocchi compaiono. Margini e spostamenti non si copiano.

@@ -30,10 +30,29 @@ CREATE TABLE google_copy_device (
 
 -- Internal events with their copy, if any; deleted events too while a live copy remains to remove.
 selectCopyCandidates:
-SELECT e.*, c.calendar_id AS copy_calendar_id, c.content_hash AS copy_hash
+SELECT e.*, c.calendar_id AS copy_calendar_id, c.content_hash AS copy_hash,
+    coalesce((
+        SELECT pl.project_id FROM project_link pl
+        JOIN project p ON p.id = pl.project_id AND p.deleted_at IS NULL
+        WHERE pl.kind = 'CALENDAR_EVENT' AND pl.target_id = 'v1|internal|' || e.id AND pl.deleted_at IS NULL
+        ORDER BY pl.updated_at DESC, pl.id LIMIT 1
+    ), '') AS calendar_project_id,
+    (SELECT p.category_id FROM project_link pl
+     JOIN project p ON p.id = pl.project_id AND p.deleted_at IS NULL
+     WHERE pl.kind = 'CALENDAR_EVENT' AND pl.target_id = 'v1|internal|' || e.id AND pl.deleted_at IS NULL
+     ORDER BY pl.updated_at DESC, pl.id LIMIT 1) AS calendar_project_category_id,
+    t.project_id AS task_project_id, t.category_id AS task_category_id, tp.category_id AS task_project_category_id
 FROM calendar_event e
 LEFT JOIN google_copy c ON c.id = e.id AND c.deleted_at IS NULL
+LEFT JOIN task t ON t.id = e.task_id AND t.deleted_at IS NULL
+LEFT JOIN project tp ON tp.id = t.project_id AND tp.deleted_at IS NULL
 WHERE e.deleted_at IS NULL OR c.id IS NOT NULL;
+
+selectCopyRuleCategories:
+SELECT id, name FROM category WHERE deleted_at IS NULL ORDER BY position, name;
+
+selectCopyRuleProjects:
+SELECT id, name, category_id FROM project WHERE deleted_at IS NULL ORDER BY position, name;
 
 selectRoutineCopyCandidates:
 SELECT r.id, r.title, r.notes, r.days, r.preferred_minute, r.default_variant, r.deleted_at,
@@ -88,7 +107,7 @@ ON CONFLICT(id) DO UPDATE SET name = excluded.name, platform = excluded.platform
 markDeviceDeleted:
 UPDATE google_copy_device SET deleted_at = :now, updated_at = :now, version = version + 1 WHERE id = :id;
 
--- Any change to internal events: a Calendar pass follows, so the copy keeps up.
+-- Changes to copy content or event classification: a Calendar pass follows.
 lastEventChange:
 SELECT coalesce(max(updated_at), 0) FROM calendar_event;
 
@@ -97,4 +116,8 @@ SELECT coalesce(max(updated_at), 0) FROM (
     SELECT updated_at FROM calendar_event
     UNION ALL SELECT updated_at FROM routine
     UNION ALL SELECT updated_at FROM routine_step
+    UNION ALL SELECT updated_at FROM task
+    UNION ALL SELECT updated_at FROM project
+    UNION ALL SELECT updated_at FROM project_link
+    UNION ALL SELECT updated_at FROM category
 );
