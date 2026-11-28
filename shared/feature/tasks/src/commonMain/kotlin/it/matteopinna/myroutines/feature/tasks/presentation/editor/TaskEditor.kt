@@ -46,6 +46,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_delete
 import it.matteopinna.myroutines.feature.tasks.resources.editor_due
 import it.matteopinna.myroutines.feature.tasks.resources.editor_estimate
 import it.matteopinna.myroutines.feature.tasks.resources.editor_hard_deadline
+import it.matteopinna.myroutines.feature.tasks.resources.editor_milestone
+import it.matteopinna.myroutines.feature.tasks.resources.editor_no_milestone
 import it.matteopinna.myroutines.feature.tasks.resources.editor_notes
 import it.matteopinna.myroutines.feature.tasks.resources.editor_planned
 import it.matteopinna.myroutines.feature.tasks.resources.editor_start_timer
@@ -231,9 +233,21 @@ fun TaskEditor(
                 categories = categories,
                 projectId = current.projectId,
                 categoryId = current.categoryId,
-                onProject = { update(current.copy(projectId = it)) },
+                onProject = { update(current.copy(projectId = it, milestoneId = null)) },
                 onCategory = { update(current.copy(categoryId = it)) },
             )
+            val milestones by viewModel.milestones.collectAsStateWithLifecycle()
+            if (milestones.isNotEmpty()) {
+                LinkPicker(
+                    label = stringResource(Res.string.editor_milestone),
+                    items = milestones,
+                    selected = milestones.firstOrNull { it.id == current.milestoneId },
+                    noneLabel = stringResource(Res.string.editor_no_milestone),
+                    name = { it.title },
+                    color = null,
+                    onSelected = { update(current.copy(milestoneId = it?.id)) },
+                )
+            }
             TagsEditor(linked = loadedTask.tags, all = tags, onToggle = viewModel::toggleTag, onAdd = viewModel::addTag)
         }
 

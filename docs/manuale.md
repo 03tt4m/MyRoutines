@@ -205,6 +205,7 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Pianificata per | Il giorno in cui vuoi farla |
 | Stima (minuti) | Usata dal Planner |
 | Progetto, Categoria, Tag | I tag si creano anche da qui |
+| Tappa | Compare quando il progetto ha delle tappe; cambiando progetto la tappa si toglie |
 | Checklist | Voci da spuntare, riordinabili |
 | Sotto-attività | Attività annidate |
 | Ripetizione | Vedi sotto |
@@ -239,9 +240,16 @@ Un progetto raccoglie le attività con un obiettivo comune, come la tesi o un tr
 
 - Nuovo progetto: nome, obiettivo, inizio, scadenza, colore.
 - Stato: Attivo, In pausa, Completato, Annullato, Archiviato. I progetti chiusi si vedono sotto Chiusi.
-- Panoramica: aprendo un progetto già salvato, sopra le attività c'è il punto della situazione. Lo stato è In linea, A rischio, In ritardo, Tutto fatto, Senza scadenza o Progetto chiuso, e se è A rischio o In ritardo l'app dice perché: scadenza del progetto passata, attività in ritardo, un'attività che scade dopo il progetto, oppure meno lavoro fatto di quanto il tempo trascorso farebbe aspettare (serve l'inizio e la scadenza). Sotto: quante attività sono aperte, fatte, in ritardo e ferme (in attesa, delegate, bloccate o con un'altra attività da finire prima), il tempo registrato sul progetto con gli ultimi 7 giorni, la stima rimasta delle attività aperte (con quante non hanno una stima), le prossime tre scadenze e Da cui partire, la prima attività che si può fare adesso. Toccando un'attività si apre. Annullate e archiviate non contano. La panoramica segue il progetto salvato, non le modifiche ancora da salvare.
-- Attività del progetto: l'elenco delle aperte, poi le chiuse sotto Chiuse, con la possibilità di aprirle. Si aggiungono dopo aver salvato il progetto.
-- Eliminare un progetto non elimina le sue attività: restano, senza progetto.
+- Sezioni: un progetto salvato ha in alto Panoramica, Attività, Tappe, Calendario, Registro, Documenti e Analisi. Un progetto nuovo mostra solo i campi: le altre sezioni compaiono dopo Salva.
+- Panoramica: i campi del progetto e, sotto, il punto della situazione. Lo stato è In linea, A rischio, In ritardo, Tutto fatto, Senza scadenza o Progetto chiuso, e se è A rischio o In ritardo l'app dice perché: scadenza del progetto passata, attività in ritardo, un'attività che scade dopo il progetto, oppure meno lavoro fatto di quanto il tempo trascorso farebbe aspettare (serve l'inizio e la scadenza). Sotto: quante attività sono aperte, fatte, in ritardo e ferme (in attesa, delegate, bloccate o con un'altra attività da finire prima), il tempo registrato sul progetto con gli ultimi 7 giorni, la stima rimasta delle attività aperte (con quante non hanno una stima), le prossime tre scadenze e Da cui partire, la prima attività che si può fare adesso. Toccando un'attività si apre. Annullate e archiviate non contano. La panoramica segue il progetto salvato, non le modifiche ancora da salvare. In fondo c'è la prossima tappa da raggiungere: toccala per aprire le Tappe.
+- Attività: le attività del progetto con Raggruppa per Tappa (una sezione per tappa, poi Senza tappa), Stato o Nessuno. Il campo in alto aggiunge un'attività senza tappa; quello sotto ogni tappa la aggiunge già dentro quella tappa. Le chiuse stanno in fondo, sotto Chiuse. Bacheca e timeline apre la schermata Attività già filtrata su questo progetto, con Bacheca, Timeline e gli altri raggruppamenti.
+- Tappe: i passi del progetto, per esempio Bozza e Consegna. Scrivi il nome e tocca Aggiungi. Ogni tappa mostra lo stato (Aperta, In ritardo se la data è passata, Attività finite da segnare, Raggiunta), la data e quante attività collegate sono fatte. L'icona a sinistra la segna come raggiunta o la riapre; la matita cambia nome, data e note; il cestino la elimina e le sue attività restano nel progetto senza tappa. Un'attività entra in una tappa dal suo editor, alla voce Tappa.
+- Calendario: il mese del progetto. Sotto ogni giorno i puntini dicono quante cose ci sono; toccando un giorno vedi le tappe con quella data, le attività che scadono e quelle pianificate. Le frecce cambiano mese, Questo mese torna a oggi.
+- Registro: il tempo registrato sulle attività del progetto e sulle loro sotto-attività, dal più recente, diviso per giorno con il totale. Si vedono le ultime 50 voci.
+- Documenti: link a pagine web, file e cartelle di Google Drive (il file resta su Drive, nell'app c'è solo il collegamento) e routine collegate al progetto. Aggiungi un link chiede indirizzo e titolo: senza titolo usa il nome del sito, senza https:// lo aggiunge da sola. Toccando un link si apre nel browser; un link a Drive ha l'icona della cartella. Collega una routine sceglie tra le routine esistenti; toccandola si va alle Routine. Sotto ci sono gli obiettivi che contano il progetto: si collegano dalla scheda dell'obiettivo.
+- Analisi: le ultime 8 settimane, da lunedì a domenica, con il tempo registrato e le attività completate per settimana, e il confronto tra la stima delle attività fatte e il tempo registrato sul progetto.
+- Tappe, documenti e collegamenti passano sugli altri dispositivi con la sincronizzazione e finiscono nel backup.
+- Eliminare un progetto non elimina le sue attività: restano, senza progetto e senza tappa. Tappe e documenti del progetto vengono eliminati.
 - Categorie e tag si gestiscono in Impostazioni > Categorie e tag.
 
 ### 4.6 Obiettivi

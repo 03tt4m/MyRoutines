@@ -11,6 +11,8 @@ internal object TableLabels {
             "task_recurrence" to "Ripetizioni delle attività",
             "task_dependency" to "Dipendenze tra attività",
             "project" to "Progetti",
+            "project_milestone" to "Tappe dei progetti",
+            "project_link" to "Documenti e collegamenti dei progetti",
             "category" to "Categorie",
             "tag" to "Tag",
             "task_tag" to "Tag assegnati alle attività",

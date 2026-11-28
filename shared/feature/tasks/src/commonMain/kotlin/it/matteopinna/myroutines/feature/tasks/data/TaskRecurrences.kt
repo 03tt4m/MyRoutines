@@ -257,6 +257,7 @@ internal class TaskRecurrences(
             occurrence_date = day.toString(),
         )
         tasks.setContextEnergy(context = template.context, energy = template.energy, id = id)
+        template.milestone_id?.let { tasks.setMilestone(milestoneId = it, id = id) }
         database.taskStateChangeQueries.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
         record(id)
         copyTags(template.id, id, now)

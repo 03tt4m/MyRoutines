@@ -29,6 +29,7 @@ internal class SqlProjectRepository(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
     private val tasks: SqlTaskRepository,
+    private val details: SqlProjectDetailsRepository,
     private val ids: IdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
@@ -118,6 +119,7 @@ internal class SqlProjectRepository(
             val linked = database.taskQueries.selectIdsForProject(id).executeAsList()
             database.taskQueries.clearProject(updatedAt = now, projectId = id)
             linked.forEach(tasks::recordTask)
+            details.removeAllOf(id, now)
             projects.setDeleted(deletedAt = now, updatedAt = now, id = id)
             record(id)
         }

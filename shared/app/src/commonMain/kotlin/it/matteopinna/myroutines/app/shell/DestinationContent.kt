@@ -53,6 +53,9 @@ internal fun DestinationContent(
     pendingRunId: String?,
     onOpenRun: (String) -> Unit,
     onPendingRunHandled: () -> Unit,
+    pendingProjectFilter: String?,
+    onOpenProjectTasks: (String) -> Unit,
+    onPendingProjectHandled: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(destination.label)
@@ -82,13 +85,22 @@ internal fun DestinationContent(
                 title = title,
                 openTaskId = pendingTaskId,
                 onOpenTaskHandled = onPendingTaskHandled,
+                filterProjectId = pendingProjectFilter,
+                onFilterHandled = onPendingProjectHandled,
                 onStartTimer = onStartTimer,
                 modifier = modifier,
             )
         }
 
         Destination.PROJECTS -> {
-            ProjectsScreen(title = title, onOpenTask = onOpenTask, modifier = modifier)
+            ProjectsScreen(
+                title = title,
+                onOpenTask = onOpenTask,
+                modifier = modifier,
+                onOpenInTasks = onOpenProjectTasks,
+                onOpenRoutines = { onNavigate(Destination.ROUTINES) },
+                onOpenGoals = { onNavigate(Destination.GOALS) },
+            )
         }
 
         Destination.GOALS -> {

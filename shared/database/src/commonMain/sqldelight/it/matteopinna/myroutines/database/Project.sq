@@ -53,3 +53,29 @@ FROM activity_entry a
 JOIN task t ON t.id = a.task_id
 WHERE a.deleted_at IS NULL
     AND (t.project_id = :projectId OR t.parent_id IN (SELECT id FROM task WHERE project_id = :projectId));
+
+-- Ledger entries on the tasks of a project and on their subtasks, newest first (the project's Registro).
+selectEntries:
+SELECT a.id, a.title, a.started_at, a.duration_ms, a.outcome, a.source, t.title AS task_title
+FROM activity_entry a
+JOIN task t ON t.id = a.task_id
+WHERE a.deleted_at IS NULL
+    AND (t.project_id = :projectId OR t.parent_id IN (SELECT id FROM task WHERE project_id = :projectId))
+ORDER BY a.started_at DESC
+LIMIT :limit;
+
+-- Start and length of the project's entries from :since on, for the weekly analysis.
+selectEntryTimes:
+SELECT a.started_at, a.duration_ms
+FROM activity_entry a
+JOIN task t ON t.id = a.task_id
+WHERE a.deleted_at IS NULL AND a.started_at >= :since
+    AND (t.project_id = :projectId OR t.parent_id IN (SELECT id FROM task WHERE project_id = :projectId));
+
+-- Goals that count the project (goal_link PROJECT, set from the goal's page).
+selectGoals:
+SELECT g.id, g.title, g.state
+FROM goal_link l
+JOIN goal g ON g.id = l.goal_id AND g.deleted_at IS NULL
+WHERE l.target_type = 'PROJECT' AND l.target_id = ? AND l.deleted_at IS NULL
+ORDER BY g.position, g.created_at;

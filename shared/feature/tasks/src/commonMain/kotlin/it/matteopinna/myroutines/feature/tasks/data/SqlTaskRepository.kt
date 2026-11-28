@@ -168,6 +168,7 @@ internal class SqlTaskRepository(
                 originalDueDate = originalDueAfter(current, details.dueDate),
                 context = details.context?.name,
                 energy = details.energy?.name,
+                milestoneId = milestoneOf(details),
                 updatedAt = now(),
                 id = id,
             )
@@ -280,9 +281,17 @@ internal class SqlTaskRepository(
         if (details.context != null || details.energy != null) {
             tasks.setContextEnergy(context = details.context?.name, energy = details.energy?.name, id = id)
         }
+        milestoneOf(details)?.let { tasks.setMilestone(milestoneId = it, id = id) }
         history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
         recordTask(id)
         return id
+    }
+
+    /** The milestone of [details] if it belongs to its project and still exists; otherwise none. */
+    private fun milestoneOf(details: TaskDetails): String? {
+        val id = details.milestoneId ?: return null
+        val milestone = database.projectMilestoneQueries.selectById(id).executeAsOneOrNull() ?: return null
+        return id.takeIf { milestone.deleted_at == null && milestone.project_id == details.projectId }
     }
 
     internal fun recordTask(id: String) {
@@ -365,4 +374,5 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
         originalDueDate = original_due_date?.let(LocalDate::parse),
         context = WorkContext.fromStorage(context),
         energy = Energy.fromStorage(energy),
+        milestoneId = milestone_id,
     )

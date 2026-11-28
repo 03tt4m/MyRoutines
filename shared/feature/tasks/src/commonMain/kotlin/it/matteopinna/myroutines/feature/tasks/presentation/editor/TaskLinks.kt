@@ -57,7 +57,8 @@ internal fun <T> LinkPicker(
     selected: T?,
     noneLabel: String,
     name: (T) -> String,
-    color: (T) -> Int,
+    /** Null: the items have no colour and no dot is shown. */
+    color: ((T) -> Int)?,
     onSelected: (T?) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -65,10 +66,11 @@ internal fun <T> LinkPicker(
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Box {
             TextButton(onClick = { open = true }) {
-                if (selected != null) ColorDot(labelColor(color(selected)))
+                val dot = selected?.let { item -> color?.invoke(item) }
+                if (dot != null) ColorDot(labelColor(dot))
                 Text(
                     selected?.let(name) ?: noneLabel,
-                    modifier = Modifier.padding(start = if (selected != null) 8.dp else 0.dp),
+                    modifier = Modifier.padding(start = if (dot != null) 8.dp else 0.dp),
                 )
                 Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
             }
@@ -80,7 +82,7 @@ internal fun <T> LinkPicker(
                 items.forEach { item ->
                     DropdownMenuItem(
                         text = { Text(name(item)) },
-                        leadingIcon = { ColorDot(labelColor(color(item))) },
+                        leadingIcon = color?.let { pick -> { ColorDot(labelColor(pick(item))) } },
                         onClick = {
                             open = false
                             onSelected(item)

@@ -15,6 +15,8 @@ import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
@@ -31,6 +33,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.deps_cycle
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_error
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_skipped
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_stopped
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,8 +41,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -57,6 +64,7 @@ class TaskEditorViewModel(
     private val labels: LabelRepository,
     private val dependencies: DependencyRepository,
     private val recurrence: RecurrenceRepository,
+    projectDetails: ProjectDetailsRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -112,6 +120,22 @@ class TaskEditorViewModel(
     val draft: StateFlow<TaskDetails?> = _draft.asStateFlow()
 
     private var pendingSave: Job? = null
+
+    /** Milestones of the project in the draft, open ones and the one already chosen. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val milestones: StateFlow<List<ProjectMilestone>> =
+        _draft
+            .map { it?.projectId to it?.milestoneId }
+            .distinctUntilChanged()
+            .flatMapLatest { (projectId, chosen) ->
+                if (projectId == null) {
+                    flowOf(emptyList())
+                } else {
+                    projectDetails.observeMilestones(projectId).map { list ->
+                        list.filter { !it.isReached || it.id == chosen }
+                    }
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     init {
         viewModelScope.launch { _draft.value = task.filterNotNull().first().details() }

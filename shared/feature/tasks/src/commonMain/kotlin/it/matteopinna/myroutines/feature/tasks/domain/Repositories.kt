@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.domain
 import it.matteopinna.myroutines.core.error.Outcome
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
 interface InboxRepository {
     fun observeOpen(): Flow<List<InboxItem>>
@@ -75,6 +76,42 @@ interface ProjectRepository {
 
     /** Deletes the project; its tasks stay, without a project. */
     suspend fun delete(id: String): Outcome<Unit>
+}
+
+/** What a project holds besides its tasks (spec §3 Projects): milestones, links, Ledger, goals, analysis. */
+interface ProjectDetailsRepository {
+    fun observeMilestones(projectId: String): Flow<List<ProjectMilestone>>
+
+    /** Creates the milestone when its id is blank. Returns the id. */
+    suspend fun saveMilestone(milestone: ProjectMilestone): Outcome<String>
+
+    suspend fun setReached(id: String, reached: Boolean): Outcome<Unit>
+
+    /** Deletes the milestone; its tasks stay in the project, without a milestone. */
+    suspend fun deleteMilestone(id: String): Outcome<Unit>
+
+    fun observeLinks(projectId: String): Flow<List<ProjectLink>>
+
+    /** Adds an address; [url] must already be normalized. */
+    suspend fun addUrl(projectId: String, title: String, url: String): Outcome<String>
+
+    suspend fun addRoutine(projectId: String, routineId: String): Outcome<String>
+
+    suspend fun updateLink(id: String, title: String, url: String?): Outcome<Unit>
+
+    suspend fun deleteLink(id: String): Outcome<Unit>
+
+    /** Routines that can be linked, by title. */
+    fun observeRoutines(): Flow<List<RoutineChoice>>
+
+    /** Goals that count the project. */
+    fun observeGoals(projectId: String): Flow<List<LinkedGoal>>
+
+    /** The newest [limit] Ledger entries on the project. */
+    fun observeEntries(projectId: String, limit: Long): Flow<List<ProjectEntry>>
+
+    /** Start and milliseconds of the project's Ledger entries from [sinceMs] on. */
+    fun observeEntryTimes(projectId: String, sinceMs: Long): Flow<List<Pair<Instant, Long>>>
 }
 
 interface LabelRepository {

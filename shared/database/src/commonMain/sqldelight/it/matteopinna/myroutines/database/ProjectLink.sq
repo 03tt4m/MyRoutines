@@ -1,0 +1,44 @@
+-- Documents and links of a project (spec §3 Projects, Notes/files). kind: URL (a web page, a Drive file or
+-- folder: the file stays where it is, only its address is kept) or ROUTINE (target_id is a routine).
+CREATE TABLE project_link (
+    id TEXT NOT NULL PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES project(id),
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    url TEXT,
+    target_id TEXT,
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX project_link_project ON project_link(project_id, deleted_at);
+
+-- Links with the current title of the routine they point to; a deleted routine gives NULL.
+selectForProject:
+SELECT l.id, l.kind, l.title, l.url, l.target_id, r.title AS routine_title
+FROM project_link l
+LEFT JOIN routine r ON l.kind = 'ROUTINE' AND r.id = l.target_id AND r.deleted_at IS NULL
+WHERE l.project_id = ? AND l.deleted_at IS NULL
+ORDER BY l.position, l.created_at;
+
+selectById:
+SELECT * FROM project_link WHERE id = ?;
+
+maxPosition:
+SELECT coalesce(max(position), -1) FROM project_link WHERE project_id = ?;
+
+insert:
+INSERT INTO project_link(id, project_id, kind, title, url, target_id, position, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE project_link SET title = :title, url = :url, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setDeleted:
+UPDATE project_link SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+selectIdsForProject:
+SELECT id FROM project_link WHERE project_id = ? AND deleted_at IS NULL;

@@ -4,6 +4,7 @@
 -- recurrence_id and occurrence_date (step 13): the series the task is one occurrence of, and the day of that
 -- occurrence. original_due_date: the deadline before the first rescheduling, kept for history (spec §3 Overdue).
 -- context and energy (spec §3 Context/energy): optional, names of WorkContext and Energy in shared/core.
+-- milestone_id (spec §3 Projects): a milestone of the task's project, NULL when none.
 CREATE TABLE task (
     id TEXT NOT NULL PRIMARY KEY,
     parent_id TEXT REFERENCES task(id),
@@ -30,7 +31,8 @@ CREATE TABLE task (
     occurrence_date TEXT,
     original_due_date TEXT,
     context TEXT,
-    energy TEXT
+    energy TEXT,
+    milestone_id TEXT
 );
 
 CREATE INDEX task_active ON task(deleted_at, parent_id, state, due_date);
@@ -72,12 +74,23 @@ INSERT INTO task(
 setContextEnergy:
 UPDATE task SET context = :context, energy = :energy WHERE id = :id;
 
+-- Milestone of a row just inserted, in the same transaction: no new version.
+setMilestone:
+UPDATE task SET milestone_id = :milestoneId WHERE id = :id;
+
+-- A milestone was deleted: its tasks stay in the project, without a milestone.
+clearMilestone:
+UPDATE task SET milestone_id = NULL, updated_at = :updatedAt, version = version + 1 WHERE milestone_id = :milestoneId;
+
+selectIdsForMilestone:
+SELECT id FROM task WHERE milestone_id = ?;
+
 updateDetails:
 UPDATE task SET
     title = :title, notes = :notes, priority = :priority, asap = :asap, due_date = :dueDate,
     hard_deadline = :hardDeadline, planned_date = :plannedDate, estimate_minutes = :estimateMinutes,
     project_id = :projectId, category_id = :categoryId, tier = :tier, original_due_date = :originalDueDate,
-    context = :context, energy = :energy,
+    context = :context, energy = :energy, milestone_id = :milestoneId,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
@@ -101,7 +114,7 @@ selectForProject:
 SELECT * FROM task WHERE deleted_at IS NULL AND project_id = ? AND parent_id IS NULL ORDER BY completed_at IS NOT NULL, position, created_at;
 
 clearProject:
-UPDATE task SET project_id = NULL, updated_at = :updatedAt, version = version + 1 WHERE project_id = :projectId;
+UPDATE task SET project_id = NULL, milestone_id = NULL, updated_at = :updatedAt, version = version + 1 WHERE project_id = :projectId;
 
 selectIdsForProject:
 SELECT id FROM task WHERE project_id = ?;

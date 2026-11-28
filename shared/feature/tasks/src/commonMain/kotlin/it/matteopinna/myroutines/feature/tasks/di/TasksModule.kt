@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlInboxRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlOverdueRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlProjectDetailsRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlProjectRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
@@ -20,6 +21,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.OverdueRepository
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
@@ -55,7 +57,9 @@ val tasksModule =
         single<TaskRepository> { get<SqlTaskRepository>() }
         single { TaskReminderSource(get(), get(), get()) } bind ReminderSource::class
         single<OverdueSource> { TaskOverdueSource(get(), get()) }
-        single<ProjectRepository> { SqlProjectRepository(get(), get(), get(), get(), get(), get()) }
+        single { SqlProjectDetailsRepository(get(), get(), get(), get(), get(), get()) }
+        single<ProjectDetailsRepository> { get<SqlProjectDetailsRepository>() }
+        single<ProjectRepository> { SqlProjectRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<LabelRepository> { SqlLabelRepository(get(), get(), get(), get(), get(), get()) }
         viewModelOf(::QuickCaptureViewModel)
         viewModelOf(::InboxViewModel)
@@ -64,6 +68,6 @@ val tasksModule =
         viewModelOf(::ProjectsViewModel)
         viewModelOf(::LabelsViewModel)
         viewModelOf(::OverdueSettingsViewModel)
-        viewModel { (projectId: String) -> ProjectEditorViewModel(projectId, get(), get(), get(), get(), get()) }
-        viewModel { (taskId: String) -> TaskEditorViewModel(taskId, get(), get(), get(), get(), get(), get()) }
+        viewModel { (projectId: String) -> ProjectEditorViewModel(projectId, get(), get(), get(), get(), get(), get()) }
+        viewModel { (taskId: String) -> TaskEditorViewModel(taskId, get(), get(), get(), get(), get(), get(), get()) }
     }

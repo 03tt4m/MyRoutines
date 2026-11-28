@@ -10,20 +10,35 @@ import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
+import it.matteopinna.myroutines.feature.tasks.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectEntry
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectLink
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectOverview
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTime
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectWeek
+import it.matteopinna.myroutines.feature.tasks.domain.RoutineChoice
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
+import it.matteopinna.myroutines.feature.tasks.domain.analysisStart
+import it.matteopinna.myroutines.feature.tasks.domain.normalizeUrl
 import it.matteopinna.myroutines.feature.tasks.domain.projectOverview
+import it.matteopinna.myroutines.feature.tasks.domain.projectWeeks
+import it.matteopinna.myroutines.feature.tasks.domain.titleFromUrl
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
 import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.docs_error_url
+import it.matteopinna.myroutines.feature.tasks.resources.docs_open_error
+import it.matteopinna.myroutines.feature.tasks.resources.milestone_error_title
 import it.matteopinna.myroutines.feature.tasks.resources.project_error_dates
 import it.matteopinna.myroutines.feature.tasks.resources.project_error_name
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,10 +49,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
 private const val RECENT_DAYS = 7
+
+/** Entries shown in the project's Registro. */
+internal const val LOG_LIMIT = 50L
 
 data class ProjectsUiState(
     val open: List<Project>,
@@ -64,6 +84,7 @@ class ProjectEditorViewModel(
     labels: LabelRepository,
     clock: Clock,
     dependencies: DependencyRepository,
+    private val details: ProjectDetailsRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -100,6 +121,26 @@ class ProjectEditorViewModel(
         combine(stored, projectTasks) { project, list ->
             project?.let { projectOverview(it, list, today) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    private fun <T> live(empty: T, source: () -> Flow<T>): StateFlow<T> =
+        (if (isNew) flowOf(empty) else source())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), empty)
+
+    val milestones: StateFlow<List<ProjectMilestone>> = live(emptyList()) { details.observeMilestones(projectId) }
+    val links: StateFlow<List<ProjectLink>> = live(emptyList()) { details.observeLinks(projectId) }
+    val goals: StateFlow<List<LinkedGoal>> = live(emptyList()) { details.observeGoals(projectId) }
+    val entries: StateFlow<List<ProjectEntry>> = live(emptyList()) { details.observeEntries(projectId, LOG_LIMIT) }
+    val routines: StateFlow<List<RoutineChoice>> = live(emptyList()) { details.observeRoutines() }
+
+    /** The last weeks of Ledger time and completed tasks, oldest first. */
+    val weeks: StateFlow<List<ProjectWeek>> =
+        live(emptyList()) {
+            val zone = TimeZone.currentSystemDefault()
+            val since = analysisStart(today).atStartOfDayIn(zone).toEpochMilliseconds()
+            combine(details.observeEntryTimes(projectId, since), projects.observeTasks(projectId)) { times, list ->
+                projectWeeks(times, list, today, zone)
+            }
+        }
 
     init {
         viewModelScope.launch {
@@ -155,10 +196,78 @@ class ProjectEditorViewModel(
         }
     }
 
-    fun addTask(title: String) {
+    fun toggleTask(task: Task) = actions.toggleCompleted(task)
+
+    fun addTaskTo(title: String, milestoneId: String?) {
         if (title.isBlank() || isNew) return
-        viewModelScope.launch { queue.reportFailure(tasks.create(TaskDetails(title = title, projectId = projectId))) }
+        viewModelScope.launch {
+            queue.reportFailure(
+                tasks.create(TaskDetails(title = title, projectId = projectId, milestoneId = milestoneId)),
+            )
+        }
     }
 
-    fun toggleTask(task: Task) = actions.toggleCompleted(task)
+    fun addMilestone(title: String) = saveMilestone(ProjectMilestone(id = "", projectId = projectId, title = title))
+
+    fun saveMilestone(milestone: ProjectMilestone) {
+        if (isNew) return
+        viewModelScope.launch {
+            when (val outcome = details.saveMilestone(milestone)) {
+                is Outcome.Failure -> {
+                    if (outcome.error is AppError.Validation) {
+                        queue.send(UserMessage(Res.string.milestone_error_title))
+                    } else {
+                        queue.reportFailure(outcome)
+                    }
+                }
+
+                is Outcome.Success -> {}
+            }
+        }
+    }
+
+    fun setReached(milestone: ProjectMilestone, reached: Boolean) {
+        viewModelScope.launch { queue.reportFailure(details.setReached(milestone.id, reached)) }
+    }
+
+    fun deleteMilestone(milestone: ProjectMilestone) {
+        viewModelScope.launch { queue.reportFailure(details.deleteMilestone(milestone.id)) }
+    }
+
+    /** Adds a link from what the user typed; false (with a message) when the address is not valid. */
+    fun addLink(title: String, address: String): Boolean {
+        val url = normalizeUrl(address)
+        if (url == null || isNew) {
+            viewModelScope.launch { queue.send(UserMessage(Res.string.docs_error_url)) }
+            return false
+        }
+        val name = title.trim().ifEmpty { titleFromUrl(url) }
+        viewModelScope.launch { queue.reportFailure(details.addUrl(projectId, name, url)) }
+        return true
+    }
+
+    /** Changes a link; false (with a message) when the new address is not valid. */
+    fun updateLink(link: ProjectLink, title: String, address: String?): Boolean {
+        val url = address?.let(::normalizeUrl)
+        if (address != null && url == null) {
+            viewModelScope.launch { queue.send(UserMessage(Res.string.docs_error_url)) }
+            return false
+        }
+        val name = title.trim().ifEmpty { url?.let(::titleFromUrl) ?: link.title }
+        viewModelScope.launch { queue.reportFailure(details.updateLink(link.id, name, url)) }
+        return true
+    }
+
+    fun linkRoutine(routine: RoutineChoice) {
+        if (isNew) return
+        viewModelScope.launch { queue.reportFailure(details.addRoutine(projectId, routine.id)) }
+    }
+
+    fun removeLink(link: ProjectLink) {
+        viewModelScope.launch { queue.reportFailure(details.deleteLink(link.id)) }
+    }
+
+    fun reportOpenFailure() {
+        viewModelScope.launch { queue.send(UserMessage(Res.string.docs_open_error)) }
+    }
 }

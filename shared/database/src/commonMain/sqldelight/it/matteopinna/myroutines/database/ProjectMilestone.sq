@@ -1,0 +1,52 @@
+-- Milestones of a project (spec §3 Projects). due_date: optional local day (ISO). reached_at: when the user
+-- marked it reached, NULL while open. Tasks join a milestone through task.milestone_id.
+CREATE TABLE project_milestone (
+    id TEXT NOT NULL PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES project(id),
+    title TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    due_date TEXT,
+    reached_at INTEGER,
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX project_milestone_project ON project_milestone(project_id, deleted_at);
+
+selectForProject:
+SELECT * FROM project_milestone WHERE project_id = ? AND deleted_at IS NULL
+ORDER BY reached_at IS NOT NULL, due_date IS NULL, due_date, position, created_at;
+
+selectById:
+SELECT * FROM project_milestone WHERE id = ?;
+
+-- Done and total top-level tasks of each milestone of a project, cancelled ones left out.
+countTasks:
+SELECT milestone_id, count(*) AS total, sum(CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END) AS done
+FROM task
+WHERE deleted_at IS NULL AND parent_id IS NULL AND state != 'CANCELLED' AND project_id = ? AND milestone_id IS NOT NULL
+GROUP BY milestone_id;
+
+maxPosition:
+SELECT coalesce(max(position), -1) FROM project_milestone WHERE project_id = ?;
+
+insert:
+INSERT INTO project_milestone(id, project_id, title, notes, due_date, position, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE project_milestone SET title = :title, notes = :notes, due_date = :dueDate,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setReached:
+UPDATE project_milestone SET reached_at = :reachedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setDeleted:
+UPDATE project_milestone SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+selectIdsForProject:
+SELECT id FROM project_milestone WHERE project_id = ? AND deleted_at IS NULL;
