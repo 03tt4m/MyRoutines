@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
 import it.matteopinna.myroutines.app.settings.HomeSettingsRepository
 import it.matteopinna.myroutines.app.settings.SettingKeys
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
+import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsViewModel
 import it.matteopinna.myroutines.app.windows.WindowsSettingsRepository
 import it.matteopinna.myroutines.app.windows.WindowsSettingsViewModel
 import it.matteopinna.myroutines.core.di.coreModule
@@ -31,6 +32,7 @@ private val appModule =
         viewModelOf(::AppViewModel)
         viewModelOf(::WindowsSettingsViewModel)
         viewModelOf(::BackupViewModel)
+        viewModelOf(::DiagnosticsViewModel)
     }
 
 /** Shared modules; each platform adds its own (database driver, platform services). */

@@ -58,7 +58,11 @@ internal class SqlRoutineRepository(
 
     override suspend fun duplicate(id: String, title: String): Outcome<String> {
         val clean = title.trim()
-        if (clean.isEmpty()) return Outcome.Failure(AppError.Validation("title", "Title is empty"))
+        if (clean.isEmpty()) {
+            return Outcome.Failure(
+                AppError.Validation("title", "Title is empty", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         val outcome =
             database.write(dispatchers) {
                 val row = routines.selectById(id).executeAsOneOrNull()?.takeIf { it.deleted_at == null }

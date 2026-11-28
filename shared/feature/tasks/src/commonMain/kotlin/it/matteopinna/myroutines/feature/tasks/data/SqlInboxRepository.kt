@@ -35,7 +35,11 @@ internal class SqlInboxRepository(
 
     override suspend fun capture(rawText: String, source: InboxSource): Outcome<InboxItem> {
         val text = rawText.trim()
-        if (text.isEmpty()) return Outcome.Failure(AppError.Validation("rawText", "Empty capture"))
+        if (text.isEmpty()) {
+            return Outcome.Failure(
+                AppError.Validation("rawText", "Empty capture", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         val id = ids.newId()
         val now = clock.now()
         return writing {
@@ -47,7 +51,11 @@ internal class SqlInboxRepository(
 
     override suspend fun updateText(id: String, rawText: String): Outcome<Unit> {
         val text = rawText.trim()
-        if (text.isEmpty()) return Outcome.Failure(AppError.Validation("rawText", "Empty capture"))
+        if (text.isEmpty()) {
+            return Outcome.Failure(
+                AppError.Validation("rawText", "Empty capture", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         return writing {
             queries.updateText(rawText = text, updatedAt = clock.now().toEpochMilliseconds(), id = id)
             recordChange(id)

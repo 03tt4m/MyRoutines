@@ -4,7 +4,9 @@ import android.app.Application
 import it.matteopinna.myroutines.android.shortcut.FocusShortcuts
 import it.matteopinna.myroutines.android.widget.WidgetRefresher
 import it.matteopinna.myroutines.app.di.sharedModules
+import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.database.di.androidDatabaseModule
+import it.matteopinna.myroutines.database.logging.CrashLogging
 import it.matteopinna.myroutines.feature.timer.platform.AndroidTimerConfig
 import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
 import it.matteopinna.myroutines.feature.timer.platform.androidTimerModule
@@ -38,6 +40,7 @@ class MyRoutinesApplication : Application() {
                         ),
                 )
             }.koin
+        CrashLogging.install(koin.get<Logger>())
         // Every process start (app, alarm, notification button, reboot) resumes the timer and the
         // reminders outside the UI.
         koin.get<TimerSupervisor>().start()

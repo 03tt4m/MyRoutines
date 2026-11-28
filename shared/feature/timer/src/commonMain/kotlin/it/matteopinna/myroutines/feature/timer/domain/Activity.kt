@@ -58,11 +58,37 @@ data class ActivityDraft(
 
     fun validate(): AppError.Validation? =
         when {
-            title.isBlank() -> AppError.Validation("title", "Title is empty")
-            endedAt <= startedAt -> AppError.Validation("endedAt", "End is not after start")
-            pause.isNegative() -> AppError.Validation("pause", "Pause is negative")
-            duration <= Duration.ZERO -> AppError.Validation("pause", "Pause is longer than the activity")
-            else -> null
+            title.isBlank() -> {
+                AppError.Validation("title", "Title is empty", AppError.Validation.Reason.MISSING_TEXT)
+            }
+
+            endedAt <= startedAt -> {
+                AppError.Validation(
+                    "endedAt",
+                    "End is not after start",
+                    AppError.Validation.Reason.END_BEFORE_START,
+                )
+            }
+
+            pause.isNegative() -> {
+                AppError.Validation(
+                    "pause",
+                    "Pause is negative",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                )
+            }
+
+            duration <= Duration.ZERO -> {
+                AppError.Validation(
+                    "pause",
+                    "Pause is longer than the activity",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                )
+            }
+
+            else -> {
+                null
+            }
         }
 }
 

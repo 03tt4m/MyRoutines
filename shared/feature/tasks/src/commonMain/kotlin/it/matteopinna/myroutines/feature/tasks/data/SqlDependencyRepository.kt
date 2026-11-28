@@ -78,7 +78,9 @@ internal class SqlDependencyRepository(
                 if (queries.selectExisting(taskId, prerequisiteId).executeAsOneOrNull() != null) return@write
                 val edges = queries.selectActiveEdges().executeAsList().map { it.task_id to it.depends_on_id }
                 if (DependencyGraph.wouldCreateCycle(edges, taskId, prerequisiteId)) {
-                    throw ValidationException(AppError.Validation(FIELD_CYCLE, "Dependency cycle"))
+                    throw ValidationException(
+                        AppError.Validation(FIELD_CYCLE, "Dependency cycle", AppError.Validation.Reason.CYCLE),
+                    )
                 }
                 val id = ids.newId()
                 val now = clock.now().toEpochMilliseconds()

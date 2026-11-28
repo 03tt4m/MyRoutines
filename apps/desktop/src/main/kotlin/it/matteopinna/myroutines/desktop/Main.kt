@@ -34,7 +34,9 @@ import it.matteopinna.myroutines.app.windows.UnsupportedHotkeyBackend
 import it.matteopinna.myroutines.app.windows.WindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsSettings
 import it.matteopinna.myroutines.app.windows.WindowsSettingsRepository
+import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.database.di.desktopDatabaseModule
+import it.matteopinna.myroutines.database.logging.CrashLogging
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.feature.timer.platform.DesktopTimerSurface
 import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
@@ -70,6 +72,7 @@ fun main(args: Array<String>) {
                     desktopNotificationsModule() + desktopSyncModule(dataDirectory),
             )
         }.koin
+    CrashLogging.install(koin.get<Logger>())
     koin.get<TimerSupervisor>().start()
     koin.get<ReminderSupervisor>().start()
     koin.get<SyncCoordinator>().start()

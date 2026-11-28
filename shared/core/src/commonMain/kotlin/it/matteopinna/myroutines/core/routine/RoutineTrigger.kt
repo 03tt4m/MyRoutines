@@ -79,11 +79,15 @@ data class RoutineTrigger(
         fun validate(trigger: RoutineTrigger, selfId: String): AppError.Validation? =
             when {
                 trigger.conditions.any { !isSupported(it) } -> {
-                    AppError.Validation("trigger", "Unsupported trigger condition")
+                    AppError.Validation("trigger", "Unsupported trigger condition", AppError.Validation.Reason.INVALID)
                 }
 
                 selfId.isNotEmpty() && selfId in trigger.referencedRoutineIds -> {
-                    AppError.Validation("trigger", "A routine cannot trigger on its own completion")
+                    AppError.Validation(
+                        "trigger",
+                        "A routine cannot trigger on its own completion",
+                        AppError.Validation.Reason.CYCLE,
+                    )
                 }
 
                 else -> {

@@ -215,7 +215,13 @@ internal class SqlGoalRepository(
             val old = Levels(row.minimum_value, row.target_value, row.ideal_value)
             if (old == levels) return@writeGoal
             if (GoalKind.fromStorage(row.kind) == GoalKind.COMPLETION && levels.target > Goal.PERCENT) {
-                throw ValidationException(AppError.Validation("target", "Completion is at most 100%"))
+                throw ValidationException(
+                    AppError.Validation(
+                        "target",
+                        "Completion is at most 100%",
+                        AppError.Validation.Reason.OUT_OF_RANGE,
+                    ),
+                )
             }
             goals.updateLevels(levels.minimum, levels.target, levels.ideal, now, goalId)
             addEvent(goalId, GoalEventKind.RESIZED, now, reason, old = old, new = levels)
@@ -270,9 +276,19 @@ internal class SqlGoalRepository(
         threshold: Double?,
         dueDate: LocalDate?,
     ): Outcome<String> {
-        if (title.isBlank()) return Outcome.Failure(AppError.Validation("title", "A milestone needs a title"))
+        if (title.isBlank()) {
+            return Outcome.Failure(
+                AppError.Validation("title", "A milestone needs a title", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         if (threshold != null && threshold <= 0) {
-            return Outcome.Failure(AppError.Validation("threshold", "The threshold must be positive"))
+            return Outcome.Failure(
+                AppError.Validation(
+                    "threshold",
+                    "The threshold must be positive",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
+                ),
+            )
         }
         return database.write(dispatchers) {
             val id = ids.newId()
@@ -310,7 +326,13 @@ internal class SqlGoalRepository(
         amount: Double,
         note: String,
     ): Outcome<String> {
-        if (amount == 0.0 || amount.isNaN()) return Outcome.Failure(AppError.Validation("amount", "Nothing to add"))
+        if (amount == 0.0 ||
+            amount.isNaN()
+        ) {
+            return Outcome.Failure(
+                AppError.Validation("amount", "Nothing to add", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         return database.write(dispatchers) {
             val id = ids.newId()
             val now = now()
@@ -380,7 +402,15 @@ internal class SqlGoalRepository(
         val valid =
             parent != null && parent.id != goal.id && parent.deleted_at == null &&
                 GoalKind.fromStorage(parent.kind) == GoalKind.COMPOUND && parent.parent_id == null
-        return if (valid) null else AppError.Validation("parentId", "Not a compound goal")
+        return if (valid) {
+            null
+        } else {
+            AppError.Validation(
+                "parentId",
+                "Not a compound goal",
+                AppError.Validation.Reason.INVALID,
+            )
+        }
     }
 
     private fun now(): Long = clock.now().toEpochMilliseconds()

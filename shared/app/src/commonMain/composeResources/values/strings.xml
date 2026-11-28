@@ -115,6 +115,11 @@ Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
     <string name="ok">Ok</string>
     <string name="cancel">Annulla</string>
 
+    <string name="diagnostics_title">Diagnostica</string>
+    <string name="diagnostics_hint">Se qualcosa non va, salva il registro dell\'app e allegalo quando chiedi aiuto. Contiene versioni, orari ed errori, non i tuoi dati. L\'app non lo manda a nessuno.</string>
+    <string name="diagnostics_export">Esporta diagnostica</string>
+    <string name="diagnostics_done">Diagnostica salvata</string>
+    <string name="settings_diagnostics_keywords">diagnostica registro log errori problemi aiuto supporto</string>
     <string name="backup_title">Backup e esportazione</string>
     <string name="backup_auto_hint">Ogni giorno l\'app salva da sola una copia dei tuoi dati e tiene le più recenti. Prima di un aggiornamento che cambia il database ne fa una in più.</string>
     <string name="backup_save_file">Salva un backup su file</string>

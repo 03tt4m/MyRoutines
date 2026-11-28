@@ -96,7 +96,9 @@ internal class SqlEventRepository(
         event.validate()?.let { return Outcome.Failure(it) }
         val calendarId = reference.calendarId
         if (reference.source != ProjectCalendarSource.GOOGLE || calendarId.isNullOrBlank()) {
-            return Outcome.Failure(AppError.Validation("source", "Not a Google event"))
+            return Outcome.Failure(
+                AppError.Validation("source", "Not a Google event", AppError.Validation.Reason.INVALID),
+            )
         }
         return database.write(dispatchers) {
             val existing = google.selectGoogleEventImportBySource(calendarId, reference.eventId).executeAsOneOrNull()

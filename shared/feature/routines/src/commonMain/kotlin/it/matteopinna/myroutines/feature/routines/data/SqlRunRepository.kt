@@ -136,7 +136,11 @@ internal class SqlRunRepository(
 
     override suspend fun addStep(runId: String, title: String): Outcome<Unit> {
         val clean = title.trim()
-        if (clean.isEmpty()) return Outcome.Failure(AppError.Validation("title", "Title is empty"))
+        if (clean.isEmpty()) {
+            return Outcome.Failure(
+                AppError.Validation("title", "Title is empty", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        }
         return database.write(dispatchers) {
             if (!isActive(runId)) return@write
             val position = runSteps.maxPosition(runId).executeAsOne() + 1

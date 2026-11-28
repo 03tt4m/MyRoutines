@@ -159,7 +159,13 @@ internal class SqlLabelRepository(
     }
 
     private fun validName(name: String): Outcome.Failure? =
-        if (name.isBlank()) Outcome.Failure(AppError.Validation("name", "Name is empty")) else null
+        if (name.isBlank()) {
+            Outcome.Failure(
+                AppError.Validation("name", "Name is empty", AppError.Validation.Reason.MISSING_TEXT),
+            )
+        } else {
+            null
+        }
 
     private fun recordCategory(id: String) {
         val row = labels.selectCategory(id).executeAsOne()

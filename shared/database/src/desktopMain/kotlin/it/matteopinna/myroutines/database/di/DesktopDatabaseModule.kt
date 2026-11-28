@@ -3,12 +3,15 @@ package it.matteopinna.myroutines.database.di
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.logging.ConsoleLogger
+import it.matteopinna.myroutines.core.logging.DiagnosticLog
 import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.backup.AutomaticBackups
 import it.matteopinna.myroutines.database.backup.BackupStore
 import it.matteopinna.myroutines.database.backup.FileBackupStore
 import it.matteopinna.myroutines.database.backup.ScratchDriverFactory
+import it.matteopinna.myroutines.database.logging.FileLogger
+import org.koin.dsl.binds
 import org.koin.dsl.module
 import java.io.File
 import java.util.Properties
@@ -16,6 +19,7 @@ import kotlin.time.Clock
 
 fun desktopDatabaseModule(dataDirectory: File) =
     module {
+        single { FileLogger(File(dataDirectory, LOG_FOLDER), get()) } binds arrayOf(Logger::class, DiagnosticLog::class)
         single<BackupStore> { FileBackupStore(File(dataDirectory, BACKUP_FOLDER)) }
         single<ScratchDriverFactory> { ScratchDriverFactory { JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY) } }
         single<SqlDriver> {
@@ -47,3 +51,4 @@ internal fun createDesktopDriver(
 }
 
 internal const val BACKUP_FOLDER = "backups"
+internal const val LOG_FOLDER = "logs"

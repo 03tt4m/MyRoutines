@@ -135,7 +135,13 @@ internal class SqlTimerRepository(
             if (row == null || row.state == STATE_ENDED) return@writingOutcome Outcome.Success(null)
             val session = row.toDomain()
             if (at < session.lastEventAt || at > clock.now()) {
-                Outcome.Failure(AppError.Validation("at", "End must be between the last command and now"))
+                Outcome.Failure(
+                    AppError.Validation(
+                        "at",
+                        "End must be between the last command and now",
+                        AppError.Validation.Reason.END_BEFORE_START,
+                    ),
+                )
             } else {
                 Outcome.Success(end(session, endOf(session, at), discarded = false))
             }

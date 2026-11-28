@@ -4,8 +4,17 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.designsystem.resources.Res
+import it.matteopinna.myroutines.designsystem.resources.error_conflict
+import it.matteopinna.myroutines.designsystem.resources.error_cycle
+import it.matteopinna.myroutines.designsystem.resources.error_duplicate_name
+import it.matteopinna.myroutines.designsystem.resources.error_end_before_start
+import it.matteopinna.myroutines.designsystem.resources.error_invalid
+import it.matteopinna.myroutines.designsystem.resources.error_missing_text
+import it.matteopinna.myroutines.designsystem.resources.error_not_found
+import it.matteopinna.myroutines.designsystem.resources.error_out_of_range
 import it.matteopinna.myroutines.designsystem.resources.error_save
 import it.matteopinna.myroutines.designsystem.resources.undo
 import kotlinx.coroutines.channels.Channel
@@ -22,6 +31,34 @@ data class UserMessage(
     val undo: (() -> Unit)? = null,
 )
 
+/** The sentence for a failed change: the reason in plain Italian, never the developer message. */
+fun failureText(error: AppError): StringResource =
+    when (error) {
+        is AppError.Validation -> {
+            when (error.reason) {
+                AppError.Validation.Reason.MISSING_TEXT -> Res.string.error_missing_text
+                AppError.Validation.Reason.END_BEFORE_START -> Res.string.error_end_before_start
+                AppError.Validation.Reason.OUT_OF_RANGE -> Res.string.error_out_of_range
+                AppError.Validation.Reason.CYCLE -> Res.string.error_cycle
+                AppError.Validation.Reason.DUPLICATE_NAME -> Res.string.error_duplicate_name
+                AppError.Validation.Reason.NOT_FOUND -> Res.string.error_not_found
+                AppError.Validation.Reason.INVALID -> Res.string.error_invalid
+            }
+        }
+
+        is AppError.NotFound -> {
+            Res.string.error_not_found
+        }
+
+        is AppError.Conflict -> {
+            Res.string.error_conflict
+        }
+
+        is AppError.Storage -> {
+            Res.string.error_save
+        }
+    }
+
 /** One-shot messages from a ViewModel to its screen. */
 class MessageQueue {
     private val channel = Channel<UserMessage>(Channel.BUFFERED)
@@ -31,9 +68,9 @@ class MessageQueue {
         channel.trySend(message)
     }
 
-    /** Reports a failed write so the user knows the change was not kept. */
+    /** Reports a failed write so the user knows the change was not kept, and why when the domain says so. */
     fun reportFailure(outcome: Outcome<*>) {
-        if (outcome is Outcome.Failure) send(UserMessage(Res.string.error_save))
+        if (outcome is Outcome.Failure) send(UserMessage(failureText(outcome.error)))
     }
 }
 

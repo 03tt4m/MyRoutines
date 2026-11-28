@@ -77,18 +77,19 @@ data class Levels(
     fun validate(): AppError.Validation? =
         when {
             target <= 0 -> {
-                AppError.Validation("target", "The target must be positive")
+                AppError.Validation("target", "The target must be positive", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
             minimum != null && (minimum < 0 || minimum > target) -> {
                 AppError.Validation(
                     "minimum",
                     "Minimum above target",
+                    AppError.Validation.Reason.OUT_OF_RANGE,
                 )
             }
 
             ideal != null && ideal < target -> {
-                AppError.Validation("ideal", "Ideal below target")
+                AppError.Validation("ideal", "Ideal below target", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
             else -> {
@@ -122,31 +123,35 @@ data class Goal(
     fun validate(): AppError.Validation? =
         when {
             title.isBlank() -> {
-                AppError.Validation("title", "A goal needs a title")
+                AppError.Validation("title", "A goal needs a title", AppError.Validation.Reason.MISSING_TEXT)
             }
 
             dueDate != null && dueDate < startDate -> {
-                AppError.Validation("dueDate", "Deadline before start")
+                AppError.Validation("dueDate", "Deadline before start", AppError.Validation.Reason.END_BEFORE_START)
             }
 
             !kind.hasPeriod && period != GoalPeriod.NONE -> {
-                AppError.Validation("period", "This kind has no period")
+                AppError.Validation("period", "This kind has no period", AppError.Validation.Reason.INVALID)
             }
 
             kind == GoalKind.OUTCOME && (startValue == null || startValue == levels.target) -> {
-                AppError.Validation("startValue", "An outcome needs a start different from the target")
+                AppError.Validation(
+                    "startValue",
+                    "An outcome needs a start different from the target",
+                    AppError.Validation.Reason.INVALID,
+                )
             }
 
             kind == GoalKind.OUTCOME && (levels.minimum != null || levels.ideal != null) -> {
-                AppError.Validation("minimum", "Outcome goals have only a target")
+                AppError.Validation("minimum", "Outcome goals have only a target", AppError.Validation.Reason.INVALID)
             }
 
             kind == GoalKind.COMPOUND && parentId != null -> {
-                AppError.Validation("parentId", "Subgoals go one level deep")
+                AppError.Validation("parentId", "Subgoals go one level deep", AppError.Validation.Reason.CYCLE)
             }
 
             kind == GoalKind.COMPLETION && levels.target > PERCENT -> {
-                AppError.Validation("target", "Completion is at most 100%")
+                AppError.Validation("target", "Completion is at most 100%", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
             else -> {

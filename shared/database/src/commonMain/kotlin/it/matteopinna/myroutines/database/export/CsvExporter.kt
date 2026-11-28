@@ -45,7 +45,9 @@ class CsvExporter internal constructor(
             try {
                 val chosen = tables.dataTables().filter { it in selected }
                 if (chosen.isEmpty()) {
-                    return@withContext Outcome.Failure(AppError.Validation("tables", "No table selected"))
+                    return@withContext Outcome.Failure(
+                        AppError.Validation("tables", "No table selected", AppError.Validation.Reason.INVALID),
+                    )
                 }
                 val csvs = chosen.associateWith { toCsv(tables.read(it)) }
                 val stamp = clock.now().toEpochMilliseconds()
