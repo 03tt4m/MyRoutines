@@ -136,6 +136,7 @@ import it.matteopinna.myroutines.feature.goals.resources.section_forecast
 import it.matteopinna.myroutines.feature.goals.resources.section_history
 import it.matteopinna.myroutines.feature.goals.resources.section_links
 import it.matteopinna.myroutines.feature.goals.resources.section_milestones
+import it.matteopinna.myroutines.feature.goals.resources.section_notes
 import it.matteopinna.myroutines.feature.goals.resources.section_subgoals
 import it.matteopinna.myroutines.feature.goals.resources.section_trend
 import it.matteopinna.myroutines.feature.goals.resources.subgoals_empty
@@ -188,6 +189,7 @@ fun GoalDetail(
     val history by viewModel.history.collectAsStateWithLifecycle()
     val options by viewModel.linkOptions.collectAsStateWithLifecycle()
     val dashboard by viewModel.dashboard.collectAsStateWithLifecycle()
+    val isOverride by viewModel.isOverride.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var dialog by remember { mutableStateOf<DetailDialog?>(null) }
     val status = loaded ?: return
@@ -274,6 +276,10 @@ fun GoalDetail(
                 GoalWidget.EVENTS -> {
                     EventsSection(goal, history, today)
                 }
+
+                GoalWidget.NOTES -> {
+                    NotesSection(goal)
+                }
             }
         }
         Spacer(Modifier.height(48.dp))
@@ -357,7 +363,10 @@ fun GoalDetail(
             DashboardDialog(
                 dashboard = dashboard,
                 kind = goal.kind,
+                isOverride = isOverride,
                 onChange = viewModel::setDashboard,
+                onApplyToAll = { viewModel.applyDashboardToAll(dashboard) },
+                onReset = viewModel::resetDashboard,
                 onDismiss = { dialog = null },
             )
         }
@@ -933,5 +942,14 @@ private fun SectionTitle(text: String, action: String, onAction: () -> Unit) {
             Icon(Icons.Rounded.Add, contentDescription = null)
             Text(action, Modifier.padding(start = 6.dp))
         }
+    }
+}
+
+@Composable
+private fun NotesSection(goal: Goal) {
+    if (goal.notes.isBlank()) return
+    Card {
+        SectionHeader(stringResource(Res.string.section_notes))
+        Text(goal.notes, style = MaterialTheme.typography.bodyMedium)
     }
 }
