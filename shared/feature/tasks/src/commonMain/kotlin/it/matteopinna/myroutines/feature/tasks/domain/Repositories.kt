@@ -147,6 +147,9 @@ interface CustomFieldRepository {
 interface TemplateRepository {
     fun observe(kind: TemplateKind): Flow<List<ItemTemplate>>
 
+    /** Creates a minimal template without copying an existing task or project. */
+    suspend fun createBlank(kind: TemplateKind, name: String, description: String = ""): Outcome<String>
+
     /** Copies the task, with checklist, subtasks, recurrence, reminders, tags and custom values. */
     suspend fun saveTask(taskId: String, name: String, description: String = ""): Outcome<String>
 

@@ -268,6 +268,31 @@ class TemplatesAndFieldsTest {
         }
 
     @Test
+    fun blankTemplatesCanBeCreatedAndUsedWithoutSourceItems() =
+        runTest {
+            val taskTemplate =
+                ok(templates.createBlank(TemplateKind.TASK, "Ripasso", "Da usare prima dell'esame"))
+            val projectTemplate =
+                ok(templates.createBlank(TemplateKind.PROJECT, "Esame", "Organizza lo studio"))
+
+            val task = ok(templates.createTask(taskTemplate))
+            val project = ok(templates.createProject(projectTemplate, "Esame di fisica", today))
+
+            assertEquals("Ripasso", tasks.observeTask(task).first()?.title)
+            assertEquals(
+                "Da usare prima dell'esame",
+                templates
+                    .observe(TemplateKind.TASK)
+                    .first()
+                    .single()
+                    .description,
+            )
+            assertEquals("Esame di fisica" to "", projects.observe(project).first()?.let { it.name to it.objective })
+            assertEquals(2, queued(SyncPayloads.ITEM_TEMPLATE).size)
+            assertEquals("name", validationField(templates.createBlank(TemplateKind.TASK, "  ")))
+        }
+
+    @Test
     fun aProjectTemplateRebuildsMilestonesTasksAndLinksFromTheStart() =
         runTest {
             val budget = ok(fields.saveField(CustomField("", FieldScope.PROJECT, "Budget", FieldKind.NUMBER)))

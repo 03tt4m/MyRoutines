@@ -491,10 +491,13 @@
     <string name="templates_title">Modelli</string>
     <string name="templates_tasks">Modelli di attività</string>
     <string name="templates_projects">Modelli di progetto</string>
-    <string name="templates_empty">Nessun modello. Apri un\'attività o un progetto e scegli Salva come modello.</string>
+    <string name="templates_empty">Non ci sono modelli salvati. Puoi crearne uno da zero qui o salvare un\'attività o un progetto esistente.</string>
     <string name="template_save">Salva come modello</string>
     <string name="template_name">Nome del modello</string>
     <string name="template_description">Descrizione</string>
+    <string name="template_create_from_scratch">Crea da zero</string>
+    <string name="template_new_task">Nuovo modello di attività</string>
+    <string name="template_new_project">Nuovo modello di progetto</string>
     <string name="template_saved">Modello salvato</string>
     <string name="template_from">Da modello</string>
     <string name="template_use_project">Nuovo progetto da modello</string>

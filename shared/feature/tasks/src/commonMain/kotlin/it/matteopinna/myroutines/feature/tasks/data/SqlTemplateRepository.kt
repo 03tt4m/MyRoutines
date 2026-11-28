@@ -70,6 +70,18 @@ internal class SqlTemplateRepository(
             rows.filter { it.kind == kind.name }.map { it.toDomain() }
         }
 
+    override suspend fun createBlank(kind: TemplateKind, name: String, description: String): Outcome<String> {
+        if (name.isBlank()) return blankName()
+        return database.write(dispatchers) {
+            val payload =
+                when (kind) {
+                    TemplateKind.TASK -> TemplatePayloads.encode(TaskBlueprint(title = name.trim()))
+                    TemplateKind.PROJECT -> TemplatePayloads.encode(ProjectBlueprint())
+                }
+            insert(kind, name, description, payload)
+        }
+    }
+
     override suspend fun saveTask(taskId: String, name: String, description: String): Outcome<String> {
         if (name.isBlank()) return blankName()
         val reminders = remindersOf(taskId)

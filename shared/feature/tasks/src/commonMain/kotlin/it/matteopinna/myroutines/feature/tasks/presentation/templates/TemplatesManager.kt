@@ -90,9 +90,13 @@ import it.matteopinna.myroutines.feature.tasks.resources.link_target_project
 import it.matteopinna.myroutines.feature.tasks.resources.link_target_routine
 import it.matteopinna.myroutines.feature.tasks.resources.link_target_task
 import it.matteopinna.myroutines.feature.tasks.resources.save
+import it.matteopinna.myroutines.feature.tasks.resources.template_create_from_scratch
 import it.matteopinna.myroutines.feature.tasks.resources.template_delete_text
 import it.matteopinna.myroutines.feature.tasks.resources.template_delete_title
 import it.matteopinna.myroutines.feature.tasks.resources.template_edit
+import it.matteopinna.myroutines.feature.tasks.resources.template_error_name
+import it.matteopinna.myroutines.feature.tasks.resources.template_new_project
+import it.matteopinna.myroutines.feature.tasks.resources.template_new_task
 import it.matteopinna.myroutines.feature.tasks.resources.templates_empty
 import it.matteopinna.myroutines.feature.tasks.resources.templates_projects
 import it.matteopinna.myroutines.feature.tasks.resources.templates_tasks
@@ -146,6 +150,25 @@ class TemplatesViewModel(
     fun renameTemplate(template: ItemTemplate, name: String, description: String) =
         perform { templates.rename(template.id, name, description) }
 
+    fun createBlankTemplate(kind: TemplateKind, name: String, description: String, onSaved: () -> Unit) {
+        viewModelScope.launch {
+            when (val outcome = templates.createBlank(kind, name, description)) {
+                is Outcome.Success -> {
+                    onSaved()
+                }
+
+                is Outcome.Failure -> {
+                    val validation = outcome.error as? AppError.Validation
+                    if (validation?.field == "name") {
+                        queue.send(UserMessage(Res.string.template_error_name))
+                    } else {
+                        queue.reportFailure(outcome)
+                    }
+                }
+            }
+        }
+    }
+
     fun deleteTemplate(template: ItemTemplate) = perform { templates.delete(template.id) }
 
     private fun perform(action: suspend () -> Outcome<*>) = viewModelScope.launch { queue.reportFailure(action()) }
@@ -198,6 +221,7 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
     var deletingField by remember { mutableStateOf<CustomField?>(null) }
     var renaming by remember { mutableStateOf<ItemTemplate?>(null) }
     var deletingTemplate by remember { mutableStateOf<ItemTemplate?>(null) }
+    var creating by remember { mutableStateOf<TemplateKind?>(null) }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (taskFields.isEmpty() && projectFields.isEmpty()) Hint(stringResource(Res.string.fields_empty))
@@ -232,14 +256,31 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
             }
         }
         if (taskTemplates.isEmpty() && projectTemplates.isEmpty()) Hint(stringResource(Res.string.templates_empty))
-        listOf(Res.string.templates_tasks to taskTemplates, Res.string.templates_projects to projectTemplates)
-            .filter { it.second.isNotEmpty() }
-            .forEach { (title, list) ->
-                SectionHeader(stringResource(title))
-                list.forEach { template ->
-                    TemplateRow(template, { renaming = template }, { deletingTemplate = template })
-                }
-            }
+        SectionHeader(stringResource(Res.string.templates_tasks))
+        NewTemplateButton { creating = TemplateKind.TASK }
+        taskTemplates.forEach { template ->
+            TemplateRow(template, { renaming = template }, { deletingTemplate = template })
+        }
+        SectionHeader(stringResource(Res.string.templates_projects))
+        NewTemplateButton { creating = TemplateKind.PROJECT }
+        projectTemplates.forEach { template ->
+            TemplateRow(template, { renaming = template }, { deletingTemplate = template })
+        }
+    }
+
+    creating?.let { kind ->
+        TemplateNameDialog(
+            title =
+                stringResource(
+                    if (kind == TemplateKind.TASK) Res.string.template_new_task else Res.string.template_new_project,
+                ),
+            hint = null,
+            initialName = "",
+            onDismiss = { creating = null },
+            onConfirm = { name, description ->
+                viewModel.createBlankTemplate(kind, name, description) { creating = null }
+            },
+        )
     }
 
     editing?.let { field ->
@@ -293,6 +334,18 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
                 viewModel.deleteTemplate(template)
             },
         )
+    }
+}
+
+@Composable
+private fun NewTemplateButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Icon(
+            Icons.Rounded.Add,
+            contentDescription = null,
+            modifier = Modifier.padding(end = ButtonDefaults.IconSpacing),
+        )
+        Text(stringResource(Res.string.template_create_from_scratch))
     }
 }
 
