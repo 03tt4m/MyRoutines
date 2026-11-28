@@ -51,6 +51,7 @@ internal class GoogleCalendarSync(
     private val ids: IdGenerator,
     private val clock: Clock,
     private val copier: GoogleCopier? = null,
+    private val importSync: GoogleEventImportSync,
 ) {
     private val queries get() = database.googleCalendarQueries
 
@@ -106,6 +107,7 @@ internal class GoogleCalendarSync(
             local.values
                 .filter { it.google_id !in listed && it.removed_at == null }
                 .forEach {
+                    queries.deleteGoogleEventImportsByCalendar(it.google_id)
                     queries.markCalendarRemoved(now, now, it.id)
                     queries.deleteCalendarEvents(it.id)
                     queries.resetSyncState(it.id)
@@ -381,6 +383,7 @@ internal class GoogleCalendarSync(
                 val existing = queries.selectByGoogleId(calendar.id, remote.googleId).executeAsOneOrNull()
                 when {
                     remote.cancelled -> {
+                        queries.deleteGoogleEventImportBySource(calendar.google_id, remote.googleId)
                         val pending = existing?.pending
                         if (existing != null && pending != null && pending != PENDING_DELETE) {
                             detach(existing.id, existing.fields(), pending)
@@ -392,11 +395,13 @@ internal class GoogleCalendarSync(
 
                     existing == null -> {
                         insertRemote(calendar.id, remote)
+                        importSync.applyRemote(calendar.google_id, remote.toImportedOccurrence())
                         changed++
                     }
 
                     existing.etag == remote.etag -> {
-                        Unit
+                        // A failed push may have refreshed the cache before this download page arrived.
+                        importSync.applyRemote(calendar.google_id, remote.toImportedOccurrence())
                     }
 
                     else -> {
@@ -406,6 +411,7 @@ internal class GoogleCalendarSync(
                             queries.setConflict(conflict.toString(), existing.id)
                         }
                         applyRemote(existing.id, remote)
+                        importSync.applyRemote(calendar.google_id, remote.toImportedOccurrence())
                         changed++
                     }
                 }
@@ -416,6 +422,9 @@ internal class GoogleCalendarSync(
                     .executeAsList()
                     .filter { it.google_id !in seen }
                     .forEach {
+                        it.google_id?.let { googleId ->
+                            queries.deleteGoogleEventImportBySource(calendar.google_id, googleId)
+                        }
                         queries.deleteEvent(it.id)
                         changed++
                     }

@@ -51,6 +51,8 @@
     <string name="google_open">Apri in Google Calendar</string>
     <string name="google_copy_to_app">Copia in MyRoutines</string>
     <string name="google_copied_to_app">Copiato in MyRoutines</string>
+    <string name="google_import_keep_updated">Importa e mantieni aggiornata</string>
+    <string name="google_import_tracked">Importata e mantenuta aggiornata</string>
     <plurals name="google_guests_title">
         <item quantity="one">C\'è un invitato</item>
         <item quantity="other">Ci sono %1$d invitati</item>

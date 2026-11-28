@@ -10,6 +10,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.sync.engine.TestClock
 import it.matteopinna.myroutines.sync.remote.CloudException
@@ -190,11 +191,22 @@ private class FakeGoogle {
         }
 }
 
-private fun timed(title: String, start: String, end: String): Map<String, JsonElement> =
+private fun timed(
+    title: String,
+    start: String,
+    end: String,
+    timeZone: String? = null,
+): Map<String, JsonElement> =
     mapOf(
         "summary" to JsonPrimitive(title),
-        "start" to buildJsonObject { put("dateTime", start) },
-        "end" to buildJsonObject { put("dateTime", end) },
+        "start" to buildJsonObject {
+            put("dateTime", start)
+            timeZone?.let { put("timeZone", it) }
+        },
+        "end" to buildJsonObject {
+            put("dateTime", end)
+            timeZone?.let { put("timeZone", it) }
+        },
         "organizer" to buildJsonObject { put("self", true) },
     )
 
@@ -210,6 +222,12 @@ class GoogleCalendarSyncTest {
                 MyRoutinesDatabase.Schema,
             ),
         )
+    private val ids =
+        object : IdGenerator {
+            override fun newId() = "local-${++nextId}"
+        }
+    private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
+    private val importSync = GoogleEventImportSync(database, outbox, clock)
     private val tokens =
         object : CalendarTokens {
             override val available = true
@@ -224,10 +242,9 @@ class GoogleCalendarSyncTest {
         GoogleCalendarSync(
             database,
             GoogleCalendarApi(google.client, tokens),
-            object : IdGenerator {
-                override fun newId() = "local-${++nextId}"
-            },
+            ids,
             clock,
+            importSync = importSync,
         )
     private val queries = database.googleCalendarQueries
 
@@ -243,6 +260,49 @@ class GoogleCalendarSyncTest {
 
     private fun eventByTitle(title: String) =
         queries.selectAllEventsForTest().executeAsList().firstOrNull { it.title == title }
+
+    private fun trackInternalCopy(googleId: String, title: String = "Dentista") {
+        val eventId = "internal-$googleId"
+        database.calendarEventQueries.insert(
+            id = eventId,
+            title = title,
+            notes = "",
+            location = "",
+            kind = "EVENT",
+            start_date = "2026-11-28",
+            start_minute = 600,
+            end_date = "2026-11-28",
+            end_minute = 660,
+            time_zone = "Europe/Rome",
+            color = 0,
+            task_id = null,
+            recurrence = "NONE",
+            repeat_interval = 1,
+            repeat_days = 0,
+            repeat_until = null,
+            excluded_dates = "",
+            created_at = clock.millis,
+            updated_at = clock.millis,
+            origin = "USER",
+            goal_id = null,
+        )
+        queries.insertGoogleEventImport(
+            id = "import-$googleId",
+            calendar_event_id = eventId,
+            google_calendar_id = "calendar-owner@example.com",
+            google_event_id = googleId,
+            source_title = title,
+            source_notes = "",
+            source_location = "",
+            source_start_date = "2026-11-28",
+            source_start_minute = 600,
+            source_end_date = "2026-11-28",
+            source_end_minute = 660,
+            source_time_zone = "Europe/Rome",
+            created_at = clock.millis,
+            updated_at = clock.millis,
+        )
+    }
 
     @Test
     fun aTokenWithoutTheCalendarScopesAsksToConnectAgain() =
@@ -287,6 +347,172 @@ class GoogleCalendarSyncTest {
 
             assertNotNull(eventByTitle("Dentista (spostato)"))
             assertNull(eventByTitle("Palestra"))
+        }
+
+    @Test
+    fun changedGoogleOccurrenceUpdatesUntouchedImportAndQueuesItsInternalEvent() =
+        runTest {
+            google.put("a", timed("Dentista", "2026-11-28T10:00:00+01:00", "2026-11-28T11:00:00+01:00"))
+            sync.run()
+            trackInternalCopy("a")
+
+            google.put("a", timed("Dentista spostato", "2026-11-28T15:00:00+01:00", "2026-11-28T16:00:00+01:00"))
+            sync.run()
+
+            val event = database.calendarEventQueries.selectById("internal-a").executeAsOne()
+            assertEquals("Dentista spostato", event.title)
+            assertEquals(900L, event.start_minute)
+            assertEquals(960L, event.end_minute)
+            assertEquals(1L, database.syncOutboxQueries.countPending().executeAsOne())
+            val imported = queries.selectGoogleEventImportByEvent("internal-a").executeAsOne()
+            assertEquals("Dentista spostato", imported.source_title)
+            assertNull(imported.conflict_title)
+        }
+
+    @Test
+    fun changedGoogleTimeZonePreservesItsWallClockTime() =
+        runTest {
+            google.put("a", timed("Dentista", "2026-11-28T10:00:00+01:00", "2026-11-28T11:00:00+01:00"))
+            sync.run()
+            trackInternalCopy("a")
+            google.put(
+                "a",
+                timed(
+                    "Dentista",
+                    "2026-11-28T15:00:00-05:00",
+                    "2026-11-28T16:00:00-05:00",
+                    "America/New_York",
+                ),
+            )
+
+            sync.run()
+
+            val event = database.calendarEventQueries.selectById("internal-a").executeAsOne()
+            assertEquals("America/New_York", event.time_zone)
+            assertEquals(900L, event.start_minute)
+            assertEquals(960L, event.end_minute)
+        }
+
+    @Test
+    fun pushConflictStillRefreshesImportedCopyWhenGoogleCacheAlreadyHasTheNewVersion() =
+        runTest {
+            google.put("a", timed("Dentista", "2026-11-28T10:00:00+01:00", "2026-11-28T11:00:00+01:00"))
+            sync.run()
+            trackInternalCopy("a")
+            allowWriting()
+            val cached = assertNotNull(eventByTitle("Dentista"))
+            queries.updateLocal(
+                "Titolo locale in coda",
+                cached.notes,
+                cached.location,
+                cached.start_at,
+                cached.end_at,
+                cached.start_date,
+                cached.end_date,
+                cached.time_zone,
+                "UPDATE",
+                clock.millis + 1,
+                cached.id,
+            )
+            google.put(
+                "a",
+                timed("Dentista aggiornato su Google", "2026-11-28T15:00:00+01:00", "2026-11-28T16:00:00+01:00"),
+            )
+
+            sync.run()
+
+            val event = database.calendarEventQueries.selectById("internal-a").executeAsOne()
+            assertEquals("Dentista aggiornato su Google", event.title)
+            assertEquals(900L, event.start_minute)
+            assertEquals(960L, event.end_minute)
+            assertEquals(
+                "Dentista aggiornato su Google",
+                queries.selectGoogleEventImportByEvent("internal-a").executeAsOne().source_title,
+            )
+        }
+
+    @Test
+    fun concurrentLocalAndGoogleEditsAreShownAsConflictAndCanTakeGoogleVersion() =
+        runTest {
+            google.put("a", timed("Dentista", "2026-11-28T10:00:00+01:00", "2026-11-28T11:00:00+01:00"))
+            sync.run()
+            trackInternalCopy("a")
+            database.calendarEventQueries.updateFromGoogleImport(
+                title = "Dentista modificato in app",
+                notes = "",
+                location = "",
+                start_date = "2026-11-28",
+                start_minute = 600,
+                end_date = "2026-11-28",
+                end_minute = 660,
+                time_zone = "Europe/Rome",
+                updated_at = clock.millis + 1,
+                id = "internal-a",
+            )
+
+            google.put(
+                "a",
+                timed(
+                    "Dentista aggiornato su Google",
+                    "2026-11-28T15:00:00+01:00",
+                    "2026-11-28T16:00:00+01:00",
+                ),
+            )
+            sync.run()
+
+            assertEquals(
+                "Dentista modificato in app",
+                database.calendarEventQueries.selectById("internal-a").executeAsOne().title,
+            )
+            assertEquals(
+                "Dentista aggiornato su Google",
+                queries.selectGoogleEventImportByEvent("internal-a").executeAsOne().conflict_title,
+            )
+            assertEquals(1, queries.selectGoogleEventImportConflicts().executeAsList().size)
+
+            importSync.useGoogleVersion("internal-a")
+
+            val event = database.calendarEventQueries.selectById("internal-a").executeAsOne()
+            assertEquals("Dentista aggiornato su Google", event.title)
+            assertEquals(900L, event.start_minute)
+            assertNull(queries.selectGoogleEventImportByEvent("internal-a").executeAsOne().conflict_title)
+            assertEquals(1L, database.syncOutboxQueries.countPending().executeAsOne())
+        }
+
+    @Test
+    fun keepingLocalConflictOrDeletingGoogleSourceDetachesWithoutDeletingInternalEvent() =
+        runTest {
+            google.put("a", timed("Dentista", "2026-11-28T10:00:00+01:00", "2026-11-28T11:00:00+01:00"))
+            sync.run()
+            trackInternalCopy("a")
+            database.calendarEventQueries.updateFromGoogleImport(
+                title = "Titolo locale",
+                notes = "",
+                location = "",
+                start_date = "2026-11-28",
+                start_minute = 600,
+                end_date = "2026-11-28",
+                end_minute = 660,
+                time_zone = "Europe/Rome",
+                updated_at = clock.millis + 1,
+                id = "internal-a",
+            )
+            google.put("a", timed("Titolo Google", "2026-11-28T15:00:00+01:00", "2026-11-28T16:00:00+01:00"))
+            sync.run()
+
+            importSync.keepAppVersion("internal-a")
+
+            assertNull(queries.selectGoogleEventImportByEvent("internal-a").executeAsOneOrNull())
+            assertEquals("Titolo locale", database.calendarEventQueries.selectById("internal-a").executeAsOne().title)
+
+            google.put("b", timed("Palestra", "2026-11-29T18:00:00+01:00", "2026-11-29T19:00:00+01:00"))
+            sync.run()
+            trackInternalCopy("b", "Palestra")
+            google.cancel("b")
+            sync.run()
+
+            assertNull(queries.selectGoogleEventImportByEvent("internal-b").executeAsOneOrNull())
+            assertEquals("Palestra", database.calendarEventQueries.selectById("internal-b").executeAsOne().title)
         }
 
     @Test

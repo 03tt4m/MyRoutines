@@ -64,6 +64,12 @@ import it.matteopinna.myroutines.sync.resources.calendar_disconnect_text
 import it.matteopinna.myroutines.sync.resources.calendar_disconnect_title
 import it.matteopinna.myroutines.sync.resources.calendar_expired
 import it.matteopinna.myroutines.sync.resources.calendar_hint
+import it.matteopinna.myroutines.sync.resources.calendar_import_conflicts
+import it.matteopinna.myroutines.sync.resources.calendar_import_conflicts_hint
+import it.matteopinna.myroutines.sync.resources.calendar_import_keep_app
+import it.matteopinna.myroutines.sync.resources.calendar_import_local_version
+import it.matteopinna.myroutines.sync.resources.calendar_import_google_version
+import it.matteopinna.myroutines.sync.resources.calendar_import_use_google
 import it.matteopinna.myroutines.sync.resources.calendar_list
 import it.matteopinna.myroutines.sync.resources.calendar_list_empty
 import it.matteopinna.myroutines.sync.resources.calendar_not_configured
@@ -96,6 +102,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
     val calendars by viewModel.calendars.collectAsStateWithLifecycle()
     val pending by viewModel.pending.collectAsStateWithLifecycle()
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
+    val importedConflicts by viewModel.importedConflicts.collectAsStateWithLifecycle()
     val connecting by viewModel.connecting.collectAsStateWithLifecycle()
     val consent = rememberCalendarConsent()
     ShowMessages(viewModel.messages.messages)
@@ -176,6 +183,33 @@ fun CalendarSection(modifier: Modifier = Modifier) {
                             }
                             TextButton(onClick = { viewModel.discard(conflict) }) {
                                 Text(stringResource(Res.string.calendar_discard))
+                            }
+                        }
+
+                        if (importedConflicts.isNotEmpty()) {
+                            Title(stringResource(Res.string.calendar_import_conflicts))
+                            Card {
+                                Hint(stringResource(Res.string.calendar_import_conflicts_hint))
+                                importedConflicts.forEach { conflict ->
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(conflict.googleTitle, style = MaterialTheme.typography.bodyLarge)
+                                        Hint(
+                                            stringResource(
+                                                Res.string.calendar_import_google_version,
+                                                conflict.calendar,
+                                                conflict.localTitle,
+                                            ),
+                                        )
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            TextButton(onClick = { viewModel.useImportedGoogleVersion(conflict) }) {
+                                                Text(stringResource(Res.string.calendar_import_use_google))
+                                            }
+                                            TextButton(onClick = { viewModel.keepImportedAppVersion(conflict) }) {
+                                                Text(stringResource(Res.string.calendar_import_keep_app))
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

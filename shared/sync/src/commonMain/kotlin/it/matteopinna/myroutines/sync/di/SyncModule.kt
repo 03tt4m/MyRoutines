@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarApi
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
 import it.matteopinna.myroutines.sync.calendar.GoogleCopier
+import it.matteopinna.myroutines.sync.calendar.GoogleEventImportSync
 import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncEngine
@@ -55,7 +56,8 @@ val syncModule =
 
         single { GoogleCalendarApi(get(), get()) }
         single { GoogleCopier(get(), get(), get(), get(), get(), get()) }
-        single { GoogleCalendarSync(get(), get(), get(), get(), get()) }
+        single { GoogleEventImportSync(get(), get(), get()) }
+        single { GoogleCalendarSync(get(), get(), get(), get(), get(), get()) }
         single {
             CalendarCoordinator(
                 get(),

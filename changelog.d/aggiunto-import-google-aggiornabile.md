@@ -1,0 +1,1 @@
+- Dalla scheda Google Calendar puoi importare una singola occorrenza e mantenerla aggiornata; le modifiche concorrenti mostrano un conflitto risolvibile senza perdere l'evento interno.

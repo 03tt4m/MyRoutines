@@ -223,6 +223,13 @@ Per dispositivo; prova su **A firmato** e su **W**.
 - [ ] Offline: gli eventi restano visibili.
 - [ ] 22i, A ad app chiusa: crea o cambia un evento su Google dal web, chiudi l'app (anche dai recenti) e aspetta circa 30-40 minuti con rete: riaprendo, l'evento è già aggiornato in Oggi e nel widget prima del controllo all'apertura (in Impostazioni > Google Calendar l'ultimo aggiornamento è di prima della riapertura). Cambia un evento Google nell'app offline, chiudi l'app, riattiva la rete: entro un minuto circa la modifica arriva su Google senza riaprire. Scollega Google Calendar: i controlli ad app chiusa si fermano.
 
+### Importa da Google
+- [ ] Dalla scheda, Copia in MyRoutines crea un evento interno indipendente; Importa e mantieni aggiornata è un'azione separata e segue solo l'occorrenza selezionata, anche se proviene da una serie.
+- [ ] Cambia titolo e orario dell'evento Google: la copia collegata si aggiorna al passaggio successivo, senza sovrascrivere progetto, colore o altri campi interni; l'evento importato si sincronizza e compare nei backup, ma il collegamento con Google no.
+- [ ] Cambia un campo tracciato nell'app e lo stesso evento su Google prima del passaggio: entrambe le versioni sono conservate e il conflitto compare in Impostazioni > Google Calendar. Prova sia Usa la versione Google sia Tieni la versione dell'app; la seconda scollega l'evento.
+- [ ] Elimina da Google la sorgente di una copia collegata: l'evento interno resta e il collegamento sparisce. Ripetendo l'importazione della stessa occorrenza non devono comparire copie duplicate.
+- [ ] Elimina un evento interno importato: il collegamento sparisce ma la sorgente Google non viene cancellata; se l'evento interno era stato eliminato su un altro dispositivo, puoi importarlo di nuovo.
+
 ### Scrittura (calendario Modificabile)
 - [ ] Crea (Nuovo → scegli Calendario), modifica, elimina, Annulla.
 - [ ] Evento con invitati: chiede conferma prima di modificare/eliminare.
