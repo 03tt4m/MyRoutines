@@ -32,4 +32,8 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 
 ## Rimandato
 
-Migrazione completa dei tipi (routine/dipendenze/ricorrenze) al modello unico; calendario/posizione/ricorrenze condizionali; UI di creazione delle condizioni.
+Migrazione completa dei tipi (routine/dipendenze/ricorrenze) al modello unico; calendario/posizione; UI di creazione delle condizioni.
+
+## Ricorrenze condizionali (incremento 9b)
+
+- Migrazione `28.sqm` (DB 29): `task_recurrence.condition` (JSON compatto `RuleNode` via `RuleNodeCodec`, senza dipendenze). `RecurrenceRule.condition`; `TaskRecurrences` lo serializza e, in `ensure`, genera l'occorrenza solo se `RuleEvaluator.isSatisfied(condition, RuleContext(now, today=next))`; se falsa avanza il cursore senza creare. Vuota = serie incondizionata (invariata). La UI dei campi e calendario/posizione restano differiti.

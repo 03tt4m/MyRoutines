@@ -111,4 +111,20 @@ class RuleEvaluatorTest {
             ),
         )
     }
+
+    @Test
+    fun codecRoundTripsNestedNodes() {
+        val node =
+            RuleNode.Group(
+                RuleOperator.AND,
+                listOf(
+                    RuleNode.Leaf(RuleCondition.Completed("a")),
+                    RuleNode.Not(RuleNode.Leaf(RuleCondition.FieldIs("t", "f", setOf("X", "Y")))),
+                    RuleNode.Leaf(RuleCondition.AfterTime(LocalTime(8, 30))),
+                ),
+            )
+        assertEquals(node, RuleNodeCodec.decode(RuleNodeCodec.encode(node)))
+        assertNull(RuleNodeCodec.decode(""))
+        assertNull(RuleNodeCodec.decode("garbage"))
+    }
 }

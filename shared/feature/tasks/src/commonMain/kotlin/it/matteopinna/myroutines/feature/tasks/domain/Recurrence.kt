@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
 import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.rule.RuleNode
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -70,6 +71,8 @@ data class RecurrenceRule(
     val missed: MissedOccurrences = MissedOccurrences.KEEP,
     val keepDays: Int? = null,
     val monthlyBy: MonthlyBy = MonthlyBy.DAY,
+    /** The series generates an occurrence only when this rule is satisfied (spec §3, ADR 0012). */
+    val condition: RuleNode? = null,
 ) {
     /** Weekdays actually used: a weekly rule without days repeats on the weekday of [start]. */
     fun effectiveDays(start: LocalDate): Set<DayOfWeek> = days.ifEmpty { setOf(start.dayOfWeek) }
