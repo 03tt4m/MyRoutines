@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.rule.RuleEvaluator
 import it.matteopinna.myroutines.core.rule.RuleNode
+import it.matteopinna.myroutines.core.rule.RuleNodeCodec
 import it.matteopinna.myroutines.core.rule.RuleOperator
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -211,10 +212,10 @@ object DependencyEvaluator {
         }
 }
 
-private fun DependencyNode.toRuleNode(): RuleNode =
+internal fun DependencyNode.toRuleNode(): RuleNode =
     when (this) {
         is DependencyNode.Task -> {
-            RuleNode.Leaf(RuleCondition.IsClosed(taskId))
+            RuleNode.Leaf(RuleCondition.IsClosed(taskId), tag = kind.name)
         }
 
         is DependencyNode.Group -> {
@@ -228,6 +229,64 @@ private fun DependencyNode.toRuleNode(): RuleNode =
             )
         }
     }
+
+/** Rebuilds a [DependencyNode] from a [RuleNode] produced by [toRuleNode] (kind carried in the leaf tag). */
+internal fun RuleNode.toDependencyNode(): DependencyNode =
+    when (this) {
+        is RuleNode.Leaf -> {
+            DependencyNode.Task(
+                (condition as? RuleCondition.IsClosed)?.entityId ?: error("a dependency leaf must be IsClosed"),
+                DependencyKind.fromStorage(tag ?: DependencyKind.STRICT.name),
+            )
+        }
+
+        is RuleNode.Group -> {
+            val guard = (children.firstOrNull() as? RuleNode.Not)?.child as? RuleNode.Leaf
+            if (operator == RuleOperator.OR && children.size == 2 && guard != null) {
+                DependencyNode.When(guard.condition.toDependencyCondition(), children[1].toDependencyNode())
+            } else {
+                DependencyNode.Group(operator.toDependencyOperator(), children.map { it.toDependencyNode() })
+            }
+        }
+
+        is RuleNode.Not -> {
+            error("unexpected Not at the root of a dependency tree")
+        }
+    }
+
+private fun RuleCondition.toDependencyCondition(): DependencyCondition =
+    when (this) {
+        is RuleCondition.StateIs -> DependencyCondition.StateIs(entityId, TaskState.fromStorage(state))
+
+        is RuleCondition.FieldIs -> DependencyCondition.FieldIs(entityId, fieldId, values)
+
+        is RuleCondition.PlaceIs -> DependencyCondition.PlaceIs(places)
+
+        is RuleCondition.CalendarEventOn -> DependencyCondition.CalendarEventOn(day)
+
+        is RuleCondition.ProfileIs,
+        is RuleCondition.EnergyIs,
+        is RuleCondition.AfterTime,
+        is RuleCondition.Completed,
+        is RuleCondition.IsClosed,
+        -> error("condition not representable as a dependency guard")
+    }
+
+private fun RuleOperator.toDependencyOperator(): DependencyOperator =
+    when (this) {
+        RuleOperator.AND -> DependencyOperator.AND
+        RuleOperator.OR -> DependencyOperator.OR
+    }
+
+/**
+ * Persists a dependency tree as the unified [RuleNode] (ADR 0012), with the dependency kind carried in the
+ * leaf tag. Replaces the former `DependencyNode` JSON codec for storage.
+ */
+internal object DependencyTreeRuleCodec {
+    fun encode(node: DependencyNode?): String = RuleNodeCodec.encode(node?.toRuleNode())
+
+    fun decode(raw: String?): DependencyNode? = RuleNodeCodec.decode(raw)?.toDependencyNode()
+}
 
 private fun DependencyOperator.toRuleOperator(): RuleOperator =
     when (this) {

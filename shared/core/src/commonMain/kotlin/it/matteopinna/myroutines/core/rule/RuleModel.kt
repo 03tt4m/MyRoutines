@@ -74,6 +74,8 @@ sealed interface RuleCondition {
 sealed interface RuleNode {
     data class Leaf(
         val condition: RuleCondition,
+        /** Optional generic metadata (e.g. a dependency kind); ignored by the evaluator. */
+        val tag: String? = null,
     ) : RuleNode
 
     data class Group(

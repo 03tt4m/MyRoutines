@@ -24,7 +24,7 @@ object RuleNodeCodec {
     private fun encodeNode(node: RuleNode): String =
         when (node) {
             is RuleNode.Leaf -> {
-                "L" + encodeCondition(node.condition)
+                "L" + encodeCondition(node.condition) + (node.tag?.let { "#$it" }.orEmpty())
             }
 
             is RuleNode.Group -> {
@@ -63,7 +63,13 @@ object RuleNodeCodec {
     private fun parseNode(s: String, start: Int): Pair<RuleNode, Int> =
         when (s[start]) {
             'L' -> {
-                parseCondition(s, start + 1).let { (cond, next) -> RuleNode.Leaf(cond) to next }
+                val (cond, afterCond) = parseCondition(s, start + 1)
+                if (afterCond < s.length && s[afterCond] == '#') {
+                    val end = s.indexOfAny(charArrayOf(';', ')'), afterCond + 1).let { if (it < 0) s.length else it }
+                    RuleNode.Leaf(cond, s.substring(afterCond + 1, end)) to end
+                } else {
+                    RuleNode.Leaf(cond) to afterCond
+                }
             }
 
             'G' -> {
@@ -104,7 +110,7 @@ object RuleNodeCodec {
     private fun parseCondition(s: String, start: Int): Pair<RuleCondition, Int> {
         val type = s[start]
         val argStart = start + 1
-        val end = s.indexOfAny(charArrayOf(';', ')'), argStart).let { if (it < 0) s.length else it }
+        val end = s.indexOfAny(charArrayOf(';', ')', '#'), argStart).let { if (it < 0) s.length else it }
         val argument = s.substring(argStart, end)
         val condition =
             when (type) {
