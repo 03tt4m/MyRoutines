@@ -315,7 +315,10 @@ class SqlGoogleEventRepositoryTest {
             assertNull(queries.selectGoogleEvent("a").executeAsOne().pending_rule)
 
             val counted = repository.observe("c").first()!!
-            assertNull(counted.seriesRecurrence)
+            assertEquals(
+                Recurrence(Frequency.WEEKLY, days = setOf(DayOfWeek.TUESDAY), count = 5),
+                counted.seriesRecurrence,
+            )
             repository.updateSeries("c", counted.event.copy(title = "Turno lungo"))
             assertNull(queries.selectGoogleEvent("c").executeAsOne().pending_rule)
 
