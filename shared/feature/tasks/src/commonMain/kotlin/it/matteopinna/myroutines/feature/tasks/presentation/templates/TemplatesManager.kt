@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
@@ -46,9 +47,12 @@ import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
+import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
 import it.matteopinna.myroutines.feature.tasks.domain.LinkTarget
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
+import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
@@ -93,9 +97,9 @@ import it.matteopinna.myroutines.feature.tasks.resources.save
 import it.matteopinna.myroutines.feature.tasks.resources.template_create_from_scratch
 import it.matteopinna.myroutines.feature.tasks.resources.template_delete_text
 import it.matteopinna.myroutines.feature.tasks.resources.template_delete_title
+import it.matteopinna.myroutines.feature.tasks.resources.template_error_title
 import it.matteopinna.myroutines.feature.tasks.resources.template_edit
 import it.matteopinna.myroutines.feature.tasks.resources.template_error_name
-import it.matteopinna.myroutines.feature.tasks.resources.template_new_project
 import it.matteopinna.myroutines.feature.tasks.resources.template_new_task
 import it.matteopinna.myroutines.feature.tasks.resources.templates_empty
 import it.matteopinna.myroutines.feature.tasks.resources.templates_projects
@@ -105,6 +109,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -112,6 +118,7 @@ import org.koin.compose.viewmodel.koinViewModel
 class TemplatesViewModel(
     private val fields: CustomFieldRepository,
     private val templates: TemplateRepository,
+    clock: Clock,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -120,6 +127,8 @@ class TemplatesViewModel(
     val projectFields: StateFlow<List<CustomField>> = fields.observeFields(FieldScope.PROJECT).shared()
     val taskTemplates: StateFlow<List<ItemTemplate>> = templates.observe(TemplateKind.TASK).shared()
     val projectTemplates: StateFlow<List<ItemTemplate>> = templates.observe(TemplateKind.PROJECT).shared()
+    val linkTargets: StateFlow<List<LinkChoice>> = fields.observeLinkTargets().shared()
+    val today: LocalDate = clock.today()
 
     /** Closes the dialog through [onSaved] only when the field is valid; otherwise says what is wrong. */
     fun saveField(field: CustomField, onSaved: () -> Unit) {
@@ -150,13 +159,36 @@ class TemplatesViewModel(
     fun renameTemplate(template: ItemTemplate, name: String, description: String) =
         perform { templates.rename(template.id, name, description) }
 
-    fun createBlankTemplate(kind: TemplateKind, name: String, description: String, onSaved: () -> Unit) {
+    fun createTaskTemplate(
+        name: String,
+        description: String,
+        content: TaskTemplateContent,
+        onSaved: () -> Unit,
+    ) {
         viewModelScope.launch {
-            when (val outcome = templates.createBlank(kind, name, description)) {
-                is Outcome.Success -> {
-                    onSaved()
+            when (val outcome = templates.createTaskFromScratch(name, description, content)) {
+                is Outcome.Success -> onSaved()
+                is Outcome.Failure -> {
+                    val validation = outcome.error as? AppError.Validation
+                    if (validation?.field == "title") {
+                        queue.send(UserMessage(Res.string.template_error_title))
+                    } else {
+                        queue.reportFailure(outcome)
+                    }
                 }
+            }
+        }
+    }
 
+    fun createProjectTemplate(
+        name: String,
+        description: String,
+        content: ProjectTemplateContent,
+        onSaved: () -> Unit,
+    ) {
+        viewModelScope.launch {
+            when (val outcome = templates.createProjectFromScratch(name, description, content)) {
+                is Outcome.Success -> onSaved()
                 is Outcome.Failure -> {
                     val validation = outcome.error as? AppError.Validation
                     if (validation?.field == "name") {
@@ -214,6 +246,7 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<TemplatesViewModel>()
     val taskFields by viewModel.taskFields.collectAsStateWithLifecycle()
     val projectFields by viewModel.projectFields.collectAsStateWithLifecycle()
+    val linkTargets by viewModel.linkTargets.collectAsStateWithLifecycle()
     val taskTemplates by viewModel.taskTemplates.collectAsStateWithLifecycle()
     val projectTemplates by viewModel.projectTemplates.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
@@ -269,18 +302,27 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
     }
 
     creating?.let { kind ->
-        TemplateNameDialog(
-            title =
-                stringResource(
-                    if (kind == TemplateKind.TASK) Res.string.template_new_task else Res.string.template_new_project,
-                ),
-            hint = null,
-            initialName = "",
-            onDismiss = { creating = null },
-            onConfirm = { name, description ->
-                viewModel.createBlankTemplate(kind, name, description) { creating = null }
-            },
-        )
+        if (kind == TemplateKind.TASK) {
+            TaskTemplateDialog(
+                fields = taskFields,
+                linkTargets = linkTargets,
+                today = viewModel.today,
+                onDismiss = { creating = null },
+                onConfirm = { name, description, content ->
+                    viewModel.createTaskTemplate(name, description, content) { creating = null }
+                },
+            )
+        } else {
+            ProjectTemplateDialog(
+                fields = projectFields,
+                linkTargets = linkTargets,
+                today = viewModel.today,
+                onDismiss = { creating = null },
+                onConfirm = { name, description, content ->
+                    viewModel.createProjectTemplate(name, description, content) { creating = null }
+                },
+            )
+        }
     }
 
     editing?.let { field ->

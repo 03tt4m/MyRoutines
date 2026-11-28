@@ -19,8 +19,10 @@ import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateDates
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
@@ -79,6 +81,73 @@ internal class SqlTemplateRepository(
                     TemplateKind.PROJECT -> TemplatePayloads.encode(ProjectBlueprint())
                 }
             insert(kind, name, description, payload)
+        }
+    }
+
+    override suspend fun createTaskFromScratch(
+        name: String,
+        description: String,
+        content: TaskTemplateContent,
+    ): Outcome<String> {
+        if (name.isBlank()) return blankName()
+        if (content.title.isBlank()) return Outcome.Failure(AppError.Validation(FIELD_TITLE, "Title is empty"))
+        if (content.estimateMinutes != null && content.estimateMinutes < 0) {
+            return Outcome.Failure(AppError.Validation(FIELD_ESTIMATE, "Estimate cannot be negative"))
+        }
+        if (listOfNotNull(content.dueOffsetDays, content.plannedOffsetDays).any { it < 0 }) {
+            return Outcome.Failure(AppError.Validation(FIELD_DATE_OFFSET, "Date offset cannot be negative"))
+        }
+        return database.write(dispatchers) {
+            val blueprint =
+                TaskBlueprint(
+                    title = content.title.trim(),
+                    notes = content.notes.trim(),
+                    priority = content.priority.level,
+                    fields = content.fields,
+                    asap = content.asap,
+                    tier = content.tier.name,
+                    estimateMinutes = content.estimateMinutes,
+                    context = content.context?.name,
+                    energy = content.energy?.name,
+                    dueOffset = content.dueOffsetDays,
+                    hardDeadline = content.hardDeadline && content.dueOffsetDays != null,
+                    plannedOffset = content.plannedOffsetDays,
+                    checklist = content.checklist.map(String::trim).filter(String::isNotEmpty),
+                    subtasks = content.subtasks.map(String::trim).filter(String::isNotEmpty),
+                )
+            insert(TemplateKind.TASK, name, description, TemplatePayloads.encode(blueprint))
+        }
+    }
+
+    override suspend fun createProjectFromScratch(
+        name: String,
+        description: String,
+        content: ProjectTemplateContent,
+    ): Outcome<String> {
+        if (name.isBlank()) return blankName()
+        if (content.dueOffsetDays != null && content.dueOffsetDays < 0) {
+            return Outcome.Failure(AppError.Validation(FIELD_DATE_OFFSET, "Date offset cannot be negative"))
+        }
+        return database.write(dispatchers) {
+            val blueprint =
+                ProjectBlueprint(
+                    objective = content.objective.trim(),
+                    notes = content.notes.trim(),
+                    priority = content.priority.level,
+                    fields = content.fields,
+                    dueOffset = content.dueOffsetDays,
+                    milestones =
+                        content.milestones
+                            .map(String::trim)
+                            .filter(String::isNotEmpty)
+                            .map(::MilestoneBlueprint),
+                    tasks =
+                        content.taskTitles
+                            .map(String::trim)
+                            .filter(String::isNotEmpty)
+                            .map(::TaskBlueprint),
+                )
+            insert(TemplateKind.PROJECT, name, description, TemplatePayloads.encode(blueprint))
         }
     }
 
@@ -372,6 +441,9 @@ internal class SqlTemplateRepository(
 
     companion object {
         const val FIELD_TEMPLATE = "template"
+        const val FIELD_TITLE = "title"
+        const val FIELD_ESTIMATE = "estimate"
+        const val FIELD_DATE_OFFSET = "dateOffset"
     }
 }
 

@@ -6,21 +6,27 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
+import it.matteopinna.myroutines.feature.tasks.domain.FieldValues
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectEventKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
+import it.matteopinna.myroutines.feature.tasks.domain.Tier
 import it.matteopinna.myroutines.notifications.domain.Reminder
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
@@ -290,6 +296,202 @@ class TemplatesAndFieldsTest {
             assertEquals("Esame di fisica" to "", projects.observe(project).first()?.let { it.name to it.objective })
             assertEquals(2, queued(SyncPayloads.ITEM_TEMPLATE).size)
             assertEquals("name", validationField(templates.createBlank(TemplateKind.TASK, "  ")))
+        }
+
+    @Test
+    fun taskTemplatesCanBeBuiltFromScratchWithRelativeDatesAndTaskDetails() =
+        runTest {
+            val templateId =
+                ok(
+                    templates.createTaskFromScratch(
+                        name = "Ripasso",
+                        description = "Prima dell'esame",
+                        content =
+                            TaskTemplateContent(
+                                title = "Ripassare gli appunti",
+                                notes = "Parti dai capitoli segnati",
+                                priority = Priority.HIGH,
+                                asap = true,
+                                tier = Tier.ESSENTIAL,
+                                estimateMinutes = 45,
+                                context = WorkContext.UNIVERSITY,
+                                energy = Energy.MEDIUM,
+                                dueOffsetDays = 3,
+                                hardDeadline = true,
+                                plannedOffsetDays = 1,
+                                checklist = listOf("Capitolo 1", "Capitolo 2"),
+                                subtasks = listOf("Preparare gli appunti", "Fare gli esercizi"),
+                            ),
+                    ),
+                )
+
+            val template = templates.observe(TemplateKind.TASK).first().single()
+            assertEquals("Ripasso" to "Prima dell'esame", template.name to template.description)
+            assertEquals(2 to 2, template.summary.checklist to template.summary.subtasks)
+
+            val taskId = ok(templates.createTask(templateId))
+            val task = tasks.observeTask(taskId).first()!!
+            assertEquals("Ripassare gli appunti" to "Parti dai capitoli segnati", task.title to task.notes)
+            assertEquals(Priority.HIGH to Tier.ESSENTIAL, task.priority to task.tier)
+            assertEquals(true to 45, task.asap to task.estimateMinutes)
+            assertEquals(WorkContext.UNIVERSITY to Energy.MEDIUM, task.context to task.energy)
+            assertEquals(day(3) to day(1), task.dueDate to task.plannedDate)
+            assertTrue(task.hardDeadline)
+            assertEquals(listOf("Capitolo 1", "Capitolo 2"), tasks.observeChecklist(taskId).first().map { it.title })
+            assertEquals(
+                listOf("Preparare gli appunti", "Fare gli esercizi"),
+                tasks.observeSubtasks(taskId).first().map { it.title },
+            )
+            assertTrue(templateId in queued(SyncPayloads.ITEM_TEMPLATE))
+        }
+
+    @Test
+    fun taskTemplatesFromScratchCopyCustomValuesAndRecalculateDerivedFields() =
+        runTest {
+            val pagesField = ok(fields.saveField(CustomField("", FieldScope.TASK, "Pagine", FieldKind.NUMBER)))
+            val stageField =
+                ok(
+                    fields.saveField(
+                        CustomField(
+                            "",
+                            FieldScope.TASK,
+                            "Fase",
+                            FieldKind.SELECT,
+                            options = listOf("Bozza", "Revisione"),
+                        ),
+                    ),
+                )
+            val doubledPagesField =
+                ok(
+                    fields.saveField(
+                        CustomField("", FieldScope.TASK, "Pagine doppie", FieldKind.CALCULATED, formula = "{Pagine} * 2"),
+                    ),
+                )
+            val templateId =
+                ok(
+                    templates.createTaskFromScratch(
+                        name = "Relazione",
+                        content =
+                            TaskTemplateContent(
+                                title = "Scrivere la relazione",
+                                fields = mapOf(pagesField to "12", stageField to "Bozza"),
+                            ),
+                    ),
+                )
+
+            val template = templates.observe(TemplateKind.TASK).first().single()
+            assertEquals(2, template.summary.fields)
+
+            val taskId = ok(templates.createTask(templateId))
+            val values = fields.observeValues(taskId).first()
+            assertEquals(mapOf(pagesField to "12", stageField to "Bozza"), values)
+            assertEquals(
+                24.0,
+                FieldValues.calculated(fields.observeFields(FieldScope.TASK).first(), values)[doubledPagesField],
+            )
+            assertEquals(2, queued(SyncPayloads.CUSTOM_FIELD_VALUE).size)
+        }
+
+    @Test
+    fun taskTemplateFromScratchRejectsBlankTitleAndNegativeOffsets() =
+        runTest {
+            val blankTitle =
+                templates.createTaskFromScratch(
+                    name = "Modello",
+                    content = TaskTemplateContent(title = " "),
+                )
+            assertEquals("title", validationField(blankTitle))
+
+            val negativeOffset =
+                templates.createTaskFromScratch(
+                    name = "Modello",
+                    content = TaskTemplateContent(title = "Attività", dueOffsetDays = -1),
+                )
+            assertEquals("dateOffset", validationField(negativeOffset))
+            assertTrue(templates.observe(TemplateKind.TASK).first().isEmpty())
+        }
+
+    @Test
+    fun projectTemplatesCanBeBuiltFromScratchWithRelativeDeadlineMilestonesAndTasks() =
+        runTest {
+            val budgetField = ok(fields.saveField(CustomField("", FieldScope.PROJECT, "Budget", FieldKind.NUMBER)))
+            val stageField =
+                ok(
+                    fields.saveField(
+                        CustomField(
+                            "",
+                            FieldScope.PROJECT,
+                            "Fase",
+                            FieldKind.SELECT,
+                            options = listOf("Pianificazione", "In corso"),
+                        ),
+                    ),
+                )
+            val annualField =
+                ok(
+                    fields.saveField(
+                        CustomField("", FieldScope.PROJECT, "Budget annuo", FieldKind.CALCULATED, formula = "{Budget} * 12"),
+                    ),
+                )
+            val templateId =
+                ok(
+                    templates.createProjectFromScratch(
+                        name = "Esame",
+                        description = "Preparazione completa",
+                        content =
+                            ProjectTemplateContent(
+                                objective = "Superare l'esame",
+                                notes = "Partire dal programma",
+                                priority = Priority.HIGH,
+                                fields = mapOf(budgetField to "25.5", stageField to "Pianificazione"),
+                                dueOffsetDays = 30,
+                                milestones = listOf("Raccogliere il materiale", "Completare il ripasso"),
+                                taskTitles = listOf("Scaricare il programma", "Studiare il primo capitolo"),
+                            ),
+                    ),
+                )
+
+            val template = templates.observe(TemplateKind.PROJECT).first().single()
+            assertEquals("Esame" to "Preparazione completa", template.name to template.description)
+            assertEquals(2 to 2, template.summary.milestones to template.summary.tasks)
+            assertEquals(2, template.summary.fields)
+
+            val start = LocalDate(2026, 6, 1)
+            val projectId = ok(templates.createProject(templateId, "Esame di fisica", start))
+            val project = projects.observe(projectId).first()!!
+            assertEquals("Esame di fisica", project.name)
+            assertEquals("Superare l'esame" to "Partire dal programma", project.objective to project.notes)
+            assertEquals(Priority.HIGH to LocalDate(2026, 7, 1), project.priority to project.dueDate)
+            val projectFields = fields.observeFields(FieldScope.PROJECT).first()
+            val projectValues = fields.observeValues(projectId).first()
+            assertEquals(
+                mapOf(budgetField to "25.5", stageField to "Pianificazione"),
+                projectValues,
+            )
+            assertEquals(306.0, FieldValues.calculated(projectFields, projectValues)[annualField])
+            assertEquals(
+                listOf("Raccogliere il materiale", "Completare il ripasso"),
+                details.observeMilestones(projectId).first().map { it.title },
+            )
+            assertEquals(
+                listOf("Scaricare il programma", "Studiare il primo capitolo"),
+                projects.observeTasks(projectId).first().map { it.title },
+            )
+            assertTrue(templateId in queued(SyncPayloads.ITEM_TEMPLATE))
+            assertEquals(2, queued(SyncPayloads.CUSTOM_FIELD_VALUE).size)
+        }
+
+    @Test
+    fun projectTemplateFromScratchRejectsNegativeDeadlineOffset() =
+        runTest {
+            val result =
+                templates.createProjectFromScratch(
+                    name = "Progetto",
+                    content = ProjectTemplateContent(dueOffsetDays = -1),
+                )
+
+            assertEquals("dateOffset", validationField(result))
+            assertTrue(templates.observe(TemplateKind.PROJECT).first().isEmpty())
         }
 
     @Test

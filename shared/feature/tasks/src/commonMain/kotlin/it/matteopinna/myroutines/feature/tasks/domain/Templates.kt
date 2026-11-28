@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -34,6 +36,35 @@ data class TemplateSummary(
     val fields: Int = 0,
     val reminders: Int = 0,
     val repeats: Boolean = false,
+)
+
+/** The task content entered when creating a task template without an existing task. */
+data class TaskTemplateContent(
+    val title: String,
+    val notes: String = "",
+    val priority: Priority = Priority.NONE,
+    val fields: Map<String, String> = emptyMap(),
+    val asap: Boolean = false,
+    val tier: Tier = Tier.TARGET,
+    val estimateMinutes: Int? = null,
+    val context: WorkContext? = null,
+    val energy: Energy? = null,
+    val dueOffsetDays: Int? = null,
+    val hardDeadline: Boolean = false,
+    val plannedOffsetDays: Int? = null,
+    val checklist: List<String> = emptyList(),
+    val subtasks: List<String> = emptyList(),
+)
+
+/** The project content entered when creating a project template without an existing project. */
+data class ProjectTemplateContent(
+    val objective: String = "",
+    val notes: String = "",
+    val priority: Priority = Priority.NONE,
+    val fields: Map<String, String> = emptyMap(),
+    val dueOffsetDays: Int? = null,
+    val milestones: List<String> = emptyList(),
+    val taskTitles: List<String> = emptyList(),
 )
 
 /**

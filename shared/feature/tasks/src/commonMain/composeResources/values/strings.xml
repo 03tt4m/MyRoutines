@@ -504,6 +504,17 @@
     <string name="template_create_from_scratch">Crea da zero</string>
     <string name="template_new_task">Nuovo modello di attività</string>
     <string name="template_new_project">Nuovo modello di progetto</string>
+    <string name="template_task_title">Attività del modello</string>
+    <string name="template_task_due_offset">Scadenza tra (giorni)</string>
+    <string name="template_task_planned_offset">Pianificata tra (giorni)</string>
+    <string name="template_dates_hint">Le date partono dal giorno in cui usi il modello. Lascia vuoto per non impostarle.</string>
+    <string name="template_task_checklist">Checklist, una voce per riga</string>
+    <string name="template_task_subtasks">Sotto-attività, una per riga</string>
+    <string name="template_error_title">Inserisci il titolo dell'attività.</string>
+    <string name="template_project_due_offset">Scadenza del progetto dopo (giorni)</string>
+    <string name="template_project_dates_hint">La scadenza si calcola dalla data di inizio scelta quando usi il modello.</string>
+    <string name="template_project_milestones">Tappe, una per riga</string>
+    <string name="template_project_tasks">Attività iniziali, una per riga</string>
     <string name="template_saved">Modello salvato</string>
     <string name="template_from">Da modello</string>
     <string name="template_use_project">Nuovo progetto da modello</string>
