@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-28. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 25 (ultima migrazione `24.sqm`).
+Aggiornato: 2026-11-29. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 29 (ultima migrazione `28.sqm`). Riferimento: `main` a `5eb7c71`, PR fino alla #119.
 
 Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
@@ -59,18 +59,14 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 22h | Data di una serie Google intera dalla scheda di un'occorrenza: primo giorno, giorni settimanali, fino a, EXDATE e RDATE spostati dello stesso scarto; solo regole riconosciute (ADR 0008) | #69 | 20 |
 | 22i | Google Calendar ad app chiusa su Android: WorkManager ogni 30 minuti e appena torna la rete con modifiche da inviare, stesso passaggio dell'app con la copia 22e, solo con Calendar collegato (ADR 0008) | #71 | 20 |
 | - | Licenza proprietaria con tutti i diritti riservati, richiamo nel README, fixture anonimizzati | #70 | - |
+| 4b | Motore delle routine (spec §4, ADR 0010): ripetizione ogni N settimane o giorni con eccezioni (`RoutineSchedule` in `shared/core`), passi consigliati, criteri di completamento, esecuzione con cambio di variante, riordino e passi tolti, Salva nel modello, proposta di aggiornamento quando il modello cambia, serie con tolleranza e obiettivo settimanale, storico con metriche, durata abituale, Duplica | #88 | 26 |
+| 7b | Varianti di routine nel Planner (ADR 0010): `RoutineSignals` in `shared/core`, `RoutineVariantAdvisor`, scelte per giorno sul dispositivo, Avvia/Riprendi dal Planner di oggi. Nessuna migrazione | #89, #91, #93, #94 | 26 |
+| 4c | Trigger e condizioni delle routine (ADR 0011): tipo di giornata, energia, orario, completamento di un'altra routine, luogo, evento in calendario; modo Tutte/Almeno una, prevenzione dei cicli; Planner, calendario e promemori | #90, #101 | 27 |
+| 9f | Widget Note nella scheda obiettivo e layout per singolo obiettivo, con ritorno al layout condiviso | #92 | 27 |
+| 13c | Motore di regole unificato (ADR 0012): `RuleNode`/`RuleEvaluator` in `shared/core` per trigger, dipendenze e ricorrenze; dipendenze annidate AND/OR con condizioni su stato, campi, luogo e calendario (`task.dependency_tree`); ricorrenze condizionali (`task_recurrence.condition`); contesto reale da calendario e Planner (`SqlRuleContextProvider`) | #95, #98–#104, #117, #118 | 29 |
+| - | Pulizia (Cline): codec inutilizzati rimossi, `PlannerContextFactory` estratto, picker di data e ora condivisi, `rememberSaveable` per i dialoghi, testi della scheda obiettivo separati; Gradle 9.9.3 con daemon JDK 25 | #105–#116 | 29 |
 | 20 | Rilascio locale: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
-## In corso (branch `feat/step-7b-planner-routine-variants`, da integrare su main)
-
-| Step | Contenuto | DB |
-|---|---|---|
-| 4b | Motore delle routine: programmazione flessibile, criteri di completamento, esecuzione modificabile, storico (ADR 0010) | 26 |
-| 7b | Varianti di routine nel Planner (`RoutineVariantAdvisor`, scelte per giorno sul dispositivo) | 26 |
-| 4c | Trigger e condizioni delle routine (ADR 0011): contratto in `shared/core`, persistenza (`26.sqm`), wiring nel Planner, UI dell'editor, calendario e promemori | 27 |
-| 9f | Widget **Note** nella scheda obiettivo e layout per singolo obiettivo (override con fallback al layout condiviso) | - |
-
-Queste voci non sono ancora su `main`: dopo l'integrazione vanno riportate nella tabella "Fatto (su main)" con la PR e la versione DB.
 ## Da fare
 
 La versione `0.1.0-alpha.2` è pubblicata. Per le release e i relativi gate, vedi `docs/release.md`.
@@ -87,9 +83,9 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
 - Criteri AND/OR annidati su più livelli; livelli bonus e massimo.
 - Collegamenti per modelli, regole automatiche di collegamento; tappe condizionali.
-- Widget personalizzabili della dashboard (l'integrazione con il Planner è fatta: step 9c e 9d). Fatta la parte della scheda obiettivo (step 9e); restano widget nuovi oltre alle sezioni esistenti e layout diversi per obiettivo.
+- Widget personalizzabili della dashboard: fatti la scheda personalizzabile (9e), il widget Note e i layout per obiettivo (9f); restano altri widget nuovi.
 
-Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole composte, dipendenze condizionali, occorrenze in anticipo per le serie dal completamento.
+Parti della spec §3 rimandate (ADR 0006): occorrenze in anticipo per le serie dal completamento. Ricorrenze condizionali e dipendenze condizionali sono su main dallo step 13c (ADR 0012).
 
 Parti della spec §3 Projects e Templates/custom fields ancora rimandate dopo lo step 5e: nei modelli le regole automatiche e i criteri di completamento composti; l'aggiornamento delle copie già create non si fa per decisione di Matteo (le copie restano indipendenti).
 

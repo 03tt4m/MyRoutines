@@ -24,6 +24,8 @@ La pagina è quasi nera, le schede sono un tono più chiare. Si usa un solo acce
 | onSurface | `#E8EAED` | `#121417` | testo principale |
 | onSurfaceVariant | `#9AA3AE` | `#4A5260` | etichette, note, date |
 
+Nota di MyRoutines: nel codice `outline` scuro di Windows è `#707B88` invece di `#5C6672`, perché i bordi dei campi devono restare a contrasto 3:1 sulle schede (`ContrastTest` in `designsystem`).
+
 AMOLED: va a `#000000` solo lo sfondo. Le schede restano grigie, altrimenti sparirebbero dentro la pagina.
 
 ### Accento
