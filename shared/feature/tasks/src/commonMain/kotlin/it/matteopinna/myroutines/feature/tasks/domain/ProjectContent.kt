@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import it.matteopinna.myroutines.core.project.ProjectCalendarEvent
 import it.matteopinna.myroutines.core.error.AppError
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -41,10 +42,11 @@ enum class MilestoneStatus { OPEN, READY, LATE, REACHED }
 fun List<ProjectMilestone>.nextOpen(): ProjectMilestone? =
     filterNot { it.isReached }.minWithOrNull(compareBy(nullsLast()) { it.dueDate })
 
-/** What a project link points to: an address (web page, Drive file or folder) or one of the routines. */
+/** What a project link points to: an address, a routine or a calendar event. */
 enum class ProjectLinkKind {
     URL,
     ROUTINE,
+    CALENDAR_EVENT,
     ;
 
     companion object {
@@ -173,9 +175,10 @@ data class ProjectDay(
     val planned: List<Task>,
     val due: List<Task>,
     val milestones: List<ProjectMilestone>,
+    val calendarEvents: List<ProjectCalendarEvent> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = planned.isEmpty() && due.isEmpty() && milestones.isEmpty()
-    val count: Int get() = planned.size + due.size + milestones.size
+    val isEmpty: Boolean get() = planned.isEmpty() && due.isEmpty() && milestones.isEmpty() && calendarEvents.isEmpty()
+    val count: Int get() = planned.size + due.size + milestones.size + calendarEvents.size
 }
 
 /**
@@ -186,6 +189,7 @@ fun projectMonth(
     tasks: List<Task>,
     milestones: List<ProjectMilestone>,
     anyDay: LocalDate,
+    calendarEvents: List<ProjectCalendarEvent> = emptyList(),
 ): List<List<ProjectDay>> {
     val firstOfMonth = LocalDate(anyDay.year, anyDay.month, 1)
     val lastOfMonth = firstOfMonth.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
@@ -195,9 +199,10 @@ fun projectMonth(
     val planned = shown.filter { it.plannedDate != null && it.plannedDate != it.dueDate }.groupBy { it.plannedDate!! }
     val due = shown.filter { it.dueDate != null }.groupBy { it.dueDate!! }
     val steps = milestones.filter { it.dueDate != null }.groupBy { it.dueDate!! }
+    val events = calendarEvents.groupBy { it.start.date }
     return generateSequence(start) { it.plus(1, DateTimeUnit.DAY) }
         .takeWhile { it <= end }
-        .map { day -> ProjectDay(day, planned[day].orEmpty(), due[day].orEmpty(), steps[day].orEmpty()) }
+        .map { day -> ProjectDay(day, planned[day].orEmpty(), due[day].orEmpty(), steps[day].orEmpty(), events[day].orEmpty()) }
         .toList()
         .chunked(DAYS_PER_WEEK)
 }

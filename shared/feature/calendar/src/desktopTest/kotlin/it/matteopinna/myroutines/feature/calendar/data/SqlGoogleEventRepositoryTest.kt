@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
@@ -284,6 +285,20 @@ class SqlGoogleEventRepositoryTest {
             assertEquals(at(LocalDate(2026, 10, 25)), first.start_at)
             assertEquals(at(movedDate), moved.start_at)
             assertEquals("RRULE:FREQ=WEEKLY;BYDAY=SU", moved.pending_rule)
+        }
+
+    @Test
+    fun importedGoogleEventsExposeStableProjectReferences() =
+        runTest {
+            calendar("work")
+            remote("a", "work", "Riunione", at(9), at(10))
+
+            val event = repository.observe("a").first()!!
+            val item = repository.observeItems(day, day, rome).first().single()
+            val reference = ProjectCalendarEventReference.google("g-work", "g-a")
+
+            assertEquals(reference, event.projectReference)
+            assertEquals(reference, item.projectReference)
         }
 
     @Test

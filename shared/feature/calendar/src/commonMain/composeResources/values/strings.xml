@@ -59,6 +59,8 @@
     <string name="google_guests_delete">Google avviserà gli invitati che l\'evento è annullato. Lo elimino lo stesso?</string>
 
     <string name="event_title">Titolo</string>
+    <string name="event_project">Progetto</string>
+    <string name="event_project_none">Nessun progetto</string>
     <string name="event_kind">Tipo</string>
     <string name="event_all_day">Tutto il giorno</string>
     <string name="event_start">Inizio</string>

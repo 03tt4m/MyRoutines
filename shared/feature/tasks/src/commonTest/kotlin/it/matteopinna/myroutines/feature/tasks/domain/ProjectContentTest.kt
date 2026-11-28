@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import it.matteopinna.myroutines.core.project.ProjectCalendarEvent
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -151,6 +153,32 @@ class ProjectContentTest {
         assertEquals(listOf("tappa"), tenth.milestones.map { it.id })
         assertEquals(3, tenth.count)
         assertEquals(listOf("pianificata"), days.first { it.date == LocalDate(2026, 11, 3) }.planned.map { it.id })
+    }
+
+    @Test
+    fun theMonthIncludesLinkedCalendarEventsAndStableReferencesRoundTrip() {
+        val reference = ProjectCalendarEventReference.google("calendar@example.com", "event-id")
+        val event =
+            ProjectCalendarEvent(
+                reference = reference,
+                title = "Colloquio",
+                start = LocalDateTime(2026, 11, 10, 14, 30),
+                end = LocalDateTime(2026, 11, 10, 15, 30),
+                allDay = false,
+                recurring = false,
+            )
+        val day =
+            projectMonth(emptyList(), emptyList(), today, listOf(event))
+                .flatten()
+                .first { it.date == LocalDate(2026, 11, 10) }
+
+        assertEquals(listOf(event), day.calendarEvents)
+        assertEquals(1, day.count)
+        val internalReference = ProjectCalendarEventReference.internal("series-id")
+        assertEquals(internalReference, ProjectCalendarEventReference.decode(internalReference.encode()))
+        assertEquals(reference, ProjectCalendarEventReference.decode(reference.encode()))
+        assertNull(ProjectCalendarEventReference.decode("v2|google|calendar@example.com|event-id"))
+        assertNull(ProjectCalendarEventReference.decode("v1|google||event-id"))
     }
 
     @Test

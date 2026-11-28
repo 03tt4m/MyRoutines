@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -34,6 +35,8 @@ data class GoogleEvent(
     val link: String?,
     /** Details hidden by the calendar's privacy setting. */
     val masked: Boolean,
+    /** Stable provider reference; absent until a locally-created event exists on Google. */
+    val projectReference: ProjectCalendarEventReference? = null,
 )
 
 /**

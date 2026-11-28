@@ -110,6 +110,8 @@ internal fun GoogleEventEditor(
     val stored by viewModel.stored.collectAsStateWithLifecycle()
     val calendars by viewModel.calendars.collectAsStateWithLifecycle()
     val targetCalendar by viewModel.targetCalendar.collectAsStateWithLifecycle()
+    val projects by viewModel.projects.collectAsStateWithLifecycle()
+    val projectId by viewModel.projectId.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
     var asking by remember { mutableStateOf<GuestAction?>(null) }
@@ -161,6 +163,10 @@ internal fun GoogleEventEditor(
             MoveChoice(calendars, targetCalendar ?: event.calendar.id, viewModel::setTargetCalendar)
         } else if (event != null) {
             SourceLine(event.calendar)
+        }
+
+        if (event?.projectReference != null) {
+            ProjectSelector(projects, projectId, viewModel::setProject)
         }
 
         when {

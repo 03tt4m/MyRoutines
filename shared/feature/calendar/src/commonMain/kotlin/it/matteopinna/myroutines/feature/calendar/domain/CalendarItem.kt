@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -87,6 +88,8 @@ data class CalendarItem(
     val location: String = "",
     /** A Google event the app may move without asking: writable calendar, no guests, details visible. */
     val editable: Boolean = false,
+    /** Stable reference for linking an event to a project; null for items that are not calendar events. */
+    val projectReference: ProjectCalendarEventReference? = null,
 ) {
     fun touches(day: LocalDate): Boolean {
         if (allDay) return day in start.date..end.date
@@ -141,6 +144,7 @@ fun CalendarEvent.toItems(from: LocalDate, to: LocalDate, zone: TimeZone): List<
             color = color,
             recurring = recurrence.repeats,
             location = location,
+            projectReference = ProjectCalendarEventReference.internal(id),
         )
     }
 }

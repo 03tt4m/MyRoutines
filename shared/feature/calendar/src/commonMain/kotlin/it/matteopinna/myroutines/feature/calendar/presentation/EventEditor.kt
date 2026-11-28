@@ -172,6 +172,8 @@ internal fun EventEditor(
         }
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
+    val projects by viewModel.projects.collectAsStateWithLifecycle()
+    val projectId by viewModel.projectId.collectAsStateWithLifecycle()
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var pending by remember { mutableStateOf<PendingAction?>(null) }
@@ -219,6 +221,7 @@ internal fun EventEditor(
                 CalendarChoice(googleCalendars, selected = null) { onSwitchCalendar(it, current.startDateTime()) }
             }
             EditorFields(current, viewModel, tasks, conflicts, onOpenTask)
+            ProjectSelector(projects, projectId, viewModel::setProject)
         }
     }
 

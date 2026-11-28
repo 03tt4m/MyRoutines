@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.core.project.ProjectCalendarLink
+import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -123,6 +126,7 @@ class ProjectEditorViewModel(
     private val details: ProjectDetailsRepository,
     fields: CustomFieldRepository,
     private val templates: TemplateRepository,
+    private val calendarLinks: ProjectCalendarLinkRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -167,6 +171,8 @@ class ProjectEditorViewModel(
 
     val milestones: StateFlow<List<ProjectMilestone>> = live(emptyList()) { details.observeMilestones(projectId) }
     val links: StateFlow<List<ProjectLink>> = live(emptyList()) { details.observeLinks(projectId) }
+    val calendarEventLinks: StateFlow<List<ProjectCalendarLink>> =
+        live(emptyList()) { calendarLinks.observeProjectEventLinks(projectId) }
     val goals: StateFlow<List<LinkedGoal>> = live(emptyList()) { details.observeGoals(projectId) }
     val entries: StateFlow<List<ProjectEntry>> = live(emptyList()) { details.observeEntries(projectId, LOG_LIMIT) }
     val routines: StateFlow<List<RoutineChoice>> = live(emptyList()) { details.observeRoutines() }
@@ -326,6 +332,16 @@ class ProjectEditorViewModel(
 
     fun removeLink(link: ProjectLink) {
         viewModelScope.launch { queue.reportFailure(details.deleteLink(link.id)) }
+    }
+
+    fun linkCalendarEvent(reference: ProjectCalendarEventReference) {
+        if (isNew) return
+        viewModelScope.launch { queue.reportFailure(calendarLinks.setProject(reference, projectId)) }
+    }
+
+    fun unlinkCalendarEvent(reference: ProjectCalendarEventReference) {
+        if (isNew) return
+        viewModelScope.launch { queue.reportFailure(calendarLinks.setProject(reference, null)) }
     }
 
     fun toggleTag(tag: Label) {

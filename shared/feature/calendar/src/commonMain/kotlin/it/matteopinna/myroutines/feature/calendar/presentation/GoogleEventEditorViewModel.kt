@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
+import it.matteopinna.myroutines.core.project.ProjectCalendarProject
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -64,6 +67,7 @@ class GoogleEventEditorViewModel(
     feed: CalendarFeed,
     planner: PlannerSource,
     clock: Clock,
+    private val projectLinks: ProjectCalendarLinkRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     private val finder = ConflictFinder(events, feed, planner)
@@ -83,6 +87,10 @@ class GoogleEventEditorViewModel(
     private val mutableCopiedToApp = MutableStateFlow(false)
 
     val copiedToApp: StateFlow<Boolean> = mutableCopiedToApp
+    val projects: StateFlow<List<ProjectCalendarProject>> =
+        projectLinks.observeProjects().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    private val mutableProjectId = MutableStateFlow<String?>(null)
+    val projectId: StateFlow<String?> = mutableProjectId
 
     /** Where an existing event goes on save: its own calendar unless the user picked another one. */
     val targetCalendar: StateFlow<String?> = mutableTargetCalendar
@@ -101,6 +109,9 @@ class GoogleEventEditorViewModel(
                 mutableStored.value = event
                 mutableDraft.value = event?.event
                 mutableTargetCalendar.value = event?.calendar?.id
+                event?.projectReference?.let { reference ->
+                    mutableProjectId.value = projectLinks.observeProjectId(reference).first()
+                }
             }
         }
     }
@@ -160,6 +171,16 @@ class GoogleEventEditorViewModel(
 
     fun setTargetCalendar(calendarId: String) {
         mutableTargetCalendar.value = calendarId
+    }
+
+    fun setProject(projectId: String?) {
+        val reference = mutableStored.value?.projectReference ?: return
+        viewModelScope.launch {
+            when (val outcome = projectLinks.setProject(reference, projectId)) {
+                is Outcome.Success -> mutableProjectId.value = projectId
+                is Outcome.Failure -> queue.reportFailure(outcome)
+            }
+        }
     }
 
     fun update(transform: (CalendarEvent) -> CalendarEvent) = mutableDraft.update { it?.let(transform) }

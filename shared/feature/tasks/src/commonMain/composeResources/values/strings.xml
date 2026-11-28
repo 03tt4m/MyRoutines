@@ -408,6 +408,12 @@
     <string name="calendar_next_month">Mese successivo</string>
     <string name="calendar_this_month">Questo mese</string>
     <string name="calendar_day_empty">Niente in programma.</string>
+    <string name="calendar_events">Eventi collegati</string>
+    <string name="calendar_events_link">Collega un evento</string>
+    <string name="calendar_events_none">Nessun evento disponibile in questo mese.</string>
+    <string name="calendar_event_unlink">Scollega</string>
+    <string name="calendar_source_google">Google Calendar</string>
+    <string name="calendar_all_day">Tutto il giorno</string>
     <string name="calendar_planned">Pianificata</string>
     <string name="calendar_due">Scadenza</string>
     <string name="calendar_milestone">Tappa</string>
