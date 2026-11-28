@@ -1,8 +1,9 @@
 # QA — Filone trigger/regole (ADR 0011/0012)
 
 Stato verifiche automatiche (28/11/2026, branch `feat/step-7b-planner-routine-variants`):
-- `spotlessKotlinCheck`, suite desktop (core, database, calendar, goals, routines, tasks): verdi.
-- `:shared:database:desktopTest` (MigrationTest valida la catena 1→29): verde.
+- `spotlessKotlinCheck`: verde.
+- Suite desktop completa (core, database, designsystem, calendar, goals, routines, tasks): verde.
+- `verifySqlDelightMigration` (schema generato `databases/29.db`): verde → migrazioni 1→29 coerenti con lo schema.
 - `:apps:android:assembleDebug`: APK generato (`android-debug.apk`).
 - Schema: `routine.trigger_mode/trigger_conditions` (26.sqm → DB 27), `task.dependency_tree` (27.sqm → DB 28), `task_recurrence.condition` (28.sqm → DB 29).
 
