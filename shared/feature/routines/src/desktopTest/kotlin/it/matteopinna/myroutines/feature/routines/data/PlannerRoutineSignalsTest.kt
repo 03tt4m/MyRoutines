@@ -4,11 +4,11 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.core.routine.RoutineCondition
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.routine.RoutineTrigger
-import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
 import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.core.rule.RuleCondition
+import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -69,7 +69,7 @@ class PlannerRoutineSignalsTest {
             dispatchers,
         )
     private val signals = PlannerRoutineSignals(routines, runs, clock)
-    private val context = RoutineTriggerContext(now = LocalTime(12, 0))
+    private val context = RuleContext(now = LocalTime(12, 0))
 
     @Test
     fun exposesAvailableVariantsAndPrefersHabitualDuration() =
@@ -198,7 +198,7 @@ class PlannerRoutineSignalsTest {
                             title = "Recupero",
                             trigger =
                                 RoutineTrigger(
-                                    conditions = listOf(RoutineCondition.ProfileIs(setOf("RECOVERY"))),
+                                    conditions = listOf(RuleCondition.ProfileIs(setOf("RECOVERY"))),
                                 ),
                             steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
                         ),
@@ -241,7 +241,7 @@ class PlannerRoutineSignalsTest {
                 Routine(
                     id = aId,
                     title = "A",
-                    trigger = RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted(bId))),
+                    trigger = RoutineTrigger(conditions = listOf(RuleCondition.Completed(bId))),
                     steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
                 ),
             )
@@ -249,7 +249,7 @@ class PlannerRoutineSignalsTest {
                 Routine(
                     id = bId,
                     title = "B",
-                    trigger = RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted(aId))),
+                    trigger = RoutineTrigger(conditions = listOf(RuleCondition.Completed(aId))),
                     steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
                 ),
             )

@@ -1,6 +1,9 @@
 package it.matteopinna.myroutines.core.routine
 
 import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.rule.RuleCondition
+import it.matteopinna.myroutines.core.rule.RuleContext
+import it.matteopinna.myroutines.core.rule.RuleGraph
 import it.matteopinna.myroutines.core.work.Energy
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -13,11 +16,11 @@ import kotlin.test.assertTrue
 class RoutineTriggerTest {
     private val morning = LocalTime(9, 0)
     private val context =
-        RoutineTriggerContext(
+        RuleContext(
             now = LocalTime(10, 30),
             profile = "RECOVERY",
             energy = Energy.LOW,
-            completedRoutineIds = setOf("r1"),
+            completed = setOf("r1"),
         )
 
     @Test
@@ -33,8 +36,8 @@ class RoutineTriggerTest {
                 mode = TriggerMode.ALL,
                 conditions =
                     listOf(
-                        RoutineCondition.ProfileIs(setOf("RECOVERY", "LOW_TIME")),
-                        RoutineCondition.EnergyIs(Energy.LOW),
+                        RuleCondition.ProfileIs(setOf("RECOVERY", "LOW_TIME")),
+                        RuleCondition.EnergyIs(Energy.LOW),
                     ),
             )
         assertTrue(trigger.matches(context))
@@ -48,27 +51,27 @@ class RoutineTriggerTest {
                 mode = TriggerMode.ANY,
                 conditions =
                     listOf(
-                        RoutineCondition.EnergyIs(Energy.HIGH),
-                        RoutineCondition.RoutineCompleted("r1"),
+                        RuleCondition.EnergyIs(Energy.HIGH),
+                        RuleCondition.Completed("r1"),
                     ),
             )
         assertTrue(trigger.matches(context))
-        assertFalse(trigger.matches(context.copy(completedRoutineIds = emptySet())))
+        assertFalse(trigger.matches(context.copy(completed = emptySet())))
     }
 
     @Test
     fun profileAndEnergyMatchExactlyAndTolerateMissingSignals() {
-        assertTrue(RoutineCondition.ProfileIs(setOf("RECOVERY")).matches(context))
-        assertFalse(RoutineCondition.ProfileIs(setOf("NORMAL")).matches(context))
-        assertFalse(RoutineCondition.ProfileIs(setOf("RECOVERY")).matches(context.copy(profile = null)))
-        assertTrue(RoutineCondition.EnergyIs(Energy.LOW).matches(context))
-        assertFalse(RoutineCondition.EnergyIs(Energy.MEDIUM).matches(context))
-        assertFalse(RoutineCondition.EnergyIs(Energy.LOW).matches(context.copy(energy = null)))
+        assertTrue(RuleCondition.ProfileIs(setOf("RECOVERY")).matches(context))
+        assertFalse(RuleCondition.ProfileIs(setOf("NORMAL")).matches(context))
+        assertFalse(RuleCondition.ProfileIs(setOf("RECOVERY")).matches(context.copy(profile = null)))
+        assertTrue(RuleCondition.EnergyIs(Energy.LOW).matches(context))
+        assertFalse(RuleCondition.EnergyIs(Energy.MEDIUM).matches(context))
+        assertFalse(RuleCondition.EnergyIs(Energy.LOW).matches(context.copy(energy = null)))
     }
 
     @Test
     fun afterTimeIsInclusive() {
-        val condition = RoutineCondition.AfterTime(morning)
+        val condition = RuleCondition.AfterTime(morning)
         assertTrue(condition.matches(context))
         assertTrue(condition.matches(context.copy(now = morning)))
         assertFalse(condition.matches(context.copy(now = LocalTime(8, 59))))
@@ -80,9 +83,9 @@ class RoutineTriggerTest {
             RoutineTrigger(
                 conditions =
                     listOf(
-                        RoutineCondition.RoutineCompleted("a"),
-                        RoutineCondition.EnergyIs(Energy.LOW),
-                        RoutineCondition.RoutineCompleted("b"),
+                        RuleCondition.Completed("a"),
+                        RuleCondition.EnergyIs(Energy.LOW),
+                        RuleCondition.Completed("b"),
                     ),
             )
         assertEquals(setOf("a", "b"), trigger.referencedRoutineIds)
@@ -90,7 +93,7 @@ class RoutineTriggerTest {
 
     @Test
     fun selfReferenceIsRejectedByValidation() {
-        val selfTrigger = RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("r1")))
+        val selfTrigger = RoutineTrigger(conditions = listOf(RuleCondition.Completed("r1")))
         val error = RoutineTrigger.validate(selfTrigger, "r1")
         assertTrue(error is AppError.Validation)
         assertNull(RoutineTrigger.validate(selfTrigger, "r2"))
@@ -99,28 +102,28 @@ class RoutineTriggerTest {
 
     @Test
     fun graphDetectsDirectAndIndirectCycles() {
-        val selfLoop = mapOf("a" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("a"))))
-        assertEquals("a", RoutineTriggerGraph.findCycle(selfLoop))
-        assertTrue(RoutineTriggerGraph.hasCycle(selfLoop))
+        val selfLoop = mapOf("a" to RoutineTrigger(conditions = listOf(RuleCondition.Completed("a"))))
+        assertEquals("a", RuleGraph.findCycle(selfLoop.asRules()))
+        assertTrue(RuleGraph.hasCycle(selfLoop.asRules()))
 
         val twoNodes =
             mapOf(
-                "a" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("b"))),
-                "b" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("a"))),
+                "a" to RoutineTrigger(conditions = listOf(RuleCondition.Completed("b"))),
+                "b" to RoutineTrigger(conditions = listOf(RuleCondition.Completed("a"))),
             )
-        assertTrue(RoutineTriggerGraph.hasCycle(twoNodes))
+        assertTrue(RuleGraph.hasCycle(twoNodes.asRules()))
 
         val acyclic =
             mapOf(
-                "a" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("b"))),
-                "b" to RoutineTrigger(conditions = listOf(RoutineCondition.EnergyIs(Energy.HIGH))),
+                "a" to RoutineTrigger(conditions = listOf(RuleCondition.Completed("b"))),
+                "b" to RoutineTrigger(conditions = listOf(RuleCondition.EnergyIs(Energy.HIGH))),
                 "c" to RoutineTrigger(),
             )
-        assertNull(RoutineTriggerGraph.findCycle(acyclic))
-        assertFalse(RoutineTriggerGraph.hasCycle(acyclic))
+        assertNull(RuleGraph.findCycle(acyclic.asRules()))
+        assertFalse(RuleGraph.hasCycle(acyclic.asRules()))
     }
 
-    private fun RoutineCondition.matches(ctx: RoutineTriggerContext): Boolean =
+    private fun RuleCondition.matches(ctx: RuleContext): Boolean =
         RoutineTrigger(conditions = listOf(this)).matches(ctx)
 
     @Test
@@ -130,10 +133,10 @@ class RoutineTriggerTest {
                 mode = TriggerMode.ANY,
                 conditions =
                     listOf(
-                        RoutineCondition.ProfileIs(setOf("RECOVERY", "LOW_TIME")),
-                        RoutineCondition.EnergyIs(Energy.HIGH),
-                        RoutineCondition.RoutineCompleted("r-1"),
-                        RoutineCondition.AfterTime(LocalTime(7, 5)),
+                        RuleCondition.ProfileIs(setOf("RECOVERY", "LOW_TIME")),
+                        RuleCondition.EnergyIs(Energy.HIGH),
+                        RuleCondition.Completed("r-1"),
+                        RuleCondition.AfterTime(LocalTime(7, 5)),
                     ),
             )
         assertEquals(trigger, RoutineTrigger.fromStorage(trigger.storedMode(), trigger.storedConditions()))
@@ -146,13 +149,13 @@ class RoutineTriggerTest {
     fun cyclicIdsCollectsEveryRoutineInTheCycle() {
         val triggers =
             mapOf(
-                "a" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("b"))),
-                "b" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("a"))),
+                "a" to RoutineTrigger(conditions = listOf(RuleCondition.Completed("b"))),
+                "b" to RoutineTrigger(conditions = listOf(RuleCondition.Completed("a"))),
                 // c depends on a but a does not depend on c, so c is not in a cycle.
-                "c" to RoutineTrigger(conditions = listOf(RoutineCondition.RoutineCompleted("a"))),
+                "c" to RoutineTrigger(conditions = listOf(RuleCondition.Completed("a"))),
                 "d" to RoutineTrigger(),
             )
-        assertEquals(setOf("a", "b"), RoutineTriggerGraph.cyclicIds(triggers))
+        assertEquals(setOf("a", "b"), RuleGraph.cyclicIds(triggers.asRules()))
     }
 
     @Test
@@ -166,10 +169,10 @@ class RoutineTriggerTest {
     @Test
     fun placeAndCalendarConditionsMatchTheContext() {
         val day = LocalDate(2026, 11, 2)
-        assertTrue(RoutineCondition.PlaceIs(setOf("HOME")).matches(context.copy(places = setOf("HOME"))))
-        assertFalse(RoutineCondition.PlaceIs(setOf("GYM")).matches(context.copy(places = setOf("HOME"))))
-        assertTrue(RoutineCondition.CalendarEventOn(day).matches(context.copy(today = day, calendarDays = setOf(day))))
-        assertFalse(RoutineCondition.CalendarEventOn(day).matches(context.copy(today = day, calendarDays = emptySet())))
+        assertTrue(RuleCondition.PlaceIs(setOf("HOME")).matches(context.copy(places = setOf("HOME"))))
+        assertFalse(RuleCondition.PlaceIs(setOf("GYM")).matches(context.copy(places = setOf("HOME"))))
+        assertTrue(RuleCondition.CalendarEventOn(day).matches(context.copy(today = day, calendarDays = setOf(day))))
+        assertFalse(RuleCondition.CalendarEventOn(day).matches(context.copy(today = day, calendarDays = emptySet())))
     }
 
     @Test
@@ -179,8 +182,8 @@ class RoutineTriggerTest {
                 mode = TriggerMode.ANY,
                 conditions =
                     listOf(
-                        RoutineCondition.ProfileIs(setOf("RECOVERY")),
-                        RoutineCondition.AfterTime(LocalTime(9, 0)),
+                        RuleCondition.ProfileIs(setOf("RECOVERY")),
+                        RuleCondition.AfterTime(LocalTime(9, 0)),
                     ),
             )
         val restored = RoutineTrigger.fromStorage(trigger.storedMode(), trigger.storedConditions())

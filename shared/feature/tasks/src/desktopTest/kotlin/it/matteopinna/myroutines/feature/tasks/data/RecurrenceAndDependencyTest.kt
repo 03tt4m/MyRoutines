@@ -538,50 +538,6 @@ class RecurrenceAndDependencyTest {
         }
 
     @Test
-    fun sqlContextProviderReadsEventDaysFromTheCalendar() =
-        runTest {
-            val day = MONDAY
-            database.calendarEventQueries.insert(
-                id = "evt-1",
-                title = "Riunione",
-                notes = "",
-                location = "",
-                kind = "EVENT",
-                start_date = day.toString(),
-                start_minute = null,
-                end_date = day.toString(),
-                end_minute = null,
-                time_zone = "UTC",
-                color = 0L,
-                task_id = null,
-                recurrence = "NONE",
-                repeat_interval = 1L,
-                repeat_days = 0L,
-                repeat_until = null,
-                excluded_dates = "",
-                created_at = now.toEpochMilliseconds(),
-                updated_at = now.toEpochMilliseconds(),
-                origin = "USER",
-                goal_id = null,
-            )
-
-            val provider = SqlRuleContextProvider(database, MemoryStore(), clock, dispatchers)
-            val days = provider.calendarDays()
-            assertTrue(day in days, "days=$days")
-            assertTrue(LocalDate(2026, 11, 3) !in days)
-        }
-
-    @Test
-    fun sqlContextProviderReadsPlacesFromThePlannerSituation() =
-        runTest {
-            val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-            val store = MemoryStore()
-            store.put("planner.contexts.$today", WorkContext.encodeSet(setOf(WorkContext.GYM)))
-            val provider = SqlRuleContextProvider(database, store, clock, dispatchers)
-            assertTrue(WorkContext.GYM.name in provider.places())
-        }
-
-    @Test
     fun fieldConditionInTreeBlocksWhenTheFieldMatches() =
         runTest {
             val a = create("A")

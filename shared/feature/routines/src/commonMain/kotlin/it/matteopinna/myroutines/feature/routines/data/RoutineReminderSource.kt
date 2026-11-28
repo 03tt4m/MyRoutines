@@ -1,6 +1,6 @@
 package it.matteopinna.myroutines.feature.routines.data
 
-import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
+import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
 import it.matteopinna.myroutines.feature.routines.domain.RunRepository
 import it.matteopinna.myroutines.notifications.domain.AnchorOccurrence
@@ -47,7 +47,7 @@ internal class RoutineReminderSource(
                                 day
                         }
                     }
-                val context = RoutineTriggerContext(now = now, completedRoutineIds = completed)
+                val context = RuleContext(now = now, completed = completed)
                 wanted
                     .asSequence()
                     .filter { routine ->

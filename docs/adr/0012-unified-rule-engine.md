@@ -1,6 +1,6 @@
 # ADR 0012: Motore di regole unificato (condizioni e trigger)
 
-Stato: proposto (2026-11-28)
+Stato: accettato (2026-11-29)
 
 ## Contesto
 
@@ -59,9 +59,17 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 
 - `task.dependency_tree` ora è un `RuleNode` (JSON `RuleNodeCodec`) invece del JSON di `DependencyNode`; `kind` STRICT/RECOMMENDED è portato nel `tag` generico del `Leaf`. `DependencyTreeRuleCodec` (encode/decode) fa da ponte; `SqlDependencyRepository`, `SqlTaskRepository` e `SqlDependencyBlocker` usano il nuovo codec. `DependencyNode` resta il tipo in memoria/editor (convertito avanti/indietro). Estensione core: `RuleNode.Leaf.tag` + codec (backward-compatible). Test `DependencyNodeTest.ruleCodecRoundTripsKindAndWhen`.
 
+## Completamento (2026-11-29, blocco 3 del piano)
+
+- **Un solo vocabolario di condizioni.** `RoutineCondition`, `RoutineTriggerContext` e `RoutineTriggerGraph` sono rimossi: `RoutineTrigger` contiene direttamente `RuleCondition` (`RoutineTrigger.isSupported` dice quali tipi valgono per una routine; `validate` rifiuta gli altri), si valuta su `RuleContext` e i cicli usano `RuleGraph` tramite `Map<String, RoutineTrigger>.asRules()`. Il formato salvato in `routine.trigger_conditions` non cambia.
+- **Guardie delle dipendenze sul valutatore comune.** `DependencyEvaluator` costruisce un solo `RuleContext` per valutazione e valuta anche le guardie `When` con `RuleEvaluator`; non c'è più una seconda implementazione delle condizioni.
+- **`DependencyNode` resta il modello dell'editor, per scelta.** Porta in modo tipizzato ciò che `RuleNode` codifica per convenzione (tipo STRICT/RECOMMENDED nel `tag`, `When` come `OR(Not(guardia), ramo)`, stato come `TaskState`). La persistenza e la valutazione sono già su `RuleNode`; sostituirlo nell'editor toglierebbe sicurezza di tipo senza togliere codice.
+- **Contesto del giorno corretto e nel modulo giusto.** `SqlRuleContextProvider` (tasks) è sostituito da `CalendarRuleContextProvider` (calendar/data), cablato in `CalendarModule`. Passa al nuovo giorno a mezzanotte (prima restava sul giorno di avvio) e calcola i giorni con eventi con `EventDays`: tutte le occorrenze delle serie, gli eventi su più giorni e gli eventi Google, esclusi i blocchi del Planner. Il Planner usa lo stesso `EventDays` per i trigger (prima contava solo il primo giorno della serie). Test `CalendarRuleContextProviderTest`.
+- Nessuna migrazione, nessun cambio di payload di sync.
+
 ## Rimandato
 
-QA manuale su dispositivo; eventuale rimozione del vecchio `DependencyTreeCodec` (JSON) e del codec testuale routine, non più usati per la persistenza.
+QA manuale su dispositivo. I codec precedenti sono già stati rimossi (PR #105).
 
 ## Ricorrenze condizionali (incremento 9b)
 

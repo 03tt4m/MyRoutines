@@ -27,10 +27,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import it.matteopinna.myroutines.core.routine.RoutineCondition
 import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import it.matteopinna.myroutines.core.routine.RoutineTriggerProfiles
 import it.matteopinna.myroutines.core.routine.TriggerMode
+import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
@@ -115,9 +115,9 @@ internal fun TriggerSection(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ConditionRow(
-    condition: RoutineCondition,
+    condition: RuleCondition,
     others: List<Routine>,
-    onChange: (RoutineCondition) -> Unit,
+    onChange: (RuleCondition) -> Unit,
     onRemove: () -> Unit,
 ) {
     Column(
@@ -143,28 +143,33 @@ private fun ConditionRow(
             }
         }
         when (condition) {
-            is RoutineCondition.ProfileIs -> {
+            is RuleCondition.ProfileIs -> {
                 ProfileChips(condition.profiles) { onChange(condition.copy(profiles = it)) }
             }
 
-            is RoutineCondition.EnergyIs -> {
+            is RuleCondition.EnergyIs -> {
                 EnergyChips(condition.energy) { onChange(condition.copy(energy = it)) }
             }
 
-            is RoutineCondition.RoutineCompleted -> {
-                RoutinePicker(condition.routineId, others) { onChange(condition.copy(routineId = it)) }
+            is RuleCondition.Completed -> {
+                RoutinePicker(condition.entityId, others) { onChange(condition.copy(entityId = it)) }
             }
 
-            is RoutineCondition.AfterTime -> {
+            is RuleCondition.AfterTime -> {
                 TimeButton(condition.time) { onChange(condition.copy(time = it)) }
             }
 
-            is RoutineCondition.PlaceIs -> {
+            is RuleCondition.PlaceIs -> {
                 PlaceChips(condition.places) { onChange(condition.copy(places = it)) }
             }
 
-            is RoutineCondition.CalendarEventOn -> {
+            is RuleCondition.CalendarEventOn -> {
                 DateButton(condition.day) { onChange(condition.copy(day = it)) }
+            }
+
+            // Task-only conditions are never part of a routine trigger (RoutineTrigger.isSupported).
+            is RuleCondition.StateIs, is RuleCondition.FieldIs, is RuleCondition.IsClosed -> {
+                Unit
             }
         }
     }
@@ -276,14 +281,14 @@ private enum class ConditionType {
     CALENDAR,
     ;
 
-    fun default(others: List<Routine>): RoutineCondition =
+    fun default(others: List<Routine>): RuleCondition =
         when (this) {
-            PROFILE -> RoutineCondition.ProfileIs(setOf("RECOVERY"))
-            ENERGY -> RoutineCondition.EnergyIs(Energy.LOW)
-            ROUTINE -> RoutineCondition.RoutineCompleted(others.firstOrNull()?.id.orEmpty())
-            TIME -> RoutineCondition.AfterTime(LocalTime(9, 0))
-            PLACE -> RoutineCondition.PlaceIs(setOf("HOME"))
-            CALENDAR -> RoutineCondition.CalendarEventOn(LocalDate(2026, 1, 1))
+            PROFILE -> RuleCondition.ProfileIs(setOf("RECOVERY"))
+            ENERGY -> RuleCondition.EnergyIs(Energy.LOW)
+            ROUTINE -> RuleCondition.Completed(others.firstOrNull()?.id.orEmpty())
+            TIME -> RuleCondition.AfterTime(LocalTime(9, 0))
+            PLACE -> RuleCondition.PlaceIs(setOf("HOME"))
+            CALENDAR -> RuleCondition.CalendarEventOn(LocalDate(2026, 1, 1))
         }
 
     fun label(): StringResource =
@@ -297,14 +302,16 @@ private enum class ConditionType {
         }
 }
 
-private fun RoutineCondition.type(): ConditionType =
+/** The editor type of a condition; null for task-only conditions, which triggers never hold. */
+private fun RuleCondition.type(): ConditionType? =
     when (this) {
-        is RoutineCondition.ProfileIs -> ConditionType.PROFILE
-        is RoutineCondition.EnergyIs -> ConditionType.ENERGY
-        is RoutineCondition.RoutineCompleted -> ConditionType.ROUTINE
-        is RoutineCondition.AfterTime -> ConditionType.TIME
-        is RoutineCondition.PlaceIs -> ConditionType.PLACE
-        is RoutineCondition.CalendarEventOn -> ConditionType.CALENDAR
+        is RuleCondition.ProfileIs -> ConditionType.PROFILE
+        is RuleCondition.EnergyIs -> ConditionType.ENERGY
+        is RuleCondition.Completed -> ConditionType.ROUTINE
+        is RuleCondition.AfterTime -> ConditionType.TIME
+        is RuleCondition.PlaceIs -> ConditionType.PLACE
+        is RuleCondition.CalendarEventOn -> ConditionType.CALENDAR
+        is RuleCondition.StateIs, is RuleCondition.FieldIs, is RuleCondition.IsClosed -> null
     }
 
 private fun TriggerMode.label(): StringResource =
@@ -313,4 +320,4 @@ private fun TriggerMode.label(): StringResource =
         TriggerMode.ANY -> Res.string.trigger_mode_any
     }
 
-private fun defaultCondition(others: List<Routine>): RoutineCondition = ConditionType.PROFILE.default(others)
+private fun defaultCondition(others: List<Routine>): RuleCondition = ConditionType.PROFILE.default(others)

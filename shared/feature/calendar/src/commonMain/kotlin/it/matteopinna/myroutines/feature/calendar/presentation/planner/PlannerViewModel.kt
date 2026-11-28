@@ -7,14 +7,15 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineSignals
-import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
 import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
+import it.matteopinna.myroutines.feature.calendar.domain.EventDays
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
@@ -126,7 +127,7 @@ private data class DayData(
 class PlannerViewModel(
     private val events: EventRepository,
     feed: CalendarFeed,
-    google: GoogleEventRepository,
+    private val google: GoogleEventRepository,
     private val source: PlannerSource,
     private val clock: Clock,
     goals: GoalSignals,
@@ -161,10 +162,10 @@ class PlannerViewModel(
                 combine(
                     profileAndAvailability,
                     source.observeSituation(selected),
-                    events.observeBetween(selected, selected),
-                ) { profileAvail, situation, dayEvents ->
-                    Triple(profileAvail, situation, dayEvents)
-                }.flatMapLatest { (profileAvail, situation, dayEvents) ->
+                    EventDays.observe(events, google, selected, selected, zone),
+                ) { profileAvail, situation, eventDays ->
+                    Triple(profileAvail, situation, eventDays)
+                }.flatMapLatest { (profileAvail, situation, eventDays) ->
                     val context =
                         PlannerContextFactory.build(
                             now = clock.now().toLocalDateTime(zone).time,
@@ -172,7 +173,7 @@ class PlannerViewModel(
                             profile = profileAvail.first.name,
                             energy = situation.energy,
                             places = situation.contexts.map { it.name }.toSet(),
-                            calendarDays = dayEvents.map { it.startDate }.toSet(),
+                            calendarDays = eventDays,
                         )
                     combine(
                         routines.observePlannedOn(selected, context),
