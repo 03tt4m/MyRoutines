@@ -530,4 +530,38 @@ class RecurrenceAndDependencyTest {
             withPlace.setRule(task, rule, MONDAY)
             assertEquals(2, open().size)
         }
+
+    @Test
+    fun sqlContextProviderReadsEventDaysFromTheCalendar() =
+        runTest {
+            val day = MONDAY
+            database.calendarEventQueries.insert(
+                id = "evt-1",
+                title = "Riunione",
+                notes = "",
+                location = "",
+                kind = "EVENT",
+                start_date = day.toString(),
+                start_minute = null,
+                end_date = day.toString(),
+                end_minute = null,
+                time_zone = "UTC",
+                color = 0L,
+                task_id = null,
+                recurrence = "NONE",
+                repeat_interval = 1L,
+                repeat_days = 0L,
+                repeat_until = null,
+                excluded_dates = "",
+                created_at = now.toEpochMilliseconds(),
+                updated_at = now.toEpochMilliseconds(),
+                origin = "USER",
+                goal_id = null,
+            )
+
+            val provider = SqlRuleContextProvider(database, clock)
+            val days = provider.calendarDays()
+            assertTrue(day in days, "days=$days")
+            assertTrue(LocalDate(2026, 11, 3) !in days)
+        }
 }
