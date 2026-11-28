@@ -34,12 +34,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineKind
@@ -252,7 +252,7 @@ private fun KindSelector(kind: RoutineKind, onSelected: (RoutineKind) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeRow(time: LocalTime?, onChange: (LocalTime?) -> Unit) {
-    var picking by remember { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(Res.string.editor_time),
@@ -269,18 +269,14 @@ private fun TimeRow(time: LocalTime?, onChange: (LocalTime?) -> Unit) {
         }
     }
     if (picking) {
-        val state =
-            rememberTimePickerState(initialHour = time?.hour ?: 7, initialMinute = time?.minute ?: 0, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { picking = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    picking = false
-                    onChange(LocalTime(state.hour, state.minute))
-                }) { Text(stringResource(Res.string.ok)) }
+        TimePickDialog(
+            title = stringResource(Res.string.editor_time),
+            initial = time ?: LocalTime(7, 0),
+            onDismiss = { picking = false },
+            onConfirm = {
+                picking = false
+                onChange(it)
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(Res.string.cancel)) } },
-            text = { TimePicker(state = state) },
         )
     }
 }
