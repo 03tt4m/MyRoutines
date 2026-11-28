@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -536,6 +537,23 @@ class SqlCalendarRepositoriesTest {
             source.setAvailability(DayProfile.STUDY, shorter)
             assertEquals(DayProfile.STUDY, source.observeProfile(monday).first())
             assertEquals(shorter, source.observeAvailability(DayProfile.STUDY).first())
+        }
+
+    @Test
+    fun routineVariantChoicesPersistPerDayAndCanBeCleared() =
+        runTest {
+            val source = SqlPlannerSource(database, FakeSettings(), dispatchers, TaskSync(database, outbox, clock))
+            assertEquals(emptyMap(), source.observeRoutineVariants(monday).first())
+
+            source.setRoutineVariant(monday, "r1", RoutineVariant.SHORT)
+            source.setRoutineVariant(monday, "r2", RoutineVariant.FULL)
+            assertEquals(
+                mapOf("r1" to RoutineVariant.SHORT, "r2" to RoutineVariant.FULL),
+                source.observeRoutineVariants(monday).first(),
+            )
+
+            source.setRoutineVariant(monday, "r1", null)
+            assertEquals(mapOf("r2" to RoutineVariant.FULL), source.observeRoutineVariants(monday).first())
         }
 
     @Test

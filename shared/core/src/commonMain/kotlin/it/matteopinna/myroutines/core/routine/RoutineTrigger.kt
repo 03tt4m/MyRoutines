@@ -1,0 +1,125 @@
+package it.matteopinna.myroutines.core.routine
+
+import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.work.Energy
+import kotlinx.datetime.LocalTime
+
+/** How the conditions of a trigger combine (spec §4 Scheduling/triggers). Nested groups are deferred. */
+enum class TriggerMode {
+    ALL,
+    ANY,
+    ;
+
+    companion object {
+        fun fromStorage(value: String?): TriggerMode = if (value == ANY.name) ANY else ALL
+    }
+}
+
+/**
+ * One condition of a routine trigger (spec §4). Every type is expressed with `shared/core` values, so the
+ * contract stays shared and no feature module depends on another (ADR 0002, ADR 0011). The day profile is
+ * matched by name because the `DayProfile` enum lives in `feature/calendar`.
+ */
+sealed interface RoutineCondition {
+    /** The day profile (name of the calendar's `DayProfile`) is one of [profiles]. */
+    data class ProfileIs(
+        val profiles: Set<String>,
+    ) : RoutineCondition
+
+    /** The user's energy today is exactly [energy]. */
+    data class EnergyIs(
+        val energy: Energy,
+    ) : RoutineCondition
+
+    /** Another routine was completed on the day. */
+    data class RoutineCompleted(
+        val routineId: String,
+    ) : RoutineCondition
+
+    /** The current time is at or after [time]. */
+    data class AfterTime(
+        val time: LocalTime,
+    ) : RoutineCondition
+}
+
+/**
+ * When a routine is due beyond its weekly/day schedule (spec §4 Scheduling/triggers, ADR 0011). Evaluated
+ * against a [RoutineTriggerContext]; an empty trigger never matches, so a routine without a trigger keeps
+ * following its schedule only.
+ */
+data class RoutineTrigger(
+    val mode: TriggerMode = TriggerMode.ALL,
+    val conditions: List<RoutineCondition> = emptyList(),
+) {
+    val isEmpty: Boolean get() = conditions.isEmpty()
+
+    fun matches(context: RoutineTriggerContext): Boolean {
+        if (conditions.isEmpty()) return false
+        return when (mode) {
+            TriggerMode.ALL -> conditions.all { it.matches(context) }
+            TriggerMode.ANY -> conditions.any { it.matches(context) }
+        }
+    }
+
+    /** Routines whose completion this trigger depends on, for loop prevention. */
+    val referencedRoutineIds: Set<String>
+        get() =
+            conditions.mapNotNullTo(mutableSetOf()) {
+                (it as? RoutineCondition.RoutineCompleted)?.routineId
+            }
+
+    companion object {
+        /** A routine may not trigger on its own completion (a direct loop). */
+        fun validate(trigger: RoutineTrigger, selfId: String): AppError.Validation? =
+            if (selfId.isNotEmpty() && selfId in trigger.referencedRoutineIds) {
+                AppError.Validation("trigger", "A routine cannot trigger on its own completion")
+            } else {
+                null
+            }
+    }
+}
+
+private fun RoutineCondition.matches(context: RoutineTriggerContext): Boolean =
+    when (this) {
+        is RoutineCondition.ProfileIs -> context.profile != null && context.profile in profiles
+        is RoutineCondition.EnergyIs -> context.energy == energy
+        is RoutineCondition.RoutineCompleted -> routineId in context.completedRoutineIds
+        is RoutineCondition.AfterTime -> context.now >= time
+    }
+
+/** The signals a trigger is evaluated against on a given day (spec §4). */
+data class RoutineTriggerContext(
+    val now: LocalTime,
+    val profile: String? = null,
+    val energy: Energy? = null,
+    val completedRoutineIds: Set<String> = emptySet(),
+)
+
+/**
+ * Detects loops in the "completed routine" dependencies between triggers (spec §4 "prevent loops", ADR 0011).
+ * A cycle means no routine in it can ever be the first to complete, so the whole group would never fire.
+ */
+object RoutineTriggerGraph {
+    /** A routine id taking part in a dependency cycle, or null when the graph is acyclic. */
+    fun findCycle(triggers: Map<String, RoutineTrigger>): String? {
+        val visiting = mutableSetOf<String>()
+        val done = mutableSetOf<String>()
+
+        fun visit(id: String): String? {
+            if (id in visiting) return id
+            if (id in done || id !in triggers) return null
+            visiting += id
+            for (dependency in triggers.getValue(id).referencedRoutineIds) {
+                if (dependency == id) return id
+                visit(dependency)?.let { return it }
+            }
+            visiting -= id
+            done += id
+            return null
+        }
+
+        return triggers.keys.firstNotNullOfOrNull(::visit)
+    }
+
+    fun hasCycle(triggers: Map<String, RoutineTrigger>): Boolean = findCycle(triggers) != null
+}

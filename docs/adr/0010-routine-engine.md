@@ -27,8 +27,8 @@ Spec v0.3 §4 chiede routine come flussi riutilizzabili: programmazione flessibi
 
 ## Rimandati
 
-- Trigger e condizioni (evento del calendario, stato di un'attività, profilo, contesto, posizione, completamento di un'altra routine, AND/OR annidati con prevenzione dei cicli): serve un motore di regole condiviso, da progettare insieme alle ricorrenze condizionali dell'ADR 0006.
+- Trigger e condizioni (evento del calendario, stato di un'attività, profilo, contesto, posizione, completamento di un'altra routine, AND/OR annidati con prevenzione dei cicli): serve un motore di regole condiviso, da progettare insieme alle ricorrenze condizionali dell'ADR 0006. Il contratto condiviso del motore è descritto in `docs/adr/0011-routine-triggers.md` (primo incremento, solo `shared/core`); persistenza su `routine`, wiring a programmazione/promemoria/Planner e UI restano da fare.
 - Passi condizionali e criteri di completamento per quantità, risultato o composti.
 - Varianti personalizzate oltre Breve, Standard e Completa (lo schema usa una maschera di tre bit).
 - Modelli collegati con regole di propagazione alle routine derivate: oggi ogni esecuzione è una copia e Duplica crea copie indipendenti.
-- Suggerimento della variante dal Planner in base a tempo, energia o contesto.
+- ~~Suggerimento della variante dal Planner in base a tempo, energia o contesto~~: implementato nello step 7b tramite il contratto `RoutineSignals` in `shared/core/routine` (ADR 0002), `RoutineVariantAdvisor` e scelte per giorno sul dispositivo in `KeyValueStore` (nessuna migrazione; il modello della routine resta invariato). Resta da valutare in futuro il suggerimento basato anche sul contesto/luogo della routine.

@@ -116,6 +116,8 @@ internal fun DestinationContent(
                 title = title,
                 onOpenTask = onOpenTask,
                 onOpenCalendar = { onNavigate(Destination.CALENDAR) },
+                onOpenRun = onOpenRun,
+                onOpenRoutines = { onNavigate(Destination.ROUTINES) },
                 modifier = modifier,
             )
         }

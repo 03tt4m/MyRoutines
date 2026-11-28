@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.calendar.domain
 
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
@@ -98,6 +99,11 @@ interface PlannerSource {
     fun observeAvailability(profile: DayProfile): Flow<Availability>
 
     suspend fun setAvailability(profile: DayProfile, availability: Availability)
+
+    /** Per-day routine variant choices made in the Planner (device-local, like profile/situation). */
+    fun observeRoutineVariants(day: LocalDate): Flow<Map<String, RoutineVariant>>
+
+    suspend fun setRoutineVariant(day: LocalDate, routineId: String, variant: RoutineVariant?)
 
     /** Moves each task to its day: planned then and, unless the deadline is hard, due then. */
     suspend fun reschedule(moves: Map<String, LocalDate>): Outcome<Unit>

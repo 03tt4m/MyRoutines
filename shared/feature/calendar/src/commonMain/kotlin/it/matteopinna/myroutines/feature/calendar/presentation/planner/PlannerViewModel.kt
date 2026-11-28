@@ -2,8 +2,12 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.goals.GoalSignals
+import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
+import it.matteopinna.myroutines.core.routine.RoutineSignals
+import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -28,6 +32,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerScoring
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Replanner
+import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantAdvice
+import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantAdvisor
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.UpcomingDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.minuteOfDay
@@ -36,6 +42,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import it.matteopinna.myroutines.feature.calendar.presentation.EventMover
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_done
+import it.matteopinna.myroutines.feature.calendar.resources.planner_routine_already_running
 import it.matteopinna.myroutines.feature.calendar.resources.planner_saved
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -56,13 +63,23 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 
 private const val STOP_TIMEOUT_MS = 5_000L
 private const val TICK_MS = 30_000L
 private const val MINUTES_PER_DAY = 24 * 60
 private const val ROUND_MINUTES = 5
+
+data class PlannerRoutineItem(
+    val advice: RoutineVariantAdvice,
+    val selectedVariant: RoutineVariant,
+    val isOverride: Boolean,
+) {
+    val effectiveMinutes: Int? get() = advice.routine.minutesFor(selectedVariant)
+}
 
 data class PlannerUiState(
     val day: LocalDate,
@@ -81,6 +98,8 @@ data class PlannerUiState(
     val saved: Boolean,
     /** Late tasks that do not fit this day, and the next day with room for each (spec §3 Overdue). */
     val replanning: List<ProposedMove> = emptyList(),
+    /** Planned or active routines on this day with variant recommendations (spec §4, §7). */
+    val routines: List<PlannerRoutineItem> = emptyList(),
 ) {
     val canPlan: Boolean get() = day >= today
 }
@@ -93,6 +112,8 @@ private data class DayData(
     val situation: DaySituation,
     /** Busy minutes of each of the next [Replanner.DAYS_AHEAD] days, for the replanning proposal. */
     val upcomingBusy: Map<LocalDate, List<IntRange>>,
+    val routines: List<RoutinePlanCandidate>,
+    val routineVariants: Map<String, RoutineVariant>,
 )
 
 /**
@@ -107,6 +128,7 @@ class PlannerViewModel(
     private val source: PlannerSource,
     private val clock: Clock,
     goals: GoalSignals,
+    private val routines: RoutineSignals,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -133,7 +155,15 @@ class PlannerViewModel(
                 source.observeProfile(selected).flatMapLatest { profile ->
                     source.observeAvailability(profile).map { profile to it }
                 }
-            val setup = combine(profileAndAvailability, source.observeSituation(selected), ::Pair)
+            val setup =
+                combine(
+                    profileAndAvailability,
+                    source.observeSituation(selected),
+                    routines.observePlannedOn(selected),
+                    source.observeRoutineVariants(selected),
+                ) { profileAvail, situation, plannedRoutines, chosenVariants ->
+                    SetupData(profileAvail.first, profileAvail.second, situation, plannedRoutines, chosenVariants)
+                }
             val from = selected.plus(1, DateTimeUnit.DAY)
             val to = selected.plus(Replanner.DAYS_AHEAD, DateTimeUnit.DAY)
             val upcoming =
@@ -148,9 +178,17 @@ class PlannerViewModel(
                 feed.observe(selected, selected, zone),
                 setup,
                 upcoming,
-            ) { list, others, (profileAndAvailability, situation), busy ->
-                val (profile, availability) = profileAndAvailability
-                DayData(list, others, profile, availability, situation, busy)
+            ) { list, others, daySetup, busy ->
+                DayData(
+                    events = list,
+                    others = others,
+                    profile = daySetup.profile,
+                    availability = daySetup.availability,
+                    situation = daySetup.situation,
+                    upcomingBusy = busy,
+                    routines = daySetup.routines,
+                    routineVariants = daySetup.routineVariants,
+                )
             }
         }
 
@@ -194,12 +232,45 @@ class PlannerViewModel(
             kept
                 .filter { it.kind == EventKind.BLOCK }
                 .mapNotNullTo(mutableSetOf()) { it.blockOwner() }
-        val busy = busyOn(day, eventItems + data.others)
+        val adjustedOthers = adjustRoutineItems(data.others, data.routines, data.routineVariants, zone)
+        val busy = busyOn(day, eventItems + adjustedOthers)
         val scored =
             candidates
                 .filter { it.id !in scheduledTasks && it.id !in excludedIds }
                 .map { PlannerScoring.score(it, day, data.situation) }
         val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored)
+        val hasOverride =
+            data.routines.any { candidate ->
+                val chosen = data.routineVariants[candidate.routineId]
+                chosen != null && chosen != candidate.defaultVariant && chosen in candidate.availableVariants
+            }
+        val overloadForAdvice =
+            if (hasOverride) {
+                val defaultBusy = busyOn(day, eventItems + data.others)
+                val defaultPlan = DayPlanner.plan(data.availability, fromMinute, defaultBusy, scored)
+                maxOf(plan.deficitMinutes, defaultPlan.deficitMinutes)
+            } else {
+                plan.deficitMinutes
+            }
+        val routineItems =
+            data.routines.map { candidate ->
+                val chosen =
+                    data.routineVariants[candidate.routineId]?.takeIf { it in candidate.availableVariants }
+                        ?: candidate.defaultVariant
+                val advice =
+                    RoutineVariantAdvisor.advise(
+                        routine = candidate,
+                        profile = data.profile,
+                        situation = data.situation,
+                        overloadMinutes = overloadForAdvice,
+                        freeMinutes = plan.freeMinutes,
+                    )
+                PlannerRoutineItem(
+                    advice = advice,
+                    selectedVariant = chosen,
+                    isOverride = chosen != candidate.defaultVariant,
+                )
+            }
         val byTask = plan.blocks.associateBy { it.scored.candidate.id }
         val proposal = plan.blocks.map { it.toItem(day) }
         val stored = replaceable.mapNotNullTo(mutableSetOf()) { event -> event.blockKey() }
@@ -217,10 +288,36 @@ class PlannerViewModel(
             plan = plan,
             ranked = scored.sortedByDescending { it.score }.map { it to byTask[it.candidate.id] },
             excluded = candidates.filter { it.id in excludedIds },
-            timeline = (eventItems + data.others + proposal).sortedWith(compareBy({ !it.allDay }, { it.start })),
+            timeline = (eventItems + adjustedOthers + proposal).sortedWith(compareBy({ !it.allDay }, { it.start })),
             saved = stored == proposed,
             replanning = replanning(day, now.date, plan.left, candidates, data),
+            routines = routineItems,
         )
+    }
+
+    private fun adjustRoutineItems(
+        others: List<CalendarItem>,
+        plannedRoutines: List<RoutinePlanCandidate>,
+        overrides: Map<String, RoutineVariant>,
+        zone: TimeZone,
+    ): List<CalendarItem> {
+        if (overrides.isEmpty() || plannedRoutines.isEmpty()) return others
+        val byId = plannedRoutines.associateBy { it.routineId }
+        return others.map { item ->
+            val ref = item.ref
+            if (ref !is ItemRef.Routine || item.allDay) return@map item
+            val routine = byId[ref.id] ?: return@map item
+            val chosen = overrides[ref.id]?.takeIf { it in routine.availableVariants } ?: return@map item
+            if (chosen == routine.defaultVariant) return@map item
+            val minutes = routine.minutesFor(chosen)?.takeIf { it > 0 } ?: return@map item
+            item.copy(
+                end =
+                    item.start
+                        .toInstant(zone)
+                        .plus(minutes.minutes)
+                        .toLocalDateTime(zone),
+            )
+        }
     }
 
     private fun replanning(
@@ -328,6 +425,38 @@ class PlannerViewModel(
         viewModelScope.launch { source.setAvailability(profile, availability) }
     }
 
+    fun selectRoutineVariant(routineId: String, variant: RoutineVariant) {
+        val currentDay = day.value
+        val defaultVariant =
+            state.value
+                ?.routines
+                ?.firstOrNull {
+                    it.advice.routine.routineId == routineId
+                }?.advice
+                ?.routine
+                ?.defaultVariant
+        val value = if (variant == defaultVariant) null else variant
+        viewModelScope.launch { source.setRoutineVariant(currentDay, routineId, value) }
+    }
+
+    fun startRoutine(routineId: String, variant: RoutineVariant, onStarted: (String) -> Unit) {
+        viewModelScope.launch {
+            when (val outcome = routines.start(routineId, variant)) {
+                is Outcome.Success -> {
+                    onStarted(outcome.value)
+                }
+
+                is Outcome.Failure -> {
+                    if (outcome.error is AppError.Conflict) {
+                        queue.send(UserMessage(Res.string.planner_routine_already_running))
+                    } else {
+                        queue.reportFailure(outcome)
+                    }
+                }
+            }
+        }
+    }
+
     /** Leaves a task out of today's plan, or brings it back. Only for this session. */
     fun toggleExcluded(taskId: String) {
         excluded.value = if (taskId in excluded.value) excluded.value - taskId else excluded.value + taskId
@@ -371,3 +500,11 @@ class PlannerViewModel(
         }
     }
 }
+
+private data class SetupData(
+    val profile: DayProfile,
+    val availability: Availability,
+    val situation: DaySituation,
+    val routines: List<RoutinePlanCandidate>,
+    val routineVariants: Map<String, RoutineVariant>,
+)
