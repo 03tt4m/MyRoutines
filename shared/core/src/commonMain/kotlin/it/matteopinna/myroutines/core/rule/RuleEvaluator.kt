@@ -34,7 +34,7 @@ object RuleEvaluator {
             is RuleCondition.AfterTime -> context.now >= condition.time
             is RuleCondition.Completed -> condition.entityId in context.completed
             is RuleCondition.PlaceIs -> context.places.any { it in condition.places }
-            is RuleCondition.CalendarEventOn -> context.today != null && condition.day == context.today
+            is RuleCondition.CalendarEventOn -> condition.day in context.calendarDays
             is RuleCondition.IsClosed -> condition.entityId !in context.openEntities
         }
 }

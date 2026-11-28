@@ -48,10 +48,13 @@ import it.matteopinna.myroutines.feature.routines.resources.trigger_no_routine
 import it.matteopinna.myroutines.feature.routines.resources.trigger_none
 import it.matteopinna.myroutines.feature.routines.resources.trigger_remove_condition
 import it.matteopinna.myroutines.feature.routines.resources.trigger_title
+import it.matteopinna.myroutines.feature.routines.resources.trigger_type_calendar
 import it.matteopinna.myroutines.feature.routines.resources.trigger_type_energy
+import it.matteopinna.myroutines.feature.routines.resources.trigger_type_place
 import it.matteopinna.myroutines.feature.routines.resources.trigger_type_profile
 import it.matteopinna.myroutines.feature.routines.resources.trigger_type_routine
 import it.matteopinna.myroutines.feature.routines.resources.trigger_type_time
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -155,6 +158,14 @@ private fun ConditionRow(
             is RoutineCondition.AfterTime -> {
                 TimeButton(condition.time) { onChange(condition.copy(time = it)) }
             }
+
+            is RoutineCondition.PlaceIs -> {
+                Text(condition.places.joinToString(", "))
+            }
+
+            is RoutineCondition.CalendarEventOn -> {
+                Text(condition.day.toString())
+            }
         }
     }
 }
@@ -237,6 +248,8 @@ private enum class ConditionType {
     ENERGY,
     ROUTINE,
     TIME,
+    PLACE,
+    CALENDAR,
     ;
 
     fun default(others: List<Routine>): RoutineCondition =
@@ -245,6 +258,8 @@ private enum class ConditionType {
             ENERGY -> RoutineCondition.EnergyIs(Energy.LOW)
             ROUTINE -> RoutineCondition.RoutineCompleted(others.firstOrNull()?.id.orEmpty())
             TIME -> RoutineCondition.AfterTime(LocalTime(9, 0))
+            PLACE -> RoutineCondition.PlaceIs(setOf("HOME"))
+            CALENDAR -> RoutineCondition.CalendarEventOn(LocalDate(2026, 1, 1))
         }
 
     fun label(): StringResource =
@@ -253,6 +268,8 @@ private enum class ConditionType {
             ENERGY -> Res.string.trigger_type_energy
             ROUTINE -> Res.string.trigger_type_routine
             TIME -> Res.string.trigger_type_time
+            PLACE -> Res.string.trigger_type_place
+            CALENDAR -> Res.string.trigger_type_calendar
         }
 }
 
@@ -262,6 +279,8 @@ private fun RoutineCondition.type(): ConditionType =
         is RoutineCondition.EnergyIs -> ConditionType.ENERGY
         is RoutineCondition.RoutineCompleted -> ConditionType.ROUTINE
         is RoutineCondition.AfterTime -> ConditionType.TIME
+        is RoutineCondition.PlaceIs -> ConditionType.PLACE
+        is RoutineCondition.CalendarEventOn -> ConditionType.CALENDAR
     }
 
 private fun TriggerMode.label(): StringResource =

@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.core.routine
 
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.work.Energy
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -167,5 +168,14 @@ class RoutineTriggerTest {
             listOf("NORMAL", "STUDY", "WORKOUT", "FREE", "RECOVERY", "LOW_TIME", "TRAVEL"),
             RoutineTriggerProfiles.ALL,
         )
+    }
+
+    @Test
+    fun placeAndCalendarConditionsMatchTheContext() {
+        val day = LocalDate(2026, 11, 2)
+        assertTrue(RoutineCondition.PlaceIs(setOf("HOME")).matches(context.copy(places = setOf("HOME"))))
+        assertFalse(RoutineCondition.PlaceIs(setOf("GYM")).matches(context.copy(places = setOf("HOME"))))
+        assertTrue(RoutineCondition.CalendarEventOn(day).matches(context.copy(today = day, calendarDays = setOf(day))))
+        assertFalse(RoutineCondition.CalendarEventOn(day).matches(context.copy(today = day, calendarDays = emptySet())))
     }
 }

@@ -30,9 +30,13 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 - Modello unificato in `shared/core/rule`: `RuleCondition` (StateIs, FieldIs, ProfileIs, EnergyIs, AfterTime, Completed, PlaceIs, CalendarEventOn), `RuleNode` (Leaf/Group annidabili), `RuleContext` (tutti i segnali) e `RuleEvaluator` puro; `RuleGraph.findCycle/hasCycle/cyclicIds` per i cicli di completamento. Solo `shared/core`, nessuna migrazione, nessun consumer migrato.
 - I consumer attuali migrano per passi: **incremento 9a** — `RoutineTrigger.matches` e `DependencyEvaluator.isSatisfied` ora delegano a `RuleEvaluator` (convertitori `toRuleNode`, `IsClosed`/`Not` per la semantica "prerequisito chiuso" e "quando"); `hasOpen`/blocked/confirm restano per la distinzione STRICT/RECOMMENDED. La migrazione completa dei tipi e la UI dei campi restano da fare.
 
+## Calendario e posizione (incremento 9c)
+
+- `RoutineCondition.PlaceIs(places)` e `CalendarEventOn(day)`; `RoutineTriggerContext` porta `today`, `places` e `calendarDays`; `RoutineTrigger.matches` li passa a `RuleEvaluator`. Il Planner riempie il contesto con i luoghi (`DaySituation.contexts`) e i giorni con eventi. La UI dell'editor mostra queste condizioni in sola lettura (creazione da dati). Le ricorrenze/dipendenze non hanno ancora questo contesto (seguono l'incremento di wiring dedicato).
+
 ## Rimandato
 
-Migrazione completa dei tipi (routine/dipendenze/ricorrenze) al modello unico; calendario/posizione; UI di creazione delle condizioni.
+Migrazione completa dei tipi (routine/dipendenze/ricorrenze) al modello unico; UI di creazione delle condizioni (campi, luoghi, calendario); wiring del contesto a ricorrenze/dipendenze.
 
 ## Ricorrenze condizionali (incremento 9b)
 
