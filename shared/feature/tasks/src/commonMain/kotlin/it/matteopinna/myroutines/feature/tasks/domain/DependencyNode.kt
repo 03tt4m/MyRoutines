@@ -10,27 +10,20 @@ import it.matteopinna.myroutines.core.rule.RuleNodeCodec
 import it.matteopinna.myroutines.core.rule.RuleOperator
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
 /**
  * A node in a task's dependency tree (spec §3 Dependencies, ADR 0006 nested AND/OR). A leaf is a single
  * prerequisite; a group combines its children with AND (all closed) or OR (at least one closed). Nesting
  * lets a task wait for "A and (B or C)".
  */
-@Serializable
 sealed interface DependencyNode {
     /** A single prerequisite task and how much it matters. */
-    @Serializable
-    @SerialName("task")
     data class Task(
         val taskId: String,
         val kind: DependencyKind = DependencyKind.STRICT,
     ) : DependencyNode
 
     /** A group combining [children] with [operator]. */
-    @Serializable
-    @SerialName("group")
     data class Group(
         val operator: DependencyOperator,
         val children: List<DependencyNode>,
@@ -40,8 +33,6 @@ sealed interface DependencyNode {
      * A guarded subtree (spec §3 "conditional"): [node] applies only when [condition] holds; otherwise the
      * dependency is treated as satisfied (it does not apply).
      */
-    @Serializable
-    @SerialName("when")
     data class When(
         val condition: DependencyCondition,
         val node: DependencyNode,
@@ -84,19 +75,14 @@ sealed interface DependencyNode {
 }
 
 /** A guard that decides whether a [DependencyNode.When] subtree applies (spec §3 conditional). */
-@Serializable
 sealed interface DependencyCondition {
     /** The dependency applies only when [taskId] is in [state]. */
-    @Serializable
-    @SerialName("state")
     data class StateIs(
         val taskId: String,
         val state: TaskState,
     ) : DependencyCondition
 
     /** The dependency applies only when the custom field [fieldId] of [taskId] is one of [values]. */
-    @Serializable
-    @SerialName("field")
     data class FieldIs(
         val taskId: String,
         val fieldId: String,
@@ -104,15 +90,11 @@ sealed interface DependencyCondition {
     ) : DependencyCondition
 
     /** The dependency applies only when the user is in one of [places]. */
-    @Serializable
-    @SerialName("place")
     data class PlaceIs(
         val places: Set<String>,
     ) : DependencyCondition
 
     /** The dependency applies only when an event exists on [day]. */
-    @Serializable
-    @SerialName("event")
     data class CalendarEventOn(
         val day: LocalDate,
     ) : DependencyCondition
