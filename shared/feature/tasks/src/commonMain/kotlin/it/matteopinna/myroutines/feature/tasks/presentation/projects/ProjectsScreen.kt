@@ -94,6 +94,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.project_select_hint
 import it.matteopinna.myroutines.feature.tasks.resources.project_start
 import it.matteopinna.myroutines.feature.tasks.resources.project_tasks
 import it.matteopinna.myroutines.feature.tasks.resources.project_tasks_after_save
+import it.matteopinna.myroutines.feature.tasks.resources.project_tasks_closed
 import it.matteopinna.myroutines.feature.tasks.resources.projects_closed
 import it.matteopinna.myroutines.feature.tasks.resources.projects_empty
 import it.matteopinna.myroutines.feature.tasks.resources.state_project_active
@@ -277,6 +278,8 @@ private fun ProjectEditor(
     val loaded by viewModel.draft.collectAsStateWithLifecycle()
     val stored by viewModel.stored.collectAsStateWithLifecycle()
     val tasks by viewModel.projectTasks.collectAsStateWithLifecycle()
+    val overview by viewModel.overview.collectAsStateWithLifecycle()
+    val time by viewModel.time.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
@@ -354,6 +357,9 @@ private fun ProjectEditor(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        overview?.takeIf { !viewModel.isNew }?.let {
+            ProjectOverviewCard(it, time, viewModel.today, onOpenTask)
+        }
         SectionHeader(stringResource(Res.string.project_tasks))
         if (viewModel.isNew) {
             Text(
@@ -376,13 +382,25 @@ private fun ProjectEditor(
                 onSubmit = viewModel::addTask,
                 modifier = Modifier.fillMaxWidth(),
             )
-            tasks.forEach { task ->
+            val (openTasks, closedTasks) = tasks.partition { it.state.isOpen }
+            openTasks.forEach { task ->
                 TaskRow(
                     task = task,
                     today = viewModel.today,
                     onToggle = { viewModel.toggleTask(task) },
                     onOpen = { onOpenTask(task.id) },
                 )
+            }
+            if (closedTasks.isNotEmpty()) {
+                SectionHeader(stringResource(Res.string.project_tasks_closed))
+                closedTasks.forEach { task ->
+                    TaskRow(
+                        task = task,
+                        today = viewModel.today,
+                        onToggle = { viewModel.toggleTask(task) },
+                        onOpen = { onOpenTask(task.id) },
+                    )
+                }
             }
         }
         Spacer(Modifier.height(48.dp))

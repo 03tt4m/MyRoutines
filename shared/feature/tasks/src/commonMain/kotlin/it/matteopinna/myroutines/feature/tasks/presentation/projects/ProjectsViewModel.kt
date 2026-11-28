@@ -11,11 +11,14 @@ import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectOverview
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTime
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
+import it.matteopinna.myroutines.feature.tasks.domain.projectOverview
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -32,6 +35,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+
+private const val RECENT_DAYS = 7
 
 data class ProjectsUiState(
     val open: List<Project>,
@@ -78,6 +84,22 @@ class ProjectEditorViewModel(
 
     val categories: StateFlow<List<Label>> =
         labels.observeCategories().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** Ledger time on the project: all of it and the last seven days. */
+    val time: StateFlow<ProjectTime> =
+        (
+            if (isNew) {
+                flowOf(ProjectTime.NONE)
+            } else {
+                projects.observeTime(projectId, (clock.now() - RECENT_DAYS.days).toEpochMilliseconds())
+            }
+        ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ProjectTime.NONE)
+
+    /** Where the project stands, from its saved fields and tasks (not the draft being edited). */
+    val overview: StateFlow<ProjectOverview?> =
+        combine(stored, projectTasks) { project, list ->
+            project?.let { projectOverview(it, list, today) }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     init {
         viewModelScope.launch {
