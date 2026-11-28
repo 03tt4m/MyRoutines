@@ -336,14 +336,56 @@ class SqlCalendarRepositoriesTest {
                 "TARGET",
             )
             // Monday and Wednesday at 7:00.
-            database.routineQueries.insert("r1", "Mattina", "MORNING", "", 5L, 7 * 60L, "STANDARD", 0, now, now)
+            database.routineQueries.insert(
+                "r1",
+                "Mattina",
+                "MORNING",
+                "",
+                5L,
+                7 * 60L,
+                "STANDARD",
+                0,
+                now,
+                now,
+                "WEEK",
+                1,
+                null,
+                "",
+                "STEPS",
+                null,
+                null,
+                0,
+            )
+            // Step 4b: every three days from Monday, without Thursday.
+            database.routineQueries.insert(
+                "r2",
+                "Piante",
+                "HABIT",
+                "",
+                127L,
+                null,
+                "STANDARD",
+                1,
+                now,
+                now,
+                "DAY",
+                3,
+                "2026-11-02",
+                "2026-11-05",
+                "STEPS",
+                null,
+                null,
+                0,
+            )
 
             val items = feed.observe(monday, LocalDate(2026, 11, 8), rome).first()
             val deadline = items.single { it.type == ItemType.DEADLINE }
             assertEquals(LocalDate(2026, 11, 4), deadline.start.date)
             assertTrue(deadline.hardDeadline)
             assertEquals(LocalDate(2026, 11, 3), items.single { it.type == ItemType.PLANNED_TASK }.start.date)
-            val routines = items.filter { it.type == ItemType.ROUTINE }
+            val routines = items.filter { it.type == ItemType.ROUTINE && it.title == "Mattina" }
+            val plants = items.filter { it.type == ItemType.ROUTINE && it.title == "Piante" }
+            assertEquals(listOf(LocalDate(2026, 11, 2), LocalDate(2026, 11, 8)), plants.map { it.start.date })
             assertEquals(listOf(monday, LocalDate(2026, 11, 4)), routines.map { it.start.date })
             assertEquals(LocalTime(7, 30), routines.first().end.time)
         }

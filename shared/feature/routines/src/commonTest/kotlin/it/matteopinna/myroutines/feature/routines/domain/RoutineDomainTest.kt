@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.routines.domain
 
+import it.matteopinna.myroutines.core.routine.daysFromBits
+import it.matteopinna.myroutines.core.routine.toBits
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -61,7 +63,7 @@ class StreakTest {
     fun weekendDaysAreNotMissedForAWeekdayRoutine() {
         // Mon..Fri of the previous week and Monday today, nothing at the weekend.
         val outcomes = (-7..-3).associate { day(it) to RunState.COMPLETED } + (day(0) to RunState.COMPLETED)
-        val streak = Streaks.compute(weekdays, outcomes, today = day(0), since = day(-7))
+        val streak = Streaks.compute({ it.dayOfWeek in weekdays }, outcomes, today = day(0), since = day(-7))
         assertEquals(6, streak.current)
         assertEquals(6, streak.best)
         // The last 7 days are Tuesday to Monday: 4 weekdays last week plus today.
@@ -72,7 +74,10 @@ class StreakTest {
     fun todayNotDoneYetDoesNotBreakTheStreak() {
         val outcomes = mapOf(day(-3) to RunState.COMPLETED, day(-4) to RunState.PARTIAL)
         // Today is Monday day(0); Friday day(-3) and Thursday day(-4) are done.
-        assertEquals(2, Streaks.compute(weekdays, outcomes, today = day(0), since = day(-4)).current)
+        assertEquals(
+            2,
+            Streaks.compute({ it.dayOfWeek in weekdays }, outcomes, today = day(0), since = day(-4)).current,
+        )
     }
 
     @Test
@@ -88,7 +93,7 @@ class StreakTest {
                 day(-5) to RunState.COMPLETED,
                 day(-6) to RunState.COMPLETED,
             )
-        val streak = Streaks.compute(all, outcomes, today = day(0), since = day(-6))
+        val streak = Streaks.compute({ it.dayOfWeek in all }, outcomes, today = day(0), since = day(-6))
         assertEquals(2, streak.current)
         assertEquals(3, streak.best)
     }

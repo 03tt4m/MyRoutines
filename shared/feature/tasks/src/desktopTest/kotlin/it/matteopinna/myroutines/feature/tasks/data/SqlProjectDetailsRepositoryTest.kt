@@ -142,7 +142,26 @@ class SqlProjectDetailsRepositoryTest {
     fun linksKeepAddressesAndRoutinesWithTheirCurrentTitle() =
         runTest {
             val projectId = ok(projects.save(Project(id = "", name = "Tesi")))
-            database.routineQueries.insert("r1", "Studio serale", "STUDY", "", 0, null, "STANDARD", 0, 1, 1)
+            database.routineQueries.insert(
+                "r1",
+                "Studio serale",
+                "STUDY",
+                "",
+                0,
+                null,
+                "STANDARD",
+                0,
+                1,
+                1,
+                "WEEK",
+                1,
+                null,
+                "",
+                "STEPS",
+                null,
+                null,
+                0,
+            )
             val drive = ok(details.addUrl(projectId, "Cartella", "https://drive.google.com/drive/folders/x"))
             ok(details.addRoutine(projectId, "r1"))
 

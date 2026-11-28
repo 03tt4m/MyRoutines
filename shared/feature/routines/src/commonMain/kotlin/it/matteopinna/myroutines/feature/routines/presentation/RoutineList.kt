@@ -53,13 +53,16 @@ import it.matteopinna.myroutines.feature.routines.resources.start
 import it.matteopinna.myroutines.feature.routines.resources.start_variant
 import it.matteopinna.myroutines.feature.routines.resources.streak_best
 import it.matteopinna.myroutines.feature.routines.resources.streak_current
+import it.matteopinna.myroutines.feature.routines.resources.streak_this_week
 import it.matteopinna.myroutines.feature.routines.resources.streak_week
+import it.matteopinna.myroutines.feature.routines.resources.streak_weeks
 import it.matteopinna.myroutines.feature.routines.resources.today_abandoned
 import it.matteopinna.myroutines.feature.routines.resources.today_completed
 import it.matteopinna.myroutines.feature.routines.resources.today_in_progress
 import it.matteopinna.myroutines.feature.routines.resources.today_partial
 import it.matteopinna.myroutines.feature.routines.resources.today_planned
 import it.matteopinna.myroutines.feature.routines.resources.today_skipped
+import it.matteopinna.myroutines.feature.routines.resources.usual_minutes
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -142,23 +145,32 @@ internal fun RoutineCard(
         val meta =
             buildList {
                 add(stringResource(routine.kind.label()))
-                add(daysText(routine.days))
+                add(scheduleText(routine.schedule))
                 routine.preferredTime?.let { add(it.text()) }
                 routine.minutesFor(routine.defaultVariant)?.let { add(minutesText(it)) }
+                item.usualMinutes?.let { add(stringResource(Res.string.usual_minutes, minutesText(it))) }
             }
         Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         val status = statusText(item)
         if (status != null) {
             Text(status, style = MaterialTheme.typography.labelLarge, color = colors.primary)
         }
-        if (showStreak && routine.days.isNotEmpty()) {
+        val weeklyTarget = routine.streakRules.weeklyTarget
+        if (showStreak && (routine.schedule.isScheduled || weeklyTarget != null)) {
             val streak = item.streak
             Text(
-                listOf(
-                    stringResource(Res.string.streak_current, streak.current),
-                    stringResource(Res.string.streak_best, streak.best),
-                    stringResource(Res.string.streak_week, streak.lastWeek),
-                ).joinToString(" · "),
+                buildList {
+                    if (routine.schedule.isScheduled) {
+                        add(stringResource(Res.string.streak_current, streak.current))
+                        add(stringResource(Res.string.streak_best, streak.best))
+                    }
+                    if (weeklyTarget != null) {
+                        add(stringResource(Res.string.streak_this_week, streak.thisWeek, weeklyTarget))
+                        add(stringResource(Res.string.streak_weeks, streak.weeksInARow))
+                    } else {
+                        add(stringResource(Res.string.streak_week, streak.lastWeek))
+                    }
+                }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )

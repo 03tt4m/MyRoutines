@@ -362,20 +362,27 @@ Una routine è una sequenza di passi che ripeti, per esempio la mattina, lo stud
 
 Creare e modificare (Nuova routine):
 - Nome, Tipo (Mattina, Sera, Studio, Allenamento, Preparazione, Revisione, Lavoro, Abitudine, Checklist, Altro).
-- Giorni: solo quando la avvii, ogni giorno, nei giorni feriali, nel fine settimana, oppure giorni scelti. Orario indicativo facoltativo.
-- Varianti: Breve, Standard, Completa. Per ogni passo scegli in quali varianti compare e se è Facoltativo. Variante di solito imposta quella predefinita.
+- Quando: Giorni della settimana (scegli i giorni e ogni quante settimane: ogni settimana, ogni 2 settimane e così via, contate dalla data che indichi), Ogni tot giorni (per esempio ogni 3 giorni a partire da una data) oppure Solo a mano. Eccezioni: aggiungi i giorni in cui la routine non è in programma, per esempio una vacanza; si tolgono toccandoli. Orario indicativo facoltativo.
+- Varianti: Breve, Standard, Completa. Per ogni passo scegli in quali varianti compare e se è Obbligatorio, Consigliato o Facoltativo. Un passo consigliato si può saltare e non impedisce di completare la routine, ma l'app lo mette in evidenza. Variante di solito imposta quella predefinita.
+- Quando conta come fatta: Passi obbligatori (tutti fatti), Tempo (almeno i minuti che scegli, pause escluse), Passi e tempo (tutte e due), oppure Quando la termino.
+- Serie: Giorni saltati tollerati di fila (con 1, un giorno in programma mancato non interrompe la serie; due di fila sì) e Volte a settimana, se vuoi contare le settimane di fila in cui la fai almeno quel numero di volte, anche fuori programma.
 - Passi e fasi: le fasi raggruppano i passi che le seguono. Si riordinano con Sposta su e Sposta giù.
-- Le modifiche valgono per le prossime esecuzioni, non per quelle già fatte.
+- Le modifiche valgono per le prossime esecuzioni, non per quelle già fatte. Se una routine è in corso quando cambi il modello, l'esecuzione te lo dice e ti chiede se aggiornare i passi ancora da fare o tenerla com'è.
+- Duplica crea una copia indipendente, con gli stessi passi e le stesse impostazioni ma senza storico né promemoria. Storico apre le esecuzioni passate della routine.
 
 Eseguire:
 - Avvia (con la scelta della variante), oppure Riprendi se è già in corso. In Oggi trovi le routine del giorno.
 - Modalità Guidata (un passo alla volta) o Lista (tutti i passi insieme).
-- Per ogni passo: Fatto o Salta. Se sfori la stima l'app ti dice di prenderti il tempo che serve. Si può aggiungere un passo valido solo per questa volta.
+- Per ogni passo: Fatto o Salta (Salta solo per i passi consigliati e facoltativi). Se sfori la stima l'app ti dice di prenderti il tempo che serve. Si può aggiungere un passo valido solo per questa volta.
+- In Lista sposti un passo su o giù e lo togli con la crocetta (non quelli già fatti). Sotto il nome cambi variante anche a metà: i passi già fatti o saltati restano, gli altri seguono la nuova variante.
+- Queste modifiche restano in questa esecuzione. Salva nel modello le porta nel modello per le prossime volte: ordine, nomi, passi aggiunti (in tutte le varianti) e passi tolti; i passi delle altre varianti restano come sono.
 - Pausa e Riprendi fermano il tempo.
-- Termina: se mancano passi obbligatori, la routine conta come fatta in parte. Interrompi chiude l'esecuzione e il tempo già speso va nel registro come interrotto, senza contare per la serie.
+- Termina: l'app ti dice se la routine conta come completata o fatta in parte secondo la regola scelta, e cosa manca (passi obbligatori, tempo). Interrompi chiude l'esecuzione e il tempo già speso va nel registro come interrotto, senza contare per la serie.
 - Salta oggi toglie la routine dal programma della giornata.
 
-Statistiche in scheda: Serie (giorni consecutivi), record, quante volte negli ultimi 7 giorni. Eliminare una routine non cancella lo storico.
+Statistiche in scheda: Serie (giorni in programma consecutivi, con la tolleranza scelta), record, quante volte negli ultimi 7 giorni oppure, con un obiettivo settimanale, le volte di questa settimana e le settimane di fila. Dopo almeno tre esecuzioni completate compare anche quanto dura di solito.
+
+Storico (dall'editor della routine): negli ultimi 30 giorni quanto l'hai fatta nei giorni in programma, serie e record, durata media, interruzioni e varianti usate; sotto, le esecuzioni con data, esito, variante, durata, passi fatti, note e se era fuori programma. Toccane una per vedere i passi. Eliminare una routine non cancella lo storico.
 
 ### 4.10 Statistiche
 

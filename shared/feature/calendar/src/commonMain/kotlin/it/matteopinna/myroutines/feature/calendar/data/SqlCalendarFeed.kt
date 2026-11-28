@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.data
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Routine
 import it.matteopinna.myroutines.database.Routine_step
@@ -15,7 +16,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
-import it.matteopinna.myroutines.feature.calendar.domain.daysFromBits
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -140,14 +140,14 @@ internal class SqlCalendarFeed(
         to: LocalDate,
         zone: TimeZone,
     ): List<CalendarItem> {
-        val weekdays = daysFromBits(days.toInt())
-        if (weekdays.isEmpty()) return emptyList()
+        val schedule = RoutineSchedule.fromStorage(days, repeat_unit, repeat_interval, anchor_day, excluded_dates)
+        if (!schedule.isScheduled) return emptyList()
         // Routines show from the day they were created, not on days before they existed.
         val created = Instant.fromEpochMilliseconds(created_at).toLocalDateTime(zone).date
         val minutes = plannedMinutes(steps)
         return generateSequence(maxOf(from, created)) { it.plus(1, DateTimeUnit.DAY) }
             .takeWhile { it <= to }
-            .filter { it.dayOfWeek in weekdays }
+            .filter(schedule::isPlannedOn)
             .map { day ->
                 val minute = preferred_minute?.toInt()
                 val start = if (minute == null) day.atTime(0, 0) else day.atTime(minute / 60, minute % 60)

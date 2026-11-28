@@ -4,15 +4,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
 import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
 import it.matteopinna.myroutines.feature.routines.resources.Res
+import it.matteopinna.myroutines.feature.routines.resources.duplicate_suffix
+import it.matteopinna.myroutines.feature.routines.resources.error_interval
 import it.matteopinna.myroutines.feature.routines.resources.error_step_title
 import it.matteopinna.myroutines.feature.routines.resources.error_step_variants
+import it.matteopinna.myroutines.feature.routines.resources.error_streak
+import it.matteopinna.myroutines.feature.routines.resources.error_target
 import it.matteopinna.myroutines.feature.routines.resources.error_title
+import it.matteopinna.myroutines.feature.routines.resources.routine_duplicated
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
@@ -23,6 +29,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.getString
+import kotlin.time.Clock
 
 /**
  * Edits a routine template ([routineId] blank for a new one). Changes stay in a draft until "Salva":
@@ -32,7 +41,11 @@ class RoutineEditorViewModel(
     private val routineId: String,
     private val routines: RoutineRepository,
     private val reminderRepository: ReminderRepository,
+    clock: Clock,
 ) : ViewModel() {
+    /** Anchors a new repetition and labels dates in the editor. */
+    val today: LocalDate = clock.today()
+
     private val queue = MessageQueue()
     val messages = queue.messages
     private val mutableDraft = MutableStateFlow<Routine?>(null)
@@ -133,9 +146,31 @@ class RoutineEditorViewModel(
                             error !is AppError.Validation -> null
                             error.field == "title" -> Res.string.error_title
                             error.field == "variants" -> Res.string.error_step_variants
+                            error.field == "interval" -> Res.string.error_interval
+                            error.field == "target" -> Res.string.error_target
+                            error.field == "streak" -> Res.string.error_streak
                             else -> Res.string.error_step_title
                         }
                     if (message != null) queue.send(UserMessage(message)) else queue.reportFailure(outcome)
+                }
+            }
+        }
+    }
+
+    /** An independent copy of the saved routine (spec §4 Types and templates); opens it through [onDone]. */
+    fun duplicate(onDone: (String) -> Unit) {
+        val current = mutableDraft.value ?: return
+        if (isNew) return
+        viewModelScope.launch {
+            val title = current.title.trim() + " " + getString(Res.string.duplicate_suffix)
+            when (val outcome = routines.duplicate(routineId, title)) {
+                is Outcome.Success -> {
+                    queue.send(UserMessage(Res.string.routine_duplicated))
+                    onDone(outcome.value)
+                }
+
+                is Outcome.Failure -> {
+                    queue.reportFailure(outcome)
                 }
             }
         }

@@ -18,13 +18,16 @@ import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
+import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
 import it.matteopinna.myroutines.feature.routines.domain.RunRepository
+import it.matteopinna.myroutines.feature.routines.domain.RunReshaper
+import it.matteopinna.myroutines.feature.routines.domain.RunSlot
 import it.matteopinna.myroutines.feature.routines.domain.RunSource
 import it.matteopinna.myroutines.feature.routines.domain.RunState
 import it.matteopinna.myroutines.feature.routines.domain.RunStep
 import it.matteopinna.myroutines.feature.routines.domain.StepState
+import it.matteopinna.myroutines.feature.routines.domain.TemplateFromRun
 import it.matteopinna.myroutines.feature.routines.domain.Variant
-import it.matteopinna.myroutines.feature.routines.domain.daysFromBits
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -45,6 +48,7 @@ internal class SqlRunRepository(
     private val outbox: SyncOutbox,
     private val payloads: RoutinePayloads,
     private val ledger: ActivityLedger,
+    private val templates: SqlRoutineRepository,
     private val ids: IdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
@@ -52,18 +56,10 @@ internal class SqlRunRepository(
     private val runs = database.routineRunQueries
     private val runSteps = database.routineRunStepQueries
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeActive(): Flow<List<RoutineRun>> =
-        runs.selectActive().asFlow().mapToList(dispatchers.io).flatMapLatest { rows ->
-            if (rows.isEmpty()) {
-                flowOf(emptyList())
-            } else {
-                runSteps.selectForRuns(rows.map { it.id }).asFlow().mapToList(dispatchers.io).map { stepRows ->
-                    val byRun = stepRows.groupBy { it.run_id }
-                    rows.map { it.toDomain(byRun[it.id].orEmpty()) }
-                }
-            }
-        }
+        withSteps(
+            runs.selectActive().asFlow().mapToList(dispatchers.io),
+        )
 
     override fun observe(id: String): Flow<RoutineRun?> =
         combine(
@@ -76,27 +72,39 @@ internal class SqlRunRepository(
             rows.map { it.toDomain(emptyList()) }
         }
 
+    override fun observeHistory(routineId: String, limit: Long): Flow<List<RoutineRun>> =
+        withSteps(runs.selectForRoutine(routineId, limit).asFlow().mapToList(dispatchers.io))
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun withSteps(rowsFlow: Flow<List<Routine_run>>): Flow<List<RoutineRun>> =
+        rowsFlow.flatMapLatest { rows ->
+            if (rows.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                runSteps.selectForRuns(rows.map { it.id }).asFlow().mapToList(dispatchers.io).map { stepRows ->
+                    val byRun = stepRows.groupBy { it.run_id }
+                    rows.map { it.toDomain(byRun[it.id].orEmpty()) }
+                }
+            }
+        }
+
     override suspend fun start(routineId: String, variant: Variant): Outcome<String> =
         writingOutcome {
             val routine =
-                database.routineQueries
-                    .selectById(routineId)
-                    .executeAsOneOrNull()
-                    ?.takeIf { it.deleted_at == null }
+                loadRoutine(routineId)
                     ?: return@writingOutcome Outcome.Failure(AppError.NotFound("routine", routineId))
             if (runs.selectActive().executeAsList().any { it.routine_id == routineId }) {
                 return@writingOutcome Outcome.Failure(AppError.Conflict("Routine already in progress"))
             }
             val now = clock.now()
             val day = clock.today()
-            val planned = day.dayOfWeek in daysFromBits(routine.days.toInt())
             val id = ids.newId()
             runs.insert(
                 id = id,
                 routine_id = routineId,
                 title = routine.title,
                 variant = variant.name,
-                source = (if (planned) RunSource.PLANNED else RunSource.SPONTANEOUS).name,
+                source = (if (routine.isPlannedOn(day)) RunSource.PLANNED else RunSource.SPONTANEOUS).name,
                 day = day.toString(),
                 state = RunState.RUNNING.name,
                 started_at = now.toEpochMilliseconds(),
@@ -104,29 +112,26 @@ internal class SqlRunRepository(
                 device_id = outbox.deviceId(),
                 created_at = now.toEpochMilliseconds(),
                 updated_at = now.toEpochMilliseconds(),
+                template_version = routine.version,
             )
             payloads.record(runs.selectById(id).executeAsOne())
-            val template = database.routineStepQueries.selectForRoutine(routineId).executeAsList()
-            Routine(id = routineId, title = routine.title, steps = template.map { it.toDomain() })
-                .stepsFor(variant)
-                .forEachIndexed { index, step ->
-                    insertStep(id, step.id, step.title, step.isPhase, step.requirement, step.minutes, index.toLong())
-                }
+            routine.stepsFor(variant).forEachIndexed { index, step ->
+                insertStep(id, step.id, step.title, step.isPhase, step.requirement, step.minutes, index.toLong())
+            }
             Outcome.Success(id)
         }
 
     override suspend fun setStep(runId: String, stepId: String, state: StepState): Outcome<Unit> =
         database.write(dispatchers) {
-            val row = runSteps.selectById(stepId).executeAsOneOrNull() ?: return@write
-            if (row.run_id != runId || !isActive(runId)) return@write
+            val row = liveStep(runId, stepId) ?: return@write
             val now = clock.now().toEpochMilliseconds()
             runSteps.setState(
                 state = state.name,
                 doneAt = if (state == StepState.PENDING) null else now,
                 updatedAt = now,
-                id = stepId,
+                id = row.id,
             )
-            payloads.record(runSteps.selectById(stepId).executeAsOne())
+            payloads.record(runSteps.selectById(row.id).executeAsOne())
         }
 
     override suspend fun addStep(runId: String, title: String): Outcome<Unit> {
@@ -139,6 +144,73 @@ internal class SqlRunRepository(
             insertStep(runId, null, clean, false, Requirement.OPTIONAL, null, position)
         }
     }
+
+    override suspend fun removeStep(runId: String, stepId: String): Outcome<Unit> =
+        database.write(dispatchers) {
+            val row = liveStep(runId, stepId) ?: return@write
+            if (row.state == StepState.DONE.name) return@write
+            val now = clock.now().toEpochMilliseconds()
+            runSteps.setDeleted(deletedAt = now, updatedAt = now, id = row.id)
+            payloads.record(runSteps.selectById(row.id).executeAsOne())
+        }
+
+    override suspend fun moveStep(runId: String, stepId: String, offset: Int): Outcome<Unit> =
+        database.write(dispatchers) {
+            if (liveStep(runId, stepId) == null) return@write
+            val live = liveSteps(runId)
+            val index = live.indexOfFirst { it.id == stepId }
+            val target = index + offset
+            if (target !in live.indices) return@write
+            writeOrder(live.toMutableList().apply { add(target, removeAt(index)) }.map { it.id })
+        }
+
+    override suspend fun changeVariant(runId: String, variant: Variant): Outcome<Unit> =
+        database.write(dispatchers) {
+            val row = activeRow(runId) ?: return@write
+            if (row.variant == variant.name) return@write
+            val routine = loadRoutine(row.routine_id) ?: return@write
+            reshape(runId, routine.stepsFor(variant), refresh = false)
+            val now = clock.now().toEpochMilliseconds()
+            runs.setVariant(variant = variant.name, templateVersion = routine.version, updatedAt = now, id = runId)
+            payloads.record(runs.selectById(runId).executeAsOne())
+        }
+
+    override suspend fun applyTemplate(runId: String): Outcome<Unit> =
+        database.write(dispatchers) {
+            val row = activeRow(runId) ?: return@write
+            val routine = loadRoutine(row.routine_id) ?: return@write
+            reshape(runId, routine.stepsFor(Variant.fromStorage(row.variant)), refresh = true)
+            markVersion(runId, routine.version)
+        }
+
+    override suspend fun keepVersion(runId: String): Outcome<Unit> =
+        database.write(dispatchers) {
+            val row = activeRow(runId) ?: return@write
+            val routine = loadRoutine(row.routine_id) ?: return@write
+            markVersion(runId, routine.version)
+        }
+
+    override suspend fun saveToTemplate(runId: String): Outcome<Unit> =
+        writingOutcome {
+            val row =
+                activeRow(runId) ?: return@writingOutcome Outcome.Failure(AppError.NotFound("routine_run", runId))
+            val routine =
+                loadRoutine(row.routine_id)
+                    ?: return@writingOutcome Outcome.Failure(AppError.NotFound("routine", row.routine_id))
+            val run = row.toDomain(runSteps.selectForRun(runId).executeAsList())
+            val (steps, links) = TemplateFromRun.merge(routine.steps, run, ids::newId)
+            val updated = routine.copy(steps = steps)
+            updated.validate()?.let { return@writingOutcome Outcome.Failure(it) }
+            templates.saveInTransaction(updated)
+            // The run's new steps now come from the template, so a later update does not add them twice.
+            val now = clock.now().toEpochMilliseconds()
+            links.forEach { (runStepId, templateStepId) ->
+                runSteps.setStepId(stepId = templateStepId, updatedAt = now, id = runStepId)
+                payloads.record(runSteps.selectById(runStepId).executeAsOne())
+            }
+            markVersion(runId, loadRoutine(row.routine_id)?.version ?: routine.version)
+            Outcome.Success(Unit)
+        }
 
     override suspend fun pause(runId: String): Outcome<Unit> =
         database.write(dispatchers) {
@@ -160,20 +232,17 @@ internal class SqlRunRepository(
 
     override suspend fun finish(runId: String, notes: String): Outcome<RunState> =
         writingOutcome {
-            val row = runs.selectById(runId).executeAsOneOrNull()
-            if (row == null || !RunState.fromStorage(row.state).isActive) {
-                return@writingOutcome Outcome.Failure(AppError.NotFound("routine_run", runId))
-            }
+            val row =
+                activeRow(runId) ?: return@writingOutcome Outcome.Failure(AppError.NotFound("routine_run", runId))
             val run = row.toDomain(runSteps.selectForRun(runId).executeAsList())
-            val state = run.endState()
+            val state = run.verdict(loadRoutine(row.routine_id), clock.now()).state
             end(row, run, state, notes)
             Outcome.Success(state)
         }
 
     override suspend fun abandon(runId: String): Outcome<Unit> =
         database.write(dispatchers) {
-            val row = runs.selectById(runId).executeAsOneOrNull() ?: return@write
-            if (!RunState.fromStorage(row.state).isActive) return@write
+            val row = activeRow(runId) ?: return@write
             end(row, row.toDomain(runSteps.selectForRun(runId).executeAsList()), RunState.ABANDONED, row.notes)
         }
 
@@ -203,10 +272,73 @@ internal class SqlRunRepository(
                 device_id = outbox.deviceId(),
                 created_at = now,
                 updated_at = now,
+                template_version = routine.version,
             )
             payloads.record(runs.selectById(id).executeAsOne())
             Outcome.Success(Unit)
         }
+
+    /** Applies [RunReshaper] to the run: removes, refreshes, adds and renumbers in one go. */
+    private fun reshape(runId: String, target: List<RoutineStep>, refresh: Boolean) {
+        val live = liveSteps(runId)
+        val plan = RunReshaper.reshape(live.map { it.toDomain() }, target, refresh)
+        if (plan.isNoOp(live.map { it.toDomain() })) return
+        val now = clock.now().toEpochMilliseconds()
+        plan.removed.forEach { step ->
+            runSteps.setDeleted(deletedAt = now, updatedAt = now, id = step.id)
+            payloads.record(runSteps.selectById(step.id).executeAsOne())
+        }
+        val order =
+            plan.slots.mapIndexed { index, slot ->
+                when (slot) {
+                    is RunSlot.Kept -> {
+                        slot.refresh?.let { template ->
+                            runSteps.setContent(
+                                title = template.title,
+                                requirement = template.requirement.name,
+                                minutes = template.minutes?.toLong(),
+                                updatedAt = now,
+                                id = slot.step.id,
+                            )
+                            payloads.record(runSteps.selectById(slot.step.id).executeAsOne())
+                        }
+                        slot.step.id
+                    }
+
+                    is RunSlot.Added -> {
+                        val step = slot.step
+                        insertStep(
+                            runId,
+                            step.id,
+                            step.title,
+                            step.isPhase,
+                            step.requirement,
+                            step.minutes,
+                            index.toLong(),
+                        )
+                    }
+                }
+            }
+        writeOrder(order)
+    }
+
+    /** Renumbers [order] from zero, writing only the steps whose position changed. */
+    private fun writeOrder(order: List<String>) {
+        val now = clock.now().toEpochMilliseconds()
+        order.forEachIndexed { index, id ->
+            val row = runSteps.selectById(id).executeAsOne()
+            if (row.position == index.toLong()) return@forEachIndexed
+            runSteps.setPosition(position = index.toLong(), updatedAt = now, id = id)
+            payloads.record(runSteps.selectById(id).executeAsOne())
+        }
+    }
+
+    private fun markVersion(runId: String, version: Long) {
+        val row = runs.selectById(runId).executeAsOne()
+        if (row.template_version == version) return
+        runs.setTemplateVersion(templateVersion = version, updatedAt = clock.now().toEpochMilliseconds(), id = runId)
+        payloads.record(runs.selectById(runId).executeAsOne())
+    }
 
     /** Closes the run; time actually spent goes to the Activity Ledger (spec §4 Spontaneous routine). */
     private fun end(row: Routine_run, run: RoutineRun, state: RunState, notes: String) {
@@ -243,6 +375,7 @@ internal class SqlRunRepository(
         payloads.record(runs.selectById(row.id).executeAsOne())
     }
 
+    /** Returns the id of the new run step. */
     private fun insertStep(
         runId: String,
         stepId: String?,
@@ -251,7 +384,7 @@ internal class SqlRunRepository(
         requirement: Requirement,
         minutes: Int?,
         position: Long,
-    ) {
+    ): String {
         val id = ids.newId()
         runSteps.insert(
             id = id,
@@ -265,10 +398,30 @@ internal class SqlRunRepository(
             updated_at = clock.now().toEpochMilliseconds(),
         )
         payloads.record(runSteps.selectById(id).executeAsOne())
+        return id
     }
 
-    private fun isActive(runId: String): Boolean =
-        runs.selectById(runId).executeAsOneOrNull()?.let { RunState.fromStorage(it.state).isActive } == true
+    private fun loadRoutine(id: String): Routine? =
+        database.routineQueries
+            .selectById(id)
+            .executeAsOneOrNull()
+            ?.takeIf { it.deleted_at == null }
+            ?.toDomain(database.routineStepQueries.selectForRoutine(id).executeAsList())
+
+    private fun activeRow(runId: String): Routine_run? =
+        runs.selectById(runId).executeAsOneOrNull()?.takeIf { RunState.fromStorage(it.state).isActive }
+
+    private fun liveSteps(runId: String): List<Routine_run_step> =
+        runSteps.selectForRun(runId).executeAsList().filter { it.deleted_at == null }
+
+    /** The step, when it is still in a run in progress. */
+    private fun liveStep(runId: String, stepId: String): Routine_run_step? =
+        runSteps
+            .selectById(stepId)
+            .executeAsOneOrNull()
+            ?.takeIf { it.run_id == runId && it.deleted_at == null && activeRow(runId) != null }
+
+    private fun isActive(runId: String): Boolean = activeRow(runId) != null
 
     private suspend fun <T> writingOutcome(block: () -> Outcome<T>): Outcome<T> =
         when (val outcome = database.write(dispatchers, block)) {
@@ -280,8 +433,9 @@ internal class SqlRunRepository(
 /** Pause so far, including the one in progress. */
 private fun Routine_run.pauseUntil(now: Long): Long = pause_ms + (paused_at?.let { now - it } ?: 0L)
 
-private fun Routine_run.toDomain(stepRows: List<Routine_run_step>) =
-    RoutineRun(
+private fun Routine_run.toDomain(stepRows: List<Routine_run_step>): RoutineRun {
+    val (live, removed) = stepRows.partition { it.deleted_at == null }
+    return RoutineRun(
         id = id,
         routineId = routine_id,
         title = title,
@@ -294,8 +448,11 @@ private fun Routine_run.toDomain(stepRows: List<Routine_run_step>) =
         pausedAt = paused_at?.let(Instant::fromEpochMilliseconds),
         pause = pause_ms.milliseconds,
         notes = notes,
-        steps = stepRows.map { it.toDomain() },
+        steps = live.map { it.toDomain() },
+        templateVersion = template_version,
+        removed = removed.map { it.toDomain() },
     )
+}
 
 private fun Routine_run_step.toDomain() =
     RunStep(
