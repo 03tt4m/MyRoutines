@@ -29,6 +29,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlan
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
+import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerContextFactory
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerScoring
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
@@ -165,7 +166,7 @@ class PlannerViewModel(
                     Triple(profileAvail, situation, dayEvents)
                 }.flatMapLatest { (profileAvail, situation, dayEvents) ->
                     val context =
-                        RoutineTriggerContext(
+                        PlannerContextFactory.build(
                             now = clock.now().toLocalDateTime(zone).time,
                             today = selected,
                             profile = profileAvail.first.name,
