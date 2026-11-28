@@ -1,7 +1,10 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,19 +27,26 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +60,7 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskTimeline
 import it.matteopinna.myroutines.feature.tasks.domain.TimelineBar
@@ -87,7 +98,65 @@ internal class TimelineActions(
     val onToday: () -> Unit,
     val onDays: (Int) -> Unit,
     val onMoveDates: (Task, Int) -> Unit,
+    val onMove: (Task, GroupKey) -> Unit,
 )
+
+internal class TimelineLaneDrag {
+    var pointer by mutableStateOf(Offset.Zero)
+        private set
+    var active by mutableStateOf(false)
+        private set
+
+    private var targets by mutableStateOf(emptyList<GroupKey>())
+    private val regions = mutableStateMapOf<String, LaneRegion>()
+
+    val hovered: GroupKey?
+        get() =
+            if (active) {
+                targets.firstOrNull { target ->
+                    regions.values.any { region -> region.group == target && region.bounds.contains(pointer) }
+                }
+            } else {
+                null
+            }
+
+    fun register(
+        id: String,
+        group: GroupKey,
+        bounds: Rect,
+    ) {
+        regions[id] = LaneRegion(group, bounds)
+    }
+
+    fun unregister(id: String) {
+        regions.remove(id)
+    }
+
+    fun start(
+        at: Offset,
+        targets: List<GroupKey>,
+    ) {
+        pointer = at
+        this.targets = targets
+        active = true
+    }
+
+    fun moveBy(amount: Offset) {
+        pointer += amount
+    }
+
+    fun end(): GroupKey? {
+        val target = hovered
+        active = false
+        targets = emptyList()
+        return target
+    }
+
+    private data class LaneRegion(
+        val group: GroupKey,
+        val bounds: Rect,
+    )
+}
 
 /**
  * Timeline layout (spec §3 Views): the days across, one lane per group, each open task with a date as a
@@ -102,6 +171,7 @@ internal fun TaskTimelineView(
 ) {
     val timeline = state.timeline ?: return
     val spacing = AppTheme.spacing
+    val laneDrag = remember { TimelineLaneDrag() }
     BoxWithConstraints(modifier) {
         val usable = maxWidth - spacing.pageHorizontal * 2
         val days = (usable / MIN_DAY_WIDTH).toInt().coerceIn(MIN_DAYS, MAX_DAYS)
@@ -123,10 +193,28 @@ internal fun TaskTimelineView(
             }
             timeline.lanes.forEach { lane ->
                 item(key = "lane-${lane.key}") {
-                    SectionHeader(
-                        text = groupTitle(lane.key, state.projectNames, state.customFieldChoices),
-                        color = groupColor(lane.key),
-                    )
+                    val regionId = "header-${lane.key}"
+                    val hovered = laneDrag.active && laneDrag.hovered == lane.key
+                    DisposableEffect(regionId) { onDispose { laneDrag.unregister(regionId) } }
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .onGloballyPositioned { laneDrag.register(regionId, lane.key, it.boundsInRoot()) }
+                            .then(
+                                if (hovered) {
+                                    Modifier
+                                        .background(MaterialTheme.colorScheme.primaryContainer)
+                                        .border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                    ) {
+                        SectionHeader(
+                            text = groupTitle(lane.key, state.projectNames, state.customFieldChoices),
+                            color = groupColor(lane.key),
+                        )
+                    }
                 }
                 items(lane.bars, key = { it.task.id }) { bar ->
                     BarRow(
@@ -135,8 +223,12 @@ internal fun TaskTimelineView(
                         state.today,
                         dayWidth,
                         bar.task.id == selectedId,
+                        lane.key,
+                        state.moveTargetsOf(bar.task),
+                        laneDrag,
                         onOpen = { actions.onOpen(bar.task.id) },
                         onMoveDates = { days -> actions.onMoveDates(bar.task, days) },
+                        onMove = { target -> actions.onMove(bar.task, target) },
                     )
                 }
             }
@@ -202,12 +294,19 @@ private fun BarRow(
     today: LocalDate,
     dayWidth: Dp,
     selected: Boolean,
+    lane: GroupKey,
+    moveTargets: List<GroupKey>,
+    laneDrag: TimelineLaneDrag,
     onOpen: () -> Unit,
     onMoveDates: (Int) -> Unit,
+    onMove: (GroupKey) -> Unit,
 ) {
     val dayPx = with(LocalDensity.current) { dayWidth.toPx() }
     var dragged by remember(bar.task.id, bar.first) { mutableFloatStateOf(0f) }
-    val draggable =
+    var origin by remember(bar.task.id) { mutableStateOf(Offset.Zero) }
+    val regionId = "task-${bar.task.id}"
+    DisposableEffect(regionId) { onDispose { laneDrag.unregister(regionId) } }
+    val dateDraggable =
         if (bar.task.canShiftDates()) {
             Modifier.pointerInput(bar.task.id, dayPx) {
                 detectHorizontalDragGestures(
@@ -225,6 +324,21 @@ private fun BarRow(
         } else {
             Modifier
         }
+    val laneDraggable =
+        if (moveTargets.isNotEmpty()) {
+            Modifier.pointerInput(bar.task.id, moveTargets) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { offset -> laneDrag.start(origin + offset, moveTargets) },
+                    onDragEnd = { laneDrag.end()?.let(onMove) },
+                    onDragCancel = { laneDrag.end() },
+                ) { change, amount ->
+                    change.consume()
+                    laneDrag.moveBy(amount)
+                }
+            }
+        } else {
+            Modifier
+        }
     val grid = MaterialTheme.colorScheme.outlineVariant
     val todayTint = MaterialTheme.colorScheme.primary.copy(alpha = TODAY_TINT_ALPHA)
     val todayIndex = window.dates.indexOf(today)
@@ -237,6 +351,7 @@ private fun BarRow(
         Modifier
             .fillMaxWidth()
             .height(BAR_HEIGHT)
+            .onGloballyPositioned { laneDrag.register(regionId, lane, it.boundsInRoot()) }
             .drawBehind { drawGrid(window.days, todayIndex, grid, todayTint) },
     ) {
         Surface(
@@ -250,7 +365,9 @@ private fun BarRow(
                     .offset { IntOffset((dayPx * bar.first + dragged).roundToInt(), 0) }
                     .width(dayWidth * (bar.last - bar.first + 1))
                     .height(BAR_HEIGHT)
-                    .then(draggable)
+                    .then(laneDraggable)
+                    .then(dateDraggable)
+                    .onGloballyPositioned { origin = it.positionInRoot() }
                     .padding(2.dp)
                     .semantics { contentDescription = description },
         ) {

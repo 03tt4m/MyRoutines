@@ -74,7 +74,7 @@ internal class TaskActions(
         _bypass.value = null
     }
 
-    /** Board "Sposta in": changes the one field the group stands for, with undo. */
+    /** Board and Timeline: change the field represented by the target group, with undo. */
     fun move(task: Task, target: GroupKey) {
         when (val move = planMove(task, target)) {
             null -> {
