@@ -38,9 +38,13 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 
 - `TaskEditorViewModel.customFields` espone i campi personalizzati delle attività; `DependencyTreeEditor` riceve `fieldNames` e, per una condizione `FieldIs`, mostra il nome del campo e un campo di testo per i valori (separati da virgola). Così le condizioni su campi sono configurabili dall'editor. La creazione di condizioni luogo/calendario resta in sola lettura (derivano dai dati).
 
+## Wiring del contesto (incremento 9e)
+
+- `shared/core` aggiunge `RuleContextProvider` (`places()`/`calendarDays()`, default vuoto) e `EmptyRuleContextProvider`. `DependencyEvaluator.isSatisfied/isBlocked/needsConfirmation` e `TaskRecurrences` (costruttore) accettano il provider e lo fondono nel `RuleContext`. Così `PlaceIs`/`CalendarEventOn` sono valutabili anche da ricorrenze/dipendenze: restano false finché non c'è una fonte reale (il Planner ha la sua; i consumer data-layer usano il default vuoto). Test `RecurrenceAndDependencyTest.recurrenceWithPlaceConditionFollowsTheContextProvider`.
+
 ## Rimandato
 
-Migrazione completa dei tipi (routine/dipendenze/ricorrenze) al modello unico; wiring del contesto (luoghi/eventi) a ricorrenze/dipendenze; condizioni evento calendario/posizione in sola lettura.
+Migrazione completa dei tipi (routine/dipendenze/ricorrenze) al modello unico; fonte reale di luoghi/eventi per i consumer data-layer (oggi `EmptyRuleContextProvider`); condizioni luogo/calendario in sola lettura.
 
 ## Ricorrenze condizionali (incremento 9b)
 
