@@ -32,8 +32,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.save
 import it.matteopinna.myroutines.feature.tasks.resources.template_description
 import it.matteopinna.myroutines.feature.tasks.resources.template_name
 import it.matteopinna.myroutines.feature.tasks.resources.template_new_project
-import it.matteopinna.myroutines.feature.tasks.resources.template_project_due_offset
 import it.matteopinna.myroutines.feature.tasks.resources.template_project_dates_hint
+import it.matteopinna.myroutines.feature.tasks.resources.template_project_due_offset
 import it.matteopinna.myroutines.feature.tasks.resources.template_project_milestones
 import it.matteopinna.myroutines.feature.tasks.resources.template_project_tasks
 import kotlinx.datetime.LocalDate

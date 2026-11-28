@@ -35,14 +35,12 @@ internal class SqlDependencyRepository(
             queries
                 .selectPrerequisites(taskId) { id, kind, operator, otherId, title, state ->
                     link(id, kind, operator, otherId, title, state)
-                }
-                .asFlow()
+                }.asFlow()
                 .mapToList(dispatchers.io),
             queries
                 .selectDependents(taskId) { id, kind, operator, otherId, title, state ->
                     link(id, kind, operator, otherId, title, state)
-                }
-                .asFlow()
+                }.asFlow()
                 .mapToList(dispatchers.io),
         ) { prerequisites, dependents ->
             TaskDependencies(

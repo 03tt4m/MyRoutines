@@ -11,15 +11,16 @@ import kotlin.test.assertEquals
 
 class ConflictConfirmationSettingsTest {
     @Test
-    fun settingsDefaultToSeriousAndPersistTheSelectedPolicy() = runTest {
-        val store = MemoryKeyValueStore()
-        val settings = ConflictConfirmationSettings(store)
+    fun settingsDefaultToSeriousAndPersistTheSelectedPolicy() =
+        runTest {
+            val store = MemoryKeyValueStore()
+            val settings = ConflictConfirmationSettings(store)
 
-        assertEquals(ConflictConfirmationPolicy.SERIOUS, settings.observe().first())
-        settings.set(ConflictConfirmationPolicy.ALL)
-        assertEquals(ConflictConfirmationPolicy.ALL, settings.observe().first())
-        assertEquals("ALL", store.observe(ConflictConfirmationSettings.KEY).first())
-    }
+            assertEquals(ConflictConfirmationPolicy.SERIOUS, settings.observe().first())
+            settings.set(ConflictConfirmationPolicy.ALL)
+            assertEquals(ConflictConfirmationPolicy.ALL, settings.observe().first())
+            assertEquals("ALL", store.observe(ConflictConfirmationSettings.KEY).first())
+        }
 
     private class MemoryKeyValueStore : KeyValueStore {
         private val values = mutableMapOf<String, MutableStateFlow<String?>>()

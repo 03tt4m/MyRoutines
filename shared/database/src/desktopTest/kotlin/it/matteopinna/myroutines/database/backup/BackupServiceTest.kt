@@ -338,7 +338,7 @@ class BackupServiceTest {
                     series?.let { "2026-11-23" },
                 )
             }
-            database.taskDependencyQueries.insert("d1", "t2", "t1", "STRICT", 1, 1)
+            database.taskDependencyQueries.insert("d1", "t2", "t1", "STRICT", "AND", 1, 1)
             val bytes = (service.exportJson() as Outcome.Success).value
             // Children first: the restore must cope with any order of the foreign keys.
             driver.execute(null, "DELETE FROM task_dependency", 0)

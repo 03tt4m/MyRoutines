@@ -66,9 +66,9 @@ import it.matteopinna.myroutines.sync.resources.calendar_expired
 import it.matteopinna.myroutines.sync.resources.calendar_hint
 import it.matteopinna.myroutines.sync.resources.calendar_import_conflicts
 import it.matteopinna.myroutines.sync.resources.calendar_import_conflicts_hint
+import it.matteopinna.myroutines.sync.resources.calendar_import_google_version
 import it.matteopinna.myroutines.sync.resources.calendar_import_keep_app
 import it.matteopinna.myroutines.sync.resources.calendar_import_local_version
-import it.matteopinna.myroutines.sync.resources.calendar_import_google_version
 import it.matteopinna.myroutines.sync.resources.calendar_import_use_google
 import it.matteopinna.myroutines.sync.resources.calendar_list
 import it.matteopinna.myroutines.sync.resources.calendar_list_empty

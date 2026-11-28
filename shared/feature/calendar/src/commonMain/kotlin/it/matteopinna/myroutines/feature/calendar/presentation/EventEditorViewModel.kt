@@ -95,7 +95,11 @@ class EventEditorViewModel(
     val conflictConfirmationPolicy: StateFlow<ConflictConfirmationPolicy> =
         conflictConfirmationSettings
             .observe()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictConfirmationPolicy.DEFAULT)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                ConflictConfirmationPolicy.DEFAULT,
+            )
     private val occurrenceDay: LocalDate? = occurrence.takeIf { it.isNotBlank() }?.let(LocalDate::parse)
 
     /** The stored series, kept to undo a delete and to know whether to ask which occurrences change. */
@@ -109,7 +113,11 @@ class EventEditorViewModel(
     private val mutableReminders = MutableStateFlow<List<ReminderSpec>>(emptyList())
     val reminders: StateFlow<List<ReminderSpec>> = mutableReminders
     val projects: StateFlow<List<ProjectCalendarProject>> =
-        projectLinks.observeProjects().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+        projectLinks.observeProjects().stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+            emptyList(),
+        )
     private val mutableProjectId = MutableStateFlow<String?>(null)
     val projectId: StateFlow<String?> = mutableProjectId
 
@@ -143,8 +151,11 @@ class EventEditorViewModel(
                     projectLinks.observeProjectId(ProjectCalendarEventReference.internal(eventId)).first()
             }
             mutableDraft.value =
-                if (isNew) newEvent(newStart.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse)) else
+                if (isNew) {
+                    newEvent(newStart.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse))
+                } else {
                     stored?.atOccurrence(occurrenceDay)
+                }
             mutableReminders.value =
                 if (isNew) {
                     reminderSettings
@@ -248,14 +259,22 @@ class EventEditorViewModel(
                     val referenceId = if (isNew) outcome.value else eventId
                     when (
                         val linkOutcome =
-                            projectLinks.setProject(ProjectCalendarEventReference.internal(referenceId), mutableProjectId.value)
+                            projectLinks.setProject(
+                                ProjectCalendarEventReference.internal(referenceId),
+                                mutableProjectId.value,
+                            )
                     ) {
-                        is Outcome.Failure -> queue.reportFailure(linkOutcome)
+                        is Outcome.Failure -> {
+                            queue.reportFailure(linkOutcome)
+                        }
+
                         is Outcome.Success -> {
                             // The id now holding the edit: a detached occurrence or a split series gets the reminders.
                             val timed = !current.allDay
                             val target = ReminderTarget(ReminderTargetType.EVENT, outcome.value)
-                            queue.reportFailure(reminderRepository.replace(target, reminders.value.map { it.fitTo(timed) }))
+                            queue.reportFailure(
+                                reminderRepository.replace(target, reminders.value.map { it.fitTo(timed) }),
+                            )
                             onSaved()
                         }
                     }

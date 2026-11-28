@@ -254,14 +254,23 @@ class SqlProjectDetailsRepositoryTest {
             assertTrue(details.observeProjectEventLinks(projectId).first().none { it.reference == internalReference })
             assertEquals(
                 internalReference,
-                details.observeProjectEventLinks(anotherProjectId).first().single().reference,
+                details
+                    .observeProjectEventLinks(anotherProjectId)
+                    .first()
+                    .single()
+                    .reference,
             )
 
             ok(projects.delete(projectId))
 
             assertTrue(details.observeProjectEventLinks(projectId).first().isEmpty())
             assertEquals(anotherProjectId, details.observeProjectId(internalReference).first())
-            assertNull(database.calendarEventQueries.selectById(eventId).executeAsOne().deleted_at)
+            assertNull(
+                database.calendarEventQueries
+                    .selectById(eventId)
+                    .executeAsOne()
+                    .deleted_at,
+            )
             assertNotNull(database.googleCalendarQueries.selectGoogleEvent("local-google-event").executeAsOneOrNull())
             assertTrue(initialLinks.map { it.id }.all { it in queued(SyncPayloads.PROJECT_LINK) })
         }

@@ -41,8 +41,8 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -83,7 +83,11 @@ class GoogleEventEditorViewModel(
     val conflictConfirmationPolicy: StateFlow<ConflictConfirmationPolicy> =
         conflictConfirmationSettings
             .observe()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictConfirmationPolicy.DEFAULT)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                ConflictConfirmationPolicy.DEFAULT,
+            )
 
     private val mutableStored = MutableStateFlow<GoogleEvent?>(null)
 
@@ -104,7 +108,11 @@ class GoogleEventEditorViewModel(
                 stored.projectReference?.let(googleImports::observeTracked) ?: flowOf(false)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
     val projects: StateFlow<List<ProjectCalendarProject>> =
-        projectLinks.observeProjects().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+        projectLinks.observeProjects().stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+            emptyList(),
+        )
     private val mutableProjectId = MutableStateFlow<String?>(null)
     val projectId: StateFlow<String?> = mutableProjectId
 

@@ -199,14 +199,16 @@ private fun timed(
 ): Map<String, JsonElement> =
     mapOf(
         "summary" to JsonPrimitive(title),
-        "start" to buildJsonObject {
-            put("dateTime", start)
-            timeZone?.let { put("timeZone", it) }
-        },
-        "end" to buildJsonObject {
-            put("dateTime", end)
-            timeZone?.let { put("timeZone", it) }
-        },
+        "start" to
+            buildJsonObject {
+                put("dateTime", start)
+                timeZone?.let { put("timeZone", it) }
+            },
+        "end" to
+            buildJsonObject {
+                put("dateTime", end)
+                timeZone?.let { put("timeZone", it) }
+            },
         "organizer" to buildJsonObject { put("self", true) },
     )
 
@@ -462,7 +464,10 @@ class GoogleCalendarSyncTest {
 
             assertEquals(
                 "Dentista modificato in app",
-                database.calendarEventQueries.selectById("internal-a").executeAsOne().title,
+                database.calendarEventQueries
+                    .selectById("internal-a")
+                    .executeAsOne()
+                    .title,
             )
             assertEquals(
                 "Dentista aggiornato su Google",
@@ -503,7 +508,13 @@ class GoogleCalendarSyncTest {
             importSync.keepAppVersion("internal-a")
 
             assertNull(queries.selectGoogleEventImportByEvent("internal-a").executeAsOneOrNull())
-            assertEquals("Titolo locale", database.calendarEventQueries.selectById("internal-a").executeAsOne().title)
+            assertEquals(
+                "Titolo locale",
+                database.calendarEventQueries
+                    .selectById("internal-a")
+                    .executeAsOne()
+                    .title,
+            )
 
             google.put("b", timed("Palestra", "2026-11-29T18:00:00+01:00", "2026-11-29T19:00:00+01:00"))
             sync.run()
@@ -512,7 +523,13 @@ class GoogleCalendarSyncTest {
             sync.run()
 
             assertNull(queries.selectGoogleEventImportByEvent("internal-b").executeAsOneOrNull())
-            assertEquals("Palestra", database.calendarEventQueries.selectById("internal-b").executeAsOne().title)
+            assertEquals(
+                "Palestra",
+                database.calendarEventQueries
+                    .selectById("internal-b")
+                    .executeAsOne()
+                    .title,
+            )
         }
 
     @Test

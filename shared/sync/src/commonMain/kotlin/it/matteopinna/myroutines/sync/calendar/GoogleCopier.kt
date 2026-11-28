@@ -185,7 +185,10 @@ internal class GoogleCopier(
             val current = row.copy_calendar_id
             report =
                 when {
-                    copy != null && current == target && row.copy_hash == copy.hash -> report
+                    copy != null && current == target && row.copy_hash == copy.hash -> {
+                        report
+                    }
+
                     copy != null -> {
                         tryOn(report) {
                             if (current != null && current != target && current in writable) {
@@ -196,13 +199,17 @@ internal class GoogleCopier(
                             report.copy(copied = report.copied + 1)
                         }
                     }
+
                     current != null -> {
                         tryOn(report) {
                             remove(copyId, current, writable)
                             report.copy(removed = report.removed + 1)
                         }
                     }
-                    else -> report
+
+                    else -> {
+                        report
+                    }
                 }
         }
         return report
