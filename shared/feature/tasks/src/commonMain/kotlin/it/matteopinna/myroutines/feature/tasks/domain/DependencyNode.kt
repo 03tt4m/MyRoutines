@@ -1,5 +1,11 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import it.matteopinna.myroutines.core.rule.RuleCondition
+import it.matteopinna.myroutines.core.rule.RuleContext
+import it.matteopinna.myroutines.core.rule.RuleEvaluator
+import it.matteopinna.myroutines.core.rule.RuleNode
+import it.matteopinna.myroutines.core.rule.RuleOperator
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -37,6 +43,26 @@ sealed interface DependencyNode {
         val node: DependencyNode,
     ) : DependencyNode
 
+    /** Entities (tasks) this node reads the state or fields of, for building the rule context. */
+    val referencedEntityIds: Set<String>
+        get() =
+            when (this) {
+                is Task -> {
+                    setOf(taskId)
+                }
+
+                is Group -> {
+                    children.flatMapTo(mutableSetOf()) { it.referencedEntityIds }
+                }
+
+                is When -> {
+                    buildSet {
+                        addAll(node.referencedEntityIds)
+                        condition.entityId?.let(::add)
+                    }
+                }
+            }
+
     companion object {
         /**
          * A flat set of prerequisites under one operator, the pre-nesting model. Returns null when there are
@@ -72,6 +98,14 @@ sealed interface DependencyCondition {
         val fieldId: String,
         val values: Set<String>,
     ) : DependencyCondition
+
+    /** The task this condition reads. */
+    val entityId: String?
+        get() =
+            when (this) {
+                is StateIs -> taskId
+                is FieldIs -> taskId
+            }
 }
 
 /**
@@ -85,26 +119,17 @@ object DependencyEvaluator {
         node: DependencyNode,
         state: (String) -> TaskState,
         fields: (String, String) -> String? = { _, _ -> null },
-    ): Boolean =
-        when (node) {
-            is DependencyNode.Task -> {
-                state(node.taskId).isOpen.not()
-            }
-
-            is DependencyNode.Group -> {
-                when (node.operator) {
-                    // An empty AND is vacuously satisfied; an empty OR is not.
-                    DependencyOperator.AND -> node.children.all { isSatisfied(it, state, fields) }
-
-                    DependencyOperator.OR -> node.children.any { isSatisfied(it, state, fields) }
-                }
-            }
-
-            // A guarded subtree that does not apply is treated as satisfied.
-            is DependencyNode.When -> {
-                !conditionHolds(node.condition, state, fields) || isSatisfied(node.node, state, fields)
-            }
-        }
+    ): Boolean {
+        val ids = node.referencedEntityIds
+        val context =
+            RuleContext(
+                now = LocalTime(0, 0),
+                openEntities = ids.filter { state(it).isOpen }.toSet(),
+                states = ids.associate { it to state(it).name },
+                fields = fields,
+            )
+        return RuleEvaluator.isSatisfied(node.toRuleNode(), context)
+    }
 
     private fun conditionHolds(
         condition: DependencyCondition,
@@ -153,3 +178,33 @@ object DependencyEvaluator {
             }
         }
 }
+
+private fun DependencyNode.toRuleNode(): RuleNode =
+    when (this) {
+        is DependencyNode.Task -> {
+            RuleNode.Leaf(RuleCondition.IsClosed(taskId))
+        }
+
+        is DependencyNode.Group -> {
+            RuleNode.Group(operator.toRuleOperator(), children.map { it.toRuleNode() })
+        }
+
+        is DependencyNode.When -> {
+            RuleNode.Group(
+                RuleOperator.OR,
+                listOf(RuleNode.Not(RuleNode.Leaf(condition.toRuleCondition())), node.toRuleNode()),
+            )
+        }
+    }
+
+private fun DependencyOperator.toRuleOperator(): RuleOperator =
+    when (this) {
+        DependencyOperator.AND -> RuleOperator.AND
+        DependencyOperator.OR -> RuleOperator.OR
+    }
+
+private fun DependencyCondition.toRuleCondition(): RuleCondition =
+    when (this) {
+        is DependencyCondition.StateIs -> RuleCondition.StateIs(taskId, state.name)
+        is DependencyCondition.FieldIs -> RuleCondition.FieldIs(taskId, fieldId, values)
+    }

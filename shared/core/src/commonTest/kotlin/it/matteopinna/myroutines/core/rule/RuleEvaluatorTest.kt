@@ -19,7 +19,7 @@ class RuleEvaluatorTest {
             energy = Energy.LOW,
             places = setOf("HOME"),
             states = mapOf("t1" to "COMPLETED"),
-            fields = mapOf("t1" to mapOf("priority" to "HIGH")),
+            fields = { id, field -> if (id == "t1" && field == "priority") "HIGH" else null },
             completed = setOf("r1"),
             calendarDays = setOf(day),
         )

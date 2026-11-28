@@ -63,6 +63,11 @@ sealed interface RuleCondition {
     data class CalendarEventOn(
         val day: LocalDate,
     ) : RuleCondition
+
+    /** The entity [entityId] is not open (closed: completed, cancelled or archived). */
+    data class IsClosed(
+        val entityId: String,
+    ) : RuleCondition
 }
 
 /** A node of a rule tree: a single condition, or a group combining children with AND/OR (nested). */
@@ -76,12 +81,17 @@ sealed interface RuleNode {
         val children: List<RuleNode>,
     ) : RuleNode
 
+    data class Not(
+        val child: RuleNode,
+    ) : RuleNode
+
     /** Entities whose completion this node depends on, for loop prevention. */
     val referencedCompletions: Set<String>
         get() =
             when (this) {
                 is Leaf -> (condition as? RuleCondition.Completed)?.entityId?.let(::setOf).orEmpty()
                 is Group -> children.flatMapTo(mutableSetOf()) { it.referencedCompletions }
+                is Not -> child.referencedCompletions
             }
 
     companion object {
@@ -99,16 +109,18 @@ sealed interface RuleNode {
 /** The signals a rule is evaluated against (ADR 0012). All families read from here. */
 data class RuleContext(
     val now: LocalTime,
-    val today: LocalDate,
+    val today: LocalDate? = null,
     val profile: String? = null,
     val energy: Energy? = null,
     val places: Set<String> = emptySet(),
     /** Entity id to its state name. */
     val states: Map<String, String> = emptyMap(),
-    /** Entity id to (field id to value). */
-    val fields: Map<String, Map<String, String>> = emptyMap(),
+    /** Reads a custom field value of an entity (null when unknown). */
+    val fields: (String, String) -> String? = { _, _ -> null },
     /** Entities completed on [today]. */
     val completed: Set<String> = emptySet(),
     /** Days that have an event. */
     val calendarDays: Set<LocalDate> = emptySet(),
+    /** Entities that are open (not closed). */
+    val openEntities: Set<String> = emptySet(),
 )

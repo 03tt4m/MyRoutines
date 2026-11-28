@@ -1,6 +1,11 @@
 package it.matteopinna.myroutines.core.routine
 
 import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.rule.RuleCondition
+import it.matteopinna.myroutines.core.rule.RuleContext
+import it.matteopinna.myroutines.core.rule.RuleEvaluator
+import it.matteopinna.myroutines.core.rule.RuleNode
+import it.matteopinna.myroutines.core.rule.RuleOperator
 import it.matteopinna.myroutines.core.work.Energy
 import kotlinx.datetime.LocalTime
 
@@ -63,11 +68,31 @@ data class RoutineTrigger(
 
     fun matches(context: RoutineTriggerContext): Boolean {
         if (conditions.isEmpty()) return false
-        return when (mode) {
-            TriggerMode.ALL -> conditions.all { it.matches(context) }
-            TriggerMode.ANY -> conditions.any { it.matches(context) }
-        }
+        val node = RuleNode.of(conditions.map(::toRuleCondition), mode.toRuleOperator()) ?: return false
+        return RuleEvaluator.isSatisfied(
+            node,
+            RuleContext(
+                now = context.now,
+                profile = context.profile,
+                energy = context.energy,
+                completed = context.completedRoutineIds,
+            ),
+        )
     }
+
+    private fun toRuleCondition(condition: RoutineCondition): RuleCondition =
+        when (condition) {
+            is RoutineCondition.ProfileIs -> RuleCondition.ProfileIs(condition.profiles)
+            is RoutineCondition.EnergyIs -> RuleCondition.EnergyIs(condition.energy)
+            is RoutineCondition.AfterTime -> RuleCondition.AfterTime(condition.time)
+            is RoutineCondition.RoutineCompleted -> RuleCondition.Completed(condition.routineId)
+        }
+
+    private fun TriggerMode.toRuleOperator(): RuleOperator =
+        when (this) {
+            TriggerMode.ALL -> RuleOperator.AND
+            TriggerMode.ANY -> RuleOperator.OR
+        }
 
     /** Routines whose completion this trigger depends on, for loop prevention. */
     val referencedRoutineIds: Set<String>

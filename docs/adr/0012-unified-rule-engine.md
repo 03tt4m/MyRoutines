@@ -28,8 +28,8 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 ## Stato implementazione (incremento 8)
 
 - Modello unificato in `shared/core/rule`: `RuleCondition` (StateIs, FieldIs, ProfileIs, EnergyIs, AfterTime, Completed, PlaceIs, CalendarEventOn), `RuleNode` (Leaf/Group annidabili), `RuleContext` (tutti i segnali) e `RuleEvaluator` puro; `RuleGraph.findCycle/hasCycle/cyclicIds` per i cicli di completamento. Solo `shared/core`, nessuna migrazione, nessun consumer migrato.
-- I consumer attuali (`RoutineTrigger`, `DependencyNode`) restano; la migrazione al modello unico è per passi (incrementi successivi), così come calendario/posizione/ricorrenze condizionali e la UI dei campi.
+- I consumer attuali migrano per passi: **incremento 9a** — `RoutineTrigger.matches` e `DependencyEvaluator.isSatisfied` ora delegano a `RuleEvaluator` (convertitori `toRuleNode`, `IsClosed`/`Not` per la semantica "prerequisito chiuso" e "quando"); `hasOpen`/blocked/confirm restano per la distinzione STRICT/RECOMMENDED. La migrazione completa dei tipi e la UI dei campi restano da fare.
 
 ## Rimandato
 
-Migrazione dei consumer (routine, dipendenze, ricorrenze) al modello unico; calendario/posizione/ricorrenze condizionali; UI di creazione delle condizioni.
+Migrazione completa dei tipi (routine/dipendenze/ricorrenze) al modello unico; calendario/posizione/ricorrenze condizionali; UI di creazione delle condizioni.

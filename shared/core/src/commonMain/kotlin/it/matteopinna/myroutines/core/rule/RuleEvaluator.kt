@@ -19,18 +19,23 @@ object RuleEvaluator {
                     RuleOperator.OR -> node.children.any { isSatisfied(it, context) }
                 }
             }
+
+            is RuleNode.Not -> {
+                !isSatisfied(node.child, context)
+            }
         }
 
     private fun holds(condition: RuleCondition, context: RuleContext): Boolean =
         when (condition) {
             is RuleCondition.StateIs -> context.states[condition.entityId] == condition.state
-            is RuleCondition.FieldIs -> context.fields[condition.entityId]?.get(condition.fieldId) in condition.values
+            is RuleCondition.FieldIs -> context.fields(condition.entityId, condition.fieldId) in condition.values
             is RuleCondition.ProfileIs -> context.profile != null && context.profile in condition.profiles
             is RuleCondition.EnergyIs -> context.energy == condition.energy
             is RuleCondition.AfterTime -> context.now >= condition.time
             is RuleCondition.Completed -> condition.entityId in context.completed
             is RuleCondition.PlaceIs -> context.places.any { it in condition.places }
-            is RuleCondition.CalendarEventOn -> condition.day in context.calendarDays
+            is RuleCondition.CalendarEventOn -> context.today != null && condition.day == context.today
+            is RuleCondition.IsClosed -> condition.entityId !in context.openEntities
         }
 }
 
