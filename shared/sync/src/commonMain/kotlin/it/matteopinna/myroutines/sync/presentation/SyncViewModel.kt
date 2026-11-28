@@ -77,12 +77,7 @@ class SyncViewModel(
             } catch (_: SignInCancelled) {
                 // The user closed the account picker: nothing to say.
             } catch (error: Exception) {
-                messages.send(
-                    UserMessage(
-                        Res.string.sync_sign_in_failed,
-                        listOf(error.message ?: error::class.simpleName.orEmpty()),
-                    ),
-                )
+                messages.send(googleFailure(error, Res.string.sync_sign_in_failed))
             } finally {
                 _signingIn.value = false
             }

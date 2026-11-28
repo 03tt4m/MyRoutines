@@ -7,6 +7,9 @@ internal val CALENDAR_SCOPES =
         "https://www.googleapis.com/auth/calendar.events",
     )
 
+/** Google's reasons for a token without the calendar scopes (unticked on the consent page), HTTP 403. */
+internal val CALENDAR_SCOPE_MISSING = listOf("ACCESS_TOKEN_SCOPE_INSUFFICIENT", "insufficientPermissions")
+
 /**
  * Access to the Calendar API on this device (ADR 0008): Play services on Android, a refresh token kept with
  * DPAPI on Windows. Independent of the Firebase account: Calendar works without the cloud sync.

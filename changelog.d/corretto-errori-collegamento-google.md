@@ -1,0 +1,3 @@
+- Su Android, se dopo la scelta dell'account Google chiude la richiesta per un errore, l'app ora lo dice invece di fermarsi senza messaggi.
+- Collegare Google Calendar o accedere con Google ora spiega cosa non va: permesso del calendario non spuntato, installazione non riconosciuta da Google (APK di prova), Google Calendar API non attiva o rete assente, invece di un codice incomprensibile.
+- Se l'accesso al calendario manca o è scaduto, Impostazioni > Google Calendar chiede di ricollegarlo invece di riprovare in continuazione.
