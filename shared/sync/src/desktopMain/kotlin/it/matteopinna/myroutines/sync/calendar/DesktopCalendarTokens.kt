@@ -5,6 +5,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.encodeURLParameter
 import it.matteopinna.myroutines.sync.auth.LoopbackAuthorization
+import it.matteopinna.myroutines.sync.auth.ScopesNotGranted
 import it.matteopinna.myroutines.sync.auth.SessionStore
 import it.matteopinna.myroutines.sync.auth.SignInFailed
 import it.matteopinna.myroutines.sync.auth.StoredSession
@@ -40,6 +41,8 @@ internal class DesktopCalendarTokens(
                 CALENDAR_SCOPES.joinToString(" "),
                 listOf("access_type" to "offline", "prompt" to "consent select_account"),
             )
+        val granted = result.field("scope").orEmpty().split(' ')
+        if (!granted.containsAll(CALENDAR_SCOPES)) throw ScopesNotGranted()
         val refresh = result.field("refresh_token") ?: throw SignInFailed("Google non ha restituito l'accesso")
         mutex.withLock {
             store.save(StoredSession(uid = "", email = "", refreshToken = refresh))

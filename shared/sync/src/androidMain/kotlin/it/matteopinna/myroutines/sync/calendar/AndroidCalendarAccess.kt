@@ -11,6 +11,7 @@ import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
+import it.matteopinna.myroutines.sync.auth.AppNotRegistered
 import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -59,10 +60,10 @@ internal suspend fun authorize(client: AuthorizationClient): AuthorizationResult
     try {
         client.authorize(calendarRequest()).await()
     } catch (error: ApiException) {
-        throw if (error.statusCode == CommonStatusCodes.NETWORK_ERROR) {
-            CloudException.Offline(error)
-        } else {
-            CloudException.Server(error.statusCode, error.message.orEmpty())
+        throw when (error.statusCode) {
+            CommonStatusCodes.NETWORK_ERROR -> CloudException.Offline(error)
+            CommonStatusCodes.DEVELOPER_ERROR -> AppNotRegistered(error)
+            else -> CloudException.Server(error.statusCode, error.message.orEmpty())
         }
     }
 

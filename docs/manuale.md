@@ -575,6 +575,7 @@ Percorso: Impostazioni > Google Calendar.
 - Le API di Google Calendar sono gratuite: nessun costo.
 - Copia su Google: gli eventi di MyRoutines (tipo Evento, e i blocchi se lo scegli) compaiono anche nel calendario Google scelto, con titolo, orari, luogo, note e ripetizione; i promemoria restano quelli dell'app. Margini e spostamenti non si copiano. La copia va in un solo verso: se la cambi su Google, alla modifica successiva nell'app torna come nell'app; se la cancelli su Google, torna alla modifica successiva. Nell'app le copie non compaiono due volte. Copia un dispositivo alla volta, il primo dell'elenco Chi copia che risponde; senza sincronizzazione copia il dispositivo stesso.
 - Finché il progetto Google dell'app è in modalità di prova, Google fa scadere il permesso dopo sette giorni e bisogna ricollegare. Su Android serve l'APK delle release, come per l'accesso.
+- Se il collegamento non riesce, l'app dice perché quando lo riconosce: nella pagina di Google hai tolto la spunta all'accesso al calendario (riprova e lasciale spuntate), Google non riconosce questa installazione (su Android succede con gli APK di prova, serve quello delle release), la Google Calendar API non è attiva nel progetto Google dell'app, oppure manca la connessione. Lo stesso vale per Accedi con Google in Account e sincronizzazione. Se togli l'accesso al calendario dopo il collegamento, Impostazioni > Google Calendar chiede di collegarlo di nuovo invece di riprovare all'infinito.
 
 ### Backup
 

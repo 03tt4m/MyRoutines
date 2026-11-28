@@ -12,6 +12,7 @@ import io.ktor.http.headersOf
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.sync.engine.TestClock
+import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -29,6 +30,7 @@ import kotlinx.serialization.json.put
 import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -48,6 +50,9 @@ private class FakeGoogle {
     /** Moves received, as (event id, destination calendar). */
     val moves = mutableListOf<Pair<String, String>>()
     var refuseMoves = false
+
+    /** The token lacks the calendar scopes: the user unticked them on Google's consent page. */
+    var missingScope = false
 
     fun addCalendar(id: String, title: String, role: String) {
         calendars += calendar(id, title, role, primary = false, selected = false)
@@ -86,6 +91,13 @@ private class FakeGoogle {
                 val body = request.body.toByteArray().decodeToString()
                 val (status, text) =
                     when {
+                        missingScope -> {
+                            403 to
+                                """{"error":{"code":403,"message":"Insufficient authentication scopes.",""" +
+                                """"status":"PERMISSION_DENIED",""" +
+                                """"details":[{"reason":"ACCESS_TOKEN_SCOPE_INSUFFICIENT"}]}}"""
+                        }
+
                         path.endsWith("/users/me/calendarList") -> {
                             200 to buildJsonObject { put("items", JsonArray(calendars)) }.toString()
                         }
@@ -231,6 +243,14 @@ class GoogleCalendarSyncTest {
 
     private fun eventByTitle(title: String) =
         queries.selectAllEventsForTest().executeAsList().firstOrNull { it.title == title }
+
+    @Test
+    fun aTokenWithoutTheCalendarScopesAsksToConnectAgain() =
+        runTest {
+            google.missingScope = true
+
+            assertFailsWith<CloudException.SignedOut> { sync.run() }
+        }
 
     @Test
     fun firstPassListsCalendarsAndDownloadsTheSelectedOnes() =

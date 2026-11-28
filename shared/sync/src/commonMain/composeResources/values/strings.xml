@@ -54,6 +54,10 @@
     <string name="calendar_connected_as">Collegato come %1$s</string>
     <string name="calendar_expired">L\'accesso a Google Calendar è scaduto o è stato tolto. Collegalo di nuovo.</string>
     <string name="calendar_connect_failed">Non sono riuscito a collegare Google Calendar: %1$s</string>
+    <string name="calendar_error_scopes">Google non ha dato l'accesso al calendario. Riprova e, nella pagina di Google, lascia spuntate le caselle del calendario.</string>
+    <string name="calendar_error_api_disabled">Nel progetto Google dell'app la Google Calendar API non è attiva: va abilitata nella console di Google Cloud.</string>
+    <string name="google_error_app_not_registered">Google non riconosce questa installazione dell'app: la sua firma non è registrata nel progetto Google. Su Android usa l'APK firmato di release.</string>
+    <string name="google_error_offline">Non riesco a raggiungere Google. Controlla la connessione e riprova.</string>
     <string name="calendar_refresh">Aggiorna ora</string>
     <string name="calendar_disconnect">Scollega</string>
     <string name="calendar_disconnect_title">Scollegare Google Calendar?</string>

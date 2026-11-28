@@ -202,9 +202,14 @@ internal class GoogleCalendarApi(
                 ifMatch?.let { header(HttpHeaders.IfMatch, it) }
             }
         } catch (error: CloudException.Server) {
+            val detail = error.message.orEmpty()
             // Calendar reports its rate limits as 403 with a reason, not as 429.
-            if (error.status == HTTP_FORBIDDEN && RATE_LIMITED.any { it in error.message.orEmpty() }) {
+            if (error.status == HTTP_FORBIDDEN && RATE_LIMITED.any { it in detail }) {
                 throw CloudException.QuotaExceeded()
+            }
+            // The user unticked the calendar on Google's consent page: only a new consent fixes it.
+            if (error.status == HTTP_FORBIDDEN && CALENDAR_SCOPE_MISSING.any { it in detail }) {
+                throw CloudException.SignedOut(detail)
             }
             throw error
         }

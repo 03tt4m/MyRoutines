@@ -46,3 +46,14 @@ class SignInFailed(
     message: String,
     cause: Throwable? = null,
 ) : Exception(message, cause)
+
+/**
+ * Google refused this copy of the app: on Android its package and signing key are not registered in the Google
+ * project (a debug APK from CI, for example). Nothing the user can fix from the app (docs/setup-account.md).
+ */
+class AppNotRegistered(
+    cause: Throwable? = null,
+) : Exception("App not registered with Google", cause)
+
+/** On Google's consent page the user left out some of the access the app asked for. */
+class ScopesNotGranted : Exception("Scopes not granted")

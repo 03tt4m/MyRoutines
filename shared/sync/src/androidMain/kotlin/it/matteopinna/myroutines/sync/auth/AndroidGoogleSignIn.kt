@@ -33,6 +33,8 @@ internal class AndroidGoogleSignIn(
             } catch (error: NoCredentialException) {
                 throw SignInFailed("nessun account Google disponibile su questo dispositivo", error)
             } catch (error: GetCredentialException) {
+                // "[28444] Developer console is not set up correctly": package and key not registered at Google.
+                if (DEVELOPER_ERROR in error.message.orEmpty()) throw AppNotRegistered(error)
                 throw SignInFailed(error.message ?: error.type, error)
             }
         if (credential is CustomCredential &&
@@ -43,3 +45,5 @@ internal class AndroidGoogleSignIn(
         throw SignInFailed("risposta inattesa da Google")
     }
 }
+
+private const val DEVELOPER_ERROR = "28444"

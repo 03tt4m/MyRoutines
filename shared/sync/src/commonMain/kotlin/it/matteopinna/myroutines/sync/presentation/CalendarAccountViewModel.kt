@@ -10,7 +10,6 @@ import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectGoogleConflicts
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
-import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.sync.auth.SignInCancelled
 import it.matteopinna.myroutines.sync.calendar.CalendarConsent
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
@@ -94,8 +93,7 @@ class CalendarAccountViewModel(
             } catch (_: SignInCancelled) {
                 // Closed the consent screen: nothing to say.
             } catch (error: Exception) {
-                val detail = error.message ?: error::class.simpleName.orEmpty()
-                messages.send(UserMessage(Res.string.calendar_connect_failed, listOf(detail)))
+                messages.send(googleFailure(error, Res.string.calendar_connect_failed))
             } finally {
                 _connecting.value = false
             }

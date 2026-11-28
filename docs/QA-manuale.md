@@ -210,6 +210,7 @@ Per dispositivo; prova su **A firmato** e su **W**.
 - [ ] Elenco calendari; Mostra, Nel Planner, privacy (Tutti i dettagli / Solo il titolo / Solo "Occupato").
 - [ ] Di default nessun calendario è Modificabile dall'app.
 - [ ] Permesso dopo 7 giorni: se il progetto è ancora in prova, ricollegare (atteso); in production non deve scadere.
+- [ ] Errori leggibili (A e W): nel consenso togli la spunta al calendario → messaggio "lascia spuntate le caselle del calendario", nessun collegamento. A con APK debug della CI: Collega e Accedi con Google dicono che l'installazione non è registrata. Senza rete: messaggio di connessione.
 
 ### Lettura
 - [ ] Eventi in Calendario, Oggi, Planner, Settimana con il colore del calendario.

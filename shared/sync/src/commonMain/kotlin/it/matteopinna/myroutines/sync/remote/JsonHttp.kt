@@ -11,9 +11,12 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 internal val cloudJson = Json { ignoreUnknownKeys = true }
 
@@ -44,14 +47,14 @@ internal suspend fun HttpClient.jsonCall(
     val text = response.bodyAsText()
     val status = response.status.value
     if (response.status.isSuccess()) return cloudJson.parseToJsonElement(text.ifBlank { "{}" })
-    val detail = errorDetail(text)
+    val parts = errorParts(text)
+    val detail = parts.joinToString(": ").ifBlank { text.take(MAX_DETAIL) }
     throw when {
-        status == HTTP_TOO_MANY || "RESOURCE_EXHAUSTED" in detail || "QUOTA_EXCEEDED" in detail -> {
-            CloudException
-                .QuotaExceeded()
+        status == HTTP_TOO_MANY || parts.any { "RESOURCE_EXHAUSTED" in it || "QUOTA_EXCEEDED" in it } -> {
+            CloudException.QuotaExceeded()
         }
 
-        status == HTTP_UNAUTHORIZED || detail in SESSION_ERRORS -> {
+        status == HTTP_UNAUTHORIZED || parts.any { it.substringBefore(' ') in SESSION_ERRORS } -> {
             CloudException.SignedOut(detail)
         }
 
@@ -61,27 +64,41 @@ internal suspend fun HttpClient.jsonCall(
     }
 }
 
-private fun errorDetail(text: String): String =
+/**
+ * What Google says went wrong, most general first. Google APIs answer `{"error": {"status", "message",
+ * "errors": [{"reason"}], "details": [{"reason"}]}}`; the OAuth endpoints `{"error": "...",
+ * "error_description": "..."}`. The reasons tell apart causes that share a status, such as a disabled API and a
+ * missing scope, both 403.
+ */
+internal fun errorParts(text: String): List<String> =
     runCatching {
-        val error = cloudJson.parseToJsonElement(text).jsonObject["error"]
-        error
-            ?.jsonObject
-            ?.get("status")
-            ?.jsonPrimitive
-            ?.content
-            ?: error
-                ?.jsonObject
-                ?.get("message")
-                ?.jsonPrimitive
-                ?.content
-            ?: error?.jsonPrimitive?.content
-    }.getOrNull() ?: text.take(MAX_DETAIL)
+        val root = cloudJson.parseToJsonElement(text).jsonObject
+        when (val error = root["error"]) {
+            is JsonPrimitive -> {
+                listOfNotNull(error.contentOrNull, root.text("error_description"))
+            }
+
+            is JsonObject -> {
+                val reasons =
+                    listOf("errors", "details").flatMap { list ->
+                        (error[list] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.text("reason") }
+                    }
+                listOfNotNull(error.text("status"), error.text("message")) + reasons
+            }
+
+            else -> {
+                emptyList()
+            }
+        }
+    }.getOrDefault(emptyList()).filter { it.isNotBlank() }.distinct()
+
+private fun JsonObject.text(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
 
 private const val HTTP_TOO_MANY = 429
 private const val HTTP_UNAUTHORIZED = 401
 private const val MAX_DETAIL = 200
 
-/** Secure Token API answers 400 with these when the refresh token can no longer be used. */
+/** Secure Token API and Google OAuth answer 400 with these when the refresh token can no longer be used. */
 private val SESSION_ERRORS =
     setOf(
         "TOKEN_EXPIRED",
