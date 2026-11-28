@@ -67,6 +67,9 @@ interface ProjectRepository {
     /** Top-level tasks of the project, open first. */
     fun observeTasks(projectId: String): Flow<List<Task>>
 
+    /** Ledger time of the project's tasks; [sinceMs] (epoch milliseconds) opens the "recent" window. */
+    fun observeTime(projectId: String, sinceMs: Long): Flow<ProjectTime>
+
     /** Creates the project when its id is blank. Returns the id. */
     suspend fun save(project: Project): Outcome<String>
 

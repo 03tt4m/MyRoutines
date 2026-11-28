@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTime
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.coroutines.Dispatchers
@@ -131,4 +132,47 @@ class SqlProjectAndLabelRepositoryTest {
             assertNull(tasks.observeTask(task).first()!!.categoryId)
             assertTrue(labels.observeCategories().first().isEmpty())
         }
+
+    private fun logTime(taskId: String, startedAt: Long, minutes: Long) {
+        database.activityEntryQueries.insert(
+            id = "entry-${++counter}",
+            source = "TIMER",
+            title = "Lavoro",
+            task_id = taskId,
+            session_id = null,
+            started_at = startedAt,
+            ended_at = startedAt + minutes * MINUTE_MS,
+            duration_ms = minutes * MINUTE_MS,
+            pause_ms = 0,
+            outcome = "COMPLETED",
+            notes = "",
+            device_id = "device",
+            created_at = startedAt,
+            updated_at = startedAt,
+            interruptions = 0,
+            routine_id = null,
+            goal_id = null,
+        )
+    }
+
+    @Test
+    fun projectTimeCountsTasksAndSubtasksAndSplitsTheRecentWindow() =
+        runTest {
+            val projectId = ok(projects.save(Project(id = "", name = "Tesi")))
+            val task = ok(tasks.create(TaskDetails(title = "Capitolo 1", projectId = projectId)))
+            val subtask = ok(tasks.create(TaskDetails(title = "Bibliografia"), parentId = task))
+            val other = ok(tasks.create(TaskDetails(title = "Altro")))
+            logTime(task, startedAt = 1_000, minutes = 30)
+            logTime(subtask, startedAt = 10_000_000, minutes = 15)
+            logTime(other, startedAt = 10_000_000, minutes = 99)
+
+            val time = projects.observeTime(projectId, sinceMs = 5_000_000).first()
+
+            assertEquals(ProjectTime(totalMinutes = 45, recentMinutes = 15), time)
+            assertEquals(ProjectTime.NONE, projects.observeTime("missing", sinceMs = 0).first())
+        }
+
+    private companion object {
+        const val MINUTE_MS = 60_000L
+    }
 }

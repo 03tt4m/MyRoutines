@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
@@ -15,6 +16,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTime
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -55,6 +57,18 @@ internal class SqlProjectRepository(
         }
 
     override fun observeTasks(projectId: String): Flow<List<Task>> = tasks.observeForProject(projectId)
+
+    override fun observeTime(projectId: String, sinceMs: Long): Flow<ProjectTime> =
+        projects.timeSpent(since = sinceMs, projectId = projectId).asFlow().mapToOne(dispatchers.io).map {
+            ProjectTime(
+                totalMinutes = (it.total_ms / MS_PER_MINUTE).toInt(),
+                recentMinutes =
+                    (
+                        it.recent_ms /
+                            MS_PER_MINUTE
+                    ).toInt(),
+            )
+        }
 
     override suspend fun save(project: Project): Outcome<String> {
         project.validate()?.let { return Outcome.Failure(it) }
@@ -114,6 +128,8 @@ internal class SqlProjectRepository(
         outbox.record(SyncPayloads.PROJECT, id, row.version, operation, SyncPayloads.project(row), SyncPayloads.VERSION)
     }
 }
+
+private const val MS_PER_MINUTE = 60_000L
 
 private fun ProjectRow.toDomain(progress: Progress) =
     Project(

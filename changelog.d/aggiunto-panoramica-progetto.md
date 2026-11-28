@@ -1,0 +1,1 @@
+- Progetti: aprendo un progetto vedi la panoramica: se è in linea, a rischio o in ritardo e perché, quante attività sono aperte, fatte, in ritardo o ferme, il tempo registrato, la stima rimasta, le prossime scadenze e da quale attività partire. Le attività chiuse stanno in fondo, sotto Chiuse.

@@ -239,7 +239,8 @@ Un progetto raccoglie le attività con un obiettivo comune, come la tesi o un tr
 
 - Nuovo progetto: nome, obiettivo, inizio, scadenza, colore.
 - Stato: Attivo, In pausa, Completato, Annullato, Archiviato. I progetti chiusi si vedono sotto Chiusi.
-- Attività del progetto: l'elenco, con la possibilità di aprirle. Si aggiungono dopo aver salvato il progetto.
+- Panoramica: aprendo un progetto già salvato, sopra le attività c'è il punto della situazione. Lo stato è In linea, A rischio, In ritardo, Tutto fatto, Senza scadenza o Progetto chiuso, e se è A rischio o In ritardo l'app dice perché: scadenza del progetto passata, attività in ritardo, un'attività che scade dopo il progetto, oppure meno lavoro fatto di quanto il tempo trascorso farebbe aspettare (serve l'inizio e la scadenza). Sotto: quante attività sono aperte, fatte, in ritardo e ferme (in attesa, delegate, bloccate o con un'altra attività da finire prima), il tempo registrato sul progetto con gli ultimi 7 giorni, la stima rimasta delle attività aperte (con quante non hanno una stima), le prossime tre scadenze e Da cui partire, la prima attività che si può fare adesso. Toccando un'attività si apre. Annullate e archiviate non contano. La panoramica segue il progetto salvato, non le modifiche ancora da salvare.
+- Attività del progetto: l'elenco delle aperte, poi le chiuse sotto Chiuse, con la possibilità di aprirle. Si aggiungono dopo aver salvato il progetto.
 - Eliminare un progetto non elimina le sue attività: restano, senza progetto.
 - Categorie e tag si gestiscono in Impostazioni > Categorie e tag.
 

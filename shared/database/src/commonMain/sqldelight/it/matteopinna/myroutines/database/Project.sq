@@ -44,3 +44,12 @@ SELECT coalesce(max(position), -1) FROM project;
 countTasks:
 SELECT project_id, count(*) AS total, sum(CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END) AS done
 FROM task WHERE deleted_at IS NULL AND project_id IS NOT NULL AND state != 'CANCELLED' GROUP BY project_id;
+
+-- Ledger time on the tasks of a project and on their subtasks: all of it, and what started from :since on.
+timeSpent:
+SELECT coalesce(sum(a.duration_ms), 0) AS total_ms,
+    coalesce(sum(CASE WHEN a.started_at >= :since THEN a.duration_ms ELSE 0 END), 0) AS recent_ms
+FROM activity_entry a
+JOIN task t ON t.id = a.task_id
+WHERE a.deleted_at IS NULL
+    AND (t.project_id = :projectId OR t.parent_id IN (SELECT id FROM task WHERE project_id = :projectId));
