@@ -61,6 +61,16 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | - | Licenza proprietaria con tutti i diritti riservati, richiamo nel README, fixture anonimizzati | #70 | - |
 | 20 | Rilascio locale: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
+## In corso (branch `feat/step-7b-planner-routine-variants`, da integrare su main)
+
+| Step | Contenuto | DB |
+|---|---|---|
+| 4b | Motore delle routine: programmazione flessibile, criteri di completamento, esecuzione modificabile, storico (ADR 0010) | 26 |
+| 7b | Varianti di routine nel Planner (`RoutineVariantAdvisor`, scelte per giorno sul dispositivo) | 26 |
+| 4c | Trigger e condizioni delle routine (ADR 0011): contratto in `shared/core`, persistenza (`26.sqm`), wiring nel Planner, UI dell'editor, calendario e promemori | 27 |
+| 9f | Widget **Note** nella scheda obiettivo e layout per singolo obiettivo (override con fallback al layout condiviso) | - |
+
+Queste voci non sono ancora su `main`: dopo l'integrazione vanno riportate nella tabella "Fatto (su main)" con la PR e la versione DB.
 ## Da fare
 
 La versione `0.1.0-alpha.2` è pubblicata. Per le release e i relativi gate, vedi `docs/release.md`.
