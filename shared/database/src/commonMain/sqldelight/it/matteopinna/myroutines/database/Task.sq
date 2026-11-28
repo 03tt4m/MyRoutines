@@ -209,3 +209,9 @@ SELECT dependency_tree FROM task WHERE id = ?;
 
 setDependencyTree:
 UPDATE task SET dependency_tree = :tree, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+selectTreeTasks:
+SELECT id, dependency_tree FROM task WHERE dependency_tree <> '' AND deleted_at IS NULL;
+
+selectAllStates:
+SELECT id, state FROM task WHERE deleted_at IS NULL;

@@ -50,6 +50,11 @@ Stato: accettato (2026-11-26)
 - Codec `DependencyTreeCodec` (kotlinx.serialization) su `DependencyNode`; `DependencyRepository.observeTree/saveTree` e `SqlDependencyRepository` leggono/scrivono la colonna. I legami piatti restano invariati; la sync per righe intere porta la colonna nuova senza codice dedicato, i backup vecchi la ripristinano vuota.
 - Nessuna UI: wiring al blocco del Planner/avviso di completamento e condizioni basate su stato/campi restano incrementi successivi.
 
+## Wiring lato attività (2026-11-28, incremento 3)
+
+- `SqlTaskRepository` calcola lo stato "bloccata" e l'avviso di completamento dai tre: `treeSummaries` valuta l'albero (`DependencyEvaluator.isBlocked`/`needsConfirmation`) contro lo stato di tutte le attività; `openPrerequisites` unisce i riassunti piatti con quelli dell'albero (l'albero vince per le task che ne hanno uno). Così `Task.isBlocked` e `needsBypass()` onorano l'albero.
+- Resta da escludere dal Planner le task con albero bloccato: `selectPlannable` è in SQL e il valutatore è in `feature/tasks` (ADR 0002 vieta a `feature/calendar` di dipendere da tasks). Follow-up: spostare `DependencyNode`/`DependencyEvaluator` in `shared/core` (contratto condiviso) e filtrare in `SqlPlannerSource`.
+
 ## Rimandato
 
-Wiring delle dipendenze annidate al blocco del Planner e all'avviso di completamento; UI dell'editor; ricorrenze condizionali e condizioni basate su stato/campi.
+Esclusione dal Planner delle task con albero bloccato (richiede il valutatore in `shared/core`); UI dell'editor; ricorrenze condizionali e condizioni basate su stato/campi.
