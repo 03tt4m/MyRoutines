@@ -63,15 +63,29 @@ sealed interface DependencyCondition {
         val taskId: String,
         val state: TaskState,
     ) : DependencyCondition
+
+    /** The dependency applies only when the custom field [fieldId] of [taskId] is one of [values]. */
+    @Serializable
+    @SerialName("field")
+    data class FieldIs(
+        val taskId: String,
+        val fieldId: String,
+        val values: Set<String>,
+    ) : DependencyCondition
 }
 
 /**
  * Evaluates a dependency tree against the state of the prerequisite tasks. Pure: the same tree and states
- * always give the same answer, so the Planner, the completion warning and the editor agree.
+ * always give the same answer, so the Planner, the completion warning and the editor agree. [fields] reads a
+ * custom field value of a task (null when unknown); conditions that need it simply never hold without it.
  */
 object DependencyEvaluator {
     /** True when [node] is satisfied: every leaf's prerequisite is closed, combined by the groups. */
-    fun isSatisfied(node: DependencyNode, state: (String) -> TaskState): Boolean =
+    fun isSatisfied(
+        node: DependencyNode,
+        state: (String) -> TaskState,
+        fields: (String, String) -> String? = { _, _ -> null },
+    ): Boolean =
         when (node) {
             is DependencyNode.Task -> {
                 state(node.taskId).isOpen.not()
@@ -80,38 +94,62 @@ object DependencyEvaluator {
             is DependencyNode.Group -> {
                 when (node.operator) {
                     // An empty AND is vacuously satisfied; an empty OR is not.
-                    DependencyOperator.AND -> node.children.all { isSatisfied(it, state) }
+                    DependencyOperator.AND -> node.children.all { isSatisfied(it, state, fields) }
 
-                    DependencyOperator.OR -> node.children.any { isSatisfied(it, state) }
+                    DependencyOperator.OR -> node.children.any { isSatisfied(it, state, fields) }
                 }
             }
 
             // A guarded subtree that does not apply is treated as satisfied.
             is DependencyNode.When -> {
-                !conditionHolds(node.condition, state) || isSatisfied(node.node, state)
+                !conditionHolds(node.condition, state, fields) || isSatisfied(node.node, state, fields)
             }
         }
 
-    private fun conditionHolds(condition: DependencyCondition, state: (String) -> TaskState): Boolean =
+    private fun conditionHolds(
+        condition: DependencyCondition,
+        state: (String) -> TaskState,
+        fields: (String, String) -> String?,
+    ): Boolean =
         when (condition) {
             is DependencyCondition.StateIs -> state(condition.taskId) == condition.state
+            is DependencyCondition.FieldIs -> fields(condition.taskId, condition.fieldId) in condition.values
         }
 
     /** True when the task is blocked: not satisfied and at least one open STRICT prerequisite remains. */
-    fun isBlocked(node: DependencyNode, state: (String) -> TaskState): Boolean =
-        !isSatisfied(node, state) && hasOpen(node, state, setOf(DependencyKind.STRICT))
+    fun isBlocked(
+        node: DependencyNode,
+        state: (String) -> TaskState,
+        fields: (String, String) -> String? = { _, _ -> null },
+    ): Boolean = !isSatisfied(node, state, fields) && hasOpen(node, state, setOf(DependencyKind.STRICT), fields)
 
     /**
      * True when completing the task needs a confirmation: it is blocked, or an open RECOMMENDED prerequisite
      * remains (recommended always warns, even when another branch already satisfies an OR).
      */
-    fun needsConfirmation(node: DependencyNode, state: (String) -> TaskState): Boolean =
-        isBlocked(node, state) || hasOpen(node, state, setOf(DependencyKind.RECOMMENDED))
+    fun needsConfirmation(
+        node: DependencyNode,
+        state: (String) -> TaskState,
+        fields: (String, String) -> String? = { _, _ -> null },
+    ): Boolean = isBlocked(node, state, fields) || hasOpen(node, state, setOf(DependencyKind.RECOMMENDED), fields)
 
-    private fun hasOpen(node: DependencyNode, state: (String) -> TaskState, kinds: Set<DependencyKind>): Boolean =
+    private fun hasOpen(
+        node: DependencyNode,
+        state: (String) -> TaskState,
+        kinds: Set<DependencyKind>,
+        fields: (String, String) -> String?,
+    ): Boolean =
         when (node) {
-            is DependencyNode.Task -> node.kind in kinds && state(node.taskId).isOpen
-            is DependencyNode.Group -> node.children.any { hasOpen(it, state, kinds) }
-            is DependencyNode.When -> conditionHolds(node.condition, state) && hasOpen(node.node, state, kinds)
+            is DependencyNode.Task -> {
+                node.kind in kinds && state(node.taskId).isOpen
+            }
+
+            is DependencyNode.Group -> {
+                node.children.any { hasOpen(it, state, kinds, fields) }
+            }
+
+            is DependencyNode.When -> {
+                conditionHolds(node.condition, state, fields) && hasOpen(node.node, state, kinds, fields)
+            }
         }
 }

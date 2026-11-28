@@ -65,6 +65,11 @@ Stato: accettato (2026-11-26)
 - **UI (incremento 5):** `DependencyTreeEditor` nel task editor. Se la task ha un albero lo mostra e lo modifica (gruppi AND/OR annidabili, aggiungi/togli condizione e gruppo, scegli attività, cambia tipo); "Trasforma in gruppi" converte i legami piatti e "Semplifica" torna ai piatti. `TaskEditorViewModel.tree`/`setDependencyTree` leggono/scrivono l'albero; riusa `KindMenu`/`TaskPickerDialog`.
 - **Condizioni (incremento 6):** `DependencyNode.When(condition, node)` con `DependencyCondition.StateIs(taskId, state)` (primo set). Il valutatore tratta un ramo che non si applica come soddisfatto; `hasOpen` lo considera solo quando la condizione è vera. UI minimale: la riga mostra "Se <attività> · <stato>" con il sotto-albero modificabile e un pulsante "Aggiungi regola". Il codec JSON li serializza automaticamente.
 
+## Condizioni su campi (2026-11-28, incremento 7, ADR 0012)
+
+- `DependencyCondition.FieldIs(taskId, fieldId, values)`: la condizione si applica quando il campo personalizzato [fieldId] della task [taskId] è uno tra [values]. Il valutatore accetta un lookup `fields: (taskId, fieldId) -> String?` (default: nessun valore, così le condizioni che lo richiedono non scattano); retrocompatibile. `WhenEditor` mostra la condizione in sola lettura (la UI di creazione campi è follow-up).
+- ADR 0012 progetta il motore di regole unificato (campi, calendario, posizione, stato, completamento routine, tempo) riusato da routine/dipendenze/ricorrenze.
+
 ## Rimandato
 
-Condizioni basate su campi (valori di campi personalizzati), evento del calendario, posizione; ricorrenze condizionali; progettazione congiunta con l'ADR 0006 per un unico motore di regole.
+Evento del calendario e posizione come condizioni; ricorrenze condizionali; unificazione completa dei consumatori nel motore di regole (ADR 0012); UI di creazione delle condizioni su campi.

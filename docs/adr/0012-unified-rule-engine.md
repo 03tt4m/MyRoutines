@@ -1,0 +1,30 @@
+# ADR 0012: Motore di regole unificato (condizioni e trigger)
+
+Stato: proposto (2026-11-28)
+
+## Contesto
+
+Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger esprimibili e combinabili: stato di un'attività, campi personalizzati, evento del calendario, posizione, completamento di un'altra routine, tempo/data, con AND/OR (anche annidati) e prevenzione dei cicli. Oggi esistono due contratti affini ma separati: `RoutineTrigger`/`RoutineCondition` in `shared/core/routine` (ADR 0011) e `DependencyNode`/`DependencyCondition` in `feature/tasks/domain` (ADR 0006). Entrambi usano un contesto con segnali del giorno; nessuno copre campi, calendario, posizione o ricorrenze condizionali. L'ADR 0006 rimanda esplicitamente a un motore unico da progettare insieme.
+
+## Decisione
+
+1. **Motore unico, contratti in `shared/core`.** Un solo modello di condizione/trigger in `shared/core` (pacchetto `core.rule`), riusato da routine (trigger), dipendenze (condizioni) e ricorrenze (condizioni di generazione). Ogni modulo fornisce il proprio `RuleContext` (segnale per tipo di condizione) senza dipendere dagli altri (ADR 0002).
+2. **Famiglie di condizioni (phased).**
+   - **Stato** (`StateIs`): una task/routine è in un certo stato. Fatto per le dipendenze (ADR 0006, incremento 6).
+   - **Campi personalizzati** (`FieldIs`): il valore di un campo (di una task/progetto) è uno tra i valori attesi. Incremento 7 (questo ADR).
+   - **Calendario** (`CalendarEventIs`): esiste un evento (interno o Google) che soddisfa un vincolo (giorno/orario/titolo). Rinviato: richiede accesso al calendario nel contesto.
+   - **Posizione** (`PlaceIs`): l'utente è in un luogo (spec §3 Context/energy). Rinviato: richiede il segnale di posizione del Planner.
+   - **Completamento routine** (`RoutineCompleted`): un'altra routine è stata completata. Già presente nei trigger routine; da unificare.
+   - **Tempo/data** (`AfterTime`, `DateIs`): già presenti nei trigger.
+3. **Combinazione e cicli.** `ALL`/`ANY` annidabili (già in `DependencyNode`), `RoutineTriggerGraph.cyclicIds` per i cicli di completamento; un motore unico riusa lo stesso rilevatore.
+4. **Ricorrenze condizionali.** Una serie `COMPLETION`/`SCHEDULE` può avere una condizione: l'occorrenza si genera solo se la condizione è vera al momento della generazione ( riusa `RuleContext`). Rinviato all'incremento che introduce il contesto unificato per le ricorrenze.
+5. **Retrocompatibilità.** I contratti attuali restano; l'unificazione è incrementale (prima `shared/core`, poi i moduli migrano). Nessuna migrazione finché non si introduce il contesto unificato.
+
+## Compatibilità
+
+- Modulo `shared/core` più estensioni ai contratti esistenti; nessuna migrazione in questo incremento. I dati e i payload attuali restano validi.
+- La migrazione dei consumatori (routine, dipendenze, ricorrenze) al motore unico è per passi, con ADR e test dedicati.
+
+## Rimandato
+
+Campi (incremento 7, questo ADR); calendario, posizione, ricorrenze condizionali e unificazione completa dei consumatori (incrementi successivi).

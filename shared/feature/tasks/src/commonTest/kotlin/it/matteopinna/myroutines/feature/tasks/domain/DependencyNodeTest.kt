@@ -130,10 +130,26 @@ class DependencyNodeTest {
                 DependencyNode.leaf("a"),
             )
         // The gate is not in progress: the condition does not apply, so the tree is satisfied.
-        assertTrue(DependencyEvaluator.isSatisfied(tree) { TaskState.TODO })
+        assertTrue(DependencyEvaluator.isSatisfied(tree, { _ -> TaskState.TODO }))
         // The gate is in progress and "a" is open: the subtree applies and blocks.
         val states = { id: String -> if (id == "gate") TaskState.IN_PROGRESS else TaskState.TODO }
         assertFalse(DependencyEvaluator.isSatisfied(tree, states))
         assertTrue(DependencyEvaluator.isBlocked(tree, states))
+    }
+
+    @Test
+    fun fieldConditionGatesTheSubtree() {
+        val tree =
+            DependencyNode.When(
+                DependencyCondition.FieldIs("t", "priority", setOf("HIGH")),
+                DependencyNode.leaf("a"),
+            )
+        val states = { _: String -> TaskState.TODO }
+        // The field is not HIGH: the condition does not apply, so the tree is satisfied.
+        assertTrue(DependencyEvaluator.isSatisfied(tree, states, { _, _ -> "LOW" }))
+        // The field is HIGH and "a" is open: the subtree applies and blocks.
+        val fields = { _: String, _: String -> "HIGH" }
+        assertFalse(DependencyEvaluator.isSatisfied(tree, states, fields))
+        assertTrue(DependencyEvaluator.isBlocked(tree, states, fields))
     }
 }
