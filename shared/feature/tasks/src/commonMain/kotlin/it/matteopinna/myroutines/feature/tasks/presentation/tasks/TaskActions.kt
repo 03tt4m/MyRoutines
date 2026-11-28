@@ -5,13 +5,18 @@ import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
+import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskMove
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.details
 import it.matteopinna.myroutines.feature.tasks.domain.needsBypass
+import it.matteopinna.myroutines.feature.tasks.domain.planMove
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_completed
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_deleted
+import it.matteopinna.myroutines.feature.tasks.resources.tasks_moved
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,6 +69,54 @@ internal class TaskActions(
 
     fun dismissBypass() {
         _bypass.value = null
+    }
+
+    /** Board "Sposta in": changes the one field the group stands for, with undo. */
+    fun move(task: Task, target: GroupKey) {
+        when (val move = planMove(task, target)) {
+            null -> {
+                Unit
+            }
+
+            TaskMove.Complete -> {
+                complete(task)
+            }
+
+            is TaskMove.ToState -> {
+                moveWithUndo(task) { repository.setState(task.id, move.state) }
+            }
+
+            is TaskMove.ToFields -> {
+                moveWithUndo(task) {
+                    val updated = repository.updateDetails(task.id, move.details)
+                    if (updated is Outcome.Success &&
+                        move.reopen
+                    ) {
+                        repository.setState(task.id, TaskState.TODO)
+                    } else {
+                        updated
+                    }
+                }
+            }
+        }
+    }
+
+    private fun moveWithUndo(task: Task, write: suspend () -> Outcome<Unit>) {
+        scope.launch {
+            val outcome = write()
+            if (outcome is Outcome.Success) {
+                queue.send(UserMessage(Res.string.tasks_moved, undo = { putBack(task) }))
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    private fun putBack(task: Task) {
+        scope.launch {
+            val restored = repository.updateDetails(task.id, task.details())
+            queue.reportFailure(if (restored is Outcome.Success) repository.setState(task.id, task.state) else restored)
+        }
     }
 
     fun delete(task: Task) {

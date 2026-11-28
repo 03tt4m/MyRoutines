@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -61,7 +60,10 @@ import it.matteopinna.myroutines.designsystem.theme.itemMotion
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
+import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
+import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
 import it.matteopinna.myroutines.feature.tasks.domain.TaskSection
 import it.matteopinna.myroutines.feature.tasks.domain.TaskView
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
@@ -90,6 +92,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private val LIST_DETAIL_FROM = 1000.dp
 private val LIST_MAX_WIDTH = 580.dp
+private val BOARD_EDITOR_WIDTH = 480.dp
 
 /**
  * Wide window: list on the left, editor of the selected task on the right (style guide "elenco e dettaglio").
@@ -119,7 +122,9 @@ fun TasksScreen(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= LIST_DETAIL_FROM
+        val board = state?.layout == TaskLayout.BOARD
         val listWidth = minOf(maxWidth * 0.46f, LIST_MAX_WIDTH)
+        val editorWidth = minOf(maxWidth * 0.4f, BOARD_EDITOR_WIDTH)
         val list: @Composable (Modifier) -> Unit = { listModifier ->
             TaskList(
                 title = title,
@@ -131,6 +136,9 @@ fun TasksScreen(
                 onFilter = viewModel::setFilter,
                 onView = viewModel::setView,
                 onFit = viewModel::setFit,
+                onGrouping = viewModel::setGrouping,
+                onLayout = viewModel::setLayout,
+                onMove = viewModel::move,
                 onPick = viewModel::toggleSelected,
                 onStartSelecting = viewModel::startSelecting,
                 onSelectAll = viewModel::selectAll,
@@ -143,7 +151,23 @@ fun TasksScreen(
                 modifier = listModifier,
             )
         }
-        if (wide) {
+        if (wide && board) {
+            // The board takes the whole width; the editor opens beside it only while a task is open.
+            Row(Modifier.fillMaxSize()) {
+                list(Modifier.weight(1f).fillMaxHeight())
+                val id = selectedId
+                if (id != null) {
+                    Box(Modifier.width(editorWidth).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
+                        TaskEditor(
+                            taskId = id,
+                            onClose = { selectedId = null },
+                            onOpenSubtask = { selectedId = it },
+                            onStartTimer = onStartTimer,
+                        )
+                    }
+                }
+            }
+        } else if (wide) {
             Row(Modifier.fillMaxSize()) {
                 list(Modifier.width(listWidth).fillMaxHeight())
                 Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
@@ -189,6 +213,9 @@ private fun TaskList(
     onFilter: (TaskFilter?) -> Unit,
     onView: (TaskView) -> Unit,
     onFit: (FitFilter) -> Unit,
+    onGrouping: (TaskGrouping) -> Unit,
+    onLayout: (TaskLayout) -> Unit,
+    onMove: (Task, GroupKey) -> Unit,
     onPick: (Task) -> Unit,
     onStartSelecting: () -> Unit,
     onSelectAll: () -> Unit,
@@ -234,6 +261,9 @@ private fun TaskList(
             onFilter = onFilter,
             onView = onView,
             onFit = onFit,
+            onGrouping = onGrouping,
+            onLayout = onLayout,
+            onMove = onMove,
             onPick = onPick,
             onStartSelecting = onStartSelecting,
             onSwipeToggle = onSwipeToggle,
@@ -269,6 +299,9 @@ private fun TaskListContent(
     onFilter: (TaskFilter?) -> Unit,
     onView: (TaskView) -> Unit,
     onFit: (FitFilter) -> Unit,
+    onGrouping: (TaskGrouping) -> Unit,
+    onLayout: (TaskLayout) -> Unit,
+    onMove: (Task, GroupKey) -> Unit,
     onPick: (Task) -> Unit,
     onStartSelecting: () -> Unit,
     onSwipeToggle: (Task) -> Unit,
@@ -276,6 +309,21 @@ private fun TaskListContent(
     modifier: Modifier = Modifier,
 ) {
     val spacing = AppTheme.spacing
+    val header: @Composable () -> Unit = {
+        ListHeader(title, state, onAdd, onView, onFilter, onFit, onGrouping, onLayout, onStartSelecting)
+    }
+    if (state != null && state.layout == TaskLayout.BOARD && !state.isEmpty) {
+        Column(modifier) {
+            Box(Modifier.padding(horizontal = spacing.pageHorizontal)) { header() }
+            TaskBoard(
+                state = state,
+                selectedId = selectedId,
+                actions = BoardActions(onToggle, onOpen, onPick, onDelete, onMove),
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(bottom = 80.dp),
+            )
+        }
+        return
+    }
     val swipeEnabled = AppTheme.platformStyle == PlatformStyle.MOBILE && state?.selection?.active != true
     val positive = AppTheme.semanticColors.positive
     val negative = AppTheme.semanticColors.negative
@@ -289,25 +337,7 @@ private fun TaskListContent(
             ),
         verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
     ) {
-        item(key = "header") {
-            Column {
-                PageHeader(title = title) {
-                    if (state != null && !state.isEmpty && !state.selection.active) {
-                        TextButton(onClick = onStartSelecting) { Text(stringResource(Res.string.action_select)) }
-                    }
-                }
-                CaptureField(
-                    placeholder = stringResource(Res.string.tasks_new_placeholder),
-                    actionLabel = stringResource(Res.string.tasks_new),
-                    onSubmit = onAdd,
-                    modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
-                )
-                if (state != null && state.hasTasks) ViewRow(state.view, onView)
-                if (state != null) FilterRow(state, onFilter)
-                if (state != null) FitRow(state, onFit)
-                Spacer(Modifier.height(spacing.cardGap))
-            }
-        }
+        item(key = "header") { header() }
         when {
             state == null -> {
                 Unit
@@ -319,19 +349,11 @@ private fun TaskListContent(
             }
 
             else -> {
-                state.sections.forEach { (section, tasks) ->
-                    item(key = "section-${section.name}") {
-                        SectionHeader(
-                            text = stringResource(section.label()),
-                            color =
-                                if (section == TaskSection.OVERDUE) {
-                                    AppTheme.semanticColors.negative
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                        )
+                state.groups.forEach { group ->
+                    item(key = "section-${group.key}") {
+                        SectionHeader(text = groupTitle(group.key, state.projectNames), color = groupColor(group.key))
                     }
-                    items(tasks, key = { it.id }) { task ->
+                    items(group.tasks, key = { it.id }) { task ->
                         SwipeActionRow(
                             modifier = itemMotion(),
                             enabled = swipeEnabled,
@@ -359,6 +381,38 @@ private fun TaskListContent(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ListHeader(
+    title: String,
+    state: TasksUiState?,
+    onAdd: (String) -> Unit,
+    onView: (TaskView) -> Unit,
+    onFilter: (TaskFilter?) -> Unit,
+    onFit: (FitFilter) -> Unit,
+    onGrouping: (TaskGrouping) -> Unit,
+    onLayout: (TaskLayout) -> Unit,
+    onStartSelecting: () -> Unit,
+) {
+    Column {
+        PageHeader(title = title) {
+            if (state != null && !state.isEmpty && !state.selection.active) {
+                TextButton(onClick = onStartSelecting) { Text(stringResource(Res.string.action_select)) }
+            }
+        }
+        CaptureField(
+            placeholder = stringResource(Res.string.tasks_new_placeholder),
+            actionLabel = stringResource(Res.string.tasks_new),
+            onSubmit = onAdd,
+            modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
+        )
+        if (state != null && state.hasTasks) ViewRow(state.view, onView)
+        if (state != null) FilterRow(state, onFilter)
+        if (state != null) FitRow(state, onFit)
+        if (state != null && state.hasTasks) DisplayRow(state.grouping, state.layout, onGrouping, onLayout)
+        Spacer(Modifier.height(AppTheme.spacing.cardGap))
     }
 }
 
