@@ -36,6 +36,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -559,9 +560,19 @@ class RecurrenceAndDependencyTest {
                 goal_id = null,
             )
 
-            val provider = SqlRuleContextProvider(database, clock)
+            val provider = SqlRuleContextProvider(database, MemoryStore(), clock, dispatchers)
             val days = provider.calendarDays()
             assertTrue(day in days, "days=$days")
             assertTrue(LocalDate(2026, 11, 3) !in days)
+        }
+
+    @Test
+    fun sqlContextProviderReadsPlacesFromThePlannerSituation() =
+        runTest {
+            val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            val store = MemoryStore()
+            store.put("planner.contexts.$today", WorkContext.encodeSet(setOf(WorkContext.GYM)))
+            val provider = SqlRuleContextProvider(database, store, clock, dispatchers)
+            assertTrue(WorkContext.GYM.name in provider.places())
         }
 }
