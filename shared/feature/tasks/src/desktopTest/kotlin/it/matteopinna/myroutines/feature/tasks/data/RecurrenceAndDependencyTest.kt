@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.needsBypass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -440,4 +441,57 @@ class RecurrenceAndDependencyTest {
                 LocalTime(12, 0),
             ).toInstant(TimeZone.currentSystemDefault())
     }
+
+    @Test
+    fun dependencyTreeRoundTripsAndClears() =
+        runTest {
+            val taskId = create("Compito")
+            assertNull(dependencies.observeTree(taskId).first())
+
+            val tree =
+                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode.Group(
+                    it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator.OR,
+                    listOf(
+                        it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
+                            .leaf("a"),
+                        it.matteopinna.myroutines.feature.tasks.domain.DependencyNode.Group(
+                            it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator.AND,
+                            listOf(
+                                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
+                                    .leaf("b"),
+                                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode.leaf(
+                                    "c",
+                                    DependencyKind.RECOMMENDED,
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+            dependencies.saveTree(taskId, tree)
+            assertEquals(tree, dependencies.observeTree(taskId).first())
+
+            dependencies.saveTree(taskId, null)
+            assertNull(dependencies.observeTree(taskId).first())
+        }
+
+    @Test
+    fun nestedTreeBlocksTheTaskAndClearsWhenThePrerequisiteCloses() =
+        runTest {
+            val a = create("A")
+            val task = create("Compito")
+            dependencies.saveTree(
+                task,
+                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
+                    .leaf(a),
+            )
+
+            val blocked = tasks.observeTask(task).first()!!
+            assertTrue(blocked.isBlocked)
+            assertTrue(blocked.needsBypass())
+
+            assertIs<Outcome.Success<*>>(tasks.setState(a, TaskState.COMPLETED))
+            val free = tasks.observeTask(task).first()!!
+            assertTrue(!free.isBlocked)
+            assertTrue(!free.needsBypass())
+        }
 }

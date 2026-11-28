@@ -32,7 +32,8 @@ CREATE TABLE task (
     original_due_date TEXT,
     context TEXT,
     energy TEXT,
-    milestone_id TEXT
+    milestone_id TEXT,
+    dependency_tree TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX task_active ON task(deleted_at, parent_id, state, due_date);
@@ -202,3 +203,15 @@ SELECT * FROM task
 WHERE deleted_at IS NULL AND parent_id IS NULL AND due_date < :today
     AND state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
 ORDER BY due_date, position;
+
+selectDependencyTree:
+SELECT dependency_tree FROM task WHERE id = ?;
+
+setDependencyTree:
+UPDATE task SET dependency_tree = :tree, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+selectTreeTasks:
+SELECT id, dependency_tree FROM task WHERE dependency_tree <> '' AND deleted_at IS NULL;
+
+selectAllStates:
+SELECT id, state FROM task WHERE deleted_at IS NULL;

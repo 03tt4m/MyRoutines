@@ -1,0 +1,124 @@
+package it.matteopinna.myroutines.feature.tasks.domain
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DependencyNodeTest {
+    private fun state(vararg closed: String): (String) -> TaskState {
+        val done = closed.toSet()
+        return { id -> if (id in done) TaskState.COMPLETED else TaskState.TODO }
+    }
+
+    @Test
+    fun singleLeafFollowsItsKind() {
+        val open = DependencyNode.leaf("a")
+        assertFalse(DependencyEvaluator.isSatisfied(open, state()))
+        assertTrue(DependencyEvaluator.isBlocked(open, state()))
+        assertTrue(DependencyEvaluator.needsConfirmation(open, state()))
+
+        val closed = DependencyNode.leaf("a")
+        assertTrue(DependencyEvaluator.isSatisfied(closed, state("a")))
+        assertFalse(DependencyEvaluator.isBlocked(closed, state("a")))
+    }
+
+    @Test
+    fun andGroupNeedsEveryChildWhileOrNeedsOne() {
+        val and =
+            DependencyNode.Group(
+                DependencyOperator.AND,
+                listOf(DependencyNode.leaf("a"), DependencyNode.leaf("b")),
+            )
+        assertFalse(DependencyEvaluator.isSatisfied(and, state("a")))
+        assertTrue(DependencyEvaluator.isBlocked(and, state("a")))
+        assertTrue(DependencyEvaluator.isSatisfied(and, state("a", "b")))
+
+        val or = DependencyNode.Group(DependencyOperator.OR, listOf(DependencyNode.leaf("a"), DependencyNode.leaf("b")))
+        assertTrue(DependencyEvaluator.isSatisfied(or, state("a")))
+        assertFalse(DependencyEvaluator.isBlocked(or, state("a")))
+        assertFalse(DependencyEvaluator.isSatisfied(or, state()))
+    }
+
+    @Test
+    fun nestedGroupsCombineBothWays() {
+        // OR( AND(a, b), c ): c closed satisfies the whole tree even if b is open.
+        val tree =
+            DependencyNode.Group(
+                DependencyOperator.OR,
+                listOf(
+                    DependencyNode.Group(
+                        DependencyOperator.AND,
+                        listOf(DependencyNode.leaf("a"), DependencyNode.leaf("b")),
+                    ),
+                    DependencyNode.leaf("c"),
+                ),
+            )
+        assertTrue(DependencyEvaluator.isSatisfied(tree, state("a", "c")))
+        assertFalse(DependencyEvaluator.isBlocked(tree, state("a", "c")))
+        // With c open and b open the AND branch fails and c fails: blocked.
+        assertTrue(DependencyEvaluator.isBlocked(tree, state("a")))
+    }
+
+    @Test
+    fun recommendedAlwaysWarnsEvenWhenNotBlocking() {
+        val tree =
+            DependencyNode.Group(
+                DependencyOperator.AND,
+                listOf(DependencyNode.leaf("a"), DependencyNode.leaf("b", DependencyKind.RECOMMENDED)),
+            )
+        val states = state("a") // strict satisfied, recommended open
+        assertFalse(DependencyEvaluator.isBlocked(tree, states))
+        assertTrue(DependencyEvaluator.needsConfirmation(tree, states))
+    }
+
+    @Test
+    fun emptyGroupsFollowTheirOperator() {
+        val emptyAnd = DependencyNode.Group(DependencyOperator.AND, emptyList())
+        val emptyOr = DependencyNode.Group(DependencyOperator.OR, emptyList())
+        assertTrue(DependencyEvaluator.isSatisfied(emptyAnd, state()))
+        assertFalse(DependencyEvaluator.isSatisfied(emptyOr, state()))
+    }
+
+    @Test
+    fun flatListBuildsALeafOrAGroup() {
+        assertNull(DependencyNode.of(emptyList(), DependencyOperator.AND))
+        val single =
+            DependencyNode.of(
+                listOf(DependencyLink("id", DependencyKind.STRICT, "a", "A", TaskState.TODO)),
+                DependencyOperator.OR,
+            )
+        assertEquals(DependencyNode.leaf("a"), single)
+        val pair =
+            DependencyNode.of(
+                listOf(
+                    DependencyLink("id1", DependencyKind.STRICT, "a", "A", TaskState.TODO),
+                    DependencyLink("id2", DependencyKind.STRICT, "b", "B", TaskState.TODO),
+                ),
+                DependencyOperator.OR,
+            )
+        assertEquals(
+            DependencyNode.Group(DependencyOperator.OR, listOf(DependencyNode.leaf("a"), DependencyNode.leaf("b"))),
+            pair,
+        )
+    }
+
+    @Test
+    fun codecRoundTripsThroughJson() {
+        val tree =
+            DependencyNode.Group(
+                DependencyOperator.OR,
+                listOf(
+                    DependencyNode.leaf("a"),
+                    DependencyNode.Group(
+                        DependencyOperator.AND,
+                        listOf(DependencyNode.leaf("b"), DependencyNode.leaf("c", DependencyKind.RECOMMENDED)),
+                    ),
+                ),
+            )
+        assertEquals(tree, DependencyTreeCodec.decode(DependencyTreeCodec.encode(tree)))
+        assertNull(DependencyTreeCodec.decode(""))
+        assertNull(DependencyTreeCodec.decode(null))
+    }
+}

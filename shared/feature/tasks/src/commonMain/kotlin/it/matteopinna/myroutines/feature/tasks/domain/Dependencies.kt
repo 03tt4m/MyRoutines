@@ -1,9 +1,12 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import kotlinx.serialization.Serializable
+
 /**
  * How much a prerequisite matters (spec §3 Dependencies). STRICT blocks: the Planner leaves the task out
  * and completing it asks for confirmation. RECOMMENDED asks too, OPTIONAL is only shown.
  */
+@Serializable
 enum class DependencyKind {
     STRICT,
     RECOMMENDED,
@@ -16,6 +19,7 @@ enum class DependencyKind {
 }
 
 /** How the strict prerequisites of one task combine. AND keeps the historical behavior. */
+@Serializable
 enum class DependencyOperator {
     AND,
     OR,

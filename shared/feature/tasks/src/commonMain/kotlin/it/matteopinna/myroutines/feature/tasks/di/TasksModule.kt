@@ -1,12 +1,14 @@
 package it.matteopinna.myroutines.feature.tasks.di
 
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
+import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
 import it.matteopinna.myroutines.feature.tasks.data.ProjectEvents
 import it.matteopinna.myroutines.feature.tasks.data.ReminderCopier
 import it.matteopinna.myroutines.feature.tasks.data.RepositoryReminderCopier
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.feature.tasks.data.SqlCustomFieldRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyBlocker
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlInboxRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
@@ -57,6 +59,7 @@ val tasksModule =
         single { SqlTaskRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<RecurrenceRepository> { SqlRecurrenceRepository(get(), get(), get(), get(), get(), get()) }
         single<DependencyRepository> { SqlDependencyRepository(get(), get(), get(), get(), get()) }
+        single<DependencyBlocker> { SqlDependencyBlocker(get(), get()) }
         single<OverdueRepository> { SqlOverdueRepository(get(), get(), get(), get()) }
         single { OverdueSettings(get()) }
         single { TaskListSettings(get()) }
