@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -39,6 +38,8 @@ import it.matteopinna.myroutines.core.routine.RoutineTriggerProfiles
 import it.matteopinna.myroutines.core.routine.TriggerMode
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
+import it.matteopinna.myroutines.designsystem.component.DatePickDialog
+import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.cancel
@@ -243,57 +244,35 @@ private fun PlaceChips(selected: Set<String>, onToggle: (Set<String>) -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DateButton(day: LocalDate, onChange: (LocalDate) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
     TextButton(onClick = { picking = true }) { Text(day.toString()) }
     if (picking) {
-        val state =
-            rememberDatePickerState(
-                initialSelectedDateMillis = day.atTime(0, 0).toInstant(TimeZone.UTC).toEpochMilliseconds(),
-            )
-        AlertDialog(
-            onDismissRequest = { picking = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        picking = false
-                        state.selectedDateMillis?.let { millis ->
-                            onChange(Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date)
-                        }
-                    },
-                ) {
-                    Text(stringResource(Res.string.ok))
-                }
+        DatePickDialog(
+            initial = day,
+            onDismiss = { picking = false },
+            onConfirm = {
+                picking = false
+                onChange(it)
             },
-            dismissButton = {
-                TextButton(onClick = { picking = false }) { Text(stringResource(Res.string.cancel)) }
-            },
-            text = { DatePicker(state = state) },
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeButton(time: LocalTime, onChange: (LocalTime) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
     TextButton(onClick = { picking = true }) { Text(time.text()) }
     if (picking) {
-        val state = rememberTimePickerState(initialHour = time.hour, initialMinute = time.minute, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { picking = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        picking = false
-                        onChange(LocalTime(state.hour, state.minute))
-                    },
-                ) { Text(stringResource(Res.string.ok)) }
+        TimePickDialog(
+            title = "",
+            initial = time,
+            onDismiss = { picking = false },
+            onConfirm = {
+                picking = false
+                onChange(it)
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(Res.string.cancel)) } },
-            text = { TimePicker(state = state) },
         )
     }
 }
