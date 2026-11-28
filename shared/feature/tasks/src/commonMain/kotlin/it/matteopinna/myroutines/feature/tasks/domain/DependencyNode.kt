@@ -223,6 +223,7 @@ internal fun RuleNode.toDependencyNode(): DependencyNode =
         }
 
         is RuleNode.Group -> {
+            // A `When` is encoded as OR(Not(guard), node): detect that exact shape to rebuild it.
             val guard = (children.firstOrNull() as? RuleNode.Not)?.child as? RuleNode.Leaf
             if (operator == RuleOperator.OR && children.size == 2 && guard != null) {
                 DependencyNode.When(guard.condition.toDependencyCondition(), children[1].toDependencyNode())

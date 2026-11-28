@@ -8,8 +8,10 @@ import kotlinx.datetime.LocalTime
  * Serializes a [RuleNode] to a compact text (spec §3/§4, ADR 0012) without external dependencies, so it can
  * live in `shared/core`. Empty = no rule. A malformed value decodes to null (treated as no rule).
  *
- * Format: leaf `L<cond>`, group `G<AND|OR>(<child>;<child>)`, not `N(<child>)`; conditions `S`/`F`/`P`/`E`/
- * `T`/`C`/`H`/`D`/`X` followed by their argument (profiles/places/values comma-separated).
+ * Format: leaf `L<cond>` (optionally `L<cond>#<tag>`), group `G<AND|OR>(<child>;<child>)`, not `N(<child>)`;
+ * conditions `S`/`F`/`P`/`E`/`T`/`C`/`H`/`D`/`X` followed by their argument (profiles/places/values
+ * comma-separated). The optional `#tag` on a leaf carries generic metadata (the dependency kind) and is
+ * ignored by the evaluator.
  */
 object RuleNodeCodec {
     fun encode(node: RuleNode?): String = node?.let(::encodeNode).orEmpty()
@@ -64,6 +66,7 @@ object RuleNodeCodec {
         when (s[start]) {
             'L' -> {
                 val (cond, afterCond) = parseCondition(s, start + 1)
+                // Optional `#tag` metadata (e.g. the dependency kind); the evaluator ignores it.
                 if (afterCond < s.length && s[afterCond] == '#') {
                     val end = s.indexOfAny(charArrayOf(';', ')'), afterCond + 1).let { if (it < 0) s.length else it }
                     RuleNode.Leaf(cond, s.substring(afterCond + 1, end)) to end
@@ -110,6 +113,7 @@ object RuleNodeCodec {
     private fun parseCondition(s: String, start: Int): Pair<RuleCondition, Int> {
         val type = s[start]
         val argStart = start + 1
+        // The argument ends at the next separator: `;`/`,` close a group, `#` introduces a leaf tag.
         val end = s.indexOfAny(charArrayOf(';', ')', '#'), argStart).let { if (it < 0) s.length else it }
         val argument = s.substring(argStart, end)
         val condition =
