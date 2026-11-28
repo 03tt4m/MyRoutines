@@ -13,6 +13,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,6 +55,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun TreeEditor(
     node: DependencyNode,
     candidates: List<Task>,
+    fieldNames: Map<String, String>,
     onChange: (DependencyNode) -> Unit,
     onClear: () -> Unit,
     onOpenTask: (String) -> Unit,
@@ -67,7 +69,7 @@ internal fun TreeEditor(
             )
             TextButton(onClick = onClear) { Text(stringResource(Res.string.deps_tree_clear)) }
         }
-        NodeEditor(node, candidates, onChange, onRemove = null, onOpenTask, depth = 0)
+        NodeEditor(node, candidates, fieldNames, onChange, onRemove = null, onOpenTask, depth = 0)
     }
 }
 
@@ -75,6 +77,7 @@ internal fun TreeEditor(
 private fun NodeEditor(
     node: DependencyNode,
     candidates: List<Task>,
+    fieldNames: Map<String, String>,
     onChange: (DependencyNode) -> Unit,
     onRemove: (() -> Unit)?,
     onOpenTask: (String) -> Unit,
@@ -82,8 +85,8 @@ private fun NodeEditor(
 ) {
     when (node) {
         is DependencyNode.Task -> LeafEditor(node, candidates, onChange, onRemove, onOpenTask)
-        is DependencyNode.Group -> GroupEditor(node, candidates, onChange, onRemove, onOpenTask, depth)
-        is DependencyNode.When -> WhenEditor(node, candidates, onChange, onRemove, onOpenTask, depth)
+        is DependencyNode.Group -> GroupEditor(node, candidates, fieldNames, onChange, onRemove, onOpenTask, depth)
+        is DependencyNode.When -> WhenEditor(node, candidates, fieldNames, onChange, onRemove, onOpenTask, depth)
     }
 }
 
@@ -91,13 +94,15 @@ private fun NodeEditor(
 private fun WhenEditor(
     node: DependencyNode.When,
     candidates: List<Task>,
+    fieldNames: Map<String, String>,
     onChange: (DependencyNode) -> Unit,
     onRemove: (() -> Unit)?,
     onOpenTask: (String) -> Unit,
     depth: Int,
 ) {
-    val condition = node.condition as? DependencyCondition.StateIs
-    val taskTitle = condition?.taskId?.let { id -> candidates.firstOrNull { it.id == id }?.title ?: id }.orEmpty()
+    val condition = node.condition
+    val taskTitle =
+        condition.entityId?.let { id -> candidates.firstOrNull { it.id == id }?.title ?: id }.orEmpty()
     Column(
         Modifier
             .fillMaxWidth()
@@ -108,7 +113,7 @@ private fun WhenEditor(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(Res.string.deps_when, "$taskTitle · ${condition?.state?.name.orEmpty()}"),
+                stringResource(Res.string.deps_when, "$taskTitle · ${condition.summary(fieldNames)}"),
                 style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.weight(1f),
             )
@@ -118,9 +123,35 @@ private fun WhenEditor(
                 }
             }
         }
+        if (condition is DependencyCondition.FieldIs) {
+            var values by rememberSaveable(condition.fieldId) { mutableStateOf(condition.values.joinToString(",")) }
+            OutlinedTextField(
+                value = values,
+                onValueChange = {
+                    values = it
+                    onChange(
+                        node.copy(
+                            condition =
+                                condition.copy(
+                                    values =
+                                        it
+                                            .split(',')
+                                            .map(String::trim)
+                                            .filter(String::isNotEmpty)
+                                            .toSet(),
+                                ),
+                        ),
+                    )
+                },
+                label = { Text(fieldNames[condition.fieldId] ?: condition.fieldId) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         NodeEditor(
             node.node,
             candidates,
+            fieldNames,
             onChange = { onChange(node.copy(node = it)) },
             onRemove = null,
             onOpenTask,
@@ -128,6 +159,12 @@ private fun WhenEditor(
         )
     }
 }
+
+private fun DependencyCondition.summary(fieldNames: Map<String, String>): String =
+    when (this) {
+        is DependencyCondition.StateIs -> state.name
+        is DependencyCondition.FieldIs -> (fieldNames[fieldId] ?: fieldId) + " = " + values.joinToString(",")
+    }
 
 @Composable
 private fun LeafEditor(
@@ -178,6 +215,7 @@ private fun LeafEditor(
 private fun GroupEditor(
     node: DependencyNode.Group,
     candidates: List<Task>,
+    fieldNames: Map<String, String>,
     onChange: (DependencyNode) -> Unit,
     onRemove: (() -> Unit)?,
     onOpenTask: (String) -> Unit,
@@ -217,6 +255,7 @@ private fun GroupEditor(
             NodeEditor(
                 child,
                 candidates,
+                fieldNames,
                 onChange = { updated ->
                     onChange(node.copy(children = node.children.toMutableList().apply { set(index, updated) }))
                 },

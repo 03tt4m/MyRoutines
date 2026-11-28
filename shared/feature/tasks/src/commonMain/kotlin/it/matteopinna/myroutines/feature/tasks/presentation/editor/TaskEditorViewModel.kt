@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
@@ -123,6 +124,12 @@ class TaskEditorViewModel(
         dependencies
             .observeTree(taskId)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** Custom fields of tasks, for the "field" trigger condition. */
+    val customFields: StateFlow<List<CustomField>> =
+        fields
+            .observeFields(FieldScope.TASK)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     /** Open tasks this one could wait for: not itself and not those it already waits for. */
     val prerequisiteCandidates: StateFlow<List<Task>> =

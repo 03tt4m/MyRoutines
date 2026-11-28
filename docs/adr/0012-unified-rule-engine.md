@@ -34,9 +34,13 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 
 - `RoutineCondition.PlaceIs(places)` e `CalendarEventOn(day)`; `RoutineTriggerContext` porta `today`, `places` e `calendarDays`; `RoutineTrigger.matches` li passa a `RuleEvaluator`. Il Planner riempie il contesto con i luoghi (`DaySituation.contexts`) e i giorni con eventi. La UI dell'editor mostra queste condizioni in sola lettura (creazione da dati). Le ricorrenze/dipendenze non hanno ancora questo contesto (seguono l'incremento di wiring dedicato).
 
+## UI dei campi (incremento 9d)
+
+- `TaskEditorViewModel.customFields` espone i campi personalizzati delle attività; `DependencyTreeEditor` riceve `fieldNames` e, per una condizione `FieldIs`, mostra il nome del campo e un campo di testo per i valori (separati da virgola). Così le condizioni su campi sono configurabili dall'editor. La creazione di condizioni luogo/calendario resta in sola lettura (derivano dai dati).
+
 ## Rimandato
 
-Migrazione completa dei tipi (routine/dipendenze/ricorrenze) al modello unico; UI di creazione delle condizioni (campi, luoghi, calendario); wiring del contesto a ricorrenze/dipendenze.
+Migrazione completa dei tipi (routine/dipendenze/ricorrenze) al modello unico; wiring del contesto (luoghi/eventi) a ricorrenze/dipendenze; condizioni evento calendario/posizione in sola lettura.
 
 ## Ricorrenze condizionali (incremento 9b)
 

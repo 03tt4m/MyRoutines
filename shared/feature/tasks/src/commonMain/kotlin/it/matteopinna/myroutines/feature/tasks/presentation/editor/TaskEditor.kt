@@ -90,6 +90,7 @@ fun TaskEditor(
     val rule by viewModel.rule.collectAsStateWithLifecycle()
     val links by viewModel.links.collectAsStateWithLifecycle()
     val tree by viewModel.tree.collectAsStateWithLifecycle()
+    val customFields by viewModel.customFields.collectAsStateWithLifecycle()
     val candidates by viewModel.prerequisiteCandidates.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
@@ -247,6 +248,7 @@ fun TaskEditor(
             links = links,
             candidates = candidates,
             tree = tree,
+            fieldNames = customFields.associate { it.id to it.name },
             onAdd = viewModel::addPrerequisite,
             onKindChange = viewModel::setDependencyKind,
             onOperatorChange = viewModel::setDependencyOperator,
