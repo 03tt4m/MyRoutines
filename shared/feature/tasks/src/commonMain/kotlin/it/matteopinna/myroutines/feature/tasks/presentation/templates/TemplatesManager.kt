@@ -47,6 +47,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.LinkTarget
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
@@ -97,7 +98,6 @@ import it.matteopinna.myroutines.feature.tasks.resources.template_delete_title
 import it.matteopinna.myroutines.feature.tasks.resources.template_error_title
 import it.matteopinna.myroutines.feature.tasks.resources.template_edit
 import it.matteopinna.myroutines.feature.tasks.resources.template_error_name
-import it.matteopinna.myroutines.feature.tasks.resources.template_new_project
 import it.matteopinna.myroutines.feature.tasks.resources.template_new_task
 import it.matteopinna.myroutines.feature.tasks.resources.templates_empty
 import it.matteopinna.myroutines.feature.tasks.resources.templates_projects
@@ -152,25 +152,6 @@ class TemplatesViewModel(
     fun renameTemplate(template: ItemTemplate, name: String, description: String) =
         perform { templates.rename(template.id, name, description) }
 
-    fun createBlankTemplate(kind: TemplateKind, name: String, description: String, onSaved: () -> Unit) {
-        viewModelScope.launch {
-            when (val outcome = templates.createBlank(kind, name, description)) {
-                is Outcome.Success -> {
-                    onSaved()
-                }
-
-                is Outcome.Failure -> {
-                    val validation = outcome.error as? AppError.Validation
-                    if (validation?.field == "name") {
-                        queue.send(UserMessage(Res.string.template_error_name))
-                    } else {
-                        queue.reportFailure(outcome)
-                    }
-                }
-            }
-        }
-    }
-
     fun createTaskTemplate(
         name: String,
         description: String,
@@ -184,6 +165,27 @@ class TemplatesViewModel(
                     val validation = outcome.error as? AppError.Validation
                     if (validation?.field == "title") {
                         queue.send(UserMessage(Res.string.template_error_title))
+                    } else {
+                        queue.reportFailure(outcome)
+                    }
+                }
+            }
+        }
+    }
+
+    fun createProjectTemplate(
+        name: String,
+        description: String,
+        content: ProjectTemplateContent,
+        onSaved: () -> Unit,
+    ) {
+        viewModelScope.launch {
+            when (val outcome = templates.createProjectFromScratch(name, description, content)) {
+                is Outcome.Success -> onSaved()
+                is Outcome.Failure -> {
+                    val validation = outcome.error as? AppError.Validation
+                    if (validation?.field == "name") {
+                        queue.send(UserMessage(Res.string.template_error_name))
                     } else {
                         queue.reportFailure(outcome)
                     }
@@ -300,13 +302,10 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
                 },
             )
         } else {
-            TemplateNameDialog(
-                title = stringResource(Res.string.template_new_project),
-                hint = null,
-                initialName = "",
+            ProjectTemplateDialog(
                 onDismiss = { creating = null },
-                onConfirm = { name, description ->
-                    viewModel.createBlankTemplate(kind, name, description) { creating = null }
+                onConfirm = { name, description, content ->
+                    viewModel.createProjectTemplate(name, description, content) { creating = null }
                 },
             )
         }

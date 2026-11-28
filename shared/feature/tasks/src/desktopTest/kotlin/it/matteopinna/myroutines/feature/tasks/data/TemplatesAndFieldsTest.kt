@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectEventKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
@@ -360,6 +361,60 @@ class TemplatesAndFieldsTest {
                 )
             assertEquals("dateOffset", validationField(negativeOffset))
             assertTrue(templates.observe(TemplateKind.TASK).first().isEmpty())
+        }
+
+    @Test
+    fun projectTemplatesCanBeBuiltFromScratchWithRelativeDeadlineMilestonesAndTasks() =
+        runTest {
+            val templateId =
+                ok(
+                    templates.createProjectFromScratch(
+                        name = "Esame",
+                        description = "Preparazione completa",
+                        content =
+                            ProjectTemplateContent(
+                                objective = "Superare l'esame",
+                                notes = "Partire dal programma",
+                                priority = Priority.HIGH,
+                                dueOffsetDays = 30,
+                                milestones = listOf("Raccogliere il materiale", "Completare il ripasso"),
+                                taskTitles = listOf("Scaricare il programma", "Studiare il primo capitolo"),
+                            ),
+                    ),
+                )
+
+            val template = templates.observe(TemplateKind.PROJECT).first().single()
+            assertEquals("Esame" to "Preparazione completa", template.name to template.description)
+            assertEquals(2 to 2, template.summary.milestones to template.summary.tasks)
+
+            val start = LocalDate(2026, 6, 1)
+            val projectId = ok(templates.createProject(templateId, "Esame di fisica", start))
+            val project = projects.observe(projectId).first()!!
+            assertEquals("Esame di fisica", project.name)
+            assertEquals("Superare l'esame" to "Partire dal programma", project.objective to project.notes)
+            assertEquals(Priority.HIGH to LocalDate(2026, 7, 1), project.priority to project.dueDate)
+            assertEquals(
+                listOf("Raccogliere il materiale", "Completare il ripasso"),
+                details.observeMilestones(projectId).first().map { it.title },
+            )
+            assertEquals(
+                listOf("Scaricare il programma", "Studiare il primo capitolo"),
+                projects.observeTasks(projectId).first().map { it.title },
+            )
+            assertTrue(templateId in queued(SyncPayloads.ITEM_TEMPLATE))
+        }
+
+    @Test
+    fun projectTemplateFromScratchRejectsNegativeDeadlineOffset() =
+        runTest {
+            val result =
+                templates.createProjectFromScratch(
+                    name = "Progetto",
+                    content = ProjectTemplateContent(dueOffsetDays = -1),
+                )
+
+            assertEquals("dateOffset", validationField(result))
+            assertTrue(templates.observe(TemplateKind.PROJECT).first().isEmpty())
         }
 
     @Test

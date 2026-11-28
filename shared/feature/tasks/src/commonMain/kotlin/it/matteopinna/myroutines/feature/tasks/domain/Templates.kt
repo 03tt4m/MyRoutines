@@ -55,6 +55,16 @@ data class TaskTemplateContent(
     val subtasks: List<String> = emptyList(),
 )
 
+/** The project content entered when creating a project template without an existing project. */
+data class ProjectTemplateContent(
+    val objective: String = "",
+    val notes: String = "",
+    val priority: Priority = Priority.NONE,
+    val dueOffsetDays: Int? = null,
+    val milestones: List<String> = emptyList(),
+    val taskTitles: List<String> = emptyList(),
+)
+
 /**
  * Template dates are kept as days from an anchor: the day a task template is saved or used, the start of a
  * project template. A date before the anchor becomes the anchor itself, so a template never makes late work.

@@ -511,6 +511,10 @@
     <string name="template_task_checklist">Checklist, una voce per riga</string>
     <string name="template_task_subtasks">Sotto-attività, una per riga</string>
     <string name="template_error_title">Inserisci il titolo dell'attività.</string>
+    <string name="template_project_due_offset">Scadenza del progetto dopo (giorni)</string>
+    <string name="template_project_dates_hint">La scadenza si calcola dalla data di inizio scelta quando usi il modello.</string>
+    <string name="template_project_milestones">Tappe, una per riga</string>
+    <string name="template_project_tasks">Attività iniziali, una per riga</string>
     <string name="template_saved">Modello salvato</string>
     <string name="template_from">Da modello</string>
     <string name="template_use_project">Nuovo progetto da modello</string>

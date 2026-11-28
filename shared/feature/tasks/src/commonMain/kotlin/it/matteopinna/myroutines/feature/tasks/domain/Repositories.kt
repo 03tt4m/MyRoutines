@@ -157,6 +157,13 @@ interface TemplateRepository {
         content: TaskTemplateContent,
     ): Outcome<String>
 
+    /** Creates a project template with content entered directly in the template editor. */
+    suspend fun createProjectFromScratch(
+        name: String,
+        description: String = "",
+        content: ProjectTemplateContent,
+    ): Outcome<String>
+
     /** Copies the task, with checklist, subtasks, recurrence, reminders, tags and custom values. */
     suspend fun saveTask(taskId: String, name: String, description: String = ""): Outcome<String>
 

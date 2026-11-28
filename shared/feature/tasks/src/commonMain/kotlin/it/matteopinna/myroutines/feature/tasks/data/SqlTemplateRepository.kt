@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
@@ -114,6 +115,37 @@ internal class SqlTemplateRepository(
                     subtasks = content.subtasks.map(String::trim).filter(String::isNotEmpty),
                 )
             insert(TemplateKind.TASK, name, description, TemplatePayloads.encode(blueprint))
+        }
+    }
+
+    override suspend fun createProjectFromScratch(
+        name: String,
+        description: String,
+        content: ProjectTemplateContent,
+    ): Outcome<String> {
+        if (name.isBlank()) return blankName()
+        if (content.dueOffsetDays != null && content.dueOffsetDays < 0) {
+            return Outcome.Failure(AppError.Validation(FIELD_DATE_OFFSET, "Date offset cannot be negative"))
+        }
+        return database.write(dispatchers) {
+            val blueprint =
+                ProjectBlueprint(
+                    objective = content.objective.trim(),
+                    notes = content.notes.trim(),
+                    priority = content.priority.level,
+                    dueOffset = content.dueOffsetDays,
+                    milestones =
+                        content.milestones
+                            .map(String::trim)
+                            .filter(String::isNotEmpty)
+                            .map(::MilestoneBlueprint),
+                    tasks =
+                        content.taskTitles
+                            .map(String::trim)
+                            .filter(String::isNotEmpty)
+                            .map(::TaskBlueprint),
+                )
+            insert(TemplateKind.PROJECT, name, description, TemplatePayloads.encode(blueprint))
         }
     }
 
