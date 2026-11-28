@@ -38,6 +38,38 @@ Stato: accettato (2026-11-26)
 - La migrazione assegna `AND` ai legami esistenti. Il modello non supporta ancora gruppi annidati o condizioni basate su stato/campi.
 - Le occorrenze ricorrenti ereditano le dipendenze dell'ultima occorrenza, compreso l'operatore scelto, mantenendo i legami sincronizzati come normali dipendenze.
 
+## Dipendenze annidate (2026-11-28, incremento 1, senza migrazione)
+
+- Modello ad albero `DependencyNode` in `feature/tasks/domain`: `Task(taskId, kind)` foglia e `Group(operator, children)` con `AND`/`OR`, annidabili ("A e (B o C)"). `DependencyNode.of(links, operator)` costruisce un gruppo piatto dal modello pre-annidamento (una foglia se c'è un solo prerequisito, null se nessuno).
+- Valutatore puro `DependencyEvaluator`: `isSatisfied` (tutte le foglie chiuse secondo i gruppi; AND vuoto vero, OR vuoto falso), `isBlocked` (non soddisfatto e almeno un `STRICT` aperto), `needsConfirmation` (bloccato o un `RECOMMENDED` aperto, che avvisa sempre). Puro e condiviso tra Planner, avviso di completamento ed editor.
+- Nessuna migrazione, nessuna UI: persistenza dell'albero, wiring al blocco del Planner/editore e condizioni basate su stato/campi restano incrementi successivi.
+
+## Persistenza delle dipendenze annidate (2026-11-28, incremento 2, migrazione 27)
+
+- Migrazione `27.sqm` (DB 28): `task.dependency_tree TEXT NOT NULL DEFAULT ''`. Vuota = la task usa i legami piatti `task_dependency` (comportamento pre-annidamento); non vuota = albero JSON.
+- Codec `DependencyTreeCodec` (kotlinx.serialization) su `DependencyNode`; `DependencyRepository.observeTree/saveTree` e `SqlDependencyRepository` leggono/scrivono la colonna. I legami piatti restano invariati; la sync per righe intere porta la colonna nuova senza codice dedicato, i backup vecchi la ripristinano vuota.
+- Nessuna UI: wiring al blocco del Planner/avviso di completamento e condizioni basate su stato/campi restano incrementi successivi.
+
+## Wiring lato attività (2026-11-28, incremento 3)
+
+- `SqlTaskRepository` calcola lo stato "bloccata" e l'avviso di completamento dai tre: `treeSummaries` valuta l'albero (`DependencyEvaluator.isBlocked`/`needsConfirmation`) contro lo stato di tutte le attività; `openPrerequisites` unisce i riassunti piatti con quelli dell'albero (l'albero vince per le task che ne hanno uno). Così `Task.isBlocked` e `needsBypass()` onorano l'albero.
+- Resta da escludere dal Planner le task con albero bloccato: `selectPlannable` è in SQL e il valutatore è in `feature/tasks` (ADR 0002 vieta a `feature/calendar` di dipendere da tasks). Follow-up: spostare `DependencyNode`/`DependencyEvaluator` in `shared/core` (contratto condiviso) e filtrare in `SqlPlannerSource`.
+
+## Esclusione dal Planner (2026-11-28, incremento 4)
+
+- Contratto `DependencyBlocker` in `shared/core/task` (ADR 0002): `feature/tasks` lo implementa (`SqlDependencyBlocker`, riusa `DependencyEvaluator`+`DependencyTreeCodec` e le query `selectTreeTasks`/`selectAllStates`), `feature/calendar` lo legge. `SqlPlannerSource.observeCandidates` filtra i candidati bloccati dall'albero; i task con solo legami piatti restano gestiti da `selectPlannable`.
+- `SqlPlannerSource` riceve `DependencyBlocker` dal DI (CalendarModule); i test passano un blocker finto. Nessuna migrazione.
+
+## UI e condizioni (2026-11-28, incrementi 5 e 6)
+
+- **UI (incremento 5):** `DependencyTreeEditor` nel task editor. Se la task ha un albero lo mostra e lo modifica (gruppi AND/OR annidabili, aggiungi/togli condizione e gruppo, scegli attività, cambia tipo); "Trasforma in gruppi" converte i legami piatti e "Semplifica" torna ai piatti. `TaskEditorViewModel.tree`/`setDependencyTree` leggono/scrivono l'albero; riusa `KindMenu`/`TaskPickerDialog`.
+- **Condizioni (incremento 6):** `DependencyNode.When(condition, node)` con `DependencyCondition.StateIs(taskId, state)` (primo set). Il valutatore tratta un ramo che non si applica come soddisfatto; `hasOpen` lo considera solo quando la condizione è vera. UI minimale: la riga mostra "Se <attività> · <stato>" con il sotto-albero modificabile e un pulsante "Aggiungi regola". Il codec JSON li serializza automaticamente.
+
+## Condizioni su campi (2026-11-28, incremento 7, ADR 0012)
+
+- `DependencyCondition.FieldIs(taskId, fieldId, values)`: la condizione si applica quando il campo personalizzato [fieldId] della task [taskId] è uno tra [values]. Il valutatore accetta un lookup `fields: (taskId, fieldId) -> String?` (default: nessun valore, così le condizioni che lo richiedono non scattano); retrocompatibile. `WhenEditor` mostra la condizione in sola lettura (la UI di creazione campi è follow-up).
+- ADR 0012 progetta il motore di regole unificato (campi, calendario, posizione, stato, completamento routine, tempo) riusato da routine/dipendenze/ricorrenze.
+
 ## Rimandato
 
-Ricorrenze condizionali e regole composte, dipendenze condizionali.
+Evento del calendario e posizione come condizioni; ricorrenze condizionali; unificazione completa dei consumatori nel motore di regole (ADR 0012); UI di creazione delle condizioni su campi.

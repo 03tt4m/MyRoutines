@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
@@ -61,6 +62,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.deps_pick_search
 import it.matteopinna.myroutines.feature.tasks.resources.deps_pick_title
 import it.matteopinna.myroutines.feature.tasks.resources.deps_remove
 import it.matteopinna.myroutines.feature.tasks.resources.deps_title
+import it.matteopinna.myroutines.feature.tasks.resources.deps_use_groups
 import it.matteopinna.myroutines.feature.tasks.resources.deps_waits_for
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -70,10 +72,13 @@ import org.jetbrains.compose.resources.stringResource
 internal fun DependenciesSection(
     links: TaskDependencies,
     candidates: List<Task>,
+    tree: DependencyNode?,
+    fieldNames: Map<String, String>,
     onAdd: (Task) -> Unit,
     onKindChange: (DependencyLink, DependencyKind) -> Unit,
     onOperatorChange: (DependencyOperator) -> Unit,
     onRemove: (DependencyLink) -> Unit,
+    onTreeChange: (DependencyNode?) -> Unit,
     onOpenTask: (String) -> Unit,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -89,53 +94,72 @@ internal fun DependenciesSection(
                 Text(stringResource(Res.string.deps_add))
             }
         }
-        if (links.prerequisites.isEmpty() && links.dependents.isEmpty()) {
-            Hint(stringResource(Res.string.deps_empty))
-        }
-        if (links.prerequisites.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(Res.string.deps_waits_for), style = MaterialTheme.typography.labelLarge)
-                if (links.prerequisites.any { it.kind == DependencyKind.STRICT }) {
-                    Text(stringResource(Res.string.deps_operator_title), style = MaterialTheme.typography.labelMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = links.operator == DependencyOperator.AND,
-                            onClick = { onOperatorChange(DependencyOperator.AND) },
-                            label = { Text(stringResource(Res.string.deps_operator_and)) },
+        if (tree != null) {
+            TreeEditor(
+                node = tree,
+                candidates = candidates,
+                fieldNames = fieldNames,
+                onChange = onTreeChange,
+                onClear = { onTreeChange(null) },
+                onOpenTask = onOpenTask,
+            )
+        } else {
+            if (links.prerequisites.isEmpty() && links.dependents.isEmpty()) {
+                Hint(stringResource(Res.string.deps_empty))
+            }
+            if (links.prerequisites.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(Res.string.deps_waits_for), style = MaterialTheme.typography.labelLarge)
+                    if (links.prerequisites.any { it.kind == DependencyKind.STRICT }) {
+                        Text(
+                            stringResource(Res.string.deps_operator_title),
+                            style = MaterialTheme.typography.labelMedium,
                         )
-                        FilterChip(
-                            selected = links.operator == DependencyOperator.OR,
-                            onClick = { onOperatorChange(DependencyOperator.OR) },
-                            label = { Text(stringResource(Res.string.deps_operator_or)) },
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = links.operator == DependencyOperator.AND,
+                                onClick = { onOperatorChange(DependencyOperator.AND) },
+                                label = { Text(stringResource(Res.string.deps_operator_and)) },
+                            )
+                            FilterChip(
+                                selected = links.operator == DependencyOperator.OR,
+                                onClick = { onOperatorChange(DependencyOperator.OR) },
+                                label = { Text(stringResource(Res.string.deps_operator_or)) },
+                            )
+                        }
                     }
+                    links.prerequisites.forEach { link ->
+                        LinkRow(link, onOpen = { onOpenTask(link.taskId) }) {
+                            KindMenu(link.kind) { onKindChange(link, it) }
+                            IconButton(onClick = { onRemove(link) }) {
+                                Icon(
+                                    Icons.Rounded.Close,
+                                    contentDescription = stringResource(Res.string.deps_remove, link.title),
+                                )
+                            }
+                        }
+                    }
+                    if (links.operator == DependencyOperator.OR) Hint(stringResource(Res.string.deps_operator_hint_or))
+                    Hint(stringResource(Res.string.deps_kind_hint))
                 }
-                links.prerequisites.forEach { link ->
-                    LinkRow(link, onOpen = { onOpenTask(link.taskId) }) {
-                        KindMenu(link.kind) { onKindChange(link, it) }
-                        IconButton(onClick = { onRemove(link) }) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = stringResource(Res.string.deps_remove, link.title),
+            }
+            if (links.dependents.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(Res.string.deps_needed_by), style = MaterialTheme.typography.labelLarge)
+                    links.dependents.forEach { link ->
+                        LinkRow(link, onOpen = { onOpenTask(link.taskId) }) {
+                            Text(
+                                stringResource(KIND_LABELS.getValue(link.kind)),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                 }
-                if (links.operator == DependencyOperator.OR) Hint(stringResource(Res.string.deps_operator_hint_or))
-                Hint(stringResource(Res.string.deps_kind_hint))
             }
-        }
-        if (links.dependents.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(Res.string.deps_needed_by), style = MaterialTheme.typography.labelLarge)
-                links.dependents.forEach { link ->
-                    LinkRow(link, onOpen = { onOpenTask(link.taskId) }) {
-                        Text(
-                            stringResource(KIND_LABELS.getValue(link.kind)),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+            if (links.prerequisites.isNotEmpty()) {
+                TextButton(onClick = { onTreeChange(DependencyNode.of(links.prerequisites, links.operator)) }) {
+                    Text(stringResource(Res.string.deps_use_groups))
                 }
             }
         }
@@ -185,7 +209,7 @@ private fun LinkRow(link: DependencyLink, onOpen: () -> Unit, trailing: @Composa
 }
 
 @Composable
-private fun KindMenu(kind: DependencyKind, onSelected: (DependencyKind) -> Unit) {
+internal fun KindMenu(kind: DependencyKind, onSelected: (DependencyKind) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { expanded = true }) {
@@ -208,7 +232,7 @@ private fun KindMenu(kind: DependencyKind, onSelected: (DependencyKind) -> Unit)
 
 /** Searchable list of open tasks. */
 @Composable
-private fun TaskPickerDialog(candidates: List<Task>, onDismiss: () -> Unit, onPick: (Task) -> Unit) {
+internal fun TaskPickerDialog(candidates: List<Task>, onDismiss: () -> Unit, onPick: (Task) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val shown = candidates.filter { it.title.contains(query.trim(), ignoreCase = true) }
     AlertDialog(

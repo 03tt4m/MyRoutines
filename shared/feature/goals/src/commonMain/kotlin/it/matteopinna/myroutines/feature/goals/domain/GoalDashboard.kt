@@ -16,6 +16,7 @@ enum class GoalWidget {
     LINKS,
     ENTRIES,
     EVENTS,
+    NOTES,
     ;
 
     /** Whether the block has something to say for [kind]. */
@@ -25,7 +26,7 @@ enum class GoalWidget {
             TREND, PERIODS, ENTRIES -> kind != GoalKind.COMPOUND
             SUBGOALS -> kind == GoalKind.COMPOUND
             LINKS -> kind.usesLinks
-            MILESTONES, EVENTS -> true
+            MILESTONES, EVENTS, NOTES -> true
         }
 }
 
@@ -34,7 +35,16 @@ enum class GoalDashboardPreset(
     val hidden: Set<GoalWidget>,
 ) {
     FULL(emptySet()),
-    ESSENTIAL(setOf(GoalWidget.TREND, GoalWidget.PERIODS, GoalWidget.LINKS, GoalWidget.ENTRIES, GoalWidget.EVENTS)),
+    ESSENTIAL(
+        setOf(
+            GoalWidget.TREND,
+            GoalWidget.PERIODS,
+            GoalWidget.LINKS,
+            GoalWidget.ENTRIES,
+            GoalWidget.EVENTS,
+            GoalWidget.NOTES,
+        ),
+    ),
 }
 
 /** Order of every block plus the ones switched off; one layout for all goals, shared across devices. */
@@ -66,7 +76,20 @@ data class GoalDashboard(
 
 /** Where the layout is kept. */
 interface GoalDashboardStore {
+    /** The shared layout, used by every goal without its own. */
     fun observe(): Flow<GoalDashboard>
 
+    /** The effective layout for [goalId]: its own override, or the shared one. */
+    fun observeFor(goalId: String): Flow<GoalDashboard>
+
+    /** The override of [goalId], or null when it follows the shared layout. */
+    fun observeOverride(goalId: String): Flow<GoalDashboard?>
+
     suspend fun save(dashboard: GoalDashboard)
+
+    /** Saves a layout for [goalId] only (spec §9 "different layouts per goal"). */
+    suspend fun saveFor(goalId: String, dashboard: GoalDashboard)
+
+    /** Drops [goalId]'s override so it follows the shared layout again. */
+    suspend fun clearOverride(goalId: String)
 }

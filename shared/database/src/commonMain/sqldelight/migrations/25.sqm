@@ -1,0 +1,12 @@
+-- Step 4b, routine engine (spec §4): repetition every N weeks or days with exceptions, completion
+-- criteria, configurable streaks, the template version a run started from, steps removed from a run.
+ALTER TABLE routine ADD COLUMN repeat_unit TEXT NOT NULL DEFAULT 'WEEK';
+ALTER TABLE routine ADD COLUMN repeat_interval INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE routine ADD COLUMN anchor_day TEXT;
+ALTER TABLE routine ADD COLUMN excluded_dates TEXT NOT NULL DEFAULT '';
+ALTER TABLE routine ADD COLUMN completion TEXT NOT NULL DEFAULT 'STEPS';
+ALTER TABLE routine ADD COLUMN target_minutes INTEGER;
+ALTER TABLE routine ADD COLUMN weekly_target INTEGER;
+ALTER TABLE routine ADD COLUMN streak_grace INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE routine_run ADD COLUMN template_version INTEGER;
+ALTER TABLE routine_run_step ADD COLUMN deleted_at INTEGER;

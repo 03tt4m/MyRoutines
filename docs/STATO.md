@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-28. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 24 (ultima migrazione `23.sqm`).
+Aggiornato: 2026-11-28. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 25 (ultima migrazione `24.sqm`).
 
 Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
@@ -16,6 +16,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 5b | Panoramica del progetto (spec §3 Projects overview): salute con i motivi, conteggi, scaduti, ferme, stima rimasta, tempo del Ledger, prossime scadenze e attività da cui partire. Nessuna migrazione | #79 | 21 |
 | 5c | Progetti completi (spec §3 Projects, Notes/files): scheda a sezioni Panoramica, Attività (per tappa o stato, Bacheca e Timeline filtrate sul progetto), Tappe (`project_milestone`, `task.milestone_id`), Calendario del mese, Registro del Ledger, Documenti (`project_link`: link e Drive, routine; obiettivi collegati da `goal_link`), Analisi di 8 settimane. Payload task v6 | #80 | 22 |
 | 5d | Modelli e campi personalizzati (spec §3 Templates/custom fields, Projects): campi delle attività e dei progetti di undici tipi con formula per i calcolati (`custom_field`, `custom_field_value`), modelli di attività e di progetto come copie indipendenti con date relative (`item_template`), tag sui progetti (`project_tag`), storico del progetto (`project_event` più le attività completate), sottoprogetti (`project.parent_id`). Impostazioni > Modelli e campi, Da modello in Attività e Progetti. Payload v7 | #81 | 23 |
+| 5e | Seguiti di Attività e Progetti (Copilot): filtri e raggruppamento per campi personalizzati in Elenco, Bacheca e Timeline (2g, 2h), trascinamento tra le corsie della Timeline, eventi interni e occorrenze Google collegati al Calendario del progetto (`project_link`), modelli di attività e di progetto creati da zero con i campi personalizzati. Nessuna migrazione | #84, #86, #87 | 24 |
 | 6 | Calendario interno (`shared/feature/calendar`) | #8 | 7 |
 | 6b | Conflitti di orario nell'editor degli eventi: Grave o Lieve, anche con eventi Google e routine, fino a tre orari liberi della stessa durata, conferma prima di salvare sopra un impegno (`TimeConflicts`) | #72 | 20 |
 | 6c | Stessi conflitti nella scheda degli eventi Google (riga, orari liberi, conferma; in Tutta la serie senza proposte) e dopo il trascinamento in Calendario e Planner (avviso "Spostato sopra un impegno" con Annulla). `ConflictFinder` condiviso; nessuna migrazione | #74 | 20 |
@@ -34,7 +35,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 2d | Raggruppa per (spec §3 Views By Project, Priority, Duration) Data, Priorità, Progetto, Durata, Stato e Bacheca Kanban con le stesse colonne; Sposta in per priorità, progetto e stato con Annulla (completa e riapre come la spunta). Scelte salvate sul dispositivo (`tasks.list.*`). Nessuna migrazione | #76 | 21 |
 | 2e | Timeline per giorni (spec §3 Views Timeline) e viste salvate condivise (anticipo delle "Custom saved views later" della spec): barre dal giorno pianificato alla scadenza, finestra da 7 a 14 giorni, viste con nome sincronizzate. Nessuna migrazione | #77 | 21 |
 | 2f | Trascinamento nella lista Attività: schede della Bacheca tra le colonne (stessa regola di Sposta in, con scorrimento ai bordi) e barre della Timeline per spostare insieme pianificata e scadenza (`shiftedDates`, scadenze rigide escluse), con Annulla. Nessuna migrazione | #78 | 21 |
-| 13 | Attività ricorrenti, dipendenze, gestione del ritardo (ADR 0006); dipendenze obbligatorie AND/OR e loro eredità nelle ricorrenze | #29, #83 | 24 |
+| 13 | Attività ricorrenti, dipendenze, gestione del ritardo (ADR 0006); dipendenze obbligatorie AND/OR e loro eredità nelle ricorrenze; orizzonte mobile anche per le serie contate dal completamento (#84) | #29, #83, #84 | 24 |
 | 17 | Android: widget Oggi, Timer e Annota, riquadri Impostazioni rapide (Timer, Focus, Annota), scorciatoie statiche e dinamiche, condivisione verso l'Inbox (RemoteViews, nessuna nuova dipendenza) | #25 | 12 |
 | 18 | Windows: scorciatoie globali, avvio con il sistema, chiusura configurabile, mini finestra (ADR 0005) | #26 | 12 |
 | 19 | Interazioni e accessibilità: selezione multipla e azioni in blocco, swipe su Android, drag nel calendario e nel Planner, scorciatoie da tastiera, Riduci movimento, contrasti verificati da test | #28 | 12 |
@@ -42,7 +43,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 13b | Attività (ADR 0006, "Aggiunto dopo"): mensile per giorno della settimana ("il secondo giovedì", "l'ultimo venerdì"), riepilogo giornaliero dei ritardi (`OverdueSource`, `reminders.overdue_minute`), proposta di ripianificazione nel Planner (`Replanner`, `TaskSync.reschedule`) | #39 | 13 |
 | 9b | Obiettivi: Giorni di fila, Risultato misurato (anche %), Insieme con sotto-obiettivi (tutti o almeno N, un livello), collegamento per tag | #41 | 14 |
 | 21b | Sync in background su Android: WorkManager periodico (30 min) e una tantum con la coda piena, `SyncScheduler`/`SyncWorker` in `shared/sync`, `SyncCoordinator.syncOnce()` (ADR 0007) | #40 | 13 |
-| 22 | Google Calendar (ADR 0008): accesso per dispositivo (AuthorizationClient su Android, loopback PKCE con refresh token DPAPI su Windows), cache `google_calendar`/`google_event` fuori da sync e backup, download incrementale e coda di invio, conflitti messi da parte, eventi in Calendario, Oggi, Planner e Settimana, privacy e Nel Planner per calendario, nessun calendario modificabile finché l'utente non lo abilita, Impostazioni > Google Calendar; RRULE estese, copia manuale di un'occorrenza e copie di routine (PR #83), collegamenti a eventi di progetto, regole di copia, importazione aggiornabile e conferme configurabili dei conflitti (PR #84 e #85) | #47, #83, #84, #85 | 20 |
+| 22 | Google Calendar (ADR 0008): accesso per dispositivo (AuthorizationClient su Android, loopback PKCE con refresh token DPAPI su Windows), cache `google_calendar`/`google_event` fuori da sync e backup, download incrementale e coda di invio, conflitti messi da parte, eventi in Calendario, Oggi, Planner e Settimana, privacy e Nel Planner per calendario, nessun calendario modificabile finché l'utente non lo abilita, Impostazioni > Google Calendar; RRULE estese, copia manuale di un'occorrenza e copie di routine (PR #83), collegamenti a eventi di progetto, regole di copia, importazione aggiornabile di un'occorrenza (`google_event_import`, locale, fuori da sync e backup) e conferme configurabili dei conflitti (PR #84 e #85) | #47, #83, #84, #85 | 25 |
 | 9c | Obiettivi nel Planner: le attività aperte collegate a un obiettivo A rischio o Fuori strada salgono nel punteggio (+25/+15) e il Perché dice quale obiettivo aiutano. Contratto `GoalSignals` in `shared/core` (ADR 0002) | #49 | 15 |
 | 22b | Eventi Google trascinabili in Calendario e Planner: solo calendari modificabili, eventi senza invitati e con dettagli visibili; passa dalla coda di invio come l'editor, con Annulla (ADR 0008) | #50 | 15 |
 | 22c | Spostare un evento Google in un altro calendario modificabile dalla sua scheda: `events.move` nella sync, ritorno e modifica messa da parte se Google rifiuta, non per le occorrenze (ADR 0008) | #52 | 16 |
@@ -60,6 +61,16 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | - | Licenza proprietaria con tutti i diritti riservati, richiamo nel README, fixture anonimizzati | #70 | - |
 | 20 | Rilascio locale: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
+## In corso (branch `feat/step-7b-planner-routine-variants`, da integrare su main)
+
+| Step | Contenuto | DB |
+|---|---|---|
+| 4b | Motore delle routine: programmazione flessibile, criteri di completamento, esecuzione modificabile, storico (ADR 0010) | 26 |
+| 7b | Varianti di routine nel Planner (`RoutineVariantAdvisor`, scelte per giorno sul dispositivo) | 26 |
+| 4c | Trigger e condizioni delle routine (ADR 0011): contratto in `shared/core`, persistenza (`26.sqm`), wiring nel Planner, UI dell'editor, calendario e promemori | 27 |
+| 9f | Widget **Note** nella scheda obiettivo e layout per singolo obiettivo (override con fallback al layout condiviso) | - |
+
+Queste voci non sono ancora su `main`: dopo l'integrazione vanno riportate nella tabella "Fatto (su main)" con la PR e la versione DB.
 ## Da fare
 
 La versione `0.1.0-alpha.2` è pubblicata. Per le release e i relativi gate, vedi `docs/release.md`.
@@ -80,7 +91,7 @@ Parti della spec §9 rimandate (lo schema dello step 9 non le blocca):
 
 Parti della spec §3 rimandate (ADR 0006): ricorrenze condizionali e regole composte, dipendenze condizionali, occorrenze in anticipo per le serie dal completamento.
 
-Parti della spec §3 Projects e Templates/custom fields rimandate dopo lo step 5d: eventi del calendario legati a un progetto; nei modelli le regole automatiche, i criteri di completamento composti, la creazione da zero e l'aggiornamento delle copie già create; campi personalizzati nei filtri e nei raggruppamenti delle liste.
+Parti della spec §3 Projects e Templates/custom fields ancora rimandate dopo lo step 5e: nei modelli le regole automatiche e i criteri di completamento composti; l'aggiornamento delle copie già create non si fa per decisione di Matteo (le copie restano indipendenti).
 
 ## QA manuale
 

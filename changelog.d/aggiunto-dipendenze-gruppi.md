@@ -1,0 +1,1 @@
+- Nelle dipendenze di un'attività puoi creare **gruppi AND/OR annidati** (per esempio "A e (B o C)") e **regole condizionali** ("Se un'altra attività è in un certo stato"): usa **Trasforma in gruppi** o **Aggiungi regola** nell'editor. Il Planner esclude le attività bloccate da un gruppo non soddisfatto.

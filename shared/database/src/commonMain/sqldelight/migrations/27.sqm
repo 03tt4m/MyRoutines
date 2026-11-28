@@ -1,0 +1,3 @@
+-- Incremento 2 dipendenze annidate (spec §3, ADR 0006): a task can wait on a nested AND/OR tree, stored as
+-- JSON in task.dependency_tree. Empty = the task uses the flat task_dependency edges (pre-nesting behavior).
+ALTER TABLE task ADD COLUMN dependency_tree TEXT NOT NULL DEFAULT '';

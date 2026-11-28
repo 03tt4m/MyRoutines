@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.routines.di
 
+import it.matteopinna.myroutines.core.routine.RoutineSignals
+import it.matteopinna.myroutines.feature.routines.data.PlannerRoutineSignals
 import it.matteopinna.myroutines.feature.routines.data.RoutinePayloads
 import it.matteopinna.myroutines.feature.routines.data.RoutineReminderSource
 import it.matteopinna.myroutines.feature.routines.data.SqlRoutineRepository
@@ -7,6 +9,7 @@ import it.matteopinna.myroutines.feature.routines.data.SqlRunRepository
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
 import it.matteopinna.myroutines.feature.routines.domain.RunRepository
 import it.matteopinna.myroutines.feature.routines.presentation.RoutineEditorViewModel
+import it.matteopinna.myroutines.feature.routines.presentation.RoutineHistoryViewModel
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesViewModel
 import it.matteopinna.myroutines.feature.routines.presentation.RunViewModel
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
@@ -18,10 +21,12 @@ import org.koin.dsl.module
 val routinesModule =
     module {
         single { RoutinePayloads(get()) }
-        single<RoutineRepository> { SqlRoutineRepository(get(), get(), get(), get(), get()) }
-        single<RunRepository> { SqlRunRepository(get(), get(), get(), get(), get(), get(), get()) }
-        single { RoutineReminderSource(get(), get()) } bind ReminderSource::class
+        single { SqlRoutineRepository(get(), get(), get(), get(), get()) } bind RoutineRepository::class
+        single<RunRepository> { SqlRunRepository(get(), get(), get(), get(), get(), get(), get(), get()) }
+        single { RoutineReminderSource(get(), get(), get()) } bind ReminderSource::class
+        single<RoutineSignals> { PlannerRoutineSignals(get(), get(), get()) }
         viewModelOf(::RoutinesViewModel)
-        viewModel { (routineId: String) -> RoutineEditorViewModel(routineId, get(), get()) }
-        viewModel { (runId: String) -> RunViewModel(runId, get(), get()) }
+        viewModel { (routineId: String) -> RoutineEditorViewModel(routineId, get(), get(), get()) }
+        viewModel { (runId: String) -> RunViewModel(runId, get(), get(), get()) }
+        viewModel { (routineId: String) -> RoutineHistoryViewModel(routineId, get(), get(), get()) }
     }

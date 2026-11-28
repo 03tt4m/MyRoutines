@@ -136,6 +136,7 @@ import it.matteopinna.myroutines.feature.goals.resources.section_forecast
 import it.matteopinna.myroutines.feature.goals.resources.section_history
 import it.matteopinna.myroutines.feature.goals.resources.section_links
 import it.matteopinna.myroutines.feature.goals.resources.section_milestones
+import it.matteopinna.myroutines.feature.goals.resources.section_notes
 import it.matteopinna.myroutines.feature.goals.resources.section_subgoals
 import it.matteopinna.myroutines.feature.goals.resources.section_trend
 import it.matteopinna.myroutines.feature.goals.resources.subgoals_empty
@@ -188,6 +189,7 @@ fun GoalDetail(
     val history by viewModel.history.collectAsStateWithLifecycle()
     val options by viewModel.linkOptions.collectAsStateWithLifecycle()
     val dashboard by viewModel.dashboard.collectAsStateWithLifecycle()
+    val isOverride by viewModel.isOverride.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var dialog by remember { mutableStateOf<DetailDialog?>(null) }
     val status = loaded ?: return
@@ -274,6 +276,10 @@ fun GoalDetail(
                 GoalWidget.EVENTS -> {
                     EventsSection(goal, history, today)
                 }
+
+                GoalWidget.NOTES -> {
+                    NotesSection(goal)
+                }
             }
         }
         Spacer(Modifier.height(48.dp))
@@ -357,7 +363,10 @@ fun GoalDetail(
             DashboardDialog(
                 dashboard = dashboard,
                 kind = goal.kind,
+                isOverride = isOverride,
                 onChange = viewModel::setDashboard,
+                onApplyToAll = { viewModel.applyDashboardToAll(dashboard) },
+                onReset = viewModel::resetDashboard,
                 onDismiss = { dialog = null },
             )
         }
@@ -540,21 +549,6 @@ private fun ProgressCard(status: GoalStatus, today: LocalDate, onProposal: (Prop
     }
 }
 
-/** "Da 80 kg a 75 kg · ultima misura 77 kg". */
-@Composable
-private fun outcomeText(goal: Goal, measured: Double?): String {
-    val range =
-        stringResource(
-            Res.string.outcome_range,
-            formatAmount(goal.kind, goal.unit, goal.startValue ?: 0.0),
-            formatAmount(goal.kind, goal.unit, goal.levels.target),
-        )
-    val last =
-        measured?.let { stringResource(Res.string.outcome_measured, formatAmount(goal.kind, goal.unit, it)) }
-            ?: stringResource(Res.string.outcome_no_measure)
-    return "$range · $last"
-}
-
 /** Subgoals of a compound goal, each opening its own detail. */
 @Composable
 private fun SubgoalsSection(status: GoalStatus, today: LocalDate, onOpen: (String) -> Unit) {
@@ -565,66 +559,6 @@ private fun SubgoalsSection(status: GoalStatus, today: LocalDate, onOpen: (Strin
     }
     status.subgoals.forEach { child -> GoalRow(child, selected = false, today = today) { onOpen(child.goal.id) } }
 }
-
-@Composable
-private fun levelsText(kind: GoalKind, unit: String, levels: Levels): String =
-    listOfNotNull(
-        levels.minimum?.let { stringResource(Res.string.level_minimum) + " " + formatAmount(kind, unit, it) },
-        stringResource(Res.string.level_target) + " " + formatAmount(kind, unit, levels.target),
-        levels.ideal?.let { stringResource(Res.string.level_ideal) + " " + formatAmount(kind, unit, it) },
-    ).joinToString(" · ")
-
-@Composable
-private fun reasonText(reason: RiskReason, goal: Goal, today: LocalDate): String =
-    when (reason) {
-        is RiskReason.Projection -> {
-            stringResource(
-                Res.string.reason_projection,
-                formatAmount(goal.kind, goal.unit, reason.projected),
-                formatAmount(goal.kind, goal.unit, reason.target),
-            )
-        }
-
-        is RiskReason.PaceGap -> {
-            stringResource(
-                Res.string.reason_pace_gap,
-                formatRate(goal.kind, goal.unit, reason.currentPerDay),
-                formatRate(goal.kind, goal.unit, reason.neededPerDay),
-            )
-        }
-
-        is RiskReason.Idle -> {
-            stringResource(Res.string.reason_idle, reason.days)
-        }
-
-        is RiskReason.HitRate -> {
-            stringResource(Res.string.reason_hit_rate, reason.hits, reason.periods)
-        }
-
-        is RiskReason.Overdue -> {
-            stringResource(Res.string.reason_overdue, dateLabel(reason.dueDate, today))
-        }
-
-        RiskReason.Reached -> {
-            stringResource(Res.string.reason_reached)
-        }
-
-        RiskReason.NothingLinked -> {
-            stringResource(Res.string.reason_nothing_linked)
-        }
-
-        RiskReason.NoSubgoals -> {
-            stringResource(Res.string.reason_no_subgoals)
-        }
-
-        is RiskReason.SubgoalsBehind -> {
-            stringResource(Res.string.reason_subgoals_behind, reason.count)
-        }
-
-        is RiskReason.StreakBroken -> {
-            stringResource(Res.string.reason_streak_broken, reason.since)
-        }
-    }
 
 @Composable
 private fun ForecastSection(status: GoalStatus, today: LocalDate) {
@@ -698,10 +632,6 @@ private fun TrendSection(status: GoalStatus) {
         }
     }
 }
-
-@Composable
-private fun labelColorFor(status: GoalStatus) =
-    if (status.goal.state.isOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
 
 @Composable
 private fun PeriodsSection(status: GoalStatus, today: LocalDate) {
@@ -784,26 +714,6 @@ private fun MilestonesSection(
             }
         }
     }
-}
-
-@Composable
-private fun milestoneMeta(item: MilestoneStatus, goal: Goal, automatic: Boolean, today: LocalDate): List<String> {
-    val milestone = item.milestone
-    val reachedDay = item.reachedOn ?: milestone.reachedAt?.localDate()
-    return listOfNotNull(
-        milestone.threshold
-            ?.takeIf { automatic }
-            ?.let { stringResource(Res.string.milestone_at, formatAmount(goal.kind, goal.unit, it)) },
-        when {
-            !item.reached -> null
-            reachedDay != null -> stringResource(Res.string.milestone_reached_on, dateLabel(reachedDay, today))
-            else -> stringResource(Res.string.milestone_reached)
-        },
-        milestone.dueDate
-            ?.takeIf { !item.reached }
-            ?.let { stringResource(Res.string.milestone_due_on, dateLabel(it, today)) },
-        stringResource(Res.string.milestone_overdue).takeIf { item.overdue },
-    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -933,5 +843,14 @@ private fun SectionTitle(text: String, action: String, onAction: () -> Unit) {
             Icon(Icons.Rounded.Add, contentDescription = null)
             Text(action, Modifier.padding(start = 6.dp))
         }
+    }
+}
+
+@Composable
+private fun NotesSection(goal: Goal) {
+    if (goal.notes.isBlank()) return
+    Card {
+        SectionHeader(stringResource(Res.string.section_notes))
+        Text(goal.notes, style = MaterialTheme.typography.bodyMedium)
     }
 }

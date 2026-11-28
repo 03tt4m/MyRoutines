@@ -58,7 +58,11 @@ data class RoutineRun(
     val pausedAt: Instant?,
     val pause: Duration,
     val notes: String,
+    /** Live steps in order; steps removed from this run are in [removed]. */
     val steps: List<RunStep>,
+    /** Template version the steps were taken from; null for runs started before step 4b. */
+    val templateVersion: Long? = null,
+    val removed: List<RunStep> = emptyList(),
 ) {
     private val actualSteps: List<RunStep> get() = steps.filterNot { it.isPhase }
 
@@ -69,10 +73,6 @@ data class RoutineRun(
 
     val stepCount: Int get() = actualSteps.size
 
-    /** Every mandatory step is done: the run counts as completed. */
-    val mandatoryDone: Boolean
-        get() = actualSteps.none { it.requirement == Requirement.MANDATORY && it.state != StepState.DONE }
-
     /** Time spent on the routine, pauses excluded. */
     fun activeTimeAt(now: Instant): Duration {
         val end = endedAt ?: pausedAt ?: now
@@ -82,6 +82,32 @@ data class RoutineRun(
     /** When the current step began: the last step closed, or the start of the run. */
     fun currentStepSince(): Instant = steps.mapNotNull { it.doneAt }.maxOrNull()?.takeIf { it > startedAt } ?: startedAt
 
-    /** What finishing now records: completed when the mandatory steps are done, partial otherwise. */
-    fun endState(): RunState = if (mandatoryDone) RunState.COMPLETED else RunState.PARTIAL
+    /** Mandatory steps not done yet. */
+    val missingMandatory: Int
+        get() = actualSteps.count { it.requirement == Requirement.MANDATORY && it.state != StepState.DONE }
+
+    /** What finishing at [now] records under [routine]'s completion rule (spec §4 Completion criteria). */
+    fun verdict(routine: Routine?, now: Instant): RunVerdict {
+        val rule = routine?.completion ?: CompletionRule.STEPS
+        val target = routine?.targetTime
+        val missingSteps =
+            if (rule == CompletionRule.STEPS ||
+                rule == CompletionRule.STEPS_AND_TIME
+            ) {
+                missingMandatory
+            } else {
+                0
+            }
+        val missingTime =
+            if (target == null) Duration.ZERO else (target - activeTimeAt(now)).coerceAtLeast(Duration.ZERO)
+        val complete = missingSteps == 0 && missingTime == Duration.ZERO
+        return RunVerdict(if (complete) RunState.COMPLETED else RunState.PARTIAL, missingSteps, missingTime)
+    }
 }
+
+/** The outcome of finishing a run, with what is missing for it to count as completed. */
+data class RunVerdict(
+    val state: RunState,
+    val missingSteps: Int,
+    val missingTime: Duration,
+)

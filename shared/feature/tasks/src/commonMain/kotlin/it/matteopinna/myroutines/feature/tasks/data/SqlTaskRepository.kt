@@ -17,8 +17,11 @@ import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyEvaluator
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyTreeRuleCodec
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
@@ -77,8 +80,8 @@ internal class SqlTaskRepository(
             rows.groupBy({ it.task_id }, { Label(it.id, it.name, it.color.toInt()) })
         }
 
-    /** Open prerequisites per task, applying OR only to the strict prerequisite set. */
-    private val openPrerequisites: Flow<Map<String, PrerequisiteSummary>> =
+    /** Open prerequisites per task from the flat edges, applying OR only to the strict set. */
+    private val flatPrerequisites: Flow<Map<String, PrerequisiteSummary>> =
         database.taskDependencyQueries.countOpenPrerequisites().asFlow().mapToList(dispatchers.io).map { rows ->
             rows.groupBy { it.task_id }.mapValues { (_, groups) ->
                 val strict = groups.filter { it.kind == DependencyKind.STRICT.name }
@@ -113,6 +116,37 @@ internal class SqlTaskRepository(
                 )
             }
         }
+
+    /** Tasks with a nested tree: their blocked/confirm state, evaluated against the other tasks' states. */
+    private val treeSummaries: Flow<Map<String, PrerequisiteSummary>> =
+        combine(
+            database.taskQueries
+                .selectTreeTasks()
+                .asFlow()
+                .mapToList(dispatchers.io),
+            database.taskQueries
+                .selectAllStates()
+                .asFlow()
+                .mapToList(dispatchers.io),
+        ) { treeRows, stateRows ->
+            val states = stateRows.associate { it.id to TaskState.fromStorage(it.state) }
+            val state = { id: String -> states[id] ?: TaskState.TODO }
+            treeRows.associate { row ->
+                val node = DependencyTreeRuleCodec.decode(row.dependency_tree)
+                val blocked = node != null && DependencyEvaluator.isBlocked(node, state)
+                val confirm = node != null && DependencyEvaluator.needsConfirmation(node, state)
+                row.id to
+                    PrerequisiteSummary(
+                        strictOpen = if (blocked) 1 else 0,
+                        recommendedOpen = if (confirm && !blocked) 1 else 0,
+                        operator = (node as? DependencyNode.Group)?.operator ?: DependencyOperator.AND,
+                    )
+            }
+        }
+
+    /** Open prerequisites per task: the nested tree wins over the flat edges for the tasks that have one. */
+    private val openPrerequisites: Flow<Map<String, PrerequisiteSummary>> =
+        combine(flatPrerequisites, treeSummaries) { flat, tree -> flat + tree }
 
     /** What a task row needs besides itself: progress, tags and open prerequisites. */
     private val extras: Flow<TaskExtras> = combine(progressByTask, tagsByTask, openPrerequisites, ::TaskExtras)

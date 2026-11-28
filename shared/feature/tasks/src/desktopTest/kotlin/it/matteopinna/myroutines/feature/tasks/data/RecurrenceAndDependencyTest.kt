@@ -5,6 +5,10 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.rule.EmptyRuleContextProvider
+import it.matteopinna.myroutines.core.rule.RuleCondition
+import it.matteopinna.myroutines.core.rule.RuleContextProvider
+import it.matteopinna.myroutines.core.rule.RuleNode
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
@@ -20,6 +24,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.needsBypass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +36,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -440,4 +446,133 @@ class RecurrenceAndDependencyTest {
                 LocalTime(12, 0),
             ).toInstant(TimeZone.currentSystemDefault())
     }
+
+    @Test
+    fun dependencyTreeRoundTripsAndClears() =
+        runTest {
+            val taskId = create("Compito")
+            assertNull(dependencies.observeTree(taskId).first())
+
+            val tree =
+                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode.Group(
+                    it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator.OR,
+                    listOf(
+                        it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
+                            .leaf("a"),
+                        it.matteopinna.myroutines.feature.tasks.domain.DependencyNode.Group(
+                            it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator.AND,
+                            listOf(
+                                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
+                                    .leaf("b"),
+                                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode.leaf(
+                                    "c",
+                                    DependencyKind.RECOMMENDED,
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+            dependencies.saveTree(taskId, tree)
+            assertEquals(tree, dependencies.observeTree(taskId).first())
+
+            dependencies.saveTree(taskId, null)
+            assertNull(dependencies.observeTree(taskId).first())
+        }
+
+    @Test
+    fun nestedTreeBlocksTheTaskAndClearsWhenThePrerequisiteCloses() =
+        runTest {
+            val a = create("A")
+            val task = create("Compito")
+            dependencies.saveTree(
+                task,
+                it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
+                    .leaf(a),
+            )
+
+            val blocked = tasks.observeTask(task).first()!!
+            assertTrue(blocked.isBlocked)
+            assertTrue(blocked.needsBypass())
+
+            assertIs<Outcome.Success<*>>(tasks.setState(a, TaskState.COMPLETED))
+            val free = tasks.observeTask(task).first()!!
+            assertTrue(!free.isBlocked)
+            assertTrue(!free.needsBypass())
+        }
+
+    @Test
+    fun recurrenceWithPlaceConditionFollowsTheContextProvider() =
+        runTest {
+            val id = create("Chiamata")
+            val task = database.taskQueries.selectById(id).executeAsOne()
+            val rule =
+                RecurrenceRule(
+                    frequency = RepeatFrequency.WEEKLY,
+                    horizonDays = 7,
+                    condition = RuleNode.leaf(RuleCondition.PlaceIs(setOf("HOME"))),
+                )
+
+            // No place in the context: the condition never holds, so no new occurrence is generated.
+            val withoutPlace = TaskRecurrences(database, outbox, ids, clock, EmptyRuleContextProvider)
+            withoutPlace.setRule(task, rule, MONDAY)
+            assertEquals(1, open().size)
+
+            // The provider reports HOME: the next occurrence is generated.
+            val withPlace =
+                TaskRecurrences(
+                    database,
+                    outbox,
+                    ids,
+                    clock,
+                    object : RuleContextProvider {
+                        override fun places(): Set<String> = setOf("HOME")
+                    },
+                )
+            withPlace.setRule(task, rule, MONDAY)
+            assertEquals(2, open().size)
+        }
+
+    @Test
+    fun sqlContextProviderReadsEventDaysFromTheCalendar() =
+        runTest {
+            val day = MONDAY
+            database.calendarEventQueries.insert(
+                id = "evt-1",
+                title = "Riunione",
+                notes = "",
+                location = "",
+                kind = "EVENT",
+                start_date = day.toString(),
+                start_minute = null,
+                end_date = day.toString(),
+                end_minute = null,
+                time_zone = "UTC",
+                color = 0L,
+                task_id = null,
+                recurrence = "NONE",
+                repeat_interval = 1L,
+                repeat_days = 0L,
+                repeat_until = null,
+                excluded_dates = "",
+                created_at = now.toEpochMilliseconds(),
+                updated_at = now.toEpochMilliseconds(),
+                origin = "USER",
+                goal_id = null,
+            )
+
+            val provider = SqlRuleContextProvider(database, MemoryStore(), clock, dispatchers)
+            val days = provider.calendarDays()
+            assertTrue(day in days, "days=$days")
+            assertTrue(LocalDate(2026, 11, 3) !in days)
+        }
+
+    @Test
+    fun sqlContextProviderReadsPlacesFromThePlannerSituation() =
+        runTest {
+            val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            val store = MemoryStore()
+            store.put("planner.contexts.$today", WorkContext.encodeSet(setOf(WorkContext.GYM)))
+            val provider = SqlRuleContextProvider(database, store, clock, dispatchers)
+            assertTrue(WorkContext.GYM.name in provider.places())
+        }
 }

@@ -12,8 +12,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,17 +24,18 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
+import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
@@ -69,12 +68,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.tier_essential
 import it.matteopinna.myroutines.feature.tasks.resources.tier_optional
 import it.matteopinna.myroutines.feature.tasks.resources.tier_target
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Instant
 
 @Composable
 internal fun StateSelector(state: TaskState, onSelected: (TaskState) -> Unit) {
@@ -156,7 +151,7 @@ internal fun PrioritySelector(priority: Priority, onSelected: (Priority) -> Unit
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DateRow(label: String, date: LocalDate?, today: LocalDate, onDateChange: (LocalDate?) -> Unit) {
-    var picking by remember { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     LabeledRow(label) {
         TextButton(onClick = { picking = true }) {
             Text(date?.let { shortDateLabel(it, today) } ?: stringResource(Res.string.editor_no_date))
@@ -168,25 +163,14 @@ internal fun DateRow(label: String, date: LocalDate?, today: LocalDate, onDateCh
         }
     }
     if (picking) {
-        // DatePicker works in UTC midnight milliseconds; convert so the chosen day never shifts.
-        val state =
-            rememberDatePickerState(
-                initialSelectedDateMillis = (date ?: today).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
-            )
-        DatePickerDialog(
-            onDismissRequest = { picking = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    picking = false
-                    state.selectedDateMillis?.let { millis ->
-                        onDateChange(Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date)
-                    }
-                }) { Text(stringResource(Res.string.ok)) }
+        DatePickDialog(
+            initial = date ?: today,
+            onDismiss = { picking = false },
+            onConfirm = {
+                picking = false
+                onDateChange(it)
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(Res.string.cancel)) } },
-        ) {
-            DatePicker(state = state)
-        }
+        )
     }
 }
 

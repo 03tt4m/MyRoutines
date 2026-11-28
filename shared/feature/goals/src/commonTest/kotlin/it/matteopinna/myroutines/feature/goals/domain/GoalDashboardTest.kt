@@ -9,7 +9,7 @@ class GoalDashboardTest {
     fun defaultLayoutKeepsTheBlocksEachKindHadBefore() {
         val default = GoalDashboard()
         assertEquals(
-            listOf(GoalWidget.SUBGOALS, GoalWidget.MILESTONES, GoalWidget.EVENTS),
+            listOf(GoalWidget.SUBGOALS, GoalWidget.MILESTONES, GoalWidget.EVENTS, GoalWidget.NOTES),
             default.visibleFor(GoalKind.COMPOUND),
         )
         assertEquals(
@@ -20,6 +20,7 @@ class GoalDashboardTest {
                 GoalWidget.LINKS,
                 GoalWidget.ENTRIES,
                 GoalWidget.EVENTS,
+                GoalWidget.NOTES,
             ),
             default.visibleFor(GoalKind.CONSISTENCY),
         )
@@ -31,6 +32,7 @@ class GoalDashboardTest {
                 GoalWidget.MILESTONES,
                 GoalWidget.ENTRIES,
                 GoalWidget.EVENTS,
+                GoalWidget.NOTES,
             ),
             default.visibleFor(GoalKind.OUTCOME),
         )

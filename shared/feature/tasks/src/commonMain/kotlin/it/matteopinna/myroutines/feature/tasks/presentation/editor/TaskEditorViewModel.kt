@@ -9,9 +9,11 @@ import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
@@ -116,6 +118,18 @@ class TaskEditorViewModel(
         dependencies
             .observe(taskId)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TaskDependencies())
+
+    /** The nested dependency tree, or null when the task uses the flat prerequisites (ADR 0006). */
+    val tree: StateFlow<DependencyNode?> =
+        dependencies
+            .observeTree(taskId)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** Custom fields of tasks, for the "field" trigger condition. */
+    val customFields: StateFlow<List<CustomField>> =
+        fields
+            .observeFields(FieldScope.TASK)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     /** Open tasks this one could wait for: not itself and not those it already waits for. */
     val prerequisiteCandidates: StateFlow<List<Task>> =
@@ -249,6 +263,11 @@ class TaskEditorViewModel(
 
     fun setDependencyOperator(operator: DependencyOperator) {
         viewModelScope.launch { queue.reportFailure(dependencies.setOperator(taskId, operator)) }
+    }
+
+    /** Replaces the nested dependency tree; null goes back to the flat prerequisites. */
+    fun setDependencyTree(node: DependencyNode?) {
+        viewModelScope.launch { dependencies.saveTree(taskId, node) }
     }
 
     fun removeDependency(link: DependencyLink) {

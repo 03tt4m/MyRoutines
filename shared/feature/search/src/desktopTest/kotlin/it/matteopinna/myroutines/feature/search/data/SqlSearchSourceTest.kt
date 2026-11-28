@@ -39,7 +39,28 @@ class SqlSearchSourceTest {
         runTest {
             task("t1", "Studiare analisi", due = "2026-12-01")
             database.projectQueries.insert("p1", "Analisi dati", "", "", "ACTIVE", 0, null, null, null, 0, 0, 0, 0)
-            database.routineQueries.insert("r1", "Ripasso analisi", "STUDY", "", 0, null, "STANDARD", 0, 0, 0)
+            database.routineQueries.insert(
+                "r1",
+                "Ripasso analisi",
+                "STUDY",
+                "",
+                0,
+                null,
+                "STANDARD",
+                0,
+                0,
+                0,
+                "WEEK",
+                1,
+                null,
+                "",
+                "STEPS",
+                null,
+                null,
+                0,
+                "ALL",
+                "",
+            )
             sql(
                 "INSERT INTO calendar_event(id, title, location, start_date, end_date, time_zone, created_at, updated_at) VALUES ('e1', 'Esame', 'Aula analisi', '2026-12-10', '2026-12-10', 'UTC', 0, 0)",
             )

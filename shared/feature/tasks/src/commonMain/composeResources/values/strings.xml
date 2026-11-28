@@ -296,6 +296,16 @@
     <string name="deps_kind_RECOMMENDED">Consigliata</string>
     <string name="deps_kind_OPTIONAL">Facoltativa</string>
     <string name="deps_kind_hint">Obbligatoria: il Planner aspetta che sia finita. Consigliata: te lo ricorda. Facoltativa: solo un promemoria qui.</string>
+    <string name="deps_use_groups">Trasforma in gruppi (AND/OR)</string>
+    <string name="deps_tree_title">Dipendenze a gruppi</string>
+    <string name="deps_tree_clear">Semplifica</string>
+    <string name="deps_group">Gruppo</string>
+    <string name="deps_add_condition">Aggiungi condizione</string>
+    <string name="deps_add_group">Aggiungi gruppo</string>
+    <string name="deps_remove_group">Togli il gruppo</string>
+    <string name="deps_pick_task">Scegli attività</string>
+    <string name="deps_add_rule">Aggiungi regola</string>
+    <string name="deps_when">Se %1$s</string>
     <string name="deps_blocked_row">Bloccata: %1$d da finire prima</string>
     <string name="deps_blocked_or_row">Bloccata: basta finirne una fra %1$d</string>
     <string name="deps_waiting_row">Prima ne consiglia %1$d</string>

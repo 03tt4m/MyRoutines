@@ -222,4 +222,29 @@ class MigrationTest {
         }
         assertTrue("parent_id" in columns(migrated, "project"))
     }
+
+    @Test
+    fun routineTriggerColumnsMigrateLikeAFreshDatabase() {
+        val migrated = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        migrated.execute(
+            null,
+            "CREATE TABLE app_setting (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)",
+            0,
+        )
+        MyRoutinesDatabase.Schema.migrate(migrated, oldVersion = 1, newVersion = MyRoutinesDatabase.Schema.version)
+        val fresh = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        MyRoutinesDatabase.Schema.create(fresh)
+
+        val columns = { driver: JdbcSqliteDriver ->
+            driver
+                .executeQuery(null, "SELECT name FROM pragma_table_info('routine')", { cursor ->
+                    val names = mutableListOf<String>()
+                    while (cursor.next().value) names += cursor.getString(0)!!
+                    QueryResult.Value(names.toSet())
+                }, 0)
+                .value
+        }
+        assertEquals(columns(fresh), columns(migrated))
+        assertTrue("trigger_mode" in columns(migrated) && "trigger_conditions" in columns(migrated))
+    }
 }

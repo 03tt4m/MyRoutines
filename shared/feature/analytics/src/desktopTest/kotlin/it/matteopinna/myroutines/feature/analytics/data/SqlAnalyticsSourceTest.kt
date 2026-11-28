@@ -190,7 +190,28 @@ class SqlAnalyticsSourceTest {
             sql(
                 "INSERT INTO calendar_event(id, title, kind, start_date, start_minute, end_date, end_minute, time_zone, created_at, updated_at, origin) VALUES ('e2', 'Lezione', 'EVENT', '2026-11-23', 540, '2026-11-23', 660, 'UTC', 0, 0, 'USER')",
             )
-            database.routineQueries.insert("r1", "Mattina", "MORNING", "", 0, null, "STANDARD", 0, 0, 0)
+            database.routineQueries.insert(
+                "r1",
+                "Mattina",
+                "MORNING",
+                "",
+                0,
+                null,
+                "STANDARD",
+                0,
+                0,
+                0,
+                "WEEK",
+                1,
+                null,
+                "",
+                "STEPS",
+                null,
+                null,
+                0,
+                "ALL",
+                "",
+            )
             database.routineRunQueries.insert(
                 "run1",
                 "r1",
@@ -204,6 +225,7 @@ class SqlAnalyticsSourceTest {
                 "dev",
                 0,
                 0,
+                null,
             )
             database.planReviewQueries.insert("rev1", "DAY", "2026-11-24", "DONE", 4, "", 0, 0)
             val result = data()

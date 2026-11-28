@@ -1,5 +1,6 @@
 -- The steps of one run, copied from the template at start and editable only for that run.
--- state: PENDING, DONE, SKIPPED. step_id is null for steps added during the run.
+-- state: PENDING, DONE, SKIPPED. step_id is null for steps added during the run. deleted_at: removed
+-- from this run (step 4b); kept so "Salva nel modello" knows which template steps were dropped.
 CREATE TABLE routine_run_step (
     id TEXT NOT NULL PRIMARY KEY,
     run_id TEXT NOT NULL REFERENCES routine_run(id),
@@ -12,7 +13,8 @@ CREATE TABLE routine_run_step (
     state TEXT NOT NULL DEFAULT 'PENDING',
     done_at INTEGER,
     updated_at INTEGER NOT NULL,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    deleted_at INTEGER
 );
 
 CREATE INDEX routine_run_step_run ON routine_run_step(run_id, position);
@@ -35,4 +37,18 @@ UPDATE routine_run_step SET state = :state, done_at = :doneAt, updated_at = :upd
 WHERE id = :id;
 
 maxPosition:
-SELECT coalesce(max(position), -1) FROM routine_run_step WHERE run_id = ?;
+SELECT coalesce(max(position), -1) FROM routine_run_step WHERE run_id = ? AND deleted_at IS NULL;
+
+setPosition:
+UPDATE routine_run_step SET position = :position, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setDeleted:
+UPDATE routine_run_step SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setContent:
+UPDATE routine_run_step SET
+    title = :title, requirement = :requirement, minutes = :minutes, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setStepId:
+UPDATE routine_run_step SET step_id = :stepId, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

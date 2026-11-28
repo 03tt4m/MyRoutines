@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.routines.data
 
+import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
 import it.matteopinna.myroutines.feature.routines.domain.RunRepository
 import it.matteopinna.myroutines.notifications.domain.AnchorOccurrence
@@ -14,14 +15,17 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 /**
- * The days a routine is planned on, at its preferred time. A day that already has a run (done,
- * running or skipped) does not ring: there is nothing left to remind.
+ * The days a routine is due (schedule or a firing trigger), at its preferred time. A day that already has
+ * a run (done, running or skipped) does not ring: there is nothing left to remind.
  */
 internal class RoutineReminderSource(
     private val routines: RoutineRepository,
     private val runs: RunRepository,
+    private val clock: Clock,
 ) : ReminderSource {
     override val type = ReminderTargetType.ROUTINE
 
@@ -29,16 +33,26 @@ internal class RoutineReminderSource(
 
     override suspend fun occurrences(ids: Set<String>, from: LocalDate, to: LocalDate): List<AnchorOccurrence> {
         val zone = TimeZone.currentSystemDefault()
-        val wanted = routines.observeAll().first().filter { it.id in ids && it.days.isNotEmpty() }
+        val wanted = routines.observeAll().first().filter { it.id in ids }
         if (wanted.isEmpty()) return emptyList()
         val handled = runs.observeSince(from).first().mapTo(mutableSetOf()) { it.routineId to it.day }
+        val now = clock.now().toLocalDateTime(zone).time
         return generateSequence(from) { it.plus(1, DateTimeUnit.DAY) }
             .takeWhile { it <= to }
             .flatMap { day ->
+                val completed =
+                    handled.mapNotNullTo(mutableSetOf()) { (id, runDay) ->
+                        id.takeIf {
+                            runDay ==
+                                day
+                        }
+                    }
+                val context = RoutineTriggerContext(now = now, completedRoutineIds = completed)
                 wanted
                     .asSequence()
-                    .filter { it.isPlannedOn(day.dayOfWeek) && (it.id to day) !in handled }
-                    .map { AnchorOccurrence(it.id, ReminderAnchor.START, day, it.preferredTime, zone, it.title) }
+                    .filter { routine ->
+                        routine.isDueOn(day, context) && (routine.id to day) !in handled
+                    }.map { AnchorOccurrence(it.id, ReminderAnchor.START, day, it.preferredTime, zone, it.title) }
             }.toList()
     }
 }

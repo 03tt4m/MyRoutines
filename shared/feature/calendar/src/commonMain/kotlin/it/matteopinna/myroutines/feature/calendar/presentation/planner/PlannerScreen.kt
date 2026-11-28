@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
@@ -137,6 +138,8 @@ fun PlannerScreen(
     onOpenTask: (String) -> Unit,
     onOpenCalendar: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenRun: (String) -> Unit = {},
+    onOpenRoutines: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<PlannerViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -146,6 +149,7 @@ fun PlannerScreen(
     val openItem: (CalendarItem) -> Unit = { item ->
         when (val ref = item.ref) {
             is ItemRef.Task -> onOpenTask(ref.id)
+            is ItemRef.Routine -> onOpenRoutines()
             else -> onOpenCalendar()
         }
     }
@@ -156,7 +160,7 @@ fun PlannerScreen(
             PageHeader(title = title)
             val current = state
             if (current != null) {
-                DayBar(current, viewModel)
+                DayBar(current, viewModel::goToday, { viewModel.shiftDay(-1) }, { viewModel.shiftDay(1) })
                 ProfileRow(current.profile, viewModel::setProfile, onEditAvailability = { editingAvailability = true })
                 SituationRow(current.situation, viewModel::setSituation)
                 Summary(
@@ -164,6 +168,12 @@ fun PlannerScreen(
                     onApply = viewModel::apply,
                     onApplyReplanning = viewModel::applyReplanning,
                     onDismissReplanning = viewModel::dismissReplanning,
+                    onSelectRoutineVariant = viewModel::selectRoutineVariant,
+                    onStartRoutine = { routineId, variant ->
+                        viewModel.startRoutine(routineId, variant, onOpenRun)
+                    },
+                    onResumeRun = onOpenRun,
+                    onOpenRoutines = onOpenRoutines,
                 )
                 if (!twoPanes) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -228,16 +238,16 @@ fun PlannerScreen(
 }
 
 @Composable
-private fun DayBar(state: PlannerUiState, viewModel: PlannerViewModel) {
+private fun DayBar(state: PlannerUiState, onToday: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(onClick = viewModel::goToday) { Text(stringResource(Res.string.go_today)) }
-        IconButton(onClick = { viewModel.shiftDay(-1) }) {
+        OutlinedButton(onClick = onToday) { Text(stringResource(Res.string.go_today)) }
+        IconButton(onClick = onPrev) {
             Icon(
                 Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
                 contentDescription = stringResource(Res.string.go_previous),
             )
         }
-        IconButton(onClick = { viewModel.shiftDay(1) }) {
+        IconButton(onClick = onNext) {
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = stringResource(Res.string.go_next))
         }
         Text(
@@ -277,6 +287,10 @@ private fun Summary(
     onApply: () -> Unit,
     onApplyReplanning: () -> Unit,
     onDismissReplanning: () -> Unit,
+    onSelectRoutineVariant: (String, RoutineVariant) -> Unit,
+    onStartRoutine: (String, RoutineVariant) -> Unit,
+    onResumeRun: (String) -> Unit,
+    onOpenRoutines: () -> Unit,
 ) {
     val plan = state.plan
     Column(
@@ -318,6 +332,14 @@ private fun Summary(
             if (state.replanning.isNotEmpty()) {
                 Replanning(state, onApplyReplanning, onDismissReplanning)
             }
+            RoutinePlannerPanel(
+                routines = state.routines,
+                isToday = state.day == state.today,
+                onSelectVariant = onSelectRoutineVariant,
+                onStartRoutine = onStartRoutine,
+                onResumeRun = onResumeRun,
+                onOpenRoutines = onOpenRoutines,
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = onApply, enabled = !state.saved) {
                     Text(stringResource(if (state.saved) Res.string.planner_applied else Res.string.planner_apply))

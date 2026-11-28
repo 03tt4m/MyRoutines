@@ -19,7 +19,8 @@ CREATE TABLE routine_run (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    template_version INTEGER
 );
 
 CREATE INDEX routine_run_routine ON routine_run(routine_id, day);
@@ -38,8 +39,8 @@ selectById:
 SELECT * FROM routine_run WHERE id = ?;
 
 insert:
-INSERT INTO routine_run(id, routine_id, title, variant, source, day, state, started_at, ended_at, device_id, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO routine_run(id, routine_id, title, variant, source, day, state, started_at, ended_at, device_id, created_at, updated_at, template_version)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 setPaused:
 UPDATE routine_run SET state = 'PAUSED', paused_at = :pausedAt, updated_at = :updatedAt, version = version + 1
@@ -60,3 +61,11 @@ UPDATE routine_run SET updated_at = :updatedAt, version = version + 1 WHERE id =
 
 selectDays:
 SELECT routine_id, day, state FROM routine_run WHERE day >= :from AND day <= :to AND deleted_at IS NULL;
+
+setVariant:
+UPDATE routine_run SET variant = :variant, template_version = :templateVersion, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setTemplateVersion:
+UPDATE routine_run SET template_version = :templateVersion, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;

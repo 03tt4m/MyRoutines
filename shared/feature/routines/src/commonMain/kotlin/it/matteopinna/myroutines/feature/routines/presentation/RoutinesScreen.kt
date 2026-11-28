@@ -30,10 +30,12 @@ private val LIST_DETAIL_FROM = 1000.dp
 private val LIST_MAX_WIDTH = 580.dp
 private const val EDIT = "edit:"
 private const val RUN = "run:"
+private const val HISTORY = "history:"
 
 /**
  * Routines: list on the left, editor or run on the right on wide windows. On phones the editor or
- * the run replaces the list, and back returns to it. [openRunId] comes from Oggi.
+ * the run replaces the list, and back returns to it. The history of a routine opens from its editor.
+ * [openRunId] comes from Oggi.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -62,11 +64,22 @@ fun RoutinesScreen(
                 RunView(runId = current.removePrefix(RUN), onClose = close)
             }
 
+            current.startsWith(HISTORY) -> {
+                val routineId = current.removePrefix(HISTORY)
+                RoutineHistory(
+                    routineId = routineId,
+                    onClose = { selection = EDIT + routineId },
+                    onOpenRun = { selection = RUN + it },
+                )
+            }
+
             else -> {
                 RoutineEditor(
                     routineId = current.removePrefix(EDIT),
                     onClose = close,
                     onSaved = { selection = EDIT + it },
+                    onHistory = { selection = HISTORY + it },
+                    onDuplicated = { selection = EDIT + it },
                 )
             }
         }

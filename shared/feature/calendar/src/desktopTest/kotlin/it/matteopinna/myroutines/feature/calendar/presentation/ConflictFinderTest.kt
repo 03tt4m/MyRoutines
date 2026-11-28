@@ -58,7 +58,7 @@ class ConflictFinderTest {
     private val events =
         SqlEventRepository(database, outbox, ids, clock, dispatchers, ActivityLedger(database, outbox, ids, clock))
     private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
-    private val feed = SqlCalendarFeed(database, dispatchers, google)
+    private val feed = SqlCalendarFeed(database, dispatchers, google, clock)
     private val planner = FixedPlanner()
     private val finder = ConflictFinder(events, feed, planner)
 
@@ -156,6 +156,17 @@ private class FixedPlanner : PlannerSource {
     override fun observeAvailability(profile: DayProfile): Flow<Availability> = flowOf(profile.defaults)
 
     override suspend fun setAvailability(profile: DayProfile, availability: Availability) = Unit
+
+    override fun observeRoutineVariants(day: LocalDate) =
+        flowOf(
+            emptyMap<String, it.matteopinna.myroutines.core.routine.RoutineVariant>(),
+        )
+
+    override suspend fun setRoutineVariant(
+        day: LocalDate,
+        routineId: String,
+        variant: it.matteopinna.myroutines.core.routine.RoutineVariant?,
+    ) = Unit
 
     override suspend fun reschedule(moves: Map<String, LocalDate>): Outcome<Unit> = Outcome.Success(Unit)
 }

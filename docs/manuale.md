@@ -129,6 +129,7 @@ Comandi principali:
 - Tipo di giornata: Normale, Studio, Allenamento, Libera, Recupero, Poco tempo, In viaggio.
 - Come stai e dove sei: l'energia che hai oggi (Poca, Media, Molta; un secondo tocco la toglie) e, da Dove sei, uno o più posti in cui puoi stare (Casa, Università, Palestra, Biblioteca, Al computer, Al telefono, Online, Senza rete). Vale solo per il giorno scelto. Finché non indichi nulla il Planner non ne tiene conto.
 - Disponibilità: dalle ... alle ..., quanto riempire il tempo libero in percentuale, margine tra un impegno e l'altro, durata da usare se manca la stima.
+- Routine del giorno: se hai routine in programma (o già avviate oggi), il Planner mostra la sezione **Routine del giorno** e può suggerire una variante diversa da quella predefinita (**Breve**, **Standard** o **Completa**) spiegando il motivo (per esempio giornata in sovraccarico, poca energia, profilo Recupero/Poco tempo/In viaggio, oppure molta energia e profilo Studio o Allenamento con tempo libero a disposizione). Le durate usano la durata abituale quando ci sono abbastanza esecuzioni passate, altrimenti la stima dei passi. Scegliendo una variante diversa per quel giorno, la durata della routine nella timeline del Planner si aggiorna subito per liberare o riservare tempo senza cambiare il modello della routine; nel Planner di oggi puoi anche avviare o riprendere la routine nella variante scelta.
 - Non oggi lascia fuori un'attività dal piano del giorno (compare sotto Lasciate fuori oggi), Rimetti la riporta dentro.
 - Metti nel calendario trasforma il piano in blocchi del calendario. Se è già stato fatto lo stato diventa Già nel calendario.
 - Un giorno passato non si ripianifica: il piano resta com'era.
@@ -235,7 +236,7 @@ Campi personalizzati. Sono informazioni tue da aggiungere a ogni attività o a o
 
 Modelli. Un modello copia un'attività per rifarla uguale quando serve. Nell'editor dell'attività tocca i tre puntini, Salva come modello, e dagli un nome. Il modello tiene priorità, durata, posto ed energia, categoria, progetto, tag, checklist, sotto-attività ancora aperte, ripetizione, promemoria e campi personalizzati. Le date diventano giorni da oggi: un'attività con scadenza tra tre giorni dà, ogni volta che usi il modello, una scadenza tre giorni dopo quel giorno; una data già passata diventa il giorno stesso. In Impostazioni > Modelli e campi puoi creare da zero un modello di attività senza crearne prima una: imposta titolo, note, priorità, importanza, urgenza, contesto, energia, stima, date relative, checklist, sotto-attività e valori dei campi personalizzati. I campi calcolati si aggiornano in base ai valori inseriti. Le date partono dal giorno in cui usi il modello. In Attività, Da modello (compare quando hai almeno un modello) crea l'attività e la apre; se stai guardando un progetto, l'attività entra in quel progetto. Cambiare l'attività dopo non cambia il modello, e le attività create restano indipendenti. I modelli si rinominano e si eliminano in Impostazioni > Modelli e campi.
 
-Dipendenze. Un'attività può aspettarne altre: Obbligatoria (il Planner aspetta che sia finita), Consigliata (te lo ricorda), Facoltativa (solo un promemoria). Con più dipendenze obbligatorie scegli Tutte (AND), come impostazione iniziale, oppure Almeno una (OR). Le consigliate continuano a mostrare l'avviso anche con OR. Le attività bloccate lo dicono nell'elenco; con OR viene indicato che basta finirne una. Completarle in anticipo chiede conferma, con un motivo facoltativo. Le dipendenze circolari vengono rifiutate. Le nuove occorrenze di un'attività ricorrente riprendono le stesse dipendenze e la scelta AND/OR.
+Dipendenze. Un'attività può aspettarne altre: Obbligatoria (il Planner aspetta che sia finita), Consigliata (te lo ricorda), Facoltativa (solo un promemoria). Con più dipendenze obbligatorie scegli Tutte (AND), come impostazione iniziale, oppure Almeno una (OR). Le consigliate continuano a mostrare l'avviso anche con OR. Le attività bloccate lo dicono nell'elenco; con OR viene indicato che basta finirne una. Completarle in anticipo chiede conferma, con un motivo facoltativo. Le dipendenze circolari vengono rifiutate. Le nuove occorrenze di un'attività ricorrente riprendono le stesse dipendenze e la scelta AND/OR. Puoi anche creare **gruppi annidati** (per esempio "A e (B o C)") con **Trasforma in gruppi**, e **regole condizionali** ("Se un'altra attività è in un certo stato") con **Aggiungi regola**; il Planner esclude l'attività quando il gruppo non è soddisfatto.
 
 Attività in ritardo. Come comportarsi lo scegli in Impostazioni > Attività in ritardo: Solo segnate, Proponi di spostarle, Spostale da sole.
 
@@ -301,7 +302,7 @@ Nella scheda di un obiettivo:
 - Storico: cambi di obiettivo, scadenza e stato.
 - Altre azioni: Metti in pausa, Riprendi, Segna come completato, Abbandona, Archivia, Riattiva, Personalizza la scheda, Elimina. Eliminare toglie anche tappe e progressi; per conservarli usa Archivia.
 
-Personalizza la scheda sceglie quali sezioni vedere sotto Progressi e in che ordine: frecce per spostarle, interruttore per mostrarle o nasconderle. Completa mostra tutto; Essenziale lascia solo Previsione, Sotto-obiettivi e Tappe. La scelta vale per tutti gli obiettivi e arriva anche sugli altri dispositivi collegati. Progressi resta sempre in cima, e una sezione che non serve a un tipo di obiettivo lì non compare comunque (per esempio Previsione negli insiemi).
+Personalizza la scheda sceglie quali sezioni vedere sotto Progressi e in che ordine: frecce per spostarle, interruttore per mostrarle o nasconderle. Completa mostra tutto; Essenziale lascia solo Previsione, Sotto-obiettivi e Tappe. La scelta vale per tutti gli obiettivi e arriva anche sugli altri dispositivi collegati. Progressi resta sempre in cima, e una sezione che non serve a un tipo di obiettivo lì non compare comunque (per esempio Previsione negli insiemi). La sezione Note mostra le note dell'obiettivo, se ci sono. Le modifiche valgono per il singolo obiettivo; con **Applica a tutti gli obiettivi** diventano la base per tutti, e **Ripristina predefinita** riporta questo obiettivo alla base.
 
 ### 4.7 Calendario
 
@@ -362,20 +363,28 @@ Una routine è una sequenza di passi che ripeti, per esempio la mattina, lo stud
 
 Creare e modificare (Nuova routine):
 - Nome, Tipo (Mattina, Sera, Studio, Allenamento, Preparazione, Revisione, Lavoro, Abitudine, Checklist, Altro).
-- Giorni: solo quando la avvii, ogni giorno, nei giorni feriali, nel fine settimana, oppure giorni scelti. Orario indicativo facoltativo.
-- Varianti: Breve, Standard, Completa. Per ogni passo scegli in quali varianti compare e se è Facoltativo. Variante di solito imposta quella predefinita.
+- Quando: Giorni della settimana (scegli i giorni e ogni quante settimane: ogni settimana, ogni 2 settimane e così via, contate dalla data che indichi), Ogni tot giorni (per esempio ogni 3 giorni a partire da una data) oppure Solo a mano. Eccezioni: aggiungi i giorni in cui la routine non è in programma, per esempio una vacanza; si tolgono toccandoli. Orario indicativo facoltativo.
+- Varianti: Breve, Standard, Completa. Per ogni passo scegli in quali varianti compare e se è Obbligatorio, Consigliato o Facoltativo. Un passo consigliato si può saltare e non impedisce di completare la routine, ma l'app lo mette in evidenza. Variante di solito imposta quella predefinita.
+- Quando conta come fatta: Passi obbligatori (tutti fatti), Tempo (almeno i minuti che scegli, pause escluse), Passi e tempo (tutte e due), oppure Quando la termino.
+- Serie: Giorni saltati tollerati di fila (con 1, un giorno in programma mancato non interrompe la serie; due di fila sì) e Volte a settimana, se vuoi contare le settimane di fila in cui la fai almeno quel numero di volte, anche fuori programma.
+- Trigger: oltre ai giorni, la routine può essere dovuta quando una condizione è vera. Aggiungi un trigger e scegli come combinare le condizioni (Tutte/AND oppure Almeno una/OR): Tipo di giornata (Normale, Studio, Allenamento, Libera, Recupero, Poco tempo, In viaggio), Energia (Poca, Media, Molta), Orario (dalle ore che scegli in poi) oppure Completamento di un'altra routine. Nel Planner la routine compare quando la condizione è vera; nel Calendario e nei promemori contano l'orario e il completamento (tipo di giornata ed energia li valuta il Planner). Il modello della routine non cambia.
 - Passi e fasi: le fasi raggruppano i passi che le seguono. Si riordinano con Sposta su e Sposta giù.
-- Le modifiche valgono per le prossime esecuzioni, non per quelle già fatte.
+- Le modifiche valgono per le prossime esecuzioni, non per quelle già fatte. Se una routine è in corso quando cambi il modello, l'esecuzione te lo dice e ti chiede se aggiornare i passi ancora da fare o tenerla com'è.
+- Duplica crea una copia indipendente, con gli stessi passi e le stesse impostazioni ma senza storico né promemoria. Storico apre le esecuzioni passate della routine.
 
 Eseguire:
 - Avvia (con la scelta della variante), oppure Riprendi se è già in corso. In Oggi trovi le routine del giorno.
 - Modalità Guidata (un passo alla volta) o Lista (tutti i passi insieme).
-- Per ogni passo: Fatto o Salta. Se sfori la stima l'app ti dice di prenderti il tempo che serve. Si può aggiungere un passo valido solo per questa volta.
+- Per ogni passo: Fatto o Salta (Salta solo per i passi consigliati e facoltativi). Se sfori la stima l'app ti dice di prenderti il tempo che serve. Si può aggiungere un passo valido solo per questa volta.
+- In Lista sposti un passo su o giù e lo togli con la crocetta (non quelli già fatti). Sotto il nome cambi variante anche a metà: i passi già fatti o saltati restano, gli altri seguono la nuova variante.
+- Queste modifiche restano in questa esecuzione. Salva nel modello le porta nel modello per le prossime volte: ordine, nomi, passi aggiunti (in tutte le varianti) e passi tolti; i passi delle altre varianti restano come sono.
 - Pausa e Riprendi fermano il tempo.
-- Termina: se mancano passi obbligatori, la routine conta come fatta in parte. Interrompi chiude l'esecuzione e il tempo già speso va nel registro come interrotto, senza contare per la serie.
+- Termina: l'app ti dice se la routine conta come completata o fatta in parte secondo la regola scelta, e cosa manca (passi obbligatori, tempo). Interrompi chiude l'esecuzione e il tempo già speso va nel registro come interrotto, senza contare per la serie.
 - Salta oggi toglie la routine dal programma della giornata.
 
-Statistiche in scheda: Serie (giorni consecutivi), record, quante volte negli ultimi 7 giorni. Eliminare una routine non cancella lo storico.
+Statistiche in scheda: Serie (giorni in programma consecutivi, con la tolleranza scelta), record, quante volte negli ultimi 7 giorni oppure, con un obiettivo settimanale, le volte di questa settimana e le settimane di fila. Dopo almeno tre esecuzioni completate compare anche quanto dura di solito.
+
+Storico (dall'editor della routine): negli ultimi 30 giorni quanto l'hai fatta nei giorni in programma, serie e record, durata media, interruzioni e varianti usate; sotto, le esecuzioni con data, esito, variante, durata, passi fatti, note e se era fuori programma. Toccane una per vedere i passi. Eliminare una routine non cancella lo storico.
 
 ### 4.10 Statistiche
 
