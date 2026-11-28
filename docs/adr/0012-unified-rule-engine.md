@@ -41,7 +41,7 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 ## Wiring del contesto (incremento 9e)
 
 - `shared/core` aggiunge `RuleContextProvider` (`places()`/`calendarDays()`, default vuoto) e `EmptyRuleContextProvider`. `DependencyEvaluator.isSatisfied/isBlocked/needsConfirmation` e `TaskRecurrences` (costruttore) accettano il provider e lo fondono nel `RuleContext`. Così `PlaceIs`/`CalendarEventOn` sono valutabili anche da ricorrenze/dipendenze: restano false finché non c'è una fonte reale (il Planner ha la sua; i consumer data-layer usano il default vuoto). Test `RecurrenceAndDependencyTest.recurrenceWithPlaceConditionFollowsTheContextProvider`.
-- Fonte reale (parte): `SqlRuleContextProvider` (tasks/data) legge i giorni con evento da `calendar_event` (`selectInRange`, finestra ±90g) ed è cablato in DI come `RuleContextProvider` per `TaskRecurrences`. I luoghi restano vuoti (il Planner li tiene in un `KeyValueStore` asincrono): `PlaceIs` non holding nel data-layer finché non si introduce uno snapshot. Test `sqlContextProviderReadsEventDaysFromTheCalendar`.
+- Fonte reale: `SqlRuleContextProvider` (tasks/data) legge i giorni con evento da `calendar_event` (`selectInRange`, finestra ±90g) e i luoghi dallo snapshot di `planner.contexts.<oggi>` (raccolto in un `@Volatile` da un collector su `AppDispatchers.io`); è cablato in DI come `RuleContextProvider` per `TaskRecurrences`. Ora `CalendarEventOn` e `PlaceIs` funzionano per le ricorrenze. Limite: lo snapshot luoghi segue il giorno corrente e si aggiorna ai cambi dello store; un cambio data a mezzanotte è raccolto alla sottoscrizione successiva. Test `sqlContextProviderReadsEventDaysFromTheCalendar`, `sqlContextProviderReadsPlacesFromThePlannerSituation`.
 
 ## Rimandato
 

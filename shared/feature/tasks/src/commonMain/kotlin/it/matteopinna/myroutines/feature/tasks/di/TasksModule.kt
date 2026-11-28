@@ -56,7 +56,7 @@ import org.koin.dsl.module
 val tasksModule =
     module {
         single<InboxRepository> { SqlInboxRepository(get(), get(), get(), get(), get()) }
-        single<RuleContextProvider> { SqlRuleContextProvider(get(), get()) }
+        single<RuleContextProvider> { SqlRuleContextProvider(get(), get(), get(), get()) }
         single { TaskRecurrences(get(), get(), get(), get(), get()) }
         single<ReminderCopier> { RepositoryReminderCopier(get()) }
         single { SqlTaskRepository(get(), get(), get(), get(), get(), get(), get()) }
