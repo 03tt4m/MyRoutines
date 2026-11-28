@@ -142,19 +142,23 @@ data class CalendarEvent(
             }
 
             recurrence.weekdayOrdinal != null &&
-                (recurrence.frequency != Frequency.MONTHLY ||
-                    recurrence.days.size != 1 ||
-                    recurrence.weekdayOrdinal !in -5..5 ||
-                    recurrence.weekdayOrdinal == 0) -> {
+                (
+                    recurrence.frequency != Frequency.MONTHLY ||
+                        recurrence.days.size != 1 ||
+                        recurrence.weekdayOrdinal !in -5..5 ||
+                        recurrence.weekdayOrdinal == 0
+                ) -> {
                 AppError.Validation("weekdayOrdinal", "Unsupported monthly weekday")
             }
 
             recurrence.bySetPosition != null &&
-                (recurrence.frequency != Frequency.MONTHLY ||
-                    recurrence.days.isEmpty() ||
-                    recurrence.bySetPosition !in -5..5 ||
-                    recurrence.bySetPosition == 0 ||
-                    recurrence.weekdayOrdinal != null) -> {
+                (
+                    recurrence.frequency != Frequency.MONTHLY ||
+                        recurrence.days.isEmpty() ||
+                        recurrence.bySetPosition !in -5..5 ||
+                        recurrence.bySetPosition == 0 ||
+                        recurrence.weekdayOrdinal != null
+                ) -> {
                 AppError.Validation("bySetPosition", "Unsupported monthly position")
             }
 
@@ -217,14 +221,19 @@ data class CalendarEvent(
                         val year = index / 12
                         val month = index % 12 + 1
                         when {
-                            recurrence.weekdayOrdinal != null ->
+                            recurrence.weekdayOrdinal != null -> {
                                 ordinalWeekday(year, month, recurrence.days.single(), recurrence.weekdayOrdinal)
-                            recurrence.bySetPosition != null ->
+                            }
+
+                            recurrence.bySetPosition != null -> {
                                 positionedWeekday(year, month, recurrence.days, recurrence.bySetPosition)
-                            else -> dateOrNull(year, month, startDate.day)
+                            }
+
+                            else -> {
+                                dateOrNull(year, month, startDate.day)
+                            }
                         }
-                    }
-                    .takeWhile { it <= last }
+                    }.takeWhile { it <= last }
             }
 
             Frequency.YEARLY -> {

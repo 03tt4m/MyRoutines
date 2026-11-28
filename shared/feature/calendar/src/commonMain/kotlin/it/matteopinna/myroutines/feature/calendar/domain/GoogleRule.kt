@@ -48,11 +48,13 @@ object GoogleRule {
         if (frequency == Frequency.MONTHLY && values["BYMONTHDAY"] != null && byDay != null) return null
         if (frequency == Frequency.MONTHLY && days != null && ordinal == null && bySetPosition == null) return null
         if (bySetPosition != null &&
-            (frequency != Frequency.MONTHLY ||
-                days.isNullOrEmpty() ||
-                bySetPosition !in -5..5 ||
-                bySetPosition == 0 ||
-                ordinal != null)
+            (
+                frequency != Frequency.MONTHLY ||
+                    days.isNullOrEmpty() ||
+                    bySetPosition !in -5..5 ||
+                    bySetPosition == 0 ||
+                    ordinal != null
+            )
         ) {
             return null
         }
@@ -111,19 +113,23 @@ object GoogleRule {
             }
         }
 
-    private data class ByDay(val days: Set<DayOfWeek>, val ordinal: Int?)
+    private data class ByDay(
+        val days: Set<DayOfWeek>,
+        val ordinal: Int?,
+    )
 
     private fun parseDays(value: String): ByDay? {
         val tokens = value.split(',')
         if (tokens.isEmpty()) return null
-        val parsed = tokens.map { token ->
-            val code = token.takeLast(2)
-            val day = DAYS[code] ?: return null
-            val ordinalText = token.dropLast(2)
-            val ordinal = ordinalText.takeIf { it.isNotEmpty() }?.toIntOrNull()
-            if (ordinalText.isNotEmpty() && (ordinal == null || ordinal !in -5..5 || ordinal == 0)) return null
-            day to ordinal
-        }
+        val parsed =
+            tokens.map { token ->
+                val code = token.takeLast(2)
+                val day = DAYS[code] ?: return null
+                val ordinalText = token.dropLast(2)
+                val ordinal = ordinalText.takeIf { it.isNotEmpty() }?.toIntOrNull()
+                if (ordinalText.isNotEmpty() && (ordinal == null || ordinal !in -5..5 || ordinal == 0)) return null
+                day to ordinal
+            }
         if (parsed.map { it.second }.distinct().size > 1) return null
         val ordinal = parsed.first().second
         if (ordinal != null && parsed.size != 1) return null

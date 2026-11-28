@@ -493,7 +493,10 @@ class EventCopiesTest {
             ).shouldCopy(classified),
         )
         assertFalse(CopyRulePreferences().shouldCopy(classified.copy(projectIds = emptySet()), fallback = false))
-        assertEquals(categoryRules, CopyRulePreferences.decode(CopyRulePreferences(categories = categoryRules).encode()).categories)
+        assertEquals(
+            categoryRules,
+            CopyRulePreferences.decode(CopyRulePreferences(categories = categoryRules).encode()).categories,
+        )
     }
 }
 

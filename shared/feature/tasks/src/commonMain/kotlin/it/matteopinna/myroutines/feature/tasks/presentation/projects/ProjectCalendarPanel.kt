@@ -48,21 +48,21 @@ import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.projectMonth
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.calendar_all_day
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_day_count
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_day_empty
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_due
+import it.matteopinna.myroutines.feature.tasks.resources.calendar_event_unlink
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_events
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_events_link
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_events_none
-import it.matteopinna.myroutines.feature.tasks.resources.calendar_all_day
-import it.matteopinna.myroutines.feature.tasks.resources.calendar_event_unlink
-import it.matteopinna.myroutines.feature.tasks.resources.calendar_source_google
-import it.matteopinna.myroutines.feature.tasks.resources.close
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_milestone
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_next_month
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_planned
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_previous_month
+import it.matteopinna.myroutines.feature.tasks.resources.calendar_source_google
 import it.matteopinna.myroutines.feature.tasks.resources.calendar_this_month
+import it.matteopinna.myroutines.feature.tasks.resources.close
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -182,7 +182,10 @@ internal fun ProjectCalendarPanel(
                 Column(Modifier.weight(1f)) {
                     Text(event.title, style = MaterialTheme.typography.bodyLarge)
                     if (event.reference.source == ProjectCalendarSource.GOOGLE) {
-                        Text(stringResource(Res.string.calendar_source_google), style = MaterialTheme.typography.labelSmall)
+                        Text(
+                            stringResource(Res.string.calendar_source_google),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
                     }
                 }
                 TextButton(onClick = { onUnlinkEvent(event.reference) }) {

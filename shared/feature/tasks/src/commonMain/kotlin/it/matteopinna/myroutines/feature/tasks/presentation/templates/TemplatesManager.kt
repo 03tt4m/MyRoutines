@@ -50,9 +50,9 @@ import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
 import it.matteopinna.myroutines.feature.tasks.domain.LinkTarget
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
+import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
-import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
@@ -97,9 +97,9 @@ import it.matteopinna.myroutines.feature.tasks.resources.save
 import it.matteopinna.myroutines.feature.tasks.resources.template_create_from_scratch
 import it.matteopinna.myroutines.feature.tasks.resources.template_delete_text
 import it.matteopinna.myroutines.feature.tasks.resources.template_delete_title
-import it.matteopinna.myroutines.feature.tasks.resources.template_error_title
 import it.matteopinna.myroutines.feature.tasks.resources.template_edit
 import it.matteopinna.myroutines.feature.tasks.resources.template_error_name
+import it.matteopinna.myroutines.feature.tasks.resources.template_error_title
 import it.matteopinna.myroutines.feature.tasks.resources.template_new_task
 import it.matteopinna.myroutines.feature.tasks.resources.templates_empty
 import it.matteopinna.myroutines.feature.tasks.resources.templates_projects
@@ -110,10 +110,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
 
 class TemplatesViewModel(
     private val fields: CustomFieldRepository,
@@ -167,7 +167,10 @@ class TemplatesViewModel(
     ) {
         viewModelScope.launch {
             when (val outcome = templates.createTaskFromScratch(name, description, content)) {
-                is Outcome.Success -> onSaved()
+                is Outcome.Success -> {
+                    onSaved()
+                }
+
                 is Outcome.Failure -> {
                     val validation = outcome.error as? AppError.Validation
                     if (validation?.field == "title") {
@@ -188,7 +191,10 @@ class TemplatesViewModel(
     ) {
         viewModelScope.launch {
             when (val outcome = templates.createProjectFromScratch(name, description, content)) {
-                is Outcome.Success -> onSaved()
+                is Outcome.Success -> {
+                    onSaved()
+                }
+
                 is Outcome.Failure -> {
                     val validation = outcome.error as? AppError.Validation
                     if (validation?.field == "name") {

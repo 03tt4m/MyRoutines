@@ -364,7 +364,13 @@ class TemplatesAndFieldsTest {
             val doubledPagesField =
                 ok(
                     fields.saveField(
-                        CustomField("", FieldScope.TASK, "Pagine doppie", FieldKind.CALCULATED, formula = "{Pagine} * 2"),
+                        CustomField(
+                            "",
+                            FieldScope.TASK,
+                            "Pagine doppie",
+                            FieldKind.CALCULATED,
+                            formula = "{Pagine} * 2",
+                        ),
                     ),
                 )
             val templateId =
@@ -430,7 +436,13 @@ class TemplatesAndFieldsTest {
             val annualField =
                 ok(
                     fields.saveField(
-                        CustomField("", FieldScope.PROJECT, "Budget annuo", FieldKind.CALCULATED, formula = "{Budget} * 12"),
+                        CustomField(
+                            "",
+                            FieldScope.PROJECT,
+                            "Budget annuo",
+                            FieldKind.CALCULATED,
+                            formula = "{Budget} * 12",
+                        ),
                     ),
                 )
             val templateId =

@@ -21,8 +21,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
-import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventImportRepository
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventImportRepository
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.daysFromBits
 import it.matteopinna.myroutines.feature.calendar.domain.toBits
@@ -50,7 +50,8 @@ internal class SqlEventRepository(
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
     private val ledger: ActivityLedger,
-) : EventRepository, GoogleEventImportRepository {
+) : EventRepository,
+    GoogleEventImportRepository {
     private val events = database.calendarEventQueries
     private val google = database.googleCalendarQueries
 

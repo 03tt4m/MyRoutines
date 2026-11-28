@@ -51,11 +51,11 @@ import it.matteopinna.myroutines.feature.tasks.resources.deps_kind_OPTIONAL
 import it.matteopinna.myroutines.feature.tasks.resources.deps_kind_RECOMMENDED
 import it.matteopinna.myroutines.feature.tasks.resources.deps_kind_STRICT
 import it.matteopinna.myroutines.feature.tasks.resources.deps_kind_hint
+import it.matteopinna.myroutines.feature.tasks.resources.deps_needed_by
 import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_and
 import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_hint_or
 import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_or
 import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_title
-import it.matteopinna.myroutines.feature.tasks.resources.deps_needed_by
 import it.matteopinna.myroutines.feature.tasks.resources.deps_pick_empty
 import it.matteopinna.myroutines.feature.tasks.resources.deps_pick_search
 import it.matteopinna.myroutines.feature.tasks.resources.deps_pick_title

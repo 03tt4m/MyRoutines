@@ -179,7 +179,11 @@ class RecurrenceAndDependencyTest {
                 RecurrenceRule(RepeatFrequency.DAILY, anchor = RepeatAnchor.COMPLETION, horizonDays = 5),
             )
             tasks.setState(id, TaskState.COMPLETED)
-            val recurrenceId = database.taskQueries.selectById(id).executeAsOne().recurrence_id!!
+            val recurrenceId =
+                database.taskQueries
+                    .selectById(id)
+                    .executeAsOne()
+                    .recurrence_id!!
             val initial = database.taskQueries.selectOccurrences(recurrenceId).executeAsList()
             val edited = initial.single { it.occurrence_date == "2026-11-26" }
             val replacedIds =
@@ -198,7 +202,14 @@ class RecurrenceAndDependencyTest {
             tasks.setState(nov24.id, TaskState.COMPLETED)
 
             val active = database.taskQueries.selectOccurrences(recurrenceId).executeAsList()
-            assertTrue(replacedIds.all { database.taskQueries.selectById(it).executeAsOne().deleted_at != null })
+            assertTrue(
+                replacedIds.all {
+                    database.taskQueries
+                        .selectById(it)
+                        .executeAsOne()
+                        .deleted_at != null
+                },
+            )
             val pending = database.syncOutboxQueries.selectSendable(10_000L).executeAsList()
             assertTrue(
                 replacedIds.all { id ->
@@ -210,7 +221,13 @@ class RecurrenceAndDependencyTest {
                 active.mapNotNull { it.occurrence_date?.let(LocalDate::parse) }.sorted(),
             )
             assertEquals(active.size, active.map { it.occurrence_date }.distinct().size)
-            assertEquals(2L, database.taskQueries.selectById(edited.id).executeAsOne().version)
+            assertEquals(
+                2L,
+                database.taskQueries
+                    .selectById(edited.id)
+                    .executeAsOne()
+                    .version,
+            )
             assertEquals("Taglio ritoccato", tasks.observeTask(edited.id).first()?.title)
             assertEquals(LocalDate(2026, 12, 1), tasks.observeTask(edited.id).first()?.dueDate)
             val row = database.taskRecurrenceQueries.selectById(recurrenceId).executeAsOne()
@@ -232,7 +249,11 @@ class RecurrenceAndDependencyTest {
                 ),
             )
             tasks.setState(id, TaskState.COMPLETED)
-            val recurrenceId = database.taskQueries.selectById(id).executeAsOne().recurrence_id!!
+            val recurrenceId =
+                database.taskQueries
+                    .selectById(id)
+                    .executeAsOne()
+                    .recurrence_id!!
             val first = open().single { it.dueDate == LocalDate(2026, 11, 24) }
             val oldNext = open().single { it.dueDate == LocalDate(2026, 11, 25) }
 
@@ -242,7 +263,12 @@ class RecurrenceAndDependencyTest {
             val active = database.taskQueries.selectOccurrences(recurrenceId).executeAsList()
             assertEquals(3L, row.generated)
             assertNull(row.next_date)
-            assertTrue(database.taskQueries.selectById(oldNext.id).executeAsOne().deleted_at != null)
+            assertTrue(
+                database.taskQueries
+                    .selectById(oldNext.id)
+                    .executeAsOne()
+                    .deleted_at != null,
+            )
             assertEquals(
                 listOf(LocalDate(2026, 11, 23), LocalDate(2026, 11, 24), LocalDate(2026, 11, 25)),
                 active.mapNotNull { it.occurrence_date?.let(LocalDate::parse) }.sorted(),
