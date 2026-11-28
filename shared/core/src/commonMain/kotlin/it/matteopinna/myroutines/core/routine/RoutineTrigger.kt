@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.core.rule.RuleEvaluator
 import it.matteopinna.myroutines.core.rule.RuleNode
+import it.matteopinna.myroutines.core.rule.RuleNodeCodec
 import it.matteopinna.myroutines.core.rule.RuleOperator
 import it.matteopinna.myroutines.core.work.Energy
 import kotlinx.datetime.LocalDate
@@ -121,20 +122,12 @@ data class RoutineTrigger(
     fun storedMode(): String = mode.name
 
     /**
-     * The conditions as stored in `routine.trigger_conditions`: entries joined by `;`, each `TYPE:argument`
-     * (profiles comma-separated). Empty means no trigger. Types: P profile, E energy, R routine, T time.
+     * The trigger as stored in `routine.trigger_conditions`: the unified [RuleNode] (JSON via
+     * [RuleNodeCodec]), empty when there is no trigger (ADR 0012). The flat condition list is converted to a
+     * single leaf or an AND/OR group.
      */
     fun storedConditions(): String =
-        conditions.joinToString(";") { condition ->
-            when (condition) {
-                is RoutineCondition.ProfileIs -> "P:" + condition.profiles.joinToString(",")
-                is RoutineCondition.EnergyIs -> "E:" + condition.energy.name
-                is RoutineCondition.RoutineCompleted -> "R:" + condition.routineId
-                is RoutineCondition.AfterTime -> "T:" + condition.time.toString()
-                is RoutineCondition.PlaceIs -> "H:" + condition.places.joinToString(",")
-                is RoutineCondition.CalendarEventOn -> "D:" + condition.day.toString()
-            }
-        }
+        RuleNodeCodec.encode(RuleNode.of(conditions.map(::toRuleCondition), mode.toRuleOperator()))
 
     companion object {
         /** A routine may not trigger on its own completion (a direct loop). */
@@ -145,60 +138,45 @@ data class RoutineTrigger(
                 null
             }
 
-        /** From the `routine` columns `trigger_mode` and `trigger_conditions`. */
+        /** From the `routine` columns `trigger_mode` and `trigger_conditions` (a serialized [RuleNode]). */
+        @Suppress("UNUSED_PARAMETER")
         fun fromStorage(mode: String?, conditions: String?): RoutineTrigger =
-            RoutineTrigger(
-                mode = TriggerMode.fromStorage(mode),
-                conditions =
-                    conditions
-                        .orEmpty()
-                        .split(';')
-                        .mapNotNull(::decodeCondition),
-            )
+            RuleNodeCodec.decode(conditions)?.toTrigger() ?: RoutineTrigger()
 
-        private fun decodeCondition(entry: String): RoutineCondition? {
-            val trimmed = entry.trim()
-            if (trimmed.isEmpty()) return null
-            val separator = trimmed.indexOf(':')
-            if (separator <= 0) return null
-            val type = trimmed.substring(0, separator)
-            val argument = trimmed.substring(separator + 1)
-            return when (type) {
-                "P" -> {
-                    argument
-                        .split(',')
-                        .mapNotNullTo(mutableSetOf()) { it.trim().takeIf(String::isNotEmpty) }
-                        .let { if (it.isEmpty()) null else RoutineCondition.ProfileIs(it) }
+        private fun RuleNode.toTrigger(): RoutineTrigger =
+            when (this) {
+                is RuleNode.Leaf -> {
+                    RoutineTrigger(TriggerMode.ALL, listOfNotNull(condition.toRoutineCondition()))
                 }
 
-                "E" -> {
-                    Energy.fromStorage(argument)?.let(RoutineCondition::EnergyIs)
+                is RuleNode.Group -> {
+                    RoutineTrigger(
+                        mode = operator.toTriggerMode(),
+                        conditions = children.mapNotNull { (it as? RuleNode.Leaf)?.condition?.toRoutineCondition() },
+                    )
                 }
 
-                "R" -> {
-                    argument.takeIf(String::isNotEmpty)?.let(RoutineCondition::RoutineCompleted)
-                }
-
-                "T" -> {
-                    runCatching { LocalTime.parse(argument) }.getOrNull()?.let(RoutineCondition::AfterTime)
-                }
-
-                "H" -> {
-                    argument
-                        .split(',')
-                        .mapNotNullTo(mutableSetOf()) { it.trim().takeIf(String::isNotEmpty) }
-                        .let { if (it.isEmpty()) null else RoutineCondition.PlaceIs(it) }
-                }
-
-                "D" -> {
-                    runCatching { LocalDate.parse(argument) }.getOrNull()?.let(RoutineCondition::CalendarEventOn)
-                }
-
-                else -> {
-                    null
+                is RuleNode.Not -> {
+                    RoutineTrigger()
                 }
             }
-        }
+
+        private fun RuleOperator.toTriggerMode(): TriggerMode =
+            when (this) {
+                RuleOperator.AND -> TriggerMode.ALL
+                RuleOperator.OR -> TriggerMode.ANY
+            }
+
+        private fun RuleCondition.toRoutineCondition(): RoutineCondition? =
+            when (this) {
+                is RuleCondition.ProfileIs -> RoutineCondition.ProfileIs(profiles)
+                is RuleCondition.EnergyIs -> RoutineCondition.EnergyIs(energy)
+                is RuleCondition.AfterTime -> RoutineCondition.AfterTime(time)
+                is RuleCondition.Completed -> RoutineCondition.RoutineCompleted(entityId)
+                is RuleCondition.PlaceIs -> RoutineCondition.PlaceIs(places)
+                is RuleCondition.CalendarEventOn -> RoutineCondition.CalendarEventOn(day)
+                is RuleCondition.StateIs, is RuleCondition.FieldIs, is RuleCondition.IsClosed -> null
+            }
     }
 }
 
