@@ -67,7 +67,7 @@ class PlannerViewModelTest {
     private val events =
         SqlEventRepository(database, outbox, ids, clock, dispatchers, ActivityLedger(database, outbox, ids, clock))
     private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
-    private val feed = SqlCalendarFeed(database, dispatchers, google)
+    private val feed = SqlCalendarFeed(database, dispatchers, google, clock)
     private val source = SqlPlannerSource(database, settings, dispatchers, TaskSync(database, outbox, clock))
 
     @BeforeTest

@@ -67,7 +67,7 @@ class SqlCalendarRepositoriesTest {
     private val events =
         SqlEventRepository(database, outbox, ids, clock, dispatchers, ActivityLedger(database, outbox, ids, clock))
     private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
-    private val feed = SqlCalendarFeed(database, dispatchers, google)
+    private val feed = SqlCalendarFeed(database, dispatchers, google, clock)
 
     private val monday = LocalDate(2026, 11, 2)
 
@@ -701,6 +701,66 @@ class SqlCalendarRepositoriesTest {
             assertEquals("2026-11-03", task.planned_date)
             assertEquals(2L, task.version)
             assertEquals(3L, database.syncOutboxQueries.countPending().executeAsOne())
+        }
+
+    @Test
+    fun routineWithAfterTimeTriggerAppearsOnlyWhenTheTimeHasPassed() =
+        runTest {
+            val monday = LocalDate(2026, 11, 2)
+            val now = clock.now().toEpochMilliseconds()
+            // Unscheduled routines: one due after 00:00 (true at midnight), one after 23:00 (false).
+            database.routineQueries.insert(
+                "r-early",
+                "Presto",
+                "CUSTOM",
+                "",
+                0,
+                null,
+                "STANDARD",
+                0,
+                now,
+                now,
+                "WEEK",
+                1,
+                null,
+                "",
+                "STEPS",
+                null,
+                null,
+                0,
+                "ALL",
+                "T:00:00",
+            )
+            database.routineQueries.insert(
+                "r-late",
+                "Tardi",
+                "CUSTOM",
+                "",
+                0,
+                null,
+                "STANDARD",
+                0,
+                now,
+                now,
+                "WEEK",
+                1,
+                null,
+                "",
+                "STEPS",
+                null,
+                null,
+                0,
+                "ALL",
+                "T:23:00",
+            )
+            val titles =
+                feed
+                    .observe(monday, monday, rome)
+                    .first()
+                    .filter { it.type == ItemType.ROUTINE }
+                    .map { it.title }
+            assertTrue("Presto" in titles)
+            assertTrue("Tardi" !in titles)
         }
 }
 

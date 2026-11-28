@@ -4,6 +4,8 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
+import it.matteopinna.myroutines.core.routine.RoutineTrigger
+import it.matteopinna.myroutines.core.routine.RoutineTriggerContext
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Routine
 import it.matteopinna.myroutines.database.Routine_step
@@ -21,12 +23,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -38,6 +42,7 @@ internal class SqlCalendarFeed(
     private val database: MyRoutinesDatabase,
     private val dispatchers: AppDispatchers,
     private val google: GoogleEventRepository,
+    private val clock: Clock,
 ) : CalendarFeed,
     TaskTargets {
     override fun observe(from: LocalDate, to: LocalDate, zone: TimeZone): Flow<List<CalendarItem>> {
@@ -81,11 +86,12 @@ internal class SqlCalendarFeed(
                         it.routine_id to
                             it.day
                     }
+                val now = clock.now().toLocalDateTime(zone).time
                 buildList {
                     taskRows.forEach { addAll(it.toItems(from, to)) }
                     val stepsByRoutine = stepRows.groupBy { it.routine_id }
                     routineRows.forEach { routine ->
-                        addAll(routine.toItems(stepsByRoutine[routine.id].orEmpty(), closedRuns, from, to, zone))
+                        addAll(routine.toItems(stepsByRoutine[routine.id].orEmpty(), closedRuns, from, to, zone, now))
                     }
                     entries.forEach { add(it.toItem(zone)) }
                 }
@@ -139,15 +145,17 @@ internal class SqlCalendarFeed(
         from: LocalDate,
         to: LocalDate,
         zone: TimeZone,
+        now: LocalTime,
     ): List<CalendarItem> {
         val schedule = RoutineSchedule.fromStorage(days, repeat_unit, repeat_interval, anchor_day, excluded_dates)
-        if (!schedule.isScheduled) return emptyList()
+        val trigger = RoutineTrigger.fromStorage(trigger_mode, trigger_conditions)
+        if (!schedule.isScheduled && trigger.isEmpty) return emptyList()
         // Routines show from the day they were created, not on days before they existed.
         val created = Instant.fromEpochMilliseconds(created_at).toLocalDateTime(zone).date
         val minutes = plannedMinutes(steps)
         return generateSequence(maxOf(from, created)) { it.plus(1, DateTimeUnit.DAY) }
             .takeWhile { it <= to }
-            .filter(schedule::isPlannedOn)
+            .filter { day -> dueOn(schedule, trigger, day, now, closedRuns) }
             .map { day ->
                 val minute = preferred_minute?.toInt()
                 val start = if (minute == null) day.atTime(0, 0) else day.atTime(minute / 60, minute % 60)
@@ -201,5 +209,24 @@ internal class SqlCalendarFeed(
 
         // Same bits as the routines module's Variant.
         val VARIANT_BITS = mapOf("SHORT" to 1L, "STANDARD" to 2L, "FULL" to 4L)
+    }
+
+/**
+     * Whether a routine is due on [day]: its weekly/day schedule, or a trigger that fires (spec §4, ADR 0011).
+     * A trigger is evaluated with the current time and the routines already closed that day; profile and energy
+     * are day settings the Planner owns, so they are not considered here.
+     */
+    private fun dueOn(
+        schedule: RoutineSchedule,
+        trigger: RoutineTrigger,
+        day: LocalDate,
+        now: LocalTime,
+        closedRuns: Set<Pair<String, String>>,
+    ): Boolean {
+        if (schedule.isPlannedOn(day)) return true
+        if (trigger.isEmpty) return false
+        val completed =
+            closedRuns.mapNotNullTo(mutableSetOf()) { (id, runDay) -> id.takeIf { runDay == day.toString() } }
+        return trigger.matches(RoutineTriggerContext(now = now, completedRoutineIds = completed))
     }
 }
