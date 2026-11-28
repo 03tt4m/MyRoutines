@@ -51,9 +51,13 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 
 - `RoutineTrigger` mantiene l'API pubblica `mode` + `conditions` (UI/test invariati) ma la **persistenza** in `routine.trigger_conditions` ora è un `RuleNode` (JSON via `RuleNodeCodec`) invece del codec testuale `P/E/R/T/H/D`. `fromStorage` decodifica e appiattisce (Leaf o Group AND/OR); `storedConditions` codifica. Il DB è vuoto (prima installazione), quindi nessuna migrazione dati. Test `RoutineTriggerTest.storedConditionsRoundTripThroughRuleNode`.
 
+## Condizioni dipendenze unificate (incremento 9j)
+
+- `DependencyCondition` aggiunge `PlaceIs(places)` e `CalendarEventOn(day)` (mappate a `RuleCondition` e valutate con il `RuleContextProvider`); `hasOpen`/`conditionHolds` threadano il provider. Così le dipendenze condizionali usano lo stesso vocabolario di routine/ricorrenze (luoghi/eventi inclusi). UI: `summary` mostra i nuovi tipi. Test `DependencyNodeTest.placeConditionGatesTheSubtree`.
+
 ## Rimandato
 
-Migrazione completa delle dipendenze (`DependencyNode` → `RuleNode`) e rimozione del codec testuale; QA manuale su dispositivo.
+Sostituzione completa di `DependencyNode` con `RuleNode` (da progettare: `kind` STRICT/RECOMMENDED non è esprimibile in `RuleNode`); QA manuale su dispositivo.
 
 ## Ricorrenze condizionali (incremento 9b)
 

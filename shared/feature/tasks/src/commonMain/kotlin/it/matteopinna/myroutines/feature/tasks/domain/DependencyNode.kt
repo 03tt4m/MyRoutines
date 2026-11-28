@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.rule.RuleEvaluator
 import it.matteopinna.myroutines.core.rule.RuleNode
 import it.matteopinna.myroutines.core.rule.RuleOperator
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -101,12 +102,27 @@ sealed interface DependencyCondition {
         val values: Set<String>,
     ) : DependencyCondition
 
-    /** The task this condition reads. */
+    /** The dependency applies only when the user is in one of [places]. */
+    @Serializable
+    @SerialName("place")
+    data class PlaceIs(
+        val places: Set<String>,
+    ) : DependencyCondition
+
+    /** The dependency applies only when an event exists on [day]. */
+    @Serializable
+    @SerialName("event")
+    data class CalendarEventOn(
+        val day: LocalDate,
+    ) : DependencyCondition
+
+    /** The task this condition reads, or null when it reads the day context instead. */
     val entityId: String?
         get() =
             when (this) {
                 is StateIs -> taskId
                 is FieldIs -> taskId
+                is PlaceIs, is CalendarEventOn -> null
             }
 }
 
@@ -140,10 +156,13 @@ object DependencyEvaluator {
         condition: DependencyCondition,
         state: (String) -> TaskState,
         fields: (String, String) -> String?,
+        signals: RuleContextProvider,
     ): Boolean =
         when (condition) {
             is DependencyCondition.StateIs -> state(condition.taskId) == condition.state
             is DependencyCondition.FieldIs -> fields(condition.taskId, condition.fieldId) in condition.values
+            is DependencyCondition.PlaceIs -> condition.places.any { it in signals.places() }
+            is DependencyCondition.CalendarEventOn -> condition.day in signals.calendarDays()
         }
 
     /** True when the task is blocked: not satisfied and at least one open STRICT prerequisite remains. */
@@ -153,7 +172,8 @@ object DependencyEvaluator {
         fields: (String, String) -> String? = { _, _ -> null },
         signals: RuleContextProvider = EmptyRuleContextProvider,
     ): Boolean =
-        !isSatisfied(node, state, fields, signals) && hasOpen(node, state, setOf(DependencyKind.STRICT), fields)
+        !isSatisfied(node, state, fields, signals) &&
+            hasOpen(node, state, setOf(DependencyKind.STRICT), fields, signals)
 
     /**
      * True when completing the task needs a confirmation: it is blocked, or an open RECOMMENDED prerequisite
@@ -165,13 +185,15 @@ object DependencyEvaluator {
         fields: (String, String) -> String? = { _, _ -> null },
         signals: RuleContextProvider = EmptyRuleContextProvider,
     ): Boolean =
-        isBlocked(node, state, fields, signals) || hasOpen(node, state, setOf(DependencyKind.RECOMMENDED), fields)
+        isBlocked(node, state, fields, signals) ||
+            hasOpen(node, state, setOf(DependencyKind.RECOMMENDED), fields, signals)
 
     private fun hasOpen(
         node: DependencyNode,
         state: (String) -> TaskState,
         kinds: Set<DependencyKind>,
         fields: (String, String) -> String?,
+        signals: RuleContextProvider,
     ): Boolean =
         when (node) {
             is DependencyNode.Task -> {
@@ -179,11 +201,12 @@ object DependencyEvaluator {
             }
 
             is DependencyNode.Group -> {
-                node.children.any { hasOpen(it, state, kinds, fields) }
+                node.children.any { hasOpen(it, state, kinds, fields, signals) }
             }
 
             is DependencyNode.When -> {
-                conditionHolds(node.condition, state, fields) && hasOpen(node.node, state, kinds, fields)
+                conditionHolds(node.condition, state, fields, signals) &&
+                    hasOpen(node.node, state, kinds, fields, signals)
             }
         }
 }
@@ -216,4 +239,6 @@ private fun DependencyCondition.toRuleCondition(): RuleCondition =
     when (this) {
         is DependencyCondition.StateIs -> RuleCondition.StateIs(taskId, state.name)
         is DependencyCondition.FieldIs -> RuleCondition.FieldIs(taskId, fieldId, values)
+        is DependencyCondition.PlaceIs -> RuleCondition.PlaceIs(places)
+        is DependencyCondition.CalendarEventOn -> RuleCondition.CalendarEventOn(day)
     }

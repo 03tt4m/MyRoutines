@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -151,5 +152,24 @@ class DependencyNodeTest {
         val fields = { _: String, _: String -> "HIGH" }
         assertFalse(DependencyEvaluator.isSatisfied(tree, states, fields))
         assertTrue(DependencyEvaluator.isBlocked(tree, states, fields))
+    }
+
+    @Test
+    fun placeConditionGatesTheSubtree() {
+        val tree =
+            DependencyNode.When(
+                DependencyCondition.PlaceIs(setOf("HOME")),
+                DependencyNode.leaf("a"),
+            )
+        val states = { _: String -> TaskState.TODO }
+        // No place in the context: the condition does not apply, so the tree is satisfied.
+        assertTrue(DependencyEvaluator.isSatisfied(tree, states, signals = object : RuleContextProvider {}))
+        // HOME and "a" open: the subtree applies and blocks.
+        val home =
+            object : RuleContextProvider {
+                override fun places(): Set<String> = setOf("HOME")
+            }
+        assertFalse(DependencyEvaluator.isSatisfied(tree, states, signals = home))
+        assertTrue(DependencyEvaluator.isBlocked(tree, states, signals = home))
     }
 }
