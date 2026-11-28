@@ -10,3 +10,7 @@ captures/
 *.keystore
 *.jks
 keystore.properties
+
+# Editor/agent local files
+.vscode/
+.clineignore

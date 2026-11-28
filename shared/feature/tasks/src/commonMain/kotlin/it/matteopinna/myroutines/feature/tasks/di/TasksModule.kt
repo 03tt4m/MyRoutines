@@ -1,15 +1,12 @@
 package it.matteopinna.myroutines.feature.tasks.di
 
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
-import it.matteopinna.myroutines.core.rule.RuleContextProvider
-import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
 import it.matteopinna.myroutines.feature.tasks.data.ProjectEvents
 import it.matteopinna.myroutines.feature.tasks.data.ReminderCopier
 import it.matteopinna.myroutines.feature.tasks.data.RepositoryReminderCopier
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.feature.tasks.data.SqlCustomFieldRepository
-import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyBlocker
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlInboxRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
@@ -17,7 +14,6 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlOverdueRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlProjectDetailsRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlProjectRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
-import it.matteopinna.myroutines.feature.tasks.data.SqlRuleContextProvider
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTemplateRepository
 import it.matteopinna.myroutines.feature.tasks.data.TaskListSettings
@@ -56,13 +52,11 @@ import org.koin.dsl.module
 val tasksModule =
     module {
         single<InboxRepository> { SqlInboxRepository(get(), get(), get(), get(), get()) }
-        single<RuleContextProvider> { SqlRuleContextProvider(get(), get(), get(), get()) }
-        single { TaskRecurrences(get(), get(), get(), get(), get()) }
+        single { TaskRecurrences(get(), get(), get(), get()) }
         single<ReminderCopier> { RepositoryReminderCopier(get()) }
         single { SqlTaskRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<RecurrenceRepository> { SqlRecurrenceRepository(get(), get(), get(), get(), get(), get()) }
         single<DependencyRepository> { SqlDependencyRepository(get(), get(), get(), get(), get()) }
-        single<DependencyBlocker> { SqlDependencyBlocker(get(), get()) }
         single<OverdueRepository> { SqlOverdueRepository(get(), get(), get(), get()) }
         single { OverdueSettings(get()) }
         single { TaskListSettings(get()) }
