@@ -1,0 +1,1 @@
+- Ora puoi definire titolo, dettagli, date relative, checklist e sotto-attività mentre crei da zero un modello di attività.

@@ -49,6 +49,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.LinkTarget
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
+import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
@@ -93,6 +94,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.save
 import it.matteopinna.myroutines.feature.tasks.resources.template_create_from_scratch
 import it.matteopinna.myroutines.feature.tasks.resources.template_delete_text
 import it.matteopinna.myroutines.feature.tasks.resources.template_delete_title
+import it.matteopinna.myroutines.feature.tasks.resources.template_error_title
 import it.matteopinna.myroutines.feature.tasks.resources.template_edit
 import it.matteopinna.myroutines.feature.tasks.resources.template_error_name
 import it.matteopinna.myroutines.feature.tasks.resources.template_new_project
@@ -161,6 +163,27 @@ class TemplatesViewModel(
                     val validation = outcome.error as? AppError.Validation
                     if (validation?.field == "name") {
                         queue.send(UserMessage(Res.string.template_error_name))
+                    } else {
+                        queue.reportFailure(outcome)
+                    }
+                }
+            }
+        }
+    }
+
+    fun createTaskTemplate(
+        name: String,
+        description: String,
+        content: TaskTemplateContent,
+        onSaved: () -> Unit,
+    ) {
+        viewModelScope.launch {
+            when (val outcome = templates.createTaskFromScratch(name, description, content)) {
+                is Outcome.Success -> onSaved()
+                is Outcome.Failure -> {
+                    val validation = outcome.error as? AppError.Validation
+                    if (validation?.field == "title") {
+                        queue.send(UserMessage(Res.string.template_error_title))
                     } else {
                         queue.reportFailure(outcome)
                     }
@@ -269,18 +292,24 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
     }
 
     creating?.let { kind ->
-        TemplateNameDialog(
-            title =
-                stringResource(
-                    if (kind == TemplateKind.TASK) Res.string.template_new_task else Res.string.template_new_project,
-                ),
-            hint = null,
-            initialName = "",
-            onDismiss = { creating = null },
-            onConfirm = { name, description ->
-                viewModel.createBlankTemplate(kind, name, description) { creating = null }
-            },
-        )
+        if (kind == TemplateKind.TASK) {
+            TaskTemplateDialog(
+                onDismiss = { creating = null },
+                onConfirm = { name, description, content ->
+                    viewModel.createTaskTemplate(name, description, content) { creating = null }
+                },
+            )
+        } else {
+            TemplateNameDialog(
+                title = stringResource(Res.string.template_new_project),
+                hint = null,
+                initialName = "",
+                onDismiss = { creating = null },
+                onConfirm = { name, description ->
+                    viewModel.createBlankTemplate(kind, name, description) { creating = null }
+                },
+            )
+        }
     }
 
     editing?.let { field ->

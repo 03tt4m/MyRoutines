@@ -150,6 +150,13 @@ interface TemplateRepository {
     /** Creates a minimal template without copying an existing task or project. */
     suspend fun createBlank(kind: TemplateKind, name: String, description: String = ""): Outcome<String>
 
+    /** Creates a task template from content entered directly in the template editor. */
+    suspend fun createTaskFromScratch(
+        name: String,
+        description: String = "",
+        content: TaskTemplateContent,
+    ): Outcome<String>
+
     /** Copies the task, with checklist, subtasks, recurrence, reminders, tags and custom values. */
     suspend fun saveTask(taskId: String, name: String, description: String = ""): Outcome<String>
 

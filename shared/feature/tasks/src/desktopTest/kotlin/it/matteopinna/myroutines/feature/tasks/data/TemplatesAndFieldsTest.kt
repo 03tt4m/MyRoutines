@@ -6,6 +6,8 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
@@ -20,7 +22,9 @@ import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
+import it.matteopinna.myroutines.feature.tasks.domain.Tier
 import it.matteopinna.myroutines.notifications.domain.Reminder
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
@@ -290,6 +294,72 @@ class TemplatesAndFieldsTest {
             assertEquals("Esame di fisica" to "", projects.observe(project).first()?.let { it.name to it.objective })
             assertEquals(2, queued(SyncPayloads.ITEM_TEMPLATE).size)
             assertEquals("name", validationField(templates.createBlank(TemplateKind.TASK, "  ")))
+        }
+
+    @Test
+    fun taskTemplatesCanBeBuiltFromScratchWithRelativeDatesAndTaskDetails() =
+        runTest {
+            val templateId =
+                ok(
+                    templates.createTaskFromScratch(
+                        name = "Ripasso",
+                        description = "Prima dell'esame",
+                        content =
+                            TaskTemplateContent(
+                                title = "Ripassare gli appunti",
+                                notes = "Parti dai capitoli segnati",
+                                priority = Priority.HIGH,
+                                asap = true,
+                                tier = Tier.ESSENTIAL,
+                                estimateMinutes = 45,
+                                context = WorkContext.UNIVERSITY,
+                                energy = Energy.MEDIUM,
+                                dueOffsetDays = 3,
+                                hardDeadline = true,
+                                plannedOffsetDays = 1,
+                                checklist = listOf("Capitolo 1", "Capitolo 2"),
+                                subtasks = listOf("Preparare gli appunti", "Fare gli esercizi"),
+                            ),
+                    ),
+                )
+
+            val template = templates.observe(TemplateKind.TASK).first().single()
+            assertEquals("Ripasso" to "Prima dell'esame", template.name to template.description)
+            assertEquals(2 to 2, template.summary.checklist to template.summary.subtasks)
+
+            val taskId = ok(templates.createTask(templateId))
+            val task = tasks.observeTask(taskId).first()!!
+            assertEquals("Ripassare gli appunti" to "Parti dai capitoli segnati", task.title to task.notes)
+            assertEquals(Priority.HIGH to Tier.ESSENTIAL, task.priority to task.tier)
+            assertEquals(true to 45, task.asap to task.estimateMinutes)
+            assertEquals(WorkContext.UNIVERSITY to Energy.MEDIUM, task.context to task.energy)
+            assertEquals(day(3) to day(1), task.dueDate to task.plannedDate)
+            assertTrue(task.hardDeadline)
+            assertEquals(listOf("Capitolo 1", "Capitolo 2"), tasks.observeChecklist(taskId).first().map { it.title })
+            assertEquals(
+                listOf("Preparare gli appunti", "Fare gli esercizi"),
+                tasks.observeSubtasks(taskId).first().map { it.title },
+            )
+            assertTrue(templateId in queued(SyncPayloads.ITEM_TEMPLATE))
+        }
+
+    @Test
+    fun taskTemplateFromScratchRejectsBlankTitleAndNegativeOffsets() =
+        runTest {
+            val blankTitle =
+                templates.createTaskFromScratch(
+                    name = "Modello",
+                    content = TaskTemplateContent(title = " "),
+                )
+            assertEquals("title", validationField(blankTitle))
+
+            val negativeOffset =
+                templates.createTaskFromScratch(
+                    name = "Modello",
+                    content = TaskTemplateContent(title = "Attività", dueOffsetDays = -1),
+                )
+            assertEquals("dateOffset", validationField(negativeOffset))
+            assertTrue(templates.observe(TemplateKind.TASK).first().isEmpty())
         }
 
     @Test
