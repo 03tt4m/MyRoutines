@@ -84,11 +84,21 @@ internal class SqlTaskRepository(
                 val strict = groups.filter { it.kind == DependencyKind.STRICT.name }
                 val strictOpen =
                     when {
-                        strict.isEmpty() -> 0
-                        strict.any { it.dependency_operator == DependencyOperator.AND.name } ->
+                        strict.isEmpty() -> {
+                            0
+                        }
+
+                        strict.any { it.dependency_operator == DependencyOperator.AND.name } -> {
                             strict.sumOf { it.open_count }.toInt()
-                        strict.sumOf { it.closed_count } > 0 -> 0
-                        else -> strict.sumOf { it.open_count }.toInt()
+                        }
+
+                        strict.sumOf { it.closed_count } > 0 -> {
+                            0
+                        }
+
+                        else -> {
+                            strict.sumOf { it.open_count }.toInt()
+                        }
                     }
                 val recommended =
                     groups

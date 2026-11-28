@@ -118,6 +118,13 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 
 ### 4.9 Routine
 - [ ] Crea con varianti, fasi, passi facoltativi; Avvia Guidata e Lista; Fatto/Salta; Pausa; Termina; Interrompi (tempo nel registro come interrotto); Salta oggi; serie e record.
+- [ ] Step 4b (ADR 0010): routine ogni 2 settimane e ogni 3 giorni da una data, con un'eccezione; controllare che compaiano solo nei giorni giusti in Routine, Oggi, Calendario, Planner e nei promemoria.
+- [ ] Passo consigliato: si salta, non blocca Completata; criteri Tempo, Passi e tempo, Quando la termino: il dialogo di Termina dice cosa manca e l'esito nel registro è quello atteso.
+- [ ] In esecuzione (Lista): sposta, togli un passo non fatto, cambia variante a metà (i passi fatti restano), aggiungi un passo e Salva nel modello; la prossima esecuzione parte dal modello aggiornato.
+- [ ] Modello cambiato con una routine in corso, anche dall'altro dispositivo dopo la sync: compare la proposta, Aggiorna i passi da fare cambia solo quelli da fare, Tieni com'è la fa sparire.
+- [ ] Tolleranza 1 e obiettivo 3 volte a settimana: serie e settimane di fila nella scheda e nello Storico; durata abituale dopo tre esecuzioni completate; Duplica crea una copia indipendente.
+- [ ] Copia delle routine su Google con una routine ogni 2 settimane e una ogni 3 giorni con eccezione: la serie su Google ha gli stessi giorni.
+- [ ] Compatibilità: con un dispositivo ancora alla versione precedente la routine ogni 3 giorni compare ogni giorno; aggiornare insieme Android e Windows.
 
 ### 4.10 Statistiche
 - [ ] Periodi e confronto; drill-down; Perché sui suggerimenti; Focus e interruzioni; piano contro realtà; obiettivi nelle statistiche.

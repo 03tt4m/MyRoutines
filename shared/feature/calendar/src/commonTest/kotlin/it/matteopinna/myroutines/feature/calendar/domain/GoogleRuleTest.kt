@@ -34,7 +34,14 @@ class GoogleRuleTest {
         assertEquals(
             Recurrence(
                 Frequency.MONTHLY,
-                days = setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY),
+                days =
+                    setOf(
+                        DayOfWeek.MONDAY,
+                        DayOfWeek.TUESDAY,
+                        DayOfWeek.WEDNESDAY,
+                        DayOfWeek.THURSDAY,
+                        DayOfWeek.FRIDAY,
+                    ),
                 bySetPosition = -1,
             ),
             GoogleRule.parse(

@@ -29,7 +29,7 @@ internal class RoutineReminderSource(
 
     override suspend fun occurrences(ids: Set<String>, from: LocalDate, to: LocalDate): List<AnchorOccurrence> {
         val zone = TimeZone.currentSystemDefault()
-        val wanted = routines.observeAll().first().filter { it.id in ids && it.days.isNotEmpty() }
+        val wanted = routines.observeAll().first().filter { it.id in ids && it.schedule.isScheduled }
         if (wanted.isEmpty()) return emptyList()
         val handled = runs.observeSince(from).first().mapTo(mutableSetOf()) { it.routineId to it.day }
         return generateSequence(from) { it.plus(1, DateTimeUnit.DAY) }
@@ -37,7 +37,7 @@ internal class RoutineReminderSource(
             .flatMap { day ->
                 wanted
                     .asSequence()
-                    .filter { it.isPlannedOn(day.dayOfWeek) && (it.id to day) !in handled }
+                    .filter { it.isPlannedOn(day) && (it.id to day) !in handled }
                     .map { AnchorOccurrence(it.id, ReminderAnchor.START, day, it.preferredTime, zone, it.title) }
             }.toList()
     }

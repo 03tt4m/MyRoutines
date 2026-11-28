@@ -93,7 +93,10 @@ class GoogleCopyViewModel(
                 copy.blocks == "1",
                 copy.routines == "1",
                 CopyRulePreferences.decode(device.rules),
-                device.order.orEmpty().split(',').filter { it.isNotBlank() },
+                device.order
+                    .orEmpty()
+                    .split(',')
+                    .filter { it.isNotBlank() },
                 device.hours?.toIntOrNull() ?: CopySettings.DEFAULT_TIMEOUT_HOURS,
                 device.cleanup == "1",
             )
@@ -244,7 +247,11 @@ class GoogleCopyViewModel(
         val projects: List<CopyRuleProject> = emptyList(),
     )
 
-    private data class CopyChoices(val calendar: String?, val blocks: String?, val routines: String?)
+    private data class CopyChoices(
+        val calendar: String?,
+        val blocks: String?,
+        val routines: String?,
+    )
 
     private data class DeviceChoices(
         val rules: String?,

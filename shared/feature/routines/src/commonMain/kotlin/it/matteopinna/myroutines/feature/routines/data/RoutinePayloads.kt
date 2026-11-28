@@ -33,6 +33,14 @@ internal class RoutinePayloads(
                     row.updated_at,
                     row.deleted_at,
                     row.version,
+                    row.repeat_unit,
+                    row.repeat_interval,
+                    row.anchor_day,
+                    row.excluded_dates,
+                    row.completion,
+                    row.target_minutes,
+                    row.weekly_target,
+                    row.streak_grace,
                 ),
             ),
             VERSION,
@@ -87,6 +95,7 @@ internal class RoutinePayloads(
                     row.updated_at,
                     row.deleted_at,
                     row.version,
+                    row.template_version,
                 ),
             ),
             VERSION,
@@ -112,6 +121,7 @@ internal class RoutinePayloads(
                     row.done_at,
                     row.updated_at,
                     row.version,
+                    row.deleted_at,
                 ),
             ),
             VERSION,
@@ -122,7 +132,9 @@ internal class RoutinePayloads(
         const val ROUTINE_STEP = "routine_step"
         const val ROUTINE_RUN = "routine_run"
         const val ROUTINE_RUN_STEP = "routine_run_step"
-        const val VERSION = 1L
+
+        // 2: step 4b fields (schedule, completion, streak rules, template version, removed run steps).
+        const val VERSION = 2L
         val json = Json { encodeDefaults = true }
     }
 }
@@ -141,6 +153,14 @@ private data class RoutinePayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val repeatUnit: String = "WEEK",
+    val repeatInterval: Long = 1,
+    val anchorDay: String? = null,
+    val excludedDates: String = "",
+    val completion: String = "STEPS",
+    val targetMinutes: Long? = null,
+    val weeklyTarget: Long? = null,
+    val streakGrace: Long = 0,
 )
 
 @Serializable
@@ -177,6 +197,7 @@ private data class RoutineRunPayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val templateVersion: Long? = null,
 )
 
 @Serializable
@@ -193,4 +214,5 @@ private data class RunStepPayload(
     val doneAt: Long?,
     val updatedAt: Long,
     val version: Long,
+    val deletedAt: Long? = null,
 )

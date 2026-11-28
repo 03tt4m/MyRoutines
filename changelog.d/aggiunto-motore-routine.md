@@ -1,0 +1,7 @@
+- Routine ogni tot settimane o ogni tot giorni a partire da una data, con i giorni di eccezione in cui non sono in programma.
+- Passi consigliati: si possono saltare e non bloccano la routine, ma l'app li mette in evidenza.
+- Per ogni routine scegli quando conta come fatta: passi obbligatori, tempo minimo, tutte e due o quando la termini.
+- Durante una routine cambi variante, sposti e togli i passi; Salva nel modello porta le modifiche nelle prossime volte. Se il modello cambia mentre è in corso, l'app ti chiede se aggiornare i passi ancora da fare.
+- Serie con giorni saltati tollerati e obiettivo di volte a settimana; durata abituale dalla storia; Storico della routine con completamento, durata media, interruzioni e varianti usate.
+- Duplica una routine come copia indipendente.
+- La copia su Google Calendar delle routine programmate segue anche le ripetizioni ogni tot settimane o giorni e le eccezioni.

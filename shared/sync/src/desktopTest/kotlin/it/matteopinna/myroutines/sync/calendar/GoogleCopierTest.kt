@@ -152,6 +152,84 @@ class GoogleCopierTest {
 
     private suspend fun enable(calendarId: String) = settings.put(CopySettings.CALENDAR, calendarId)
 
+    private fun routine(
+        id: String,
+        days: Long,
+        unit: String = "WEEK",
+        interval: Long = 1,
+        anchor: String? = null,
+        excluded: String = "",
+    ) {
+        database.routineQueries.insert(
+            id,
+            "Mattina",
+            "MORNING",
+            "",
+            days,
+            7 * 60L,
+            "STANDARD",
+            0,
+            0,
+            0,
+            unit,
+            interval,
+            anchor,
+            excluded,
+            "STEPS",
+            null,
+            null,
+            0,
+        )
+        database.routineStepQueries.insert("s-$id", id, "Doccia", 0, "MANDATORY", 15, 7, 0, 0, 0)
+    }
+
+    private fun rules(calendarId: String, id: String) =
+        google.events
+            .getValue(calendarId to EventCopies.googleId(id))["recurrence"]!!
+            .jsonArray
+            .map { it.jsonPrimitive.content }
+
+    @Test
+    fun routinesRepeatingEveryNWeeksOrDaysAreCopiedWithTheirRule() =
+        runTest {
+            calendar("calendar-owner@example.com")
+            routine("0193a1b2-0000-7000-8000-000000000001", days = 1 or 4)
+            routine("0193a1b2-0000-7000-8000-000000000002", days = 2, interval = 2, anchor = "2026-11-25")
+            routine(
+                "0193a1b2-0000-7000-8000-000000000003",
+                days = 127,
+                unit = "DAY",
+                interval = 3,
+                anchor = "2026-12-01",
+                excluded = "2026-12-04",
+            )
+            enable("calendar-owner@example.com")
+            settings.put(CopySettings.ROUTINES, "1")
+            copier.run()
+
+            val calendarId = "calendar-owner@example.com"
+            assertEquals(
+                "RRULE:FREQ=WEEKLY;BYDAY=MO,WE;WKST=MO",
+                rules(calendarId, "0193a1b2-0000-7000-8000-000000000001").single(),
+            )
+            // Every other Tuesday from the week of Wednesday 25 November: the first is Tuesday 24.
+            val biweekly =
+                google.events.getValue(calendarId to EventCopies.googleId("0193a1b2-0000-7000-8000-000000000002"))
+            assertTrue(
+                biweekly["start"]!!
+                    .jsonObject["dateTime"]!!
+                    .jsonPrimitive.content
+                    .startsWith("2026-11-24T07:00"),
+            )
+            assertEquals(
+                "RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=TU;WKST=MO",
+                rules(calendarId, "0193a1b2-0000-7000-8000-000000000002").single(),
+            )
+            val daily = rules(calendarId, "0193a1b2-0000-7000-8000-000000000003")
+            assertEquals("RRULE:FREQ=DAILY;INTERVAL=3;WKST=MO", daily.first())
+            assertTrue(daily[1].startsWith("EXDATE;TZID=") && daily[1].endsWith(":20261204T070000"))
+        }
+
     @Test
     fun copiesOnceAndSkipsWhatDidNotChange() =
         runTest {
@@ -493,7 +571,10 @@ class EventCopiesTest {
             ).shouldCopy(classified),
         )
         assertFalse(CopyRulePreferences().shouldCopy(classified.copy(projectIds = emptySet()), fallback = false))
-        assertEquals(categoryRules, CopyRulePreferences.decode(CopyRulePreferences(categories = categoryRules).encode()).categories)
+        assertEquals(
+            categoryRules,
+            CopyRulePreferences.decode(CopyRulePreferences(categories = categoryRules).encode()).categories,
+        )
     }
 }
 

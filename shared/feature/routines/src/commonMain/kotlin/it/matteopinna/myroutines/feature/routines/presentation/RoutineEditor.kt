@@ -51,7 +51,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineKind
 import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
@@ -64,7 +63,7 @@ import it.matteopinna.myroutines.feature.routines.resources.close
 import it.matteopinna.myroutines.feature.routines.resources.delete
 import it.matteopinna.myroutines.feature.routines.resources.delete_routine_text
 import it.matteopinna.myroutines.feature.routines.resources.delete_routine_title
-import it.matteopinna.myroutines.feature.routines.resources.editor_days
+import it.matteopinna.myroutines.feature.routines.resources.duplicate
 import it.matteopinna.myroutines.feature.routines.resources.editor_default_variant
 import it.matteopinna.myroutines.feature.routines.resources.editor_kind
 import it.matteopinna.myroutines.feature.routines.resources.editor_new_step
@@ -74,17 +73,16 @@ import it.matteopinna.myroutines.feature.routines.resources.editor_steps_hint
 import it.matteopinna.myroutines.feature.routines.resources.editor_time
 import it.matteopinna.myroutines.feature.routines.resources.editor_time_none
 import it.matteopinna.myroutines.feature.routines.resources.editor_title
+import it.matteopinna.myroutines.feature.routines.resources.history
 import it.matteopinna.myroutines.feature.routines.resources.move_down
 import it.matteopinna.myroutines.feature.routines.resources.move_up
 import it.matteopinna.myroutines.feature.routines.resources.ok
 import it.matteopinna.myroutines.feature.routines.resources.phase
 import it.matteopinna.myroutines.feature.routines.resources.save
 import it.matteopinna.myroutines.feature.routines.resources.step_minutes_none
-import it.matteopinna.myroutines.feature.routines.resources.step_optional
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import it.matteopinna.myroutines.notifications.presentation.RemindersField
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -98,6 +96,8 @@ internal fun RoutineEditor(
     routineId: String,
     onClose: () -> Unit,
     onSaved: (String) -> Unit,
+    onHistory: (String) -> Unit,
+    onDuplicated: (String) -> Unit,
 ) {
     val viewModel =
         koinViewModel<RoutineEditorViewModel>(key = "routine-editor-$routineId") { parametersOf(routineId) }
@@ -121,6 +121,10 @@ internal fun RoutineEditor(
             }
             Spacer(Modifier.weight(1f))
             if (!viewModel.isNew) {
+                TextButton(onClick = { onHistory(routineId) }) { Text(stringResource(Res.string.history)) }
+                TextButton(
+                    onClick = { viewModel.duplicate(onDuplicated) },
+                ) { Text(stringResource(Res.string.duplicate)) }
                 IconButton(onClick = { confirmDelete = true }) {
                     Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
                 }
@@ -137,7 +141,10 @@ internal fun RoutineEditor(
         )
         EditorCard {
             KindSelector(routine.kind) { kind -> viewModel.update { it.copy(kind = kind) } }
-            DaysSelector(routine.days) { days -> viewModel.update { it.copy(days = days) } }
+            ScheduleSection(
+                routine.schedule,
+                viewModel.today,
+            ) { schedule -> viewModel.update { it.copy(schedule = schedule) } }
             TimeRow(routine.preferredTime) { time -> viewModel.update { it.copy(preferredTime = time) } }
             VariantSelector(routine) { variant -> viewModel.update { it.copy(defaultVariant = variant) } }
         }
@@ -146,10 +153,18 @@ internal fun RoutineEditor(
             RemindersField(
                 type = ReminderTargetType.ROUTINE,
                 reminders = reminders,
-                anchors = if (routine.days.isEmpty()) emptyList() else listOf(ReminderAnchor.START),
+                anchors = if (routine.schedule.isScheduled) listOf(ReminderAnchor.START) else emptyList(),
                 timed = { routine.preferredTime != null },
                 onChange = viewModel::setReminders,
             )
+        }
+        EditorCard {
+            CompletionSection(routine) { rule, minutes ->
+                viewModel.update { it.copy(completion = rule, targetMinutes = minutes) }
+            }
+        }
+        EditorCard {
+            StreakSection(routine.streakRules) { rules -> viewModel.update { it.copy(streakRules = rules) } }
         }
         SectionHeader(stringResource(Res.string.editor_steps))
         Text(
@@ -211,11 +226,6 @@ private fun EditorCard(content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
-@Composable
-private fun FieldLabel(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun KindSelector(kind: RoutineKind, onSelected: (RoutineKind) -> Unit) {
@@ -226,21 +236,6 @@ private fun KindSelector(kind: RoutineKind, onSelected: (RoutineKind) -> Unit) {
                 selected = entry == kind,
                 onClick = { onSelected(entry) },
                 label = { Text(stringResource(entry.label())) },
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun DaysSelector(days: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit) {
-    FieldLabel(stringResource(Res.string.editor_days) + ": " + daysText(days))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DayOfWeek.entries.forEach { day ->
-            FilterChip(
-                selected = day in days,
-                onClick = { onChange(if (day in days) days - day else days + day) },
-                label = { Text(day.shortLabel()) },
             )
         }
     }
@@ -353,21 +348,7 @@ private fun StepEditor(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                FilterChip(
-                    selected = step.requirement == Requirement.OPTIONAL,
-                    onClick = {
-                        val next =
-                            if (step.requirement ==
-                                Requirement.OPTIONAL
-                            ) {
-                                Requirement.MANDATORY
-                            } else {
-                                Requirement.OPTIONAL
-                            }
-                        onChange(step.copy(requirement = next))
-                    },
-                    label = { Text(stringResource(Res.string.step_optional)) },
-                )
+                RequirementChips(step.requirement) { onChange(step.copy(requirement = it)) }
                 MinutesStepper(step.minutes) { onChange(step.copy(minutes = it)) }
                 Variant.entries.forEach { variant ->
                     FilterChip(

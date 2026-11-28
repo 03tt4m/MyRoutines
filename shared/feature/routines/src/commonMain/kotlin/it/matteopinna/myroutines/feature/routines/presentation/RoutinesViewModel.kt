@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.routines.domain.Routine
+import it.matteopinna.myroutines.feature.routines.domain.RoutineInsights
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
 import it.matteopinna.myroutines.feature.routines.domain.RunRepository
@@ -40,6 +41,8 @@ data class RoutineItem(
     val todayState: RunState?,
     val plannedToday: Boolean,
     val streak: Streak,
+    /** Median minutes of the last completed runs of the usual variant, once there are enough. */
+    val usualMinutes: Int? = null,
 )
 
 data class RoutinesUiState(
@@ -75,8 +78,9 @@ class RoutinesViewModel(
                             routine = routine,
                             active = active.firstOrNull { it.routineId == routine.id },
                             todayState = Streaks.dayOutcomes(past)[today],
-                            plannedToday = routine.isPlannedOn(today.dayOfWeek),
+                            plannedToday = routine.isPlannedOn(today),
                             streak = Streaks.of(routine, past, today),
+                            usualMinutes = RoutineInsights.usualMinutes(past, routine.defaultVariant),
                         )
                     },
             )

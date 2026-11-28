@@ -4,7 +4,8 @@ package it.matteopinna.myroutines.feature.calendar.domain
 enum class ConflictConfirmationPolicy {
     SERIOUS,
     ALL,
-    NONE;
+    NONE,
+    ;
 
     fun confirmedConflicts(check: ConflictCheck): List<TimeConflict> =
         when (this) {

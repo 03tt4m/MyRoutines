@@ -1,6 +1,11 @@
 -- Routine templates (spec §4). days: bitmask Monday = 1 ... Sunday = 64, 0 = only when started by hand.
 -- kind: MORNING, EVENING, STUDY, WORKOUT, PREPARATION, REVIEW, WORK, HABIT, CHECKLIST, CUSTOM.
 -- default_variant: SHORT, STANDARD, FULL. preferred_minute: minutes after midnight, local time.
+-- Step 4b: repeat_unit WEEK (on days, every repeat_interval weeks from the week of anchor_day) or DAY
+-- (every repeat_interval days from anchor_day; days then holds 127 for older apps). excluded_dates: ISO
+-- dates, comma separated. completion: STEPS, TIME, STEPS_AND_TIME, MANUAL; target_minutes for TIME.
+-- weekly_target: runs per week for the weekly streak, null = none. streak_grace: missed planned days in a
+-- row that do not break the streak.
 CREATE TABLE routine (
     id TEXT NOT NULL PRIMARY KEY,
     title TEXT NOT NULL,
@@ -13,7 +18,15 @@ CREATE TABLE routine (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    repeat_unit TEXT NOT NULL DEFAULT 'WEEK',
+    repeat_interval INTEGER NOT NULL DEFAULT 1,
+    anchor_day TEXT,
+    excluded_dates TEXT NOT NULL DEFAULT '',
+    completion TEXT NOT NULL DEFAULT 'STEPS',
+    target_minutes INTEGER,
+    weekly_target INTEGER,
+    streak_grace INTEGER NOT NULL DEFAULT 0
 );
 
 selectAll:
@@ -23,13 +36,19 @@ selectById:
 SELECT * FROM routine WHERE id = ?;
 
 insert:
-INSERT INTO routine(id, title, kind, notes, days, preferred_minute, default_variant, position, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO routine(
+    id, title, kind, notes, days, preferred_minute, default_variant, position, created_at, updated_at,
+    repeat_unit, repeat_interval, anchor_day, excluded_dates, completion, target_minutes, weekly_target, streak_grace
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 update:
 UPDATE routine SET
     title = :title, kind = :kind, notes = :notes, days = :days, preferred_minute = :preferredMinute,
-    default_variant = :defaultVariant, updated_at = :updatedAt, version = version + 1
+    default_variant = :defaultVariant, repeat_unit = :repeatUnit, repeat_interval = :repeatInterval,
+    anchor_day = :anchorDay, excluded_dates = :excludedDates, completion = :completion,
+    target_minutes = :targetMinutes, weekly_target = :weeklyTarget, streak_grace = :streakGrace,
+    updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
 setDeleted:

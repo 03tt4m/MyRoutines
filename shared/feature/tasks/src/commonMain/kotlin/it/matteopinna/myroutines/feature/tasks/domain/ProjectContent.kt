@@ -1,7 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
-import it.matteopinna.myroutines.core.project.ProjectCalendarEvent
 import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.project.ProjectCalendarEvent
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -202,8 +202,9 @@ fun projectMonth(
     val events = calendarEvents.groupBy { it.start.date }
     return generateSequence(start) { it.plus(1, DateTimeUnit.DAY) }
         .takeWhile { it <= end }
-        .map { day -> ProjectDay(day, planned[day].orEmpty(), due[day].orEmpty(), steps[day].orEmpty(), events[day].orEmpty()) }
-        .toList()
+        .map { day ->
+            ProjectDay(day, planned[day].orEmpty(), due[day].orEmpty(), steps[day].orEmpty(), events[day].orEmpty())
+        }.toList()
         .chunked(DAYS_PER_WEEK)
 }
 

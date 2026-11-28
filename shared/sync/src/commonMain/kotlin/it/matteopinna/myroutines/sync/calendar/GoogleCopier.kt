@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.sync.calendar
 
+import it.matteopinna.myroutines.core.routine.RepeatUnit
+import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectCopyCandidates
@@ -13,8 +15,11 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** A device that may copy, as the election sees it. */
 internal data class CopyDevice(
@@ -185,7 +190,10 @@ internal class GoogleCopier(
             val current = row.copy_calendar_id
             report =
                 when {
-                    copy != null && current == target && row.copy_hash == copy.hash -> report
+                    copy != null && current == target && row.copy_hash == copy.hash -> {
+                        report
+                    }
+
                     copy != null -> {
                         tryOn(report) {
                             if (current != null && current != target && current in writable) {
@@ -196,13 +204,17 @@ internal class GoogleCopier(
                             report.copy(copied = report.copied + 1)
                         }
                     }
+
                     current != null -> {
                         tryOn(report) {
                             remove(copyId, current, writable)
                             report.copy(removed = report.removed + 1)
                         }
                     }
-                    else -> report
+
+                    else -> {
+                        report
+                    }
                 }
         }
         return report
@@ -301,9 +313,34 @@ internal class GoogleCopier(
 
     private fun SelectRoutineCopyCandidates.routineCopy(target: String): EventCopy? {
         val preferred = preferred_minute ?: return null
-        if (days == 0L || chosen_step_count == 0L || missing_estimates > 0L || duration_minutes <= 0L) return null
-        val firstWeekday = DayOfWeek.entries.firstOrNull { days and (1L shl it.ordinal) != 0L } ?: return null
-        val start = ROUTINE_ANCHOR.plus(firstWeekday.ordinal, DateTimeUnit.DAY)
+        val schedule = RoutineSchedule.fromStorage(days, repeat_unit, repeat_interval, anchor_day, excluded_dates)
+        if (!schedule.isScheduled || chosen_step_count == 0L || missing_estimates > 0L ||
+            duration_minutes <= 0L
+        ) {
+            return null
+        }
+        val zone = TimeZone.currentSystemDefault()
+        // Step 4b: a repetition every N weeks or days counts from its anchor, as in the app.
+        val anchor = schedule.anchor ?: Instant.fromEpochMilliseconds(created_at).toLocalDateTime(zone).date
+        val start =
+            when {
+                schedule.unit == RepeatUnit.DAY -> {
+                    anchor
+                }
+
+                else -> {
+                    val firstWeekday = DayOfWeek.entries.first { it in schedule.days }
+                    val monday =
+                        if (schedule.interval ==
+                            1
+                        ) {
+                            ROUTINE_ANCHOR
+                        } else {
+                            anchor.minus(anchor.dayOfWeek.ordinal, DateTimeUnit.DAY)
+                        }
+                    monday.plus(firstWeekday.ordinal, DateTimeUnit.DAY)
+                }
+            }
         val endMinuteTotal = preferred + duration_minutes
         val end = start.plus((endMinuteTotal / MINUTES_PER_DAY).toInt(), DateTimeUnit.DAY)
         val source =
@@ -317,12 +354,12 @@ internal class GoogleCopier(
                 startMinute = preferred,
                 endDate = end.toString(),
                 endMinute = endMinuteTotal % MINUTES_PER_DAY,
-                timeZone = TimeZone.currentSystemDefault().id,
-                recurrence = "WEEKLY",
-                interval = 1,
-                days = days,
+                timeZone = zone.id,
+                recurrence = if (schedule.unit == RepeatUnit.DAY) "DAILY" else "WEEKLY",
+                interval = schedule.interval.toLong(),
+                days = if (schedule.unit == RepeatUnit.DAY) 0L else schedule.storedDays().toLong(),
                 until = null,
-                excludedDates = "",
+                excludedDates = schedule.storedExcluded(),
             )
         return EventCopies.copyOf(source, target, includeBlocks = false)
     }
