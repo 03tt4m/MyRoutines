@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
@@ -18,6 +19,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlanTier
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
@@ -80,6 +82,15 @@ internal class SqlPlannerSource(
     override suspend fun setAvailability(profile: DayProfile, availability: Availability) =
         settings.put(availabilityKey(profile), availability.encode())
 
+    override fun observeRoutineVariants(day: LocalDate): Flow<Map<String, RoutineVariant>> =
+        settings.observe(routineVariantsKey(day)).map(::decodeRoutineVariants)
+
+    override suspend fun setRoutineVariant(day: LocalDate, routineId: String, variant: RoutineVariant?) {
+        val current = decodeRoutineVariants(settings.observe(routineVariantsKey(day)).first()).toMutableMap()
+        if (variant == null) current.remove(routineId) else current[routineId] = variant
+        settings.put(routineVariantsKey(day), encodeRoutineVariants(current))
+    }
+
     override suspend fun reschedule(moves: Map<String, LocalDate>): Outcome<Unit> =
         database.write(dispatchers) { moves.forEach { (id, day) -> tasks.reschedule(id, day.toString()) } }
 
@@ -90,4 +101,22 @@ internal class SqlPlannerSource(
     private fun contextsKey(day: LocalDate) = "planner.contexts.$day"
 
     private fun availabilityKey(profile: DayProfile) = "planner.availability.${profile.name}"
+
+    private fun routineVariantsKey(day: LocalDate) = "planner.routine_variants.$day"
+
+    private fun encodeRoutineVariants(map: Map<String, RoutineVariant>): String =
+        map.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value.name}" }
+
+    private fun decodeRoutineVariants(raw: String?): Map<String, RoutineVariant> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return raw
+            .split(',')
+            .mapNotNull { entry ->
+                val parts = entry.split('=', limit = 2)
+                val id = parts.getOrNull(0)?.trim().orEmpty()
+                val variantName = parts.getOrNull(1)?.trim()
+                val variant = RoutineVariant.entries.firstOrNull { it.name == variantName }
+                if (id.isNotEmpty() && variant != null) id to variant else null
+            }.toMap()
+    }
 }

@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.routines.di
 
+import it.matteopinna.myroutines.core.routine.RoutineSignals
+import it.matteopinna.myroutines.feature.routines.data.PlannerRoutineSignals
 import it.matteopinna.myroutines.feature.routines.data.RoutinePayloads
 import it.matteopinna.myroutines.feature.routines.data.RoutineReminderSource
 import it.matteopinna.myroutines.feature.routines.data.SqlRoutineRepository
@@ -22,6 +24,7 @@ val routinesModule =
         single { SqlRoutineRepository(get(), get(), get(), get(), get()) } bind RoutineRepository::class
         single<RunRepository> { SqlRunRepository(get(), get(), get(), get(), get(), get(), get(), get()) }
         single { RoutineReminderSource(get(), get()) } bind ReminderSource::class
+        single<RoutineSignals> { PlannerRoutineSignals(get(), get(), get()) }
         viewModelOf(::RoutinesViewModel)
         viewModel { (routineId: String) -> RoutineEditorViewModel(routineId, get(), get(), get()) }
         viewModel { (runId: String) -> RunViewModel(runId, get(), get(), get()) }

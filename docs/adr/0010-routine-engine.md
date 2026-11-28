@@ -31,4 +31,4 @@ Spec v0.3 §4 chiede routine come flussi riutilizzabili: programmazione flessibi
 - Passi condizionali e criteri di completamento per quantità, risultato o composti.
 - Varianti personalizzate oltre Breve, Standard e Completa (lo schema usa una maschera di tre bit).
 - Modelli collegati con regole di propagazione alle routine derivate: oggi ogni esecuzione è una copia e Duplica crea copie indipendenti.
-- Suggerimento della variante dal Planner in base a tempo, energia o contesto.
+- ~~Suggerimento della variante dal Planner in base a tempo, energia o contesto~~: implementato nello step 7b tramite il contratto `RoutineSignals` in `shared/core/routine` (ADR 0002), `RoutineVariantAdvisor` e scelte per giorno sul dispositivo in `KeyValueStore` (nessuna migrazione; il modello della routine resta invariato). Resta da valutare in futuro il suggerimento basato anche sul contesto/luogo della routine.

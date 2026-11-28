@@ -51,6 +51,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Step 19: trascina blocchi nel Planner (A tocco, W mouse).
 - [ ] Step 22: eventi Google occupano tempo; "libero" e calendari fuori dal Planner non lo tolgono.
 - [ ] Come stai e dove sei: energia e posti cambiano il punteggio solo delle attività con contesto o energia, il Perché mostra Si fa dove sei / Si fa altrove / Adatta alla tua energia / Chiede più energia; un secondo tocco toglie l'energia; il menu Dove sei resta aperto mentre spunti; cambiando giorno le scelte sono di quel giorno; su telefono stretto la riga va a capo senza tagli.
+- [ ] Step 7b varianti routine nel Planner: con una routine in programma (con passi in Breve, Standard e Completa) e giornata in sovraccarico o con Poca energia / profilo Recupero, il Planner propone Breve indicando il motivo e il tempo risparmiato; toccando Usa Breve la durata nella timeline si riduce, il tempo libero cresce e le attività escluse entrano nel piano, senza modificare il modello della routine; con Molta energia o profilo Studio/Allenamento coerente senza sovraccarico propone Completa; nel Planner di oggi Avvia / Riprendi apre l'esecuzione nella variante scelta.
 
 ### 4.2 Settimana
 - [ ] Eventi Google presenti; pianificazione della settimana funziona.
