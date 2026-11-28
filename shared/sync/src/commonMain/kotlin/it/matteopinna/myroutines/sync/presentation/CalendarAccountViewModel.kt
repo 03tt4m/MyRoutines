@@ -16,6 +16,7 @@ import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.calendar.CalendarStatus
 import it.matteopinna.myroutines.sync.calendar.ConflictReason
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
+import it.matteopinna.myroutines.sync.calendar.GoogleEventImportSync
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.calendar_connect_failed
 import kotlinx.coroutines.CancellationException
@@ -45,12 +46,21 @@ data class CalendarConflict(
     val reason: ConflictReason,
 )
 
+/** A Google source changed after its internal copy was edited in MyRoutines. */
+data class GoogleImportConflict(
+    val eventId: String,
+    val localTitle: String,
+    val googleTitle: String,
+    val calendar: String,
+)
+
 /** Settings, "Google Calendar": connection, calendars and what the app does with each, versions set aside. */
 class CalendarAccountViewModel(
     private val coordinator: CalendarCoordinator,
     private val database: MyRoutinesDatabase,
     private val dispatchers: AppDispatchers,
     private val clock: Clock,
+    private val importSync: GoogleEventImportSync,
 ) : ViewModel() {
     private val queries get() = database.googleCalendarQueries
 
@@ -78,6 +88,22 @@ class CalendarAccountViewModel(
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toConflict() } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptyList())
+
+    val importedConflicts: StateFlow<List<GoogleImportConflict>> =
+        queries
+            .selectGoogleEventImportConflicts()
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows ->
+                rows.map {
+                    GoogleImportConflict(
+                        eventId = it.calendar_event_id,
+                        localTitle = it.local_title,
+                        googleTitle = it.conflict_title.orEmpty(),
+                        calendar = it.calendar_title ?: it.google_calendar_id,
+                    )
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptyList())
 
     private val _connecting = MutableStateFlow(false)
     val connecting: StateFlow<Boolean> = _connecting.asStateFlow()
@@ -178,6 +204,18 @@ class CalendarAccountViewModel(
                     }
                 }
             }
+        }
+    }
+
+    fun useImportedGoogleVersion(conflict: GoogleImportConflict) {
+        viewModelScope.launch {
+            withContext(dispatchers.io) { importSync.useGoogleVersion(conflict.eventId) }
+        }
+    }
+
+    fun keepImportedAppVersion(conflict: GoogleImportConflict) {
+        viewModelScope.launch {
+            withContext(dispatchers.io) { importSync.keepAppVersion(conflict.eventId) }
         }
     }
 

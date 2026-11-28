@@ -64,6 +64,13 @@ WHERE id = :id;
 setDeleted:
 UPDATE calendar_event SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 
+updateFromGoogleImport:
+UPDATE calendar_event SET
+    title = :title, notes = :notes, location = :location, start_date = :start_date,
+    start_minute = :start_minute, end_date = :end_date, end_minute = :end_minute,
+    time_zone = :time_zone, updated_at = :updated_at, version = version + 1
+WHERE id = :id AND deleted_at IS NULL;
+
 restore:
 UPDATE calendar_event SET deleted_at = NULL, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 

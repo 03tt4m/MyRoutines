@@ -41,7 +41,10 @@ import kotlinx.datetime.toInstant
 import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -98,6 +101,60 @@ class SqlCalendarRepositoriesTest {
             assertEquals(setOf(DayOfWeek.MONDAY), stored.recurrence.days)
             assertEquals("Europe/Rome", stored.timeZone.id)
             assertEquals(1L, database.syncOutboxQueries.countPending().executeAsOne())
+        }
+
+    @Test
+    fun trackedGoogleImportCreatesOneIndependentOccurrenceAndKeepsItsSourceLocal() =
+        runTest {
+            val source = ProjectCalendarEventReference.google("me@example.com", "google-occurrence")
+
+            val id = assertIs<Outcome.Success<String>>(events.importAndTrack(weekly, source)).value
+            val repeatedId =
+                assertIs<Outcome.Success<String>>(events.importAndTrack(weekly.copy(title = "Altro"), source)).value
+
+            assertEquals(id, repeatedId)
+            assertEquals(Recurrence.NONE, events.observe(id).first()!!.recurrence)
+            assertTrue(events.observeTracked(source).first())
+            assertEquals(1L, database.syncOutboxQueries.countPending().executeAsOne())
+            assertNotNull(
+                database.googleCalendarQueries
+                    .selectGoogleEventImportBySource("me@example.com", source.eventId)
+                    .executeAsOneOrNull(),
+            )
+            assertFalse(
+                "google_event_import" in
+                    DeviceIdentityFactory.syncRows(database, driver, ids, clock, dispatchers).syncedTables(),
+            )
+        }
+
+    @Test
+    fun deletingAnImportedEventAlsoRemovesItsLocalGoogleLink() =
+        runTest {
+            val source = ProjectCalendarEventReference.google("me@example.com", "google-occurrence")
+            val id = assertIs<Outcome.Success<String>>(events.importAndTrack(weekly, source)).value
+
+            assertIs<Outcome.Success<Unit>>(events.delete(id, null, EditScope.ALL))
+
+            assertFalse(events.observeTracked(source).first())
+            assertNull(events.observe(id).first())
+        }
+
+    @Test
+    fun reimportAfterTheInternalEventWasDeletedOnAnotherDeviceCreatesANewCopy() =
+        runTest {
+            val source = ProjectCalendarEventReference.google("me@example.com", "google-occurrence")
+            val oldId = assertIs<Outcome.Success<String>>(events.importAndTrack(weekly, source)).value
+            database.calendarEventQueries.setDeleted(
+                clock.now().toEpochMilliseconds(),
+                clock.now().toEpochMilliseconds(),
+                oldId,
+            )
+
+            assertFalse(events.observeTracked(source).first())
+            val newId = assertIs<Outcome.Success<String>>(events.importAndTrack(weekly, source)).value
+
+            assertNotEquals(oldId, newId)
+            assertTrue(events.observeTracked(source).first())
         }
 
     @Test

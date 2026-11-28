@@ -4,8 +4,11 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.core.project.ProjectCalendarSource
 import it.matteopinna.myroutines.database.Calendar_event
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
@@ -18,11 +21,13 @@ import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventImportRepository
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.daysFromBits
 import it.matteopinna.myroutines.feature.calendar.domain.toBits
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -45,8 +50,9 @@ internal class SqlEventRepository(
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
     private val ledger: ActivityLedger,
-) : EventRepository {
+) : EventRepository, GoogleEventImportRepository {
     private val events = database.calendarEventQueries
+    private val google = database.googleCalendarQueries
 
     override fun observeBetween(from: LocalDate, to: LocalDate): Flow<List<CalendarEvent>> =
         events
@@ -65,6 +71,69 @@ internal class SqlEventRepository(
     override suspend fun save(event: CalendarEvent): Outcome<String> {
         event.validate()?.let { return Outcome.Failure(it) }
         return database.write(dispatchers) { put(event, now()) }
+    }
+
+    override fun observeTracked(reference: ProjectCalendarEventReference): Flow<Boolean> {
+        val calendarId = reference.calendarId
+        if (reference.source != ProjectCalendarSource.GOOGLE || calendarId.isNullOrBlank()) return flowOf(false)
+        return google
+            .selectGoogleEventImportBySource(calendarId, reference.eventId)
+            .asFlow()
+            .mapToOneOrNull(dispatchers.io)
+            .map { imported ->
+                imported?.let { link ->
+                    val event = events.selectById(link.calendar_event_id).executeAsOneOrNull()
+                    event != null && event.deleted_at == null
+                } == true
+            }
+    }
+
+    override suspend fun importAndTrack(
+        event: CalendarEvent,
+        reference: ProjectCalendarEventReference,
+    ): Outcome<String> {
+        event.validate()?.let { return Outcome.Failure(it) }
+        val calendarId = reference.calendarId
+        if (reference.source != ProjectCalendarSource.GOOGLE || calendarId.isNullOrBlank()) {
+            return Outcome.Failure(AppError.Validation("source", "Not a Google event"))
+        }
+        return database.write(dispatchers) {
+            val existing = google.selectGoogleEventImportBySource(calendarId, reference.eventId).executeAsOneOrNull()
+            if (existing != null) {
+                val importedEvent = events.selectById(existing.calendar_event_id).executeAsOneOrNull()
+                if (importedEvent != null && importedEvent.deleted_at == null) return@write existing.calendar_event_id
+                google.deleteGoogleEventImport(existing.id)
+            }
+            val id =
+                put(
+                    event.copy(
+                        id = "",
+                        recurrence = Recurrence.NONE,
+                        excludedDates = emptySet(),
+                        origin = EventOrigin.USER,
+                    ),
+                    now(),
+                )
+            val row = events.selectById(id).executeAsOne()
+            val timestamp = now()
+            google.insertGoogleEventImport(
+                id = ids.newId(),
+                calendar_event_id = id,
+                google_calendar_id = calendarId,
+                google_event_id = reference.eventId,
+                source_title = row.title,
+                source_notes = row.notes,
+                source_location = row.location,
+                source_start_date = row.start_date,
+                source_start_minute = row.start_minute,
+                source_end_date = row.end_date,
+                source_end_minute = row.end_minute,
+                source_time_zone = row.time_zone,
+                created_at = timestamp,
+                updated_at = timestamp,
+            )
+            id
+        }
     }
 
     override suspend fun saveOccurrence(
@@ -126,6 +195,7 @@ internal class SqlEventRepository(
             when (if (occurrence == null) EditScope.ALL else effectiveScope(series, occurrence, scope)) {
                 EditScope.ALL -> {
                     events.setDeleted(deletedAt = now, updatedAt = now, id = id)
+                    google.deleteGoogleEventImportByEvent(id)
                     record(id)
                 }
 

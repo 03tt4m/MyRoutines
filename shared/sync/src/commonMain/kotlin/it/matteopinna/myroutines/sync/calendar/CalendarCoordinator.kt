@@ -129,6 +129,7 @@ class CalendarCoordinator internal constructor(
         mutex.withLock {
             runCatching { tokens.revoke() }.onFailure { logger.warn(TAG, "Revoke failed: ${it.message}") }
             database.transaction {
+                database.googleCalendarQueries.deleteAllGoogleEventImports()
                 database.googleCalendarQueries.deleteAllEvents()
                 database.googleCalendarQueries.deleteAllCalendars()
             }

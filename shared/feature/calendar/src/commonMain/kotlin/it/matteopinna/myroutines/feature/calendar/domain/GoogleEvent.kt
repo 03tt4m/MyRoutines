@@ -27,10 +27,7 @@ data class GoogleEvent(
     val guests: Int,
     /** One occurrence of a Google series: changes apply to this occurrence only. */
     val occurrence: Boolean,
-    /**
-     * For an occurrence: how its series repeats (step 22g), also in [event]. Null when the app does not know the
-     * rule yet or cannot show it (a count, positions in the month): it is then changed from Google Calendar.
-     */
+    /** For an occurrence: how its series repeats (step 22g), also in [event]. Null when unavailable or unrepresentable. */
     val seriesRecurrence: Recurrence? = null,
     val link: String?,
     /** Details hidden by the calendar's privacy setting. */

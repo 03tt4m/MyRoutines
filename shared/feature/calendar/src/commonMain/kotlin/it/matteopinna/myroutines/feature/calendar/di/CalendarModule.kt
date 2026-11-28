@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.feature.calendar.data.SqlProjectCalendarEventSo
 import it.matteopinna.myroutines.feature.calendar.data.SqlReviewRepository
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventImportRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ReviewRepository
@@ -32,7 +33,9 @@ import org.koin.dsl.module
 
 val calendarModule =
     module {
-        single<EventRepository> { SqlEventRepository(get(), get(), get(), get(), get(), get()) }
+        single { SqlEventRepository(get(), get(), get(), get(), get(), get()) }
+        single<EventRepository> { get<SqlEventRepository>() }
+        single<GoogleEventImportRepository> { get<SqlEventRepository>() }
         single { ConflictConfirmationSettings(get()) }
         single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get()) }
         single<ProjectCalendarEventSource> { SqlProjectCalendarEventSource(get(), get()) }
@@ -74,6 +77,7 @@ val calendarModule =
                 clock = get(),
                 projectLinks = get(),
                 conflictConfirmationSettings = get(),
+                googleImports = get(),
             )
         }
     }

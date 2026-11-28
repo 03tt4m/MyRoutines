@@ -7,7 +7,7 @@ Questa pagina indica quale documento consultare e quale fonte fa fede. Le istruz
 1. Leggi `CLAUDE.md` per vincoli e pratiche comuni; `AGENTS.md` per il clone condiviso.
 2. Controlla [lo stato su main](STATO.md) e [la mappa v0.3](requirements/implementation-map-v0.3.md).
 3. Consulta la [specifica v0.3](requirements/spec_v0.3.md) per requisiti e gli [ADR](adr/) per le decisioni tecniche.
-4. Usa le istruzioni operative locali `WORKFLOW_LOCALE.md` per ambiente e comandi Windows. Questo file è ignorato da Git perché può contenere dettagli del PC; se manca, ricrealo con i prerequisiti descritti in `CLAUDE.md` e nelle configurazioni Gradle.
+4. Usa le istruzioni operative condivise `WORKFLOW_LOCALE.md` per ambiente e comandi Windows. Credenziali e configurazioni specifiche del PC restano fuori dal repository, in `local.properties` o nell'ambiente locale.
 
 ## Documenti per argomento
 

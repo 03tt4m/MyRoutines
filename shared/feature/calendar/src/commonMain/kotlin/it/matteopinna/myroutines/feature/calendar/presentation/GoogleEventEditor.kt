@@ -65,6 +65,8 @@ import it.matteopinna.myroutines.feature.calendar.resources.event_title
 import it.matteopinna.myroutines.feature.calendar.resources.google_calendar_choice
 import it.matteopinna.myroutines.feature.calendar.resources.google_copied_to_app
 import it.matteopinna.myroutines.feature.calendar.resources.google_copy_to_app
+import it.matteopinna.myroutines.feature.calendar.resources.google_import_keep_updated
+import it.matteopinna.myroutines.feature.calendar.resources.google_import_tracked
 import it.matteopinna.myroutines.feature.calendar.resources.google_guests_delete
 import it.matteopinna.myroutines.feature.calendar.resources.google_guests_save
 import it.matteopinna.myroutines.feature.calendar.resources.google_guests_title
@@ -301,7 +303,10 @@ private fun GoogleFields(
         modifier = Modifier.fillMaxWidth(),
     )
     event?.link?.let { OpenInGoogle(it) }
-    if (event != null && !event.masked) CopyToAppButton(viewModel)
+    if (event != null && !event.masked) {
+        CopyToAppButton(viewModel)
+        if (event.projectReference != null) KeepUpdatedButton(viewModel)
+    }
 }
 
 /** Step 22g: how the whole series repeats, when the app can show its rule. */
@@ -378,7 +383,10 @@ private fun ReadOnlyCard(
         Hint(stringResource(if (event.masked) Res.string.google_masked else Res.string.google_read_only))
     }
     event.link?.let { OpenInGoogle(it) }
-    if (!event.masked) CopyToAppButton(viewModel)
+    if (!event.masked) {
+        CopyToAppButton(viewModel)
+        if (event.projectReference != null) KeepUpdatedButton(viewModel)
+    }
 }
 
 @Composable
@@ -386,6 +394,14 @@ private fun CopyToAppButton(viewModel: GoogleEventEditorViewModel) {
     val copied by viewModel.copiedToApp.collectAsStateWithLifecycle()
     OutlinedButton(onClick = viewModel::copyToApp, enabled = !copied) {
         Text(stringResource(if (copied) Res.string.google_copied_to_app else Res.string.google_copy_to_app))
+    }
+}
+
+@Composable
+private fun KeepUpdatedButton(viewModel: GoogleEventEditorViewModel) {
+    val tracked by viewModel.importedAndTracked.collectAsStateWithLifecycle()
+    OutlinedButton(onClick = viewModel::importAndKeepUpdated, enabled = !tracked) {
+        Text(stringResource(if (tracked) Res.string.google_import_tracked else Res.string.google_import_keep_updated))
     }
 }
 

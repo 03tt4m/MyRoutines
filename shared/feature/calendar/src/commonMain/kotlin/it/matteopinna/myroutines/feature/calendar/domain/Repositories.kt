@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
@@ -56,6 +57,14 @@ interface EventRepository {
      * Logging the same occurrence again does nothing.
      */
     suspend fun logGoalBlock(id: String, occurrence: LocalDate): Outcome<Unit>
+}
+
+/** A deliberately imported Google occurrence, updated from its source on this device. */
+interface GoogleEventImportRepository {
+    fun observeTracked(reference: ProjectCalendarEventReference): Flow<Boolean>
+
+    /** Creates the internal event and its device-local source link in one transaction. */
+    suspend fun importAndTrack(event: CalendarEvent, reference: ProjectCalendarEventReference): Outcome<String>
 }
 
 /** Everything else the calendar shows: tasks with dates, routines on their days, actual activity. */

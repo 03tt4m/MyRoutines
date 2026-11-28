@@ -186,7 +186,15 @@ internal class SqliteTables(
          * the Google Calendar cache is downloaded again from Google (ADR 0008).
          */
         val LOCAL_ONLY_TABLES =
-            setOf("sync_outbox", "device_info", "sync_state", "sync_conflict", "google_calendar", "google_event")
+            setOf(
+                "sync_outbox",
+                "device_info",
+                "sync_state",
+                "sync_conflict",
+                "google_calendar",
+                "google_event",
+                "google_event_import",
+            )
 
         fun quote(identifier: String): String = "\"" + identifier.replace("\"", "\"\"") + "\""
     }

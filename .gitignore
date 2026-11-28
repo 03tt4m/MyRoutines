@@ -10,7 +10,3 @@ captures/
 *.keystore
 *.jks
 keystore.properties
-
-# Machine-local collaboration notes and Windows workflow.
-/.lavoro-corrente.md
-/docs/WORKFLOW_LOCALE.md

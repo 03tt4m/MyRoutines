@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventImportRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -71,6 +73,7 @@ class GoogleEventEditorViewModel(
     clock: Clock,
     private val projectLinks: ProjectCalendarLinkRepository,
     conflictConfirmationSettings: ConflictConfirmationSettings,
+    private val googleImports: GoogleEventImportRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     private val finder = ConflictFinder(events, feed, planner)
@@ -94,6 +97,12 @@ class GoogleEventEditorViewModel(
     private val mutableCopiedToApp = MutableStateFlow(false)
 
     val copiedToApp: StateFlow<Boolean> = mutableCopiedToApp
+    val importedAndTracked: StateFlow<Boolean> =
+        mutableStored
+            .filterNotNull()
+            .flatMapLatest { stored ->
+                stored.projectReference?.let(googleImports::observeTracked) ?: flowOf(false)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
     val projects: StateFlow<List<ProjectCalendarProject>> =
         projectLinks.observeProjects().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
     private val mutableProjectId = MutableStateFlow<String?>(null)
@@ -207,6 +216,28 @@ class GoogleEventEditorViewModel(
                 )
             when (val outcome = events.save(snapshot)) {
                 is Outcome.Success -> mutableCopiedToApp.value = true
+                is Outcome.Failure -> queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    /** Imports the visible occurrence and keeps it linked to this Google source on this device. */
+    fun importAndKeepUpdated() {
+        val event = mutableDraft.value ?: return
+        val stored = mutableStored.value ?: return
+        val reference = stored.projectReference ?: return
+        if (stored.masked || importedAndTracked.value) return
+        viewModelScope.launch {
+            val snapshot =
+                event.copy(
+                    id = "",
+                    title = event.title.ifBlank { getString(Res.string.google_untitled) },
+                    recurrence = Recurrence.NONE,
+                    excludedDates = emptySet(),
+                    origin = EventOrigin.USER,
+                )
+            when (val outcome = googleImports.importAndTrack(snapshot, reference)) {
+                is Outcome.Success -> Unit
                 is Outcome.Failure -> queue.reportFailure(outcome)
             }
         }
