@@ -123,7 +123,10 @@ internal fun TaskTimelineView(
             }
             timeline.lanes.forEach { lane ->
                 item(key = "lane-${lane.key}") {
-                    SectionHeader(text = groupTitle(lane.key, state.projectNames), color = groupColor(lane.key))
+                    SectionHeader(
+                        text = groupTitle(lane.key, state.projectNames, state.customFieldChoices),
+                        color = groupColor(lane.key),
+                    )
                 }
                 items(lane.bars, key = { it.task.id }) { bar ->
                     BarRow(

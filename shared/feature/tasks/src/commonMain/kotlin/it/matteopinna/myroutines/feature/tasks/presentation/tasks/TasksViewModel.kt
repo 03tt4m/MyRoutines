@@ -16,6 +16,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.BatchPreview
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
+import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldGrouping
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
@@ -95,6 +96,7 @@ data class TasksUiState(
     val energies: List<Energy> = emptyList(),
     val customFieldChoices: List<TaskCustomFieldChoices> = emptyList(),
     val customFieldFilters: CustomFieldFilters = CustomFieldFilters(),
+    val customFieldGroupingId: String? = null,
     /** At least one task exists, whatever the view and the filter show. */
     val hasTasks: Boolean = groups.isNotEmpty(),
     val selection: Selection = Selection.NONE,
@@ -131,6 +133,7 @@ private data class Shown(
     val selection: Selection,
     val preview: BatchPreview?,
     val grouping: TaskGrouping,
+    val customFieldGroupingId: String?,
     val layout: TaskLayout,
 )
 
@@ -215,18 +218,48 @@ class TasksViewModel(
             tasksData,
             customData,
             picked,
-            combine(selection, preview, listSettings.observeGrouping(), listSettings.observeLayout(), ::Shown),
+            combine(
+                selection,
+                preview,
+                listSettings.observeGrouping(),
+                listSettings.observeCustomFieldGroupingId(),
+                listSettings.observeLayout(),
+                ::Shown,
+            ),
         ) {
             (tasks, all, tags),
             (fields, storedValues, links),
             (controls, saved, position),
-            (picked, pending, grouping, layout),
+            (picked, pending, grouping, storedCustomFieldGroupingId, layout),
             ->
             val (current, shownView, chosenFit, chosenCustomFilters) = controls
             val today = clock.today()
             val open = all.filter { it.state.isOpen }
             val valuesByTask = withCalculatedValues(fields, storedValues)
             val customFieldChoices = taskCustomFieldChoices(fields, valuesByTask, links)
+            val customFieldGroupingId =
+                storedCustomFieldGroupingId
+                    ?.takeIf { id -> customFieldChoices.any { it.field.id == id } }
+                    .takeIf { grouping == TaskGrouping.CUSTOM_FIELD }
+            val effectiveGrouping =
+                if (grouping == TaskGrouping.CUSTOM_FIELD && customFieldGroupingId == null) {
+                    TaskGrouping.DATE
+                } else {
+                    grouping
+                }
+            val customFieldGrouping =
+                customFieldGroupingId?.let { fieldId ->
+                    val choices = customFieldChoices.first { it.field.id == fieldId }
+                    CustomFieldGrouping(
+                        fieldId = fieldId,
+                        valuesByTask =
+                            valuesByTask
+                                .mapNotNull { (taskId, values) ->
+                                    values[fieldId]?.let { taskId to it }
+                                }.toMap(),
+                        valueOrder = choices.options.map { it.value },
+                    )
+                }
             val availableCustomValues =
                 customFieldChoices.associate { choices ->
                     choices.field.id to choices.options.mapTo(mutableSetOf()) { it.value }
@@ -254,17 +287,27 @@ class TasksViewModel(
                             validCustomFilters.includes(valuesByTask[it.id].orEmpty())
                     },
                     today,
-                    grouping,
+                    effectiveGrouping,
                     all.map { it.id },
+                    customFieldGrouping,
                 )
             val visible = groups.flatMapTo(mutableSetOf()) { group -> group.tasks.map { it.id } }
-            val setup = setupOf(valid, shownView, validFit, validCustomFilters, grouping, layout)
+            val setup =
+                setupOf(
+                    valid,
+                    shownView,
+                    validFit,
+                    validCustomFilters,
+                    effectiveGrouping,
+                    customFieldGroupingId,
+                    layout,
+                )
             TasksUiState(
                 today = today,
                 groups = groups,
                 projects = open,
                 projectNames = all.associateBy { it.id },
-                grouping = grouping,
+                grouping = effectiveGrouping,
                 layout = layout,
                 tags = tags,
                 filter = valid,
@@ -274,6 +317,7 @@ class TasksViewModel(
                 energies = Energy.entries.filter { value -> tasks.any { it.energy == value } },
                 customFieldChoices = customFieldChoices,
                 customFieldFilters = validCustomFilters,
+                customFieldGroupingId = customFieldGroupingId,
                 hasTasks = tasks.isNotEmpty(),
                 // Tasks that left the list (deleted, filtered out) leave the selection too.
                 selection = picked.retainOnly(visible),
@@ -309,6 +353,13 @@ class TasksViewModel(
         viewModelScope.launch { listSettings.setGrouping(value) }
     }
 
+    fun setCustomFieldGrouping(fieldId: String) {
+        viewModelScope.launch {
+            listSettings.setCustomFieldGroupingId(fieldId)
+            listSettings.setGrouping(TaskGrouping.CUSTOM_FIELD)
+        }
+    }
+
     fun setLayout(value: TaskLayout) {
         viewModelScope.launch { listSettings.setLayout(value) }
     }
@@ -342,6 +393,7 @@ class TasksViewModel(
         customFieldFilters.value = setup.customFieldFilters
         selection.value = Selection.NONE
         viewModelScope.launch {
+            listSettings.setCustomFieldGroupingId(setup.customFieldGroupingId)
             listSettings.setGrouping(setup.grouping)
             listSettings.setLayout(setup.layout)
         }
@@ -357,6 +409,7 @@ class TasksViewModel(
                 current.fit,
                 current.customFieldFilters,
                 current.grouping,
+                current.customFieldGroupingId,
                 current.layout,
             )
         viewModelScope.launch {
@@ -459,6 +512,7 @@ private fun setupOf(
     fit: FitFilter,
     customFieldFilters: CustomFieldFilters,
     grouping: TaskGrouping,
+    customFieldGroupingId: String?,
     layout: TaskLayout,
 ) = ListSetup(
     view = view,
@@ -467,6 +521,7 @@ private fun setupOf(
     fit = fit,
     customFieldFilters = customFieldFilters,
     grouping = grouping,
+    customFieldGroupingId = customFieldGroupingId.takeIf { grouping == TaskGrouping.CUSTOM_FIELD },
     layout = layout,
 )
 

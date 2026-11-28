@@ -64,6 +64,7 @@ internal data class SavedViewDto(
     val energy: String? = null,
     val customFieldFilters: Map<String, String> = emptyMap(),
     val grouping: String? = null,
+    val customFieldGroupingId: String? = null,
     val layout: String? = null,
 )
 
@@ -78,6 +79,7 @@ private fun SavedTaskView.toDto() =
         energy = setup.fit.energy?.name,
         customFieldFilters = setup.customFieldFilters.selected,
         grouping = setup.grouping.name,
+        customFieldGroupingId = setup.customFieldGroupingId,
         layout = setup.layout.name,
     )
 
@@ -98,6 +100,7 @@ private fun SavedViewDto.toDomain() =
                     ),
                 customFieldFilters = CustomFieldFilters(customFieldFilters),
                 grouping = TaskGrouping.fromStorage(grouping),
+                customFieldGroupingId = customFieldGroupingId,
                 layout = TaskLayout.fromStorage(layout),
             ),
     )

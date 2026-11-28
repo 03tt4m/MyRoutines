@@ -20,6 +20,8 @@ class SavedTaskViewTest {
             tagId = "t1",
             fit = FitFilter(WorkContext.HOME, Energy.LOW),
             customFieldFilters = CustomFieldFilters(mapOf("field-1" to "Ready")),
+            grouping = TaskGrouping.CUSTOM_FIELD,
+            customFieldGroupingId = "field-1",
         )
 
     @Test

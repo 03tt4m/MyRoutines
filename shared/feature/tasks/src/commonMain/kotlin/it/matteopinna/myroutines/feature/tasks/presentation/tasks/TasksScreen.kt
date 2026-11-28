@@ -166,6 +166,7 @@ fun TasksScreen(
                 onFit = viewModel::setFit,
                 onCustomFieldFilters = viewModel::setCustomFieldFilters,
                 onGrouping = viewModel::setGrouping,
+                onCustomFieldGrouping = viewModel::setCustomFieldGrouping,
                 onLayout = viewModel::setLayout,
                 onMove = viewModel::move,
                 onPick = viewModel::toggleSelected,
@@ -255,6 +256,7 @@ private fun TaskList(
     onFit: (FitFilter) -> Unit,
     onCustomFieldFilters: (CustomFieldFilters) -> Unit,
     onGrouping: (TaskGrouping) -> Unit,
+    onCustomFieldGrouping: (String) -> Unit,
     onLayout: (TaskLayout) -> Unit,
     onMove: (Task, GroupKey) -> Unit,
     onPick: (Task) -> Unit,
@@ -307,6 +309,7 @@ private fun TaskList(
             onFit = onFit,
             onCustomFieldFilters = onCustomFieldFilters,
             onGrouping = onGrouping,
+            onCustomFieldGrouping = onCustomFieldGrouping,
             onLayout = onLayout,
             onMove = onMove,
             onPick = onPick,
@@ -349,6 +352,7 @@ private fun TaskListContent(
     onFit: (FitFilter) -> Unit,
     onCustomFieldFilters: (CustomFieldFilters) -> Unit,
     onGrouping: (TaskGrouping) -> Unit,
+    onCustomFieldGrouping: (String) -> Unit,
     onLayout: (TaskLayout) -> Unit,
     onMove: (Task, GroupKey) -> Unit,
     onPick: (Task) -> Unit,
@@ -371,6 +375,7 @@ private fun TaskListContent(
                 onFit,
                 onCustomFieldFilters,
                 onGrouping,
+                onCustomFieldGrouping,
                 onLayout,
                 onStartSelecting,
                 templateMenu,
@@ -429,7 +434,10 @@ private fun TaskListContent(
             else -> {
                 state.groups.forEach { group ->
                     item(key = "section-${group.key}") {
-                        SectionHeader(text = groupTitle(group.key, state.projectNames), color = groupColor(group.key))
+                        SectionHeader(
+                            text = groupTitle(group.key, state.projectNames, state.customFieldChoices),
+                            color = groupColor(group.key),
+                        )
                     }
                     items(group.tasks, key = { it.id }) { task ->
                         SwipeActionRow(
@@ -469,6 +477,7 @@ private class HeaderActions(
     val onFit: (FitFilter) -> Unit,
     val onCustomFieldFilters: (CustomFieldFilters) -> Unit,
     val onGrouping: (TaskGrouping) -> Unit,
+    val onCustomFieldGrouping: (String) -> Unit,
     val onLayout: (TaskLayout) -> Unit,
     val onStartSelecting: () -> Unit,
     val templateMenu: TemplateMenu,
@@ -507,7 +516,15 @@ private fun ListHeader(
             CustomFieldFilterRow(state.customFieldChoices, state.customFieldFilters, actions.onCustomFieldFilters)
         }
         if (state != null && state.hasTasks) {
-            DisplayRow(state.grouping, state.layout, actions.onGrouping, actions.onLayout)
+            DisplayRow(
+                grouping = state.grouping,
+                layout = state.layout,
+                customFieldChoices = state.customFieldChoices,
+                customFieldGroupingId = state.customFieldGroupingId,
+                onGrouping = actions.onGrouping,
+                onCustomFieldGrouping = actions.onCustomFieldGrouping,
+                onLayout = actions.onLayout,
+            )
         }
         Spacer(Modifier.height(AppTheme.spacing.cardGap))
     }
