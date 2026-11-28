@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,6 +25,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -31,21 +36,27 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskTimeline
 import it.matteopinna.myroutines.feature.tasks.domain.TimelineBar
 import it.matteopinna.myroutines.feature.tasks.domain.TimelineWindow
+import it.matteopinna.myroutines.feature.tasks.domain.canShiftDates
 import it.matteopinna.myroutines.feature.tasks.domain.dateSpan
+import it.matteopinna.myroutines.feature.tasks.domain.daysDragged
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.timeline_after
 import it.matteopinna.myroutines.feature.tasks.resources.timeline_bar
@@ -60,6 +71,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.timeline_today
 import it.matteopinna.myroutines.feature.tasks.resources.timeline_undated
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 private val MIN_DAY_WIDTH = 72.dp
 private const val MIN_DAYS = 7
@@ -74,6 +86,7 @@ internal class TimelineActions(
     val onShift: (Int) -> Unit,
     val onToday: () -> Unit,
     val onDays: (Int) -> Unit,
+    val onMoveDates: (Task, Int) -> Unit,
 )
 
 /**
@@ -113,9 +126,15 @@ internal fun TaskTimelineView(
                     SectionHeader(text = groupTitle(lane.key, state.projectNames), color = groupColor(lane.key))
                 }
                 items(lane.bars, key = { it.task.id }) { bar ->
-                    BarRow(bar, timeline.window, state.today, dayWidth, bar.task.id == selectedId) {
-                        actions.onOpen(bar.task.id)
-                    }
+                    BarRow(
+                        bar,
+                        timeline.window,
+                        state.today,
+                        dayWidth,
+                        bar.task.id == selectedId,
+                        onOpen = { actions.onOpen(bar.task.id) },
+                        onMoveDates = { days -> actions.onMoveDates(bar.task, days) },
+                    )
                 }
             }
             item(key = "outside") { OutsideNote(timeline) }
@@ -181,7 +200,28 @@ private fun BarRow(
     dayWidth: Dp,
     selected: Boolean,
     onOpen: () -> Unit,
+    onMoveDates: (Int) -> Unit,
 ) {
+    val dayPx = with(LocalDensity.current) { dayWidth.toPx() }
+    var dragged by remember(bar.task.id, bar.first) { mutableFloatStateOf(0f) }
+    val draggable =
+        if (bar.task.canShiftDates()) {
+            Modifier.pointerInput(bar.task.id, dayPx) {
+                detectHorizontalDragGestures(
+                    onDragEnd = {
+                        val days = daysDragged(dragged, dayPx)
+                        dragged = 0f
+                        if (days != 0) onMoveDates(days)
+                    },
+                    onDragCancel = { dragged = 0f },
+                ) { change, amount ->
+                    change.consume()
+                    dragged += amount
+                }
+            }
+        } else {
+            Modifier
+        }
     val grid = MaterialTheme.colorScheme.outlineVariant
     val todayTint = MaterialTheme.colorScheme.primary.copy(alpha = TODAY_TINT_ALPHA)
     val todayIndex = window.dates.indexOf(today)
@@ -204,9 +244,10 @@ private fun BarRow(
             border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
             modifier =
                 Modifier
-                    .offset(x = dayWidth * bar.first)
+                    .offset { IntOffset((dayPx * bar.first + dragged).roundToInt(), 0) }
                     .width(dayWidth * (bar.last - bar.first + 1))
                     .height(BAR_HEIGHT)
+                    .then(draggable)
                     .padding(2.dp)
                     .semantics { contentDescription = description },
         ) {

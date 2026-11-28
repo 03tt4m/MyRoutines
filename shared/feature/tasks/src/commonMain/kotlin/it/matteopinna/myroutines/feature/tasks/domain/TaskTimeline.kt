@@ -126,3 +126,28 @@ private fun bar(task: Task, span: DateSpan, window: TimelineWindow, today: Local
         overdue = task.dueDate?.let { it < today } == true,
     )
 }
+
+/** Whether the bar of this task can be dragged: it has a date, is open and its deadline is not hard. */
+fun Task.canShiftDates(): Boolean = state.isOpen && !hardDeadline && dateSpan() != null
+
+/**
+ * The fields after moving the planned and due days by [days] (negative goes back), keeping the span; null
+ * when the task cannot be dragged or [days] is zero. A hard deadline never moves with the bar.
+ */
+fun Task.shiftedDates(days: Int): TaskDetails? {
+    if (days == 0 || !canShiftDates()) return null
+    return details().copy(
+        plannedDate = plannedDate?.plus(DatePeriod(days = days)),
+        dueDate = dueDate?.plus(DatePeriod(days = days)),
+    )
+}
+
+/** Whole days a bar dragged [distance] across days [dayWidth] wide moves; both in the same unit. */
+fun daysDragged(distance: Float, dayWidth: Float): Int =
+    if (dayWidth <=
+        0f
+    ) {
+        0
+    } else {
+        kotlin.math.round(distance / dayWidth).toInt()
+    }

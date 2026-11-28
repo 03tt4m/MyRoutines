@@ -304,6 +304,7 @@
     <string name="board_move">Sposta in</string>
     <string name="board_move_task">Sposta «%1$s»</string>
     <string name="tasks_moved">Attività spostata</string>
+    <string name="tasks_rescheduled">Date spostate</string>
     <string name="layout_TIMELINE">Timeline</string>
     <string name="timeline_previous">Giorni prima</string>
     <string name="timeline_next">Giorni dopo</string>

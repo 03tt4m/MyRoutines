@@ -13,16 +13,19 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.details
 import it.matteopinna.myroutines.feature.tasks.domain.needsBypass
 import it.matteopinna.myroutines.feature.tasks.domain.planMove
+import it.matteopinna.myroutines.feature.tasks.domain.shiftedDates
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_completed
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_deleted
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_moved
+import it.matteopinna.myroutines.feature.tasks.resources.tasks_rescheduled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 
 /** Completing a task whose prerequisites are still open: the user confirms, and may say why (spec §3). */
 data class BypassRequest(
@@ -101,11 +104,21 @@ internal class TaskActions(
         }
     }
 
-    private fun moveWithUndo(task: Task, write: suspend () -> Outcome<Unit>) {
+    /** Timeline drag: moves the planned and due days together by [days], with undo. */
+    fun shiftDates(task: Task, days: Int) {
+        val details = task.shiftedDates(days) ?: return
+        moveWithUndo(task, Res.string.tasks_rescheduled) { repository.updateDetails(task.id, details) }
+    }
+
+    private fun moveWithUndo(
+        task: Task,
+        message: StringResource = Res.string.tasks_moved,
+        write: suspend () -> Outcome<Unit>,
+    ) {
         scope.launch {
             val outcome = write()
             if (outcome is Outcome.Success) {
-                queue.send(UserMessage(Res.string.tasks_moved, undo = { putBack(task) }))
+                queue.send(UserMessage(message, undo = { putBack(task) }))
             } else {
                 queue.reportFailure(outcome)
             }
