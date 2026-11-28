@@ -175,6 +175,7 @@ internal fun EventEditor(
     val projects by viewModel.projects.collectAsStateWithLifecycle()
     val projectId by viewModel.projectId.collectAsStateWithLifecycle()
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
+    val conflictConfirmationPolicy by viewModel.conflictConfirmationPolicy.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var pending by remember { mutableStateOf<PendingAction?>(null) }
     var confirming by remember { mutableStateOf(false) }
@@ -212,7 +213,13 @@ internal fun EventEditor(
                 }
             }
             Button(
-                onClick = { if (conflicts.serious) confirming = true else saveOrAskScope() },
+                onClick = {
+                    if (conflictConfirmationPolicy.requiresConfirmation(conflicts)) {
+                        confirming = true
+                    } else {
+                        saveOrAskScope()
+                    }
+                },
                 enabled = current != null,
             ) { Text(stringResource(Res.string.save)) }
         }
@@ -226,7 +233,7 @@ internal fun EventEditor(
     }
 
     if (confirming) {
-        ConflictConfirmDialog(conflicts, onDismiss = { confirming = false }) {
+        ConflictConfirmDialog(conflicts, conflictConfirmationPolicy, onDismiss = { confirming = false }) {
             confirming = false
             saveOrAskScope()
         }

@@ -1,0 +1,1 @@
+- In Impostazioni puoi scegliere quando chiedere conferma per le sovrapposizioni negli editor degli eventi: solo quelle gravi (predefinito), tutte o nessuna. La scelta si sincronizza tra dispositivi; avvisi e orari liberi restano visibili.

@@ -41,6 +41,8 @@ Vince Google; la versione locale non persa:
 
 Da Impostazioni > Google Calendar si riapplica (torna in coda) o si lascia stare.
 
+La conferma dei conflitti di orario prima del salvataggio è una preferenza condivisa (`calendar.conflict_confirmation`) usata dagli editor degli eventi interni e Google: `SERIOUS` (predefinito) chiede conferma solo per conflitti gravi, `ALL` per ogni sovrapposizione e `NONE` non apre il dialogo. Gli avvisi e gli orari alternativi restano visibili in tutti i modi. Il trascinamento conserva il proprio avviso con Annulla.
+
 ### Cosa si può cambiare dall'app
 
 Solo se il calendario è segnato modificabile, l'utente è `owner` o `writer`, l'evento è suo o permette agli ospiti di modificarlo, è di tipo normale (non compleanni, eventi da Gmail, luogo di lavoro) e la privacy del calendario è "Tutti i dettagli". Il resto si apre in sola lettura con il link a Google Calendar.

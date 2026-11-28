@@ -10,9 +10,11 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarProject
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
+import it.matteopinna.myroutines.feature.calendar.domain.ConflictConfirmationPolicy
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
@@ -68,12 +70,17 @@ class GoogleEventEditorViewModel(
     planner: PlannerSource,
     clock: Clock,
     private val projectLinks: ProjectCalendarLinkRepository,
+    conflictConfirmationSettings: ConflictConfirmationSettings,
 ) : ViewModel() {
     private val queue = MessageQueue()
     private val finder = ConflictFinder(events, feed, planner)
     val messages = queue.messages
     val today: LocalDate = clock.today()
     val isNew: Boolean = eventId.isBlank()
+    val conflictConfirmationPolicy: StateFlow<ConflictConfirmationPolicy> =
+        conflictConfirmationSettings
+            .observe()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictConfirmationPolicy.DEFAULT)
 
     private val mutableStored = MutableStateFlow<GoogleEvent?>(null)
 

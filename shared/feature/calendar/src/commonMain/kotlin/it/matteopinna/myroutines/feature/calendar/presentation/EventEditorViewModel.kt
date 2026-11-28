@@ -10,9 +10,11 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarProject
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
+import it.matteopinna.myroutines.feature.calendar.domain.ConflictConfirmationPolicy
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
@@ -83,12 +85,17 @@ class EventEditorViewModel(
     private val reminderRepository: ReminderRepository,
     reminderSettings: ReminderSettings,
     private val projectLinks: ProjectCalendarLinkRepository,
+    conflictConfirmationSettings: ConflictConfirmationSettings,
 ) : ViewModel() {
     private val queue = MessageQueue()
     private val finder = ConflictFinder(events, feed, planner)
     val messages = queue.messages
     val today: LocalDate = clock.today()
     val isNew: Boolean = eventId.isBlank()
+    val conflictConfirmationPolicy: StateFlow<ConflictConfirmationPolicy> =
+        conflictConfirmationSettings
+            .observe()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictConfirmationPolicy.DEFAULT)
     private val occurrenceDay: LocalDate? = occurrence.takeIf { it.isNotBlank() }?.let(LocalDate::parse)
 
     /** The stored series, kept to undo a delete and to know whether to ask which occurrences change. */
