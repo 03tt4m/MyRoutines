@@ -47,9 +47,13 @@ Spec §3 (dipendenze e ricorrenze) e §4 (routine) chiedono condizioni e trigger
 
 - `RoutineTriggerEditor` rende modificabili `PlaceIs` (chips `WorkContext`, multi-selezione) e `CalendarEventOn` (pulsante data con `DatePicker`); prima erano in sola lettura. Completa l'authoring delle condizioni del motore unificato.
 
+## Migrazione persistenza trigger routine (incremento 9i)
+
+- `RoutineTrigger` mantiene l'API pubblica `mode` + `conditions` (UI/test invariati) ma la **persistenza** in `routine.trigger_conditions` ora è un `RuleNode` (JSON via `RuleNodeCodec`) invece del codec testuale `P/E/R/T/H/D`. `fromStorage` decodifica e appiattisce (Leaf o Group AND/OR); `storedConditions` codifica. Il DB è vuoto (prima installazione), quindi nessuna migrazione dati. Test `RoutineTriggerTest.storedConditionsRoundTripThroughRuleNode`.
+
 ## Rimandato
 
-Migrazione completa dei tipi (routine/dipendenze) al modello unico `RuleNode`; QA manuale su dispositivo.
+Migrazione completa delle dipendenze (`DependencyNode` → `RuleNode`) e rimozione del codec testuale; QA manuale su dispositivo.
 
 ## Ricorrenze condizionali (incremento 9b)
 

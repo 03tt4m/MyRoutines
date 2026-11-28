@@ -178,4 +178,21 @@ class RoutineTriggerTest {
         assertTrue(RoutineCondition.CalendarEventOn(day).matches(context.copy(today = day, calendarDays = setOf(day))))
         assertFalse(RoutineCondition.CalendarEventOn(day).matches(context.copy(today = day, calendarDays = emptySet())))
     }
+
+    @Test
+    fun storedConditionsRoundTripThroughRuleNode() {
+        val trigger =
+            RoutineTrigger(
+                mode = TriggerMode.ANY,
+                conditions =
+                    listOf(
+                        RoutineCondition.ProfileIs(setOf("RECOVERY")),
+                        RoutineCondition.AfterTime(LocalTime(9, 0)),
+                    ),
+            )
+        val restored = RoutineTrigger.fromStorage(trigger.storedMode(), trigger.storedConditions())
+        assertEquals(TriggerMode.ANY, restored.mode)
+        assertEquals(trigger.conditions, restored.conditions)
+        assertTrue(RoutineTrigger.fromStorage("ALL", "").isEmpty)
+    }
 }
