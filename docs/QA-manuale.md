@@ -8,14 +8,14 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 
 ## 0. Prerequisiti
 
-- [ ] A: installa l'APK **firmato di release** (accesso Google e Calendar non funzionano con APK debug/CI: firma diversa).
-- [ ] W: installa MSI (o zip portatile). SmartScreen: Maggiori informazioni, Esegui comunque.
-- [ ] Firebase: progetto Spark pronto (`docs/setup-account.md` §2).
-- [ ] Realtime DB (§2.5): regole di `firebase/database.rules.json` pubblicate e URL in `MYROUTINES_FIREBASE_DATABASE_URL` **prima** di compilare la build usata per le prove RTDB.
-- [ ] Google Calendar: API abilitata nel progetto; consenso OAuth "In production" (§3.3), altrimenti il permesso scade dopo 7 giorni. Un account di prova con 2 calendari modificabili e uno di sola lettura.
-- [ ] Due dispositivi con lo stesso account Google (telefono + PC).
-- [ ] A: permesso notifiche concesso; allarmi esatti consentiti.
-- [ ] Prima di iniziare: Impostazioni > Backup > Salva un backup su file.
+- [x] A: installa l'APK **firmato di release** (accesso Google e Calendar non funzionano con APK debug/CI: firma diversa).
+- [x] W: installa MSI (o zip portatile). SmartScreen: Maggiori informazioni, Esegui comunque.
+- [x] Firebase: progetto Spark pronto (`docs/setup-account.md` §2).
+- [x] Realtime DB (§2.5): regole di `firebase/database.rules.json` pubblicate e URL in `MYROUTINES_FIREBASE_DATABASE_URL` **prima** di compilare la build usata per le prove RTDB.
+- [x] Google Calendar: API abilitata nel progetto; consenso OAuth "In production" (§3.3), altrimenti il permesso scade dopo 7 giorni. Un account di prova con 2 calendari modificabili e uno di sola lettura.
+- [x] Due dispositivi con lo stesso account Google (telefono + PC).
+- [x] A: permesso notifiche concesso; allarmi esatti consentiti.
+- [x] Prima di iniziare: Impostazioni > Backup > Salva un backup su file.
 
 ## 1. Installazione e primo avvio (manuale §1)
 
@@ -25,9 +25,9 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 
 ## 2. Navigazione (§2)
 
-- [ ] A: barra in basso con 5 voci; Menu evidenziato nelle sezioni fuori barra; indietro torna alla sezione precedente.
+- [x] A: barra in basso con 5 voci; Menu evidenziato nelle sezioni fuori barra; indietro torna alla sezione precedente.
 - [ ] A: pulsanti Cerca e Annota visibili, spariscono in Focus.
-- [ ] W: barra laterale; sotto 1200 px solo icone; Esc indietro; Ctrl+1..9.
+- [x] W: barra laterale; sotto 1200 px solo icone; Esc indietro; Ctrl+1..9.
 - [ ] Azione di gruppo distruttiva → avviso con Annulla (W anche Ctrl+Z).
 
 ## 3. Principale
