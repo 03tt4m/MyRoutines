@@ -185,7 +185,9 @@ Se in impostazioni scegli per un calendario solo lettura, l'app non scrive: lo s
 
 Dalla documentazione Google: in stato Testing l'autorizzazione di un test user scade dopo sette giorni, refresh token compreso, per ogni app che chiede scope oltre a openid/email/profile. Vuol dire riaccedere a Calendar ogni settimana.
 
-Soluzione a costo zero: dopo che tutto funziona, in Audience premi **Publish app** (stato "In production", senza verifica). Cosa cambia, sempre dalla documentazione: compare l'avviso "App non verificata" (clicca Avanzate, poi vai avanti) e c'è un tetto di 100 nuovi utenti nella vita del progetto, irrilevante per te. Non serve alcuna revisione di Google per l'uso personale. Parti pure in Testing e passa a In production quando la scadenza settimanale diventa fastidiosa.
+Per l'uso personale continuativo, in Google Auth Platform > Audience premi **Publish app** e conferma. Verifica che lo stato mostri **In production**. Non serve una verifica Google per l'uso personale; l'avviso "App non verificata" può comunque comparire durante il consenso. In Testing, invece, possono autorizzare solo gli indirizzi aggiunti in **Test users** e il consenso ai permessi Calendar scade dopo sette giorni. Se vuoi restare in Testing, aggiungi ogni account che proverà Calendar a Test users.
+
+Pubblicare l'app OAuth non pubblica l'app MyRoutines: cambia solo chi può autorizzare i suoi permessi Google. Se la schermata segnala che l'app è limitata ai tester, controlla prima Audience e lo stato di pubblicazione del progetto OAuth selezionato.
 
 ### 3.4 Client OAuth
 

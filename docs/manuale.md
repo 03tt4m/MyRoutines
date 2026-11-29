@@ -46,7 +46,7 @@ Android:
 3. Gli aggiornamenti si installano sopra la versione precedente e conservano i dati.
 
 Windows:
-1. Esegui l'MSI. Aggiorna sul posto e conserva i dati. In alternativa decomprimi lo zip portatile.
+1. Esegui l'MSI. Windows chiede l'autorizzazione di amministratore perché l'app si installa insieme alle altre app, in `C:\Program Files\MyRoutines`; puoi scegliere un'altra cartella. Aggiorna sul posto e conserva i dati. In alternativa decomprimi lo zip portatile.
 2. L'installer non è firmato, quindi SmartScreen mostra un avviso. Scegli Maggiori informazioni, poi Esegui comunque.
 
 Non serve nessun account: l'app funziona subito, senza registrazione e senza connessione. Se vuoi gli stessi dati sul telefono e sul PC, accedi con Google da Impostazioni > Account e sincronizzazione (vedi [sezione 10](#10-dati-backup-e-privacy)).

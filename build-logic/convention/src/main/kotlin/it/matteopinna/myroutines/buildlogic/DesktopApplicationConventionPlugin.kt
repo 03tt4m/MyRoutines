@@ -36,7 +36,9 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
                             // Never change: Windows uses it to upgrade in place instead of installing side by side.
                             upgradeUuid = "4c1f7f0e-5d1b-4f7e-9a3e-2b6f0c9d8a71"
                             menuGroup = "MyRoutines"
-                            perUserInstall = true
+                            // Install alongside the other apps (C:\Program Files\MyRoutines by default);
+                            // the installer asks for elevation. dirChooser still lets the user pick a folder.
+                            perUserInstall = false
                             dirChooser = true
                             shortcut = true
                             menu = true

@@ -36,6 +36,13 @@ class FirebaseAuth(
     override val account: StateFlow<Account?> = _account.asStateFlow()
 
     suspend fun signIn(googleIdToken: String): Account {
+        if (config.webClientId.isBlank()) {
+            throw CloudException.Server(
+                200,
+                "Questa build non ha la sincronizzazione cloud configurata (Web client ID mancante). " +
+                    "Installa l'APK firmato della release o compila con MYROUTINES_GOOGLE_WEB_CLIENT_ID impostato.",
+            )
+        }
         val body =
             buildJsonObject {
                 put("postBody", "id_token=${googleIdToken.encodeURLParameter()}&providerId=google.com")
@@ -49,7 +56,26 @@ class FirebaseAuth(
                 "$IDENTITY/accounts:signInWithIdp?key=${config.apiKey}",
                 body.toString(),
             )
-        val uid = result.string("localId")
+        val uid =
+            result.stringOrNull("localId")
+                ?: if (result.booleanOrNull("needConfirmation") == true) {
+                    throw CloudException.Server(
+                        200,
+                        "L'account Google esiste già in Firebase con un altro metodo di accesso. " +
+                            "Accedi con quel metodo e collega Google al profilo esistente.",
+                    )
+                } else {
+                    val fields =
+                        result.jsonObject.keys
+                            .sorted()
+                            .joinToString()
+                    throw CloudException.Server(
+                        200,
+                        "Firebase ha risposto senza localId (campi: $fields). " +
+                            "Controlla che il Web client ID configurato in Firebase coincida con " +
+                            "MYROUTINES_GOOGLE_WEB_CLIENT_ID e che Google sia abilitato come provider.",
+                    )
+                }
         val email = result.stringOrNull("email").orEmpty()
         val session = StoredSession(uid, email, result.string("refreshToken"))
         mutex.withLock {
@@ -113,6 +139,9 @@ class FirebaseAuth(
 }
 
 private fun JsonElement.stringOrNull(name: String): String? = jsonObject[name]?.jsonPrimitive?.content
+
+private fun JsonElement.booleanOrNull(name: String): Boolean? =
+    jsonObject[name]?.jsonPrimitive?.content?.toBooleanStrictOrNull()
 
 private fun JsonElement.string(name: String): String =
     stringOrNull(name) ?: throw CloudException.Server(200, "Missing $name")

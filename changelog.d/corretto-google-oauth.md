@@ -1,0 +1,3 @@
+- Corretti i messaggi di accesso Google quando Firebase restituisce HTTP 200 senza identificativo utente; chiarita la pubblicazione OAuth richiesta per usare Calendar oltre i tester.
+- L'app si apre in un'unica schermata: ogni avvio riusa quella già aperta invece di aprirne una nuova.
+- Se una build non ha la sincronizzazione cloud configurata, l'accesso Google ora spiega che serve l'APK della release o una build con i parametri impostati, invece di mostrare un errore generico.
