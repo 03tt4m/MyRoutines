@@ -1,6 +1,6 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-11-28. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-11-29. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
 Segna una prova solo dopo averla eseguita (`[x]` ok, `[!]` problema) e annota sotto dispositivo, versione e risultato. Le caselle vuote indicano che l'esito non è registrato qui.
 
@@ -130,6 +130,11 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 ### 4.10 Statistiche
 - [ ] Periodi e confronto; drill-down; Perché sui suggerimenti; Focus e interruzioni; piano contro realtà; obiettivi nelle statistiche.
 
+### 4.11 Motore di regole condiviso (PR #121, ADR 0012)
+- [ ] Trigger di routine con condizione su evento in calendario: prova un evento interno, una serie, un evento di più giorni e un evento Google; la routine compare nei giorni corretti. I blocchi del Planner non contano come eventi.
+- [ ] Dipendenza condizionale su stato, campo, luogo ed evento: verifica che una condizione falsa disattivi il ramo e che luogo e calendario seguano il contesto reale.
+- [ ] Ricorrenza condizionale: verifica che la nuova occorrenza venga creata solo quando la regola è soddisfatta.
+
 ## 5. Strumenti
 
 ### 5.1 Notifiche
@@ -145,6 +150,12 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Impostazioni "uguale su tutti i dispositivi" (Home, Attività in ritardo) → si propagano; "solo questo dispositivo" no.
 - [ ] Categorie e tag: crea, modifica, elimina.
 - [ ] Sincronizzazione, Google Calendar, Windows: vedi §7, §11, §13.
+- [ ] Aspetto (PR #123): cambia densità e colore principale; su Windows prova tutti i colori, su Android verifica che Menta non sia disponibile; controlla testi e grafici in tema chiaro e scuro.
+- [ ] Layout (PR #123): su finestra larga Oggi e l'editor eventi mostrano due colonne; riducendo la larghezza tornano a una colonna senza tagliare o sovrapporre i campi.
+
+### 5.3 Errori e diagnostica (PR #122)
+- [ ] Salvataggio con titolo o nome vuoto e intervallo orario non valido: il messaggio spiega il problema in italiano.
+- [ ] Esporta diagnostica su Android e Windows: il file contiene versione, fuso orario e registro, senza dati di attività, eventi o note; il sistema permette di salvarlo nella destinazione scelta.
 
 ## 6. Annotare, cercare, comandi
 

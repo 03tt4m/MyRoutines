@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-29. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 29 (ultima migrazione `28.sqm`). Riferimento: `main` a `5eb7c71`, PR fino alla #119.
+Aggiornato: 2026-11-29. Versione: 0.1.0-alpha.2 (pre-release pubblicata, vedi `docs/release.md`). Database: versione 29 (ultima migrazione `28.sqm`). Riferimento: `main` a `b4b6206`, PR fino alla #124.
 
 Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
@@ -63,7 +63,11 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 7b | Varianti di routine nel Planner (ADR 0010): `RoutineSignals` in `shared/core`, `RoutineVariantAdvisor`, scelte per giorno sul dispositivo, Avvia/Riprendi dal Planner di oggi. Nessuna migrazione | #89, #91, #93, #94 | 26 |
 | 4c | Trigger e condizioni delle routine (ADR 0011): tipo di giornata, energia, orario, completamento di un'altra routine, luogo, evento in calendario; modo Tutte/Almeno una, prevenzione dei cicli; Planner, calendario e promemori | #90, #101 | 27 |
 | 9f | Widget Note nella scheda obiettivo e layout per singolo obiettivo, con ritorno al layout condiviso | #92 | 27 |
-| 13c | Motore di regole unificato (ADR 0012): `RuleNode`/`RuleEvaluator` in `shared/core` per trigger, dipendenze e ricorrenze; dipendenze annidate AND/OR con condizioni su stato, campi, luogo e calendario (`task.dependency_tree`); ricorrenze condizionali (`task_recurrence.condition`); contesto reale da calendario e Planner (`SqlRuleContextProvider`) | #95, #98–#104, #117, #118 | 29 |
+| 13c | Motore di regole unificato (ADR 0012): `RuleNode`/`RuleEvaluator` in `shared/core` per trigger, dipendenze e ricorrenze; dipendenze annidate AND/OR con condizioni su stato, campi, luogo e calendario (`task.dependency_tree`); ricorrenze condizionali (`task_recurrence.condition`); un modello di condizioni condiviso e contesto dei giorni con eventi fornito dal Calendario | #95, #98–#104, #117, #118, #121 | 29 |
+| - | Messaggi italiani per gli errori di validazione; registro diagnostico locale con rotazione e registrazione degli arresti, esportabile senza dati personali | #122 | 29 |
+| - | Design system: spaziature legate alla densità, larghezze condivise, Oggi e modulo eventi a due colonne su finestre larghe, colore principale selezionabile | #123 | 29 |
+| - | Test del grafo Koin su Windows e correzione del ciclo nel contesto delle regole; nessuna modifica di schema | #123 | 29 |
+| - | Manutenzione: schermate divise in file più piccoli, query SQL delle impostazioni Google Calendar estratta in `GoogleCalendarSettingsStore` e test per i ViewModel di routine e Google Calendar | #124 | 29 |
 | - | Pulizia (Cline): codec inutilizzati rimossi, `PlannerContextFactory` estratto, picker di data e ora condivisi, `rememberSaveable` per i dialoghi, testi della scheda obiettivo separati; Gradle 9.9.3 con daemon JDK 25 | #105–#116 | 29 |
 | 20 | Rilascio locale: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
 
