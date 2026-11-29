@@ -6,6 +6,15 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.1.0-alpha.7] - 2026-11-29
+
+### Modificato
+- Impostazioni organizzate in categorie con sottomenu: all'ingresso un elenco di schede, ognuna apre le sue opzioni con un pulsante per tornare indietro; la ricerca e le impostazioni avanzate restano disponibili.
+
+### Corretto
+- Corretto l'avvio degli scorciatoi globali su Windows: la struttura dei messaggi Win32 usata da JNA ora è pubblica, evitando l'errore di lettura del campo che impediva la registrazione degli hotkey.
+- Rendi chiaro l'errore di accesso Google quando Firebase blocca la creazione di nuovi account (ADMIN_ONLY_OPERATION), spiegando come creare l'account o abilitare le registrazioni.
+
 ## [0.1.0-alpha.6] - 2026-11-29
 
 ### Corretto

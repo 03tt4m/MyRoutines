@@ -1,1 +1,0 @@
-- Rendi chiaro l'errore di accesso Google quando Firebase blocca la creazione di nuovi account (ADMIN_ONLY_OPERATION), spiegando come creare l'account o abilitare le registrazioni.

@@ -1,1 +1,0 @@
-- Corretto l'avvio degli scorciatoi globali su Windows: la struttura dei messaggi Win32 usata da JNA ora è pubblica, evitando l'errore di lettura del campo che impediva la registrazione degli hotkey.
