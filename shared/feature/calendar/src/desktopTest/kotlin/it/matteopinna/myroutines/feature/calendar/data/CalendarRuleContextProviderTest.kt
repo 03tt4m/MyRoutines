@@ -54,10 +54,11 @@ class CalendarRuleContextProviderTest {
     private val events =
         SqlEventRepository(database, outbox, ids, clock, dispatchers, ActivityLedger(database, outbox, ids, clock))
     private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
+    private val settings = MemorySettings()
     private val planner =
         SqlPlannerSource(
             database,
-            MemorySettings(),
+            settings,
             dispatchers,
             TaskSync(database, outbox, clock),
             object : DependencyBlocker {
@@ -99,7 +100,7 @@ class CalendarRuleContextProviderTest {
         runBlocking {
             assertIs<Outcome.Success<String>>(events.save(event("Riunione", LocalDate(2026, 11, 5))))
             planner.setSituation(monday, DaySituation(null, setOf(WorkContext.GYM)))
-            val provider = CalendarRuleContextProvider(events, google, planner, clock, dispatchers) { rome }
+            val provider = CalendarRuleContextProvider(events, google, settings, clock, dispatchers) { rome }
             withTimeout(5_000) {
                 provider.snapshots.first { it.day == monday && LocalDate(2026, 11, 5) in it.eventDays }
             }

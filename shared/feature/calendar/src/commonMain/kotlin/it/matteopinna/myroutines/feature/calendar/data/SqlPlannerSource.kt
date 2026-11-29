@@ -102,7 +102,7 @@ internal class SqlPlannerSource(
 
     private fun energyKey(day: LocalDate) = "planner.energy.$day"
 
-    private fun contextsKey(day: LocalDate) = "planner.contexts.$day"
+    private fun contextsKey(day: LocalDate) = PlannerKeys.contexts(day)
 
     private fun availabilityKey(profile: DayProfile) = "planner.availability.${profile.name}"
 
@@ -123,4 +123,9 @@ internal class SqlPlannerSource(
                 if (id.isNotEmpty() && variant != null) id to variant else null
             }.toMap()
     }
+}
+
+/** Keys of the Planner's day situation in the settings store, shared with [CalendarRuleContextProvider]. */
+internal object PlannerKeys {
+    fun contexts(day: LocalDate): String = "planner.contexts.$day"
 }

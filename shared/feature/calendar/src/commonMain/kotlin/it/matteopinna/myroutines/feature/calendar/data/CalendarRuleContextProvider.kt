@@ -2,10 +2,11 @@ package it.matteopinna.myroutines.feature.calendar.data
 
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
+import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.feature.calendar.domain.EventDays
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
-import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -31,7 +32,8 @@ import kotlin.time.Clock
 /**
  * The day signals for rules evaluated outside the Planner, such as conditional recurrences and dependencies
  * (ADR 0012). Lives with the calendar because both signals are the calendar's: the places of the day come
- * from the Planner's day situation, the event days from the internal calendar and the Google cache.
+ * from the Planner's day situation (read from the settings store, not through `PlannerSource`, which depends
+ * on the tasks and would close a dependency loop with them), the event days from the internal calendar and the Google cache.
  *
  * [RuleContextProvider] is read synchronously, so the provider keeps a snapshot that follows the data and
  * moves to the new day at midnight. Until the first snapshot arrives, and for a day other than today, it
@@ -40,7 +42,7 @@ import kotlin.time.Clock
 internal class CalendarRuleContextProvider(
     private val events: EventRepository,
     private val google: GoogleEventRepository,
-    private val planner: PlannerSource,
+    private val settings: KeyValueStore,
     private val clock: Clock,
     dispatchers: AppDispatchers,
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
@@ -74,7 +76,7 @@ internal class CalendarRuleContextProvider(
     private fun snapshotsFor(start: LocalDate): Flow<Snapshot> =
         days(start).flatMapLatest { day ->
             combine(
-                planner.observeSituation(day),
+                settings.observe(PlannerKeys.contexts(day)),
                 EventDays.observe(
                     events,
                     google,
@@ -82,8 +84,8 @@ internal class CalendarRuleContextProvider(
                     day.plus(WINDOW_DAYS, DateTimeUnit.DAY),
                     zone(),
                 ),
-            ) { situation, eventDays ->
-                Snapshot(day, situation.contexts.mapTo(mutableSetOf()) { it.name }, eventDays)
+            ) { contexts, eventDays ->
+                Snapshot(day, WorkContext.decodeSet(contexts).mapTo(mutableSetOf()) { it.name }, eventDays)
             }
         }
 
