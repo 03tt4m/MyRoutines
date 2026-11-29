@@ -6,6 +6,11 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.1.0-alpha.6] - 2026-11-29
+
+### Corretto
+- Risolto l'accesso con Google su Windows: il login usa il client Web con un URI di redirect su porta fissa (`http://127.0.0.1:8770`, da registrare nel client Web) ed evita l'errore `redirect_uri_mismatch`.
+
 ## [0.1.0-alpha.5] - 2026-11-29
 
 ### Corretto
