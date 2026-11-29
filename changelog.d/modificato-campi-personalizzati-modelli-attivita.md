@@ -1,1 +1,0 @@
-I modelli di attività creati da zero possono contenere valori per i campi personalizzati esistenti, compresi quelli a scelta e i collegamenti. I campi calcolati si aggiornano in base ai valori dell'attività creata.

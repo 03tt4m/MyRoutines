@@ -1,1 +1,0 @@
-- In Timeline, con raggruppamento per priorità, progetto o stato, tieni premuta una barra e trascinala su un'altra corsia visibile per spostare l'attività; puoi annullare lo spostamento.

@@ -1,3 +1,0 @@
-- Impostazioni > Aspetto > Colore principale: scegli il colore di pulsanti, menu e grafici (Menta, Blu, Verde, Rosso, Marrone, Ambra, Petrolio, Ardesia; su Android senza Menta). Ogni colore resta leggibile su chiaro, scuro e AMOLED.
-- Con una finestra larga Oggi si divide in due colonne (attività a sinistra; eventi, routine e obiettivi a destra) e l'editor degli eventi mette i dettagli occasionali in una colonna a destra.
-- La densità Compatta o Comoda ora cambia gli spazi in tutte le pagine, non solo i margini delle schede.

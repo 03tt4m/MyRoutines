@@ -1,1 +1,0 @@
-- Le serie contate dal completamento possono ora creare in anticipo le prossime attività; quando ne chiudi una, quelle future non modificate si riallineano, mentre quelle che hai ritoccato restano.

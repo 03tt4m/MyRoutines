@@ -1,2 +1,0 @@
-- Nella scheda dell'obiettivo c'è la nuova sezione **Note**: mostra le note dell'obiettivo sotto Progressi, come gli altri blocchi puoi spostarla o nasconderla da Personalizza la scheda.
-- **Personalizza la scheda** ora vale per il singolo obiettivo: puoi avere layout diversi per obiettivo. Con **Applica a tutti gli obiettivi** la modifica diventa la base per tutti; **Ripristina predefinita** riporta l'obiettivo alla base.

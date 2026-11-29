@@ -1,1 +1,0 @@
-- In Impostazioni > Promemoria e notifiche puoi ricevere il riepilogo giornaliero delle attività in ritardo oppure una notifica separata per ogni attività, con apertura diretta e azione Completa su Android.

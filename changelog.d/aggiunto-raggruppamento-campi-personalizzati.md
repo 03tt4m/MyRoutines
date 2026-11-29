@@ -1,1 +1,0 @@
-- Nella lista Attività puoi raggruppare per un campo personalizzato e vedere le attività senza valore in una corsia dedicata.

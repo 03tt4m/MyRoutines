@@ -1,1 +1,0 @@
-Aggiunto un canale SSE opzionale su Firebase Realtime Database che avvisa i dispositivi attivi dopo una modifica sincronizzata su Firestore; i dati e la risoluzione dei conflitti restano in Firestore.

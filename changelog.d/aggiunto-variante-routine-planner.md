@@ -1,2 +1,0 @@
-- Nel Planner il blocco **Routine del giorno** mostra le routine in programma e consiglia la variante più adatta (Breve, Standard o Completa) in base a sovraccarico, tempo libero, profilo della giornata ed energia, spiegandone il motivo e usando la durata abituale quando disponibile.
-- Puoi cambiare la variante per la sola giornata nel Planner per liberare tempo nella timeline e avviare o riprendere la routine direttamente da lì, senza modificare il modello.

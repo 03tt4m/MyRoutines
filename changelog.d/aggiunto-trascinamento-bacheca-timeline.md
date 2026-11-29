@@ -1,1 +1,0 @@
-- Attività: nella Bacheca tieni premuta una scheda e trascinala su un'altra colonna per cambiarne priorità, progetto o stato; ai bordi la bacheca scorre da sola. Nella Timeline trascini una barra di lato per spostare insieme giorno pianificato e scadenza. Entrambi hanno Annulla.

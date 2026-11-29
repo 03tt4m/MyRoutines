@@ -1,1 +1,0 @@
-- Calendario: la scheda di un evento Google ti dice con cosa si sovrappone, propone orari liberi e chiede conferma prima di salvare sopra un impegno; trascinando un evento sopra un impegno l'avviso lo dice, con Annulla.

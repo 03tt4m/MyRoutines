@@ -1,1 +1,0 @@
-Il workflow operativo e il promemoria agente/modello/task restano locali e non versionati. Aggiunto un registro condiviso con autore per attività concluse e da fare; configurato il daemon Gradle per la JDK 25 già installata.

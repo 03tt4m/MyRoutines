@@ -1,1 +1,0 @@
-- Google Calendar: da un'occorrenza, con Tutta la serie puoi spostare la data dell'intera serie; regole settimanali e scadenza si spostano insieme.
