@@ -65,11 +65,19 @@ class FirebaseAuth(
                             "Accedi con quel metodo e collega Google al profilo esistente.",
                     )
                 } else {
+                    val reason = result.stringOrNull("errorMessage")?.takeIf { it.isNotBlank() }
+                    if (reason == "ADMIN_ONLY_OPERATION") {
+                        throw CloudException.Server(
+                            200,
+                            "In Firebase la creazione di nuovi account è disattivata e questo account Google " +
+                                "non esiste ancora. Crea l'account in Authentication > Users (stessa email) " +
+                                "oppure abilita temporaneamente le nuove registrazioni in Authentication > Settings.",
+                        )
+                    }
                     val fields =
                         result.jsonObject.keys
                             .sorted()
                             .joinToString()
-                    val reason = result.stringOrNull("errorMessage")?.takeIf { it.isNotBlank() }
                     throw CloudException.Server(
                         200,
                         buildString {
