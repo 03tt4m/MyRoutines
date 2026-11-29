@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.sync.auth.FirebaseAuth
 import it.matteopinna.myroutines.sync.auth.SessionTokens
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarApi
+import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSettingsStore
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
 import it.matteopinna.myroutines.sync.calendar.GoogleCopier
 import it.matteopinna.myroutines.sync.calendar.GoogleEventImportSync
@@ -69,6 +70,7 @@ val syncModule =
                 get(),
             )
         }
+        single { GoogleCalendarSettingsStore(get(), get(), get()) }
         viewModelOf(::CalendarAccountViewModel)
         viewModelOf(::GoogleCopyViewModel)
     }

@@ -38,3 +38,8 @@ DIP/interfacce:
 
 ## 5. Verifiche
 - `spotlessKotlinCheck`, `:shared:core:desktopTest`, `:shared:feature:tasks:desktopTest`, `:shared:feature:routines:desktopTest`, `:apps:android:compileDebugKotlin`: verdi dopo la pulizia.
+
+## 6. Esito (29/11/2026, blocchi 3–6 del piano)
+- Fatto: split di `GoalDetail`, `StatisticsScreen`, `TasksScreen`, `EventEditor`, `RunView`, `RecurrenceEditor`, `ProjectsScreen`; `PlannerContextFactory` (PR #108); picker condivisi (PR #110–#114); SQL fuori dai ViewModel della sync (`GoogleCalendarSettingsStore`); token di spaziatura e `LayoutWidths`/`TwoColumnForm` (blocco 5); `KoinGraphTest` per il grafo delle dipendenze.
+- Ancora aperto: `TasksViewModel` (filtri, selezione e azioni in blocco insieme), composable che ricevono il ViewModel concreto, test dei ViewModel di Attività e Timer.
+

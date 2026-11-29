@@ -2,37 +2,24 @@ package it.matteopinna.myroutines.feature.goals.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,29 +27,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import it.matteopinna.myroutines.core.time.localDate
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.Goal
-import it.matteopinna.myroutines.feature.goals.domain.GoalEvent
-import it.matteopinna.myroutines.feature.goals.domain.GoalEventKind
-import it.matteopinna.myroutines.feature.goals.domain.GoalKind
-import it.matteopinna.myroutines.feature.goals.domain.GoalLink
-import it.matteopinna.myroutines.feature.goals.domain.GoalPeriod
 import it.matteopinna.myroutines.feature.goals.domain.GoalState
-import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
 import it.matteopinna.myroutines.feature.goals.domain.GoalWidget
-import it.matteopinna.myroutines.feature.goals.domain.Levels
-import it.matteopinna.myroutines.feature.goals.domain.ManualEntry
-import it.matteopinna.myroutines.feature.goals.domain.MilestoneStatus
 import it.matteopinna.myroutines.feature.goals.domain.Proposal
-import it.matteopinna.myroutines.feature.goals.domain.RiskReason
 import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.action_abandon
 import it.matteopinna.myroutines.feature.goals.resources.action_archive
@@ -75,80 +47,13 @@ import it.matteopinna.myroutines.feature.goals.resources.action_pause
 import it.matteopinna.myroutines.feature.goals.resources.action_reactivate
 import it.matteopinna.myroutines.feature.goals.resources.action_resume
 import it.matteopinna.myroutines.feature.goals.resources.close
-import it.matteopinna.myroutines.feature.goals.resources.entry_add
-import it.matteopinna.myroutines.feature.goals.resources.event_abandoned
-import it.matteopinna.myroutines.feature.goals.resources.event_archived
-import it.matteopinna.myroutines.feature.goals.resources.event_completed
-import it.matteopinna.myroutines.feature.goals.resources.event_paused
-import it.matteopinna.myroutines.feature.goals.resources.event_reactivated
 import it.matteopinna.myroutines.feature.goals.resources.event_reason
-import it.matteopinna.myroutines.feature.goals.resources.event_rescheduled
-import it.matteopinna.myroutines.feature.goals.resources.event_resized
-import it.matteopinna.myroutines.feature.goals.resources.event_resumed
-import it.matteopinna.myroutines.feature.goals.resources.events_empty
-import it.matteopinna.myroutines.feature.goals.resources.forecast_confidence
-import it.matteopinna.myroutines.feature.goals.resources.forecast_days
-import it.matteopinna.myroutines.feature.goals.resources.forecast_days_open
-import it.matteopinna.myroutines.feature.goals.resources.forecast_expected
-import it.matteopinna.myroutines.feature.goals.resources.forecast_inactive
-import it.matteopinna.myroutines.feature.goals.resources.forecast_needed
-import it.matteopinna.myroutines.feature.goals.resources.forecast_never
-import it.matteopinna.myroutines.feature.goals.resources.forecast_pace
-import it.matteopinna.myroutines.feature.goals.resources.forecast_projected
-import it.matteopinna.myroutines.feature.goals.resources.level_ideal
-import it.matteopinna.myroutines.feature.goals.resources.level_minimum
-import it.matteopinna.myroutines.feature.goals.resources.level_original
-import it.matteopinna.myroutines.feature.goals.resources.level_target
-import it.matteopinna.myroutines.feature.goals.resources.link_add
-import it.matteopinna.myroutines.feature.goals.resources.link_deleted
-import it.matteopinna.myroutines.feature.goals.resources.link_remove
-import it.matteopinna.myroutines.feature.goals.resources.links_empty
-import it.matteopinna.myroutines.feature.goals.resources.milestone_at
-import it.matteopinna.myroutines.feature.goals.resources.milestone_due_on
-import it.matteopinna.myroutines.feature.goals.resources.milestone_new
-import it.matteopinna.myroutines.feature.goals.resources.milestone_overdue
-import it.matteopinna.myroutines.feature.goals.resources.milestone_reached
-import it.matteopinna.myroutines.feature.goals.resources.milestone_reached_on
-import it.matteopinna.myroutines.feature.goals.resources.milestones_empty
-import it.matteopinna.myroutines.feature.goals.resources.milestones_manual_only
-import it.matteopinna.myroutines.feature.goals.resources.no_deadline
-import it.matteopinna.myroutines.feature.goals.resources.outcome_measured
-import it.matteopinna.myroutines.feature.goals.resources.outcome_no_measure
-import it.matteopinna.myroutines.feature.goals.resources.outcome_range
-import it.matteopinna.myroutines.feature.goals.resources.proposal_complete
-import it.matteopinna.myroutines.feature.goals.resources.proposal_keep_pace
-import it.matteopinna.myroutines.feature.goals.resources.proposal_link
-import it.matteopinna.myroutines.feature.goals.resources.proposal_lower
-import it.matteopinna.myroutines.feature.goals.resources.proposal_move
-import it.matteopinna.myroutines.feature.goals.resources.reason_hit_rate
-import it.matteopinna.myroutines.feature.goals.resources.reason_idle
-import it.matteopinna.myroutines.feature.goals.resources.reason_no_subgoals
-import it.matteopinna.myroutines.feature.goals.resources.reason_nothing_linked
-import it.matteopinna.myroutines.feature.goals.resources.reason_overdue
-import it.matteopinna.myroutines.feature.goals.resources.reason_pace_gap
-import it.matteopinna.myroutines.feature.goals.resources.reason_projection
-import it.matteopinna.myroutines.feature.goals.resources.reason_reached
-import it.matteopinna.myroutines.feature.goals.resources.reason_streak_broken
-import it.matteopinna.myroutines.feature.goals.resources.reason_subgoals_behind
-import it.matteopinna.myroutines.feature.goals.resources.section_entries
-import it.matteopinna.myroutines.feature.goals.resources.section_events
-import it.matteopinna.myroutines.feature.goals.resources.section_forecast
-import it.matteopinna.myroutines.feature.goals.resources.section_history
-import it.matteopinna.myroutines.feature.goals.resources.section_links
-import it.matteopinna.myroutines.feature.goals.resources.section_milestones
-import it.matteopinna.myroutines.feature.goals.resources.section_notes
-import it.matteopinna.myroutines.feature.goals.resources.section_subgoals
-import it.matteopinna.myroutines.feature.goals.resources.section_trend
-import it.matteopinna.myroutines.feature.goals.resources.subgoals_empty
-import it.matteopinna.myroutines.feature.goals.resources.trend_days
-import it.matteopinna.myroutines.feature.goals.resources.trend_empty
-import it.matteopinna.myroutines.feature.goals.resources.value_of
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-private const val ENTRIES_SHOWN = 20
+internal const val ENTRIES_SHOWN = 20
 
 /** Dialogs the detail can open; one at a time. */
 private sealed interface DetailDialog {
@@ -383,7 +288,7 @@ fun GoalDetail(
 }
 
 @Composable
-private fun Header(
+internal fun Header(
     goal: Goal,
     onClose: () -> Unit,
     onEdit: () -> Unit,
@@ -451,409 +356,5 @@ private fun Header(
                 })
             }
         }
-    }
-}
-
-@Composable
-private fun Card(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ProgressCard(status: GoalStatus, today: LocalDate, onProposal: (Proposal) -> Unit) {
-    val goal = status.goal
-    val color = status.risk.level.color()
-    Card {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(
-                    Res.string.value_of,
-                    formatAmount(goal.kind, goal.unit, status.value),
-                    formatAmount(goal.kind, goal.unit, status.levels.target),
-                ),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f),
-            )
-            Badge(stringResource(status.badge()), color)
-        }
-        LevelsBar(status.levels, status.value, color)
-        if (goal.kind == GoalKind.OUTCOME) {
-            Hint(outcomeText(goal, status.measured))
-        } else {
-            Hint(levelsText(goal.kind, goal.unit, goal.levels))
-        }
-        status.reached.label()?.let {
-            Text(
-                stringResource(it),
-                style = MaterialTheme.typography.labelLarge,
-                color = color,
-            )
-        }
-        if (goal.isResized) {
-            Hint(
-                stringResource(Res.string.level_original, levelsText(goal.kind, goal.unit, goal.original)),
-            )
-        }
-        status.risk.reasons.forEach { reason ->
-            Text(reasonText(reason, goal, today), style = MaterialTheme.typography.bodyMedium)
-        }
-        val proposals = status.risk.proposals
-        proposals.filterIsInstance<Proposal.KeepPace>().forEach {
-            Text(
-                stringResource(Res.string.proposal_keep_pace, formatRate(goal.kind, goal.unit, it.neededPerDay)),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-            )
-        }
-        val actions = proposals.filter { it !is Proposal.KeepPace }
-        if (actions.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                actions.forEach { proposal ->
-                    val label =
-                        when (proposal) {
-                            is Proposal.LowerTarget -> {
-                                stringResource(
-                                    Res.string.proposal_lower,
-                                    formatAmount(goal.kind, goal.unit, proposal.to),
-                                )
-                            }
-
-                            is Proposal.MoveDeadline -> {
-                                stringResource(Res.string.proposal_move, dateLabel(proposal.to, today))
-                            }
-
-                            Proposal.MarkCompleted -> {
-                                stringResource(Res.string.proposal_complete)
-                            }
-
-                            Proposal.AddLinks -> {
-                                stringResource(Res.string.proposal_link)
-                            }
-
-                            is Proposal.KeepPace -> {
-                                ""
-                            }
-                        }
-                    OutlinedButton(onClick = { onProposal(proposal) }) { Text(label) }
-                }
-            }
-        }
-    }
-}
-
-/** Subgoals of a compound goal, each opening its own detail. */
-@Composable
-private fun SubgoalsSection(status: GoalStatus, today: LocalDate, onOpen: (String) -> Unit) {
-    SectionHeader(stringResource(Res.string.section_subgoals))
-    if (status.subgoals.isEmpty()) {
-        Hint(stringResource(Res.string.subgoals_empty))
-        return
-    }
-    status.subgoals.forEach { child -> GoalRow(child, selected = false, today = today) { onOpen(child.goal.id) } }
-}
-
-@Composable
-private fun ForecastSection(status: GoalStatus, today: LocalDate) {
-    val goal = status.goal
-    SectionHeader(stringResource(Res.string.section_forecast))
-    val forecast = status.forecast
-    if (forecast == null) {
-        Hint(stringResource(Res.string.forecast_inactive))
-        return
-    }
-    Card {
-        val left = forecast.daysLeft
-        Hint(
-            if (left == null) {
-                stringResource(Res.string.forecast_days_open, forecast.elapsedDays)
-            } else {
-                stringResource(Res.string.forecast_days, forecast.elapsedDays, left)
-            },
-        )
-        InfoRow(stringResource(Res.string.forecast_pace), formatRate(goal.kind, goal.unit, forecast.pacePerDay))
-        forecast.projected?.let {
-            InfoRow(stringResource(Res.string.forecast_projected), formatAmount(goal.kind, goal.unit, it))
-        }
-        forecast.neededPerDay?.let {
-            InfoRow(
-                stringResource(Res.string.forecast_needed),
-                formatRate(goal.kind, goal.unit, it),
-            )
-        }
-        if (status.value < status.levels.target && goal.period == GoalPeriod.NONE) {
-            val expected = forecast.expectedDate
-            if (expected == null) {
-                Hint(stringResource(Res.string.forecast_never))
-            } else {
-                InfoRow(stringResource(Res.string.forecast_expected), dateLabel(expected, today))
-            }
-        }
-        InfoRow(stringResource(Res.string.forecast_confidence), stringResource(forecast.confidence.label()))
-    }
-}
-
-@Composable
-private fun InfoRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-    }
-}
-
-@Composable
-private fun TrendSection(status: GoalStatus) {
-    if (status.goal.kind == GoalKind.COMPLETION && status.trend.none { it.value > 0 }) return
-    SectionHeader(stringResource(Res.string.section_trend))
-    Card {
-        if (status.trend.none { it.value != 0.0 }) {
-            Hint(stringResource(Res.string.trend_empty))
-        } else {
-            val length = status.window.length
-            val dailyTarget =
-                length?.let { status.levels.target / it }?.takeIf {
-                    status.goal.period !=
-                        GoalPeriod.DAY
-                }
-            TrendChart(status.trend, dailyTarget, labelColorFor(status))
-            Hint(stringResource(Res.string.trend_days, status.trend.size))
-        }
-    }
-}
-
-@Composable
-private fun PeriodsSection(status: GoalStatus, today: LocalDate) {
-    if (status.history.isEmpty()) return
-    val goal = status.goal
-    SectionHeader(stringResource(Res.string.section_history))
-    Card {
-        status.history.forEach { period ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val label =
-                    if (goal.period == GoalPeriod.DAY) {
-                        dateLabel(period.window.start, today)
-                    } else {
-                        windowLabel(period.window, goal.period, today)
-                    }
-                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                Text(
-                    formatAmount(goal.kind, goal.unit, period.value),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-            val semantic = AppTheme.semanticColors
-            LevelsBar(
-                goal.levels,
-                period.value,
-                if (period.value >= goal.levels.target) semantic.positive else semantic.neutral,
-            )
-        }
-    }
-}
-
-@Composable
-private fun MilestonesSection(
-    status: GoalStatus,
-    today: LocalDate,
-    onAdd: () -> Unit,
-    onToggle: (MilestoneStatus) -> Unit,
-    onDelete: (MilestoneStatus) -> Unit,
-) {
-    val goal = status.goal
-    SectionTitle(stringResource(Res.string.section_milestones), stringResource(Res.string.milestone_new), onAdd)
-    if (status.milestones.isEmpty()) {
-        Hint(
-            stringResource(
-                if (goal.period ==
-                    GoalPeriod.NONE
-                ) {
-                    Res.string.milestones_empty
-                } else {
-                    Res.string.milestones_manual_only
-                },
-            ),
-        )
-        return
-    }
-    val colorScheme = MaterialTheme.colorScheme
-    status.milestones.forEach { item ->
-        val milestone = item.milestone
-        val automatic = milestone.threshold != null && goal.period == GoalPeriod.NONE
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Checkbox(checked = item.reached, onCheckedChange = if (automatic) null else { _ -> onToggle(item) })
-            Column(Modifier.weight(1f)) {
-                Text(
-                    milestone.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textDecoration = if (item.reached) TextDecoration.LineThrough else null,
-                )
-                val meta = milestoneMeta(item, goal, automatic, today)
-                if (meta.isNotEmpty()) {
-                    Text(
-                        meta.joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (item.overdue) AppTheme.semanticColors.negative else colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            IconButton(onClick = { onDelete(item) }) {
-                Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.action_delete))
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun LinksSection(links: List<GoalLink>, onAdd: () -> Unit, onRemove: (GoalLink) -> Unit) {
-    SectionTitle(stringResource(Res.string.section_links), stringResource(Res.string.link_add), onAdd)
-    if (links.isEmpty()) {
-        Hint(stringResource(Res.string.links_empty))
-        return
-    }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
-    ) {
-        links.forEach { link ->
-            InputChip(
-                selected = false,
-                onClick = { onRemove(link) },
-                label = {
-                    val name = link.title ?: stringResource(Res.string.link_deleted)
-                    Text(
-                        stringResource(link.type.label()) + ": " + name,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                trailingIcon = {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.link_remove))
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun EntriesSection(
-    status: GoalStatus,
-    today: LocalDate,
-    onAdd: () -> Unit,
-    onDelete: (ManualEntry) -> Unit,
-) {
-    val goal = status.goal
-    SectionTitle(stringResource(Res.string.section_entries), stringResource(Res.string.entry_add), onAdd)
-    status.data.entries.take(ENTRIES_SHOWN).forEach { entry ->
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f)) {
-                // Outcome entries are measurements, not amounts added.
-                val sign = if (entry.amount > 0 && goal.kind != GoalKind.OUTCOME) "+" else ""
-                Text(
-                    sign + formatAmount(goal.kind, goal.unit, entry.amount),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Hint(listOf(dateLabel(entry.day, today), entry.note).filter { it.isNotBlank() }.joinToString(" · "))
-            }
-            IconButton(onClick = { onDelete(entry) }) {
-                Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.action_delete))
-            }
-        }
-    }
-}
-
-@Composable
-private fun EventsSection(goal: Goal, events: List<GoalEvent>, today: LocalDate) {
-    SectionHeader(stringResource(Res.string.section_events))
-    if (events.isEmpty()) {
-        Hint(stringResource(Res.string.events_empty))
-        return
-    }
-    events.forEach { event ->
-        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            val text =
-                when (event.kind) {
-                    GoalEventKind.RESIZED -> {
-                        stringResource(
-                            Res.string.event_resized,
-                            event.oldLevels?.let { levelsText(goal.kind, goal.unit, it) }.orEmpty(),
-                            event.newLevels?.let { levelsText(goal.kind, goal.unit, it) }.orEmpty(),
-                        )
-                    }
-
-                    GoalEventKind.RESCHEDULED -> {
-                        val none = stringResource(Res.string.no_deadline)
-                        stringResource(
-                            Res.string.event_rescheduled,
-                            event.oldDueDate?.let { dateLabel(it, today) } ?: none,
-                            event.newDueDate?.let { dateLabel(it, today) } ?: none,
-                        )
-                    }
-
-                    GoalEventKind.PAUSED -> {
-                        stringResource(Res.string.event_paused)
-                    }
-
-                    GoalEventKind.RESUMED -> {
-                        stringResource(Res.string.event_resumed)
-                    }
-
-                    GoalEventKind.COMPLETED -> {
-                        stringResource(Res.string.event_completed)
-                    }
-
-                    GoalEventKind.ABANDONED -> {
-                        stringResource(Res.string.event_abandoned)
-                    }
-
-                    GoalEventKind.ARCHIVED -> {
-                        stringResource(Res.string.event_archived)
-                    }
-
-                    GoalEventKind.REACTIVATED -> {
-                        stringResource(Res.string.event_reactivated)
-                    }
-                }
-            Text(text, style = MaterialTheme.typography.bodyMedium)
-            Hint(
-                listOfNotNull(
-                    dateLabel(event.at.localDate(), today),
-                    event.reason.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.event_reason, it) },
-                ).joinToString(" · "),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String, action: String, onAction: () -> Unit) {
-    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth()) {
-        SectionHeader(text, Modifier.weight(1f))
-        FilledTonalButton(onClick = onAction, modifier = Modifier.padding(top = 12.dp)) {
-            Icon(Icons.Rounded.Add, contentDescription = null)
-            Text(action, Modifier.padding(start = 6.dp))
-        }
-    }
-}
-
-@Composable
-private fun NotesSection(goal: Goal) {
-    if (goal.notes.isBlank()) return
-    Card {
-        SectionHeader(stringResource(Res.string.section_notes))
-        Text(goal.notes, style = MaterialTheme.typography.bodyMedium)
     }
 }
