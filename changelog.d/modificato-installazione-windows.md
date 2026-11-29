@@ -1,1 +1,0 @@
-- Su Windows l'app si installa insieme alle altre app (per impostazione predefinita in C:\Program Files\MyRoutines); l'installer chiede l'autorizzazione di amministratore e lascia comunque scegliere una cartella diversa. I dati restano al loro posto e non si perdono aggiornando o reinstallando.
