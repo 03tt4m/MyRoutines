@@ -14,6 +14,7 @@ val syncSettings =
         "MYROUTINES_FIREBASE_DATABASE_URL",
         "MYROUTINES_FIREBASE_API_KEY",
         "MYROUTINES_GOOGLE_WEB_CLIENT_ID",
+        "MYROUTINES_GOOGLE_WEB_CLIENT_SECRET",
         "MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID",
         "MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET",
     )
@@ -51,6 +52,7 @@ val generateSyncConfig by tasks.registering {
             |        desktopClientId = ${literal("MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID")},
             |        desktopClientSecret = ${literal("MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET")},
             |        realtimeDatabaseUrl = ${literal("MYROUTINES_FIREBASE_DATABASE_URL")},
+            |        webClientSecret = ${literal("MYROUTINES_GOOGLE_WEB_CLIENT_SECRET")},
             |    )
             |
             """.trimMargin(),

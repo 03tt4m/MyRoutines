@@ -30,7 +30,10 @@ internal class DesktopGoogleSignIn(
     private val config: SyncConfig,
 ) : GoogleSignIn {
     override suspend fun idToken(): String {
-        val result = LoopbackAuthorization(http, config).authorize("openid email profile")
+        // The Web client is the audience Firebase Authentication accepts for signInWithIdp (docs/setup-account.md).
+        val result =
+            LoopbackAuthorization(http, config, config.webClientId, config.webClientSecret)
+                .authorize("openid email profile")
         return result.jsonObject["id_token"]?.jsonPrimitive?.content
             ?: throw SignInFailed("Google non ha restituito il token")
     }
@@ -43,9 +46,13 @@ internal class DesktopGoogleSignIn(
 internal class LoopbackAuthorization(
     private val http: HttpClient,
     private val config: SyncConfig,
+    // Which OAuth client to use. Defaults to the Desktop client (Calendar); the Firebase sign-in passes
+    // the Web client so the ID token audience matches what Firebase Authentication accepts.
+    private val clientId: String = config.desktopClientId,
+    private val clientSecret: String = config.desktopClientSecret,
 ) {
     suspend fun authorize(scope: String, extra: List<Pair<String, String>> = emptyList()): JsonElement {
-        if (config.desktopClientId.isBlank()) throw SignInFailed("client Google per Windows non configurato")
+        if (clientId.isBlank()) throw SignInFailed("client Google non configurato")
         val verifier = randomToken()
         val state = randomToken()
         val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
@@ -90,8 +97,8 @@ internal class LoopbackAuthorization(
         val form =
             listOf(
                 "code" to code,
-                "client_id" to config.desktopClientId,
-                "client_secret" to config.desktopClientSecret,
+                "client_id" to clientId,
+                "client_secret" to clientSecret,
                 "redirect_uri" to redirect,
                 "grant_type" to "authorization_code",
                 "code_verifier" to verifier,
@@ -108,7 +115,7 @@ internal class LoopbackAuthorization(
     ): String =
         AUTH_URL + "?" +
             listOf(
-                "client_id" to config.desktopClientId,
+                "client_id" to clientId,
                 "redirect_uri" to redirect,
                 "response_type" to "code",
                 "scope" to scope,

@@ -17,6 +17,7 @@ Stato verifica: i passi sono controllati sulle documentazioni ufficiali di Googl
 | `MYROUTINES_FIREBASE_DATABASE_URL` | URL dell'istanza Realtime Database (facoltativo fino alla sua creazione) |
 | `MYROUTINES_FIREBASE_API_KEY` | Web API key del progetto |
 | `MYROUTINES_GOOGLE_WEB_CLIENT_ID` | client OAuth di tipo Web (creato da Firebase) |
+| `MYROUTINES_GOOGLE_WEB_CLIENT_SECRET` | secret del client Web (non è realmente riservato); serve al login Firebase su Windows, che usa il client Web come audience dell'ID token |
 | `MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID` | client OAuth Desktop |
 | `MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET` | secret del client Desktop |
 
@@ -195,7 +196,7 @@ Clients, Create client. Crea tre client (più uno di debug se serve):
 
 1. **Desktop app**, nome `MyRoutines Windows`. Copia Client ID e Client secret: `MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID` e `MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET`. Per Google i client desktop sono "public clients" e il secret non è davvero riservato, ma lo teniamo comunque come secret. Il flusso è quello standard con redirect su `http://127.0.0.1:porta` e PKCE.
 2. **Android**, nome `MyRoutines Android`, package `it.matteopinna.myroutines`, SHA-1 della chiave di release (punto 1.4). Non c'è nulla da copiare nel codice: Android associa il client a package e firma.
-3. **Web application**: esiste già, creato da Firebase (punto 2.3). Non crearne un altro.
+3. **Web application**: esiste già, creato da Firebase (punto 2.3). Non crearne un altro. Copia anche il suo **client secret** (nella pagina Credenziali del client Web): è `MYROUTINES_GOOGLE_WEB_CLIENT_SECRET`. Non è realmente riservato, ma lo trattiamo come secret. Serve al login Firebase su Windows: il client Web è l'audience dell'ID token che Firebase Authentication accetta.
 4. Solo se compili da Android Studio: **Android**, nome `MyRoutines Android debug`, package `it.matteopinna.myroutines.debug`, SHA-1 del tuo debug keystore (3.5). Un client Android lega un solo package a una sola firma, per questo servono client separati.
 
 ### 3.5 SHA-1 della chiave debug
@@ -208,13 +209,13 @@ Attenzione: gli APK debug prodotti dalla CI di GitHub sono firmati con una chiav
 
 ### 3.6 Come l'app ottiene l'accesso (da sapere)
 
-- Windows: loopback con il client Desktop, ottiene anche il refresh token, che l'app terrà nell'archivio protetto di Windows.
+- Windows: il login Firebase usa il loopback con il **client Web** (l'ID token ha come audience il Web client, che Firebase accetta); Google Calendar usa il loopback con il **client Desktop** e ottiene anche il refresh token, che l'app terrà nell'archivio protetto di Windows.
 - Android: l'Authorization API di Google Play services dà token di accesso di breve durata (un'ora) e rinnova in silenzio; l'app non conserva refresh token sul dispositivo (lo sconsiglia la documentazione Android).
-- Il login Firebase usa l'ID token Google, scambiato con l'endpoint REST di Firebase Auth. I dettagli esatti li verifica lo step di sync nel PoC.
+- Il login Firebase usa l'ID token Google, scambiato con l'endpoint REST di Firebase Auth.
 
 ### 3.7 Cosa passare a Claude
 
-Crea `MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID` e `MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET` (e il web client del punto 2.3, se non l'hai già fatto) in GitHub e nell'ambiente cloud. In chat: "OAuth pronto".
+Crea `MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID`, `MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET` e `MYROUTINES_GOOGLE_WEB_CLIENT_SECRET` (il client Web del punto 2.3, se non l'hai già fatto) in GitHub e nell'ambiente cloud. In chat: "OAuth pronto".
 
 ---
 
