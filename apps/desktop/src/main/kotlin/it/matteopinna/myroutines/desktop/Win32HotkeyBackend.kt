@@ -32,8 +32,10 @@ private interface Kernel32 : Library {
     fun GetCurrentThreadId(): Int
 }
 
+// JNA requires a public Structure class with public fields: a package-private class makes field access
+// fail on modern JDKs ("Exception reading field 'hwnd'"). Keep this public.
 @Structure.FieldOrder("hwnd", "message", "wParam", "lParam", "time", "x", "y")
-private class Msg : Structure() {
+class Msg : Structure() {
     @JvmField var hwnd: Pointer? = null
 
     @JvmField var message: Int = 0
