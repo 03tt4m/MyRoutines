@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -21,9 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -69,23 +65,10 @@ import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed_hint
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed_keep
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed_skip
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_day
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_last
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_last_f
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_on
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_weekday
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_weekday_f
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_more
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_none
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_on_days
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_1
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_2
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_3
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_4
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_f_1
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_f_2
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_f_3
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_ordinal_f_4
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_set
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_skip
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_stop
@@ -102,29 +85,10 @@ import it.matteopinna.myroutines.feature.tasks.resources.repeat_summary_weeks
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_summary_yearly
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_summary_years
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_title
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_unit_days
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_unit_months
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_unit_weeks
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_unit_years
 import it.matteopinna.myroutines.feature.tasks.resources.save
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_1
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_2
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_3
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_4
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_5
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_6
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_7
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_short_1
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_short_2
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_short_3
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_short_4
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_short_5
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_short_6
-import it.matteopinna.myroutines.feature.tasks.resources.weekday_short_7
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The "Ripetizione" card of the editor: what the rule is, and the actions on this occurrence. */
@@ -329,7 +293,7 @@ private fun RecurrenceDialog(
                         },
                         onSelected = { rule = rule.copy(anchor = it) },
                     )
-                    Hint(
+                    RecurrenceHint(
                         stringResource(
                             if (rule.anchor == RepeatAnchor.SCHEDULE) {
                                 Res.string.repeat_anchor_hint_schedule
@@ -443,7 +407,7 @@ private fun RecurrenceDialog(
                                 },
                                 onSelected = { rule = rule.copy(horizonDays = it) },
                             )
-                            Hint(stringResource(Res.string.repeat_horizon_hint))
+                            RecurrenceHint(stringResource(Res.string.repeat_horizon_hint))
                         }
                         Labeled(stringResource(Res.string.repeat_missed)) {
                             Segmented(
@@ -462,7 +426,7 @@ private fun RecurrenceDialog(
                                 },
                                 onSelected = { rule = rule.copy(missed = it) },
                             )
-                            Hint(stringResource(Res.string.repeat_missed_hint))
+                            RecurrenceHint(stringResource(Res.string.repeat_missed_hint))
                         }
                     }
                     Labeled(stringResource(Res.string.repeat_keep)) {
@@ -502,122 +466,3 @@ private fun RecurrenceDialog(
         )
     }
 }
-
-@Composable
-private fun Labeled(label: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-        content()
-    }
-}
-
-@Composable
-private fun Hint(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-@Composable
-private fun <T> Segmented(options: List<T>, selected: T, label: @Composable (T) -> String, onSelected: (T) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = option == selected,
-                onClick = { onSelected(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                label = { Text(label(option), maxLines = 1) },
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun <T> ChipChoice(options: List<T>, selected: T, label: @Composable (T) -> String, onSelected: (T) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        options.forEach { option ->
-            FilterChip(selected = option == selected, onClick = { onSelected(option) }, label = { Text(label(option)) })
-        }
-    }
-}
-
-/** The day number, the same weekday of the same week (up to the fourth) and, in the last week, the last one. */
-private fun monthlyChoices(start: LocalDate): List<MonthlyBy> =
-    buildList {
-        add(MonthlyBy.DAY)
-        if (RecurrenceRule.weekOfMonth(start) <= ORDINALS.size) add(MonthlyBy.WEEKDAY)
-        if (RecurrenceRule.isLastWeekOfMonth(start)) add(MonthlyBy.LAST_WEEKDAY)
-    }
-
-/** "Il giorno 14", "Il secondo giovedì", "L'ultima domenica": domenica is the only feminine weekday. */
-@Composable
-private fun monthlyLabel(by: MonthlyBy, start: LocalDate): String {
-    val day = stringResource(WEEKDAY_NAMES.getValue(start.dayOfWeek))
-    val feminine = start.dayOfWeek == DayOfWeek.SUNDAY
-    return when (by) {
-        MonthlyBy.DAY -> {
-            stringResource(Res.string.repeat_monthly_day, start.day)
-        }
-
-        MonthlyBy.WEEKDAY -> {
-            val index = (RecurrenceRule.weekOfMonth(start) - 1).coerceAtMost(ORDINALS.lastIndex)
-            val ordinal = stringResource(if (feminine) ORDINALS_F[index] else ORDINALS[index])
-            stringResource(
-                if (feminine) Res.string.repeat_monthly_weekday_f else Res.string.repeat_monthly_weekday,
-                ordinal,
-                day,
-            )
-        }
-
-        MonthlyBy.LAST_WEEKDAY -> {
-            stringResource(if (feminine) Res.string.repeat_monthly_last_f else Res.string.repeat_monthly_last, day)
-        }
-    }
-}
-
-private val ORDINALS =
-    listOf(
-        Res.string.repeat_ordinal_1,
-        Res.string.repeat_ordinal_2,
-        Res.string.repeat_ordinal_3,
-        Res.string.repeat_ordinal_4,
-    )
-private val ORDINALS_F =
-    listOf(
-        Res.string.repeat_ordinal_f_1,
-        Res.string.repeat_ordinal_f_2,
-        Res.string.repeat_ordinal_f_3,
-        Res.string.repeat_ordinal_f_4,
-    )
-
-private val HORIZON_CHOICES = listOf(0, 7, 14, 30)
-private val KEEP_CHOICES = listOf(null, 30, 90, 365)
-
-private val UNIT_NAMES: Map<RepeatFrequency, StringResource> =
-    mapOf(
-        RepeatFrequency.DAILY to Res.string.repeat_unit_days,
-        RepeatFrequency.WEEKLY to Res.string.repeat_unit_weeks,
-        RepeatFrequency.MONTHLY to Res.string.repeat_unit_months,
-        RepeatFrequency.YEARLY to Res.string.repeat_unit_years,
-    )
-
-private val WEEKDAY_SHORT: Map<DayOfWeek, StringResource> =
-    mapOf(
-        DayOfWeek.MONDAY to Res.string.weekday_short_1,
-        DayOfWeek.TUESDAY to Res.string.weekday_short_2,
-        DayOfWeek.WEDNESDAY to Res.string.weekday_short_3,
-        DayOfWeek.THURSDAY to Res.string.weekday_short_4,
-        DayOfWeek.FRIDAY to Res.string.weekday_short_5,
-        DayOfWeek.SATURDAY to Res.string.weekday_short_6,
-        DayOfWeek.SUNDAY to Res.string.weekday_short_7,
-    )
-
-private val WEEKDAY_NAMES: Map<DayOfWeek, StringResource> =
-    mapOf(
-        DayOfWeek.MONDAY to Res.string.weekday_1,
-        DayOfWeek.TUESDAY to Res.string.weekday_2,
-        DayOfWeek.WEDNESDAY to Res.string.weekday_3,
-        DayOfWeek.THURSDAY to Res.string.weekday_4,
-        DayOfWeek.FRIDAY to Res.string.weekday_5,
-        DayOfWeek.SATURDAY to Res.string.weekday_6,
-        DayOfWeek.SUNDAY to Res.string.weekday_7,
-    )

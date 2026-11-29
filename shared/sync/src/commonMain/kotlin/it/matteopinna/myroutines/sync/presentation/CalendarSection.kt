@@ -44,8 +44,11 @@ import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.sync.calendar.CalendarConflict
+import it.matteopinna.myroutines.sync.calendar.CalendarPrivacy
 import it.matteopinna.myroutines.sync.calendar.CalendarStatus
 import it.matteopinna.myroutines.sync.calendar.ConflictReason
+import it.matteopinna.myroutines.sync.calendar.GoogleImportConflict
 import it.matteopinna.myroutines.sync.engine.SyncProblem
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.calendar_all_sent
