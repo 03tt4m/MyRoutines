@@ -8,6 +8,9 @@ data class SyncConfig(
     val desktopClientId: String,
     val desktopClientSecret: String,
     val realtimeDatabaseUrl: String = "",
+    // Secret of the Web client (not really confidential): the desktop sign-in uses the Web client as the
+    // ID token audience, which is what Firebase Authentication accepts (docs/setup-account.md §3.4).
+    val webClientSecret: String = "",
 ) {
     val realtimeDatabaseEnabled: Boolean get() = realtimeDatabaseUrl.startsWith("https://", ignoreCase = true)
 

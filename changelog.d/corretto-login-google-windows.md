@@ -1,0 +1,1 @@
+- Risolto l'accesso con Google su Windows: l'app ora usa il client Web come audience del token, quello che Firebase Authentication accetta, invece del client Desktop che veniva rifiutato.

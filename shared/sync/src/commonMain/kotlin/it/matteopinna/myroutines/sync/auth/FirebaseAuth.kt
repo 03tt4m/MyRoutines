@@ -69,11 +69,16 @@ class FirebaseAuth(
                         result.jsonObject.keys
                             .sorted()
                             .joinToString()
+                    val reason = result.stringOrNull("errorMessage")?.takeIf { it.isNotBlank() }
                     throw CloudException.Server(
                         200,
-                        "Firebase ha risposto senza localId (campi: $fields). " +
-                            "Controlla che il Web client ID configurato in Firebase coincida con " +
-                            "MYROUTINES_GOOGLE_WEB_CLIENT_ID e che Google sia abilitato come provider.",
+                        buildString {
+                            append("Firebase ha risposto senza localId")
+                            reason?.let { append(" (motivo: $it)") }
+                            append(". Campi: $fields. ")
+                            append("Controlla che il Web client ID configurato in Firebase coincida con ")
+                            append("MYROUTINES_GOOGLE_WEB_CLIENT_ID e che Google sia abilitato come provider.")
+                        },
                     )
                 }
         val email = result.stringOrNull("email").orEmpty()
