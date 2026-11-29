@@ -6,6 +6,11 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.1.0-alpha.5] - 2026-11-29
+
+### Corretto
+- Risolto l'accesso con Google su Windows: l'app ora usa il client Web come audience del token, quello che Firebase Authentication accetta, invece del client Desktop che veniva rifiutato.
+
 ## [0.1.0-alpha.4] - 2026-11-29
 
 ### Modificato
