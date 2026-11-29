@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-29. Versione candidata: 0.1.0-alpha.3 (l'ultima pre-release pubblicata è 0.1.0-alpha.2; vedi `docs/release.md`). Database: versione 29 (ultima migrazione `28.sqm`). Riferimento: `main` a `5315db6`, PR fino alla #126.
+Aggiornato: 2026-11-29. Ultima pre-release pubblicata: `0.1.0-alpha.3` (`v0.1.0-alpha.3`, 2026-11-29; APK, MSI, zip portatile e checksum). Database: versione 29 (ultima migrazione `28.sqm`). Codice incluso: `main` a `72ba4c2`, PR fino alla #129. Vedi `docs/release.md`.
 
 Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
@@ -69,11 +69,11 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | - | Test del grafo Koin su Windows e correzione del ciclo nel contesto delle regole; nessuna modifica di schema | #123 | 29 |
 | - | Manutenzione: schermate divise in file più piccoli, query SQL delle impostazioni Google Calendar estratta in `GoogleCalendarSettingsStore` e test per i ViewModel di routine e Google Calendar | #124 | 29 |
 | - | Pulizia (Cline): codec inutilizzati rimossi, `PlannerContextFactory` estratto, picker di data e ora condivisi, `rememberSaveable` per i dialoghi, testi della scheda obiettivo separati; Gradle 9.9.3 con daemon JDK 25 | #105–#116 | 29 |
-| 20 | Rilascio locale: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.2 | #32 | 12 |
+| 20 | Release: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.3 | #32 | 12 |
 
 ## Da fare
 
-La versione `0.1.0-alpha.2` è pubblicata. Per le release e i relativi gate, vedi `docs/release.md`.
+La versione `0.1.0-alpha.3` è pubblicata come pre-release. Restano da eseguire le prove di QA manuale elencate in `docs/QA-manuale.md`. Per le release e i relativi gate, vedi `docs/release.md`.
 
 Step che richiedono Matteo:
 

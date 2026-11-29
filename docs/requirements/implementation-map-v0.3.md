@@ -1,6 +1,6 @@
 # Mappa di implementazione rispetto alla specifica v0.3
 
-Aggiornata: 2026-11-29. Riferimento di codice: `main` a `5315db6` (DB 29, migrazione `28.sqm`). Le PR #43–#126 risultano integrate.
+Aggiornata: 2026-11-29. Riferimento di codice: `main` a `72ba4c2` (DB 29, migrazione `28.sqm`). Le PR #43–#129 risultano integrate.
 
 ## Come leggere questo documento
 
