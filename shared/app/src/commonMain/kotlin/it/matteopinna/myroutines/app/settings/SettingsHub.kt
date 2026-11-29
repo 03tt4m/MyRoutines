@@ -4,10 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -19,6 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +43,7 @@ import it.matteopinna.myroutines.app.resources.backup_title
 import it.matteopinna.myroutines.app.resources.destination_planner
 import it.matteopinna.myroutines.app.resources.destination_today
 import it.matteopinna.myroutines.app.resources.diagnostics_title
+import it.matteopinna.myroutines.app.resources.settings_about
 import it.matteopinna.myroutines.app.resources.settings_accent
 import it.matteopinna.myroutines.app.resources.settings_accessibility_keywords
 import it.matteopinna.myroutines.app.resources.settings_advanced_hint
@@ -46,6 +52,7 @@ import it.matteopinna.myroutines.app.resources.settings_amoled
 import it.matteopinna.myroutines.app.resources.settings_amoled_hint
 import it.matteopinna.myroutines.app.resources.settings_appearance
 import it.matteopinna.myroutines.app.resources.settings_appearance_keywords
+import it.matteopinna.myroutines.app.resources.settings_back
 import it.matteopinna.myroutines.app.resources.settings_backup_keywords
 import it.matteopinna.myroutines.app.resources.settings_calendar
 import it.matteopinna.myroutines.app.resources.settings_calendar_keywords
@@ -56,6 +63,18 @@ import it.matteopinna.myroutines.app.resources.settings_density_compact
 import it.matteopinna.myroutines.app.resources.settings_density_hint
 import it.matteopinna.myroutines.app.resources.settings_density_standard
 import it.matteopinna.myroutines.app.resources.settings_diagnostics_keywords
+import it.matteopinna.myroutines.app.resources.settings_group_about
+import it.matteopinna.myroutines.app.resources.settings_group_appearance
+import it.matteopinna.myroutines.app.resources.settings_group_backup
+import it.matteopinna.myroutines.app.resources.settings_group_calendar
+import it.matteopinna.myroutines.app.resources.settings_group_diagnostics
+import it.matteopinna.myroutines.app.resources.settings_group_home
+import it.matteopinna.myroutines.app.resources.settings_group_labels
+import it.matteopinna.myroutines.app.resources.settings_group_reminders
+import it.matteopinna.myroutines.app.resources.settings_group_sync
+import it.matteopinna.myroutines.app.resources.settings_group_tasks
+import it.matteopinna.myroutines.app.resources.settings_group_templates
+import it.matteopinna.myroutines.app.resources.settings_group_windows
 import it.matteopinna.myroutines.app.resources.settings_home
 import it.matteopinna.myroutines.app.resources.settings_home_keywords
 import it.matteopinna.myroutines.app.resources.settings_labels
@@ -120,22 +139,39 @@ import it.matteopinna.myroutines.sync.presentation.SyncSection
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Searchable settings hub: basic items first, advanced on demand, defaults restorable per section. */
+/** Settings hub: a short list of categories, each opening its own page; search looks across all of them. */
 @Composable
 internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: SettingsActions) {
     val spacing = AppTheme.spacing
     var query by rememberSaveable { mutableStateOf("") }
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
+    var openName by rememberSaveable { mutableStateOf<String?>(null) }
+    val open = openName?.let { name -> SettingsSection.entries.firstOrNull { it.name == name } }
 
     val windows = LocalWindowsIntegration.current
     val entries = settingsEntries(windowsAvailable = windows != null)
-    val visible = filterEntries(entries, query, showAdvanced)
-    val visibleIds = visible.map { it.id }.toSet()
+    val searching = query.isNotBlank()
 
     Column(
         modifier = Modifier.widthIn(max = LayoutWidths.contentMax),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
+        if (open != null && !searching) {
+            BackButton(onBack = { openName = null })
+            SectionContent(
+                section = open,
+                visibleIds =
+                    entries
+                        .filter { it.section == open && (showAdvanced || !it.advanced) }
+                        .map { it.id }
+                        .toSet(),
+                appInfo = appInfo,
+                settings = settings,
+                actions = actions,
+            )
+            return@Column
+        }
+
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -152,131 +188,32 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
             },
         )
 
-        if (visible.isEmpty()) {
-            Text(
-                stringResource(Res.string.settings_no_results),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = spacing.sectionGap),
-            )
-        }
-
-        SettingsSection.entries.forEach { section ->
-            if (visible.none { it.section == section }) return@forEach
-            when (section) {
-                SettingsSection.SYNC -> {
-                    SyncSection(tableLabel = TableLabels::of)
-                }
-
-                SettingsSection.CALENDAR -> {
-                    ConflictConfirmationSettingsSection()
-                    CalendarSection()
-                }
-
-                SettingsSection.APPEARANCE -> {
-                    SectionTitle(Res.string.settings_appearance, SettingScope.DEVICE)
-                    SettingsCard {
-                        if ("theme" in
-                            visibleIds
-                        ) {
-                            ThemeModeRow(settings.appearance.themeMode, actions::onThemeModeSelected)
-                        }
-                        if ("density" in visibleIds) DensityRow(settings.appearance.density, actions::onDensitySelected)
-                        if ("accent" in visibleIds) {
-                            val style = AppTheme.platformStyle
-                            AccentPicker(
-                                title = stringResource(Res.string.settings_accent),
-                                choices = Accent.choices(style),
-                                selected = settings.appearance.accent ?: Accent.default(style),
-                                onSelected = actions::onAccentSelected,
-                            )
-                        }
-                        if ("amoled" in visibleIds) {
-                            SwitchRow(
-                                title = stringResource(Res.string.settings_amoled),
-                                hint = stringResource(Res.string.settings_amoled_hint),
-                                checked = settings.appearance.amoled,
-                                onChange = actions::onAmoledChanged,
-                            )
-                        }
-                        if ("reduced_motion" in visibleIds) {
-                            SwitchRow(
-                                title = stringResource(Res.string.settings_reduced_motion),
-                                hint = stringResource(Res.string.settings_reduced_motion_hint),
-                                checked = settings.appearance.reducedMotion,
-                                onChange = actions::onReducedMotionChanged,
-                            )
-                        }
-                        ResetButton(actions::onAppearanceReset)
-                    }
-                }
-
-                SettingsSection.HOME -> {
-                    SectionTitle(Res.string.settings_home, SettingScope.SHARED)
-                    SettingsCard {
-                        if ("start_page" in
-                            visibleIds
-                        ) {
-                            StartPageRow(settings.home.startPage, actions::onStartPageSelected)
-                        }
-                        if ("today_sections" in
-                            visibleIds
-                        ) {
-                            TodaySectionsEditor(settings.home.today, actions::onTodayLayoutChanged)
-                        }
-                        ResetButton(actions::onHomeReset)
-                    }
-                }
-
-                SettingsSection.WINDOWS -> {
-                    if (windows != null) {
-                        SectionTitle(Res.string.settings_windows, SettingScope.DEVICE)
-                        WindowsSection(
-                            integration = windows,
-                            showShortcuts = "windows_shortcuts" in visibleIds,
-                            showStartup = "windows_startup" in visibleIds,
-                            showClose = "windows_close" in visibleIds,
-                            showMini = "windows_mini" in visibleIds,
-                        )
-                    }
-                }
-
-                SettingsSection.TASKS -> {
-                    OverdueSettingsSection()
-                }
-
-                SettingsSection.REMINDERS -> {
-                    NotificationSettingsSection()
-                }
-
-                SettingsSection.LABELS -> {
-                    LabelsManager()
-                }
-
-                SettingsSection.TEMPLATES -> {
-                    TemplatesManager()
-                }
-
-                SettingsSection.BACKUP -> {
-                    BackupSection()
-                }
-
-                SettingsSection.DIAGNOSTICS -> {
-                    DiagnosticsSection(appInfo.versionName)
-                }
-
-                SettingsSection.ABOUT -> {
-                    Text(
-                        text = stringResource(Res.string.settings_version, appInfo.versionName),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = spacing.sectionGap),
+        if (searching) {
+            val visible = filterEntries(entries, query, showAdvanced)
+            if (visible.isEmpty()) {
+                Text(
+                    stringResource(Res.string.settings_no_results),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = spacing.sectionGap),
+                )
+            }
+            val visibleIds = visible.map { it.id }.toSet()
+            SettingsSection.entries.forEach { section ->
+                if (visible.none { it.section == section }) return@forEach
+                SectionContent(section, visibleIds, appInfo, settings, actions)
+            }
+        } else {
+            SettingsSection.entries.forEach { section ->
+                val hasVisible = entries.any { it.section == section && (showAdvanced || !it.advanced) }
+                if (hasVisible) {
+                    CategoryCard(
+                        title = stringResource(section.title()),
+                        description = stringResource(section.description()),
+                        onClick = { openName = section.name },
                     )
                 }
             }
-        }
-
-        if (query.isBlank()) {
             SwitchRow(
                 title = stringResource(Res.string.settings_advanced_show),
                 hint = stringResource(Res.string.settings_advanced_hint),
@@ -287,6 +224,197 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
         }
     }
 }
+
+/** The rows of one category. [visibleIds] keeps only the entries the search (or the advanced toggle) allows. */
+@Composable
+private fun SectionContent(
+    section: SettingsSection,
+    visibleIds: Set<String>,
+    appInfo: AppInfo,
+    settings: AppSettings,
+    actions: SettingsActions,
+) {
+    val spacing = AppTheme.spacing
+    val windows = LocalWindowsIntegration.current
+    when (section) {
+        SettingsSection.SYNC -> {
+            SyncSection(tableLabel = TableLabels::of)
+        }
+
+        SettingsSection.CALENDAR -> {
+            ConflictConfirmationSettingsSection()
+            CalendarSection()
+        }
+
+        SettingsSection.APPEARANCE -> {
+            SectionTitle(Res.string.settings_appearance, SettingScope.DEVICE)
+            SettingsCard {
+                if ("theme" in
+                    visibleIds
+                ) {
+                    ThemeModeRow(settings.appearance.themeMode, actions::onThemeModeSelected)
+                }
+                if ("density" in visibleIds) DensityRow(settings.appearance.density, actions::onDensitySelected)
+                if ("accent" in visibleIds) {
+                    val style = AppTheme.platformStyle
+                    AccentPicker(
+                        title = stringResource(Res.string.settings_accent),
+                        choices = Accent.choices(style),
+                        selected = settings.appearance.accent ?: Accent.default(style),
+                        onSelected = actions::onAccentSelected,
+                    )
+                }
+                if ("amoled" in visibleIds) {
+                    SwitchRow(
+                        title = stringResource(Res.string.settings_amoled),
+                        hint = stringResource(Res.string.settings_amoled_hint),
+                        checked = settings.appearance.amoled,
+                        onChange = actions::onAmoledChanged,
+                    )
+                }
+                if ("reduced_motion" in visibleIds) {
+                    SwitchRow(
+                        title = stringResource(Res.string.settings_reduced_motion),
+                        hint = stringResource(Res.string.settings_reduced_motion_hint),
+                        checked = settings.appearance.reducedMotion,
+                        onChange = actions::onReducedMotionChanged,
+                    )
+                }
+                ResetButton(actions::onAppearanceReset)
+            }
+        }
+
+        SettingsSection.HOME -> {
+            SectionTitle(Res.string.settings_home, SettingScope.SHARED)
+            SettingsCard {
+                if ("start_page" in
+                    visibleIds
+                ) {
+                    StartPageRow(settings.home.startPage, actions::onStartPageSelected)
+                }
+                if ("today_sections" in
+                    visibleIds
+                ) {
+                    TodaySectionsEditor(settings.home.today, actions::onTodayLayoutChanged)
+                }
+                ResetButton(actions::onHomeReset)
+            }
+        }
+
+        SettingsSection.WINDOWS -> {
+            if (windows != null) {
+                SectionTitle(Res.string.settings_windows, SettingScope.DEVICE)
+                WindowsSection(
+                    integration = windows,
+                    showShortcuts = "windows_shortcuts" in visibleIds,
+                    showStartup = "windows_startup" in visibleIds,
+                    showClose = "windows_close" in visibleIds,
+                    showMini = "windows_mini" in visibleIds,
+                )
+            }
+        }
+
+        SettingsSection.TASKS -> {
+            OverdueSettingsSection()
+        }
+
+        SettingsSection.REMINDERS -> {
+            NotificationSettingsSection()
+        }
+
+        SettingsSection.LABELS -> {
+            LabelsManager()
+        }
+
+        SettingsSection.TEMPLATES -> {
+            TemplatesManager()
+        }
+
+        SettingsSection.BACKUP -> {
+            BackupSection()
+        }
+
+        SettingsSection.DIAGNOSTICS -> {
+            DiagnosticsSection(appInfo.versionName)
+        }
+
+        SettingsSection.ABOUT -> {
+            Text(
+                text = stringResource(Res.string.settings_version, appInfo.versionName),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = spacing.sectionGap),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CategoryCard(title: String, description: String, onClick: () -> Unit) {
+    val spacing = AppTheme.spacing
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(spacing.cardPadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+        }
+    }
+}
+
+@Composable
+private fun BackButton(onBack: () -> Unit) {
+    TextButton(onClick = onBack) {
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(Res.string.settings_back))
+    }
+}
+
+private fun SettingsSection.title(): StringResource =
+    when (this) {
+        SettingsSection.SYNC -> Res.string.settings_sync
+        SettingsSection.CALENDAR -> Res.string.settings_calendar
+        SettingsSection.APPEARANCE -> Res.string.settings_appearance
+        SettingsSection.HOME -> Res.string.settings_home
+        SettingsSection.TASKS -> Res.string.settings_overdue
+        SettingsSection.REMINDERS -> Res.string.settings_reminders
+        SettingsSection.WINDOWS -> Res.string.settings_windows
+        SettingsSection.LABELS -> Res.string.settings_labels
+        SettingsSection.TEMPLATES -> Res.string.settings_templates
+        SettingsSection.BACKUP -> Res.string.backup_title
+        SettingsSection.DIAGNOSTICS -> Res.string.diagnostics_title
+        SettingsSection.ABOUT -> Res.string.settings_about
+    }
+
+private fun SettingsSection.description(): StringResource =
+    when (this) {
+        SettingsSection.SYNC -> Res.string.settings_group_sync
+        SettingsSection.CALENDAR -> Res.string.settings_group_calendar
+        SettingsSection.APPEARANCE -> Res.string.settings_group_appearance
+        SettingsSection.HOME -> Res.string.settings_group_home
+        SettingsSection.TASKS -> Res.string.settings_group_tasks
+        SettingsSection.REMINDERS -> Res.string.settings_group_reminders
+        SettingsSection.WINDOWS -> Res.string.settings_group_windows
+        SettingsSection.LABELS -> Res.string.settings_group_labels
+        SettingsSection.TEMPLATES -> Res.string.settings_group_templates
+        SettingsSection.BACKUP -> Res.string.settings_group_backup
+        SettingsSection.DIAGNOSTICS -> Res.string.settings_group_diagnostics
+        SettingsSection.ABOUT -> Res.string.settings_group_about
+    }
 
 /** All items of the hub with their search text. Titles come from the same strings the rows show. */
 @Composable

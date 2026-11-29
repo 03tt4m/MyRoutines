@@ -432,9 +432,9 @@ Le impostazioni dei promemoria sono in Impostazioni > Promemoria e notifiche (ve
 
 Percorso: Strumenti > Impostazioni.
 
-In cima il campo Cerca nelle impostazioni trova qualunque voce per nome o parola chiave. In fondo l'interruttore Mostra le impostazioni avanzate accende le opzioni in più. Ogni sezione ha un pulsante per Ripristinare i valori predefiniti. Accanto al titolo di ogni sezione è indicato se vale solo per questo dispositivo o se è uguale su tutti i dispositivi.
+Le impostazioni sono raccolte in categorie: all'ingresso vedi un elenco di schede (Account e sincronizzazione, Google Calendar, Aspetto, Home, Attività in ritardo, Promemoria, Windows, Categorie e tag, Modelli e campi, Backup, Diagnostica, Info). Tocca una categoria per aprire le sue opzioni; in alto "Tutte le impostazioni" ti riporta all'elenco. In cima il campo Cerca nelle impostazioni trova qualunque voce per nome o parola chiave; in fondo all'elenco l'interruttore Mostra le impostazioni avanzate accende le opzioni in più. Ogni categoria ha un pulsante per Ripristinare i valori predefiniti. Accanto al titolo di una categoria è indicato se vale solo per questo dispositivo o se è uguale su tutti i dispositivi.
 
-Le sezioni, nell'ordine in cui compaiono:
+Le categorie, nell'ordine in cui compaiono:
 
 1. Account e sincronizzazione
    - Senza accesso: Accedi con Google. Su Android si apre la scelta dell'account; su Windows si apre il browser, scegli l'account e torna all'app quando la pagina dice Fatto.
