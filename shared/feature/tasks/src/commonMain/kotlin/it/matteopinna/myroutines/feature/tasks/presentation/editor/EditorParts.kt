@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Task
@@ -104,7 +105,7 @@ internal fun TierSelector(tier: Tier, onSelected: (Tier) -> Unit) {
             Tier.TARGET to stringResource(Res.string.tier_target),
             Tier.OPTIONAL to stringResource(Res.string.tier_optional),
         )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(stringResource(Res.string.editor_tier), style = MaterialTheme.typography.bodyLarge)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             Tier.entries.forEachIndexed { index, option ->
@@ -133,7 +134,7 @@ internal fun PrioritySelector(priority: Priority, onSelected: (Priority) -> Unit
             Priority.MEDIUM to stringResource(Res.string.priority_medium),
             Priority.HIGH to stringResource(Res.string.priority_high),
         )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(stringResource(Res.string.editor_priority), style = MaterialTheme.typography.bodyLarge)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             Priority.entries.forEachIndexed { index, option ->
@@ -227,7 +228,7 @@ internal fun SubtasksSection(
     onOpen: (Task) -> Unit,
 ) {
     SectionHeader(stringResource(Res.string.editor_subtasks))
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
         subtasks.forEach { subtask ->
             TaskRow(task = subtask, today = today, onToggle = { onToggle(subtask) }, onOpen = { onOpen(subtask) })
         }

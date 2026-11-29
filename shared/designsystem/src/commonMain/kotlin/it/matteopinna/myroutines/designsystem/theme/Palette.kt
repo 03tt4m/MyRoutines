@@ -80,21 +80,6 @@ internal object Palette {
             onSurfaceVariant = Color(0xFF4A4A4A),
         )
 
-    val defaultDesktopAccent = Color(0xFF7BE0B0)
-    val defaultMobileAccent = Color(0xFF3F5BA9)
-
-    /** Accent choices offered in settings; the first one per platform is the default. */
-    val mobileAccents =
-        listOf(
-            Color(0xFF3F5BA9),
-            Color(0xFF2F7A4F),
-            Color(0xFFB03A47),
-            Color(0xFF7A5A3A),
-            Color(0xFFB4762B),
-            Color(0xFF2C6E8F),
-            Color(0xFF4A5D75),
-        )
-
     /** Chart series colours, identical on both platforms: a category keeps its colour everywhere. */
     val chart =
         listOf(

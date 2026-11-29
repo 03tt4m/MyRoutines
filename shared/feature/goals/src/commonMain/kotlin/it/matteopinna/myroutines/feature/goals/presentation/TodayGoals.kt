@@ -8,7 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.TodayGoals
 import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.today_goals
@@ -26,7 +28,10 @@ fun TodayGoals(
     val current = state ?: return
     val items = TodayGoals.pick(current.open)
     if (items.isEmpty()) return
-    Column(modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        modifier.widthIn(max = LayoutWidths.contentMax),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
         SectionHeader(stringResource(Res.string.today_goals))
         items.forEach { GoalRow(it, selected = false, today = current.today, onOpen = onOpenGoals) }
     }

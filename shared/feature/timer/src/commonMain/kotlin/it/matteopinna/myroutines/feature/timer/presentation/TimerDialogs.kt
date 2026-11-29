@@ -132,7 +132,10 @@ internal fun PresetDialog(
             )
         },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
+            ) {
                 OutlinedTextField(
                     value = preset.name,
                     onValueChange = { preset = preset.copy(name = it) },
@@ -259,7 +262,10 @@ internal fun SummaryDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.summary_title)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
+            ) {
                 Text(activity.title, style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(Res.string.summary_worked, durationText(activity.duration)),
@@ -335,7 +341,7 @@ internal fun ForgottenTimerCard(
             ),
             style = MaterialTheme.typography.bodyMedium,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilledTonalButton(onClick = { picking = true }) { Text(stringResource(Res.string.forgotten_pick_end)) }
             TextButton(onClick = onFine) { Text(stringResource(Res.string.forgotten_fine)) }
         }
@@ -381,7 +387,7 @@ internal fun OtherTimerCard(
             ),
             style = MaterialTheme.typography.bodyMedium,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilledTonalButton(onClick = onStopAtLast) { Text(stringResource(Res.string.other_timer_stop_last)) }
             TextButton(onClick = onStopNow) { Text(stringResource(Res.string.other_timer_stop_now)) }
             TextButton(onClick = onDiscard) { Text(stringResource(Res.string.other_timer_discard)) }

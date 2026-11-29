@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.designsystem.component.label
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_situation
@@ -47,7 +48,10 @@ internal fun SituationRow(situation: DaySituation, onChange: (DaySituation) -> U
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp),
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+    ) {
         Energy.entries.forEach { energy ->
             FilterChip(
                 selected = situation.energy == energy,

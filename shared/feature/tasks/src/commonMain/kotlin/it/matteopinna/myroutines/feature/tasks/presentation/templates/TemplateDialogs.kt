@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateSummary
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
@@ -57,7 +58,7 @@ internal fun TemplateNameDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 if (hint != null) {
                     Text(
                         hint,
@@ -105,7 +106,7 @@ internal fun ProjectFromTemplateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.template_use_project)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 LinkPicker(
                     label = stringResource(Res.string.template_pick),
                     items = templates,

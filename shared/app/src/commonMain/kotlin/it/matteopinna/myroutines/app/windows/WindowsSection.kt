@@ -158,7 +158,7 @@ private fun ShortcutsEditor(
     viewModel: WindowsSettingsViewModel,
 ) {
     var recording by remember { mutableStateOf<ShortcutAction?>(null) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(stringResource(Res.string.windows_shortcuts), style = MaterialTheme.typography.bodyLarge)
         Text(
             stringResource(Res.string.windows_shortcuts_hint),
@@ -216,7 +216,10 @@ private fun ShortcutRow(
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(recording) { if (recording) focus.requestFocus() }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
+    ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(action.label()), style = MaterialTheme.typography.bodyMedium)
             val problem =
@@ -349,7 +352,7 @@ private fun <T> ChoiceRow(
     label: @Composable (T) -> String,
     onSelected: (T) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

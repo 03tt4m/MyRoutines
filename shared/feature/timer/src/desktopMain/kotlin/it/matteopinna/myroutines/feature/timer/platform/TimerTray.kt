@@ -16,6 +16,7 @@ import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Notification
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.TrayState
+import it.matteopinna.myroutines.designsystem.theme.Accent
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.resources.Res
@@ -34,8 +35,8 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
-/** Mint accent of the desktop style guide; idle is a neutral grey. */
-private val ACTIVE_COLOR = Color(0xFF7BE0B0)
+/** The desktop default accent while a timer runs; idle is a neutral grey. */
+private val ACTIVE_COLOR = Accent.MINT.color
 private val IDLE_COLOR = Color(0xFF9AA3AE)
 
 /** Tray icon with the timer controls, and the alerts when a target is reached. */

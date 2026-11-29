@@ -111,7 +111,7 @@ fun WeekPlanScreen(
                 WeekBar(current, viewModel)
                 ProposalBar(current, viewModel)
                 if (!twoPanes) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                         FilterChip(
                             selected = !showUnplanned,
                             onClick = { showUnplanned = false },
@@ -194,7 +194,7 @@ private fun ProposalBar(state: WeekPlanUiState, viewModel: WeekPlanViewModel) {
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         when {
             !state.canPlan -> {
@@ -204,7 +204,7 @@ private fun ProposalBar(state: WeekPlanUiState, viewModel: WeekPlanViewModel) {
             state.hasProposal -> {
                 val count = state.days.sumOf { day -> day.tasks.count { it.proposed } }
                 Text(stringResource(Res.string.week_proposal, count), style = MaterialTheme.typography.bodyMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     Button(onClick = viewModel::applyProposal) { Text(stringResource(Res.string.week_apply)) }
                     OutlinedButton(
                         onClick = viewModel::discardProposal,
@@ -238,7 +238,7 @@ private fun DayCard(state: WeekPlanUiState, day: WeekDay, viewModel: WeekPlanVie
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -434,7 +434,7 @@ private fun ProfileMenu(profile: DayProfile, enabled: Boolean, onSelected: (DayP
 @Composable
 private fun WeekNote(saved: PlanReview?, onClose: (String) -> Unit) {
     var note by rememberSaveable(saved) { mutableStateOf(saved?.note.orEmpty()) }
-    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         if (saved != null) {
             Text(
                 stringResource(Res.string.week_closed),

@@ -36,6 +36,7 @@ import it.matteopinna.myroutines.app.resources.app_name
 import it.matteopinna.myroutines.app.resources.capture
 import it.matteopinna.myroutines.app.resources.search
 import it.matteopinna.myroutines.app.resources.search_shortcut
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
 private val SIDEBAR_WIDTH = 232.dp
@@ -130,7 +131,7 @@ private fun SidebarItem(destination: Destination, selected: Boolean, compact: Bo
                 .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
                 .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(12.dp),
+        horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(AppTheme.spacing.group),
     ) {
         Icon(
             destination.icon,

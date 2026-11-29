@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.MilestoneStatus
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
@@ -141,7 +142,10 @@ private fun MilestoneCard(
 ) {
     val status = milestone.status(today)
     EditorCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        ) {
             IconButton(onClick = { onReached(!milestone.isReached) }) {
                 Icon(
                     if (milestone.isReached) Icons.Rounded.CheckCircle else ProjectIcons.Flag,
@@ -199,7 +203,7 @@ private fun MilestoneDialog(
         icon = { Icon(ProjectIcons.Flag, contentDescription = null) },
         title = { Text(stringResource(Res.string.milestone_edit)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 OutlinedTextField(
                     value = draft.title,
                     onValueChange = { draft = draft.copy(title = it) },

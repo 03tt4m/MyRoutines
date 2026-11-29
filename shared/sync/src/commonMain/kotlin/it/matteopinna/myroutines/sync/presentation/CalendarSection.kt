@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.database.Google_calendar
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.calendar.CalendarStatus
@@ -110,7 +111,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
     val spacing = AppTheme.spacing
 
     Column(
-        modifier.widthIn(max = 720.dp).padding(top = spacing.sectionGap),
+        modifier.widthIn(max = LayoutWidths.contentMax).padding(top = spacing.sectionGap),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         Title(stringResource(Res.string.calendar_title))
@@ -168,7 +169,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
             Card {
                 Hint(stringResource(Res.string.calendar_conflicts_hint))
                 conflicts.forEach { conflict ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
                         Text(conflict.title, style = MaterialTheme.typography.bodyLarge)
                         val reason =
                             when (conflict.reason) {
@@ -177,7 +178,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
                                 ConflictReason.REFUSED_BY_GOOGLE -> Res.string.calendar_conflict_refused
                             }
                         Hint("${conflict.calendar} · ${stringResource(reason)}")
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                             TextButton(onClick = { viewModel.applyMine(conflict) }) {
                                 Text(stringResource(Res.string.calendar_apply))
                             }
@@ -191,7 +192,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
                             Card {
                                 Hint(stringResource(Res.string.calendar_import_conflicts_hint))
                                 importedConflicts.forEach { conflict ->
-                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
                                         Text(conflict.googleTitle, style = MaterialTheme.typography.bodyLarge)
                                         Hint(
                                             stringResource(
@@ -200,7 +201,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
                                                 conflict.localTitle,
                                             ),
                                         )
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                                             TextButton(onClick = { viewModel.useImportedGoogleVersion(conflict) }) {
                                                 Text(stringResource(Res.string.calendar_import_use_google))
                                             }
@@ -223,7 +224,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
             onDismissRequest = { confirmDisconnect = false },
             title = { Text(stringResource(Res.string.calendar_disconnect_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     Text(stringResource(Res.string.calendar_disconnect_text))
                     if (pending > 0) Text(stringResource(Res.string.calendar_disconnect_pending, pending.toInt()))
                 }
@@ -250,7 +251,7 @@ private fun Title(text: String) {
 private fun StatusLines(status: CalendarStatus, pending: Long) {
     Column(
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         val last = status.lastSuccessAt
         Hint(
@@ -280,7 +281,10 @@ private fun StatusLines(status: CalendarStatus, pending: Long) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Actions(running: Boolean, onRefresh: () -> Unit, onDisconnect: () -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
         Button(onClick = onRefresh, enabled = !running) {
             if (running) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -303,7 +307,7 @@ private fun Actions(running: Boolean, onRefresh: () -> Unit, onDisconnect: () ->
 private fun CalendarRow(calendar: Google_calendar, viewModel: CalendarAccountViewModel) {
     val selected = calendar.selected == 1L
     val canWrite = calendar.access_role == "owner" || calendar.access_role == "writer"
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val color = calendar.color.toInt()
             Box(
@@ -321,7 +325,7 @@ private fun CalendarRow(calendar: Google_calendar, viewModel: CalendarAccountVie
                 stringResource(Res.string.calendar_read_only).takeIf { !canWrite },
             )
         if (notes.isNotEmpty()) Hint(notes.joinToString(" · "))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilterChip(
                 selected = selected,
                 onClick = { viewModel.setOptions(calendar, selected = !selected) },
@@ -343,7 +347,7 @@ private fun CalendarRow(calendar: Google_calendar, viewModel: CalendarAccountVie
             }
         }
         if (selected) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 CalendarPrivacy.entries.forEach { privacy ->
                     val label =
                         when (privacy) {

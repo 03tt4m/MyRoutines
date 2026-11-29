@@ -176,7 +176,7 @@ fun PlannerScreen(
                     onOpenRoutines = onOpenRoutines,
                 )
                 if (!twoPanes) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                         FilterChip(
                             selected = !showPriorities,
                             onClick = { showPriorities = false },
@@ -269,7 +269,10 @@ private fun ProfileRow(profile: DayProfile, onSelected: (DayProfile) -> Unit, on
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp),
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+    ) {
         DayProfile.entries.forEach { option ->
             FilterChip(
                 selected = option == profile,
@@ -300,7 +303,7 @@ private fun Summary(
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         if (!state.canPlan) {
             Text(stringResource(Res.string.planner_past), style = MaterialTheme.typography.bodyMedium)
@@ -366,7 +369,7 @@ private fun Replanning(state: PlannerUiState, onApply: () -> Unit, onDismiss: ()
     }
     val proposal = parts.joinToString("; ")
     Warning(stringResource(Res.string.planner_replan_title, moves.size, proposal), AppTheme.semanticColors.warning)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         if (placed.isNotEmpty()) {
             OutlinedButton(
                 onClick = onApply,
@@ -378,7 +381,10 @@ private fun Replanning(state: PlannerUiState, onApply: () -> Unit, onDismiss: ()
 
 @Composable
 internal fun Warning(text: String, color: androidx.compose.ui.graphics.Color) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
         Icon(Icons.Rounded.Warning, contentDescription = null, tint = color)
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }
@@ -507,7 +513,7 @@ private fun AvailabilityDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.availability_title, stringResource(profile.label()))) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(Res.string.availability_from), modifier = Modifier.weight(1f))
                     TextButton(onClick = { picking = true }) { Text(timeText(start)) }

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -53,9 +54,6 @@ import it.matteopinna.myroutines.feature.goals.resources.value_of
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-
-private val LIST_DETAIL_FROM = 1000.dp
-private val LIST_MAX_WIDTH = 540.dp
 
 /** Blank id: the editor creates a new goal. */
 private const val NEW = ""
@@ -73,8 +71,8 @@ fun GoalsScreen(
     var editing by rememberSaveable { mutableStateOf(false) }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val wide = maxWidth >= LIST_DETAIL_FROM
-        val listWidth = minOf(maxWidth * 0.45f, LIST_MAX_WIDTH)
+        val wide = maxWidth >= LayoutWidths.wideFrom
+        val listWidth = minOf(maxWidth * 0.45f, LayoutWidths.listMax)
         val current = selected
         val list: @Composable (Modifier) -> Unit = { listModifier ->
             GoalList(
@@ -193,7 +191,7 @@ internal fun GoalRow(status: GoalStatus, selected: Boolean, today: LocalDate, on
             .background(if (selected) colors.secondaryContainer else colors.surfaceContainerLow)
             .clickable(onClick = onOpen)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ColorDot(labelColor(goal.color))

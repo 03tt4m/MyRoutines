@@ -155,7 +155,9 @@ internal fun FocusView(
                 }
             }
 
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group, Alignment.CenterHorizontally),
+            ) {
                 if (session.isPaused) {
                     Button(onClick = onResume) {
                         Icon(Icons.Rounded.PlayArrow, contentDescription = null)

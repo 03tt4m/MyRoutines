@@ -1,10 +1,14 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.today
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -14,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
@@ -45,16 +50,11 @@ fun TodayScreen(
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
     val spacing = AppTheme.spacing
+    val current = state
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = spacing.pageHorizontal, end = spacing.pageHorizontal, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
-    ) {
-        item(key = "header") { PageHeader(title = title) }
-        val current = state ?: return@LazyColumn
-        // Other areas (calendar, routines) are passed in by the shell: feature modules do not depend on each other.
-        sections.forEach { section ->
+    // Other areas (calendar, routines) are passed in by the shell: feature modules do not depend on each other.
+    val sectionItems: LazyListScope.(TodaySection) -> Unit = { section ->
+        if (current != null) {
             when (section) {
                 TodaySection.INBOX -> {
                     if (current.inboxCount > 0) {
@@ -86,7 +86,7 @@ fun TodayScreen(
                                 onMoveToday = { viewModel.moveOverdue(0) },
                                 onMoveTomorrow = { viewModel.moveOverdue(1) },
                                 onLater = viewModel::dismissOverdue,
-                                modifier = Modifier.widthIn(max = 720.dp),
+                                modifier = Modifier.widthIn(max = LayoutWidths.contentMax),
                             )
                         }
                     }
@@ -100,7 +100,7 @@ fun TodayScreen(
                                 today = current.today,
                                 onToggle = { viewModel.toggleCompleted(task) },
                                 onOpen = { onOpenTask(task.id) },
-                                modifier = itemMotion().widthIn(max = 720.dp),
+                                modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
                             )
                         }
                     }
@@ -108,4 +108,55 @@ fun TodayScreen(
             }
         }
     }
+
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        if (LayoutWidths.isWide(maxWidth)) {
+            // Wide window (style guide): the tasks of the day on the left, calendar, routines and goals beside them.
+            val main = sections.filter { it in MAIN_SECTIONS }
+            val side = sections.filterNot { it in MAIN_SECTIONS }
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(spacing.sectionGap)) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f).widthIn(max = LayoutWidths.contentMax).fillMaxHeight(),
+                    contentPadding = PaddingValues(start = spacing.pageHorizontal, bottom = BOTTOM_SPACE),
+                    verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
+                ) {
+                    item(key = "header") { PageHeader(title = title) }
+                    main.forEach { sectionItems(it) }
+                }
+                if (side.isNotEmpty()) {
+                    LazyColumn(
+                        modifier = Modifier.widthIn(max = LayoutWidths.sideMax).weight(0.8f).fillMaxHeight(),
+                        contentPadding =
+                            PaddingValues(
+                                end = spacing.pageHorizontal,
+                                top = HEADER_OFFSET,
+                                bottom = BOTTOM_SPACE,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
+                    ) {
+                        side.forEach { sectionItems(it) }
+                    }
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding =
+                    PaddingValues(start = spacing.pageHorizontal, end = spacing.pageHorizontal, bottom = BOTTOM_SPACE),
+                verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
+            ) {
+                item(key = "header") { PageHeader(title = title) }
+                sections.forEach { sectionItems(it) }
+            }
+        }
+    }
 }
+
+/** Sections that stay in the main column on a wide window; the others go to the side column. */
+private val MAIN_SECTIONS = setOf(TodaySection.INBOX, TodaySection.AGENDA)
+
+/** Lines the side column up with the first card under the page title. */
+private val HEADER_OFFSET = 72.dp
+
+/** Room under the last row for the floating buttons. */
+private val BOTTOM_SPACE = 96.dp

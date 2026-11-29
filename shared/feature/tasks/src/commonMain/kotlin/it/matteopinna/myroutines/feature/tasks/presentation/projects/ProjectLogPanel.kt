@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectEntry
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTime
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectWeek
@@ -131,7 +132,7 @@ private fun WeekBars(
     format: @Composable (Int) -> String,
 ) {
     val max = weeks.maxOfOrNull(value)?.takeIf { it > 0 } ?: 1
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
         weeks.forEach { week ->
             val amount = value(week)
             val label = stringResource(Res.string.analysis_week, shortDateLabel(week.start, today))
@@ -139,7 +140,7 @@ private fun WeekBars(
             Column(
                 Modifier.weight(1f).semantics { contentDescription = "$label: $text" },
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
             ) {
                 Text(
                     if (amount > 0) text else "",

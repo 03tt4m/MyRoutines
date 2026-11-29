@@ -11,37 +11,37 @@ class AccentRolesTest {
     fun lightAccentStaysUnchangedOnDarkDesktop() {
         val roles =
             accentRoles(
-                Palette.defaultDesktopAccent,
+                Accent.MINT.color,
                 PlatformStyle.DESKTOP,
                 dark = true,
                 neutrals = Palette.desktopDark,
             )
-        assertEquals(Palette.defaultDesktopAccent, roles.primary)
+        assertEquals(Accent.MINT.color, roles.primary)
     }
 
     @Test
     fun lightAccentIsDarkenedOnLightDesktop() {
         val roles =
             accentRoles(
-                Palette.defaultDesktopAccent,
+                Accent.MINT.color,
                 PlatformStyle.DESKTOP,
                 dark = false,
                 neutrals = Palette.desktopLight,
             )
-        assertTrue(roles.primary.luminance() < Palette.defaultDesktopAccent.luminance())
+        assertTrue(roles.primary.luminance() < Accent.MINT.color.luminance())
     }
 
     @Test
     fun mobileDarkPrimaryIsLighterThanAccent() {
         val roles =
-            accentRoles(Palette.defaultMobileAccent, PlatformStyle.MOBILE, dark = true, neutrals = Palette.mobileDark)
-        assertTrue(roles.primary.luminance() > Palette.defaultMobileAccent.luminance())
+            accentRoles(Accent.BLUE.color, PlatformStyle.MOBILE, dark = true, neutrals = Palette.mobileDark)
+        assertTrue(roles.primary.luminance() > Accent.BLUE.color.luminance())
     }
 
     @Test
     fun amoledBlackensOnlyTheBackground() {
         val scheme =
-            colorSchemeOf(PlatformStyle.MOBILE, dark = true, amoled = true, accent = Palette.defaultMobileAccent)
+            colorSchemeOf(PlatformStyle.MOBILE, dark = true, amoled = true, accent = Accent.BLUE.color)
         assertEquals(Color.Black, scheme.background)
         assertEquals(Palette.mobileDark.surfaceLow, scheme.surfaceContainerLow)
     }

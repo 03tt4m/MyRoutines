@@ -35,6 +35,7 @@ import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.cancel
@@ -84,7 +85,7 @@ internal fun TriggerSection(
     }
 
     FieldLabel(stringResource(Res.string.trigger_mode))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         TriggerMode.entries.forEach { mode ->
             FilterChip(
                 selected = mode == trigger.mode,
@@ -126,10 +127,13 @@ private fun ConditionRow(
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+                modifier = Modifier.weight(1f),
+            ) {
                 ConditionType.entries.forEach { type ->
                     FilterChip(
                         selected = type == condition.type(),
@@ -178,7 +182,7 @@ private fun ConditionRow(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProfileChips(selected: Set<String>, onToggle: (Set<String>) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         RoutineTriggerProfiles.ALL.forEach { name ->
             FilterChip(
                 selected = name in selected,
@@ -192,7 +196,7 @@ private fun ProfileChips(selected: Set<String>, onToggle: (Set<String>) -> Unit)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EnergyChips(selected: Energy, onSelect: (Energy) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Energy.entries.forEach { energy ->
             FilterChip(
                 selected = energy == selected,
@@ -214,7 +218,7 @@ private fun RoutinePicker(selectedId: String, others: List<Routine>, onSelect: (
         )
         return
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         others.forEach { routine ->
             FilterChip(
                 selected = routine.id == selectedId,
@@ -228,7 +232,7 @@ private fun RoutinePicker(selectedId: String, others: List<Routine>, onSelect: (
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlaceChips(selected: Set<String>, onToggle: (Set<String>) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         WorkContext.entries.forEach { place ->
             FilterChip(
                 selected = place.name in selected,

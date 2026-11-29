@@ -108,14 +108,14 @@ internal fun DependenciesSection(
                 Hint(stringResource(Res.string.deps_empty))
             }
             if (links.prerequisites.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
                     Text(stringResource(Res.string.deps_waits_for), style = MaterialTheme.typography.labelLarge)
                     if (links.prerequisites.any { it.kind == DependencyKind.STRICT }) {
                         Text(
                             stringResource(Res.string.deps_operator_title),
                             style = MaterialTheme.typography.labelMedium,
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                             FilterChip(
                                 selected = links.operator == DependencyOperator.AND,
                                 onClick = { onOperatorChange(DependencyOperator.AND) },
@@ -144,7 +144,7 @@ internal fun DependenciesSection(
                 }
             }
             if (links.dependents.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
                     Text(stringResource(Res.string.deps_needed_by), style = MaterialTheme.typography.labelLarge)
                     links.dependents.forEach { link ->
                         LinkRow(link, onOpen = { onOpenTask(link.taskId) }) {
@@ -182,7 +182,7 @@ private fun LinkRow(link: DependencyLink, onOpen: () -> Unit, trailing: @Composa
     Row(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         Icon(
             if (open) Icons.Rounded.Lock else Icons.Rounded.CheckCircle,
@@ -239,7 +239,7 @@ internal fun TaskPickerDialog(candidates: List<Task>, onDismiss: () -> Unit, onP
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.deps_pick_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },

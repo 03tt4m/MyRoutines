@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.app.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.database.backup.AutomaticBackups
+import it.matteopinna.myroutines.designsystem.theme.Accent
 import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.tasks.data.TaskMaintenance
@@ -27,6 +28,8 @@ interface SettingsActions {
     fun onDensitySelected(density: Density)
 
     fun onReducedMotionChanged(enabled: Boolean)
+
+    fun onAccentSelected(accent: Accent)
 
     fun onAppearanceReset()
 
@@ -63,6 +66,8 @@ class AppViewModel(
     override fun onDensitySelected(density: Density) = launch { appearanceRepository.setDensity(density) }
 
     override fun onReducedMotionChanged(enabled: Boolean) = launch { appearanceRepository.setReducedMotion(enabled) }
+
+    override fun onAccentSelected(accent: Accent) = launch { appearanceRepository.setAccent(accent) }
 
     override fun onAppearanceReset() = launch { appearanceRepository.reset() }
 

@@ -230,8 +230,8 @@ private fun Toolbar(
     }
     FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         CalendarView.entries.forEach { view ->
             FilterChip(
@@ -251,8 +251,8 @@ private fun Toolbar(
 private fun LayerFilters(hidden: Set<CalendarLayer>, onToggle: (CalendarLayer) -> Unit) {
     FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         CalendarLayer.entries.forEach { layer ->
             FilterChip(

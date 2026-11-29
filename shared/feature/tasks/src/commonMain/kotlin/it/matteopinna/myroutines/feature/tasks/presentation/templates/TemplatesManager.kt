@@ -42,6 +42,7 @@ import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
@@ -262,7 +263,7 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
     var deletingTemplate by remember { mutableStateOf<ItemTemplate?>(null) }
     var creating by remember { mutableStateOf<TemplateKind?>(null) }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         if (taskFields.isEmpty() && projectFields.isEmpty()) Hint(stringResource(Res.string.fields_empty))
         listOf(FieldScope.TASK to taskFields, FieldScope.PROJECT to projectFields).forEach { (scope, list) ->
             SectionHeader(
@@ -473,7 +474,7 @@ private fun FieldDialog(
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
             ) {
                 OutlinedTextField(
                     value = field.name,
@@ -484,7 +485,7 @@ private fun FieldDialog(
                 )
                 Text(stringResource(Res.string.field_kind), style = MaterialTheme.typography.bodyLarge)
                 if (isNew) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                         FieldKind.entries.forEach { kind ->
                             FilterChip(
                                 selected = field.kind == kind,
@@ -523,7 +524,7 @@ private fun FieldDialog(
                             modifier = Modifier.fillMaxWidth(),
                         )
                         if (numericNames.isNotEmpty()) {
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                                 numericNames.forEach { name ->
                                     FilterChip(
                                         selected = false,
@@ -540,7 +541,7 @@ private fun FieldDialog(
 
                     FieldKind.LINK -> {
                         Text(stringResource(Res.string.field_target), style = MaterialTheme.typography.bodyLarge)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                             LinkTarget.entries.forEach { target ->
                                 FilterChip(
                                     selected = field.target == target,

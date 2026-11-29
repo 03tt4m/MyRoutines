@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.database.sync.ConflictReason
 import it.matteopinna.myroutines.database.sync.ConflictSide
 import it.matteopinna.myroutines.database.sync.SyncConflict
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.config.SyncConfig
@@ -117,7 +118,7 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
     val spacing = AppTheme.spacing
 
     Column(
-        modifier.widthIn(max = 720.dp).padding(top = spacing.sectionGap),
+        modifier.widthIn(max = LayoutWidths.contentMax).padding(top = spacing.sectionGap),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         Text(
@@ -224,7 +225,7 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
             onDismissRequest = { if (removingDeviceId == null) deviceToRemove = null },
             title = { Text(stringResource(Res.string.sync_device_remove_title, device.name)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     Text(stringResource(Res.string.sync_device_remove_text))
                     Hint(stringResource(Res.string.sync_device_short_id, device.id.takeLast(6)))
                 }
@@ -252,7 +253,7 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
 private fun StatusLines(status: SyncStatus, pending: Long) {
     Column(
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         val last = status.lastSuccessAt
         Hint(
@@ -300,7 +301,10 @@ private fun StatusLines(status: SyncStatus, pending: Long) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActionRow(running: Boolean, onSync: () -> Unit, onSignOut: () -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
         Button(onClick = onSync, enabled = !running) {
             if (running) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -320,7 +324,7 @@ private fun ActionRow(running: Boolean, onSync: () -> Unit, onSignOut: () -> Uni
 
 @Composable
 private fun ConflictRow(conflict: SyncConflict, tableLabel: String, onRestore: () -> Unit, onDismiss: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
         Text(conflict.title ?: stringResource(Res.string.sync_untitled), style = MaterialTheme.typography.bodyLarge)
         val origin =
             when (conflict.reason) {
@@ -345,7 +349,7 @@ private fun ConflictRow(conflict: SyncConflict, tableLabel: String, onRestore: (
                 }
             }
         Hint("$tableLabel · $origin · ${dateTime(conflict.createdAt)}")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             if (conflict.reason == ConflictReason.CONCURRENT_EDIT) {
                 TextButton(onClick = onRestore) { Text(stringResource(Res.string.sync_restore)) }
             }

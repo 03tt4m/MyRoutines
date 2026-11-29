@@ -47,8 +47,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.component.LabelColorPicker
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
+import it.matteopinna.myroutines.designsystem.component.TwoColumnForm
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
@@ -190,7 +192,7 @@ internal fun EventEditor(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = spacing.pageHorizontal, vertical = spacing.pageTop)
-            .widthIn(max = 640.dp),
+            .widthIn(max = LayoutWidths.contentMax + LayoutWidths.sideMax + spacing.sectionGap),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -227,8 +229,13 @@ internal fun EventEditor(
             if (viewModel.isNew) {
                 CalendarChoice(googleCalendars, selected = null) { onSwitchCalendar(it, current.startDateTime()) }
             }
-            EditorFields(current, viewModel, tasks, conflicts, onOpenTask)
-            ProjectSelector(projects, projectId, viewModel::setProject)
+            TwoColumnForm(
+                primary = { MainFields(current, viewModel, tasks, conflicts, onOpenTask) },
+                secondary = {
+                    DetailFields(current, viewModel)
+                    ProjectSelector(projects, projectId, viewModel::setProject)
+                },
+            )
         }
     }
 
@@ -260,8 +267,9 @@ internal fun EventEditor(
     }
 }
 
+/** What every event needs: title, kind, when and how it repeats. Left column on a wide window. */
 @Composable
-private fun EditorFields(
+private fun MainFields(
     event: CalendarEvent,
     viewModel: EventEditorViewModel,
     tasks: List<TaskTarget>,
@@ -319,7 +327,11 @@ private fun EditorFields(
     }
 
     EditorCard { RecurrenceFields(event, viewModel.today, onChange = viewModel::update) }
+}
 
+/** The occasional details: reminders, place, colour and notes. Right column on a wide window. */
+@Composable
+private fun DetailFields(event: CalendarEvent, viewModel: EventEditorViewModel) {
     val reminders by viewModel.reminders.collectAsStateWithLifecycle()
     EditorCard {
         RemindersField(
@@ -363,7 +375,7 @@ internal fun EditorCard(content: @Composable () -> Unit) {
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
     ) { content() }
 }
 
@@ -376,7 +388,7 @@ internal fun Hint(text: String) {
 @Composable
 private fun KindSelector(kind: EventKind, onSelected: (EventKind) -> Unit) {
     Text(stringResource(Res.string.event_kind), style = MaterialTheme.typography.bodyLarge)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         EventKind.entries.forEach { option ->
             FilterChip(
                 selected = option == kind,
@@ -469,7 +481,7 @@ internal fun RecurrenceFields(
 ) {
     val recurrence = event.recurrence
     Text(stringResource(Res.string.event_repeat), style = MaterialTheme.typography.bodyLarge)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         frequencies.forEach { option ->
             FilterChip(
                 selected = option == recurrence.frequency,
@@ -504,7 +516,7 @@ internal fun RecurrenceFields(
         }
     }
     if (recurrence.frequency == Frequency.WEEKLY) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
             DayOfWeek.entries.forEach { day ->
                 val selected = day in recurrence.days
                 FilterChip(
@@ -517,7 +529,7 @@ internal fun RecurrenceFields(
     }
     if (advancedGoogle && recurrence.frequency == Frequency.MONTHLY) {
         Text(stringResource(Res.string.event_repeat_ordinal), style = MaterialTheme.typography.bodyLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
             MONTHLY_ORDINALS.forEach { (position, label) ->
                 FilterChip(
                     selected = recurrence.weekdayOrdinal == position && recurrence.bySetPosition == null,
@@ -548,7 +560,7 @@ internal fun RecurrenceFields(
             )
         }
         Text(stringResource(Res.string.event_repeat_set_position), style = MaterialTheme.typography.bodyMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
             MONTHLY_POSITIONS.forEach { position ->
                 FilterChip(
                     selected = recurrence.bySetPosition == position,
@@ -566,7 +578,7 @@ internal fun RecurrenceFields(
             }
         }
         if (recurrence.weekdayOrdinal != null || recurrence.bySetPosition != null) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
                 DayOfWeek.entries.forEach { day ->
                     val selected = day in recurrence.days
                     FilterChip(

@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
@@ -100,8 +101,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private val LIST_DETAIL_FROM = 1000.dp
-private val LIST_MAX_WIDTH = 580.dp
 private val BOARD_EDITOR_WIDTH = 480.dp
 
 /**
@@ -141,10 +140,10 @@ fun TasksScreen(
     BypassDialog(viewModel.actions)
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val wide = maxWidth >= LIST_DETAIL_FROM
+        val wide = maxWidth >= LayoutWidths.wideFrom
         // Board and timeline need the whole width; the list leaves room for the editor.
         val fullWidth = state?.layout?.let { it != TaskLayout.LIST } == true
-        val listWidth = minOf(maxWidth * 0.46f, LIST_MAX_WIDTH)
+        val listWidth = minOf(maxWidth * 0.46f, LayoutWidths.listMax)
         val editorWidth = minOf(maxWidth * 0.4f, BOARD_EDITOR_WIDTH)
         val list: @Composable (Modifier) -> Unit = { listModifier ->
             TaskList(
@@ -505,7 +504,7 @@ private fun ListHeader(
             placeholder = stringResource(Res.string.tasks_new_placeholder),
             actionLabel = stringResource(Res.string.tasks_new),
             onSubmit = onAdd,
-            modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
+            modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax),
         )
         if (state != null && state.hasTasks) {
             SavedViewsRow(state.savedViews, state.activeSavedView, savedViewActions)
@@ -553,7 +552,7 @@ internal fun TaskView.label(): StringResource =
 @Composable
 private fun ViewRow(selected: TaskView, onView: (TaskView) -> Unit) {
     val views = TaskView.entries
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().widthIn(max = 720.dp).padding(top = 8.dp)) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax).padding(top = 8.dp)) {
         views.forEachIndexed { index, view ->
             SegmentedButton(
                 selected = view == selected,
@@ -573,8 +572,8 @@ private fun FilterRow(state: TasksUiState, onFilter: (TaskFilter?) -> Unit) {
     if (state.projects.isEmpty() && state.tags.isEmpty()) return
     FlowRow(
         modifier = Modifier.padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         FilterChip(
             selected = state.filter == null,
@@ -609,8 +608,8 @@ private fun FitRow(state: TasksUiState, onFit: (FitFilter) -> Unit) {
     val fit = state.fit
     FlowRow(
         modifier = Modifier.padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         state.contexts.forEach { context ->
             FilterChip(
@@ -640,8 +639,8 @@ private fun CustomFieldFilterRow(
     if (choices.isEmpty()) return
     FlowRow(
         modifier = Modifier.padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         choices.forEach { choice ->
             val field = choice.field

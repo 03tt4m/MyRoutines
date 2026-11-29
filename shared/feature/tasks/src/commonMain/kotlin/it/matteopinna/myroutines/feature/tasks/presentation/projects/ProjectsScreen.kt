@@ -61,6 +61,7 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.LabelColorPicker
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
@@ -128,8 +129,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-private val LIST_DETAIL_FROM = 1000.dp
-private val LIST_MAX_WIDTH = 580.dp
 private val NEST_INDENT = 20.dp
 private const val MAX_INDENT_LEVELS = 4
 
@@ -175,7 +174,7 @@ fun ProjectsScreen(
     }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val wide = maxWidth >= LIST_DETAIL_FROM
+        val wide = maxWidth >= LayoutWidths.wideFrom
         val list: @Composable (Modifier) -> Unit = { listModifier ->
             ProjectList(
                 title = title,
@@ -187,7 +186,7 @@ fun ProjectsScreen(
                 modifier = listModifier,
             )
         }
-        val listWidth = minOf(maxWidth * 0.46f, LIST_MAX_WIDTH)
+        val listWidth = minOf(maxWidth * 0.46f, LayoutWidths.listMax)
         val current = selected
         val detail: @Composable (String) -> Unit = { id ->
             ProjectEditor(
@@ -285,7 +284,7 @@ private fun ProjectRow(project: Project, selected: Boolean, category: String?, d
             .background(if (selected) colors.secondaryContainer else colors.surfaceContainerLow)
             .clickable(onClick = onOpen)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ColorDot(labelColor(project.color))
@@ -522,7 +521,7 @@ private fun ProjectFields(project: Project, categories: List<Label>, viewModel: 
         label = { Text(stringResource(Res.string.project_objective)) },
         modifier = Modifier.fillMaxWidth(),
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         ProjectState.entries.forEach { state ->
             FilterChip(
                 selected = project.state == state,

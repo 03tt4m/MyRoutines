@@ -128,7 +128,7 @@ fun GoalEditor(
 
         SectionHeader(stringResource(Res.string.editor_kind))
         if (viewModel.isNew) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 GoalKind.entries.forEach { kind ->
                     FilterChip(
                         selected = form.kind == kind,
@@ -149,7 +149,7 @@ fun GoalEditor(
         if (form.kind.hasPeriod) {
             SectionHeader(stringResource(Res.string.editor_period))
             if (viewModel.isNew) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     GoalPeriod.entries.forEach { period ->
                         FilterChip(
                             selected = form.period == period,
@@ -184,7 +184,7 @@ fun GoalEditor(
             }
         when (form.kind) {
             GoalKind.OUTCOME -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     LevelField(
                         stringResource(Res.string.editor_start_value),
                         form.startValue,
@@ -218,7 +218,7 @@ fun GoalEditor(
             }
 
             else -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     LevelField(
                         stringResource(Res.string.level_minimum),
                         form.minimum,
@@ -251,7 +251,7 @@ fun GoalEditor(
             val parents by viewModel.parents.collectAsStateWithLifecycle()
             if (parents.isNotEmpty() || form.parentId != null) {
                 SectionHeader(stringResource(Res.string.editor_parent))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     FilterChip(
                         selected = form.parentId == null,
                         onClick = { viewModel.update { it.copy(parentId = null) } },
@@ -269,7 +269,7 @@ fun GoalEditor(
         }
 
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
                 val none = stringResource(Res.string.editor_none)
                 DateField(
                     label = stringResource(Res.string.editor_start),

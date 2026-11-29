@@ -15,6 +15,7 @@ import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.shortcuts_close
 import it.matteopinna.myroutines.app.resources.shortcuts_list
 import it.matteopinna.myroutines.app.resources.shortcuts_title
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
 /** Keyboard shortcuts of the Windows app. Each line is "keys|what it does". */
@@ -25,7 +26,7 @@ internal fun ShortcutsDialog(onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.shortcuts_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 lines.forEach { line ->
                     val (keys, what) = line.split('|', limit = 2)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {

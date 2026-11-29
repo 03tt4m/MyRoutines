@@ -45,7 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ConflictPanel(check: ConflictCheck, today: LocalDate, onMove: (TimeSlot) -> Unit) {
     if (check.conflicts.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         val (serious, light) = check.conflicts.partition { it.severity == ConflictSeverity.SERIOUS }
         if (serious.isNotEmpty()) {
             ConflictLine(
@@ -63,7 +63,7 @@ internal fun ConflictPanel(check: ConflictCheck, today: LocalDate, onMove: (Time
         }
         if (check.alternatives.isNotEmpty()) {
             Text(stringResource(Res.string.event_conflict_free), style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 check.alternatives.forEach { slot ->
                     AssistChip(onClick = { onMove(slot) }, label = { Text(slotText(slot, today)) })
                 }
@@ -96,7 +96,10 @@ internal fun ConflictConfirmDialog(
 
 @Composable
 private fun ConflictLine(icon: ImageVector, tint: Color, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
         Icon(icon, contentDescription = null, tint = tint)
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }

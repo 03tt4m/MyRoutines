@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyCondition
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
@@ -60,7 +61,7 @@ internal fun TreeEditor(
     onClear: () -> Unit,
     onOpenTask: (String) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(Res.string.deps_tree_title),
@@ -109,7 +110,7 @@ private fun WhenEditor(
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -182,7 +183,7 @@ private fun LeafEditor(
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         Text(
             picked?.title ?: node.taskId.ifBlank { pickLabel },
@@ -229,9 +230,12 @@ private fun GroupEditor(
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        ) {
             Text(
                 if (depth == 0) stringResource(Res.string.deps_waits_for) else stringResource(Res.string.deps_group),
                 style = MaterialTheme.typography.labelMedium,
@@ -268,7 +272,7 @@ private fun GroupEditor(
                 depth = depth + 1,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             TextButton(onClick = { onChange(node.copy(children = node.children + DependencyNode.Task(""))) }) {
                 Text(stringResource(Res.string.deps_add_condition))
             }

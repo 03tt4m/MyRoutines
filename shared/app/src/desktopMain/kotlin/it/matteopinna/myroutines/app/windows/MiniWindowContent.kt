@@ -35,6 +35,7 @@ fun MiniWindowContent(mode: MiniMode, onClose: () -> Unit) {
         themeMode = appearance.themeMode,
         amoled = appearance.amoled,
         density = appearance.density,
+        accent = appearance.accent?.color,
     ) {
         Surface(
             modifier =

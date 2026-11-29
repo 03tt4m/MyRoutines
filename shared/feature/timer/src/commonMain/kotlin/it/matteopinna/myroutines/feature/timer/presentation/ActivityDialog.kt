@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.Activity
 import it.matteopinna.myroutines.feature.timer.domain.ActivityDraft
 import it.matteopinna.myroutines.feature.timer.domain.ActivityOutcome
@@ -132,7 +133,7 @@ internal fun ActivityDialog(
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
             ) {
                 OutlinedTextField(
                     value = title,
@@ -152,7 +153,7 @@ internal fun ActivityDialog(
                     },
                     selectedFallback = if (taskId != null) stringResource(Res.string.linked_task_closed) else null,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     TimeField(Res.string.field_start, startedAt, timeZone, Modifier.weight(1f)) { time ->
                         startedAt = atTime(startedAt.toLocalDateTime(timeZone).date, time, timeZone)
                     }

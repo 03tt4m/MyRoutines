@@ -134,7 +134,7 @@ internal fun RoutineCard(
                 .then(if (selected) Modifier.border(2.dp, colors.primary, MaterialTheme.shapes.medium) else Modifier)
                 .clickable(onClick = onOpen)
                 .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
     ) {
         Text(
             routine.title,
@@ -175,7 +175,10 @@ internal fun RoutineCard(
                 color = colors.onSurfaceVariant,
             )
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+        ) {
             val active = item.active
             if (active != null) {
                 Button(onClick = { onResume(active) }) { Text(stringResource(Res.string.resume_run)) }

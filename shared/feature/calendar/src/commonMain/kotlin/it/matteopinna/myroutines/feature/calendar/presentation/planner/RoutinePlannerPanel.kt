@@ -90,7 +90,7 @@ internal fun RoutinePlannerPanel(
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
             ) {
                 Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(
@@ -134,7 +134,7 @@ internal fun RoutinePlannerPanel(
     }
 
     if (expanded) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             routines.forEach { item ->
                 RoutinePlannerRow(
                     item = item,
@@ -170,9 +170,12 @@ private fun RoutinePlannerRow(
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        ) {
             Column(Modifier.weight(1f).clickable(onClick = onOpenRoutines)) {
                 Text(
                     routine.title,
@@ -226,8 +229,8 @@ private fun RoutinePlannerRow(
 
         if (!routine.doneOnDay && routine.activeRunId == null && routine.availableVariants.size > 1) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
             ) {
                 RoutineVariant.entries
                     .filter { it in routine.availableVariants }
@@ -249,7 +252,7 @@ private fun RoutinePlannerRow(
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
             ) {
                 Text(
                     adviceText(advice) + " · " + reasonsText,

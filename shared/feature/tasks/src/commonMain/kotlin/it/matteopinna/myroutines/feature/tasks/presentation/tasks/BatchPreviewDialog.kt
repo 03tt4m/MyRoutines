@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.BatchPreview
 import it.matteopinna.myroutines.feature.tasks.domain.Project
@@ -40,7 +41,7 @@ internal fun BatchPreviewDialog(
         onDismissRequest = onDismiss,
         title = { Text(preview.action.title(preview.affected.size, today, projects)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
                 if (preview.isNoOp) {
                     Text(stringResource(Res.string.batch_nothing))
                 } else {

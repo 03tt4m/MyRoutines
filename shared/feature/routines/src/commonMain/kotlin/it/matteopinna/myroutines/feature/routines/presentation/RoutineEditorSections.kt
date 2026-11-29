@@ -24,6 +24,7 @@ import it.matteopinna.myroutines.core.routine.RepeatUnit
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.CompletionRule
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.Routine
@@ -77,7 +78,7 @@ private val RoutineSchedule.kind: ScheduleKind
 internal fun ScheduleSection(schedule: RoutineSchedule, today: LocalDate, onChange: (RoutineSchedule) -> Unit) {
     FieldLabel(stringResource(Res.string.schedule_title) + ": " + scheduleText(schedule))
     val anchor = schedule.anchor ?: today
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         ScheduleKind.entries.forEach { kind ->
             FilterChip(
                 selected = schedule.kind == kind,
@@ -89,7 +90,7 @@ internal fun ScheduleSection(schedule: RoutineSchedule, today: LocalDate, onChan
     when (schedule.kind) {
         ScheduleKind.WEEKLY -> {
             FieldLabel(stringResource(Res.string.editor_days))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 DayOfWeek.entries.forEach { day ->
                     val selected = day in schedule.days
                     FilterChip(
@@ -184,7 +185,7 @@ private fun ExceptionsRow(schedule: RoutineSchedule, today: LocalDate, onChange:
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         schedule.excluded.sorted().forEach { date ->
@@ -216,7 +217,7 @@ private fun ExceptionsRow(schedule: RoutineSchedule, today: LocalDate, onChange:
 @Composable
 internal fun CompletionSection(routine: Routine, onChange: (CompletionRule, Int?) -> Unit) {
     FieldLabel(stringResource(Res.string.completion_title))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         CompletionRule.entries.forEach { rule ->
             FilterChip(
                 selected = routine.completion == rule,

@@ -35,6 +35,8 @@ Ce n'è uno solo, scelto dall'utente. Il predefinito è il menta `#7BE0B0`; in a
 - su sfondo chiaro un accento chiaro si mescola al 50% con il nero, così il menta diventa un verde leggibile;
 - `primaryContainer` è l'accento mescolato al 72% con lo sfondo (scuro) o all'84% con il bianco (chiaro).
 
+Nota di MyRoutines: la scelta è in Impostazioni > Aspetto > Colore principale (`Accent` nel design system). Su Windows ci sono il menta e i sette colori di Android; il colore di sistema di Windows non è ancora disponibile. Su Android il menta non c'è, perché sul tema chiaro non raggiunge il contrasto richiesto. Il test `ContrastTest` controlla ogni colore su ogni tema.
+
 L'accento va su pulsanti principali, voce attiva del menu, linee dei grafici, link. Non va sui titoli né sulle cifre.
 
 ### Colori con un significato
@@ -80,6 +82,7 @@ Per le uscite si usa l'arancio e non il rosso: il rosso (`error`) è riservato a
   - *griglia adattiva* di schede larghe almeno 320 dp, per budget e obiettivi;
   - *tabella* con colonne allineate e intestazioni labelMedium, per i movimenti e i ricorrenti.
 - Sotto i 900–1000 dp ogni pagina torna a una colonna sola (larghezza massima 620–720 dp). Lo stesso codice serve entrambe le misure.
+- Nota di MyRoutines: le misure sono in `LayoutWidths` (due colonne da 1000 dp, elenco fino a 580 dp, colonna di testo 720 dp, colonna laterale 460 dp) e `TwoColumnForm` fa il modulo su due colonne. Gli spazi ricorrenti usano i token `tight` (4), `item` (8), `group` (12) e `denseRowGap` (6) di `AppTheme.spacing`, che seguono la densità scelta.
 
 ## Componenti
 
