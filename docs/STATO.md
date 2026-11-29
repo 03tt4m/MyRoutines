@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-29. Versione candidata: 0.1.0-alpha.3 (l'ultima pre-release pubblicata è 0.1.0-alpha.2; vedi `docs/release.md`). Database: versione 29 (ultima migrazione `28.sqm`). Riferimento: `main` a `4587fe9`, PR fino alla #125.
+Aggiornato: 2026-11-29. Versione candidata: 0.1.0-alpha.3 (l'ultima pre-release pubblicata è 0.1.0-alpha.2; vedi `docs/release.md`). Database: versione 29 (ultima migrazione `28.sqm`). Riferimento: `main` a `5315db6`, PR fino alla #126.
 
 Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
