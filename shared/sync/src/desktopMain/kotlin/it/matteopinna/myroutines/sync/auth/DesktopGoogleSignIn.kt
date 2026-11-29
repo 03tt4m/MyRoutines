@@ -31,11 +31,22 @@ internal class DesktopGoogleSignIn(
 ) : GoogleSignIn {
     override suspend fun idToken(): String {
         // The Web client is the audience Firebase Authentication accepts for signInWithIdp (docs/setup-account.md).
+        // A Web client needs a registered redirect URI, so the loopback uses a fixed port added in Google Cloud.
         val result =
-            LoopbackAuthorization(http, config, config.webClientId, config.webClientSecret)
-                .authorize("openid email profile")
+            LoopbackAuthorization(
+                http,
+                config,
+                config.webClientId,
+                config.webClientSecret,
+                fixedPort = WEB_LOOPBACK_PORT,
+            ).authorize("openid email profile")
         return result.jsonObject["id_token"]?.jsonPrimitive?.content
             ?: throw SignInFailed("Google non ha restituito il token")
+    }
+
+    private companion object {
+        // Must match the redirect URI registered on the Web client: http://127.0.0.1:8770
+        const val WEB_LOOPBACK_PORT = 8770
     }
 }
 
@@ -50,12 +61,20 @@ internal class LoopbackAuthorization(
     // the Web client so the ID token audience matches what Firebase Authentication accepts.
     private val clientId: String = config.desktopClientId,
     private val clientSecret: String = config.desktopClientSecret,
+    // A Web client only accepts redirect URIs registered exactly, so the sign-in binds a fixed port that
+    // the user adds to the Web client (docs/setup-account.md §3.4). Null keeps the random port (Desktop).
+    private val fixedPort: Int? = null,
 ) {
     suspend fun authorize(scope: String, extra: List<Pair<String, String>> = emptyList()): JsonElement {
         if (clientId.isBlank()) throw SignInFailed("client Google non configurato")
         val verifier = randomToken()
         val state = randomToken()
-        val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
+        val server =
+            try {
+                HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), fixedPort ?: 0), 0)
+            } catch (_: java.io.IOException) {
+                throw SignInFailed("porta $fixedPort occupata: chiudi il programma che la usa e riprova")
+            }
         val redirect = "http://127.0.0.1:${server.address.port}"
         val reply = CompletableDeferred<Map<String, String>>()
         server.createContext("/") { exchange ->

@@ -1,0 +1,1 @@
+- Risolto l'accesso con Google su Windows: il login usa il client Web con un URI di redirect su porta fissa (`http://127.0.0.1:8770`, da registrare nel client Web) ed evita l'errore `redirect_uri_mismatch`.
