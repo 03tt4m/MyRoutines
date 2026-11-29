@@ -99,12 +99,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
-      # Gradle's daemon needs JDK 25; setup also keeps JDK 21 available for compilation.
+      # Gradle's daemon needs JDK 25; build logic uses a JDK 21 compiler toolchain.
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '25'
-      - run: ./gradlew :apps:desktop:packageMsi :apps:desktop:createDistributable
+          java-version: |
+            21
+            25
+      - run: ./gradlew -Dorg.gradle.java.installations.fromEnv="JAVA_HOME_21_X64,JAVA_HOME_25_X64" :apps:desktop:packageMsi :apps:desktop:createDistributable
 
       - name: Prepara MSI e versione portatile
         run: |

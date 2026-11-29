@@ -772,7 +772,7 @@ class GoogleCalendarSyncTest {
             val excludedUtc = "EXDATE:20261024T070000Z"
             google.put(
                 "m",
-                timed("Corso", "2026-10-24T07:00:00Z", "2026-10-24T08:00:00Z") +
+                timed("Corso", "2026-10-24T07:00:00Z", "2026-10-24T08:00:00Z", "Europe/Rome") +
                     mapOf(
                         "recurrence" to
                             JsonArray(
