@@ -6,6 +6,105 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.1.0-alpha.3] - 2026-11-29
+
+### Aggiunto
+- Gli obiettivi indietro che si misurano in tempo, volte o giorni di fila e non hanno attività aperte ricevono un blocco nel Planner. Nella scheda del blocco, Segna come fatto conta il suo tempo per l'obiettivo.
+- Nel Calendario di un progetto puoi collegare eventi MyRoutines e singole occorrenze Google, anche dall'editor. Scollegarli o eliminare il progetto non elimina gli eventi; per Google si sincronizza solo il riferimento, non i dettagli.
+- Impostazioni > Aspetto > Colore principale: scegli il colore di pulsanti, menu e grafici (Menta, Blu, Verde, Rosso, Marrone, Ambra, Petrolio, Ardesia; su Android senza Menta). Ogni colore resta leggibile su chiaro, scuro e AMOLED.
+- Con una finestra larga Oggi si divide in due colonne (attività a sinistra; eventi, routine e obiettivi a destra) e l'editor degli eventi mette i dettagli occasionali in una colonna a destra.
+- La densità Compatta o Comoda ora cambia gli spazi in tutte le pagine, non solo i margini delle schede.
+- In Impostazioni puoi scegliere quando chiedere conferma per le sovrapposizioni negli editor degli eventi: solo quelle gravi (predefinito), tutte o nessuna. La scelta si sincronizza tra dispositivi; avvisi e orari liberi restano visibili.
+- Calendario: la scheda di un evento Google ti dice con cosa si sovrappone, propone orari liberi e chiede conferma prima di salvare sopra un impegno; trascinando un evento sopra un impegno l'avviso lo dice, con Annulla.
+- Calendario: quando un evento si sovrappone a qualcosa, l'app dice se è un impegno vero o qualcosa che puoi spostare, conta anche eventi Google e routine, propone fino a tre orari liberi della stessa durata e chiede conferma prima di salvare sopra un impegno.
+- Attività: puoi dire dove si fa un'attività (Casa, Università, Palestra, Biblioteca, Al computer, Al telefono, Online, Senza rete) e quanta energia chiede. Nella lista le filtri per posto ed energia.
+- Planner: in Come stai e dove sei indichi l'energia di oggi e dove sei; le attività adatte salgono, quelle per altri posti o troppo faticose scendono, e il Perché lo spiega.
+- Gli eventi di MyRoutines si possono copiare in un calendario Google (Impostazioni > Google Calendar > Copia su Google). Copia un dispositivo alla volta, il primo dell'elenco; se non risponde subentra il successivo.
+- Impostazioni > Diagnostica: Esporta diagnostica salva un file di testo con versione dell'app e del database, fuso orario e registro locale (avvisi, errori, arresti improvvisi). Il registro resta sul dispositivo, occupa al massimo circa mezzo megabyte e non contiene i tuoi dati.
+- Quando una modifica non si salva, il messaggio dice perché (manca il titolo, la fine è prima dell'inizio, valore fuori dai limiti, giro chiuso, nome già usato, elemento non più presente o cambiato nel frattempo) invece del solo "Non sono riuscito a salvare".
+- Nelle dipendenze di un'attività puoi creare **gruppi AND/OR annidati** (per esempio "A e (B o C)") e **regole condizionali** ("Se un'altra attività è in un certo stato"): usa **Trasforma in gruppi** o **Aggiungi regola** nell'editor. Il Planner esclude le attività bloccate da un gruppo non soddisfatto.
+- Nella lista Attività puoi filtrare per i valori dei campi personalizzati, anche insieme, e ritrovare i filtri nelle viste salvate.
+- Android: Google Calendar si aggiorna anche ad app chiusa, ogni mezz'ora circa, e le modifiche agli eventi Google rimaste da inviare partono appena torna la rete. Solo con rete e batteria non in riserva.
+- Google Calendar: colleghi l'account da Impostazioni > Google Calendar e scegli calendario per calendario cosa mostrare, cosa conta nel Planner, cosa l'app può modificare e quanti dettagli far vedere.
+- Gli eventi di Google compaiono nel calendario, in Oggi, nel Planner e nella Settimana, anche offline. Quelli dei calendari modificabili si cambiano o si eliminano dall'app; con invitati l'app chiede prima.
+- Nuovo evento: puoi crearlo direttamente in uno dei tuoi calendari Google.
+- Se una modifica non arriva su Google perché l'evento è cambiato lì nel frattempo, la tua versione resta da parte e la puoi riapplicare.
+- Dalla scheda Google Calendar puoi importare una singola occorrenza e mantenerla aggiornata; le modifiche concorrenti mostrano un conflitto risolvibile senza perdere l'evento interno.
+- Le serie di Google Calendar supportano anche il numero di occorrenze e alcune regole mensili avanzate. Dalla scheda puoi salvare l'occorrenza visibile come evento indipendente in MyRoutines.
+- Per le dipendenze obbligatorie puoi scegliere se devono essere completate tutte (AND) o se ne basta una (OR); il Planner, gli avvisi di completamento e le occorrenze generate dalle serie seguono la scelta.
+- Puoi copiare su Google anche le routine programmate, usando ora preferita e durata stimata, con un'opzione separata nelle impostazioni.
+- Manuale d'uso in `docs/manuale.md`: installazione, sezioni dell'app nell'ordine del menu, differenze tra Android e Windows, scorciatoie, backup e funzioni non ancora disponibili.
+- Campi personalizzati su attività e progetti: testo, numero, sì o no, data, data e ora, scelta, voto, durata, percentuale, calcolato con formula e collegamento ad attività, progetti, obiettivi o routine.
+- Modelli di attività e di progetto: Salva come modello dall'editor e Da modello in Attività e Progetti, con checklist, sotto-attività, ripetizione, promemoria, tappe, documenti e date spostate dal giorno in cui li usi.
+- Progetti dentro altri progetti, tag sui progetti e Storico del progetto con cambi, tappe e attività completate.
+- Impostazioni > Modelli e campi per creare, ordinare ed eliminare campi e modelli.
+- Puoi creare da zero modelli minimi di attività e progetto, senza dover partire da un elemento esistente.
+- Routine ogni tot settimane o ogni tot giorni a partire da una data, con i giorni di eccezione in cui non sono in programma.
+- Passi consigliati: si possono saltare e non bloccano la routine, ma l'app li mette in evidenza.
+- Per ogni routine scegli quando conta come fatta: passi obbligatori, tempo minimo, tutte e due o quando la termini.
+- Durante una routine cambi variante, sposti e togli i passi; Salva nel modello porta le modifiche nelle prossime volte. Se il modello cambia mentre è in corso, l'app ti chiede se aggiornare i passi ancora da fare.
+- Serie con giorni saltati tollerati e obiettivo di volte a settimana; durata abituale dalla storia; Storico della routine con completamento, durata media, interruzioni e varianti usate.
+- Duplica una routine come copia indipendente.
+- La copia su Google Calendar delle routine programmate segue anche le ripetizioni ogni tot settimane o giorni e le eccezioni.
+- In Impostazioni > Promemoria e notifiche puoi ricevere il riepilogo giornaliero delle attività in ritardo oppure una notifica separata per ogni attività, con apertura diretta e azione Completa su Android.
+- Il Planner dà più punti alle attività che aiutano un obiettivo a rischio o fuori strada, e nel Perché dice quale.
+- Obiettivi di tipo Giorni di fila, Risultato misurato (anche in percentuale, che può salire o scendere) e Insieme di obiettivi, con sotto-obiettivi da raggiungere tutti o almeno in parte.
+- Gli obiettivi si possono collegare anche a un tag.
+- Google Calendar: da un evento che si ripete, con Tutta la serie ora cambi anche l'ora di inizio e di fine di tutte le volte, ognuna nel suo giorno.
+- L'Inbox conserva l'origine delle catture (Quick Capture, condivisione Android, widget, riquadri Quick Settings e scorciatoie) durante la sincronizzazione.
+- Progetti: aprendo un progetto vedi la panoramica: se è in linea, a rischio o in ritardo e perché, quante attività sono aperte, fatte, in ritardo o ferme, il tempo registrato, la stima rimasta, le prossime scadenze e da quale attività partire. Le attività chiuse stanno in fondo, sotto Chiuse.
+- Progetti a sezioni: Panoramica, Attività, Tappe, Calendario, Registro, Documenti e Analisi.
+- Tappe del progetto con data, avanzamento dalle attività collegate e segno di tappa raggiunta; ogni attività può entrare in una tappa dal suo editor.
+- Attività del progetto raggruppate per tappa o stato, e un tasto per aprire Bacheca e Timeline già filtrate sul progetto.
+- Calendario del mese del progetto, registro del tempo e analisi delle ultime 8 settimane.
+- Documenti del progetto: link a pagine e a file o cartelle di Google Drive, routine collegate e obiettivi che contano il progetto.
+- In Account e sincronizzazione si possono rimuovere dalla lista i dispositivi non più usati. Il logout prova a ripulire la voce corrente; la rimozione non disconnette dispositivi né cancella dati.
+- Attività: nuovo menu Raggruppa per (Data, Priorità, Progetto, Durata, Stato) e vista a Bacheca con le colonne affiancate. In bacheca, raggruppando per priorità, progetto o stato, Sposta in cambia il campo con un tocco e si può annullare.
+- Nella lista Attività puoi raggruppare per un campo personalizzato e vedere le attività senza valore in una corsia dedicata.
+- In Impostazioni > Google Calendar puoi regolare la copia degli eventi per categoria e progetto: la regola del progetto prevale su quella di categoria, mentre senza regole specifiche resta il comportamento attuale. La scelta si sincronizza tra dispositivi.
+- Google Calendar: da un evento che si ripete, con Tutta la serie ora cambi anche come si ripete (giorni della settimana, ogni quanto, fino a quando).
+- Attività che si ripetono ogni mese anche per giorno della settimana: "il secondo giovedì" o "l'ultimo venerdì".
+- Riepilogo giornaliero delle attività in ritardo, all'ora che scegli in Impostazioni > Promemoria e notifiche. Arriva solo se qualcosa è in ritardo.
+- Il Planner propone un giorno nella settimana per le attività in ritardo che oggi non ci stanno, e le sposta con un tocco.
+- Nella scheda di un obiettivo, Altre azioni > Personalizza la scheda sceglie quali sezioni vedere e in che ordine, con i modelli Completa ed Essenziale. Vale per tutti gli obiettivi e su tutti i dispositivi.
+- Per un evento Google che si ripete puoi cambiare titolo, luogo e note di tutta la serie, non solo di quella volta.
+- Sincronizzazione tra telefono e PC con l'account Google, in Impostazioni > Account e sincronizzazione: le modifiche partono da sole, offline restano in coda, al primo accesso i dati si uniscono a quelli del cloud.
+- Quando lo stesso elemento cambia su due dispositivi vince la modifica più recente; l'altra resta in "Versioni messe da parte" e si può ripristinare.
+- Elenco dei dispositivi collegati, con l'ultima sincronizzazione di ciascuno.
+- Le impostazioni segnate "uguale su tutti i dispositivi" (Home, attività in ritardo, suggerimenti delle statistiche) ora lo sono davvero.
+- Un evento di Google Calendar si può spostare in un altro dei tuoi calendari modificabili, dalla sua scheda.
+- Google Calendar: da un'occorrenza, con Tutta la serie puoi spostare la data dell'intera serie; regole settimanali e scadenza si spostano insieme.
+- In Statistiche, Personalizza sceglie quali sezioni vedere e in che ordine, con i modelli Completa ed Essenziale. Vale su tutti i dispositivi.
+- Android: la sincronizzazione parte anche ad app chiusa, ogni mezz'ora circa e appena torna la rete se ci sono modifiche in coda (per esempio fatte dai widget). Solo con rete e batteria non in riserva.
+- Facoltativo: le modifiche inviate a Firestore possono avvisare subito gli altri dispositivi attivi tramite Firebase Realtime Database; i dati e i conflitti restano su Firestore.
+- Attività: nuova disposizione Timeline, con le attività come barre dal giorno pianificato alla scadenza, giorni da scorrere e conteggio di quelle fuori dal periodo.
+- Attività: viste salvate. Vista, filtri, raggruppamento e disposizione si salvano con un nome, tornano con un tocco e passano agli altri dispositivi.
+- Gli eventi di Google Calendar si spostano trascinandoli, nel Calendario e nel Planner, se il calendario è modificabile dall'app e non ci sono invitati.
+- In Timeline, con raggruppamento per priorità, progetto o stato, tieni premuta una barra e trascinala su un'altra corsia visibile per spostare l'attività; puoi annullare lo spostamento.
+- Attività: nella Bacheca tieni premuta una scheda e trascinala su un'altra colonna per cambiarne priorità, progetto o stato; ai bordi la bacheca scorre da sola. Nella Timeline trascini una barra di lato per spostare insieme giorno pianificato e scadenza. Entrambi hanno Annulla.
+- Nell'editor della routine puoi aggiungere un **Trigger**: la routine è dovuta anche quando una condizione è vera (tipo di giornata, energia, orario o completamento di un'altra routine), combinando le condizioni con Tutte (AND) o Almeno una (OR). La routine compare nel Planner quando la condizione è vera; nel Calendario e nei promemori contano orario e completamento. Il modello non cambia.
+- Nel Planner il blocco **Routine del giorno** mostra le routine in programma e consiglia la variante più adatta (Breve, Standard o Completa) in base a sovraccarico, tempo libero, profilo della giornata ed energia, spiegandone il motivo e usando la durata abituale quando disponibile.
+- Puoi cambiare la variante per la sola giornata nel Planner per liberare tempo nella timeline e avviare o riprendere la routine direttamente da lì, senza modificare il modello.
+- Attività: nuove viste Pronte, In attesa e Bloccate sotto il campo in alto, combinabili con i filtri per progetto e tag. Pronte mostra solo quello che puoi fare adesso.
+- Nella scheda dell'obiettivo c'è la nuova sezione **Note**: mostra le note dell'obiettivo sotto Progressi, come gli altri blocchi puoi spostarla o nasconderla da Personalizza la scheda.
+- **Personalizza la scheda** ora vale per il singolo obiettivo: puoi avere layout diversi per obiettivo. Con **Applica a tutti gli obiettivi** la modifica diventa la base per tutti; **Ripristina predefinita** riporta l'obiettivo alla base.
+
+### Modificato
+- I modelli di attività creati da zero possono contenere valori per i campi personalizzati esistenti, compresi quelli a scelta e i collegamenti. I campi calcolati si aggiornano in base ai valori dell'attività creata.
+- I modelli di progetto creati da zero possono includere valori per i campi personalizzati esistenti, compresi quelli a scelta e i collegamenti. I campi calcolati si aggiornano in base ai valori del nuovo progetto.
+- Ora puoi definire titolo, dettagli, date relative, checklist e sotto-attività mentre crei da zero un modello di attività.
+- I modelli di progetto si possono creare da zero con obiettivo, note, priorità, scadenza relativa, tappe e attività iniziali. La scadenza è calcolata dalla data di inizio scelta quando si usa il modello.
+- Le serie contate dal completamento possono ora creare in anticipo le prossime attività; quando ne chiudi una, quelle future non modificate si riallineano, mentre quelle che hai ritoccato restano.
+
+### Corretto
+- Condizioni "Evento in calendario": contano anche le volte di un evento che si ripete, tutti i giorni di un evento lungo e gli eventi di Google Calendar. Prima contava solo il primo giorno della serie e solo gli eventi dell'app. I blocchi messi dal Planner non contano.
+- Condizioni "Luogo" su ripetizioni e dipendenze: dopo mezzanotte valgono i luoghi del nuovo giorno, non più quelli di ieri.
+- Su Android, se dopo la scelta dell'account Google chiude la richiesta per un errore, l'app ora lo dice invece di fermarsi senza messaggi.
+- Collegare Google Calendar o accedere con Google ora spiega cosa non va: permesso del calendario non spuntato, installazione non riconosciuta da Google (APK di prova), Google Calendar API non attiva o rete assente, invece di un codice incomprensibile.
+- Se l'accesso al calendario manca o è scaduto, Impostazioni > Google Calendar chiede di ricollegarlo invece di riprovare in continuazione.
+- Timer su più dispositivi: se telefono e PC chiudono la stessa sessione, o un Pomodoro arriva al traguardo su tutti e due, il tempo finisce nel registro una volta sola e parte una sola pausa. Un comando arrivato tardi non riapre una sessione già chiusa.
+- Se avvii due timer su due dispositivi senza connessione, quando si ritrovano compare l'avviso C'è un altro timer acceso: fermalo all'ultima azione, adesso, oppure scartalo.
+
 ## [0.1.0-alpha.2] - 2026-11-26
 
 ### Aggiunto

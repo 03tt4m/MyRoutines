@@ -1,1 +1,0 @@
-- Gli eventi di Google Calendar si spostano trascinandoli, nel Calendario e nel Planner, se il calendario è modificabile dall'app e non ci sono invitati.

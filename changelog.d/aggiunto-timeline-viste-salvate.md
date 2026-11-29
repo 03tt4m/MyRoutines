@@ -1,2 +1,0 @@
-- Attività: nuova disposizione Timeline, con le attività come barre dal giorno pianificato alla scadenza, giorni da scorrere e conteggio di quelle fuori dal periodo.
-- Attività: viste salvate. Vista, filtri, raggruppamento e disposizione si salvano con un nome, tornano con un tocco e passano agli altri dispositivi.

@@ -1,1 +1,0 @@
-- Google Calendar: da un evento che si ripete, con Tutta la serie ora cambi anche l'ora di inizio e di fine di tutte le volte, ognuna nel suo giorno.

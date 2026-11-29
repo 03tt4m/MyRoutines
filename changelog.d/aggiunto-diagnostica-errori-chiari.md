@@ -1,2 +1,0 @@
-- Impostazioni > Diagnostica: Esporta diagnostica salva un file di testo con versione dell'app e del database, fuso orario e registro locale (avvisi, errori, arresti improvvisi). Il registro resta sul dispositivo, occupa al massimo circa mezzo megabyte e non contiene i tuoi dati.
-- Quando una modifica non si salva, il messaggio dice perché (manca il titolo, la fine è prima dell'inizio, valore fuori dai limiti, giro chiuso, nome già usato, elemento non più presente o cambiato nel frattempo) invece del solo "Non sono riuscito a salvare".

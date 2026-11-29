@@ -1,2 +1,0 @@
-- Timer su più dispositivi: se telefono e PC chiudono la stessa sessione, o un Pomodoro arriva al traguardo su tutti e due, il tempo finisce nel registro una volta sola e parte una sola pausa. Un comando arrivato tardi non riapre una sessione già chiusa.
-- Se avvii due timer su due dispositivi senza connessione, quando si ritrovano compare l'avviso C'è un altro timer acceso: fermalo all'ultima azione, adesso, oppure scartalo.

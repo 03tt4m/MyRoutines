@@ -1,1 +1,0 @@
-I modelli di progetto si possono creare da zero con obiettivo, note, priorità, scadenza relativa, tappe e attività iniziali. La scadenza è calcolata dalla data di inizio scelta quando si usa il modello.

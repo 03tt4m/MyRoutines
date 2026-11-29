@@ -1,1 +1,0 @@
-- Per un evento Google che si ripete puoi cambiare titolo, luogo e note di tutta la serie, non solo di quella volta.

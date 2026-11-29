@@ -1,1 +1,0 @@
-- Attività: nuove viste Pronte, In attesa e Bloccate sotto il campo in alto, combinabili con i filtri per progetto e tag. Pronte mostra solo quello che puoi fare adesso.

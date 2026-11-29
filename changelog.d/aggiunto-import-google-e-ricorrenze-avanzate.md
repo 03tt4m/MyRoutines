@@ -1,3 +1,0 @@
-- Le serie di Google Calendar supportano anche il numero di occorrenze e alcune regole mensili avanzate. Dalla scheda puoi salvare l'occorrenza visibile come evento indipendente in MyRoutines.
-- Per le dipendenze obbligatorie puoi scegliere se devono essere completate tutte (AND) o se ne basta una (OR); il Planner, gli avvisi di completamento e le occorrenze generate dalle serie seguono la scelta.
-- Puoi copiare su Google anche le routine programmate, usando ora preferita e durata stimata, con un'opzione separata nelle impostazioni.

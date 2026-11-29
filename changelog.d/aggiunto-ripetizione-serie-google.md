@@ -1,1 +1,0 @@
-- Google Calendar: da un evento che si ripete, con Tutta la serie ora cambi anche come si ripete (giorni della settimana, ogni quanto, fino a quando).

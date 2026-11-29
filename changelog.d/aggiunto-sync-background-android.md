@@ -1,1 +1,0 @@
-- Android: la sincronizzazione parte anche ad app chiusa, ogni mezz'ora circa e appena torna la rete se ci sono modifiche in coda (per esempio fatte dai widget). Solo con rete e batteria non in riserva.

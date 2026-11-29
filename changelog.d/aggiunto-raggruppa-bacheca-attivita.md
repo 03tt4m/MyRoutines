@@ -1,1 +1,0 @@
-- Attività: nuovo menu Raggruppa per (Data, Priorità, Progetto, Durata, Stato) e vista a Bacheca con le colonne affiancate. In bacheca, raggruppando per priorità, progetto o stato, Sposta in cambia il campo con un tocco e si può annullare.
