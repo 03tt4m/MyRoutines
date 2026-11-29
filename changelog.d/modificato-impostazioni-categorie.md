@@ -1,1 +1,0 @@
-- Impostazioni organizzate in categorie con sottomenu: all'ingresso un elenco di schede, ognuna apre le sue opzioni con un pulsante per tornare indietro; la ricerca e le impostazioni avanzate restano disponibili.
