@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
@@ -89,8 +87,10 @@ fun PlaceSelector(
             }
         }
 
-        LazyColumn(modifier = Modifier.fillMaxWidth()) {
-            items(items = places, key = { it.id }) { place: Place ->
+        // Plain Column: the selector lives inside the editor's verticalScroll, where a LazyColumn
+        // would be measured with an infinite max height and crash.
+        Column(modifier = Modifier.fillMaxWidth()) {
+            places.forEach { place: Place ->
                 val isCurrent = place.id == currentPlaceId || place.id == currentNextPlaceId
                 ListItem(
                     headlineContent = { Text(place.title) },

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mode_stopwatch">Cronometro</string>
     <string name="mode_countdown">Countdown</string>
@@ -9,11 +9,11 @@
     <string name="pomodoro_summary">%1$d min di lavoro e %2$d di pausa. Ogni %3$d giri una pausa lunga di %4$d min.</string>
     <string name="countdown_minutes">%1$d min</string>
     <string name="less_time">Meno 5 minuti</string>
-    <string name="more_time">PiÃ¹ 5 minuti</string>
+    <string name="more_time">Più 5 minuti</string>
     <string name="what_are_you_doing">Su cosa lavori?</string>
-    <string name="link_task">Collega a un'attivitÃ </string>
-    <string name="no_task">Nessuna attivitÃ  collegata</string>
-    <string name="linked_task_closed">AttivitÃ  chiusa</string>
+    <string name="link_task">Collega a un'attività</string>
+    <string name="no_task">Nessuna attività collegata</string>
+    <string name="linked_task_closed">Attività chiusa</string>
     <string name="start">Avvia</string>
     <string name="pause">Pausa</string>
     <string name="resume">Riprendi</string>
@@ -28,10 +28,10 @@
     <string name="end_series">Chiudi la serie</string>
     <string name="timer_discarded">Timer scartato. Non finisce nel registro.</string>
     <string name="timer_saved">Salvato nel registro</string>
-    <string name="conflict_title">C'Ã¨ giÃ  un timer attivo</string>
+    <string name="conflict_title">C'è già un timer attivo</string>
     <string name="conflict_text">Per avviarne uno nuovo devo fermare \"%1$s\". Il tempo fatto finisce nel registro.</string>
     <string name="conflict_stop_and_start">Ferma e avvia</string>
-    <string name="conflict_busy">C'Ã¨ giÃ  un timer attivo. Fermalo prima di avviarne un altro.</string>
+    <string name="conflict_busy">C'è già un timer attivo. Fermalo prima di avviarne un altro.</string>
     <string name="cancel">Annulla</string>
     <string name="ok">OK</string>
     <string name="save">Salva</string>
@@ -58,10 +58,10 @@
     <string name="field_pause">Pausa (minuti)</string>
     <string name="field_outcome">Esito</string>
     <string name="field_notes">Note</string>
-    <string name="field_reason">PerchÃ© la correggi (facoltativo)</string>
+    <string name="field_reason">Perché la correggi (facoltativo)</string>
     <string name="field_duration">Tempo effettivo: %1$s</string>
     <string name="error_end_before_start">La fine deve venire dopo l'inizio.</string>
-    <string name="error_pause_too_long">La pausa Ã¨ piÃ¹ lunga della sessione.</string>
+    <string name="error_pause_too_long">La pausa è più lunga della sessione.</string>
     <string name="error_title">Scrivi cosa hai fatto.</string>
 
     <string name="outcome_completed">Completata</string>
@@ -100,7 +100,7 @@
     <string name="preset_new_title">Nuovo preset</string>
     <string name="preset_edit_title">Modifica preset</string>
     <string name="preset_name">Nome</string>
-    <string name="preset_mode">Tipo di attivitÃ </string>
+    <string name="preset_mode">Tipo di attività</string>
     <string name="preset_work">Lavoro</string>
     <string name="preset_short_break">Pausa breve</string>
     <string name="preset_long_break">Pausa lunga</string>
@@ -126,16 +126,16 @@
         <item quantity="other">%1$d interruzioni</item>
     </plurals>
 
-    <string name="summary_title">Com'Ã¨ andata?</string>
+    <string name="summary_title">Com'è andata?</string>
     <string name="summary_worked">Hai lavorato %1$s</string>
-    <string name="summary_hide">Non chiedermelo piÃ¹</string>
+    <string name="summary_hide">Non chiedermelo più</string>
 
     <string name="forgotten_title">Timer dimenticato?</string>
-    <string name="forgotten_text">Ãˆ partito alle %1$s, %2$s fa. Se l'hai lasciato acceso, scegli quando hai smesso davvero.</string>
+    <string name="forgotten_text">È partito alle %1$s, %2$s fa. Se l'hai lasciato acceso, scegli quando hai smesso davvero.</string>
     <string name="forgotten_pick_end">Scegli quando ho finito</string>
-    <string name="forgotten_fine">Va bene cosÃ¬</string>
+    <string name="forgotten_fine">Va bene così</string>
     <string name="error_forgotten_time">Quell'orario non va bene: deve stare tra l'ultima azione sul timer e adesso.</string>
-    <string name="other_timer_title">C'Ã¨ un altro timer acceso</string>
+    <string name="other_timer_title">C'è un altro timer acceso</string>
     <string name="other_timer_text">%1$s, partito alle %2$s mentre i dispositivi non si vedevano. Non lo fermo da solo: scegli tu.</string>
     <string name="other_timer_stop_last">Fermalo all'ultima azione</string>
     <string name="other_timer_stop_now">Fermalo adesso</string>

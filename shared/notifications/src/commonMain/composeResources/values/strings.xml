@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Reminders on tasks, events and routines -->
     <string name="reminders_title">Promemoria</string>
@@ -25,7 +25,7 @@
     <string name="delete">Elimina</string>
 
     <!-- Notification center -->
-    <string name="center_empty">Qui arrivano i promemoria e gli avvisi del timer. Per ora non c'Ã¨ niente.</string>
+    <string name="center_empty">Qui arrivano i promemoria e gli avvisi del timer. Per ora non c'è niente.</string>
     <string name="center_empty_filter">Nessuna notifica qui.</string>
     <string name="filter_all">Tutte</string>
     <string name="filter_unread">Da leggere</string>
@@ -54,11 +54,11 @@
     <string name="settings_snooze">Durata del rinvio</string>
     <string name="settings_event_default">Promemoria per i nuovi eventi</string>
     <string name="settings_none">Nessuno</string>
-    <string name="settings_overdue">AttivitÃ  in ritardo</string>
-    <string name="settings_overdue_hint">Solo se qualcosa Ã¨ in ritardo, all'ora che scegli</string>
+    <string name="settings_overdue">Attività in ritardo</string>
+    <string name="settings_overdue_hint">Solo se qualcosa è in ritardo, all'ora che scegli</string>
     <string name="settings_overdue_format">Come riceverle</string>
     <string name="settings_overdue_summary">Un riepilogo</string>
-    <string name="settings_overdue_individual">Una per attivitÃ </string>
+    <string name="settings_overdue_individual">Una per attività</string>
     <string name="settings_quiet">Ore di silenzio</string>
     <string name="settings_quiet_hint">In queste fasce i promemoria arrivano senza suono, tranne quelli importanti.</string>
     <string name="quiet_add">Aggiungi fascia</string>
