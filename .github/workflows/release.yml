@@ -57,6 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
       MYROUTINES_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       MYROUTINES_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       MYROUTINES_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -106,7 +107,7 @@ jobs:
           java-version: |
             21
             25
-      - run: ./gradlew -Dorg.gradle.java.installations.fromEnv="JAVA_HOME_21_X64,JAVA_HOME_25_X64" :apps:desktop:packageMsi :apps:desktop:createDistributable
+      - run: ./gradlew -Dorg.gradle.java.installations.fromEnv="JAVA_HOME_21_X64,JAVA_HOME_25_X64" -Dorg.gradle.jvmargs="-Xmx4g" :apps:desktop:packageMsi :apps:desktop:createDistributable
 
       - name: Prepara MSI e versione portatile
         run: |
@@ -141,6 +142,7 @@ jobs:
           gh release create "v$VERSION" dl/android/* dl/windows/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "MyRoutines $VERSION" --notes-file dl/release-notes/notes.md $flag
+
 
 
 
