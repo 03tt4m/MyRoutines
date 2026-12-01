@@ -375,27 +375,27 @@ Per ogni voce "Diverso" e per le lacune che toccano una scelta di prodotto. **Sp
 
 ## Decisioni di Matteo (2026-12-01)
 
-Gli scostamenti puramente tecnici (S1 sync per riga, S4 moduli) restano come sono, senza modifiche alla spec.
+Lo scostamento puramente tecnico S1 (sync per riga) resta com'è, senza modifiche alla spec.
 
 | # | Decisione | Seguito |
 |---|---|---|
-| S2 | L'Inbox resta un'entità separata. La conversione in attività deve aprire la pagina dell'attività | Task di codice; da chiarire con Matteo (messaggio troncato) |
+| S2 | L'Inbox resta un'entità separata. Convertire una voce in attività apre l'editor dell'attività da compilare. Un'attività senza durata va in calendario come un elemento di Google Tasks (in giornata, senza orario); con una durata va in calendario come evento | Task di codice; la parte "come Google Tasks" dipende da S3 |
+| S4 | Moduli separati e fatti bene nel codice (progetti distinti dalle attività); nella UI le attività di progetto e quelle libere restano insieme come oggi | Refactor tecnico con ADR che aggiorna lo 0002, senza cambi visibili |
 | S3 | Google Tasks va reintegrato, bidirezionale: import e classificazione dei task, attività inviate come task, gestione delle diverse liste | Nuovo ADR che sostituisce lo 0013, poi task di codice |
 | S5 | Rinominare "Rimuovi dalla lista" e mostrare la data dell'ultima sincronizzazione di ogni dispositivo | Task di codice, piccola |
 | S6 | Priorità bassa. Utile Duplica con nuove date e parametri; i modelli restano | Task di codice, più avanti |
 | S7 | Altre lingue in una release successiva | Spec: lingue dopo l'italiano |
-| S9 | Più automazione nel Planner, eventualmente con un modello di IA (circa 200 chiamate al giorno) | ADR su costo zero, privacy e chiavi prima del codice |
+| S9 | Più automazione nel Planner, anche con un modello di IA via OpenRouter (limite 1000 richieste al giorno, al massimo 200 per l'app) | ADR su modelli gratuiti, privacy, chiave e limite giornaliero prima del codice |
 | S10 | Cestino necessario | Task di codice, priorità alta |
 | S11 | Importante ma non prioritario | Più avanti |
-| S12 | Da spiegare meglio | In attesa |
+| S12 | Motore di regole Trigger → Azioni rimandato, da fare tutto insieme in una release successiva | Spec: release successiva, insieme a S9 |
 | S13 | Backup su Google Drive; export selettivi ICS, Excel e PDF in release successive | Task di codice (Drive), poi export |
-| S14 | Al posto degli stati personalizzati, campi personalizzati | Già presenti (step 5d); verificare con Matteo cosa manca |
-| S8 | Proposta da fare a Matteo | In attesa |
+| S14 | Al posto degli stati personalizzati, i campi personalizzati (già presenti, step 5d). Aggiungere un campo direttamente dalla scheda dell'attività: da valutare in futuro | Nessuna task ora |
+| S8 | Impostazioni > Planner con tre stili (Bilanciato, Prima le scadenze, Prima gli obiettivi), pesi negli Avanzate, capacità e margine modificabili per profilo del giorno | Task di codice |
 | S15 | Corretto: ADR 0010 accettato, nota sul doppio 0005 | Fatto in questa PR |
 
 ## Prossimi passi
 
-1. Chiarire S2, S8, S12 e S14 con Matteo.
-2. Aggiornare spec e mappa di implementazione con le decisioni (S3, S5, S7, S9, S13).
-3. Le task di codice entrano nel registro una alla volta, partendo dal Cestino (S10).
+1. Aggiornare spec e mappa di implementazione con le decisioni (S2, S3, S4, S5, S7, S8, S9, S12, S13).
+2. Le task di codice entrano nel registro una alla volta. Ordine proposto: Cestino (S10), Planner configurabile (S8), Inbox → editor dell'attività (S2, prima parte), dispositivi (S5), backup su Drive (S13). Poi gli ADR per Google Tasks (S3), IA nel Planner (S9) e moduli (S4).
 4. Dopo il merge della PR #144, collegare questo documento da `docs/README.md`.
