@@ -1,3 +1,0 @@
-- Su Windows una sola istanza: un secondo avvio riporta in primo piano la finestra esistente (anche dal tray o da minimizzata) invece di aprire una copia.
-- Su Windows le scorciatoie da tastiera funzionano di nuovo: Ctrl+K per la ricerca, Ctrl+Z per annullare l'ultima azione dallo snackbar, Ctrl+N, Ctrl+/ e Ctrl+1…9.
-- Nella barra laterale di Windows c'è il pulsante "Sincronizza": parte subito e dice com'è finita (fatto, senza rete, quota, sessione scaduta, errore).
