@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
+import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
 import it.matteopinna.myroutines.feature.tasks.domain.OverduePolicy
@@ -46,12 +47,13 @@ class TodayViewModel(
     dependencies: DependencyRepository,
     private val overdue: OverdueRepository,
     overdueSettings: OverdueSettings,
+    parentCompletion: ParentCompletionSettings,
 ) : ViewModel() {
     private val proposalDismissed = MutableStateFlow(false)
 
     private val queue = MessageQueue()
     val messages = queue.messages
-    internal val actions = TaskActions(repository, dependencies, queue, viewModelScope)
+    internal val actions = TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope)
 
     val state: StateFlow<TodayUiState?> =
         combine(

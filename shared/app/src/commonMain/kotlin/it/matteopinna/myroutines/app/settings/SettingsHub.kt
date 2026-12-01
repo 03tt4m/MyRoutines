@@ -139,6 +139,7 @@ import it.matteopinna.myroutines.feature.calendar.presentation.settings.Conflict
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsSection
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsSection
+import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompletionSection
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplatesManager
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodaySection
 import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsSection
@@ -324,6 +325,7 @@ private fun SectionContent(
 
         SettingsSection.TASKS -> {
             OverdueSettingsSection()
+            ParentCompletionSection()
         }
 
         SettingsSection.PLANNER -> {

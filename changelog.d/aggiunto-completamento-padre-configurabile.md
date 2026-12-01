@@ -1,0 +1,1 @@
+- In Impostazioni > Attività puoi scegliere cosa succede quando completi un'attività con sottoattività aperte: Chiedi, Completa anche le sottoattività, oppure Lascia aperte le sottoattività.

@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
@@ -79,10 +80,11 @@ class TaskEditorViewModel(
     fields: CustomFieldRepository,
     private val templates: TemplateRepository,
     private val placeRepository: PlaceRepository,
+    private val parentCompletion: ParentCompletionSettings,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    internal val actions = TaskActions(repository, dependencies, queue, viewModelScope)
+    internal val actions = TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope)
     internal val customValues = CustomValues(fields, taskId, FieldScope.TASK, queue, viewModelScope)
 
     val today: LocalDate = clock.today()

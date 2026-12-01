@@ -361,6 +361,18 @@
     <string name="task_move_under_search">Cerca un\'attività</string>
     <string name="task_move_under_empty">Nessuna attività disponibile.</string>
     <string name="task_move_under_hint">Scegli l\'attività che fa da padre. Restano un solo livello di sottoattività.</string>
+
+    <string name="parent_completion_title">Completamento del padre</string>
+    <string name="parent_completion_ask_text">«%1$s» ha sottoattività aperte. Completo anche quelle?</string>
+    <string name="parent_completion_complete">Completa anche le sottoattività</string>
+    <string name="parent_completion_leave">Lascia aperte le sottoattività</string>
+    <string name="parent_completion_settings_title">Quando completi un'attività con sottoattività aperte</string>
+    <string name="parent_completion_ASK">Chiedi</string>
+    <string name="parent_completion_ASK_hint">Mostra un dialogo per scegliere se completare anche le sottoattività.</string>
+    <string name="parent_completion_COMPLETE">Completa anche le sottoattività</string>
+    <string name="parent_completion_COMPLETE_hint">Completa il padre e tutte le sottoattività aperte in un colpo solo.</string>
+    <string name="parent_completion_LEAVE">Lascia aperte le sottoattività</string>
+    <string name="parent_completion_LEAVE_hint">Completa solo il padre; le sottoattività restano aperte.</string>
     <string name="layout_TIMELINE">Timeline</string>
     <string name="timeline_previous">Giorni prima</string>
     <string name="timeline_next">Giorni dopo</string>

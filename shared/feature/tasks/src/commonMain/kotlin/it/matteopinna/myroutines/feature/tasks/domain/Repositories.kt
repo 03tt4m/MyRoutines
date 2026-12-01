@@ -52,6 +52,12 @@ interface TaskRepository {
      */
     suspend fun setState(id: String, state: TaskState, reason: String? = null): Outcome<Unit>
 
+    /**
+     * Completes the task and its open subtasks in one transaction, recording the state history of each.
+     * Used when the parent-completion setting is "complete subtasks too".
+     */
+    suspend fun completeWithChildren(id: String): Outcome<Unit>
+
     suspend fun delete(id: String): Outcome<Unit>
 
     suspend fun restore(id: String): Outcome<Unit>
