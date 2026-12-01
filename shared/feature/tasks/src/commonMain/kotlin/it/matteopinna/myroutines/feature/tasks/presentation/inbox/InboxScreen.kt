@@ -21,6 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,11 +45,23 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun InboxScreen(title: String, emptyText: String, modifier: Modifier = Modifier) {
+fun InboxScreen(
+    title: String,
+    emptyText: String,
+    onOpenTask: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val viewModel = koinViewModel<InboxViewModel>()
     val items by viewModel.items.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     val spacing = AppTheme.spacing
+
+    // Open the newly created task in the Attività editor after conversion.
+    LaunchedEffect(viewModel) {
+        viewModel.openTaskEvents.collect { taskId ->
+            onOpenTask(taskId)
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),

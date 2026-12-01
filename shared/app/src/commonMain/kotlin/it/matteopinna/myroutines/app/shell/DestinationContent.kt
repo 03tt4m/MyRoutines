@@ -80,7 +80,12 @@ internal fun DestinationContent(
         }
 
         Destination.INBOX -> {
-            InboxScreen(title = title, emptyText = stringResource(Res.string.empty_inbox), modifier = modifier)
+            InboxScreen(
+                title = title,
+                emptyText = stringResource(Res.string.empty_inbox),
+                onOpenTask = onOpenTask,
+                modifier = modifier,
+            )
         }
 
         Destination.TASKS -> {
