@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="view_day">Giorno</string>
     <string name="view_three_days">3 giorni</string>
@@ -11,18 +11,15 @@
     <string name="new_event">Nuovo</string>
     <string name="filters">Filtri</string>
     <string name="filters_hide">Nascondi filtri</string>
-
     <string name="layer_events">Eventi</string>
     <string name="layer_blocks">Blocchi</string>
-    <string name="layer_tasks">Attività</string>
+    <string name="layer_tasks">AttivitÃ </string>
     <string name="layer_routines">Routine</string>
     <string name="layer_activity">Fatto davvero</string>
-
     <string name="all_day">Tutto il giorno</string>
     <string name="agenda_empty">Niente in programma in questi giorni.</string>
     <string name="more_items">+%1$d</string>
     <string name="recurring">Si ripete</string>
-
     <string name="type_event">Evento</string>
     <string name="type_block">Blocco</string>
     <string name="type_buffer">Margine</string>
@@ -34,18 +31,17 @@
     <string name="type_activity">Fatto</string>
     <string name="type_google">Google Calendar</string>
     <string name="type_google_free">Google Calendar, libero</string>
-
     <string name="google_busy">Occupato</string>
     <string name="google_untitled">(senza titolo)</string>
-    <string name="google_source">Da Google Calendar · %1$s</string>
+    <string name="google_source">Da Google Calendar Â· %1$s</string>
     <string name="google_calendar_choice">Calendario</string>
     <string name="local_calendar">Solo MyRoutines</string>
-    <string name="google_read_only">Questo evento si cambia solo da Google Calendar: il calendario è in sola lettura per l\'app, oppure l\'evento è di qualcun altro.</string>
+    <string name="google_read_only">Questo evento si cambia solo da Google Calendar: il calendario Ã¨ in sola lettura per l'app, oppure l'evento Ã¨ di qualcun altro.</string>
     <string name="google_masked">I dettagli sono nascosti dalle impostazioni di questo calendario.</string>
     <string name="google_scope_once">Solo questa volta</string>
     <string name="google_scope_series">Tutta la serie</string>
     <string name="google_series_hint">Titolo, luogo, note, orari, data e ripetizione cambiano in tutta la serie, tranne le volte modificate a parte. La nuova data sposta anche il primo giorno dello stesso numero di giorni.</string>
-    <string name="google_series_start_google">La data di questa serie non si può spostare qui perché l'app non riconosce la regola. Cambiala da Google Calendar.</string>
+    <string name="google_series_start_google">La data di questa serie non si puÃ² spostare qui perchÃ© l'app non riconosce la regola. Cambiala da Google Calendar.</string>
     <string name="google_series_rule_google">Questa ripetizione usa una regola che l'app non riesce a rappresentare. Cambiala da Google Calendar.</string>
     <string name="google_occurrence">La modifica vale solo per questa volta.</string>
     <string name="google_open">Apri in Google Calendar</string>
@@ -54,12 +50,11 @@
     <string name="google_import_keep_updated">Importa e mantieni aggiornata</string>
     <string name="google_import_tracked">Importata e mantenuta aggiornata</string>
     <plurals name="google_guests_title">
-        <item quantity="one">C\'è un invitato</item>
+        <item quantity="one">C'Ã¨ un invitato</item>
         <item quantity="other">Ci sono %1$d invitati</item>
     </plurals>
-    <string name="google_guests_save">Google manderà agli invitati l\'aggiornamento dell\'evento. Salvo lo stesso?</string>
-    <string name="google_guests_delete">Google avviserà gli invitati che l\'evento è annullato. Lo elimino lo stesso?</string>
-
+    <string name="google_guests_save">Google manderÃ  agli invitati l'aggiornamento dell'evento. Salvo lo stesso?</string>
+    <string name="google_guests_delete">Google avviserÃ  gli invitati che l'evento Ã¨ annullato. Lo elimino lo stesso?</string>
     <string name="event_title">Titolo</string>
     <string name="event_project">Progetto</string>
     <string name="event_project_none">Nessun progetto</string>
@@ -67,9 +62,9 @@
     <string name="event_all_day">Tutto il giorno</string>
     <string name="event_start">Inizio</string>
     <string name="event_end">Fine</string>
-    <string name="event_task">Attività</string>
-    <string name="event_task_none">Scegli un\'attività</string>
-    <string name="event_open_task">Apri l\'attività</string>
+    <string name="event_task">AttivitÃ </string>
+    <string name="event_task_none">Scegli un'attivitÃ </string>
+    <string name="event_open_task">Apri l'attivitÃ </string>
     <string name="event_location">Luogo</string>
     <string name="event_notes">Note</string>
     <string name="event_color">Colore</string>
@@ -78,7 +73,7 @@
     <string name="event_repeat_forever">Senza fine</string>
     <string name="event_repeat_clear">Togli la data di fine</string>
     <string name="event_repeat_count">Numero di volte</string>
-    <string name="event_repeat_count_hint">Dopo l\'ultima occorrenza la serie termina.</string>
+    <string name="event_repeat_count_hint">Dopo l'ultima occorrenza la serie termina.</string>
     <string name="event_repeat_ordinal">Giorno del mese</string>
     <string name="event_repeat_ordinal_1">Primo</string>
     <string name="event_repeat_ordinal_2">Secondo</string>
@@ -90,7 +85,7 @@
     <string name="event_repeat_set_position">Posizione tra i giorni scelti</string>
     <string name="event_repeat_position">Posizione %1$d</string>
     <string name="event_interval_less">Meno spesso</string>
-    <string name="event_interval_more">Più spesso</string>
+    <string name="event_interval_more">PiÃ¹ spesso</string>
     <string name="event_overlaps">Si sovrappone a: %1$s</string>
     <string name="event_conflict_serious">Si sovrappone a un impegno: %1$s</string>
     <string name="event_conflict_free">Orari liberi della stessa durata</string>
@@ -99,16 +94,22 @@
     <string name="event_conflict_save_anyway">Salva lo stesso</string>
     <string name="conflict_confirmation_title">Conferma per sovrapposizioni</string>
     <string name="conflict_confirmation_serious">Solo gravi</string>
-    <string name="conflict_confirmation_serious_hint">Chiede conferma per eventi, eventi Google e spostamenti che si sovrappongono per più di 15 minuti.</string>
+    <string name="conflict_confirmation_serious_hint">Chiede conferma per eventi, eventi Google e spostamenti che si sovrappongono per piÃ¹ di 15 minuti.</string>
     <string name="conflict_confirmation_all">Tutte</string>
     <string name="conflict_confirmation_all_hint">Chiede conferma anche per sovrapposizioni lievi, per esempio con blocchi o routine.</string>
     <string name="conflict_confirmation_none">Nessuna</string>
     <string name="conflict_confirmation_none_hint">Non chiede conferma. Gli avvisi e gli orari liberi restano visibili.</string>
     <string name="conflict_confirmation_shared">La scelta si sincronizza con gli altri dispositivi collegati.</string>
-    <string name="event_goal_hint">Il Planner ha messo questo blocco per un obiettivo indietro. Quando l\'hai fatto, segnalo: il tempo conta per l\'obiettivo.</string>
+    <string name="event_goal_hint">Il Planner ha messo questo blocco per un obiettivo indietro. Quando l'hai fatto, segnalo: il tempo conta per l'obiettivo.</string>
     <string name="event_goal_done">Segna come fatto</string>
-    <string name="event_goal_logged">Tempo registrato per l\'obiettivo</string>
-    <string name="event_block_hint">Il blocco riserva tempo per l\'attività. Non cambia la sua scadenza.</string>
+    <string name="event_goal_logged">Tempo registrato per l'obiettivo</string>
+    <string name="event_block_hint">Il blocco riserva tempo per l'attivitÃ . Non cambia la sua scadenza.</string>
+    <string name="event_presence_label">Partecipi</string>
+    <string name="event_presence_hint">Indica se sarai presente a questo evento</string>
+    <string name="event_presence_present">Presente</string>
+    <string name="event_presence_absent">Non presente</string>
+    <string name="event_presence_unsure">Non sicuro</string>
+
 
     <string name="repeat_none">Mai</string>
     <string name="repeat_daily">Ogni giorno</string>
@@ -131,7 +132,6 @@
         <item quantity="one">Ogni anno</item>
         <item quantity="other">Ogni %1$d anni</item>
     </plurals>
-
     <string name="save">Salva</string>
     <string name="delete">Elimina</string>
     <string name="close">Chiudi</string>
@@ -141,7 +141,6 @@
     <string name="scope_this">Solo questo</string>
     <string name="scope_following">Questo e i successivi</string>
     <string name="scope_all">Tutti</string>
-
     <string name="event_saved">Evento salvato</string>
     <string name="event_moved">Evento spostato</string>
     <string name="event_moved_over">Spostato sopra un impegno: %1$s</string>
@@ -151,40 +150,37 @@
     <string name="move_day_after">Sposta al giorno dopo</string>
     <string name="event_deleted">Evento eliminato</string>
     <string name="error_title">Scrivi un titolo.</string>
-    <string name="error_end">La fine deve venire dopo l\'inizio.</string>
+    <string name="error_end">La fine deve venire dopo l'inizio.</string>
     <string name="error_days">Scegli almeno un giorno della settimana.</string>
-    <string name="error_until">La ripetizione deve finire dopo l\'inizio.</string>
+    <string name="error_until">La ripetizione deve finire dopo l'inizio.</string>
     <string name="error_interval">Scegli un intervallo tra 1 e 99.</string>
-
     <string name="today_calendar">In calendario oggi</string>
     <string name="today_open_calendar">Apri il calendario</string>
-
     <string name="planner_saved">Piano salvato nel calendario</string>
     <string name="planner_apply">Metti nel calendario</string>
-    <string name="planner_applied">Già nel calendario</string>
+    <string name="planner_applied">GiÃ  nel calendario</string>
     <string name="planner_profile">Tipo di giornata</string>
-    <string name="planner_availability">Disponibilità</string>
+    <string name="planner_availability">DisponibilitÃ </string>
     <string name="planner_summary">Tempo libero %1$s. Ne pianifico al massimo %2$s, nel piano ce ne sono %3$s.</string>
-    <string name="planner_overload">Mancano %1$s per quello che è previsto oggi.</string>
+    <string name="planner_overload">Mancano %1$s per quello che Ã¨ previsto oggi.</string>
     <string name="planner_replan_title">In ritardo e fuori dal piano: %1$d. Proposta: %2$s.</string>
     <string name="planner_replan_move">%1$s: %2$s</string>
     <string name="planner_replan_no_room">%1$s: nessun giorno libero in settimana</string>
-    <string name="planner_replan_apply">Sposta così</string>
+    <string name="planner_replan_apply">Sposta cosÃ¬</string>
     <string name="planner_replan_later">Non ora</string>
-    <string name="planner_replan_done">Attività spostate. Le scadenze di partenza restano nella storia.</string>
+    <string name="planner_replan_done">AttivitÃ  spostate. Le scadenze di partenza restano nella storia.</string>
     <string name="planner_essential_left">Essenziali che non ci stanno: %1$s</string>
-    <string name="planner_past">Questo giorno è passato: il piano resta com\'era.</string>
+    <string name="planner_past">Questo giorno Ã¨ passato: il piano resta com'era.</string>
     <string name="planner_tab_plan">Piano</string>
-    <string name="planner_tab_priorities">Priorità</string>
+    <string name="planner_tab_priorities">PrioritÃ </string>
     <string name="planner_in_plan">Alle %1$s</string>
     <string name="planner_left_out">Fuori dal piano</string>
     <string name="planner_exclude">Non oggi</string>
     <string name="planner_include">Rimetti</string>
     <string name="planner_excluded_title">Lasciate fuori oggi</string>
-    <string name="planner_why">Perché</string>
-    <string name="planner_empty">Nessuna attività da pianificare.</string>
+    <string name="planner_why">PerchÃ©</string>
+    <string name="planner_empty">Nessuna attivitÃ  da pianificare.</string>
     <string name="planner_score">%1$d punti</string>
-
     <string name="profile_normal">Normale</string>
     <string name="profile_study">Studio</string>
     <string name="profile_workout">Allenamento</string>
@@ -192,14 +188,12 @@
     <string name="profile_recovery">Recupero</string>
     <string name="profile_low_time">Poco tempo</string>
     <string name="profile_travel">In viaggio</string>
-
-    <string name="availability_title">Disponibilità: %1$s</string>
+    <string name="availability_title">DisponibilitÃ : %1$s</string>
     <string name="availability_from">Dalle</string>
     <string name="availability_to">Alle</string>
     <string name="availability_capacity">Quanto riempire il tempo libero: %1$d per cento</string>
-    <string name="availability_buffer">Margine tra un impegno e l\'altro: %1$d min</string>
+    <string name="availability_buffer">Margine tra un impegno e l'altro: %1$d min</string>
     <string name="availability_default">Durata se manca la stima: %1$d min</string>
-
     <string name="reason_overdue">In ritardo</string>
     <string name="reason_due_today">Scade oggi</string>
     <string name="reason_hard_deadline">Scadenza rigida</string>
@@ -208,8 +202,8 @@
     <string name="reason_planned_today">Pianificata per oggi</string>
     <string name="reason_planned_earlier">Era pianificata per un giorno passato</string>
     <string name="reason_asap">Appena possibile</string>
-    <string name="reason_priority">Priorità</string>
-    <string name="reason_in_progress">Già iniziata</string>
+    <string name="reason_priority">PrioritÃ </string>
+    <string name="reason_in_progress">GiÃ  iniziata</string>
     <string name="reason_essential">Essenziale</string>
     <string name="reason_optional">Facoltativa</string>
     <string name="reason_goal_off_track">Aiuta un obiettivo fuori strada</string>
@@ -217,7 +211,7 @@
     <string name="reason_context_here">Si fa dove sei</string>
     <string name="reason_context_elsewhere">Si fa altrove</string>
     <string name="reason_energy_fits">Adatta alla tua energia</string>
-    <string name="reason_energy_too_high">Chiede più energia di quella che hai</string>
+    <string name="reason_energy_too_high">Chiede piÃ¹ energia di quella che hai</string>
     <string name="planner_situation">Come stai e dove sei</string>
     <string name="planner_where">Dove sei</string>
     <string name="planner_where_any">Non indicato</string>
@@ -232,9 +226,9 @@
     <string name="planner_routine_use">Usa %1$s</string>
     <string name="planner_routine_start">Avvia %1$s</string>
     <string name="planner_routine_resume">Riprendi</string>
-    <string name="planner_routine_done">Già fatta</string>
-    <string name="planner_routine_running">In corso · %1$s</string>
-    <string name="planner_routine_already_running">Questa routine è già in corso.</string>
+    <string name="planner_routine_done">GiÃ  fatta</string>
+    <string name="planner_routine_running">In corso Â· %1$s</string>
+    <string name="planner_routine_already_running">Questa routine Ã¨ giÃ  in corso.</string>
     <string name="variant_short">Breve</string>
     <string name="variant_standard">Standard</string>
     <string name="variant_full">Completa</string>
@@ -251,7 +245,7 @@
     <string name="review_day_closed">Revisione chiusa.</string>
     <string name="review_day_skipped">Revisione saltata. Puoi farla lo stesso quando vuoi.</string>
     <string name="review_empty">Niente da rivedere per questo giorno.</string>
-    <string name="review_numbers">Com\'è andata, in numeri</string>
+    <string name="review_numbers">Com'Ã¨ andata, in numeri</string>
     <string name="review_plan_done">Piano: %1$d fatte su %2$d</string>
     <string name="review_tracked">Tempo registrato: %1$s</string>
     <string name="review_focus">In Focus: %1$s</string>
@@ -270,7 +264,7 @@
     <string name="review_unplan">Togli la data</string>
     <string name="review_section_tomorrow">Domani</string>
     <string name="review_open_planner">Apri il Planner</string>
-    <string name="review_section_feeling">Com\'è andata</string>
+    <string name="review_section_feeling">Com'Ã¨ andata</string>
     <string name="review_rating">Voto alla giornata, da 1 a 5</string>
     <string name="review_note">Note per te</string>
     <string name="review_close">Chiudi la revisione</string>
@@ -281,21 +275,20 @@
     <string name="review_unplanned">Data tolta</string>
     <string name="review_done">Fatta</string>
     <string name="review_not_done">Da fare</string>
-
     <string name="week_this">Questa settimana</string>
     <string name="week_previous">Settimana precedente</string>
     <string name="week_next">Settimana successiva</string>
-    <string name="week_past">Questa settimana è passata: puoi solo guardarla.</string>
-    <string name="week_load">Impegni %1$s. Attività %2$s su %3$s disponibili.</string>
+    <string name="week_past">Questa settimana Ã¨ passata: puoi solo guardarla.</string>
+    <string name="week_load">Impegni %1$s. AttivitÃ  %2$s su %3$s disponibili.</string>
     <string name="week_overload">Mancano %1$s</string>
-    <string name="week_day_empty">Nessuna attività in questo giorno.</string>
-    <string name="week_propose">Distribuisci le attività</string>
+    <string name="week_day_empty">Nessuna attivitÃ  in questo giorno.</string>
+    <string name="week_propose">Distribuisci le attivitÃ </string>
     <string name="week_apply">Metti nei giorni</string>
     <string name="week_discard">Scarta la proposta</string>
-    <string name="week_proposal">Proposta da rivedere: %1$d attività nei giorni con più spazio.</string>
+    <string name="week_proposal">Proposta da rivedere: %1$d attivitÃ  nei giorni con piÃ¹ spazio.</string>
     <string name="week_proposed">Proposta</string>
     <string name="week_unplanned">Senza giorno</string>
-    <string name="week_unplanned_empty">Ogni attività aperta ha già un giorno.</string>
+    <string name="week_unplanned_empty">Ogni attivitÃ  aperta ha giÃ  un giorno.</string>
     <string name="week_left">Non ci stanno questa settimana</string>
     <string name="week_move">Sposta</string>
     <string name="week_choose_day">Scegli il giorno</string>

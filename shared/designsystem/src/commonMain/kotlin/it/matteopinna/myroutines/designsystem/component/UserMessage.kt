@@ -83,7 +83,7 @@ fun ShowMessages(messages: Flow<UserMessage>) {
                 snackbar.showSnackbar(
                     message = getString(message.text, *message.args.toTypedArray()),
                     actionLabel = message.undo?.let { getString(Res.string.undo) },
-                    duration = SnackbarDuration.Short,
+                    duration = if (message.undo != null) SnackbarDuration.Long else SnackbarDuration.Short,
                 )
             if (result == SnackbarResult.ActionPerformed) message.undo?.invoke()
         }

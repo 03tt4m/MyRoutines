@@ -6,6 +6,7 @@
 -- goal_id (step 9d): a BLOCK reserved for a goal instead of a task; time logged from it counts for the goal.
 -- origin: USER, or PLANNER for blocks the Planner created (it may replace them when it replans).
 -- repeat_until: last day of the series, inclusive. excluded_dates: comma separated days removed from the series.
+-- presence: PRESENT, ABSENT or UNSURE whether the user takes part in the event.
 CREATE TABLE calendar_event (
     id TEXT NOT NULL PRIMARY KEY,
     title TEXT NOT NULL,
@@ -29,7 +30,8 @@ CREATE TABLE calendar_event (
     deleted_at INTEGER,
     version INTEGER NOT NULL DEFAULT 1,
     origin TEXT NOT NULL DEFAULT 'USER',
-    goal_id TEXT
+    goal_id TEXT,
+    presence TEXT NOT NULL DEFAULT 'PRESENT'
 );
 
 CREATE INDEX calendar_event_range ON calendar_event(deleted_at, start_date);
@@ -49,8 +51,8 @@ SELECT * FROM calendar_event WHERE id = ?;
 insert:
 INSERT INTO calendar_event(
     id, title, notes, location, kind, start_date, start_minute, end_date, end_minute, time_zone, color, task_id,
-    recurrence, repeat_interval, repeat_days, repeat_until, excluded_dates, created_at, updated_at, origin, goal_id
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    recurrence, repeat_interval, repeat_days, repeat_until, excluded_dates, created_at, updated_at, origin, goal_id, presence
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 update:
 UPDATE calendar_event SET
@@ -58,7 +60,7 @@ UPDATE calendar_event SET
     start_minute = :startMinute, end_date = :endDate, end_minute = :endMinute, time_zone = :timeZone,
     color = :color, task_id = :taskId, recurrence = :recurrence, repeat_interval = :repeatInterval,
     repeat_days = :repeatDays, repeat_until = :repeatUntil, excluded_dates = :excludedDates, origin = :origin,
-    goal_id = :goalId, updated_at = :updatedAt, version = version + 1
+    goal_id = :goalId, presence = :presence, updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
 setDeleted:

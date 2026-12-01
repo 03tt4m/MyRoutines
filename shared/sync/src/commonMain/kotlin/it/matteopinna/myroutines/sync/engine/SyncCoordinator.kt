@@ -74,6 +74,19 @@ class SyncCoordinator(
     fun start() {
         if (started || !config.isComplete) return
         started = true
+        // Se c'è una sessione memorizzata, verifica subito che il token sia ancora valido:
+        // così la scadenza è segnalata all'apertura, non solo al primo tentativo di sync.
+        val initialAccount = auth.account.value
+        if (initialAccount != null) {
+            scope.launch {
+                runCatching { auth.idToken() }.onFailure { error ->
+                    if (error is CloudException.SignedOut) {
+                        auth.signOut()
+                        _status.update { SyncStatus(configured = config.isComplete, account = null, problem = SyncProblem.SIGNED_OUT) }
+                    }
+                }
+            }
+        }
         scope.launch {
             _status.update { it.copy(lastSuccessAt = rows.state()?.lastSuccessAt) }
             for (manual in requests) runOnce(manual)

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="period_day">Giorno</string>
     <string name="period_week">Settimana</string>
@@ -13,17 +13,17 @@
     <string name="custom_from">Dal %1$s</string>
     <string name="custom_to">al %1$s</string>
 
-    <string name="empty">Non c\'è ancora niente in questo periodo. Le statistiche si riempiono man mano che usi timer, attività e routine.</string>
+    <string name="empty">Non c'Ã¨ ancora niente in questo periodo. Le statistiche si riempiono man mano che usi timer, attivitÃ  e routine.</string>
 
     <string name="tile_tracked">Tempo registrato</string>
     <string name="tile_focus">Focus</string>
     <string name="tile_daily">Media al giorno</string>
     <string name="tile_daily_median">mediana %1$s</string>
-    <string name="tile_tasks">Attività completate</string>
+    <string name="tile_tasks">AttivitÃ  completate</string>
     <string name="tile_interruptions">Interruzioni</string>
     <string name="tile_active_days">Giorni attivi</string>
     <string name="tile_active_days_value">%1$d su %2$d</string>
-    <string name="delta_more">%1$s in più</string>
+    <string name="delta_more">%1$s in piÃ¹</string>
     <string name="delta_less">%1$s in meno</string>
     <string name="delta_same">come prima</string>
     <string name="compared_with">Confronto con %1$s</string>
@@ -34,7 +34,7 @@
     <string name="section_breakdown">Dove va il tempo</string>
     <string name="section_heatmap">Quando lavori</string>
     <string name="section_focus">Focus e interruzioni</string>
-    <string name="section_plan">Piano e realtà</string>
+    <string name="section_plan">Piano e realtÃ </string>
     <string name="section_routines">Routine</string>
     <string name="section_goals">Obiettivi</string>
     <string name="section_reviews">Revisioni della giornata</string>
@@ -42,50 +42,50 @@
     <string name="insights_hidden">Hai nascosto i suggerimenti.</string>
     <string name="insights_show">Mostra i suggerimenti</string>
     <string name="insights_hide">Nascondi i suggerimenti</string>
-    <string name="insights_none">Per ora niente da segnalare: servono un po\' più di dati.</string>
+    <string name="insights_none">Per ora niente da segnalare: servono un po' piÃ¹ di dati.</string>
     <string name="insights_muted">%1$d tipi nascosti</string>
     <string name="insights_unmute">Mostrali di nuovo</string>
     <string name="insight_dismiss">Nascondi per questo periodo</string>
-    <string name="insight_mute">Non mostrare più questo tipo</string>
-    <string name="insight_why">Perché</string>
+    <string name="insight_mute">Non mostrare piÃ¹ questo tipo</string>
+    <string name="insight_why">PerchÃ©</string>
     <string name="nature_fact">Dato</string>
     <string name="nature_hypothesis">Ipotesi</string>
     <string name="nature_suggestion">Suggerimento</string>
-    <string name="confidence_low">affidabilità bassa</string>
-    <string name="confidence_medium">affidabilità media</string>
-    <string name="confidence_high">affidabilità alta</string>
-    <string name="insight_time_up">Hai registrato il %1$d% di tempo in più rispetto al periodo prima.</string>
+    <string name="confidence_low">affidabilitÃ  bassa</string>
+    <string name="confidence_medium">affidabilitÃ  media</string>
+    <string name="confidence_high">affidabilitÃ  alta</string>
+    <string name="insight_time_up">Hai registrato il %1$d% di tempo in piÃ¹ rispetto al periodo prima.</string>
     <string name="insight_time_down">Hai registrato il %1$d% di tempo in meno rispetto al periodo prima.</string>
-    <string name="insight_best_hours">Sembra che tu ti concentri meglio tra le %1$d e le %2$d: lì cade il %3$d% del tuo Focus.</string>
-    <string name="insight_estimates_low">Le tue stime sono strette: in mediana ci metti il %1$d% in più del previsto. Prova a lasciare un margine.</string>
-    <string name="insight_estimates_high">Le tue stime sono larghe: in mediana ci metti il %1$d% in meno del previsto. Puoi pianificare qualcosa in più.</string>
+    <string name="insight_best_hours">Sembra che tu ti concentri meglio tra le %1$d e le %2$d: lÃ¬ cade il %3$d% del tuo Focus.</string>
+    <string name="insight_estimates_low">Le tue stime sono strette: in mediana ci metti il %1$d% in piÃ¹ del previsto. Prova a lasciare un margine.</string>
+    <string name="insight_estimates_high">Le tue stime sono larghe: in mediana ci metti il %1$d% in meno del previsto. Puoi pianificare qualcosa in piÃ¹.</string>
     <string name="insight_interruption_cause">Ti interrompe soprattutto: %1$s, %2$d volte su %3$d.</string>
     <string name="insight_plan_too_full">Nei giorni pianificati hai fatto il %1$d% del tempo previsto. Prova a pianificare meno.</string>
     <string name="insight_routine_slipping">%1$s: completata %2$d volte su %3$d.</string>
-    <string name="why_time">Confronto tra il tempo nel registro delle attività di questo periodo e di quello prima, sugli stessi giorni.</string>
-    <string name="why_best_hours">Calcolato su %1$d sessioni con il timer: è la fascia di due ore con più tempo di Focus. Con più dati diventa più affidabile.</string>
-    <string name="why_estimates">Calcolato su %1$d attività completate con una stima e del tempo registrato. Uso la mediana, così un caso isolato pesa poco.</string>
+    <string name="why_time">Confronto tra il tempo nel registro delle attivitÃ  di questo periodo e di quello prima, sugli stessi giorni.</string>
+    <string name="why_best_hours">Calcolato su %1$d sessioni con il timer: Ã¨ la fascia di due ore con piÃ¹ tempo di Focus. Con piÃ¹ dati diventa piÃ¹ affidabile.</string>
+    <string name="why_estimates">Calcolato su %1$d attivitÃ  completate con una stima e del tempo registrato. Uso la mediana, cosÃ¬ un caso isolato pesa poco.</string>
     <string name="why_interruption_cause">Conta le interruzioni a cui hai dato un motivo durante il timer, %1$d in questo periodo.</string>
     <string name="why_plan_too_full">Confronto tra i blocchi del Planner e il tempo registrato negli stessi %1$d giorni.</string>
     <string name="why_routine_slipping">Conta le %1$d esecuzioni finite di questa routine nel periodo.</string>
 
     <string name="legend_focus">Focus</string>
     <string name="legend_other">Altro tempo</string>
-    <string name="chart_timeline_description">Tempo registrato nel periodo, il massimo è %1$s</string>
+    <string name="chart_timeline_description">Tempo registrato nel periodo, il massimo Ã¨ %1$s</string>
     <string name="chart_heatmap_description">Tempo registrato per giorno della settimana e ora</string>
     <string name="heatmap_less">meno</string>
-    <string name="heatmap_more">più</string>
+    <string name="heatmap_more">piÃ¹</string>
 
     <string name="breakdown_all">Tutto</string>
     <string name="breakdown_back">Torna su</string>
     <string name="breakdown_no_category">Senza categoria</string>
     <string name="breakdown_no_project">Senza progetto</string>
     <string name="breakdown_sessions">%1$d sessioni</string>
-    <string name="breakdown_empty">Nessuna attività registrata nel periodo.</string>
+    <string name="breakdown_empty">Nessuna attivitÃ  registrata nel periodo.</string>
 
     <string name="focus_sessions">%1$d sessioni con il timer</string>
     <string name="focus_median">durata tipica %1$s</string>
-    <string name="focus_longest">la più lunga %1$s</string>
+    <string name="focus_longest">la piÃ¹ lunga %1$s</string>
     <string name="focus_rate">%1$s interruzioni ogni ora di Focus</string>
     <string name="focus_causes">Cause delle interruzioni</string>
     <string name="focus_outcomes">Come sono finite</string>
@@ -103,13 +103,13 @@
 
     <string name="plan_time">Pianificato %1$s, registrato %2$s in %3$d giorni</string>
     <string name="plan_realism">Hai fatto il %1$d% del tempo pianificato</string>
-    <string name="plan_tasks">Attività pianificate fatte: %1$d su %2$d</string>
+    <string name="plan_tasks">AttivitÃ  pianificate fatte: %1$d su %2$d</string>
     <string name="plan_missed">Rimaste indietro: %1$d</string>
     <string name="plan_late">Finite dopo la scadenza: %1$d</string>
-    <string name="plan_estimates">Stime: in mediana ci metti il %1$d% del previsto (%2$d attività)</string>
-    <string name="plan_overruns">Dove hai sforato di più</string>
+    <string name="plan_estimates">Stime: in mediana ci metti il %1$d% del previsto (%2$d attivitÃ )</string>
+    <string name="plan_overruns">Dove hai sforato di piÃ¹</string>
     <string name="plan_overrun_row">stimate %1$s, fatte in %2$s</string>
-    <string name="plan_none">Niente di pianificato nel periodo. Usa il Planner per confrontare piano e realtà.</string>
+    <string name="plan_none">Niente di pianificato nel periodo. Usa il Planner per confrontare piano e realtÃ .</string>
 
     <string name="routine_row">%1$d su %2$d</string>
     <string name="routine_detail">parziali %1$d, saltate %2$d</string>
@@ -126,3 +126,4 @@
     <string name="layout_preset_full">Completa</string>
     <string name="layout_preset_essential">Essenziale</string>
 </resources>
+

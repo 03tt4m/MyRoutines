@@ -21,6 +21,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.Presence
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventImportRepository
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
@@ -310,6 +311,7 @@ internal class SqlEventRepository(
                 updated_at = now,
                 origin = event.origin.name,
                 goal_id = event.goalId,
+                presence = event.presence.name,
             )
         } else {
             events.update(
@@ -331,6 +333,7 @@ internal class SqlEventRepository(
                 excludedDates = excluded,
                 origin = event.origin.name,
                 goalId = event.goalId,
+                presence = event.presence.name,
                 updatedAt = now,
                 id = id,
             )
@@ -356,8 +359,8 @@ internal class SqlEventRepository(
     private companion object {
         const val ENTITY = "calendar_event"
 
-        /** 3 adds goalId. */
-        const val PAYLOAD_VERSION = 3L
+        /** 4 adds presence. */
+        const val PAYLOAD_VERSION = 4L
         val json = Json { encodeDefaults = true }
     }
 }
@@ -394,6 +397,7 @@ internal fun Calendar_event.toDomain(): CalendarEvent =
                 .mapTo(mutableSetOf()) { LocalDate.parse(it) },
         origin = EventOrigin.fromStorage(origin),
         goalId = goal_id,
+        presence = Presence.fromStorage(presence),
     )
 
 /** A zone id from another device may be unknown here; the event then follows the local zone. */
@@ -429,6 +433,7 @@ private fun Calendar_event.toPayload() =
         version,
         origin,
         goal_id,
+        presence,
     )
 
 /** Versioned sync DTO (spec §15). */
@@ -457,4 +462,5 @@ private data class CalendarEventPayload(
     val version: Long,
     val origin: String,
     val goalId: String?,
+    val presence: String,
 )

@@ -29,6 +29,8 @@ import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
+import it.matteopinna.myroutines.database.Place
+import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.domain.details
@@ -76,6 +78,7 @@ class TaskEditorViewModel(
     projectDetails: ProjectDetailsRepository,
     fields: CustomFieldRepository,
     private val templates: TemplateRepository,
+    private val placeRepository: PlaceRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -137,6 +140,10 @@ class TaskEditorViewModel(
             val linked = current.prerequisites.map { it.taskId }.toSet()
             all.filter { it.state.isOpen && it.id != taskId && it.id !in linked }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** Places available for the task location selectors (spec §3 punto 25 Luoghi). */
+    val places: StateFlow<List<Place>> =
+        placeRepository.observeAllPlaces().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     private val _draft = MutableStateFlow<TaskDetails?>(null)
 
@@ -293,6 +300,10 @@ class TaskEditorViewModel(
 
     fun deleteChecklistItem(item: ChecklistItem) {
         viewModelScope.launch { queue.reportFailure(repository.deleteChecklistItem(item.id)) }
+    }
+
+    fun deletePlace(placeId: String) {
+        viewModelScope.launch { queue.reportFailure(placeRepository.deletePlace(placeId)) }
     }
 
     fun moveChecklistItem(item: ChecklistItem, offset: Int) {

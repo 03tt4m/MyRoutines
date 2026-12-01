@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.feature.tasks.data
+﻿package it.matteopinna.myroutines.feature.tasks.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
@@ -244,6 +244,8 @@ internal class SqlTaskRepository(
                 context = details.context?.name,
                 energy = details.energy?.name,
                 milestoneId = milestoneOf(details),
+                placeId = null,
+                nextPlaceId = null,
                 updatedAt = now(),
                 id = id,
             )
@@ -368,6 +370,8 @@ internal class SqlTaskRepository(
             project_id = details.projectId,
             category_id = details.categoryId,
             tier = details.tier.name,
+            place_id = null,
+            next_place_id = null,
         )
         if (details.context != null || details.energy != null) {
             tasks.setContextEnergy(context = details.context?.name, energy = details.energy?.name, id = id)
@@ -404,7 +408,7 @@ internal class SqlTaskRepository(
         )
     }
 
-    /** Moving a deadline that has already passed keeps the first one (spec §3 Overdue). */
+    /** Moving a deadline that has already passed keeps the first one (spec Â§3 Overdue). */
     private fun originalDueAfter(current: TaskRow, newDue: LocalDate?): String? {
         val oldDue = current.due_date ?: return current.original_due_date
         val moved = newDue?.toString() != oldDue && LocalDate.parse(oldDue) < clock.today()
@@ -479,3 +483,6 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
         energy = Energy.fromStorage(energy),
         milestoneId = milestone_id,
     )
+
+
+

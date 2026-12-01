@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.app.navigation
+﻿package it.matteopinna.myroutines.app.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List
@@ -17,6 +17,8 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.destination_calendar
+import it.matteopinna.myroutines.app.resources.destination_checklist
+import it.matteopinna.myroutines.app.resources.destination_places
 import it.matteopinna.myroutines.app.resources.destination_goals
 import it.matteopinna.myroutines.app.resources.destination_inbox
 import it.matteopinna.myroutines.app.resources.destination_menu
@@ -46,10 +48,6 @@ enum class DestinationGroup(
     TOOLS(Res.string.group_tools),
 }
 
-/**
- * Top-level sections. Same names and order on phone and computer (style guide), so whoever
- * switches device does not have to look for anything.
- */
 enum class Destination(
     val label: StringResource,
     val icon: ImageVector,
@@ -86,6 +84,8 @@ enum class Destination(
         inMobileBar = false,
     ),
     SETTINGS(Res.string.destination_settings, Icons.Rounded.Settings, DestinationGroup.TOOLS, inMobileBar = false),
+    CHECKLIST(Res.string.destination_checklist, Icons.AutoMirrored.Rounded.List, DestinationGroup.PLANNING, inMobileBar = false),
+    PLACES(Res.string.destination_places, Icons.Rounded.Home, DestinationGroup.PLANNING, inMobileBar = false),
 
     /** Phone only: lists every section, in the same order as the desktop sidebar. */
     MENU(
@@ -96,3 +96,7 @@ enum class Destination(
         onDesktop = false,
     ),
 }
+
+
+
+

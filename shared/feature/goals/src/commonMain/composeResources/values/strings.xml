@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="goals_new">Nuovo obiettivo</string>
-    <string name="goals_empty">Ancora nessun obiettivo. Creane uno e collegalo a progetti, attività o routine: i progressi arrivano da soli.</string>
+    <string name="goals_empty">Ancora nessun obiettivo. Creane uno e collegalo a progetti, attivitÃ  o routine: i progressi arrivano da soli.</string>
     <string name="today_goals">Obiettivi da seguire</string>
     <string name="goals_open">In corso</string>
     <string name="goals_closed">Chiusi</string>
@@ -9,12 +9,12 @@
 
     <string name="kind_time">Tempo</string>
     <string name="kind_frequency">Frequenza</string>
-    <string name="kind_quantity">Quantità</string>
+    <string name="kind_quantity">QuantitÃ </string>
     <string name="kind_completion">Completamento</string>
     <string name="kind_time_hint">Conta il tempo registrato sulle cose collegate.</string>
     <string name="kind_frequency_hint">Conta i giorni in cui hai fatto qualcosa di collegato.</string>
-    <string name="kind_quantity_hint">Conta le attività collegate completate e quello che aggiungi a mano.</string>
-    <string name="kind_completion_hint">Percentuale delle attività collegate già completate.</string>
+    <string name="kind_quantity_hint">Conta le attivitÃ  collegate completate e quello che aggiungi a mano.</string>
+    <string name="kind_completion_hint">Percentuale delle attivitÃ  collegate giÃ  completate.</string>
 
     <string name="period_none">Una volta</string>
     <string name="period_day">Ogni giorno</string>
@@ -58,7 +58,7 @@
     <string name="level_minimum">Minimo</string>
     <string name="level_target">Obiettivo</string>
     <string name="level_ideal">Ideale</string>
-    <string name="level_original">All\'inizio: %1$s</string>
+    <string name="level_original">All'inizio: %1$s</string>
 
     <string name="section_progress">Progressi</string>
     <string name="section_forecast">Previsione</string>
@@ -75,30 +75,30 @@
     <string name="forecast_expected">Ci arrivi verso il</string>
     <string name="forecast_never">Al ritmo attuale non ci arrivi</string>
     <string name="forecast_days">%1$d giorni passati, %2$d rimasti</string>
-    <string name="forecast_days_open">%1$d giorni dall\'inizio</string>
-    <string name="forecast_confidence">Affidabilità</string>
+    <string name="forecast_days_open">%1$d giorni dall'inizio</string>
+    <string name="forecast_confidence">AffidabilitÃ </string>
     <string name="confidence_low">bassa, pochi dati</string>
     <string name="confidence_medium">media</string>
     <string name="confidence_high">alta</string>
-    <string name="forecast_inactive">La previsione riparte quando l\'obiettivo torna attivo.</string>
+    <string name="forecast_inactive">La previsione riparte quando l'obiettivo torna attivo.</string>
 
     <string name="reason_projection">A questo ritmo arrivi a %1$s su %2$s.</string>
     <string name="reason_pace_gap">Ora vai a %1$s, ne servono %2$s.</string>
     <string name="reason_idle">Nessun progresso da %1$d giorni.</string>
     <string name="reason_hit_rate">Raggiunto in %1$d degli ultimi %2$d periodi.</string>
     <string name="reason_overdue">La scadenza era %1$s.</string>
-    <string name="reason_reached">Ce l\'hai fatta.</string>
-    <string name="reason_nothing_linked">Collega un progetto, un\'attività, una routine o una categoria, oppure aggiungi i progressi a mano.</string>
+    <string name="reason_reached">Ce l'hai fatta.</string>
+    <string name="reason_nothing_linked">Collega un progetto, un'attivitÃ , una routine o una categoria, oppure aggiungi i progressi a mano.</string>
 
     <string name="proposal_keep_pace">Per farcela servono %1$s.</string>
     <string name="proposal_lower">Abbassa a %1$s</string>
     <string name="proposal_move">Sposta la scadenza a %1$s</string>
     <string name="proposal_complete">Segna come completato</string>
     <string name="proposal_link">Collega qualcosa</string>
-    <string name="proposal_lower_title">Abbassare l\'obiettivo?</string>
+    <string name="proposal_lower_title">Abbassare l'obiettivo?</string>
     <string name="proposal_lower_text">Diventa %1$s. Quello iniziale resta nello storico e puoi rialzarlo quando vuoi.</string>
     <string name="proposal_move_title">Spostare la scadenza?</string>
-    <string name="proposal_move_text">La nuova scadenza è %1$s. Lo spostamento resta nello storico.</string>
+    <string name="proposal_move_text">La nuova scadenza Ã¨ %1$s. Lo spostamento resta nello storico.</string>
 
     <string name="trend_days">Ultimi %1$d giorni</string>
     <string name="trend_empty">Ancora nessun progresso in questo periodo.</string>
@@ -114,25 +114,25 @@
     <string name="milestone_overdue">in ritardo</string>
     <string name="milestone_due_on">entro %1$s</string>
     <string name="milestone_deleted">Tappa eliminata</string>
-    <string name="milestones_empty">Dividi l\'obiettivo in tappe per vedere i passi intermedi.</string>
+    <string name="milestones_empty">Dividi l'obiettivo in tappe per vedere i passi intermedi.</string>
     <string name="milestones_manual_only">Negli obiettivi che si ripetono le tappe si spuntano a mano.</string>
 
     <string name="link_add">Collega</string>
     <string name="link_choose">Cosa colleghi?</string>
     <string name="link_project">Progetto</string>
-    <string name="link_task">Attività</string>
+    <string name="link_task">AttivitÃ </string>
     <string name="link_routine">Routine</string>
     <string name="link_category">Categoria</string>
     <string name="link_deleted">elemento eliminato</string>
     <string name="link_remove">Scollega</string>
     <string name="link_removed">Collegamento tolto</string>
     <string name="links_empty">Niente di collegato: i progressi arrivano solo da quello che aggiungi a mano.</string>
-    <string name="link_options_empty">Non c\'è niente da collegare di questo tipo.</string>
+    <string name="link_options_empty">Non c'Ã¨ niente da collegare di questo tipo.</string>
 
     <string name="entry_add">Aggiungi progresso</string>
     <string name="entry_amount_minutes">Minuti</string>
     <string name="entry_amount_days">Giorni</string>
-    <string name="entry_amount">Quantità</string>
+    <string name="entry_amount">QuantitÃ </string>
     <string name="entry_amount_percent">Punti percentuali</string>
     <string name="entry_negative_hint">Usa un numero negativo per correggere un conteggio sbagliato.</string>
     <string name="entry_note">Nota (facoltativa)</string>
@@ -164,30 +164,30 @@
     <string name="state_reason_title">Vuoi annotare il motivo?</string>
     <string name="state_reason_hint">Motivo (facoltativo)</string>
     <string name="goal_deleted">Obiettivo eliminato</string>
-    <string name="delete_title">Eliminare l\'obiettivo?</string>
+    <string name="delete_title">Eliminare l'obiettivo?</string>
     <string name="delete_text">Spariscono anche tappe e progressi aggiunti a mano. Se vuoi conservarli, archivialo.</string>
 
     <string name="editor_title">Nome</string>
     <string name="editor_kind">Cosa misuri</string>
-    <string name="editor_kind_locked">Il tipo e la ripetizione non cambiano dopo la creazione, così lo storico resta confrontabile.</string>
+    <string name="editor_kind_locked">Il tipo e la ripetizione non cambiano dopo la creazione, cosÃ¬ lo storico resta confrontabile.</string>
     <string name="editor_period">Quando</string>
-    <string name="editor_unit">Unità (es. pagine, km)</string>
+    <string name="editor_unit">UnitÃ  (es. pagine, km)</string>
     <string name="editor_start">Inizio</string>
     <string name="editor_due">Scadenza</string>
     <string name="editor_none">Nessuna</string>
     <string name="editor_levels">Livelli</string>
-    <string name="editor_levels_hint">Il minimo è il livello sotto cui non scendere, l\'ideale quello a cui puntare se va tutto bene. Sono facoltativi.</string>
+    <string name="editor_levels_hint">Il minimo Ã¨ il livello sotto cui non scendere, l'ideale quello a cui puntare se va tutto bene. Sono facoltativi.</string>
     <string name="editor_hours">ore</string>
     <string name="editor_percent">%</string>
     <string name="editor_days">giorni</string>
-    <string name="editor_reason">Perché cambi obiettivo o scadenza? (facoltativo)</string>
+    <string name="editor_reason">PerchÃ© cambi obiettivo o scadenza? (facoltativo)</string>
     <string name="editor_color">Colore</string>
     <string name="editor_notes">Note</string>
     <string name="editor_save">Salva</string>
-    <string name="editor_error_title">Dai un nome all\'obiettivo.</string>
+    <string name="editor_error_title">Dai un nome all'obiettivo.</string>
     <string name="editor_error_target">Scrivi un obiettivo maggiore di zero.</string>
-    <string name="editor_error_levels">Il minimo va sotto l\'obiettivo e l\'ideale sopra.</string>
-    <string name="editor_error_dates">La scadenza non può venire prima dell\'inizio.</string>
+    <string name="editor_error_levels">Il minimo va sotto l'obiettivo e l'ideale sopra.</string>
+    <string name="editor_error_dates">La scadenza non puÃ² venire prima dell'inizio.</string>
     <string name="editor_error_percent">Il completamento arriva al massimo al 100%.</string>
     <string name="editor_saved">Obiettivo salvato</string>
 
@@ -202,8 +202,8 @@
     <string name="kind_outcome">Risultato misurato</string>
     <string name="kind_compound">Insieme di obiettivi</string>
     <string name="kind_consistency_hint">Conta i giorni di fila in cui fai qualcosa di collegato, o che segni a mano. Se salti un giorno si riparte da zero.</string>
-    <string name="kind_outcome_hint">Un valore che misuri tu, che può salire o scendere: peso, voto medio, percentuale. Registri le misure e l\'app calcola quanto manca.</string>
-    <string name="kind_compound_hint">Raggruppa altri obiettivi. È raggiunto quando lo sono tutti, o almeno quanti ne scegli.</string>
+    <string name="kind_outcome_hint">Un valore che misuri tu, che puÃ² salire o scendere: peso, voto medio, percentuale. Registri le misure e l'app calcola quanto manca.</string>
+    <string name="kind_compound_hint">Raggruppa altri obiettivi. Ãˆ raggiunto quando lo sono tutti, o almeno quanti ne scegli.</string>
     <string name="amount_goals">%1$s obiettivi</string>
     <string name="amount_one_goal">1 obiettivo</string>
     <string name="link_tag">Tag</string>
@@ -211,13 +211,13 @@
     <string name="entry_add_measure">Registra una misura</string>
     <string name="entry_measure_hint">Scrivi il valore misurato, non la differenza.</string>
     <string name="editor_start_value">Parti da</string>
-    <string name="editor_outcome_hint">Può anche scendere: da 80 a 75 kg vale come 5 kg da fare. La percentuale è un risultato misurato con unità %.</string>
+    <string name="editor_outcome_hint">PuÃ² anche scendere: da 80 a 75 kg vale come 5 kg da fare. La percentuale Ã¨ un risultato misurato con unitÃ  %.</string>
     <string name="editor_compound_target">Quanti ne servono</string>
     <string name="editor_compound_hint">Scrivi quanti sotto-obiettivi devono essere raggiunti: tutti, oppure almeno uno o due. I sotto-obiettivi li aggiungi creando un obiettivo e scegliendo questo in Fa parte di.</string>
     <string name="editor_parent">Fa parte di</string>
     <string name="editor_parent_none">Nessuno</string>
-    <string name="editor_error_start">Scrivi da dove parti, diverso dall\'obiettivo.</string>
-    <string name="editor_error_parent">Si può mettere solo dentro un insieme di obiettivi che non è a sua volta dentro un altro.</string>
+    <string name="editor_error_start">Scrivi da dove parti, diverso dall'obiettivo.</string>
+    <string name="editor_error_parent">Si puÃ² mettere solo dentro un insieme di obiettivi che non Ã¨ a sua volta dentro un altro.</string>
     <string name="outcome_range">Da %1$s a %2$s</string>
     <string name="outcome_measured">ultima misura %1$s</string>
     <string name="outcome_no_measure">nessuna misura ancora</string>
@@ -225,10 +225,10 @@
     <string name="subgoals_empty">Nessun sotto-obiettivo. Crea un obiettivo e scegli questo in Fa parte di.</string>
     <string name="reason_no_subgoals">Non ha ancora sotto-obiettivi.</string>
     <string name="reason_subgoals_behind">Sotto-obiettivi indietro: %1$d.</string>
-    <string name="reason_streak_broken">La serie si è interrotta: l\'ultimo giorno buono è stato %1$d giorni fa.</string>
+    <string name="reason_streak_broken">La serie si Ã¨ interrotta: l'ultimo giorno buono Ã¨ stato %1$d giorni fa.</string>
     <string name="action_customize">Personalizza la scheda</string>
     <string name="dashboard_title">Sezioni della scheda</string>
-    <string name="dashboard_hint">Valgono per tutti gli obiettivi. Progressi resta sempre in cima; una sezione che non serve a un tipo di obiettivo lì non compare.</string>
+    <string name="dashboard_hint">Valgono per tutti gli obiettivi. Progressi resta sempre in cima; una sezione che non serve a un tipo di obiettivo lÃ¬ non compare.</string>
     <string name="dashboard_preset_full">Completa</string>
     <string name="dashboard_preset_essential">Essenziale</string>
     <string name="dashboard_not_here">Non per questo obiettivo</string>
@@ -237,3 +237,4 @@
     <string name="dashboard_reset">Ripristina predefinita</string>
     <string name="section_notes">Note</string>
 </resources>
+

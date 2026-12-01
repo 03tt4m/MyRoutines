@@ -376,6 +376,17 @@ class ProjectEditorViewModel(
         }
     }
 
+    /** Creates a new category with this name and saves it. The list is refreshed via the categories flow. */
+    fun addCategory(name: String) {
+        if (name.isBlank() || isNew) return
+        viewModelScope.launch {
+            when (val outcome = labels.saveCategory(Label("", name, 0))) {
+                is Outcome.Success -> {}
+                is Outcome.Failure -> queue.reportFailure(outcome)
+            }
+        }
+    }
+
     private fun setTags(ids: Set<String>) {
         if (isNew) return
         viewModelScope.launch { queue.reportFailure(labels.setProjectTags(projectId, ids)) }

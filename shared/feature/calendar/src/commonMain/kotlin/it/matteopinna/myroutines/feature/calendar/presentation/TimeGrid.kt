@@ -54,6 +54,7 @@ import androidx.compose.ui.zIndex
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.MIN_VISIBLE_MINUTES
+import it.matteopinna.myroutines.feature.calendar.domain.Presence
 import it.matteopinna.myroutines.feature.calendar.domain.isMovable
 import it.matteopinna.myroutines.feature.calendar.domain.layoutColumns
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -327,7 +328,7 @@ private fun TimedItem(
                 translationY = offset.y
                 alpha = if (dragging) DRAG_ALPHA else 1f
             }.clip(MaterialTheme.shapes.extraSmall)
-            .background(colors.container)
+            .background(if (item.presence == Presence.ABSENT) colors.container.copy(alpha = 0.4f) else colors.container)
             .clickable { onClick(item) }
             .then(
                 if (onMove == null) {
@@ -417,6 +418,13 @@ private fun TimedItem(
             overflow = TextOverflow.Ellipsis,
             textDecoration = if (item.struckThrough) TextDecoration.LineThrough else null,
         )
+        if (item.presence == Presence.ABSENT) {
+            Text(
+                text = "Non presente",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             timeRange(item.start, item.end),
             style = MaterialTheme.typography.labelSmall,

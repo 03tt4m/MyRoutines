@@ -1,0 +1,24 @@
+-- Punto 24 sezione checklist standalone (spec §3): checklist indipendenti dalle attività,
+-- con proprie voci e stato di completamento.
+CREATE TABLE standalone_checklist (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE standalone_checklist_item (
+    id TEXT NOT NULL PRIMARY KEY,
+    checklist_id TEXT NOT NULL REFERENCES standalone_checklist(id),
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
+    position INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX standalone_checklist_item_checklist ON standalone_checklist_item(checklist_id, deleted_at, position);

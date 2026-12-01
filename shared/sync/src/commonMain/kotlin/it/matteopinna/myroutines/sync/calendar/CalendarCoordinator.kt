@@ -5,8 +5,11 @@ import app.cash.sqldelight.coroutines.mapToOne
 import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.sync.auth.SessionTokens
 import it.matteopinna.myroutines.sync.engine.SyncProblem
 import it.matteopinna.myroutines.sync.remote.CloudException
+import it.matteopinna.myroutines.sync.remote.DisabledRealtimeSyncSignal
+import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +20,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
@@ -49,6 +53,8 @@ class CalendarCoordinator internal constructor(
     private val scope: CoroutineScope,
     private val clock: Clock,
     private val logger: Logger,
+    private val auth: SessionTokens,
+    private val realtime: RealtimeSyncSignal = DisabledRealtimeSyncSignal,
 ) {
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val mutex = Mutex()
@@ -67,6 +73,16 @@ class CalendarCoordinator internal constructor(
             val email = settings.observe(KEY_ACCOUNT).first()?.takeIf { it.isNotBlank() }
             _status.update { it.copy(email = email) }
             for (request in requests) runOnce()
+        }
+        // Realtime: quando un altro dispositivo modifica il calendario, sincronizza subito anche qui.
+        scope.launch {
+            auth.account.collectLatest { account ->
+                if (account != null && realtime.enabled) {
+                    realtime.observe(account.uid).collect { _ ->
+                        request()
+                    }
+                }
+            }
         }
         scope.launch {
             database.googleCalendarQueries
@@ -158,6 +174,17 @@ class CalendarCoordinator internal constructor(
                         lastReport = report,
                     )
                 }
+                // Avvisa gli altri dispositivi che ci sono modifiche: la sync tra dispositivi è così più rapida.
+                if ((report.uploaded + report.downloaded) > 0) {
+                    val uid = auth.account.value?.uid
+                    if (uid != null) {
+                        try {
+                            realtime.publish(uid, uid)
+                        } catch (error: Exception) {
+                            logger.warn(TAG, "Realtime calendar signal failed: ${error.message}")
+                        }
+                    }
+                }
                 null
             } catch (error: CancellationException) {
                 throw error
@@ -196,7 +223,7 @@ class CalendarCoordinator internal constructor(
     private companion object {
         const val TAG = "Calendar"
         const val KEY_ACCOUNT = "google_calendar.account"
-        const val CHANGE_DEBOUNCE_MS = 3_000L
+        const val CHANGE_DEBOUNCE_MS = 1_000L
         const val PERIOD_MS = 10 * 60 * 1000L
         const val BASE_RETRY_MS = 60_000L
         const val MAX_RETRY_MS = 30 * 60 * 1000L

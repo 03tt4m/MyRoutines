@@ -317,6 +317,7 @@ private fun ProjectFields(project: Project, categories: List<Label>, viewModel: 
             name = { it.name },
             color = { it.color },
             onSelected = { category -> viewModel.update { it.copy(categoryId = category?.id) } },
+            onAdd = { viewModel.addCategory(it) },
         )
         ColorPicker(project.color) { color -> viewModel.update { it.copy(color = color) } }
         val parents by viewModel.parents.collectAsStateWithLifecycle()

@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <string name="app_name">MyRoutines</string>
 
     <string name="group_main">Principale</string>
@@ -7,7 +7,7 @@
 
     <string name="destination_today">Oggi</string>
     <string name="destination_inbox">Inbox</string>
-    <string name="destination_tasks">Attività</string>
+    <string name="destination_tasks">AttivitÃ </string>
     <string name="destination_projects">Progetti</string>
     <string name="destination_goals">Obiettivi</string>
     <string name="destination_statistics">Statistiche</string>
@@ -23,10 +23,18 @@
     <string name="capture">Annota</string>
     <string name="search">Cerca</string>
     <string name="search_shortcut">Ctrl+K</string>
+    <string name="sync_quick">Sincronizza</string>
+    <string name="sync_quick_running">Sincronizzoâ€¦</string>
+    <string name="sync_quick_done">Tutto sincronizzato</string>
+    <string name="sync_quick_offline">Sei senza rete: riprovo quando torna.</string>
+    <string name="sync_quick_quota">Il cloud gratuito Ã¨ a riposo per oggi. I dati restano qui.</string>
+    <string name="sync_quick_signed_out">La sessione Ã¨ scaduta: accedi di nuovo dalle impostazioni.</string>
+    <string name="sync_quick_server">Il cloud non risponde. Riprovo piÃ¹ tardi.</string>
+    <string name="sync_quick_local">Non sono riuscito a sincronizzare. Controlla il registro.</string>
     <string name="command_capture">Annota al volo</string>
-    <string name="command_capture_keywords">nuova attività inbox appunto</string>
+    <string name="command_capture_keywords">nuova attivitÃ  inbox appunto</string>
 
-    <string name="empty_inbox">L\'Inbox raccoglie tutto quello che annoti al volo. Lo trasformi in attività quando hai tempo.</string>
+    <string name="empty_inbox">L'Inbox raccoglie tutto quello che annoti al volo. Lo trasformi in attivitÃ  quando hai tempo.</string>
 
     <string name="settings_appearance">Aspetto</string>
     <string name="settings_theme">Tema</string>
@@ -41,40 +49,40 @@
     <string name="settings_about">Info</string>
     <string name="settings_group_sync">Accedi con Google e sincronizza tra i tuoi dispositivi.</string>
     <string name="settings_group_calendar">Collega Google Calendar e gestisci i conflitti di orario.</string>
-    <string name="settings_group_appearance">Tema, colori, densità e movimento.</string>
+    <string name="settings_group_appearance">Tema, colori, densitÃ  e movimento.</string>
     <string name="settings_group_home">Pagina iniziale e sezioni di Oggi.</string>
-    <string name="settings_group_tasks">Attività in ritardo e come gestirle.</string>
+    <string name="settings_group_tasks">AttivitÃ  in ritardo e come gestirle.</string>
     <string name="settings_group_reminders">Promemoria, suoni e ore di silenzio.</string>
     <string name="settings_group_windows">Scorciatoie, avvio col sistema e chiusura.</string>
     <string name="settings_group_labels">Categorie e tag per organizzare.</string>
-    <string name="settings_group_templates">Modelli di attività e progetti, campi su misura.</string>
+    <string name="settings_group_templates">Modelli di attivitÃ  e progetti, campi su misura.</string>
     <string name="settings_group_backup">Copie dei dati, ripristino ed esportazione.</string>
-    <string name="settings_group_diagnostics">Log e informazioni per l\'assistenza.</string>
-    <string name="settings_group_about">Versione dell\'app.</string>
+    <string name="settings_group_diagnostics">Log e informazioni per l'assistenza.</string>
+    <string name="settings_group_about">Versione dell'app.</string>
     <string name="settings_clear_search">Cancella la ricerca</string>
     <string name="settings_no_results">Nessuna impostazione corrisponde.</string>
     <string name="settings_advanced_show">Mostra le impostazioni avanzate</string>
-    <string name="settings_advanced_hint">Opzioni in più, utili quando vuoi rifinire.</string>
+    <string name="settings_advanced_hint">Opzioni in piÃ¹, utili quando vuoi rifinire.</string>
     <string name="settings_reset">Ripristina i valori predefiniti</string>
     <string name="settings_scope_device">solo questo dispositivo</string>
     <string name="settings_scope_shared">uguale su tutti i dispositivi</string>
     <string name="settings_appearance_keywords">tema colore scuro chiaro nero schermo spaziatura</string>
     <string name="settings_reduced_motion">Riduci movimento</string>
-    <string name="settings_reduced_motion_hint">Le liste non scorrono più per mettersi a posto: le righe saltano direttamente al loro posto.</string>
-    <string name="settings_accessibility_keywords">accessibilità animazioni movimento ridotto</string>
+    <string name="settings_reduced_motion_hint">Le liste non scorrono piÃ¹ per mettersi a posto: le righe saltano direttamente al loro posto.</string>
+    <string name="settings_accessibility_keywords">accessibilitÃ  animazioni movimento ridotto</string>
     <string name="shortcuts_title">Scorciatoie da tastiera</string>
     <string name="shortcuts_close">Chiudi</string>
     <string name="shortcuts_list">Ctrl+N|Annota al volo
 Ctrl+K|Cerca e comandi
-Ctrl+1 … 9|Vai alla sezione
-Ctrl+Z|Annulla l\'ultima azione
+Ctrl+1 â€¦ 9|Vai alla sezione
+Ctrl+Z|Annulla l'ultima azione
 Ctrl+/|Questo elenco
-Ctrl+A|Seleziona tutte le attività
-Canc|Elimina le attività selezionate
+Ctrl+A|Seleziona tutte le attivitÃ 
+Canc|Elimina le attivitÃ  selezionate
 Esc|Chiudi la selezione o torna indietro
-Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
-    <string name="settings_density">Densità</string>
-    <string name="settings_density_hint">Quanto spazio c\'è tra elenchi e schede.</string>
+Alt+frecce|Sposta l'evento selezionato nel calendario</string>
+    <string name="settings_density">DensitÃ </string>
+    <string name="settings_density_hint">Quanto spazio c'Ã¨ tra elenchi e schede.</string>
     <string name="settings_density_compact">Compatta</string>
     <string name="settings_density_standard">Standard</string>
     <string name="settings_density_comfortable">Comoda</string>
@@ -84,11 +92,11 @@ Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
     <string name="settings_today_sections">Sezioni di Oggi</string>
     <string name="settings_today_sections_hint">Scegli cosa vedere e in che ordine.</string>
     <string name="settings_move_up">Sposta su</string>
-    <string name="settings_move_down">Sposta giù</string>
+    <string name="settings_move_down">Sposta giÃ¹</string>
     <string name="settings_labels">Categorie e tag</string>
     <string name="settings_labels_keywords">etichette categorie tag colori</string>
     <string name="settings_templates">Modelli e campi</string>
-    <string name="settings_templates_keywords">modelli template campi personalizzati formula calcolato scelta voto attività progetti</string>
+    <string name="settings_templates_keywords">modelli template campi personalizzati formula calcolato scelta voto attivitÃ  progetti</string>
     <string name="settings_sync">Account e sincronizzazione</string>
     <string name="settings_calendar">Google Calendar</string>
     <string name="settings_calendar_keywords">google calendar calendario calendari agenda eventi appuntamenti collega scollega privacy planner occupato conflitto conflitti sovrapposizione sovrapposizioni orario orari</string>
@@ -98,11 +106,11 @@ Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
     <string name="today_section_events">Eventi</string>
     <string name="today_section_routines">Routine</string>
     <string name="today_section_goals">Obiettivi</string>
-    <string name="today_section_agenda">Attività</string>
+    <string name="today_section_agenda">AttivitÃ </string>
     <string name="settings_windows">Windows</string>
     <string name="settings_windows_keywords">scorciatoie tasti globali avvio sistema chiusura tray mini finestra annota timer</string>
     <string name="windows_shortcuts">Scorciatoie globali</string>
-    <string name="windows_shortcuts_hint">Funzionano anche con MyRoutines in secondo piano. Servono Ctrl, Alt o Win più un tasto.</string>
+    <string name="windows_shortcuts_hint">Funzionano anche con MyRoutines in secondo piano. Servono Ctrl, Alt o Win piÃ¹ un tasto.</string>
     <string name="windows_shortcuts_reset">Scorciatoie predefinite</string>
     <string name="windows_shortcut_capture">Annota al volo</string>
     <string name="windows_shortcut_timer">Timer</string>
@@ -110,10 +118,10 @@ Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
     <string name="windows_shortcut_today">Oggi</string>
     <string name="windows_shortcut_planner">Planner</string>
     <string name="windows_shortcut_palette">Cerca e comandi</string>
-    <string name="windows_shortcut_press">Premi i tasti…</string>
-    <string name="windows_shortcut_taken">Un altro programma usa già questa combinazione. Scegline un\'altra.</string>
+    <string name="windows_shortcut_press">Premi i tastiâ€¦</string>
+    <string name="windows_shortcut_taken">Un altro programma usa giÃ  questa combinazione. Scegline un'altra.</string>
     <string name="windows_shortcut_unavailable">Le scorciatoie globali non sono disponibili.</string>
-    <string name="windows_shortcut_duplicate">Questa combinazione è già usata da «%1$s».</string>
+    <string name="windows_shortcut_duplicate">Questa combinazione Ã¨ giÃ  usata da Â«%1$sÂ».</string>
     <string name="windows_shortcut_invalid">Serve almeno Ctrl, Alt o Win insieme a una lettera, un numero, F1-F12 o Spazio.</string>
     <string name="windows_startup">Avvio con Windows</string>
     <string name="windows_startup_hint">Cosa succede quando accendi il PC.</string>
@@ -123,48 +131,55 @@ Alt+frecce|Sposta l\'evento selezionato nel calendario</string>
     <string name="windows_close">Pulsante di chiusura</string>
     <string name="windows_close_hint">Nel tray il timer e le scorciatoie restano attivi.</string>
     <string name="windows_close_tray">Resta nel tray</string>
-    <string name="windows_close_exit">Chiudi l\'app</string>
+    <string name="windows_close_exit">Chiudi l'app</string>
     <string name="windows_mini">Mini finestra</string>
-    <string name="windows_mini_hint">Annota e timer si aprono in una finestrella sopra le altre, senza portare in primo piano l\'app.</string>
+    <string name="windows_mini_hint">Annota e timer si aprono in una finestrella sopra le altre, senza portare in primo piano l'app.</string>
     <string name="settings_version">Versione %1$s</string>
     <string name="ok">Ok</string>
     <string name="cancel">Annulla</string>
 
     <string name="diagnostics_title">Diagnostica</string>
-    <string name="diagnostics_hint">Se qualcosa non va, salva il registro dell\'app e allegalo quando chiedi aiuto. Contiene versioni, orari ed errori, non i tuoi dati. L\'app non lo manda a nessuno.</string>
+    <string name="diagnostics_hint">Se qualcosa non va, salva il registro dell'app e allegalo quando chiedi aiuto. Contiene versioni, orari ed errori, non i tuoi dati. L'app non lo manda a nessuno.</string>
     <string name="diagnostics_export">Esporta diagnostica</string>
     <string name="diagnostics_done">Diagnostica salvata</string>
     <string name="settings_diagnostics_keywords">diagnostica registro log errori problemi aiuto supporto</string>
     <string name="backup_title">Backup e esportazione</string>
-    <string name="backup_auto_hint">Ogni giorno l\'app salva da sola una copia dei tuoi dati e tiene le più recenti. Prima di un aggiornamento che cambia il database ne fa una in più.</string>
+    <string name="backup_auto_hint">Ogni giorno l'app salva da sola una copia dei tuoi dati e tiene le piÃ¹ recenti. Prima di un aggiornamento che cambia il database ne fa una in piÃ¹.</string>
     <string name="backup_save_file">Salva un backup su file</string>
-    <string name="backup_in_app">Salva una copia nell\'app</string>
+    <string name="backup_in_app">Salva una copia nell'app</string>
     <string name="backup_choose_file">Ripristina da file</string>
-    <string name="backup_restore_from_app">Copie salvate nell\'app</string>
+    <string name="backup_restore_from_app">Copie salvate nell'app</string>
     <string name="backup_restore">Ripristina</string>
     <string name="backup_kind_manual">Fatta da te</string>
     <string name="backup_kind_automatic">Automatica</string>
     <string name="backup_kind_pre_migration">Prima di un aggiornamento</string>
     <string name="backup_kind_pre_restore">Prima di un ripristino</string>
     <string name="backup_done">Fatto.</string>
-    <string name="backup_failed">Non è andata a buon fine. I tuoi dati non sono stati toccati.</string>
+    <string name="backup_failed">Non Ã¨ andata a buon fine. I tuoi dati non sono stati toccati.</string>
     <string name="backup_restored">Dati ripristinati.</string>
     <string name="backup_restore_title">Ripristinare il backup del %1$s?</string>
     <string name="backup_restore_totals">%1$d righe in %2$d elenchi.</string>
     <string name="backup_restore_other_device">Questo backup arriva da un altro dispositivo.</string>
-    <string name="backup_restore_safety">Tutti i dati di adesso vengono sostituiti. Prima ne salvo una copia nell\'app, così puoi tornare indietro.</string>
+    <string name="backup_restore_safety">Tutti i dati di adesso vengono sostituiti. Prima ne salvo una copia nell'app, cosÃ¬ puoi tornare indietro.</string>
     <string name="backup_restore_confirm">Ripristina</string>
     <string name="backup_reject_title">Backup non utilizzabile</string>
-    <string name="backup_reject_not_a_backup">Il file non è un backup di MyRoutines.</string>
-    <string name="backup_reject_damaged">Il file è danneggiato o è stato modificato. Non lo uso: i tuoi dati restano com\'erano.</string>
-    <string name="backup_reject_newer">Il backup viene da una versione più recente dell\'app. Aggiorna l\'app e riprova.</string>
-    <string name="backup_reject_inconsistent">I dati nel file sono incoerenti. Non lo uso: i tuoi dati restano com\'erano.</string>
+    <string name="backup_reject_not_a_backup">Il file non Ã¨ un backup di MyRoutines.</string>
+    <string name="backup_reject_damaged">Il file Ã¨ danneggiato o Ã¨ stato modificato. Non lo uso: i tuoi dati restano com'erano.</string>
+    <string name="backup_reject_newer">Il backup viene da una versione piÃ¹ recente dell'app. Aggiorna l'app e riprova.</string>
+    <string name="backup_reject_inconsistent">I dati nel file sono incoerenti. Non lo uso: i tuoi dati restano com'erano.</string>
     <string name="backup_csv">Esporta in CSV</string>
     <string name="backup_csv_hint">Scegli cosa esportare. Il file si apre direttamente in Excel. Le voci eliminate non sono incluse.</string>
     <string name="backup_csv_all">Seleziona tutto</string>
     <string name="backup_csv_export">Esporta</string>
     <string name="settings_reminders">Promemoria e notifiche</string>
     <string name="settings_reminders_keywords">promemoria notifiche avvisi ore di silenzio non disturbare rinvio sveglia allarme</string>
-    <string name="settings_overdue">Attività in ritardo</string>
-    <string name="settings_overdue_keywords">ritardo scadenza scadute in ritardo spostare riprogrammare rimandare attività</string>
+    <string name="settings_overdue">AttivitÃ  in ritardo</string>
+    <string name="settings_overdue_keywords">ritardo scadenza scadute in ritardo spostare riprogrammare rimandare attivitÃ </string>
+    <string name="sync_session_expired">La sessione Google è scaduta. Accedi di nuovo per sincronizzare.</string>
+    <string name="destination_checklist">Checklist</string>
+    <string name="destination_places">Luoghi</string>
 </resources>
+
+
+
+

@@ -36,6 +36,10 @@ data class Task(
     val energy: Energy? = null,
     /** The milestone of its project the task counts for (spec §3 Projects); null when none. */
     val milestoneId: String? = null,
+    /** Where the task takes place (spec §3 punto 25 Luoghi). */
+    val placeId: String? = null,
+    /** Where to go after this task (spec §3 punto 25 Luoghi). */
+    val nextPlaceId: String? = null,
 ) {
     val isCompleted: Boolean get() = state == TaskState.COMPLETED
     val isRecurring: Boolean get() = recurrenceId != null
@@ -98,6 +102,10 @@ data class TaskDetails(
     val energy: Energy? = null,
     /** Kept only when it is a milestone of [projectId]. */
     val milestoneId: String? = null,
+    /** Where the task takes place (spec §3 punto 25 Luoghi). */
+    val placeId: String? = null,
+    /** Where to go after this task (spec §3 punto 25 Luoghi). */
+    val nextPlaceId: String? = null,
 )
 
 fun Task.details() =
@@ -116,4 +124,6 @@ fun Task.details() =
         context,
         energy,
         milestoneId,
+        placeId,
+        nextPlaceId,
     )

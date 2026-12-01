@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.ConflictConfirmationPol
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.Presence
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
@@ -225,6 +226,8 @@ class EventEditorViewModel(
                 goalId = if (kind == EventKind.BLOCK) it.goalId else null,
             )
         }
+
+    fun setPresence(presence: Presence) = update { it.copy(presence = presence) }
 
     /** A block takes the task's title when it has none yet. */
     fun setTask(

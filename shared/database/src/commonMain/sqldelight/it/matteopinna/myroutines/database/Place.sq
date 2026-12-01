@@ -1,0 +1,27 @@
+-- Luoghi fisici (spec §3 punto 25): casa, ufficio, palestra, ecc.
+CREATE TABLE place (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    address TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX place_active ON place(deleted_at, title);
+
+selectAll:
+SELECT * FROM place WHERE deleted_at IS NULL ORDER BY title;
+
+selectById:
+SELECT * FROM place WHERE id = ?;
+
+insert:
+INSERT INTO place(id, title, address, created_at, updated_at) VALUES (?, ?, ?, ?, ?);
+
+update:
+UPDATE place SET title = :title, address = :address, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setDeleted:
+UPDATE place SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

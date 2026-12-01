@@ -51,6 +51,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.Presence
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.close
@@ -318,6 +319,7 @@ private fun DetailFields(event: CalendarEvent, viewModel: EventEditorViewModel) 
             LabelColorPicker(stringResource(Res.string.event_color), event.color) { color ->
                 viewModel.update { it.copy(color = color) }
             }
+            PresenceSelector(event.presence, viewModel::setPresence)
         }
     }
 
@@ -357,6 +359,25 @@ private fun KindSelector(kind: EventKind, onSelected: (EventKind) -> Unit) {
                 selected = option == kind,
                 onClick = { onSelected(option) },
                 label = { Text(stringResource(option.label())) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PresenceSelector(presence: Presence, onSelected: (Presence) -> Unit) {
+    Text(text = "Partecipi", style = MaterialTheme.typography.bodyLarge)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        Presence.entries.forEach { option ->
+            val label = when (option) {
+                Presence.PRESENT -> "Presente"
+                Presence.ABSENT -> "Non presente"
+                Presence.UNSURE -> "Non sicuro"
+            }
+            FilterChip(
+                selected = option == presence,
+                onClick = { onSelected(option) },
+                label = { Text(label) },
             )
         }
     }

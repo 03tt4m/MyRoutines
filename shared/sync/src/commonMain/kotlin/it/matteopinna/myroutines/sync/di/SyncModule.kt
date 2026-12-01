@@ -68,6 +68,8 @@ val syncModule =
                 CoroutineScope(SupervisorJob() + Dispatchers.Default),
                 get(),
                 get(),
+                get(),
+                get(),
             )
         }
         single { GoogleCalendarSettingsStore(get(), get(), get()) }

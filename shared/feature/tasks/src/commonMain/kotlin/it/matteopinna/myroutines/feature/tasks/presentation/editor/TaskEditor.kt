@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.feature.tasks.presentation.editor
+﻿package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -85,6 +85,7 @@ fun TaskEditor(
     val viewModel = koinViewModel<TaskEditorViewModel>(key = "task-editor-$taskId") { parametersOf(taskId) }
     val task by viewModel.task.collectAsStateWithLifecycle()
     val draft by viewModel.draft.collectAsStateWithLifecycle()
+    val places by viewModel.places.collectAsStateWithLifecycle()
     val checklist by viewModel.checklist.collectAsStateWithLifecycle()
     val subtasks by viewModel.subtasks.collectAsStateWithLifecycle()
     val rule by viewModel.rule.collectAsStateWithLifecycle()
@@ -169,8 +170,19 @@ fun TaskEditor(
             )
         }
 
-        EditorCard {
-            DateRow(
+		EditorCard {
+			PlaceSelector(
+				places = places,
+				currentPlaceId = current.placeId,
+				currentNextPlaceId = current.nextPlaceId,
+				onPlaceChanged = { update(current.copy(placeId = it)) },
+				onNextPlaceChanged = { update(current.copy(nextPlaceId = it)) },
+				onDeletePlace = { viewModel.deletePlace(it) },
+			)
+		}
+
+		EditorCard {
+			DateRow(
                 label = stringResource(Res.string.editor_due),
                 date = current.dueDate,
                 today = viewModel.today,
@@ -351,3 +363,6 @@ internal fun SwitchRow(title: String, hint: String?, checked: Boolean, onChecked
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
+
+
+

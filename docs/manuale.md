@@ -530,7 +530,9 @@ Funzioni solo Windows. Le opzioni si impostano in Impostazioni > Windows.
 - Tray: l'icona nell'area di notifica. Il menu ha Apri MyRoutines, Annota al volo, Esci. Con l'icona nel tray, il timer e le scorciatoie restano attivi anche con la finestra chiusa.
 - Chiusura: Impostazioni > Windows > Pulsante di chiusura. Con Resta nel tray la X nasconde l'app e una notifica ricorda che resta nel tray; per chiuderla davvero usa Esci dal menu del tray.
 - Avvio con Windows: Impostazioni > Windows > Avvio con Windows.
+- Una sola istanza: se l'app è già aperta, un secondo avvio non apre una copia ma riporta in primo piano la finestra esistente, anche se era minimizzata o nascosta nel tray.
 - Mini finestra: una finestrella sempre sopra le altre per annotare e usare il timer, senza portare in primo piano l'app.
+- Sincronizzazione rapida: nella barra laterale c'è il pulsante Sincronizza. Parte subito una sincronizzazione e il pulsante dice com'è finita (tutto sincronizzato, senza rete, quota del giorno esaurita, sessione scaduta, cloud non raggiungibile, errore). Per i dettagli resta Impostazioni > Account e sincronizzazione.
 - Scorciatoie globali di serie (si cambiano in Impostazioni > Windows > Scorciatoie globali):
 
 | Combinazione | Azione |

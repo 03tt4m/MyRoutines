@@ -1,0 +1,24 @@
+-- Checklist standalone (spec §3 punto 24): elenco di cose da fare indipendente dalle attività.
+CREATE TABLE standalone_checklist (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+selectAll:
+SELECT * FROM standalone_checklist WHERE deleted_at IS NULL ORDER BY title;
+
+selectById:
+SELECT * FROM standalone_checklist WHERE id = ?;
+
+insert:
+INSERT INTO standalone_checklist(id, title, created_at, updated_at) VALUES (?, ?, ?, ?);
+
+update:
+UPDATE standalone_checklist SET title = :title, updated_at = :updated_at, version = version + 1 WHERE id = :id;
+
+setDeleted:
+UPDATE standalone_checklist SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

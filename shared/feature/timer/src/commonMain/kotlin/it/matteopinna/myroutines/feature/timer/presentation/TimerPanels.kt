@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -245,7 +246,18 @@ internal fun ActiveTimerCard(
                 }
             }
             if (onFocus != null) {
-                TextButton(onClick = onFocus) { Text(stringResource(Res.string.focus_open)) }
+                Button(
+                    onClick = onFocus,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.focus_open),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
             }
             TextButton(onClick = onDiscard) { Text(stringResource(Res.string.discard)) }
         }

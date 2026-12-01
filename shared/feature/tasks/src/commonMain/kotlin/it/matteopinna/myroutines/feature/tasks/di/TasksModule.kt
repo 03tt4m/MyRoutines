@@ -33,6 +33,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.OverdueRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
+import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureViewModel
@@ -94,6 +95,6 @@ val tasksModule =
             ProjectEditorViewModel(projectId, get(), get(), get(), get(), get(), get(), get(), get(), get())
         }
         viewModel { (taskId: String) ->
-            TaskEditorViewModel(taskId, get(), get(), get(), get(), get(), get(), get(), get(), get())
+            TaskEditorViewModel(taskId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
         }
     }
