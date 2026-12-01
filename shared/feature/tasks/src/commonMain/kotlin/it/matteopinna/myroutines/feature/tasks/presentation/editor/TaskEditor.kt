@@ -1,14 +1,18 @@
 ﻿package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +21,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -37,17 +42,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import it.matteopinna.myroutines.feature.tasks.resources.close
 import it.matteopinna.myroutines.feature.tasks.resources.due_original
 import it.matteopinna.myroutines.feature.tasks.resources.editor_asap
@@ -63,6 +71,12 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_planned
 import it.matteopinna.myroutines.feature.tasks.resources.editor_start_timer
 import it.matteopinna.myroutines.feature.tasks.resources.editor_title
 import it.matteopinna.myroutines.feature.tasks.resources.more_actions
+import it.matteopinna.myroutines.feature.tasks.resources.task_make_independent
+import it.matteopinna.myroutines.feature.tasks.resources.task_move_under
+import it.matteopinna.myroutines.feature.tasks.resources.task_move_under_empty
+import it.matteopinna.myroutines.feature.tasks.resources.task_move_under_hint
+import it.matteopinna.myroutines.feature.tasks.resources.task_move_under_search
+import it.matteopinna.myroutines.feature.tasks.resources.task_move_under_title
 import it.matteopinna.myroutines.feature.tasks.resources.template_save
 import it.matteopinna.myroutines.feature.tasks.resources.template_save_task_hint
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
@@ -93,11 +107,13 @@ fun TaskEditor(
     val tree by viewModel.tree.collectAsStateWithLifecycle()
     val customFields by viewModel.customFields.collectAsStateWithLifecycle()
     val candidates by viewModel.prerequisiteCandidates.collectAsStateWithLifecycle()
+    val parentCandidates by viewModel.parentCandidates.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
     DisposableEffect(viewModel) { onDispose { viewModel.flush() } }
 
     var savingTemplate by rememberSaveable { mutableStateOf(false) }
+    var pickingParent by rememberSaveable { mutableStateOf(false) }
     val current = draft ?: return
     val loadedTask = task ?: return
     val spacing = AppTheme.spacing
@@ -126,7 +142,19 @@ fun TaskEditor(
             IconButton(onClick = { viewModel.delete(onDeleted = onClose) }) {
                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.editor_delete))
             }
-            MoreMenu(stringResource(Res.string.template_save)) { savingTemplate = true }
+            MoreMenu(
+                stringResource(Res.string.template_save),
+                onSelect = { savingTemplate = true },
+                extraItems =
+                    buildList {
+                        if (loadedTask.parentId != null) {
+                            add(stringResource(Res.string.task_make_independent) to { viewModel.makeIndependent() })
+                        }
+                        if (loadedTask.parentId == null && subtasks.isEmpty()) {
+                            add(stringResource(Res.string.task_move_under) to { pickingParent = true })
+                        }
+                    },
+            )
         }
         if (savingTemplate) {
             TemplateNameDialog(
@@ -137,6 +165,17 @@ fun TaskEditor(
                 onConfirm = { name, description ->
                     savingTemplate = false
                     viewModel.saveAsTemplate(name, description)
+                },
+            )
+        }
+        if (pickingParent) {
+            ParentPickerDialog(
+                candidates = parentCandidates,
+                hint = stringResource(Res.string.task_move_under_hint),
+                onDismiss = { pickingParent = false },
+                onPick = { parent ->
+                    pickingParent = false
+                    viewModel.moveUnder(parent.id)
                 },
             )
         }
@@ -319,7 +358,11 @@ fun TaskEditor(
 
 /** A "more" button with one action, for actions used rarely (Salva come modello). */
 @Composable
-internal fun MoreMenu(label: String, onSelect: () -> Unit) {
+internal fun MoreMenu(
+    label: String,
+    onSelect: () -> Unit,
+    extraItems: List<Pair<String, () -> Unit>> = emptyList(),
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
@@ -330,8 +373,67 @@ internal fun MoreMenu(label: String, onSelect: () -> Unit) {
                 open = false
                 onSelect()
             })
+            extraItems.forEach { (itemLabel, action) ->
+                DropdownMenuItem(text = { Text(itemLabel) }, onClick = {
+                    open = false
+                    action()
+                })
+            }
         }
     }
+}
+
+/** Searchable list of open top-level tasks to move this task under. */
+@Composable
+private fun ParentPickerDialog(
+    candidates: List<Task>,
+    hint: String,
+    onDismiss: () -> Unit,
+    onPick: (Task) -> Unit,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val shown = candidates.filter { it.title.contains(query.trim(), ignoreCase = true) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.task_move_under_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(Res.string.task_move_under_search)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (shown.isEmpty()) {
+                    Text(
+                        stringResource(Res.string.task_move_under_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        items(shown, key = { it.id }) { task ->
+                            Text(
+                                task.title,
+                                style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth().clickable { onPick(task) }.padding(vertical = 12.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
 }
 
 @Composable

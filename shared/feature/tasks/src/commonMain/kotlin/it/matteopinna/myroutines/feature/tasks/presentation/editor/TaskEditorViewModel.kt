@@ -141,6 +141,13 @@ class TaskEditorViewModel(
             all.filter { it.state.isOpen && it.id != taskId && it.id !in linked }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
+    /** Open top-level tasks this one could be moved under: not itself and not its descendants. */
+    val parentCandidates: StateFlow<List<Task>> =
+        combine(repository.observeTopLevel(), subtasks) { all, children ->
+            val descendants = children.map { it.id }.toSet()
+            all.filter { it.state.isOpen && it.id != taskId && it.id !in descendants }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
     /** Places available for the task location selectors (spec §3 punto 25 Luoghi). */
     val places: StateFlow<List<Place>> =
         placeRepository.observeAllPlaces().stateIn(
@@ -288,6 +295,16 @@ class TaskEditorViewModel(
     fun delete(onDeleted: () -> Unit) {
         task.value?.let(actions::delete)
         onDeleted()
+    }
+
+    /** Makes this task top-level (only shown for subtasks). */
+    fun makeIndependent() {
+        task.value?.let(actions::makeIndependent)
+    }
+
+    /** Moves this task under [newParentId] (only shown for tasks without children). */
+    fun moveUnder(newParentId: String) {
+        task.value?.let { actions.moveUnder(it, newParentId) }
     }
 
     fun addChecklistItem(title: String) {

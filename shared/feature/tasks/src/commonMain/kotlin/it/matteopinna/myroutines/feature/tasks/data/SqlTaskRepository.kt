@@ -253,6 +253,38 @@ internal class SqlTaskRepository(
         }
     }
 
+    override suspend fun setParent(id: String, parentId: String?): Outcome<Unit> {
+        // A task cannot be its own parent, and there is only one level of subtasks.
+        if (parentId == id) return cycleFailure()
+        val current = tasks.selectById(id).executeAsOneOrNull() ?: return Outcome.Success(Unit)
+        if (current.deleted_at != null) return Outcome.Success(Unit)
+        // The new parent must exist, be open and not already a subtask (one level only).
+        if (parentId != null) {
+            val parent = tasks.selectById(parentId).executeAsOneOrNull()
+            if (parent == null || parent.deleted_at != null) return Outcome.Success(Unit)
+            if (parent.parent_id != null) return cycleFailure()
+            // A parent cannot be a descendant of the task: walk up from the parent to the root.
+            var cursor: String? = parentId
+            while (cursor != null) {
+                if (cursor == id) return cycleFailure()
+                cursor = tasks.selectById(cursor).executeAsOneOrNull()?.parent_id
+            }
+        }
+        return writing {
+            tasks.setParent(parentId = parentId, updatedAt = now(), id = id)
+            recordTask(id)
+        }
+    }
+
+    private fun cycleFailure(): Outcome.Failure =
+        Outcome.Failure(
+            AppError.Validation(
+                "parentId",
+                "Cannot move a task under itself or a descendant",
+                AppError.Validation.Reason.CYCLE,
+            ),
+        )
+
     override suspend fun setState(id: String, state: TaskState, reason: String?): Outcome<Unit> {
         val outcome =
             writing {

@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_completed
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_deleted
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_moved
+import it.matteopinna.myroutines.feature.tasks.resources.tasks_parent_changed
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_rescheduled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -137,6 +138,42 @@ internal class TaskActions(
             val outcome = repository.delete(task.id)
             if (outcome is Outcome.Success) {
                 queue.send(UserMessage(Res.string.tasks_deleted, undo = { restore(task.id) }))
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    /** Makes a subtask a top-level task; undo puts it back under its old parent. */
+    fun makeIndependent(task: Task) {
+        val previous = task.parentId
+        scope.launch {
+            val outcome = repository.setParent(task.id, null)
+            if (outcome is Outcome.Success) {
+                queue.send(
+                    UserMessage(
+                        Res.string.tasks_parent_changed,
+                        undo = { scope.launch { queue.reportFailure(repository.setParent(task.id, previous)) } },
+                    ),
+                )
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    /** Moves a task under [newParentId]; undo puts it back under its old parent. */
+    fun moveUnder(task: Task, newParentId: String) {
+        val previous = task.parentId
+        scope.launch {
+            val outcome = repository.setParent(task.id, newParentId)
+            if (outcome is Outcome.Success) {
+                queue.send(
+                    UserMessage(
+                        Res.string.tasks_parent_changed,
+                        undo = { scope.launch { queue.reportFailure(repository.setParent(task.id, previous)) } },
+                    ),
+                )
             } else {
                 queue.reportFailure(outcome)
             }

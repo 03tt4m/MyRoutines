@@ -163,6 +163,10 @@ WHERE t.deleted_at IS NULL AND t.state IN ('TODO', 'PLANNED', 'IN_PROGRESS')
 setPlannedDate:
 UPDATE task SET planned_date = :plannedDate, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 
+-- Moves a task under a new parent (or makes it top-level with NULL), keeping identity, history and checklist.
+setParent:
+UPDATE task SET parent_id = :parentId, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
 -- What the daily review looks at: tasks planned or due on :day, completed during it, or with a Planner block
 -- that day, with all the time the ledger has for each.
 selectForReview:
