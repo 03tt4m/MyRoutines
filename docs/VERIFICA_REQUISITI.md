@@ -373,9 +373,29 @@ Per ogni voce "Diverso" e per le lacune che toccano una scelta di prodotto. **Sp
 | S14 | Stati personalizzati delle attività (§3) | Spec (Advanced) | Toccano sync, filtri e Planner; i dieci stati di default coprono l'uso attuale. |
 | S15 | ADR 0010 "proposto" pur essendo su main; due ADR 0005 | Doc | Segnare 0010 come accettato e annotare il doppio 0005. |
 
+## Decisioni di Matteo (2026-12-01)
+
+Gli scostamenti puramente tecnici (S1 sync per riga, S4 moduli) restano come sono, senza modifiche alla spec.
+
+| # | Decisione | Seguito |
+|---|---|---|
+| S2 | L'Inbox resta un'entità separata. La conversione in attività deve aprire la pagina dell'attività | Task di codice; da chiarire con Matteo (messaggio troncato) |
+| S3 | Google Tasks va reintegrato, bidirezionale: import e classificazione dei task, attività inviate come task, gestione delle diverse liste | Nuovo ADR che sostituisce lo 0013, poi task di codice |
+| S5 | Rinominare "Rimuovi dalla lista" e mostrare la data dell'ultima sincronizzazione di ogni dispositivo | Task di codice, piccola |
+| S6 | Priorità bassa. Utile Duplica con nuove date e parametri; i modelli restano | Task di codice, più avanti |
+| S7 | Altre lingue in una release successiva | Spec: lingue dopo l'italiano |
+| S9 | Più automazione nel Planner, eventualmente con un modello di IA (circa 200 chiamate al giorno) | ADR su costo zero, privacy e chiavi prima del codice |
+| S10 | Cestino necessario | Task di codice, priorità alta |
+| S11 | Importante ma non prioritario | Più avanti |
+| S12 | Da spiegare meglio | In attesa |
+| S13 | Backup su Google Drive; export selettivi ICS, Excel e PDF in release successive | Task di codice (Drive), poi export |
+| S14 | Al posto degli stati personalizzati, campi personalizzati | Già presenti (step 5d); verificare con Matteo cosa manca |
+| S8 | Proposta da fare a Matteo | In attesa |
+| S15 | Corretto: ADR 0010 accettato, nota sul doppio 0005 | Fatto in questa PR |
+
 ## Prossimi passi
 
-1. Matteo sceglie Spec o Codice per S1–S15.
-2. Le scelte Spec diventano una PR che aggiorna la spec e la mappa di implementazione.
-3. Le scelte Codice entrano nel registro come task con criteri di accettazione, una alla volta.
+1. Chiarire S2, S8, S12 e S14 con Matteo.
+2. Aggiornare spec e mappa di implementazione con le decisioni (S3, S5, S7, S9, S13).
+3. Le task di codice entrano nel registro una alla volta, partendo dal Cestino (S10).
 4. Dopo il merge della PR #144, collegare questo documento da `docs/README.md`.

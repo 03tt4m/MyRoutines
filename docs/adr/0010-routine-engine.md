@@ -1,6 +1,6 @@
 # ADR 0010: Motore delle routine (step 4b)
 
-Stato: proposto (2026-11-28, in attesa dell'ok di Matteo con la PR dello step 4b)
+Stato: accettato (2026-11-28, integrato su main con la PR #88)
 
 ## Contesto
 

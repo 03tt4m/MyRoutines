@@ -2,6 +2,8 @@
 
 Stato: accettato (2026-11-26)
 
+Nota sul numero: 0005 è usato anche da `0005-notifications.md` per un errore di numerazione. I due file restano così per non rompere i riferimenti già presenti; il prossimo ADR è il 0014.
+
 ## Decisione
 
 - Scorciatoie globali con `RegisterHotKey` di `user32.dll`, chiamata tramite JNA (`net.java.dev.jna:jna`, Apache-2.0/LGPL, solo in `apps/desktop`). Approvata da Matteo il 2026-11-26. Se user32 non si carica, l'app funziona senza scorciatoie e le impostazioni lo dicono.
