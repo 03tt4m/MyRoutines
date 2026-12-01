@@ -26,6 +26,7 @@ import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerVi
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsViewModel
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -52,6 +53,7 @@ val calendarModule =
         viewModelOf(::WeekPlanViewModel)
         viewModelOf(::TodayEventsViewModel)
         viewModelOf(::ConflictConfirmationSettingsViewModel)
+        viewModelOf(::PlannerSettingsViewModel)
         viewModel { (eventId: String, occurrence: String, newStart: String) ->
             EventEditorViewModel(
                 eventId = eventId,

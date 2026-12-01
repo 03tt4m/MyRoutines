@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
+import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.review.LoggedActivity
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewKind
@@ -107,6 +108,11 @@ interface PlannerSource {
 
     /** Moves each task to its day: planned then and, unless the deadline is hard, due then. */
     suspend fun reschedule(moves: Map<String, LocalDate>): Outcome<Unit>
+
+    /** Score weights for the Planner (device-local, like availability). */
+    fun observeWeights(): Flow<ScoreWeights>
+
+    suspend fun setWeights(weights: ScoreWeights)
 }
 
 /** Daily review and weekly planning: what happened, the saved reviews, and moving tasks between days. */

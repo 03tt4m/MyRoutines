@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerScoring
+import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.review.DayLoad
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
@@ -138,14 +139,17 @@ class WeekPlanViewModel(
             }
         }
 
+    private val weights: Flow<ScoreWeights> = source.observeWeights()
+
     val state: StateFlow<WeekPlanUiState?> =
-        combine(weekData, source.observeCandidates(), proposal) { data, candidates, proposed ->
-            build(data, candidates, proposed)
+        combine(weekData, source.observeCandidates(), weights, proposal) { data, candidates, weights, proposed ->
+            build(data, candidates, weights, proposed)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     private fun build(
         data: WeekData,
         candidates: List<Candidate>,
+        weights: ScoreWeights,
         proposed: Map<String, LocalDate>,
     ): WeekPlanUiState {
         val zone = zone
@@ -158,7 +162,7 @@ class WeekPlanViewModel(
         val commitments =
             data.events.filter { it.origin != EventOrigin.PLANNER }.flatMap { it.toItems(start, end, zone) } +
                 data.items
-        val scored = candidates.associate { it.id to PlannerScoring.score(it, scoreDay) }
+        val scored = candidates.associate { it.id to PlannerScoring.score(it, scoreDay, weights = weights) }
         val days =
             (0 until DAYS_IN_WEEK).map { offset ->
                 val day = start.plus(offset, DateTimeUnit.DAY)

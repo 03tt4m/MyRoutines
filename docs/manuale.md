@@ -137,6 +137,15 @@ Comandi principali:
 - Metti nel calendario trasforma il piano in blocchi del calendario. Se è già stato fatto lo stato diventa Già nel calendario.
 - Un giorno passato non si ripianifica: il piano resta com'era.
 
+### Stile del punteggio
+
+In Impostazioni > Planner scegli quanto pesa ogni gruppo di fattori nel punteggio che ordina le attività. Tre stili pronti:
+- Bilanciato (predefinito): ogni fattore vale come sempre.
+- Prima le scadenze: le scadenze pesano di più (150%), gli obiettivi meno (60%).
+- Prima gli obiettivi: gli obiettivi pesano di più (200%), le scadenze meno (80%).
+
+In Avanzate puoi regolare quattro cursori, uno per gruppo (Scadenze, Priorità, Obiettivi, Contesto ed energia), da 0% a 200% a passi di 10%. Scegliere uno stile imposta i cursori; muovere un cursore porta lo stile a Personalizzato. Il pulsante Perché nel Planner mostra i punti pesati di ogni fattore.
+
 Contesto ed energia: se hai indicato come stai e dove sei, le attività che si fanno in uno dei posti scelti salgono di 10 punti (Si fa dove sei), quelle per un altro posto scendono di 30 (Si fa altrove) ma restano nella lista. Un'attività che chiede la stessa energia che hai sale di 10 (Adatta alla tua energia); una che ne chiede di più scende di 15 per ogni livello (Chiede più energia di quella che hai). Un'attività leggera in una giornata piena di energia non cambia. Le attività senza contesto o senza energia non cambiano. Contesto ed energia si impostano nell'editor dell'attività.
 
 Livelli delle attività: ogni attività ha un livello nel piano della giornata (Essenziale, Normale, Facoltativa). Se la giornata è troppo piena il Planner lascia fuori prima le Facoltative e non tocca le Essenziali. Le attività bloccate da una dipendenza obbligatoria non entrano nel piano.

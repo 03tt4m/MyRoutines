@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
+import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.event_moved
@@ -169,4 +170,8 @@ private class FixedPlanner : PlannerSource {
     ) = Unit
 
     override suspend fun reschedule(moves: Map<String, LocalDate>): Outcome<Unit> = Outcome.Success(Unit)
+
+    override fun observeWeights(): Flow<ScoreWeights> = flowOf(ScoreWeights())
+
+    override suspend fun setWeights(weights: ScoreWeights) = Unit
 }
