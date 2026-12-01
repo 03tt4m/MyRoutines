@@ -18,9 +18,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
@@ -80,7 +79,10 @@ fun PlacesScreen(
                     headlineContent = { Text(place.title) },
                     supportingContent = { Text(place.address.ifEmpty { "Nessun indirizzo" }) },
                     trailingContent = {
-                        TextButton(onClick = { confirmDeleteId = place.id; isDeletingPlace = true }) {
+                        TextButton(onClick = {
+                            confirmDeleteId = place.id
+                            isDeletingPlace = true
+                        }) {
                             Icon(Icons.Rounded.Delete, contentDescription = null)
                         }
                     },
@@ -132,7 +134,14 @@ fun PlacesScreen(
                 singleLine = true,
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
             )
-            Button(onClick = { if (newPlaceTitle.isNotBlank()) { viewModel.savePlace(newPlaceTitle, newPlaceAddress); newPlaceTitle = ""; newPlaceAddress = "" } }) {
+            Button(onClick = {
+                if (newPlaceTitle.isNotBlank()) {
+                    viewModel.savePlace(newPlaceTitle, newPlaceAddress)
+                    newPlaceTitle =
+                        ""
+                    newPlaceAddress = ""
+                }
+            }) {
                 Text("Aggiungi")
             }
         }
@@ -140,16 +149,27 @@ fun PlacesScreen(
 
     if (confirmDeleteId != null && isDeletingPlace) {
         AlertDialog(
-            onDismissRequest = { confirmDeleteId = null; isDeletingPlace = false },
+            onDismissRequest = {
+                confirmDeleteId = null
+                isDeletingPlace = false
+            },
             title = { Text("Elimina luogo?") },
             text = { Text("Gli spostamenti collegati a questo luogo verranno scollegati dalle attività.") },
             confirmButton = {
-                TextButton(onClick = { viewModel.deletePlace(confirmDeleteId!!); confirmDeleteId = null; isDeletingPlace = false }) {
+                TextButton(onClick = {
+                    viewModel.deletePlace(confirmDeleteId!!)
+                    confirmDeleteId = null
+                    isDeletingPlace =
+                        false
+                }) {
                     Text("Elimina")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDeleteId = null; isDeletingPlace = false }) {
+                TextButton(onClick = {
+                    confirmDeleteId = null
+                    isDeletingPlace = false
+                }) {
                     Text("Annulla")
                 }
             },

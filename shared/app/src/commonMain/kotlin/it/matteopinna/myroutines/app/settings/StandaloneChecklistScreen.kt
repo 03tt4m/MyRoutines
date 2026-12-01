@@ -7,14 +7,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -22,9 +22,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,8 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import it.matteopinna.myroutines.database.StandaloneChecklist
 import it.matteopinna.myroutines.app.settings.StandaloneChecklistDetailScreen
+import it.matteopinna.myroutines.database.StandaloneChecklist
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -47,7 +47,10 @@ fun StandaloneChecklistScreen(
     onBack: () -> Unit,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val lists: List<StandaloneChecklist> by viewModel.checklists.collectAsStateWithLifecycle(lifecycle = lifecycle, initialValue = emptyList())
+    val lists: List<StandaloneChecklist> by viewModel.checklists.collectAsStateWithLifecycle(
+        lifecycle = lifecycle,
+        initialValue = emptyList(),
+    )
     var newTitle by remember { mutableStateOf("") }
     var confirmDeleteId by remember { mutableStateOf<String?>(null) }
     var selectedChecklistId by remember { mutableStateOf<String?>(null) }
@@ -90,7 +93,10 @@ fun StandaloneChecklistScreen(
                                 }
                             }
                         },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        colors =
+                            ListItemDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ),
                         modifier = Modifier.fillMaxWidth().clickable { selectedChecklistId = checklist.id },
                     )
                 }
@@ -107,7 +113,12 @@ fun StandaloneChecklistScreen(
                     singleLine = true,
                     modifier = Modifier.width(1.dp),
                 )
-                Button(onClick = { if (newTitle.isNotBlank()) { viewModel.saveChecklist(newTitle); newTitle = "" } }) {
+                Button(onClick = {
+                    if (newTitle.isNotBlank()) {
+                        viewModel.saveChecklist(newTitle)
+                        newTitle = ""
+                    }
+                }) {
                     Text("Aggiungi")
                 }
             }
@@ -119,7 +130,10 @@ fun StandaloneChecklistScreen(
                 title = { Text("Elimina checklist?") },
                 text = { Text("La checklist e tutte le sue voci verranno eliminate.") },
                 confirmButton = {
-                    TextButton(onClick = { viewModel.deleteChecklist(id); confirmDeleteId = null }) {
+                    TextButton(onClick = {
+                        viewModel.deleteChecklist(id)
+                        confirmDeleteId = null
+                    }) {
                         Text("Elimina")
                     }
                 },

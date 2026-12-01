@@ -42,6 +42,7 @@ import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import it.matteopinna.myroutines.feature.tasks.resources.editor_category
 import it.matteopinna.myroutines.feature.tasks.resources.editor_no_category
 import it.matteopinna.myroutines.feature.tasks.resources.editor_no_project
@@ -50,7 +51,6 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_tag_add
 import it.matteopinna.myroutines.feature.tasks.resources.editor_tag_remove
 import it.matteopinna.myroutines.feature.tasks.resources.editor_tags
 import it.matteopinna.myroutines.feature.tasks.resources.save
-import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import org.jetbrains.compose.resources.stringResource
 
 /** Picks one item or none from a short list, shown as a text button with a menu. */
@@ -100,7 +100,10 @@ internal fun <T> LinkPicker(
                 if (onAdd != null) {
                     DropdownMenuItem(
                         text = { Text("Nuova categoria…") },
-                        onClick = { open = false; adding = true },
+                        onClick = {
+                            open = false
+                            adding = true
+                        },
                     )
                 }
             }
@@ -108,7 +111,10 @@ internal fun <T> LinkPicker(
     }
     if (adding && onAdd != null) {
         AlertDialog(
-            onDismissRequest = { adding = false; newName = "" },
+            onDismissRequest = {
+                adding = false
+                newName = ""
+            },
             title = { Text("Nuova categoria") },
             text = {
                 OutlinedTextField(
@@ -131,7 +137,10 @@ internal fun <T> LinkPicker(
                 ) { Text(stringResource(Res.string.save)) }
             },
             dismissButton = {
-                TextButton(onClick = { adding = false; newName = "" }) {
+                TextButton(onClick = {
+                    adding = false
+                    newName = ""
+                }) {
                     Text(stringResource(Res.string.cancel))
                 }
             },

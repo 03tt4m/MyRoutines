@@ -28,7 +28,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -41,6 +40,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.app.navigation.BackStack
 import it.matteopinna.myroutines.app.navigation.Destination
@@ -64,11 +64,11 @@ import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCapture
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureMessages
 import it.matteopinna.myroutines.notifications.domain.LinkTarget
 import it.matteopinna.myroutines.notifications.engine.NotificationLinks
+import it.matteopinna.myroutines.sync.engine.SyncProblem
+import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import it.matteopinna.myroutines.sync.engine.SyncProblem
-import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 
 private val SIDEBAR_COMPACT_BELOW = 1200.dp
 

@@ -14,7 +14,6 @@ import kotlinx.coroutines.launch
 class PlaceViewModel(
     private val repository: PlaceRepository,
 ) : ViewModel() {
-
     val places: Flow<List<Place>> =
         repository.observeAllPlaces().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
 
@@ -24,7 +23,15 @@ class PlaceViewModel(
     fun savePlace(title: String, address: String) {
         viewModelScope.launch {
             repository.savePlace(
-                Place(id = "", title = title, address = address, created_at = 0, updated_at = 0, deleted_at = null, version = 0),
+                Place(
+                    id = "",
+                    title = title,
+                    address = address,
+                    created_at = 0,
+                    updated_at = 0,
+                    deleted_at = null,
+                    version = 0,
+                ),
             )
         }
     }

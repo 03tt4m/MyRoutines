@@ -132,19 +132,20 @@ private fun LocalEventFields.moment(date: String?, at: Long): JsonObject =
     }
 
 /** Google Calendar color IDs (1-11) as #RRGGBB hex strings. */
-private val GOOGLE_COLORS: Map<String, Int> = mapOf(
-    "1" to 0xFFA94D62.toInt(),
-    "2" to 0xFFB6A342.toInt(),
-    "3" to 0xFF8E7CC3.toInt(),
-    "4" to 0xFF3D6EB1.toInt(),
-    "5" to 0xFFF6CD2B.toInt(),
-    "6" to 0xFF8A7C55.toInt(),
-    "7" to 0xFF639EFF.toInt(),
-    "8" to 0xFF0B8043.toInt(),
-    "9" to 0xFFF6514D.toInt(),
-    "10" to 0xFFFFAD49.toInt(),
-    "11" to 0xFF46D6DB.toInt(),
-)
+private val GOOGLE_COLORS: Map<String, Int> =
+    mapOf(
+        "1" to 0xFFA94D62.toInt(),
+        "2" to 0xFFB6A342.toInt(),
+        "3" to 0xFF8E7CC3.toInt(),
+        "4" to 0xFF3D6EB1.toInt(),
+        "5" to 0xFFF6CD2B.toInt(),
+        "6" to 0xFF8A7C55.toInt(),
+        "7" to 0xFF639EFF.toInt(),
+        "8" to 0xFF0B8043.toInt(),
+        "9" to 0xFFF6514D.toInt(),
+        "10" to 0xFFFFAD49.toInt(),
+        "11" to 0xFF46D6DB.toInt(),
+    )
 
 /** Google color ID (e.g. "1") -> app colour (ARGB). 0 when unknown. */
 private fun googleColorToApp(colorId: String?): Int =

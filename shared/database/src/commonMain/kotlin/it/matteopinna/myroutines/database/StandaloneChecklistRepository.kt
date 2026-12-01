@@ -29,11 +29,18 @@ data class StandaloneChecklistItem(
 /** CRUD for standalone checklists and their items. */
 interface StandaloneChecklistRepository {
     fun observeAll(): Flow<List<StandaloneChecklist>>
+
     fun observe(id: String): Flow<StandaloneChecklist?>
+
     fun observeItems(checklistId: String): Flow<List<StandaloneChecklistItem>>
+
     suspend fun save(checklist: StandaloneChecklist): Outcome<String>
+
     suspend fun saveItem(item: StandaloneChecklistItem): Outcome<String>
+
     suspend fun setItemDone(itemId: String, done: Boolean): Outcome<Unit>
+
     suspend fun delete(checklistId: String): Outcome<Unit>
+
     suspend fun deleteItem(itemId: String): Outcome<Unit>
 }

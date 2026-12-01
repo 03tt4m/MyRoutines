@@ -170,19 +170,19 @@ fun TaskEditor(
             )
         }
 
-		EditorCard {
-			PlaceSelector(
-				places = places,
-				currentPlaceId = current.placeId,
-				currentNextPlaceId = current.nextPlaceId,
-				onPlaceChanged = { update(current.copy(placeId = it)) },
-				onNextPlaceChanged = { update(current.copy(nextPlaceId = it)) },
-				onDeletePlace = { viewModel.deletePlace(it) },
-			)
-		}
+        EditorCard {
+            PlaceSelector(
+                places = places,
+                currentPlaceId = current.placeId,
+                currentNextPlaceId = current.nextPlaceId,
+                onPlaceChanged = { update(current.copy(placeId = it)) },
+                onNextPlaceChanged = { update(current.copy(nextPlaceId = it)) },
+                onDeletePlace = { viewModel.deletePlace(it) },
+            )
+        }
 
-		EditorCard {
-			DateRow(
+        EditorCard {
+            DateRow(
                 label = stringResource(Res.string.editor_due),
                 date = current.dueDate,
                 today = viewModel.today,
@@ -363,6 +363,3 @@ internal fun SwitchRow(title: String, hint: String?, checked: Boolean, onChecked
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
-
-
-

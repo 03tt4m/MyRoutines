@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.app.settings
+﻿package it.matteopinna.myroutines.app.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,11 +19,22 @@ class StandaloneChecklistViewModel(
         repository.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
 
     fun observeItems(checklistId: String): Flow<List<StandaloneChecklistItem>> =
-        repository.observeItems(checklistId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+        repository
+            .observeItems(checklistId)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
 
     fun saveChecklist(title: String) {
         viewModelScope.launch {
-            repository.save(StandaloneChecklist(id = "", title = title, createdAt = 0, updatedAt = 0, deletedAt = null, version = 0))
+            repository.save(
+                StandaloneChecklist(
+                    id = "",
+                    title = title,
+                    createdAt = 0,
+                    updatedAt = 0,
+                    deletedAt = null,
+                    version = 0,
+                ),
+            )
         }
     }
 

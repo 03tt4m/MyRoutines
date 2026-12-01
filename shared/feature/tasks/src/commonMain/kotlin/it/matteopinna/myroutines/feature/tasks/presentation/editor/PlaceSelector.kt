@@ -45,14 +45,48 @@ fun PlaceSelector(
         Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(text = "Luogo", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             IconButton(onClick = { selectedRole = "place" }) { Icon(Icons.Rounded.Check, contentDescription = null) }
-            Text(text = places.firstOrNull { it.id == currentPlaceId }?.title ?: "Nessuno", style = MaterialTheme.typography.bodyMedium)
-            if (currentPlaceId != null) IconButton(onClick = { confirmDeleteId = currentPlaceId; isDeletingPlace = true }) { Icon(Icons.Rounded.Delete, contentDescription = null) }
+            Text(
+                text =
+                    places
+                        .firstOrNull {
+                            it.id == currentPlaceId
+                        }?.title ?: "Nessuno",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (currentPlaceId !=
+                null
+            ) {
+                IconButton(onClick = {
+                    confirmDeleteId = currentPlaceId
+                    isDeletingPlace = true
+                }) { Icon(Icons.Rounded.Delete, contentDescription = null) }
+            }
         }
         Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "Luogo successivo", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            IconButton(onClick = { selectedRole = "nextPlace" }) { Icon(Icons.Rounded.Check, contentDescription = null) }
-            Text(text = places.firstOrNull { it.id == currentNextPlaceId }?.title ?: "Nessuno", style = MaterialTheme.typography.bodyMedium)
-            if (currentNextPlaceId != null) IconButton(onClick = { confirmDeleteId = currentNextPlaceId; isDeletingPlace = true }) { Icon(Icons.Rounded.Delete, contentDescription = null) }
+            Text(
+                text = "Luogo successivo",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(
+                onClick = { selectedRole = "nextPlace" },
+            ) { Icon(Icons.Rounded.Check, contentDescription = null) }
+            Text(
+                text =
+                    places
+                        .firstOrNull {
+                            it.id == currentNextPlaceId
+                        }?.title ?: "Nessuno",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (currentNextPlaceId !=
+                null
+            ) {
+                IconButton(onClick = {
+                    confirmDeleteId = currentNextPlaceId
+                    isDeletingPlace = true
+                }) { Icon(Icons.Rounded.Delete, contentDescription = null) }
+            }
         }
 
         LazyColumn(modifier = Modifier.fillMaxWidth()) {
@@ -64,8 +98,21 @@ fun PlaceSelector(
                     leadingContent = { if (isCurrent) Icon(Icons.Rounded.Check, contentDescription = null) },
                     trailingContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (selectedRole == "place") IconButton(onClick = { onPlaceChanged(place.id); selectedRole = null }) { Icon(Icons.Rounded.Check, contentDescription = null) }
-                            else if (selectedRole == "nextPlace") IconButton(onClick = { onNextPlaceChanged(place.id); selectedRole = null }) { Icon(Icons.Rounded.Check, contentDescription = null) }
+                            if (selectedRole ==
+                                "place"
+                            ) {
+                                IconButton(onClick = {
+                                    onPlaceChanged(place.id)
+                                    selectedRole = null
+                                }) { Icon(Icons.Rounded.Check, contentDescription = null) }
+                            } else if (selectedRole ==
+                                "nextPlace"
+                            ) {
+                                IconButton(onClick = {
+                                    onNextPlaceChanged(place.id)
+                                    selectedRole = null
+                                }) { Icon(Icons.Rounded.Check, contentDescription = null) }
+                            }
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -78,15 +125,24 @@ fun PlaceSelector(
 
         if (confirmDeleteId != null && isDeletingPlace) {
             AlertDialog(
-                onDismissRequest = { confirmDeleteId = null; isDeletingPlace = false },
+                onDismissRequest = {
+                    confirmDeleteId = null
+                    isDeletingPlace = false
+                },
                 title = { Text("Elimina luogo?") },
                 confirmButton = {
                     TextButton(onClick = {
                         onDeletePlace(confirmDeleteId!!)
-                        confirmDeleteId = null; isDeletingPlace = false
+                        confirmDeleteId = null
+                        isDeletingPlace = false
                     }) { Text("Elimina") }
                 },
-                dismissButton = { TextButton(onClick = { confirmDeleteId = null; isDeletingPlace = false }) { Text("Annulla") } },
+                dismissButton = {
+                    TextButton(onClick = {
+                        confirmDeleteId = null
+                        isDeletingPlace = false
+                    }) { Text("Annulla") }
+                },
             )
         }
     }

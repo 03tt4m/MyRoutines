@@ -18,9 +18,9 @@ import it.matteopinna.myroutines.feature.calendar.domain.ConflictConfirmationPol
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
-import it.matteopinna.myroutines.feature.calendar.domain.Presence
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
+import it.matteopinna.myroutines.feature.calendar.domain.Presence
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot

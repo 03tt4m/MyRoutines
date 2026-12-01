@@ -18,11 +18,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.destination_calendar
 import it.matteopinna.myroutines.app.resources.destination_checklist
-import it.matteopinna.myroutines.app.resources.destination_places
 import it.matteopinna.myroutines.app.resources.destination_goals
 import it.matteopinna.myroutines.app.resources.destination_inbox
 import it.matteopinna.myroutines.app.resources.destination_menu
 import it.matteopinna.myroutines.app.resources.destination_notifications
+import it.matteopinna.myroutines.app.resources.destination_places
 import it.matteopinna.myroutines.app.resources.destination_planner
 import it.matteopinna.myroutines.app.resources.destination_projects
 import it.matteopinna.myroutines.app.resources.destination_review
@@ -84,7 +84,12 @@ enum class Destination(
         inMobileBar = false,
     ),
     SETTINGS(Res.string.destination_settings, Icons.Rounded.Settings, DestinationGroup.TOOLS, inMobileBar = false),
-    CHECKLIST(Res.string.destination_checklist, Icons.AutoMirrored.Rounded.List, DestinationGroup.PLANNING, inMobileBar = false),
+    CHECKLIST(
+        Res.string.destination_checklist,
+        Icons.AutoMirrored.Rounded.List,
+        DestinationGroup.PLANNING,
+        inMobileBar = false,
+    ),
     PLACES(Res.string.destination_places, Icons.Rounded.Home, DestinationGroup.PLANNING, inMobileBar = false),
 
     /** Phone only: lists every section, in the same order as the desktop sidebar. */
@@ -96,7 +101,3 @@ enum class Destination(
         onDesktop = false,
     ),
 }
-
-
-
-

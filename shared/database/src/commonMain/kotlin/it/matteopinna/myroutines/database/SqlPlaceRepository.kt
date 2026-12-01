@@ -6,9 +6,9 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.database.write
-import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.Movement
+import it.matteopinna.myroutines.database.Place
+import it.matteopinna.myroutines.database.write
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -24,7 +24,6 @@ internal class SqlPlaceRepository(
     private val dispatchers: AppDispatchers,
     private val clock: Clock,
 ) : PlaceRepository {
-
     private val places = database.placeQueries
     private val movements = database.movementQueries
 
@@ -38,7 +37,8 @@ internal class SqlPlaceRepository(
 
     override fun observeMovements(fromPlaceId: String?, toPlaceId: String?): Flow<List<Movement>> =
         movements.selectAll().asFlow().mapToList(dispatchers.io).map { rows ->
-            rows.filter { it.deleted_at == null }
+            rows
+                .filter { it.deleted_at == null }
                 .filter { fromPlaceId == null || it.from_place_id == fromPlaceId }
                 .filter { toPlaceId == null || it.to_place_id == toPlaceId }
         }

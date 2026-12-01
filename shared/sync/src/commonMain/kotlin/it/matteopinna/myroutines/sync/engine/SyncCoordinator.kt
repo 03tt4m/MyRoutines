@@ -82,7 +82,13 @@ class SyncCoordinator(
                 runCatching { auth.idToken() }.onFailure { error ->
                     if (error is CloudException.SignedOut) {
                         auth.signOut()
-                        _status.update { SyncStatus(configured = config.isComplete, account = null, problem = SyncProblem.SIGNED_OUT) }
+                        _status.update {
+                            SyncStatus(
+                                configured = config.isComplete,
+                                account = null,
+                                problem = SyncProblem.SIGNED_OUT,
+                            )
+                        }
                     }
                 }
             }

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.database.Place
+import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
@@ -29,8 +31,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
-import it.matteopinna.myroutines.database.Place
-import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.domain.details
@@ -143,7 +143,11 @@ class TaskEditorViewModel(
 
     /** Places available for the task location selectors (spec §3 punto 25 Luoghi). */
     val places: StateFlow<List<Place>> =
-        placeRepository.observeAllPlaces().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+        placeRepository.observeAllPlaces().stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+            emptyList(),
+        )
 
     private val _draft = MutableStateFlow<TaskDetails?>(null)
 

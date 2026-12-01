@@ -6,9 +6,9 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.database.StandaloneChecklist
 import it.matteopinna.myroutines.database.StandaloneChecklistItem
+import it.matteopinna.myroutines.database.write
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -26,18 +26,29 @@ internal class SqlStandaloneChecklistRepository(
     private val dispatchers: AppDispatchers,
     private val clock: Clock,
 ) : StandaloneChecklistRepository {
-
     private val checklists = database.standaloneChecklistQueries
     private val items = database.standaloneChecklistItemQueries
 
     override fun observeAll(): Flow<List<StandaloneChecklist>> =
-        checklists.selectAll().asFlow().mapToList(dispatchers.io).map { rows -> rows.map { it.toDomain() } }
+        checklists
+            .selectAll()
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.map { it.toDomain() } }
 
     override fun observe(id: String): Flow<StandaloneChecklist?> =
-        checklists.selectById(id).asFlow().mapToOneOrNull(dispatchers.io).map { row -> row?.takeIf { it.deleted_at == null }?.toDomain() }
+        checklists.selectById(id).asFlow().mapToOneOrNull(dispatchers.io).map { row ->
+            row
+                ?.takeIf {
+                    it.deleted_at ==
+                        null
+                }?.toDomain()
+        }
 
     override fun observeItems(checklistId: String): Flow<List<StandaloneChecklistItem>> =
-        items.selectForChecklist(checklistId).asFlow().mapToList(dispatchers.io).map { rows -> rows.map { it.toItemDomain() } }
+        items.selectForChecklist(checklistId).asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.map { it.toItemDomain() }
+        }
 
     override suspend fun save(checklist: StandaloneChecklist): Outcome<String> =
         database.write(dispatchers) { put(checklist, now()) }
@@ -83,7 +94,14 @@ internal class SqlStandaloneChecklistRepository(
         val existing = item.id.takeIf { it.isNotBlank() }?.let { items.selectById(it).executeAsOneOrNull() }
         val id = existing?.id ?: ids.newId()
         if (existing == null) {
-            items.insert(id = id, checklist_id = item.checklistId, title = item.title, position = item.position.toLong(), created_at = now, updated_at = now)
+            items.insert(
+                id = id,
+                checklist_id = item.checklistId,
+                title = item.title,
+                position = item.position.toLong(),
+                created_at = now,
+                updated_at = now,
+            )
         } else {
             items.update(title = item.title, updated_at = now, id = id)
         }
@@ -116,8 +134,25 @@ fun standaloneChecklistRepository(
 
 /** Converts a database row to the domain model. */
 private fun it.matteopinna.myroutines.database.Standalone_checklist.toDomain(): StandaloneChecklist =
-    StandaloneChecklist(id = id, title = title, createdAt = created_at, updatedAt = updated_at, deletedAt = deleted_at, version = version)
+    StandaloneChecklist(
+        id = id,
+        title = title,
+        createdAt = created_at,
+        updatedAt = updated_at,
+        deletedAt = deleted_at,
+        version = version,
+    )
 
 /** Converts a database row to the domain model. */
 private fun it.matteopinna.myroutines.database.Standalone_checklist_item.toItemDomain(): StandaloneChecklistItem =
-    StandaloneChecklistItem(id = id, checklistId = checklist_id, title = title, done = done != 0L, position = position.toInt(), createdAt = created_at, updatedAt = updated_at, deletedAt = deleted_at, version = version)
+    StandaloneChecklistItem(
+        id = id,
+        checklistId = checklist_id,
+        title = title,
+        done = done != 0L,
+        position = position.toInt(),
+        createdAt = created_at,
+        updatedAt = updated_at,
+        deletedAt = deleted_at,
+        version = version,
+    )

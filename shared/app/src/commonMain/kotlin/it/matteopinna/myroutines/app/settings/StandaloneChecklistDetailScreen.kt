@@ -18,9 +18,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,8 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.database.StandaloneChecklist
 import it.matteopinna.myroutines.database.StandaloneChecklistItem
 import org.jetbrains.compose.resources.stringResource
@@ -44,7 +44,10 @@ fun StandaloneChecklistDetailScreen(
     onBack: () -> Unit,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val items by viewModel.observeItems(checklist.id).collectAsStateWithLifecycle(lifecycle = lifecycle, initialValue = emptyList())
+    val items by viewModel
+        .observeItems(
+            checklist.id,
+        ).collectAsStateWithLifecycle(lifecycle = lifecycle, initialValue = emptyList())
     var newItemTitle by remember { mutableStateOf("") }
     var confirmDeleteItemId by remember { mutableStateOf<String?>(null) }
 
@@ -79,7 +82,11 @@ fun StandaloneChecklistDetailScreen(
                         IconButton(
                             onClick = { viewModel.toggleItem(item.id, !item.done) },
                         ) {
-                            Text(if (item.done) "✔" else "○", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(4.dp))
+                            Text(
+                                if (item.done) "✔" else "○",
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(4.dp),
+                            )
                         }
                     },
                     trailingContent = {
@@ -104,7 +111,13 @@ fun StandaloneChecklistDetailScreen(
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
-            Button(onClick = { if (newItemTitle.isNotBlank()) { viewModel.saveItem(checklist.id, newItemTitle); newItemTitle = "" } }) {
+            Button(onClick = {
+                if (newItemTitle.isNotBlank()) {
+                    viewModel.saveItem(checklist.id, newItemTitle)
+                    newItemTitle =
+                        ""
+                }
+            }) {
                 Text("Aggiungi")
             }
         }
@@ -116,7 +129,10 @@ fun StandaloneChecklistDetailScreen(
             title = { Text("Elimina voce?") },
             text = { Text("La voce verrà rimossa dalla checklist.") },
             confirmButton = {
-                TextButton(onClick = { viewModel.deleteItem(id); confirmDeleteItemId = null }) {
+                TextButton(onClick = {
+                    viewModel.deleteItem(id)
+                    confirmDeleteItemId = null
+                }) {
                     Text("Elimina")
                 }
             },

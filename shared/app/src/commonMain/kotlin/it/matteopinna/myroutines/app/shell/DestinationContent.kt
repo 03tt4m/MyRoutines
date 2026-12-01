@@ -11,11 +11,11 @@ import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.empty_inbox
 import it.matteopinna.myroutines.app.settings.AppSettings
+import it.matteopinna.myroutines.app.settings.PlaceViewModel
+import it.matteopinna.myroutines.app.settings.PlacesScreen
 import it.matteopinna.myroutines.app.settings.SettingsActions
 import it.matteopinna.myroutines.app.settings.SettingsHub
 import it.matteopinna.myroutines.app.settings.StandaloneChecklistScreen
-import it.matteopinna.myroutines.app.settings.PlaceViewModel
-import it.matteopinna.myroutines.app.settings.PlacesScreen
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.analytics.presentation.StatisticsScreen
@@ -201,4 +201,3 @@ private fun SimplePage(title: String, modifier: Modifier, content: @Composable (
         content()
     }
 }
-

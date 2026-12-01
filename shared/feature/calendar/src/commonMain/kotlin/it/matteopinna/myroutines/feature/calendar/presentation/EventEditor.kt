@@ -369,11 +369,12 @@ private fun PresenceSelector(presence: Presence, onSelected: (Presence) -> Unit)
     Text(text = "Partecipi", style = MaterialTheme.typography.bodyLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Presence.entries.forEach { option ->
-            val label = when (option) {
-                Presence.PRESENT -> "Presente"
-                Presence.ABSENT -> "Non presente"
-                Presence.UNSURE -> "Non sicuro"
-            }
+            val label =
+                when (option) {
+                    Presence.PRESENT -> "Presente"
+                    Presence.ABSENT -> "Non presente"
+                    Presence.UNSURE -> "Non sicuro"
+                }
             FilterChip(
                 selected = option == presence,
                 onClick = { onSelected(option) },

@@ -90,7 +90,6 @@ data class CalendarItem(
     val editable: Boolean = false,
     /** Stable reference for linking an event to a project; null for items that are not calendar events. */
     val projectReference: ProjectCalendarEventReference? = null,
-
     /** Whether the user takes part in this event (calendar events only). */
     val presence: Presence = Presence.PRESENT,
 ) {

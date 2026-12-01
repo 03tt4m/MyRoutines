@@ -95,7 +95,6 @@ data class CalendarEvent(
     val origin: EventOrigin = EventOrigin.USER,
     /** A block reserved for this goal (step 9d): time logged from it counts for the goal. */
     val goalId: String? = null,
-
     /** Whether the user takes part in this event: PRESENT, ABSENT, or UNSURE. Default PRESENT. */
     val presence: Presence = Presence.PRESENT,
 ) {
@@ -303,10 +302,14 @@ internal fun daysFromBits(bits: Int): Set<DayOfWeek> =
 enum class Presence {
     /** The user will be there; the event blocks their time. */
     PRESENT,
+
     /** The user will not be there; the event does not block their time (shown dashed). */
     ABSENT,
+
     /** The user is not sure yet; the event tentatively blocks their time. */
-    UNSURE;
+    UNSURE,
+
+    ;
 
     companion object {
         fun fromStorage(value: String): Presence = entries.firstOrNull { it.name == value } ?: PRESENT

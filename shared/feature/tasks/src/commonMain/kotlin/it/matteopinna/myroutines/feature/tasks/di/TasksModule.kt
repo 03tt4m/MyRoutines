@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.di
 
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.task.DependencyBlocker
+import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
 import it.matteopinna.myroutines.feature.tasks.data.ProjectEvents
 import it.matteopinna.myroutines.feature.tasks.data.ReminderCopier
@@ -33,7 +34,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.OverdueRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
-import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureViewModel

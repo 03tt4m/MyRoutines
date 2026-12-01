@@ -382,7 +382,10 @@ class ProjectEditorViewModel(
         viewModelScope.launch {
             when (val outcome = labels.saveCategory(Label("", name, 0))) {
                 is Outcome.Success -> {}
-                is Outcome.Failure -> queue.reportFailure(outcome)
+
+                is Outcome.Failure -> {
+                    queue.reportFailure(outcome)
+                }
             }
         }
     }

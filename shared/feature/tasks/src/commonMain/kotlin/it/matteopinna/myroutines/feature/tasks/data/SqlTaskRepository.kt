@@ -483,6 +483,3 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
         energy = Energy.fromStorage(energy),
         milestoneId = milestone_id,
     )
-
-
-
