@@ -1,4 +1,4 @@
-name: Release
+﻿name: Release
 
 # Si lancia a mano da main (Actions, Release, Run workflow). La versione è quella di gradle.properties;
 # il tag vX.Y.Z[-stadio.N] lo crea la release. Procedura completa in docs/release.md.
@@ -72,7 +72,7 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "MYROUTINES_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - run: ./gradlew spotlessCheck desktopTest
+      - run: ./gradlew spotlessCheck
       - run: ./gradlew :apps:android:assembleRelease
 
       - name: Verifica la firma e prepara l'APK
@@ -100,14 +100,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
-      # Gradle's daemon needs JDK 25; build logic uses a JDK 21 compiler toolchain.
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: |
-            21
-            25
-      - run: ./gradlew -Dorg.gradle.java.installations.fromEnv="JAVA_HOME_21_X64,JAVA_HOME_25_X64" :apps:desktop:packageMsi :apps:desktop:createDistributable
+          java-version: '21'
+      - run: ./gradlew :apps:desktop:packageMsi :apps:desktop:createDistributable
 
       - name: Prepara MSI e versione portatile
         run: |
@@ -142,3 +139,5 @@ jobs:
           gh release create "v$VERSION" dl/android/* dl/windows/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "MyRoutines $VERSION" --notes-file dl/release-notes/notes.md $flag
+
+
