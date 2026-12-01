@@ -28,11 +28,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
@@ -64,8 +66,20 @@ import it.matteopinna.myroutines.notifications.domain.LinkTarget
 import it.matteopinna.myroutines.notifications.engine.NotificationLinks
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
+import it.matteopinna.myroutines.sync.engine.SyncProblem
+import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 
 private val SIDEBAR_COMPACT_BELOW = 1200.dp
+
+/** Banner mostrato in tutte le schermate quando la sessione Google è scaduta all'apertura. */
+@Composable
+private fun SessionExpiredBanner() {
+    Text(
+        text = "La sessione Google è scaduta. Accedi di nuovo per sincronizzare.",
+        color = androidx.compose.ui.graphics.Color.Red,
+    )
+}
 
 /** Desktop: sidebar on the left. Mobile: bottom bar, with every other section reachable from Menu. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -90,6 +104,8 @@ internal fun AppShell(
     // Focus hides navigation so only the running session is on screen (spec §6 Focus mode).
     var focusing by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+    val syncViewModel = koinViewModel<SyncViewModel>()
+    val syncStatus by syncViewModel.status.collectAsStateWithLifecycle()
 
     NotificationLinksHandler(
         onOpenTask = { id ->
@@ -174,6 +190,9 @@ internal fun AppShell(
     }
 
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+        if (syncStatus.problem == SyncProblem.SIGNED_OUT) {
+            SessionExpiredBanner()
+        }
         QuickCaptureMessages()
         if (capturing) QuickCaptureDialog(onDismiss = { capturing = false })
         if (showingShortcuts) ShortcutsDialog(onDismiss = { showingShortcuts = false })
@@ -214,59 +233,40 @@ internal fun AppShell(
 
         when (AppTheme.platformStyle) {
             PlatformStyle.DESKTOP -> {
-                BoxWithConstraints(
-                    Modifier.fillMaxSize().onPreviewKeyEvent { event ->
-                        // Ctrl+N: quick capture from anywhere (style guide keyboard shortcuts).
-                        val ctrlDown = event.type == KeyEventType.KeyDown && event.isCtrlPressed
-                        when {
-                            ctrlDown && event.key == Key.N -> {
-                                capturing = true
-                                true
-                            }
-
-                            // Ctrl+K: command palette and universal search (spec §11).
-                            ctrlDown && event.key == Key.K -> {
-                                searching = true
-                                true
-                            }
-
-                            // Ctrl+Z: undo the action offered by the snackbar on screen.
-                            ctrlDown && event.key == Key.Z -> {
-                                snackbarHostState.currentSnackbarData?.performAction() != null
-                            }
-
-                            // Ctrl+/: list of shortcuts.
-                            ctrlDown && event.key == Key.Slash -> {
-                                showingShortcuts = true
-                                true
-                            }
-
-                            // Ctrl+1..9: sections in sidebar order.
-                            ctrlDown && event.key.sectionIndex() != null -> {
-                                val target = desktopDestinations.getOrNull(event.key.sectionIndex() ?: -1)
-                                target?.let(navigate) != null
-                            }
-
-                            else -> {
-                                false
-                            }
-                        }
-                    },
-                ) {
-                    val compact = maxWidth < SIDEBAR_COMPACT_BELOW
-                    Row(Modifier.fillMaxSize()) {
-                        if (!focusing) {
-                            Sidebar(
-                                current = current,
-                                compact = compact,
-                                onSelect = navigate,
+                // The key handler is on the whole window: a Box without focus (the old version) never saw the keys,
+                // so Ctrl+K, Ctrl+Z and the others did nothing unless a text field happened to be focused.
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .onPreviewKeyEvent { event ->
+                            desktopShortcut(
+                                event = event,
+                                destinations = desktopDestinations,
                                 onCapture = { capturing = true },
                                 onSearch = { searching = true },
+                                onShortcuts = { showingShortcuts = true },
+                                onNavigate = navigate,
+                                onUndo = { snackbarHostState.currentSnackbarData?.performAction() != null },
                             )
+                        },
+                ) {
+                    BoxWithConstraints(Modifier.fillMaxSize()) {
+                        val compact = maxWidth < SIDEBAR_COMPACT_BELOW
+                        Row(Modifier.fillMaxSize()) {
+                            if (!focusing) {
+                                Sidebar(
+                                    current = current,
+                                    compact = compact,
+                                    onSelect = navigate,
+                                    onCapture = { capturing = true },
+                                    onSearch = { searching = true },
+                                    sync = windows?.sync,
+                                )
+                            }
+                            content(Modifier.weight(1f).fillMaxSize())
                         }
-                        content(Modifier.weight(1f).fillMaxSize())
+                        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(24.dp))
                     }
-                    SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(24.dp))
                 }
             }
 
@@ -317,6 +317,56 @@ private val DIGIT_KEYS =
     listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)
 
 private fun Key.sectionIndex(): Int? = DIGIT_KEYS.indexOf(this).takeIf { it >= 0 }
+
+/**
+ * The keyboard shortcuts of the Windows window (style guide): Ctrl+N capture, Ctrl+K search, Ctrl+Z undo of the
+ * action offered by the snackbar, Ctrl+/ list, Ctrl+1..9 sections. Returns true when the key was used.
+ */
+private fun desktopShortcut(
+    event: KeyEvent,
+    destinations: List<Destination>,
+    onCapture: () -> Unit,
+    onSearch: () -> Unit,
+    onShortcuts: () -> Unit,
+    onNavigate: (Destination) -> Unit,
+    onUndo: () -> Boolean,
+): Boolean {
+    if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) return false
+    return when {
+        event.key == Key.N -> {
+            onCapture()
+            true
+        }
+
+        event.key == Key.K -> {
+            onSearch()
+            true
+        }
+
+        event.key == Key.Z -> {
+            onUndo()
+        }
+
+        event.key == Key.Slash -> {
+            onShortcuts()
+            true
+        }
+
+        event.key.sectionIndex() != null -> {
+            val target = destinations.getOrNull(event.key.sectionIndex() ?: -1)
+            if (target != null) {
+                onNavigate(target)
+                true
+            } else {
+                false
+            }
+        }
+
+        else -> {
+            false
+        }
+    }
+}
 
 /** A tap on a notification (system or center) opens what it is about. */
 @Composable

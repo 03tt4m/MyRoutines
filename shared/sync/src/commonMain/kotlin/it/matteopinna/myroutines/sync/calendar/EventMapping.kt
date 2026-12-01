@@ -29,6 +29,7 @@ internal data class RemoteEvent(
     val guests: Int,
     val canEdit: Boolean,
     val link: String?,
+    val color: Int = 0,
 )
 
 /** The fields of a local event that go to Google. All-day events have dates, timed ones instants. */
@@ -41,6 +42,7 @@ internal data class LocalEventFields(
     val startDate: String?,
     val endDate: String?,
     val timeZone: String?,
+    val color: Int = 0,
 )
 
 /** Kinds of Google events the app shows but leaves alone (birthdays, events from Gmail, working location). */
@@ -89,11 +91,12 @@ internal fun JsonObject.toRemoteEvent(): RemoteEvent? {
         guests = guests,
         canEdit = canEdit,
         link = string("htmlLink"),
+        color = googleColorToApp(string("colorId")),
     )
 }
 
 private fun cancelledEvent(id: String) =
-    RemoteEvent(id, null, true, "", "", "", 0, 0, null, null, null, false, null, 0, false, null)
+    RemoteEvent(id, null, true, "", "", "", 0, 0, null, null, null, false, null, 0, false, null, 0)
 
 private fun JsonObject.instant(): Long? {
     string("dateTime")?.let { return runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
@@ -112,6 +115,7 @@ internal fun LocalEventFields.toGoogleBody(): JsonObject =
         put("location", location)
         put("start", moment(startDate, startAt))
         put("end", moment(endDate, endAt))
+        appColorToGoogle(color)?.let { put("colorId", it) }
     }
 
 private fun LocalEventFields.moment(date: String?, at: Long): JsonObject =
@@ -126,3 +130,26 @@ private fun LocalEventFields.moment(date: String?, at: Long): JsonObject =
             put("date", JsonNull)
         }
     }
+
+/** Google Calendar color IDs (1-11) as #RRGGBB hex strings. */
+private val GOOGLE_COLORS: Map<String, Int> = mapOf(
+    "1" to 0xFFA94D62.toInt(),
+    "2" to 0xFFB6A342.toInt(),
+    "3" to 0xFF8E7CC3.toInt(),
+    "4" to 0xFF3D6EB1.toInt(),
+    "5" to 0xFFF6CD2B.toInt(),
+    "6" to 0xFF8A7C55.toInt(),
+    "7" to 0xFF639EFF.toInt(),
+    "8" to 0xFF0B8043.toInt(),
+    "9" to 0xFFF6514D.toInt(),
+    "10" to 0xFFFFAD49.toInt(),
+    "11" to 0xFF46D6DB.toInt(),
+)
+
+/** Google color ID (e.g. "1") -> app colour (ARGB). 0 when unknown. */
+private fun googleColorToApp(colorId: String?): Int =
+    colorId?.let { GOOGLE_COLORS[it] } ?: 0
+
+/** App colour (ARGB) -> Google color ID (e.g. "1"). Null when the colour is not one of Google's. */
+private fun appColorToGoogle(color: Int): String? =
+    if (color == 0) null else GOOGLE_COLORS.entries.firstOrNull { it.value == color }?.key

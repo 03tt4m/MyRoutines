@@ -20,6 +20,8 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.isTraySupported
 import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
+import com.sun.jna.Native
+import com.sun.jna.Pointer
 import it.matteopinna.myroutines.app.App
 import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.app.di.sharedModules
@@ -28,8 +30,10 @@ import it.matteopinna.myroutines.app.windows.HotkeyManager
 import it.matteopinna.myroutines.app.windows.LaunchOptions
 import it.matteopinna.myroutines.app.windows.MiniMode
 import it.matteopinna.myroutines.app.windows.MiniWindowContent
+import it.matteopinna.myroutines.app.windows.QuickSyncAction
 import it.matteopinna.myroutines.app.windows.ShortcutAction
 import it.matteopinna.myroutines.app.windows.ShortcutState
+import it.matteopinna.myroutines.app.windows.SyncQuickAction
 import it.matteopinna.myroutines.app.windows.UnsupportedHotkeyBackend
 import it.matteopinna.myroutines.app.windows.WindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsSettings
@@ -64,6 +68,9 @@ import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 
 fun main(args: Array<String>) {
+    // One instance only: a second start forwards its command line to the running window and exits. The window is
+    // restored (also from the tray or from a minimised state) instead of opening a duplicate.
+    if (!SingleInstance.acquire()) return
     val dataDirectory = DesktopPaths.dataDirectory()
     val koin =
         startKoin {
@@ -90,10 +97,18 @@ fun main(args: Array<String>) {
         )
     hotkeys.start(windowsSettings.observe().map { it.shortcuts })
     val commands = MutableSharedFlow<ShortcutAction>(extraBufferCapacity = COMMAND_BUFFER)
+    // Toolbar "sync now": the button in the sidebar asks for a pass and shows how it ended.
+    val quickSync =
+        QuickSyncAction(
+            coordinator = koin.get<SyncCoordinator>(),
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        )
+    quickSync.start()
     val integration =
         object : WindowsIntegration {
             override val commands: Flow<ShortcutAction> = commands
             override val shortcutStates: StateFlow<Map<ShortcutAction, ShortcutState>> = hotkeys.states
+            override val sync: SyncQuickAction = quickSync
         }
     val startInTray = LaunchOptions.startsInTray(args)
 
@@ -233,13 +248,33 @@ private const val MINI_TIMER_HEIGHT_DP = 230
 
 /**
  * Brings the window to the front even from the tray: Windows refuses to steal focus for a plain toFront,
- * so the window is briefly made always-on-top.
+ * so the window is briefly made always-on-top and then activated from the native side.
  */
-private fun java.awt.Window.bringToFront() {
+internal fun java.awt.Window.bringToFront() {
     if (this is java.awt.Frame && extendedState and java.awt.Frame.ICONIFIED != 0) extendedState = java.awt.Frame.NORMAL
     val wasOnTop = isAlwaysOnTop
     isAlwaysOnTop = true
     toFront()
     requestFocus()
     isAlwaysOnTop = wasOnTop
+    focusNativeWindow(this)
 }
+
+/**
+ * Native activation: `SetForegroundWindow` is what really moves focus on Windows, where `requestFocus` alone
+ * is ignored when the app comes from the tray or from a second start.
+ *
+ * The handle comes from the native toolkit (the AWT peers are not public API); when it cannot be read the
+ * always-on-top trick above has already done most of the work.
+ */
+private fun focusNativeWindow(window: java.awt.Window) {
+    val handle = window.nativeHandle() ?: return
+    runCatching { Native.load("user32", InstanceUser32::class.java).SetForegroundWindow(handle) }
+}
+
+internal fun java.awt.Window.nativeHandle(): Long? =
+    runCatching {
+        val toolkit = java.awt.Toolkit.getDefaultToolkit()
+        val method = toolkit.javaClass.getMethod("getWindowHandle", java.awt.Window::class.java)
+        method.invoke(toolkit, this) as Long
+    }.getOrNull()

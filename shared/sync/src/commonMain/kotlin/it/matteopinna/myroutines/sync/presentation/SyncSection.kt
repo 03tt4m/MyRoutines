@@ -50,6 +50,13 @@ import it.matteopinna.myroutines.sync.engine.SyncProblem
 import it.matteopinna.myroutines.sync.engine.SyncStatus
 import it.matteopinna.myroutines.sync.remote.CloudDevice
 import it.matteopinna.myroutines.sync.resources.Res
+import it.matteopinna.myroutines.sync.resources.sync_link_calendar_no
+import it.matteopinna.myroutines.sync.resources.sync_link_calendar_text
+import it.matteopinna.myroutines.sync.resources.sync_link_calendar_title
+import it.matteopinna.myroutines.sync.resources.sync_link_calendar_yes
+import it.matteopinna.myroutines.sync.calendar.CalendarConsent
+import it.matteopinna.myroutines.sync.presentation.CalendarAccountViewModel
+import it.matteopinna.myroutines.sync.presentation.rememberCalendarConsent
 import it.matteopinna.myroutines.sync.resources.sync_all_sent
 import it.matteopinna.myroutines.sync.resources.sync_cancel
 import it.matteopinna.myroutines.sync.resources.sync_conflict_constraint
@@ -104,17 +111,21 @@ import kotlin.time.Instant
 @Composable
 fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<SyncViewModel>()
+    val calendarViewModel = koinViewModel<CalendarAccountViewModel>()
     val config = koinInject<SyncConfig>()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val pending by viewModel.pending.collectAsStateWithLifecycle()
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
     val signingIn by viewModel.signingIn.collectAsStateWithLifecycle()
+    val justSignedIn by viewModel.justSignedIn.collectAsStateWithLifecycle()
     val devices by viewModel.devices.collectAsStateWithLifecycle()
     val removingDeviceId by viewModel.removingDeviceId.collectAsStateWithLifecycle()
     val google = rememberGoogleSignIn(config)
+    val consent = rememberCalendarConsent()
     ShowMessages(viewModel.messages.messages)
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     var deviceToRemove by remember { mutableStateOf<CloudDevice?>(null) }
+    var linkCalendar by rememberSaveable { mutableStateOf(false) }
     val spacing = AppTheme.spacing
 
     Column(
@@ -216,6 +227,34 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
                 TextButton(
                     onClick = { confirmSignOut = false },
                 ) { Text(stringResource(Res.string.sync_cancel)) }
+            },
+        )
+    }
+
+    if (justSignedIn && !linkCalendar) {
+        AlertDialog(
+            onDismissRequest = {
+                linkCalendar = true
+                viewModel.calendarLinkHandled()
+            },
+            title = { Text(stringResource(Res.string.sync_link_calendar_title)) },
+            text = { Text(stringResource(Res.string.sync_link_calendar_text)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        linkCalendar = true
+                        viewModel.calendarLinkHandled()
+                        calendarViewModel.connect(consent)
+                    },
+                ) { Text(stringResource(Res.string.sync_link_calendar_yes)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        linkCalendar = true
+                        viewModel.calendarLinkHandled()
+                    },
+                ) { Text(stringResource(Res.string.sync_link_calendar_no)) }
             },
         )
     }

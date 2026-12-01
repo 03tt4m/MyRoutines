@@ -86,8 +86,13 @@ fun CalendarScreen(
         }
     }
     val newAt: (LocalDateTime?) -> Unit = { start ->
-        editing =
-            EditorTarget("", "", start?.toString().orEmpty()).encode()
+        // Never suggest/create an event at a time that has already passed today.
+        val s = state
+        val isPast = start != null && s != null && start.date == s.today && start.time < s.now.time
+        if (!isPast) {
+            editing =
+                EditorTarget("", "", start?.toString().orEmpty()).encode()
+        }
     }
 
     BoxWithConstraints(modifier.fillMaxSize()) {

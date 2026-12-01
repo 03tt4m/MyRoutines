@@ -1,0 +1,3 @@
+-- Punto 15 sovrapposizioni calendario (spec §8): presenza dell'utente su ogni evento,
+-- per mostrare tratteggiato chi non partecipa e gestire gli eventi sovrapposti.
+ALTER TABLE calendar_event ADD COLUMN presence TEXT NOT NULL DEFAULT 'PRESENT';

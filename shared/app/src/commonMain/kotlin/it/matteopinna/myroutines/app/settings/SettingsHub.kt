@@ -511,7 +511,6 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
                 SettingsSection.APPEARANCE,
                 amoled,
                 "$appearance $appearanceKeywords",
-                advanced = true,
             ),
             SettingsEntry(
                 "reduced_motion",

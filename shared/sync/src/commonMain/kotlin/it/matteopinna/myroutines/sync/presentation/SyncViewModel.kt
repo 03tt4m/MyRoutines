@@ -58,6 +58,10 @@ class SyncViewModel(
     private val _signingIn = MutableStateFlow(false)
     val signingIn: StateFlow<Boolean> = _signingIn.asStateFlow()
 
+    /** True subito dopo un accesso riuscito, per proporre il collegamento del calendario. Si azzera quando l'utente risponde. */
+    private val _justSignedIn = MutableStateFlow(false)
+    val justSignedIn: StateFlow<Boolean> = _justSignedIn.asStateFlow()
+
     private val _devices = MutableStateFlow<DevicesState>(DevicesState.Hidden)
     val devices: StateFlow<DevicesState> = _devices.asStateFlow()
 
@@ -72,6 +76,8 @@ class SyncViewModel(
         viewModelScope.launch {
             try {
                 coordinator.signIn(google)
+                // Accesso riuscito: proponi il collegamento del calendario.
+                _justSignedIn.value = true
             } catch (error: CancellationException) {
                 throw error
             } catch (_: SignInCancelled) {
@@ -82,6 +88,11 @@ class SyncViewModel(
                 _signingIn.value = false
             }
         }
+    }
+
+    /** L'utente ha risposto alla proposta di collegare il calendario: non riproporla più. */
+    fun calendarLinkHandled() {
+        _justSignedIn.value = false
     }
 
     fun syncNow() = coordinator.request(manual = true)

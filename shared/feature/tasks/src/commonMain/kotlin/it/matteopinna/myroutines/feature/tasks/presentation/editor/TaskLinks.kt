@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -48,6 +49,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_project
 import it.matteopinna.myroutines.feature.tasks.resources.editor_tag_add
 import it.matteopinna.myroutines.feature.tasks.resources.editor_tag_remove
 import it.matteopinna.myroutines.feature.tasks.resources.editor_tags
+import it.matteopinna.myroutines.feature.tasks.resources.save
+import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import org.jetbrains.compose.resources.stringResource
 
 /** Picks one item or none from a short list, shown as a text button with a menu. */
@@ -61,8 +64,12 @@ internal fun <T> LinkPicker(
     /** Null: the items have no colour and no dot is shown. */
     color: ((T) -> Int)?,
     onSelected: (T?) -> Unit,
+    /** When provided, tapping "New…" opens a dialog and calls it with the typed name. */
+    onAdd: ((String) -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
+    var newName by remember { mutableStateOf("") }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Box {
@@ -90,8 +97,45 @@ internal fun <T> LinkPicker(
                         },
                     )
                 }
+                if (onAdd != null) {
+                    DropdownMenuItem(
+                        text = { Text("Nuova categoria…") },
+                        onClick = { open = false; adding = true },
+                    )
+                }
             }
         }
+    }
+    if (adding && onAdd != null) {
+        AlertDialog(
+            onDismissRequest = { adding = false; newName = "" },
+            title = { Text("Nuova categoria") },
+            text = {
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (newName.isNotBlank()) {
+                            onAdd(newName)
+                            adding = false
+                            newName = ""
+                        }
+                    },
+                    enabled = newName.isNotBlank(),
+                ) { Text(stringResource(Res.string.save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { adding = false; newName = "" }) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            },
+        )
     }
 }
 

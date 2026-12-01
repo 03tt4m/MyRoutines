@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.app.shell
+﻿package it.matteopinna.myroutines.app.shell
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -13,6 +13,9 @@ import it.matteopinna.myroutines.app.resources.empty_inbox
 import it.matteopinna.myroutines.app.settings.AppSettings
 import it.matteopinna.myroutines.app.settings.SettingsActions
 import it.matteopinna.myroutines.app.settings.SettingsHub
+import it.matteopinna.myroutines.app.settings.StandaloneChecklistScreen
+import it.matteopinna.myroutines.app.settings.PlaceViewModel
+import it.matteopinna.myroutines.app.settings.PlacesScreen
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.analytics.presentation.StatisticsScreen
@@ -175,6 +178,14 @@ internal fun DestinationContent(
             SimplePage(title, modifier) { SettingsHub(appInfo, settings, actions) }
         }
 
+        Destination.CHECKLIST -> {
+            StandaloneChecklistScreen(onBack = { onNavigate(Destination.TODAY) })
+        }
+
+        Destination.PLACES -> {
+            PlacesScreen(onBack = { onNavigate(Destination.TODAY) })
+        }
+
         else -> {
             SimplePage(title, modifier) { MenuScreen(onNavigate) }
         }
@@ -190,3 +201,4 @@ private fun SimplePage(title: String, modifier: Modifier, content: @Composable (
         content()
     }
 }
+

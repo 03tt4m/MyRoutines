@@ -90,6 +90,9 @@ data class CalendarItem(
     val editable: Boolean = false,
     /** Stable reference for linking an event to a project; null for items that are not calendar events. */
     val projectReference: ProjectCalendarEventReference? = null,
+
+    /** Whether the user takes part in this event (calendar events only). */
+    val presence: Presence = Presence.PRESENT,
 ) {
     fun touches(day: LocalDate): Boolean {
         if (allDay) return day in start.date..end.date
@@ -145,6 +148,7 @@ fun CalendarEvent.toItems(from: LocalDate, to: LocalDate, zone: TimeZone): List<
             recurring = recurrence.repeats,
             location = location,
             projectReference = ProjectCalendarEventReference.internal(id),
+            presence = this.presence,
         )
     }
 }
