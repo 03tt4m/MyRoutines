@@ -131,7 +131,9 @@ internal fun ProjectEditor(
                 }
             }
             Button(onClick = { viewModel.save(onSaved) }) { Text(stringResource(Res.string.project_save)) }
-            if (!viewModel.isNew) MoreMenu(stringResource(Res.string.template_save)) { savingTemplate = true }
+            if (!viewModel.isNew) {
+                MoreMenu(stringResource(Res.string.template_save), onSelect = { savingTemplate = true })
+            }
         }
         OutlinedTextField(
             value = project.name,

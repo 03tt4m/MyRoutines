@@ -229,6 +229,8 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Promemoria | Vedi [Notifiche](#51-notifiche) |
 | Avvia timer | Apre il Timer già collegato all'attività |
 
+Sotto-attività e attività. Dal menu con i tre puntini dell'editor puoi trasformare una sotto-attività in attività indipendente (Rendi attività indipendente) oppure spostare un'attività senza figli sotto un'altra (Sposta sotto un'altra attività). Identità, storico, checklist e tempo nel Registro restano invariati; Annulla ripristina il padre di prima. Restano un solo livello di sotto-attività: un'attività che è già sotto un'altra non può farne a sua volta.
+
 Ripetizione. Ogni giorno, settimana (anche in giorni scelti), mese o anno, ogni N. Opzioni:
 - Ogni mese, Quale giorno: lo stesso numero (Il giorno 14), lo stesso giorno della settimana (Il secondo giovedì) oppure, se la data cade nell'ultima settimana del mese, l'ultimo (L'ultimo venerdì). Le scelte dipendono dalla data dell'attività. Se un mese non ha il quinto giovedì vale l'ultimo.
 - La prossima volta conta: dal calendario (torna nei giorni stabiliti anche se la finisci in ritardo) oppure da quando la finisci.

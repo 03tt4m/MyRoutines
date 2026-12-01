@@ -39,6 +39,14 @@ interface TaskRepository {
     suspend fun updateDetails(id: String, details: TaskDetails): Outcome<Unit>
 
     /**
+     * Moves a task under [parentId] (null makes it top-level). There is only one level of subtasks:
+     * fails with a validation error (reason "cycle") if [parentId] is the task itself, one of its
+     * descendants or a task that is already a subtask. Identity, history, checklist and ledger time
+     * are unchanged.
+     */
+    suspend fun setParent(id: String, parentId: String?): Outcome<Unit>
+
+    /**
      * Closing an occurrence of a series creates the next one; reopening it takes back the next one if
      * untouched. [reason] goes to the state history (a skip, a dependency bypassed).
      */

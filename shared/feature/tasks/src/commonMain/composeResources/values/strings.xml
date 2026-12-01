@@ -354,6 +354,13 @@
     <string name="board_move_task">Sposta «%1$s»</string>
     <string name="tasks_moved">Attività spostata</string>
     <string name="tasks_rescheduled">Date spostate</string>
+    <string name="tasks_parent_changed">Attività spostata</string>
+    <string name="task_make_independent">Rendi attività indipendente</string>
+    <string name="task_move_under">Sposta sotto un\'altra attività</string>
+    <string name="task_move_under_title">Sposta sotto</string>
+    <string name="task_move_under_search">Cerca un\'attività</string>
+    <string name="task_move_under_empty">Nessuna attività disponibile.</string>
+    <string name="task_move_under_hint">Scegli l\'attività che fa da padre. Restano un solo livello di sottoattività.</string>
     <string name="layout_TIMELINE">Timeline</string>
     <string name="timeline_previous">Giorni prima</string>
     <string name="timeline_next">Giorni dopo</string>

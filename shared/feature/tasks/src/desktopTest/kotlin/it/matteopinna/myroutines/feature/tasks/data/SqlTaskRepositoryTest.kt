@@ -176,4 +176,62 @@ class SqlTaskRepositoryTest {
             tasks.reorderChecklist(id, items.reversed().map { it.id })
             assertEquals(listOf("Latte", "Pane"), tasks.observeChecklist(id).first().map { it.title })
         }
+
+    @Test
+    fun setParentMovesTaskUnderAnotherAndBackToTopLevel() =
+        runTest {
+            val parent = (tasks.create(TaskDetails(title = "Parent")) as Outcome.Success<String>).value
+            val child = (tasks.create(TaskDetails(title = "Child")) as Outcome.Success<String>).value
+            val before = pendingSync()
+
+            // Move child under parent.
+            assertIs<Outcome.Success<Unit>>(tasks.setParent(child, parent))
+            assertEquals(parent, tasks.observeTask(child).first()?.parentId)
+            assertEquals(listOf(child), tasks.observeSubtasks(parent).first().map { it.id })
+            assertTrue(pendingSync() > before)
+
+            // Make it independent again.
+            assertIs<Outcome.Success<Unit>>(tasks.setParent(child, null))
+            assertNull(tasks.observeTask(child).first()?.parentId)
+            assertTrue(tasks.observeSubtasks(parent).first().isEmpty())
+        }
+
+    @Test
+    fun setParentKeepsChecklistAndHistory() =
+        runTest {
+            val parent = (tasks.create(TaskDetails(title = "Parent")) as Outcome.Success<String>).value
+            val child = (tasks.create(TaskDetails(title = "Child")) as Outcome.Success<String>).value
+            tasks.addChecklistItem(child, "Step")
+            tasks.setState(child, TaskState.IN_PROGRESS)
+
+            assertIs<Outcome.Success<Unit>>(tasks.setParent(child, parent))
+
+            assertEquals(1, tasks.observeChecklist(child).first().size)
+            assertEquals(TaskState.IN_PROGRESS, tasks.observeTask(child).first()?.state)
+        }
+
+    @Test
+    fun setParentRejectsSelfAndDescendant() =
+        runTest {
+            val parent = (tasks.create(TaskDetails(title = "Parent")) as Outcome.Success<String>).value
+            val child = (tasks.create(TaskDetails(title = "Child")) as Outcome.Success<String>).value
+            assertIs<Outcome.Success<Unit>>(tasks.setParent(child, parent))
+
+            // A task cannot be its own parent.
+            assertIs<Outcome.Failure>(tasks.setParent(parent, parent))
+            // A parent cannot be a descendant of the task.
+            assertIs<Outcome.Failure>(tasks.setParent(parent, child))
+        }
+
+    @Test
+    fun setParentRejectsSecondLevel() =
+        runTest {
+            val grandparent = (tasks.create(TaskDetails(title = "Grandparent")) as Outcome.Success<String>).value
+            val parent = (tasks.create(TaskDetails(title = "Parent")) as Outcome.Success<String>).value
+            val child = (tasks.create(TaskDetails(title = "Child")) as Outcome.Success<String>).value
+            assertIs<Outcome.Success<Unit>>(tasks.setParent(parent, grandparent))
+
+            // Parent is already a subtask: child cannot go under it (one level only).
+            assertIs<Outcome.Failure>(tasks.setParent(child, parent))
+        }
 }
