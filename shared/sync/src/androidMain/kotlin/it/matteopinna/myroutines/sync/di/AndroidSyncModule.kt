@@ -5,16 +5,19 @@ import it.matteopinna.myroutines.sync.auth.KeystoreSessionStore
 import it.matteopinna.myroutines.sync.auth.SessionStore
 import it.matteopinna.myroutines.sync.background.CalendarScheduler
 import it.matteopinna.myroutines.sync.background.SyncScheduler
-import it.matteopinna.myroutines.sync.calendar.AndroidCalendarTokens
+import it.matteopinna.myroutines.sync.calendar.AndroidGoogleTokens
 import it.matteopinna.myroutines.sync.calendar.CalendarTokens
 import it.matteopinna.myroutines.sync.config.DeviceDescription
+import it.matteopinna.myroutines.sync.drive.DRIVE_SCOPES
+import it.matteopinna.myroutines.sync.drive.DriveTokens
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val androidSyncModule =
     module {
         single<SessionStore> { KeystoreSessionStore(androidContext()) }
-        single<CalendarTokens> { AndroidCalendarTokens(androidContext()) }
+        single<CalendarTokens> { AndroidGoogleTokens(androidContext()) }
+        single<DriveTokens> { AndroidGoogleTokens(androidContext(), DRIVE_SCOPES) }
         single { SyncScheduler(androidContext(), get(), get()) }
         single { CalendarScheduler(androidContext(), get(), get()) }
         single {

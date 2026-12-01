@@ -1,3 +1,4 @@
+| `https://www.googleapis.com/auth/drive.file` | backup su Google Drive: solo i file creati dall'app (ADR 0015); non è uno scope "sensitive" |
 # Setup degli account (Matteo)
 
 Attività manuali di Matteo: predisporre il Realtime Database per i segnali sync, creare i client OAuth (Google Calendar) e conservare/configurare la chiave di firma per i rilasci. Il progetto resta sul piano Firebase Spark: niente carta, mai Blaze.
@@ -164,7 +165,7 @@ Stesso progetto Google Cloud del punto 2. Console: console.cloud.google.com, sel
 
 ### 3.1 Abilitare l'API
 
-API e servizi, Libreria, "Google Calendar API", Abilita.
+API e servizi, Libreria, "Google Calendar API", Abilita. Per il backup su Drive (ADR 0015) abilita allo stesso modo "Google Drive API".
 
 ### 3.2 Schermata di consenso (Google Auth Platform)
 
@@ -172,13 +173,14 @@ Menu, Google Auth Platform (etichette da confermare: Branding, Audience, Data Ac
 
 1. Get started/Branding: nome app `MyRoutines`, email di assistenza e di contatto sviluppatore: la tua.
 2. Audience: tipo utente **External** (hai un account gmail.com). Stato di pubblicazione **Testing**. Aggiungi te stesso in Test users.
-3. Data Access, Add or remove scopes: aggiungi solo questi. Gli ultimi due servono al login Firebase.
+3. Data Access, Add or remove scopes: aggiungi solo questi. `openid`, `email` e `profile` servono al login Firebase.
 
 | Scope | Uso |
 |---|---|
 | `https://www.googleapis.com/auth/calendar.calendarlist.readonly` | elenco dei calendari da scegliere (spec §8) |
 | `https://www.googleapis.com/auth/calendar.events` | leggere e scrivere eventi |
 | `openid`, `email`, `profile` | accesso all'account |
+| `https://www.googleapis.com/auth/drive.file` | backup su Google Drive: solo i file creati dall'app (ADR 0015); non è uno scope "sensitive" |
 
 Se in impostazioni scegli per un calendario solo lettura, l'app non scrive: lo scope resta quello. Una versione solo lettura (`calendar.events.readonly`) si può aggiungere dopo se vuoi un'app con permessi ridotti. L'app non chiede `calendar` (accesso totale). La console segna quali scope sono "sensitive": è normale per quelli di Calendar.
 

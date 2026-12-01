@@ -10,6 +10,9 @@ import it.matteopinna.myroutines.sync.auth.SessionStore
 import it.matteopinna.myroutines.sync.auth.SignInFailed
 import it.matteopinna.myroutines.sync.auth.StoredSession
 import it.matteopinna.myroutines.sync.config.SyncConfig
+import it.matteopinna.myroutines.sync.drive.DRIVE_SCOPES
+import it.matteopinna.myroutines.sync.drive.DriveConsent
+import it.matteopinna.myroutines.sync.drive.DriveTokens
 import it.matteopinna.myroutines.sync.remote.CloudException
 import it.matteopinna.myroutines.sync.remote.jsonCall
 import kotlinx.coroutines.sync.Mutex
@@ -20,16 +23,20 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Clock
 
 /**
- * Calendar access on Windows: the loopback flow with offline access gives a refresh token, kept in a
- * DPAPI file ([store]); access tokens are refreshed from it and live in memory only.
+ * Google access on Windows for one set of [scopes] (Calendar, ADR 0008; Drive, ADR 0015): the loopback flow
+ * with offline access gives a refresh token, kept in a DPAPI file ([store]); access tokens are refreshed from
+ * it and live in memory only. One instance per scope set, each with its own file.
  */
-internal class DesktopCalendarTokens(
+internal open class DesktopGoogleTokens(
     private val http: HttpClient,
     private val config: SyncConfig,
     private val store: SessionStore,
     private val clock: Clock,
+    private val scopes: List<String> = CALENDAR_SCOPES,
 ) : CalendarTokens,
-    CalendarConsent {
+    CalendarConsent,
+    DriveTokens,
+    DriveConsent {
     private val mutex = Mutex()
     private var cached: Pair<String, Long>? = null
 
@@ -38,11 +45,11 @@ internal class DesktopCalendarTokens(
     override suspend fun grant() {
         val result =
             LoopbackAuthorization(http, config).authorize(
-                CALENDAR_SCOPES.joinToString(" "),
+                scopes.joinToString(" "),
                 listOf("access_type" to "offline", "prompt" to "consent select_account"),
             )
         val granted = result.field("scope").orEmpty().split(' ')
-        if (!granted.containsAll(CALENDAR_SCOPES)) throw ScopesNotGranted()
+        if (!granted.containsAll(scopes)) throw ScopesNotGranted()
         val refresh = result.field("refresh_token") ?: throw SignInFailed("Google non ha restituito l'accesso")
         mutex.withLock {
             store.save(StoredSession(uid = "", email = "", refreshToken = refresh))
@@ -53,7 +60,7 @@ internal class DesktopCalendarTokens(
     override suspend fun accessToken(): String =
         mutex.withLock {
             cached?.takeIf { it.second > now() + MARGIN_MS }?.let { return it.first }
-            val session = store.load() ?: throw CloudException.SignedOut("Calendar not connected")
+            val session = store.load() ?: throw CloudException.SignedOut("Google access not granted")
             val form =
                 listOf(
                     "client_id" to config.desktopClientId,
@@ -71,7 +78,7 @@ internal class DesktopCalendarTokens(
                     )
                 } catch (error: CloudException.Server) {
                     // invalid_grant: revoked, expired (Testing mode lasts 7 days) or password changed.
-                    if (error.status == HTTP_BAD_REQUEST) throw CloudException.SignedOut("Calendar access revoked")
+                    if (error.status == HTTP_BAD_REQUEST) throw CloudException.SignedOut("Google access revoked")
                     throw error
                 }
             cache(result)
@@ -111,3 +118,11 @@ internal class DesktopCalendarTokens(
         const val MILLIS = 1000L
     }
 }
+
+/** Drive access (ADR 0015): its own grant and refresh token, apart from Calendar's. */
+internal class DesktopDriveTokens(
+    http: HttpClient,
+    config: SyncConfig,
+    store: SessionStore,
+    clock: Clock,
+) : DesktopGoogleTokens(http, config, store, clock, DRIVE_SCOPES)

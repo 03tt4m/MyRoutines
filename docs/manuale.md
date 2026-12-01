@@ -609,6 +609,7 @@ Percorso: Impostazioni > Backup e esportazione.
 - Ripristina da file e Copie salvate nell'app: ripristinare sostituisce tutti i dati di adesso. Prima di sostituirli l'app mostra la data e il numero di righe del backup, avvisa se arriva da un altro dispositivo e salva una copia dei dati attuali, così puoi tornare indietro.
 - Un backup viene rifiutato, senza toccare niente, se non è un file di MyRoutines, se è danneggiato o modificato, se viene da una versione più recente dell'app o se i dati sono incoerenti.
 - Esporta in CSV: scegli cosa esportare (Seleziona tutto per tutto). Il file si apre direttamente in Excel. Le voci eliminate non sono incluse.
+- Google Drive: Collega Google Drive chiede il permesso a Google su questo dispositivo (ogni dispositivo si collega da sé, anche senza account di sincronizzazione). L'app vede solo i file che crea lei, nella cartella MyRoutines del tuo Drive. Salva ora su Drive carica subito una copia completa; con Copia automatica ogni giorno l'app ne carica una all'avvio, al massimo una al giorno. Su Drive restano le ultime 10 copie di ogni dispositivo. Backup su Drive mostra le copie di tutti i dispositivi: Ripristina passa dalla stessa anteprima e conferma di un file. Scollega toglie il permesso e lascia i file su Drive. I file non sono cifrati dall'app: li protegge il tuo account Google.
 
 Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su file.
 

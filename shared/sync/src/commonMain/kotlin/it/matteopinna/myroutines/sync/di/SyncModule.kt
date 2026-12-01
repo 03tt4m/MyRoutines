@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.sync.di
 
+import it.matteopinna.myroutines.database.DeviceIdentity
+import it.matteopinna.myroutines.database.backup.BackupService
 import it.matteopinna.myroutines.sync.auth.FirebaseAuth
 import it.matteopinna.myroutines.sync.auth.SessionTokens
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
@@ -9,9 +11,12 @@ import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
 import it.matteopinna.myroutines.sync.calendar.GoogleCopier
 import it.matteopinna.myroutines.sync.calendar.GoogleEventImportSync
 import it.matteopinna.myroutines.sync.config.SyncConfig
+import it.matteopinna.myroutines.sync.drive.DriveBackups
+import it.matteopinna.myroutines.sync.drive.GoogleDriveApi
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncEngine
 import it.matteopinna.myroutines.sync.presentation.CalendarAccountViewModel
+import it.matteopinna.myroutines.sync.presentation.DriveBackupViewModel
 import it.matteopinna.myroutines.sync.presentation.GoogleCopyViewModel
 import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 import it.matteopinna.myroutines.sync.remote.CloudStore
@@ -29,7 +34,8 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /**
- * Platform modules add a `SessionStore`, a `DeviceDescription` and the Calendar `CalendarTokens`
+ * Platform modules add a `SessionStore`, a `DeviceDescription`, the Calendar `CalendarTokens` and the Drive
+ * `DriveTokens`
  * (androidSyncModule, desktopSyncModule).
  */
 val syncModule =
@@ -75,6 +81,14 @@ val syncModule =
         single { GoogleCalendarSettingsStore(get(), get(), get()) }
         viewModelOf(::CalendarAccountViewModel)
         viewModelOf(::GoogleCopyViewModel)
+
+        single { GoogleDriveApi(get(), get()) }
+        single {
+            val backups = get<BackupService>()
+            val identity = get<DeviceIdentity>()
+            DriveBackups(get(), get(), { backups.exportJson() }, get(), { identity.deviceId() }, get(), get())
+        }
+        viewModelOf(::DriveBackupViewModel)
     }
 
 private const val REALTIME_HTTP = "realtimeHttp"

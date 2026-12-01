@@ -27,7 +27,16 @@ internal suspend fun HttpClient.jsonCall(
     body: String? = null,
     contentType: ContentType = ContentType.Application.Json,
     configure: HttpRequestBuilder.() -> Unit = {},
-): JsonElement {
+): JsonElement = cloudJson.parseToJsonElement(textCall(method, url, body, contentType, configure).ifBlank { "{}" })
+
+/** Like [jsonCall], but the answer comes back as sent: a downloaded file must keep its exact bytes. */
+internal suspend fun HttpClient.textCall(
+    method: HttpMethod,
+    url: String,
+    body: String? = null,
+    contentType: ContentType = ContentType.Application.Json,
+    configure: HttpRequestBuilder.() -> Unit = {},
+): String {
     val response =
         try {
             request(url) {
@@ -46,7 +55,7 @@ internal suspend fun HttpClient.jsonCall(
         }
     val text = response.bodyAsText()
     val status = response.status.value
-    if (response.status.isSuccess()) return cloudJson.parseToJsonElement(text.ifBlank { "{}" })
+    if (response.status.isSuccess()) return text
     val parts = errorParts(text)
     val detail = parts.joinToString(": ").ifBlank { text.take(MAX_DETAIL) }
     throw when {

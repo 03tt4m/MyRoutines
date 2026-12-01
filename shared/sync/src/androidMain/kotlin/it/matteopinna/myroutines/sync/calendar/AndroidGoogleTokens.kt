@@ -12,25 +12,29 @@ import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
 import it.matteopinna.myroutines.sync.auth.AppNotRegistered
+import it.matteopinna.myroutines.sync.drive.DriveTokens
 import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * Calendar access on Android through Google Identity Services (ADR 0008): once the user granted the scopes,
- * Play services hands out fresh access tokens without UI. No refresh token is stored on the device.
+ * Google access on Android through Google Identity Services, for one set of [scopes] (Calendar, ADR 0008;
+ * Drive, ADR 0015): once the user granted them, Play services hands out fresh access tokens without UI. No
+ * refresh token is stored on the device.
  */
-internal class AndroidCalendarTokens(
+internal class AndroidGoogleTokens(
     context: Context,
-) : CalendarTokens {
+    private val scopes: List<String> = CALENDAR_SCOPES,
+) : CalendarTokens,
+    DriveTokens {
     private val client: AuthorizationClient = Identity.getAuthorizationClient(context.applicationContext)
 
     override val available: Boolean = true
 
     override suspend fun accessToken(): String {
-        val result = authorize(client)
-        if (result.hasResolution()) throw CloudException.SignedOut("Calendar consent needed")
+        val result = authorize(client, scopes)
+        if (result.hasResolution()) throw CloudException.SignedOut("Google consent needed")
         return result.accessToken ?: throw CloudException.SignedOut("No access token")
     }
 
@@ -39,26 +43,21 @@ internal class AndroidCalendarTokens(
     }
 
     override suspend fun revoke() {
-        val account = runCatching { authorize(client).toGoogleSignInAccount()?.account }.getOrNull() ?: return
+        val account = runCatching { authorize(client, scopes).toGoogleSignInAccount()?.account }.getOrNull() ?: return
         client
             .revokeAccess(
                 RevokeAccessRequest
                     .builder()
                     .setAccount(account)
-                    .setScopes(calendarScopes())
+                    .setScopes(scopes.map(::Scope))
                     .build(),
             ).await()
     }
 }
 
-internal fun calendarScopes(): List<Scope> = CALENDAR_SCOPES.map(::Scope)
-
-internal fun calendarRequest(): AuthorizationRequest =
-    AuthorizationRequest.builder().setRequestedScopes(calendarScopes()).build()
-
-internal suspend fun authorize(client: AuthorizationClient): AuthorizationResult =
+internal suspend fun authorize(client: AuthorizationClient, scopes: List<String>): AuthorizationResult =
     try {
-        client.authorize(calendarRequest()).await()
+        client.authorize(AuthorizationRequest.builder().setRequestedScopes(scopes.map(::Scope)).build()).await()
     } catch (error: ApiException) {
         throw when (error.statusCode) {
             CommonStatusCodes.NETWORK_ERROR -> CloudException.Offline(error)

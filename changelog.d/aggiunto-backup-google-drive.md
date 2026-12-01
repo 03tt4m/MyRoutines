@@ -1,0 +1,1 @@
+- Backup su Google Drive in Impostazioni > Backup: colleghi Drive su ciascun dispositivo, salvi una copia quando vuoi o lasci che l'app ne faccia una al giorno, e ripristini da qualunque copia. Su Drive restano le ultime 10 copie di ogni dispositivo.

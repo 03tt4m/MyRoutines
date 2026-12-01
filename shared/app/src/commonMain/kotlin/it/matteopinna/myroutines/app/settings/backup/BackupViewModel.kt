@@ -151,6 +151,9 @@ class BackupViewModel(
             }
         }
 
+    /** A backup downloaded from elsewhere (Google Drive): same checks and confirmation as a file. */
+    fun restoreFrom(bytes: ByteArray) = work { inspect(bytes) }
+
     private suspend fun inspect(bytes: ByteArray) {
         when (val inspection = backups.inspect(bytes)) {
             is BackupInspection.Ready -> mutableState.update { it.copy(preview = inspection.preview) }
