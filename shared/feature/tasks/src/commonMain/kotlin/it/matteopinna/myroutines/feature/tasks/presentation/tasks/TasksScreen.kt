@@ -123,6 +123,7 @@ fun TasksScreen(
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
     ParentCompletionDialog(viewModel.actions)
+    StateReasonDialog(viewModel.actions)
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= LayoutWidths.wideFrom
