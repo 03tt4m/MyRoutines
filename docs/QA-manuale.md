@@ -203,6 +203,7 @@ Serve APK firmato di release. Step 21.
 - [ ] Coda piena → sync una tantum parte da sola.
 - [ ] Con risparmio energetico/Doze il controllo può slittare (atteso, annotare quanto).
 - [ ] Riaprire l'app → sync al ritorno in primo piano.
+- [ ] "Sincronizza in background solo con Wi-Fi" (Attivo): con i soli dati mobili la sync periodica ad app chiusa non parte; con il Wi-Fi sì. La sync manuale (Sincronizza ora) e quella all'apertura funzionano anche con i dati mobili. Riattivando l'interruttore i lavori vengono ripianificati.
 
 ## 9. Realtime Database (PR #46, step 21c)
 

@@ -1,0 +1,1 @@
+- Su Android, in Impostazioni > Account e sincronizzazione, un interruttore "Sincronizza in background solo con Wi-Fi" (per dispositivo): attivo, i lavori in background aspettano il Wi-Fi e non partono con i soli dati mobili; la sincronizzazione manuale e quella all'apertura dell'app funzionano comunque.

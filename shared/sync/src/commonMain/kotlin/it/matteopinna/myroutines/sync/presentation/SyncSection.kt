@@ -23,6 +23,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +46,7 @@ import it.matteopinna.myroutines.database.sync.SyncConflict
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.sync.calendar.CalendarConsent
 import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.engine.SyncProblem
@@ -97,6 +99,8 @@ import it.matteopinna.myroutines.sync.resources.sync_signing_in
 import it.matteopinna.myroutines.sync.resources.sync_this_device
 import it.matteopinna.myroutines.sync.resources.sync_title
 import it.matteopinna.myroutines.sync.resources.sync_untitled
+import it.matteopinna.myroutines.sync.resources.sync_wifi_only
+import it.matteopinna.myroutines.sync.resources.sync_wifi_only_hint
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -120,6 +124,7 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
     val justSignedIn by viewModel.justSignedIn.collectAsStateWithLifecycle()
     val devices by viewModel.devices.collectAsStateWithLifecycle()
     val removingDeviceId by viewModel.removingDeviceId.collectAsStateWithLifecycle()
+    val wifiOnly by viewModel.wifiOnly.collectAsStateWithLifecycle()
     val google = rememberGoogleSignIn(config)
     val consent = rememberCalendarConsent()
     ShowMessages(viewModel.messages.messages)
@@ -169,6 +174,9 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
                         onSignOut = { confirmSignOut = true },
                     )
                 }
+            }
+            if (AppTheme.platformStyle == PlatformStyle.MOBILE) {
+                WifiOnlyRow(checked = wifiOnly, onChange = viewModel::setWifiOnly)
             }
         }
 
@@ -358,6 +366,17 @@ private fun ActionRow(running: Boolean, onSync: () -> Unit, onSignOut: () -> Uni
             Spacer(Modifier.width(8.dp))
             Text(stringResource(Res.string.sync_sign_out))
         }
+    }
+}
+
+@Composable
+private fun WifiOnlyRow(checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(Res.string.sync_wifi_only), style = MaterialTheme.typography.bodyLarge)
+            Hint(stringResource(Res.string.sync_wifi_only_hint))
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 

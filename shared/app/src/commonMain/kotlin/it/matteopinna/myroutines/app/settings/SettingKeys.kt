@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSetti
 import it.matteopinna.myroutines.feature.goals.data.StoreGoalDashboard
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.sync.calendar.CopySettings
+import it.matteopinna.myroutines.sync.presentation.SyncKeys
 
 /**
  * Every key the app writes to the settings store, with its scope. Sync will push only [shared];
@@ -26,6 +27,9 @@ internal object SettingKeys {
     val windowsStartup = SettingDefinition("windows.startup", SettingScope.DEVICE)
     val windowsClose = SettingDefinition("windows.close_behavior", SettingScope.DEVICE)
     val windowsMiniWindow = SettingDefinition("windows.mini_window", SettingScope.DEVICE)
+
+    // Android only, per device: background jobs wait for Wi-Fi (ADR 0007/0008).
+    val syncWifiOnly = SettingDefinition(SyncKeys.WIFI_ONLY, SettingScope.DEVICE)
 
     // Written by feature modules; listed here so the sync knows they are shared.
     val overduePolicy = SettingDefinition("tasks.overdue_policy", SettingScope.SHARED)
@@ -56,6 +60,7 @@ internal object SettingKeys {
             windowsStartup,
             windowsClose,
             windowsMiniWindow,
+            syncWifiOnly,
             overduePolicy,
             parentCompletion,
             insightsEnabled,

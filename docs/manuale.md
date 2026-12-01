@@ -585,6 +585,7 @@ Percorso: Impostazioni > Account e sincronizzazione.
 - Facoltativa. Senza accesso niente esce dal dispositivo e ogni dispositivo ha dati propri.
 - Con l'accesso Google le modifiche locali partono pochi secondi dopo. Se il Realtime Database è configurato, i dispositivi con l'app attiva ricevono un segnale dopo gli upload Firestore e avviano subito il pull; senza URL resta il controllo ogni 10 minuti. Su Android l'app controlla anche quando torna in primo piano.
 - Android, app chiusa: ogni mezz'ora circa il telefono sincronizza da solo, se c'è rete e la batteria non è in riserva. Le modifiche fatte con i widget partono appena torna la rete, senza riaprire l'app. Il sistema può spostare i controlli quando il telefono è fermo o in risparmio energetico.
+- Solo su Android, per dispositivo: "Sincronizza in background solo con Wi-Fi" (in Account e sincronizzazione) fa aspettare il Wi-Fi ai lavori in background; con i soli dati mobili la sync automatica ad app chiusa si ferma. La sync manuale e quella all'apertura dell'app funzionano comunque. Spento, tutto resta come sopra.
 - Offline lavori come sempre: le modifiche restano in coda e partono quando torna la rete.
 - Al primo accesso i dati già presenti si uniscono a quelli del cloud, senza cancellare niente.
 - Se lo stesso elemento cambia su due dispositivi vince la modifica più recente. L'altra finisce in Versioni messe da parte, da dove puoi ripristinarla.

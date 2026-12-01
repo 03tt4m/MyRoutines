@@ -9,8 +9,10 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.sync.SyncRows
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
+import it.matteopinna.myroutines.sync.presentation.SyncKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -26,19 +28,18 @@ import java.util.concurrent.TimeUnit
  *   reads a day, against the 50,000 of the free Firebase plan.
  * - On change: local changes waiting in the queue (for example from widgets with the app closed) schedule
  *   one pass as soon as the network is there, and the request is dropped if the app sends them first.
+ *
+ * With the device preference "sync.wifi_only" the jobs wait for an unmetered network (Wi-Fi); the choice
+ * is re-applied and the jobs rescheduled whenever it changes.
  */
 class SyncScheduler(
     context: Context,
     private val coordinator: SyncCoordinator,
     private val rows: SyncRows,
+    private val settings: KeyValueStore,
 ) {
     private val work = WorkManager.getInstance(context)
-    private val constraints =
-        Constraints
-            .Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .setRequiresBatteryNotLow(true)
-            .build()
+    private var constraints = buildConstraints(wifiOnly = false)
 
     fun follow(scope: CoroutineScope) {
         val signedIn = coordinator.status.map { it.account != null }.distinctUntilChanged()
@@ -49,6 +50,20 @@ class SyncScheduler(
             combine(signedIn, rows.observePendingCount().map { it > 0 }) { account, pending -> account && pending }
                 .distinctUntilChanged()
                 .collect { if (it) scheduleNow() else work.cancelUniqueWork(NOW) }
+        }
+        // The "Wi-Fi only" preference is device-local: re-apply it and reschedule the background jobs.
+        scope.launch {
+            settings
+                .observe(SyncKeys.WIFI_ONLY)
+                .map { it == "true" }
+                .distinctUntilChanged()
+                .collect { wifiOnly ->
+                    constraints = buildConstraints(wifiOnly)
+                    if (coordinator.status.value.account != null) {
+                        schedulePeriodic()
+                        scheduleNow()
+                    }
+                }
         }
     }
 
@@ -82,5 +97,16 @@ class SyncScheduler(
         const val PERIOD_MINUTES = 30L
         const val BACKOFF_MINUTES = 10L
         const val NOW_DELAY_SECONDS = 20L
+
+        fun buildConstraints(wifiOnly: Boolean): Constraints =
+            Constraints
+                .Builder()
+                .setRequiredNetworkType(
+                    when (backgroundNetwork(wifiOnly)) {
+                        BackgroundNetwork.UNMETERED -> NetworkType.UNMETERED
+                        BackgroundNetwork.ANY -> NetworkType.CONNECTED
+                    },
+                ).setRequiresBatteryNotLow(true)
+                .build()
     }
 }
