@@ -21,6 +21,7 @@ Questa pagina indica quale documento consultare e quale fonte fa fede. Le istruz
 | [Manuale d'uso](manuale.md) | Documentazione rivolta a chi usa l'app; descrive le funzioni presenti su `main`. |
 | [Guida ai controlli](guida-controlli.md) | Guida breve e semplice per orientarsi nell'app e nelle Impostazioni. |
 | [Setup account](setup-account.md) | Configurazione Firebase e Google richiesta per le integrazioni. |
+| [Verifica requisiti](VERIFICA_REQUISITI.md) | Confronto della spec v0.3 con il codice e decisioni di Matteo sugli scostamenti (dicembre 2026). |
 | [Architettura](architecture/overview.md) e [ADR](adr/) | Struttura tecnica e decisioni approvate. Gli ADR chiariscono le scelte quando la specifica lascia alternative. |
 | [Guida alle release](release.md) | Artefatti di test con CI manuale e pre-release/release tramite GitHub Actions. `release-footer.md` è il testo fisso aggiunto dal workflow alle note di rilascio. |
 | [Workflow locale](WORKFLOW_LOCALE.md) | Comandi e prerequisiti dell'ambiente Windows condiviso; niente credenziali. |

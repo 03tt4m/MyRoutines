@@ -155,6 +155,8 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Sincronizzazione, Google Calendar, Windows: vedi §7, §11, §13.
 - [ ] Aspetto (PR #123): cambia densità e colore principale; su Windows prova tutti i colori, su Android verifica che Menta non sia disponibile; controlla testi e grafici in tema chiaro e scuro.
 - [ ] Layout (PR #123): su finestra larga Oggi e l'editor eventi mostrano due colonne; riducendo la larghezza tornano a una colonna senza tagliare o sovrapporre i campi.
+- [ ] Cestino (PR #146, ADR 0014): elimina un'attività con checklist e tempo nel Registro, un progetto, un evento, una routine, un obiettivo e una voce dell'Inbox; nel Cestino compaiono con tipo e data. Ripristina li riporta al loro posto. Elimina definitivamente: l'elemento sparisce, il Registro conserva le voci senza collegamento. Con due dispositivi sincronizzati l'eliminazione definitiva sparisce anche sull'altro e non torna dopo una nuova sync.
+- [ ] Backup su Google Drive (ADR 0015, dopo aver abilitato la Drive API e lo scope `drive.file`): Collega Google Drive su Android e Windows, Salva ora su Drive, controlla il file nella cartella MyRoutines del Drive; riavvia il giorno dopo e verifica la copia automatica; Backup su Drive elenca le copie dei due dispositivi; Ripristina mostra l'anteprima e ripristina; Scollega toglie il permesso.
 
 ### 5.3 Errori e diagnostica (PR #122)
 - [ ] Salvataggio con titolo o nome vuoto e intervallo orario non valido: il messaggio spiega il problema in italiano.

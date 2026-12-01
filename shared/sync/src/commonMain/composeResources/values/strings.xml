@@ -126,5 +126,25 @@
     <string name="sync_link_calendar_text">Hai appena fatto l'accesso. Vuoi sincronizzare anche il calendario, così vedi gli appuntamenti su tutti i dispositivi?</string>
     <string name="sync_link_calendar_yes">Collega ora</string>
     <string name="sync_link_calendar_no">Non ora</string>
+    <string name="drive_title">Google Drive</string>
+    <string name="drive_hint">Una copia del backup completo nella cartella MyRoutines del tuo Google Drive. Ogni dispositivo si collega da sé e tiene le sue ultime %1$d copie. L'app vede solo i file che ha creato.</string>
+    <string name="drive_connect">Collega Google Drive</string>
+    <string name="drive_disconnect">Scollega</string>
+    <string name="drive_upload_now">Salva ora su Drive</string>
+    <string name="drive_automatic">Copia automatica ogni giorno</string>
+    <string name="drive_last_upload">Ultima copia da questo dispositivo: %1$s</string>
+    <string name="drive_never">Nessuna copia ancora da questo dispositivo</string>
+    <string name="drive_uploaded">Backup salvato su Drive</string>
+    <string name="drive_upload_failed">Non sono riuscito a salvare su Drive: %1$s</string>
+    <string name="drive_connect_failed">Non sono riuscito a collegare Google Drive: %1$s</string>
+    <string name="drive_list_failed">Non sono riuscito a leggere i backup su Drive: %1$s</string>
+    <string name="drive_show_backups">Backup su Drive</string>
+    <string name="drive_no_backups">Nessun backup su Drive.</string>
+    <string name="drive_backup_row">%1$s · %2$s</string>
+    <string name="drive_this_device">questo dispositivo</string>
+    <string name="drive_other_device">altro dispositivo</string>
+    <string name="drive_restore">Ripristina</string>
+    <string name="drive_error_scopes">Google non ha dato l'accesso a Drive. Riprova e, nella pagina di Google, lascia spuntata la casella di Drive.</string>
+    <string name="drive_error_api_disabled">Nel progetto Google dell'app la Google Drive API non è attiva: va abilitata nella console di Google Cloud.</string>
+    <string name="drive_unavailable">Google Drive non è disponibile in questa versione dell'app.</string>
 </resources>
-

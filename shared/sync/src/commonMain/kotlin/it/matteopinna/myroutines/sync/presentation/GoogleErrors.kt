@@ -16,7 +16,12 @@ import org.jetbrains.compose.resources.StringResource
  * What to tell the user when connecting to Google fails: the known causes get a sentence that says what to do,
  * the others [fallback] with Google's own words.
  */
-internal fun googleFailure(error: Exception, fallback: StringResource): UserMessage {
+internal fun googleFailure(
+    error: Exception,
+    fallback: StringResource,
+    scopesMissing: StringResource = Res.string.calendar_error_scopes,
+    apiDisabled: StringResource = Res.string.calendar_error_api_disabled,
+): UserMessage {
     val detail = error.message.orEmpty()
     val known =
         when {
@@ -25,7 +30,7 @@ internal fun googleFailure(error: Exception, fallback: StringResource): UserMess
             }
 
             error is ScopesNotGranted -> {
-                Res.string.calendar_error_scopes
+                scopesMissing
             }
 
             error is CloudException.Offline -> {
@@ -33,11 +38,11 @@ internal fun googleFailure(error: Exception, fallback: StringResource): UserMess
             }
 
             error is CloudException.SignedOut && CALENDAR_SCOPE_MISSING.any { it in detail } -> {
-                Res.string.calendar_error_scopes
+                scopesMissing
             }
 
             error is CloudException.Server && API_DISABLED.any { it in detail } -> {
-                Res.string.calendar_error_api_disabled
+                apiDisabled
             }
 
             else -> {

@@ -84,8 +84,7 @@ Cursori da 0% a 200% a passi di 10%.
 
 In ordine, una alla volta.
 
-1. **Cestino (S10).** Vista unica degli elementi eliminati (attività, progetti, eventi, routine, obiettivi, voci dell'Inbox) con ripristina ed elimina definitivamente, e conservazione automatica (per esempio 30 giorni). Delicata: l'eliminazione definitiva deve restare coerente con i tombstone della sync (ADR 0007) e con i legami tra tabelle.
-2. **Backup su Google Drive (S13).** Copia del backup JSON in una cartella dell'app su Drive, con scope `drive.file` e accesso per dispositivo come per Calendar (ADR 0008). Richiede un ADR (scope, quote, conservazione, ripristino da Drive).
+1. **Backup su Google Drive (S13).** Copia del backup JSON in una cartella dell'app su Drive, con scope `drive.file` e accesso per dispositivo come per Calendar (ADR 0008). Richiede un ADR (scope, quote, conservazione, ripristino da Drive).
 3. **Google Tasks bidirezionale (S3, S2 seconda parte).** Nuovo ADR che sostituisce lo 0013: liste, mappatura task ↔ attività, classificazione all'importazione, attività senza durata come task Google e con durata come evento, conflitti ed eliminazioni.
 4. **IA nel Planner via OpenRouter (S9).** ADR prima del codice: solo modelli gratuiti, limite di 200 richieste al giorno, chiave in archivio protetto, dati inviati ridotti al minimo e consenso esplicito, funzionamento completo senza IA.
 5. **Moduli separati (S4).** ADR che aggiorna lo 0002 e refactor senza cambi visibili: progetti fuori dal modulo `tasks`.

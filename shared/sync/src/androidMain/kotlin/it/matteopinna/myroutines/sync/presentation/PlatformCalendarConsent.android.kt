@@ -18,11 +18,26 @@ import it.matteopinna.myroutines.sync.auth.SignInFailed
 import it.matteopinna.myroutines.sync.calendar.CALENDAR_SCOPES
 import it.matteopinna.myroutines.sync.calendar.CalendarConsent
 import it.matteopinna.myroutines.sync.calendar.authorize
+import it.matteopinna.myroutines.sync.drive.DRIVE_SCOPES
+import it.matteopinna.myroutines.sync.drive.DriveConsent
 import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.coroutines.CompletableDeferred
 
 @Composable
 internal actual fun rememberCalendarConsent(): CalendarConsent {
+    val grant = rememberGoogleConsent(CALENDAR_SCOPES)
+    return remember(grant) { CalendarConsent { grant() } }
+}
+
+@Composable
+actual fun rememberDriveConsent(): DriveConsent {
+    val grant = rememberGoogleConsent(DRIVE_SCOPES)
+    return remember(grant) { DriveConsent { grant() } }
+}
+
+/** Play services consent for [scopes]: nothing is shown when they are already granted. */
+@Composable
+private fun rememberGoogleConsent(scopes: List<String>): suspend () -> Unit {
     val context = LocalContext.current
     val waiting = remember { arrayOfNulls<CompletableDeferred<ActivityResult>>(1) }
     val launcher =
@@ -30,11 +45,11 @@ internal actual fun rememberCalendarConsent(): CalendarConsent {
             waiting[0]?.complete(result)
         }
     return remember(context, launcher) {
-        CalendarConsent {
+        val grant: suspend () -> Unit = consent@{
             val client = Identity.getAuthorizationClient(context)
-            val first = authorize(client)
+            val first = authorize(client, scopes)
             val intent = first.pendingIntent
-            if (!first.hasResolution() || intent == null) return@CalendarConsent
+            if (!first.hasResolution() || intent == null) return@consent
             val reply = CompletableDeferred<ActivityResult>()
             waiting[0] = reply
             launcher.launch(IntentSenderRequest.Builder(intent.intentSender).build())
@@ -55,7 +70,8 @@ internal actual fun rememberCalendarConsent(): CalendarConsent {
                 }
             if (result.resultCode != Activity.RESULT_OK && granted.accessToken == null) throw SignInCancelled()
             if (granted.accessToken == null) throw SignInFailed("Google non ha concesso l'accesso")
-            if (!granted.grantedScopes.containsAll(CALENDAR_SCOPES)) throw ScopesNotGranted()
+            if (!granted.grantedScopes.containsAll(scopes)) throw ScopesNotGranted()
         }
+        grant
     }
 }

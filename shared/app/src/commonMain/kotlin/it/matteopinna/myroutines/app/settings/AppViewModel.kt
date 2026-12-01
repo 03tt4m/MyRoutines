@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.designsystem.theme.Accent
 import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.tasks.data.TaskMaintenance
+import it.matteopinna.myroutines.sync.drive.DriveBackups
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -47,11 +48,15 @@ class AppViewModel(
     private val automaticBackups: AutomaticBackups,
     private val taskMaintenance: TaskMaintenance,
     private val trash: Trash,
+    private val driveBackups: DriveBackups,
 ) : ViewModel(),
     SettingsActions {
     init {
-        // Daily copy of the data, taken in the background at app start.
-        viewModelScope.launch { automaticBackups.runIfDue() }
+        // Daily copy of the data, taken in the background at app start; then the copy on Google Drive if enabled.
+        viewModelScope.launch {
+            automaticBackups.runIfDue()
+            driveBackups.uploadIfDue()
+        }
         // New occurrences of repeating tasks and late deadlines, now and after each midnight.
         viewModelScope.launch { taskMaintenance.runDaily() }
         // What has been in the Trash longer than the retention is deleted for good (ADR 0014).

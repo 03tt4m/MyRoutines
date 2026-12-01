@@ -56,6 +56,7 @@ import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.sync.presentation.DriveBackupSection
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
@@ -113,6 +114,7 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
                 }
             }
         }
+        DriveBackupSection(onRestore = viewModel::restoreFrom)
 
         SectionHeader(stringResource(Res.string.backup_csv))
         Card {
