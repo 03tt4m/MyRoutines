@@ -162,6 +162,8 @@ class PlannerViewModelTest {
                     null,
                     null,
                     "TARGET",
+                    null,
+                    null,
                 )
             insertTask("t1", 60)
             insertTask("t2", 40)

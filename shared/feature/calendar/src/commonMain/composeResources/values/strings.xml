@@ -300,4 +300,17 @@
     <string name="week_applied">Giorni aggiornati</string>
     <string name="week_tab_days">Giorni</string>
     <string name="week_tab_unplanned">Da pianificare</string>
+
+    <string name="planner_style_title">Stile del punteggio</string>
+    <string name="planner_style_hint">Scegli quanto pesa ogni gruppo di fattori nel punteggio del Planner.</string>
+    <string name="planner_style_balanced">Bilanciato</string>
+    <string name="planner_style_deadline_first">Prima le scadenze</string>
+    <string name="planner_style_goals_first">Prima gli obiettivi</string>
+    <string name="planner_style_custom">Personalizzato</string>
+    <string name="planner_style_advanced_show">Avanzate</string>
+    <string name="planner_style_advanced_hide">Nascondi avanzate</string>
+    <string name="planner_weight_deadlines">Scadenze</string>
+    <string name="planner_weight_priority">Priorità</string>
+    <string name="planner_weight_goals">Obiettivi</string>
+    <string name="planner_weight_fit">Contesto ed energia</string>
 </resources>

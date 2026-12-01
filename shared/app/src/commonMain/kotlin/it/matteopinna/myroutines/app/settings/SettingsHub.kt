@@ -70,6 +70,7 @@ import it.matteopinna.myroutines.app.resources.settings_group_calendar
 import it.matteopinna.myroutines.app.resources.settings_group_diagnostics
 import it.matteopinna.myroutines.app.resources.settings_group_home
 import it.matteopinna.myroutines.app.resources.settings_group_labels
+import it.matteopinna.myroutines.app.resources.settings_group_planner
 import it.matteopinna.myroutines.app.resources.settings_group_reminders
 import it.matteopinna.myroutines.app.resources.settings_group_sync
 import it.matteopinna.myroutines.app.resources.settings_group_tasks
@@ -85,6 +86,8 @@ import it.matteopinna.myroutines.app.resources.settings_move_up
 import it.matteopinna.myroutines.app.resources.settings_no_results
 import it.matteopinna.myroutines.app.resources.settings_overdue
 import it.matteopinna.myroutines.app.resources.settings_overdue_keywords
+import it.matteopinna.myroutines.app.resources.settings_planner
+import it.matteopinna.myroutines.app.resources.settings_planner_keywords
 import it.matteopinna.myroutines.app.resources.settings_reduced_motion
 import it.matteopinna.myroutines.app.resources.settings_reduced_motion_hint
 import it.matteopinna.myroutines.app.resources.settings_reminders
@@ -133,6 +136,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsSection
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsSection
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsManager
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsSection
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplatesManager
@@ -322,6 +326,10 @@ private fun SectionContent(
             OverdueSettingsSection()
         }
 
+        SettingsSection.PLANNER -> {
+            PlannerSettingsSection()
+        }
+
         SettingsSection.REMINDERS -> {
             NotificationSettingsSection()
         }
@@ -399,6 +407,7 @@ private fun SettingsSection.title(): StringResource =
         SettingsSection.APPEARANCE -> Res.string.settings_appearance
         SettingsSection.HOME -> Res.string.settings_home
         SettingsSection.TASKS -> Res.string.settings_overdue
+        SettingsSection.PLANNER -> Res.string.settings_planner
         SettingsSection.REMINDERS -> Res.string.settings_reminders
         SettingsSection.WINDOWS -> Res.string.settings_windows
         SettingsSection.LABELS -> Res.string.settings_labels
@@ -416,6 +425,7 @@ private fun SettingsSection.description(): StringResource =
         SettingsSection.APPEARANCE -> Res.string.settings_group_appearance
         SettingsSection.HOME -> Res.string.settings_group_home
         SettingsSection.TASKS -> Res.string.settings_group_tasks
+        SettingsSection.PLANNER -> Res.string.settings_group_planner
         SettingsSection.REMINDERS -> Res.string.settings_group_reminders
         SettingsSection.WINDOWS -> Res.string.settings_group_windows
         SettingsSection.LABELS -> Res.string.settings_group_labels
@@ -453,6 +463,8 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
     val templatesKeywords = stringResource(Res.string.settings_templates_keywords)
     val overdue = stringResource(Res.string.settings_overdue)
     val overdueKeywords = stringResource(Res.string.settings_overdue_keywords)
+    val planner = stringResource(Res.string.settings_planner)
+    val plannerKeywords = stringResource(Res.string.settings_planner_keywords)
     val reminders = stringResource(Res.string.settings_reminders)
     val remindersKeywords = stringResource(Res.string.settings_reminders_keywords)
     val backup = stringResource(Res.string.backup_title)
@@ -472,6 +484,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
         appearance,
         home,
         overdue,
+        planner,
         reminders,
         labels,
         templates,
@@ -534,6 +547,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
             SettingsEntry("start_page", SettingsSection.HOME, startPage, "$home $homeKeywords"),
             SettingsEntry("today_sections", SettingsSection.HOME, sections, "$home $homeKeywords", advanced = true),
             SettingsEntry("overdue", SettingsSection.TASKS, overdue, overdueKeywords),
+            SettingsEntry("planner", SettingsSection.PLANNER, planner, plannerKeywords),
             SettingsEntry("reminders", SettingsSection.REMINDERS, reminders, remindersKeywords),
             SettingsEntry("labels", SettingsSection.LABELS, labels, labelsKeywords),
             SettingsEntry("templates", SettingsSection.TEMPLATES, templates, templatesKeywords),
