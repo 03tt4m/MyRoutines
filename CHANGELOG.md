@@ -21,19 +21,10 @@ Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/
 ### Corretto
 - Doppio EditorCard annidato nell'editor task: DateRow e campi successivi erano dentro il primo card anziché in uno separato.
 - Timer multi-dispositivo: stato derivato dai comandi, una sola voce di registro per sessione, transizioni automatiche con ID derivati, avviso altro timer acceso (punti 28-30).
-
-## [0.2.0-alpha.1] - 2026-11-30
-
-### Aggiunto
-- Checklist standalone: sezione indipendente dagli impegni, con proprie voci e stato di completamento (modello dati, DB, repository, ViewModel, UI lista + dettaglio).
-- Luoghi e spostamenti: luoghi dove si svolgono le attività e dove andare dopo, con spostamenti tipici e durate (tabelle place/movement, selettore nell'editor task, schermata dedicata).
-
-### Corretto
-- Doppio EditorCard annidato nell'editor task: DateRow e campi successivi erano dentro il primo card anziché in uno separato.
-- Timer multi-dispositivo: stato derivato dai comandi, una sola voce di registro per sessione, transizioni automatiche con ID derivati, avviso altro timer acceso (punti 28-30).
 - Su Windows una sola istanza: un secondo avvio riporta in primo piano la finestra esistente (anche dal tray o da minimizzata) invece di aprire una copia.
 - Su Windows le scorciatoie da tastiera funzionano di nuovo: Ctrl+K per la ricerca, Ctrl+Z per annullare l'ultima azione dallo snackbar, Ctrl+N, Ctrl+/ e Ctrl+1…9.
 - Nella barra laterale di Windows c'è il pulsante Sincronizza: parte subito e dice com'è finita (fatto, senza rete, quota, sessione scaduta, errore).
+
 ## [0.1.0-alpha.7] - 2026-11-29
 
 ### Modificato
