@@ -6,6 +6,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.2.0-alpha.2] - 2026-12-01
+
+### Corretto
+- Le lettere accentate tornano a vedersi correttamente nei testi dell'app (per esempio "Attività" invece di "AttivitÃ ").
+- Aprire un'attività non dà più l'errore di scorrimento nella sezione Luogo.
+
 ## [0.2.0-alpha.1] - 2026-11-30
 
 ### Aggiunto
