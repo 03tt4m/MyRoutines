@@ -1,6 +1,6 @@
 # Mappa di implementazione rispetto alla specifica v0.3
 
-Aggiornata: 2026-11-29. Riferimento di codice: `main` a `72ba4c2` (DB 29, migrazione `28.sqm`). Le PR #43–#129 risultano integrate.
+Aggiornata: 2026-12-01. Riferimento di codice: `main` a `66f5edc` (DB 32, migrazione `31.sqm`). Le PR #43–#143 risultano integrate. Dopo la #129 sono arrivati checklist standalone e luoghi e spostamenti (spec §3, PR #141), correzioni e rifiniture Windows/Android; l'elenco è in `docs/STATO.md`.
 
 ## Come leggere questo documento
 
@@ -36,6 +36,7 @@ Verificate leggendo il codice il 2026-11-29. Sono lavoro da pianificare, non dif
 - §10 e §20: mancano export Excel e PDF e ripristino selettivo.
 - §6 Timer: mancano timer a intervalli e progressivi e i profili audio.
 - §7 Planner: pesi del punteggio e modalità di automazione non configurabili; nessun apprendimento dalle durate reali.
+- §8 Calendario: manca la stima punto-punto del tragitto; serve una sorgente di routing esterna non disponibile offline, quindi è una decisione di prodotto prima che di codice (restano buffer tra blocchi, luoghi e spostamenti tipici con durata).
 
 ## Scostamenti o decisioni già implementate da preservare
 
