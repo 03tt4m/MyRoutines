@@ -37,6 +37,7 @@ internal object TableLabels {
             "quiet_period" to "Ore di silenzio",
             "notification_entry" to "Storico delle notifiche",
             "app_setting" to "Impostazioni",
+            "purged_row" to "Elementi eliminati definitivamente",
         )
 
     fun of(table: String): String = labels[table] ?: table.replace('_', ' ').replaceFirstChar { it.uppercase() }

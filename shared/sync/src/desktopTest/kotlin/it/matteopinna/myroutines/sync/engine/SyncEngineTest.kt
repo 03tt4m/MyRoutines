@@ -286,4 +286,33 @@ class SyncEngineTest {
                     .toSet(),
             )
         }
+
+    @Test
+    fun aRowDeletedForGoodDisappearsEverywhereAndNeverComesBack() =
+        runTest {
+            phone.createProject("p1", "Tesi")
+            phone.engine.run()
+            pc.engine.run()
+            clock.millis += 1_000
+            phone.deleteProject("p1")
+            phone.engine.run()
+            pc.engine.run()
+
+            clock.millis += 1_000
+            phone.trash.purge(phone.trash.observe().first())
+            phone.engine.run()
+            pc.engine.run()
+
+            assertNull(phone.projectName("p1"))
+            assertNull(pc.projectName("p1"))
+            // A device that downloads everything from scratch does not bring it back from the cloud copy.
+            val tablet = SyncTestDevice("tablet", cloud, clock)
+            tablet.engine.run()
+            assertNull(tablet.projectName("p1"))
+            assertTrue(
+                tablet.database.purgedRowQueries
+                    .exists("project/p1")
+                    .executeAsOne(),
+            )
+        }
 }

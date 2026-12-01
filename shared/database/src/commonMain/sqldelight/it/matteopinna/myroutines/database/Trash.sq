@@ -1,0 +1,31 @@
+-- The Trash (ADR 0014): what the user deleted and can still bring back. Subtasks follow their parent;
+-- blocks the Planner rewrites are not the user's deletions and only expire.
+
+selectItems:
+SELECT 'task' AS entity_type, t.id, t.title AS title, t.deleted_at AS deleted_at FROM task t
+WHERE t.deleted_at IS NOT NULL
+  AND (t.parent_id IS NULL OR NOT EXISTS (SELECT 1 FROM task p WHERE p.id = t.parent_id AND p.deleted_at IS NOT NULL))
+UNION ALL
+SELECT 'project', id, name, deleted_at FROM project WHERE deleted_at IS NOT NULL
+UNION ALL
+SELECT 'calendar_event', id, title, deleted_at FROM calendar_event WHERE deleted_at IS NOT NULL AND origin <> 'PLANNER'
+UNION ALL
+SELECT 'routine', id, title, deleted_at FROM routine WHERE deleted_at IS NOT NULL
+UNION ALL
+SELECT 'goal', id, title, deleted_at FROM goal WHERE deleted_at IS NOT NULL
+UNION ALL
+SELECT 'inbox_item', id, raw_text, deleted_at FROM inbox_item WHERE deleted_at IS NOT NULL
+ORDER BY deleted_at DESC;
+
+selectExpired:
+SELECT 'task' AS entity_type, id, deleted_at FROM task WHERE deleted_at < :cutoff
+UNION ALL
+SELECT 'project', id, deleted_at FROM project WHERE deleted_at < :cutoff
+UNION ALL
+SELECT 'calendar_event', id, deleted_at FROM calendar_event WHERE deleted_at < :cutoff
+UNION ALL
+SELECT 'routine', id, deleted_at FROM routine WHERE deleted_at < :cutoff
+UNION ALL
+SELECT 'goal', id, deleted_at FROM goal WHERE deleted_at < :cutoff
+UNION ALL
+SELECT 'inbox_item', id, deleted_at FROM inbox_item WHERE deleted_at < :cutoff;

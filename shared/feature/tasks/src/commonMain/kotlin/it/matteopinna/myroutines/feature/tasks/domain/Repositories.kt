@@ -76,6 +76,9 @@ interface ProjectRepository {
 
     /** Deletes the project; its tasks stay, without a project, and the projects inside it move up one level. */
     suspend fun delete(id: String): Outcome<Unit>
+
+    /** Brings a deleted project back from the Trash; the links its deletion removed stay removed. */
+    suspend fun restore(id: String): Outcome<Unit>
 }
 
 /** What a project holds besides its tasks (spec §3 Projects): milestones, links, Ledger, goals, analysis. */

@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.app.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.database.backup.AutomaticBackups
+import it.matteopinna.myroutines.database.trash.Trash
 import it.matteopinna.myroutines.designsystem.theme.Accent
 import it.matteopinna.myroutines.designsystem.theme.Density
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
@@ -45,6 +46,7 @@ class AppViewModel(
     private val homeRepository: HomeSettingsRepository,
     private val automaticBackups: AutomaticBackups,
     private val taskMaintenance: TaskMaintenance,
+    private val trash: Trash,
 ) : ViewModel(),
     SettingsActions {
     init {
@@ -52,6 +54,8 @@ class AppViewModel(
         viewModelScope.launch { automaticBackups.runIfDue() }
         // New occurrences of repeating tasks and late deadlines, now and after each midnight.
         viewModelScope.launch { taskMaintenance.runDaily() }
+        // What has been in the Trash longer than the retention is deleted for good (ADR 0014).
+        viewModelScope.launch { trash.purgeExpired() }
     }
 
     /** Null until the stored values are read: the start page depends on them. */

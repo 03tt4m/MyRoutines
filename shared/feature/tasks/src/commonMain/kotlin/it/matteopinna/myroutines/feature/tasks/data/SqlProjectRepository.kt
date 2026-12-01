@@ -146,6 +146,12 @@ internal class SqlProjectRepository(
             record(id)
         }
 
+    override suspend fun restore(id: String): Outcome<Unit> =
+        database.write(dispatchers) {
+            projects.setDeleted(deletedAt = null, updatedAt = clock.now().toEpochMilliseconds(), id = id)
+            record(id)
+        }
+
     /** A project cannot sit inside itself or inside one of its own projects. */
     private fun checkParent(id: String, parentId: String?) {
         var current = parentId

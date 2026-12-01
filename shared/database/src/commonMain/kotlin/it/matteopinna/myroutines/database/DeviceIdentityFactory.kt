@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.sync.SyncReconciler
 import it.matteopinna.myroutines.database.sync.SyncRows
+import it.matteopinna.myroutines.database.trash.Trash
 import kotlin.time.Clock
 
 /** Builds the sync helpers outside Koin, for tests of other modules. */
@@ -35,4 +36,12 @@ object DeviceIdentityFactory {
             { reconcilers },
         )
     }
+
+    fun trash(
+        database: MyRoutinesDatabase,
+        driver: SqlDriver,
+        ids: IdGenerator,
+        clock: Clock,
+        dispatchers: AppDispatchers,
+    ): Trash = Trash(database, driver, outbox(database, ids, clock), clock, dispatchers)
 }

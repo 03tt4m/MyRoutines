@@ -432,7 +432,7 @@ Le impostazioni dei promemoria sono in Impostazioni > Promemoria e notifiche (ve
 
 Percorso: Strumenti > Impostazioni.
 
-Le impostazioni sono raccolte in categorie: all'ingresso vedi un elenco di schede (Account e sincronizzazione, Google Calendar, Aspetto, Home, Attività in ritardo, Promemoria, Windows, Categorie e tag, Modelli e campi, Backup, Diagnostica, Info). Tocca una categoria per aprire le sue opzioni; in alto "Tutte le impostazioni" ti riporta all'elenco. In cima il campo Cerca nelle impostazioni trova qualunque voce per nome o parola chiave; in fondo all'elenco l'interruttore Mostra le impostazioni avanzate accende le opzioni in più. Ogni categoria ha un pulsante per Ripristinare i valori predefiniti. Accanto al titolo di una categoria è indicato se vale solo per questo dispositivo o se è uguale su tutti i dispositivi.
+Le impostazioni sono raccolte in categorie: all'ingresso vedi un elenco di schede (Account e sincronizzazione, Google Calendar, Aspetto, Home, Attività in ritardo, Promemoria, Windows, Categorie e tag, Modelli e campi, Backup, Cestino, Diagnostica, Info). Tocca una categoria per aprire le sue opzioni; in alto "Tutte le impostazioni" ti riporta all'elenco. In cima il campo Cerca nelle impostazioni trova qualunque voce per nome o parola chiave; in fondo all'elenco l'interruttore Mostra le impostazioni avanzate accende le opzioni in più. Ogni categoria ha un pulsante per Ripristinare i valori predefiniti. Accanto al titolo di una categoria è indicato se vale solo per questo dispositivo o se è uguale su tutti i dispositivi.
 
 Le categorie, nell'ordine in cui compaiono:
 
@@ -612,6 +612,17 @@ Percorso: Impostazioni > Backup e esportazione.
 
 Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su file.
 
+### Cestino
+
+Percorso: Impostazioni > Cestino.
+
+- Qui finisce quello che elimini: attività, progetti, eventi, routine, obiettivi e voci dell'Inbox. Le sotto-attività seguono l'attività a cui appartengono. I blocchi che il Planner rifà quando ripianifica non compaiono.
+- Ogni voce dice cos'è e quando l'hai eliminata. Ripristina la rimette dov'era, anche sugli altri dispositivi.
+- Ripristinare un progetto non ricollega le attività, le tappe e i link che l'eliminazione aveva tolto: le attività restano senza progetto.
+- Elimina definitivamente e Svuota cestino chiedono conferma, poi cancellano l'elemento con quello che gli appartiene (checklist, tappe, passi, storico). L'elemento sparisce su tutti i dispositivi e non torna nemmeno dal cloud. Le voci del Registro attività restano, senza il collegamento.
+- Dopo 30 giorni nel cestino un elemento viene cancellato da solo.
+- Se un altro dispositivo elimina definitivamente un elemento che qui hai appena ripristinato, vince l'eliminazione.
+
 ### Diagnostica ed errori
 
 Percorso: Impostazioni > Diagnostica.
@@ -624,7 +635,7 @@ Percorso: Impostazioni > Diagnostica.
 
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
-- Attività: le dipendenze si possono annidare in gruppi AND/OR e far valere solo a certe condizioni (stato o campo di un'altra attività, luogo, evento in calendario), e una ripetizione può creare una volta solo se una condizione è vera. Restano per dopo stati personalizzati, cestino ed eliminazione definitiva.
+- Attività: le dipendenze si possono annidare in gruppi AND/OR e far valere solo a certe condizioni (stato o campo di un'altra attività, luogo, evento in calendario), e una ripetizione può creare una volta solo se una condizione è vera. Restano per dopo gli stati personalizzati.
 - Modelli: i modelli di attività da zero possono contenere i dettagli principali, checklist, sotto-attività e valori dei campi personalizzati; quelli di progetto possono includere obiettivo, note, priorità, valori dei campi personalizzati, scadenza relativa, tappe e attività iniziali. Non ci sono regole automatiche né criteri di completamento composti, e cambiare un modello non aggiorna le attività o i progetti già creati.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.
 - Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso.

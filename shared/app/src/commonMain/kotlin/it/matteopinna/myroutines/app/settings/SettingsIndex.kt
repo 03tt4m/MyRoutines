@@ -12,6 +12,7 @@ internal enum class SettingsSection {
     LABELS,
     TEMPLATES,
     BACKUP,
+    TRASH,
     DIAGNOSTICS,
     ABOUT,
 }

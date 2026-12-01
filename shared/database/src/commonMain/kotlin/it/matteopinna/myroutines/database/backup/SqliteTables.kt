@@ -130,6 +130,35 @@ internal class SqliteTables(
         driver.execute(null, "DELETE FROM ${quote(table)} WHERE ${quote(key)} = ?", 1) { bindString(0, id) }
     }
 
+    /** The foreign keys declared by [table]: its column, the parent table and whether the column is NOT NULL. */
+    fun foreignKeys(table: String): List<ForeignKey> {
+        val required =
+            query("SELECT name FROM pragma_table_info(?) WHERE \"notnull\" = 1", 1, { bindString(0, table) }) {
+                it.getString(0)!!
+            }.toSet()
+        return query("SELECT \"from\", \"table\" FROM pragma_foreign_key_list(?)", 1, { bindString(0, table) }) {
+            val column = it.getString(0)!!
+            ForeignKey(table, column, it.getString(1)!!, column in required)
+        }
+    }
+
+    /** Values of [key] for the rows of [table] whose [column] equals [value]. */
+    fun keysWhere(table: String, key: String, column: String, value: String): List<String> =
+        query("SELECT ${quote(key)} FROM ${quote(table)} WHERE ${quote(column)} = ?", 1, { bindString(0, value) }) {
+            it.getString(0)!!
+        }
+
+    fun deleteWhere(table: String, column: String, value: String) {
+        driver.execute(null, "DELETE FROM ${quote(table)} WHERE ${quote(column)} = ?", 1) { bindString(0, value) }
+    }
+
+    /** Empties [column] where it equals [value], leaving the rest of the row (and its version) untouched. */
+    fun clearWhere(table: String, column: String, value: String) {
+        driver.execute(null, "UPDATE ${quote(table)} SET ${quote(column)} = NULL WHERE ${quote(column)} = ?", 1) {
+            bindString(0, value)
+        }
+    }
+
     /** Child rows whose parent is missing, as table to primary-key values. */
     fun orphans(): List<Pair<String, Long>> =
         query("PRAGMA foreign_key_check") { it.getString(0)!! to (it.getLong(1) ?: -1L) }
@@ -199,6 +228,14 @@ internal class SqliteTables(
         fun quote(identifier: String): String = "\"" + identifier.replace("\"", "\"\"") + "\""
     }
 }
+
+/** [child].[column] points at a row of [parent]; [required] when the column is NOT NULL. */
+internal data class ForeignKey(
+    val child: String,
+    val column: String,
+    val parent: String,
+    val required: Boolean,
+)
 
 /** The file is not a backup, or does not match the schema it declares. */
 internal class BackupFormatException(

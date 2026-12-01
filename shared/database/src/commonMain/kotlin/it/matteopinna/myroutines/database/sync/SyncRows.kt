@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.Sync_conflict
 import it.matteopinna.myroutines.database.backup.SqliteTables
+import it.matteopinna.myroutines.database.trash.Purger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
@@ -39,6 +40,7 @@ class SyncRows internal constructor(
     private val reconcilers: () -> List<SyncReconciler> = { emptyList() },
 ) {
     private val tables = SqliteTables(driver)
+    private val purger = Purger(database, tables)
     private val deviceId: String by lazy { deviceIdentity.deviceId() }
 
     fun deviceId(): String = deviceId
@@ -119,7 +121,17 @@ class SyncRows internal constructor(
                     continue
                 }
                 seen?.put(remote.key, remote)
-                when (merge(change, remote)) {
+                // A row deleted for good never comes back, nor does one that only exists inside it (ADR 0014).
+                if (remote.table != Purger.MARKERS && purger.isPurged(remote.table, remote.id)) {
+                    skipped++
+                    continue
+                }
+                val cleaned = purger.detach(remote.table, remote.row)
+                if (cleaned == null) {
+                    skipped++
+                    continue
+                }
+                when (merge(change, if (cleaned == remote.row) remote else remote.copy(row = cleaned))) {
                     MergeResult.APPLIED -> {
                         applied++
                         touched += remote.table
@@ -140,6 +152,13 @@ class SyncRows internal constructor(
                     MergeResult.UNCHANGED -> {
                         Unit
                     }
+                }
+            }
+            // Another device deleted these for good: do the same here, with what depends on them.
+            written[Purger.MARKERS]?.forEach { marker ->
+                val purged = database.purgedRowQueries.selectById(marker).executeAsOneOrNull() ?: return@forEach
+                purger.purge(purged.entity_type, purged.entity_id, purged.purged_at).forEach {
+                    touched += Purger.split(it).first
                 }
             }
             conflicts += removeOrphans()

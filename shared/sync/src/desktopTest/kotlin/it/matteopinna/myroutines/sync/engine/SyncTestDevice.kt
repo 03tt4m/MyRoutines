@@ -114,6 +114,7 @@ class SyncTestDevice(
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
     val deviceDescription = DeviceDescription(name, "Test")
     val engine = SyncEngine(rows, tokens, cloud, deviceDescription, dispatchers, clock)
+    val trash = DeviceIdentityFactory.trash(database, driver, ids, clock, dispatchers)
 
     fun createProject(id: String, name: String, record: Boolean = true) {
         val now = clock.millis
