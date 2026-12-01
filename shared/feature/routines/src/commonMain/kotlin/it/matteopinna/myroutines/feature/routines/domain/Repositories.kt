@@ -16,6 +16,9 @@ interface RoutineRepository {
     suspend fun duplicate(id: String, title: String): Outcome<String>
 
     suspend fun delete(id: String): Outcome<Unit>
+
+    /** Brings a deleted routine back from the Trash. */
+    suspend fun restore(id: String): Outcome<Unit>
 }
 
 interface RunRepository {

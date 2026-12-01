@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.database.ledger.ActivityLedger
 import it.matteopinna.myroutines.database.sync.SyncReconciler
 import it.matteopinna.myroutines.database.sync.SyncRows
 import it.matteopinna.myroutines.database.task.TaskSync
+import it.matteopinna.myroutines.database.trash.Trash
 import org.koin.core.scope.Scope
 import org.koin.dsl.module
 
@@ -30,6 +31,7 @@ val databaseModule =
         single { AutomaticBackups(get(), get(), get(), get(), get()) }
         single { CsvExporter(get(), get(), get()) }
         single { SyncRows(get(), get(), get(), get(), get(), get(), get(), sharedSettings(), reconcilers()) }
+        single { Trash(get(), get(), get(), get(), get()) }
     }
 
 /** Shared setting keys, from the app module when present (tests of single modules run without it). */

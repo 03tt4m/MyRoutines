@@ -74,6 +74,7 @@ import it.matteopinna.myroutines.app.resources.settings_group_reminders
 import it.matteopinna.myroutines.app.resources.settings_group_sync
 import it.matteopinna.myroutines.app.resources.settings_group_tasks
 import it.matteopinna.myroutines.app.resources.settings_group_templates
+import it.matteopinna.myroutines.app.resources.settings_group_trash
 import it.matteopinna.myroutines.app.resources.settings_group_windows
 import it.matteopinna.myroutines.app.resources.settings_home
 import it.matteopinna.myroutines.app.resources.settings_home_keywords
@@ -103,6 +104,7 @@ import it.matteopinna.myroutines.app.resources.settings_theme_light
 import it.matteopinna.myroutines.app.resources.settings_theme_system
 import it.matteopinna.myroutines.app.resources.settings_today_sections
 import it.matteopinna.myroutines.app.resources.settings_today_sections_hint
+import it.matteopinna.myroutines.app.resources.settings_trash_keywords
 import it.matteopinna.myroutines.app.resources.settings_version
 import it.matteopinna.myroutines.app.resources.settings_windows
 import it.matteopinna.myroutines.app.resources.settings_windows_keywords
@@ -111,6 +113,7 @@ import it.matteopinna.myroutines.app.resources.today_section_events
 import it.matteopinna.myroutines.app.resources.today_section_goals
 import it.matteopinna.myroutines.app.resources.today_section_inbox
 import it.matteopinna.myroutines.app.resources.today_section_routines
+import it.matteopinna.myroutines.app.resources.trash_title
 import it.matteopinna.myroutines.app.resources.windows_close
 import it.matteopinna.myroutines.app.resources.windows_mini
 import it.matteopinna.myroutines.app.resources.windows_shortcuts
@@ -118,6 +121,7 @@ import it.matteopinna.myroutines.app.resources.windows_startup
 import it.matteopinna.myroutines.app.settings.backup.BackupSection
 import it.matteopinna.myroutines.app.settings.backup.TableLabels
 import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsSection
+import it.matteopinna.myroutines.app.settings.trash.TrashSection
 import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsSection
 import it.matteopinna.myroutines.core.storage.SettingScope
@@ -334,6 +338,10 @@ private fun SectionContent(
             BackupSection()
         }
 
+        SettingsSection.TRASH -> {
+            TrashSection()
+        }
+
         SettingsSection.DIAGNOSTICS -> {
             DiagnosticsSection(appInfo.versionName)
         }
@@ -396,6 +404,7 @@ private fun SettingsSection.title(): StringResource =
         SettingsSection.LABELS -> Res.string.settings_labels
         SettingsSection.TEMPLATES -> Res.string.settings_templates
         SettingsSection.BACKUP -> Res.string.backup_title
+        SettingsSection.TRASH -> Res.string.trash_title
         SettingsSection.DIAGNOSTICS -> Res.string.diagnostics_title
         SettingsSection.ABOUT -> Res.string.settings_about
     }
@@ -412,6 +421,7 @@ private fun SettingsSection.description(): StringResource =
         SettingsSection.LABELS -> Res.string.settings_group_labels
         SettingsSection.TEMPLATES -> Res.string.settings_group_templates
         SettingsSection.BACKUP -> Res.string.settings_group_backup
+        SettingsSection.TRASH -> Res.string.settings_group_trash
         SettingsSection.DIAGNOSTICS -> Res.string.settings_group_diagnostics
         SettingsSection.ABOUT -> Res.string.settings_group_about
     }
@@ -447,6 +457,8 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
     val remindersKeywords = stringResource(Res.string.settings_reminders_keywords)
     val backup = stringResource(Res.string.backup_title)
     val backupKeywords = stringResource(Res.string.settings_backup_keywords)
+    val trash = stringResource(Res.string.trash_title)
+    val trashKeywords = stringResource(Res.string.settings_trash_keywords)
     val diagnostics = stringResource(Res.string.diagnostics_title)
     val diagnosticsKeywords = stringResource(Res.string.settings_diagnostics_keywords)
     val sync = stringResource(Res.string.settings_sync)
@@ -464,6 +476,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
         labels,
         templates,
         backup,
+        trash,
         diagnostics,
         windowsAvailable,
         windowsTitle,
@@ -525,6 +538,7 @@ private fun settingsEntries(windowsAvailable: Boolean): List<SettingsEntry> {
             SettingsEntry("labels", SettingsSection.LABELS, labels, labelsKeywords),
             SettingsEntry("templates", SettingsSection.TEMPLATES, templates, templatesKeywords),
             SettingsEntry("backup", SettingsSection.BACKUP, backup, backupKeywords),
+            SettingsEntry("trash", SettingsSection.TRASH, trash, trashKeywords),
             SettingsEntry("diagnostics", SettingsSection.DIAGNOSTICS, diagnostics, diagnosticsKeywords),
             SettingsEntry("about", SettingsSection.ABOUT, "", ""),
         ) + windowsEntries

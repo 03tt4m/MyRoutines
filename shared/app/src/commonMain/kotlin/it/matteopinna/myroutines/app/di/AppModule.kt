@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.app.settings.SettingKeys
 import it.matteopinna.myroutines.app.settings.StandaloneChecklistViewModel
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
 import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsViewModel
+import it.matteopinna.myroutines.app.settings.trash.TrashViewModel
 import it.matteopinna.myroutines.app.windows.WindowsSettingsRepository
 import it.matteopinna.myroutines.app.windows.WindowsSettingsViewModel
 import it.matteopinna.myroutines.core.di.coreModule
@@ -39,6 +40,7 @@ private val appModule =
         viewModelOf(::WindowsSettingsViewModel)
         viewModelOf(::BackupViewModel)
         viewModelOf(::DiagnosticsViewModel)
+        viewModelOf(::TrashViewModel)
         viewModelOf(::StandaloneChecklistViewModel)
         viewModelOf(::PlaceViewModel)
     }

@@ -200,6 +200,12 @@ internal class SqlRoutineRepository(
             routines.selectById(id).executeAsOneOrNull()?.let { payloads.record(it) }
         }
 
+    override suspend fun restore(id: String): Outcome<Unit> =
+        database.write(dispatchers) {
+            routines.setDeleted(deletedAt = null, updatedAt = clock.now().toEpochMilliseconds(), id = id)
+            routines.selectById(id).executeAsOneOrNull()?.let { payloads.record(it) }
+        }
+
     companion object {
         /** Prefix of the temporary ids the editor gives to steps not saved yet. */
         const val NEW_STEP_PREFIX = "new-"

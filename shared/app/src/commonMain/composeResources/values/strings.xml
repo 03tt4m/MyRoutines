@@ -178,8 +178,26 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="sync_session_expired">La sessione Google è scaduta. Accedi di nuovo per sincronizzare.</string>
     <string name="destination_checklist">Checklist</string>
     <string name="destination_places">Luoghi</string>
+    <string name="trash_title">Cestino</string>
+    <string name="settings_group_trash">Elementi eliminati da ripristinare o cancellare</string>
+    <string name="settings_trash_keywords">cestino eliminati eliminate cancellati ripristina recupera svuota definitivamente</string>
+    <string name="trash_hint">Quello che elimini resta qui %1$d giorni, poi viene cancellato. Puoi ripristinarlo o cancellarlo subito.</string>
+    <string name="trash_empty">Il cestino è vuoto.</string>
+    <string name="trash_restore">Ripristina</string>
+    <string name="trash_delete">Elimina definitivamente</string>
+    <string name="trash_empty_all">Svuota cestino</string>
+    <string name="trash_deleted_on">%1$s · eliminato %2$s</string>
+    <string name="trash_restored">Ripristinato</string>
+    <string name="trash_purged">Eliminato definitivamente</string>
+    <string name="trash_purged_all">Cestino svuotato</string>
+    <string name="trash_confirm_one_title">Eliminare definitivamente?</string>
+    <string name="trash_confirm_one_text">%1$s sparisce su tutti i dispositivi e non si può recuperare. Le voci del registro attività restano.</string>
+    <string name="trash_confirm_all_title">Svuotare il cestino?</string>
+    <string name="trash_confirm_all_text">%1$d elementi spariscono su tutti i dispositivi e non si possono recuperare. Le voci del registro attività restano.</string>
+    <string name="trash_kind_task">Attività</string>
+    <string name="trash_kind_project">Progetto</string>
+    <string name="trash_kind_event">Evento</string>
+    <string name="trash_kind_routine">Routine</string>
+    <string name="trash_kind_goal">Obiettivo</string>
+    <string name="trash_kind_inbox">Inbox</string>
 </resources>
-
-
-
-
