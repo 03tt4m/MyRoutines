@@ -12,8 +12,11 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.inbox_converted
 import it.matteopinna.myroutines.feature.tasks.resources.inbox_deleted
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -23,6 +26,10 @@ class InboxViewModel(
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
+
+    /** Emits the id of a newly created task after a successful conversion from Inbox. */
+    private val _openTaskEvents = Channel<String>(Channel.UNLIMITED)
+    val openTaskEvents: Flow<String> = _openTaskEvents.receiveAsFlow()
 
     val items: StateFlow<List<InboxItem>?> =
         inbox
@@ -42,6 +49,7 @@ class InboxViewModel(
             val outcome = tasks.createFromInbox(item.id, TaskDetails(title = item.rawText))
             if (outcome is Outcome.Success) {
                 queue.send(UserMessage(Res.string.inbox_converted, undo = { undoConversion(item.id, outcome.value) }))
+                _openTaskEvents.trySend(outcome.value)
             } else {
                 queue.reportFailure(outcome)
             }
