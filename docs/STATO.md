@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-11-29. Ultima pre-release pubblicata: `0.1.0-alpha.3` (`v0.1.0-alpha.3`, 2026-11-29; APK, MSI, zip portatile e checksum). Database: versione 29 (ultima migrazione `28.sqm`). Codice incluso: `main` a `72ba4c2`, PR fino alla #129. Vedi `docs/release.md`.
+Aggiornato: 2026-12-01. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 32 (ultima migrazione `31.sqm`). Codice incluso: `main` a `66f5edc`, PR fino alla #143. Vedi `docs/release.md`.
 
 Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
 
@@ -29,7 +29,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 15 | Obiettivi in Oggi (slot `goals` di TodayScreen) e nelle statistiche | #18 | 10 |
 | 14 | Ricerca universale e Command Palette (Ctrl+K su Windows) | #19 | 10 |
 | 16 | Impostazioni cercabili, temi (anche AMOLED), densità, Home personalizzabile; KeyValueStore con scope DEVICE/SHARED | #23 | 10 |
-| 12 | Promemoria su attività, eventi e routine, ore di silenzio, centro notifiche (`shared/notifications`, ADR 0005) | #21 | 11 |
+| 12 | Promemoria su attività, eventi e routine, ore di silenzio, centro notifiche (`shared/notifications`, ADR 0005 notifiche) | #21 | 11 |
 | 2b | Viste della lista Attività: Tutte, Pronte, In attesa, Bloccate (spec §3 Views), combinabili con i filtri per progetto e tag; nessuna migrazione | #73 | 20 |
 | 2c | Contesto ed energia (spec §3 Context/energy, §7): `task.context` e `task.energy` facoltativi (`WorkContext`, `Energy` in `shared/core`), editor, riga, filtri Contesto/Energia nella lista, ripetute che li ereditano; nel Planner "Come stai e dove sei" per giorno (impostazioni del dispositivo) con fattori spiegati nel punteggio. Payload task v5 | #75 | 21 |
 | 2d | Raggruppa per (spec §3 Views By Project, Priority, Duration) Data, Priorità, Progetto, Durata, Stato e Bacheca Kanban con le stesse colonne; Sposta in per priorità, progetto e stato con Annulla (completa e riapre come la spunta). Scelte salvate sul dispositivo (`tasks.list.*`). Nessuna migrazione | #76 | 21 |
@@ -37,7 +37,7 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | 2f | Trascinamento nella lista Attività: schede della Bacheca tra le colonne (stessa regola di Sposta in, con scorrimento ai bordi) e barre della Timeline per spostare insieme pianificata e scadenza (`shiftedDates`, scadenze rigide escluse), con Annulla. Nessuna migrazione | #78 | 21 |
 | 13 | Attività ricorrenti, dipendenze, gestione del ritardo (ADR 0006); dipendenze obbligatorie AND/OR e loro eredità nelle ricorrenze; orizzonte mobile anche per le serie contate dal completamento (#84) | #29, #83, #84 | 24 |
 | 17 | Android: widget Oggi, Timer e Annota, riquadri Impostazioni rapide (Timer, Focus, Annota), scorciatoie statiche e dinamiche, condivisione verso l'Inbox (RemoteViews, nessuna nuova dipendenza) | #25 | 12 |
-| 18 | Windows: scorciatoie globali, avvio con il sistema, chiusura configurabile, mini finestra (ADR 0005) | #26 | 12 |
+| 18 | Windows: scorciatoie globali, avvio con il sistema, chiusura configurabile, mini finestra (ADR 0005 integrazione Windows) | #26 | 12 |
 | 19 | Interazioni e accessibilità: selezione multipla e azioni in blocco, swipe su Android, drag nel calendario e nel Planner, scorciatoie da tastiera, Riduci movimento, contrasti verificati da test | #28 | 12 |
 | 21 | Sync cloud (`shared/sync`, ADR 0007): Firebase Auth e Firestore via REST, righe intere con merge LWW, versioni perse in `sync_conflict`, accesso Google (Credential Manager, loopback PKCE), sessione in Keystore/DPAPI, impostazioni condivise, Impostazioni > Account e sincronizzazione | #36 | 13 |
 | 13b | Attività (ADR 0006, "Aggiunto dopo"): mensile per giorno della settimana ("il secondo giovedì", "l'ultimo venerdì"), riepilogo giornaliero dei ritardi (`OverdueSource`, `reminders.overdue_minute`), proposta di ripianificazione nel Planner (`Replanner`, `TaskSync.reschedule`) | #39 | 13 |
@@ -69,11 +69,19 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | - | Test del grafo Koin su Windows e correzione del ciclo nel contesto delle regole; nessuna modifica di schema | #123 | 29 |
 | - | Manutenzione: schermate divise in file più piccoli, query SQL delle impostazioni Google Calendar estratta in `GoogleCalendarSettingsStore` e test per i ViewModel di routine e Google Calendar | #124 | 29 |
 | - | Pulizia (Cline): codec inutilizzati rimossi, `PlannerContextFactory` estratto, picker di data e ora condivisi, `rememberSaveable` per i dialoghi, testi della scheda obiettivo separati; Gradle 9.9.3 con daemon JDK 25 | #105–#116 | 29 |
-| 20 | Release: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; versione 0.1.0-alpha.3 | #32 | 12 |
+| 20 | Release: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; prima pre-release pubblicata 0.1.0-alpha.3 | #32 | 12 |
+| - | Accesso Google e installazione (alpha.4–alpha.6): login Windows con audience del client Web e redirect loopback su porta fissa, messaggio chiaro per `ADMIN_ONLY_OPERATION`, task Android unica (`singleTask`), installazione Windows in `C:\Program Files\MyRoutines` | #131–#136 | 29 |
+| - | Windows: struttura dei messaggi Win32 resa pubblica per le scorciatoie globali; Impostazioni a categorie con sottomenu e `docs/guida-controlli.md` (alpha.7) | #137, #138 | 29 |
+| 24 | Checklist standalone (spec §3): sezione indipendente dagli impegni, con voci e stato di completamento (`standalone_checklist`) | #141 | 31 |
+| 25 | Luoghi e spostamenti (spec §3): `place` e spostamenti tipici con durate, selettore luogo e luogo successivo nell'editor attività, schermata dedicata | #141 | 32 |
+| - | Windows e GUI (0.2.0-alpha.1): istanza unica con ripristino della finestra, scorciatoie di tastiera di nuovo funzionanti (Ctrl+K, Ctrl+Z, Ctrl+N, Ctrl+/, Ctrl+1…9), pulsante Sincronizza nella barra laterale; correzione dell'editor attività | #141 | 32 |
+| - | Correzioni (0.2.0-alpha.2): accenti ripristinati nelle risorse Android e desktop (doppia codifica), scorrimento del dettaglio attività nella sezione Luogo; CI con heap Gradle a 4 GB | #142, #143 | 32 |
 
 ## Da fare
 
-La versione `0.1.0-alpha.3` è pubblicata come pre-release. Restano da eseguire le prove di QA manuale elencate in `docs/QA-manuale.md`. Per le release e i relativi gate, vedi `docs/release.md`.
+La versione `0.2.0-alpha.2` è pubblicata come pre-release. Restano da eseguire le prove di QA manuale elencate in `docs/QA-manuale.md`, comprese quelle delle funzioni nuove (checklist, luoghi e spostamenti, istanza unica, scorciatoie, sincronizzazione rapida). Per le release e i relativi gate, vedi `docs/release.md`.
+
+Scostamenti documentali noti: `docs/manuale.md` descrive ancora la `0.1.0-alpha.2` e non copre checklist, luoghi e spostamenti, istanza unica, scorciatoie e pulsante Sincronizza; va allineato in una task dedicata. Il registro `docs/REGISTRO_ATTIVITA.md` segnala inoltre i residui tecnici sulla struttura del codice.
 
 Step che richiedono Matteo:
 

@@ -29,7 +29,7 @@ Stato verifica: i passi sono controllati sulle documentazioni ufficiali di Googl
 
 ## 1. Chiave per release locali
 
-La pre-release `0.1.0-alpha.2` è già pubblicata. Questa sezione spiega la preparazione della chiave sul PC; per le prossime versioni seguire `docs/release.md`. Non avviare `release.yml` o altri workflow.
+Le pre-release sono già pubblicate (l'ultima è indicata in `docs/STATO.md`). Questa sezione spiega la preparazione della chiave sul PC; per le prossime versioni seguire `docs/release.md`. Non avviare `release.yml` o altri workflow.
 
 ### 1.1 Prerequisiti su Windows
 

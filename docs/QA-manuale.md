@@ -134,6 +134,9 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Trigger di routine con condizione su evento in calendario: prova un evento interno, una serie, un evento di più giorni e un evento Google; la routine compare nei giorni corretti. I blocchi del Planner non contano come eventi.
 - [ ] Dipendenza condizionale su stato, campo, luogo ed evento: verifica che una condizione falsa disattivi il ramo e che luogo e calendario seguano il contesto reale.
 - [ ] Ricorrenza condizionale: verifica che la nuova occorrenza venga creata solo quando la regola è soddisfatta.
+- [ ] Migrazioni: installa l'APK sopra una versione precedente e avvia; nessuna schermata di errore e routine, dipendenze e ricorrenze esistenti intatte. Una routine senza trigger segue solo la programmazione.
+- [ ] Trigger di routine (ADR 0011): "Dopo le 09:00", profilo, energia e "Routine completata" fanno comparire la routine solo quando vere, senza cicli su se stessa; prova Tutte e Almeno una con due condizioni; luogo ed evento in calendario si modificano dall'editor senza errori.
+- [ ] Dipendenze annidate (ADR 0006): "Trasforma in gruppi", un ramo OR dentro un gruppo AND, salva e riapri; il Planner esclude l'attività bloccata e la riammette quando il gruppo è soddisfatto; prova anche le regole su stato e su campo (valori separati da virgola).
 
 ## 5. Strumenti
 
