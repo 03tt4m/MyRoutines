@@ -1,0 +1,2 @@
+- Le lettere accentate tornano a vedersi correttamente nei testi dell'app (per esempio "Attività" invece di "AttivitÃ ").
+- Aprire un'attività non dà più l'errore di scorrimento nella sezione Luogo.

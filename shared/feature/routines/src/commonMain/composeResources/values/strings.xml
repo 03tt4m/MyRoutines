@@ -1,10 +1,10 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="new_routine">Nuova routine</string>
     <string name="empty_routines">Nessuna routine. Creane una per la mattina, lo studio o l'allenamento: passi, varianti e giorni li decidi tu.</string>
     <string name="select_hint">Scegli una routine da modificare o avviala.</string>
     <string name="routine_deleted">Routine eliminata. Lo storico resta.</string>
-    <string name="already_running">Questa routine Ã¨ giÃ  in corso.</string>
+    <string name="already_running">Questa routine è già in corso.</string>
     <string name="today_routines">Routine di oggi</string>
 
     <string name="start">Avvia</string>
@@ -45,7 +45,7 @@
     <string name="cancel">Annulla</string>
     <string name="ok">OK</string>
     <string name="move_up">Sposta su</string>
-    <string name="move_down">Sposta giÃ¹</string>
+    <string name="move_down">Sposta giù</string>
     <string name="editor_title">Nome della routine</string>
     <string name="editor_kind">Tipo</string>
     <string name="editor_days">Giorni</string>
@@ -53,7 +53,7 @@
     <string name="editor_time_none">Nessun orario</string>
     <string name="editor_default_variant">Variante di solito</string>
     <string name="editor_steps">Passi</string>
-    <string name="editor_steps_hint">Le fasi raggruppano i passi che le seguono. Per ogni passo scegli in quali varianti compare e se Ã¨ obbligatorio, consigliato o facoltativo. Le modifiche valgono per le prossime esecuzioni, non per quelle giÃ  fatte.</string>
+    <string name="editor_steps_hint">Le fasi raggruppano i passi che le seguono. Per ogni passo scegli in quali varianti compare e se è obbligatorio, consigliato o facoltativo. Le modifiche valgono per le prossime esecuzioni, non per quelle già fatte.</string>
     <string name="editor_new_step">Nuovo passo o fase</string>
     <string name="editor_notes">Note</string>
     <string name="trigger_title">Trigger</string>
@@ -88,9 +88,9 @@
     <string name="step_optional">Facoltativo</string>
     <string name="step_minutes_none">nessuna stima</string>
     <string name="delete_routine_title">Eliminare la routine?</string>
-    <string name="delete_routine_text">Non sarÃ  piÃ¹ in programma. Le esecuzioni passate restano nel registro.</string>
+    <string name="delete_routine_text">Non sarà più in programma. Le esecuzioni passate restano nel registro.</string>
     <string name="error_title">Dai un nome alla routine.</string>
-    <string name="error_step_title">C'Ã¨ un passo senza nome.</string>
+    <string name="error_step_title">C'è un passo senza nome.</string>
     <string name="error_step_variants">Ogni passo deve stare in almeno una variante.</string>
 
     <string name="mode_guided">Guidata</string>
@@ -107,21 +107,21 @@
     <string name="next_step">Poi: %1$s</string>
     <string name="all_done">Hai fatto tutti i passi.</string>
     <string name="run_new_step">Aggiungi un passo solo per questa volta</string>
-    <string name="run_ended">Questa esecuzione Ã¨ chiusa.</string>
+    <string name="run_ended">Questa esecuzione è chiusa.</string>
     <string name="finish">Termina</string>
     <string name="finish_title">Terminare la routine?</string>
     <string name="finish_complete">Tutti i passi obbligatori sono fatti: la routine conta come completata.</string>
     <string name="finish_partial">Mancano %1$d passi obbligatori: la routine conta come fatta in parte.</string>
     <string name="abandon">Interrompi</string>
     <string name="abandon_title">Interrompere la routine?</string>
-    <string name="abandon_text">Il tempo giÃ  speso va nel registro come interrotto. La serie di oggi non conta.</string>
+    <string name="abandon_text">Il tempo già speso va nel registro come interrotto. La serie di oggi non conta.</string>
 
 
     <string name="step_mandatory">Obbligatorio</string>
     <string name="step_recommended">Consigliato</string>
     <string name="duplicate">Duplica</string>
     <string name="duplicate_suffix">(copia)</string>
-    <string name="routine_duplicated">Copia creata: Ã¨ indipendente dall'originale.</string>
+    <string name="routine_duplicated">Copia creata: è indipendente dall'originale.</string>
     <string name="history">Storico</string>
     <string name="usual_minutes">di solito %1$s</string>
 
@@ -135,11 +135,11 @@
     <string name="schedule_from">A partire da %1$s</string>
     <string name="schedule_from_pick">Cambia data</string>
     <string name="schedule_exceptions">Eccezioni</string>
-    <string name="schedule_exceptions_hint">Giorni in cui la routine non Ã¨ in programma, per esempio una vacanza.</string>
+    <string name="schedule_exceptions_hint">Giorni in cui la routine non è in programma, per esempio una vacanza.</string>
     <string name="schedule_add_exception">Aggiungi un giorno</string>
     <string name="schedule_remove_exception">Togli %1$s dalle eccezioni</string>
     <string name="schedule_every_n_weeks_text">%1$s, ogni %2$d settimane</string>
-    <string name="error_interval">L'intervallo della ripetizione Ã¨ fuori misura.</string>
+    <string name="error_interval">L'intervallo della ripetizione è fuori misura.</string>
 
     <string name="completion_title">Quando conta come fatta</string>
     <string name="completion_steps">Passi obbligatori</string>
@@ -151,7 +151,7 @@
 
     <string name="streak_title">Serie</string>
     <string name="streak_grace">Giorni saltati tollerati di fila</string>
-    <string name="streak_grace_hint">Con 1, un giorno in programma mancato non interrompe la serie; due di fila sÃ¬.</string>
+    <string name="streak_grace_hint">Con 1, un giorno in programma mancato non interrompe la serie; due di fila sì.</string>
     <string name="streak_weekly">Volte a settimana</string>
     <string name="streak_weekly_none">Nessun obiettivo</string>
     <string name="streak_weekly_value">%1$d a settimana</string>
@@ -160,16 +160,16 @@
     <string name="error_streak">Le regole della serie sono fuori misura.</string>
 
     <string name="run_variant_change">Cambia variante</string>
-    <string name="run_variant_changed">Variante cambiata: i passi giÃ  fatti restano.</string>
+    <string name="run_variant_changed">Variante cambiata: i passi già fatti restano.</string>
     <string name="run_save_template">Salva nel modello</string>
     <string name="run_save_template_title">Salvare nel modello?</string>
     <string name="run_save_template_text">Ordine, nomi e passi aggiunti o tolti in questa esecuzione diventano il modello per le prossime volte. I passi aggiunti entrano in tutte le varianti; quelli delle altre varianti restano come sono.</string>
     <string name="run_template_saved">Modello aggiornato.</string>
     <string name="run_remove_step">Togli il passo</string>
-    <string name="run_template_changed">Il modello di questa routine Ã¨ cambiato mentre era in corso.</string>
+    <string name="run_template_changed">Il modello di questa routine è cambiato mentre era in corso.</string>
     <string name="run_template_apply">Aggiorna i passi da fare</string>
-    <string name="run_template_keep">Tieni com'Ã¨</string>
-    <string name="run_template_hint">I passi giÃ  fatti o saltati restano come sono.</string>
+    <string name="run_template_keep">Tieni com'è</string>
+    <string name="run_template_hint">I passi già fatti o saltati restano come sono.</string>
     <string name="finish_manual">La routine conta come completata quando la termini.</string>
     <string name="finish_time_missing">Mancano %1$s per il tempo minimo: la routine conta come fatta in parte.</string>
     <string name="finish_steps_and_time_missing">Mancano %1$d passi obbligatori e %2$s di tempo: la routine conta come fatta in parte.</string>
@@ -196,6 +196,6 @@
     <string name="state_partial">Fatta in parte</string>
     <string name="state_skipped">Saltata</string>
     <string name="state_abandoned">Interrotta</string>
-    <string name="run_summary">%1$s Â· %2$s Â· %3$s</string>
+    <string name="run_summary">%1$s · %2$s · %3$s</string>
 </resources>
 
