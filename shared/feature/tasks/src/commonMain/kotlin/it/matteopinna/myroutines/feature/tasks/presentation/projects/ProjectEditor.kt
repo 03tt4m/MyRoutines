@@ -56,6 +56,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.editor.TagsEditor
 import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.ParentCompletionDialog
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.StateReasonDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
@@ -108,6 +109,7 @@ internal fun ProjectEditor(
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
     ParentCompletionDialog(viewModel.actions)
+    StateReasonDialog(viewModel.actions)
     var confirmDelete by remember { mutableStateOf(false) }
     var savingTemplate by rememberSaveable { mutableStateOf(false) }
     DisposableEffect(viewModel) { onDispose { viewModel.customValues.flush() } }

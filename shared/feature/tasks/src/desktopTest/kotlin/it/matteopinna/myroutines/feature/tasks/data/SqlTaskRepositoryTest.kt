@@ -278,4 +278,15 @@ class SqlTaskRepositoryTest {
             assertEquals(listOf("TODO", "COMPLETED"), parentHistory)
             assertEquals(listOf("TODO", "COMPLETED"), openHistory)
         }
+
+    @Test
+    fun stateReasonIsSavedAndReadBack() =
+        runTest {
+            val id = (tasks.create(TaskDetails(title = "Task")) as Outcome.Success<String>).value
+            assertIs<Outcome.Success<Unit>>(tasks.setState(id, TaskState.CANCELLED, "Non serve più"))
+            val history = tasks.observeStateHistory(id).first()
+            assertEquals(2, history.size)
+            assertEquals(TaskState.CANCELLED, history.last().toState)
+            assertEquals("Non serve più", history.last().reason)
+        }
 }

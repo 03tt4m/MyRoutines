@@ -27,6 +27,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.DependencyTreeRuleCodec
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
+import it.matteopinna.myroutines.feature.tasks.domain.StateHistoryEntry
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
@@ -193,6 +194,18 @@ internal class SqlTaskRepository(
     override fun observeChecklist(taskId: String): Flow<List<ChecklistItem>> =
         checklist.selectForTask(taskId).asFlow().mapToList(dispatchers.io).map { rows ->
             rows.map { ChecklistItem(it.id, it.task_id, it.title, it.done != 0L) }
+        }
+
+    override fun observeStateHistory(id: String): Flow<List<StateHistoryEntry>> =
+        history.selectForTask(id).asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.map {
+                StateHistoryEntry(
+                    fromState = it.from_state?.let { state -> TaskState.fromStorage(state) },
+                    toState = TaskState.fromStorage(it.to_state),
+                    changedAt = Instant.fromEpochMilliseconds(it.changed_at),
+                    reason = it.reason,
+                )
+            }
         }
 
     override suspend fun create(details: TaskDetails, parentId: String?): Outcome<String> {

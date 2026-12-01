@@ -43,6 +43,12 @@ data class ParentCompletionRequest(
     val reason: String?,
 )
 
+/** Changing a task to CANCELLED, SUSPENDED or ARCHIVED: the user may give a reason (spec §3). */
+data class StateReasonRequest(
+    val task: Task,
+    val state: TaskState,
+)
+
 /** Completion and deletion with undo, shared by Tasks, Today, projects and the editor. */
 internal class TaskActions(
     private val repository: TaskRepository,
@@ -56,6 +62,9 @@ internal class TaskActions(
 
     private val _parentCompletionRequest = MutableStateFlow<ParentCompletionRequest?>(null)
     val parentCompletionRequest: StateFlow<ParentCompletionRequest?> = _parentCompletionRequest.asStateFlow()
+
+    private val _stateReasonRequest = MutableStateFlow<StateReasonRequest?>(null)
+    val stateReasonRequest: StateFlow<StateReasonRequest?> = _stateReasonRequest.asStateFlow()
 
     fun toggleCompleted(task: Task) {
         if (task.isCompleted) setState(task.id, TaskState.TODO) else complete(task)
@@ -137,7 +146,11 @@ internal class TaskActions(
             }
 
             is TaskMove.ToState -> {
-                moveWithUndo(task) { repository.setState(task.id, move.state) }
+                if (move.state in REASON_STATES) {
+                    _stateReasonRequest.value = StateReasonRequest(task, move.state)
+                } else {
+                    moveWithUndo(task) { repository.setState(task.id, move.state) }
+                }
             }
 
             is TaskMove.ToFields -> {
@@ -272,6 +285,18 @@ internal class TaskActions(
         scope.launch { queue.reportFailure(repository.setState(id, state)) }
     }
 
+    /** Saves the state change with the optional reason, or without it when the user skipped. */
+    fun confirmStateReason(reason: String) {
+        val request = _stateReasonRequest.value ?: return
+        _stateReasonRequest.value = null
+        val note = reason.trim()
+        moveWithUndo(request.task) { repository.setState(request.task.id, request.state, note.ifEmpty { null }) }
+    }
+
+    fun dismissStateReason() {
+        _stateReasonRequest.value = null
+    }
+
     private fun restore(id: String) {
         scope.launch { queue.reportFailure(repository.restore(id)) }
     }
@@ -279,5 +304,8 @@ internal class TaskActions(
     companion object {
         /** State history reason of a completion that ignored open prerequisites. */
         const val REASON_BYPASS = "BYPASS"
+
+        /** States that ask for an optional reason in the state history (spec §3). */
+        val REASON_STATES = setOf(TaskState.CANCELLED, TaskState.SUSPENDED, TaskState.ARCHIVED)
     }
 }

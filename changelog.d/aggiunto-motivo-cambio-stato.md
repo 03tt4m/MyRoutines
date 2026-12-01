@@ -1,0 +1,1 @@
+- Quando passi un'attivita in Annullata, In pausa o Archiviata puoi scrivere un motivo facoltativo: lo ritrovi nello storico degli stati, in fondo all'editor. Puoi anche saltarlo con Salta.

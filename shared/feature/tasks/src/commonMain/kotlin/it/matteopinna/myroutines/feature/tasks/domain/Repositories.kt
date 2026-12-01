@@ -72,7 +72,18 @@ interface TaskRepository {
 
     /** Persists a new order after a drag or an up/down move. */
     suspend fun reorderChecklist(taskId: String, orderedIds: List<String>): Outcome<Unit>
+
+    /** State transitions of a task, oldest first, with the optional reason (spec §3 States). */
+    fun observeStateHistory(id: String): Flow<List<StateHistoryEntry>>
 }
+
+/** One state transition of a task, with the optional reason the user or the app gave. */
+data class StateHistoryEntry(
+    val fromState: TaskState?,
+    val toState: TaskState,
+    val changedAt: Instant,
+    val reason: String?,
+)
 
 interface ProjectRepository {
     fun observeAll(): Flow<List<Project>>
