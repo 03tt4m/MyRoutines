@@ -17,8 +17,8 @@ Legenda: **Impl.** implementato · **Parz.** parziale · **Manca** mancante · *
 
 | Esito | Voci |
 |---|---|
-| Implementato | 132 |
-| Parziale | 33 |
+| Implementato | 133 |
+| Parziale | 32 |
 | Mancante | 42 |
 | Implementato diversamente | 5 |
 | Differito | 7 |
@@ -138,7 +138,7 @@ Le funzioni "Must-have" della §26 sono tutte presenti nel codice. Le lacune sta
 | Modalità di automazione e limiti di approvazione | Manca | solo proposte con conferma, cioè modalità "assistita" |
 | Fattori del punteggio spiegati | Impl. | `DayPlanner` |
 | Pesi del punteggio configurabili | Manca | costanti `*_POINTS` in `DayPlanner.kt` |
-| Capacità e buffer configurabili | Parz. | `Availability(capacityPercent, bufferMinutes)` fissi per profilo |
+| Capacità e buffer configurabili | Impl. | dialogo della disponibilità per profilo in `PlannerScreen.kt` (`planner.availability.*`) |
 | Tempo libero e recupero distinti | Parz. | profili `FREE` e `RECOVERY`; nessun blocco di tempo libero |
 | Profili del giorno | Parz. | `DayProfile` fisso, niente profili personalizzati |
 | Revisione della giornata e pianificazione della settimana | Impl. | step 8 |
@@ -364,7 +364,7 @@ Per ogni voce "Diverso" e per le lacune che toccano una scelta di prodotto. **Sp
 | S5 | Revoca dei dispositivi come rimozione dalla lista (§17) | Spec | Una revoca vera richiede Cloud Functions, escluse dal vincolo Spark. |
 | S6 | Modelli di attività e progetto come copie indipendenti (§3, §4) | Spec | Decisione di Matteo già presa; per le routine resta la proposta di aggiornamento (ADR 0010). |
 | S7 | Lingue italiano, inglese, spagnolo (§12) contro solo italiano | Spec | Uso personale e regola di `CLAUDE.md`; le stringhe sono già in risorse, quindi la traduzione resta possibile. |
-| S8 | Pesi, capacità e buffer del Planner fissi (§7) | Codice | La spec li vuole configurabili; il lavoro è contenuto (valori nelle impostazioni condivise) e utile ogni giorno. |
+| S8 | Pesi del punteggio del Planner fissi (§7); capacità e buffer sono già modificabili | Codice | La spec li vuole configurabili; il lavoro è contenuto e utile ogni giorno. |
 | S9 | Modalità di automazione del Planner (§7, E2) | Spec | Oggi tutto è assistito con conferma, che rispetta E2; le modalità automatiche aggiungono rischio senza un bisogno espresso. |
 | S10 | Cestino ed eliminazione definitiva (§3, §20, E5) | Codice | Il soft delete c'è già; manca la vista per ripristinare e svuotare. Riduce il rischio di perdere dati. |
 | S11 | Sicurezza locale: PIN o biometria, Privacy Center, cifratura del DB (§12, §19) | Codice, a fasi | PIN o biometria è il pezzo con più valore; la cifratura va prima valutata con un ADR (SQLCipher su Windows). |
@@ -382,7 +382,7 @@ Lo scostamento puramente tecnico S1 (sync per riga) resta com'è, senza modifich
 | S2 | L'Inbox resta un'entità separata. Convertire una voce in attività apre l'editor dell'attività da compilare. Un'attività senza durata va in calendario come un elemento di Google Tasks (in giornata, senza orario); con una durata va in calendario come evento | Task di codice; la parte "come Google Tasks" dipende da S3 |
 | S4 | Moduli separati e fatti bene nel codice (progetti distinti dalle attività); nella UI le attività di progetto e quelle libere restano insieme come oggi | Refactor tecnico con ADR che aggiorna lo 0002, senza cambi visibili |
 | S3 | Google Tasks va reintegrato, bidirezionale: import e classificazione dei task, attività inviate come task, gestione delle diverse liste | Nuovo ADR che sostituisce lo 0013, poi task di codice |
-| S5 | Rinominare "Rimuovi dalla lista" e mostrare la data dell'ultima sincronizzazione di ogni dispositivo | Task di codice, piccola |
+| S5 | "Rimuovi dalla lista" e data dell'ultima sincronizzazione di ogni dispositivo | Già presenti in `SyncSection.kt`: nessuna task |
 | S6 | Priorità bassa. Utile Duplica con nuove date e parametri; i modelli restano | Task di codice, più avanti |
 | S7 | Altre lingue in una release successiva | Spec: lingue dopo l'italiano |
 | S9 | Più automazione nel Planner, anche con un modello di IA via OpenRouter (limite 1000 richieste al giorno, al massimo 200 per l'app) | ADR su modelli gratuiti, privacy, chiave e limite giornaliero prima del codice |
@@ -391,11 +391,11 @@ Lo scostamento puramente tecnico S1 (sync per riga) resta com'è, senza modifich
 | S12 | Motore di regole Trigger → Azioni rimandato, da fare tutto insieme in una release successiva | Spec: release successiva, insieme a S9 |
 | S13 | Backup su Google Drive; export selettivi ICS, Excel e PDF in release successive | Task di codice (Drive), poi export |
 | S14 | Al posto degli stati personalizzati, i campi personalizzati (già presenti, step 5d). Aggiungere un campo direttamente dalla scheda dell'attività: da valutare in futuro | Nessuna task ora |
-| S8 | Impostazioni > Planner con tre stili (Bilanciato, Prima le scadenze, Prima gli obiettivi), pesi negli Avanzate, capacità e margine modificabili per profilo del giorno | Task di codice |
+| S8 | Impostazioni > Planner con tre stili (Bilanciato, Prima le scadenze, Prima gli obiettivi) e pesi negli Avanzate; capacità e margine per profilo sono già modificabili | Task A2 |
 | S15 | Corretto: ADR 0010 accettato, nota sul doppio 0005 | Fatto in questa PR |
 
 ## Prossimi passi
 
 1. Aggiornare spec e mappa di implementazione con le decisioni (S2, S3, S4, S5, S7, S8, S9, S12, S13).
-2. Le task di codice entrano nel registro una alla volta. Ordine proposto: Cestino (S10), Planner configurabile (S8), Inbox → editor dell'attività (S2, prima parte), dispositivi (S5), backup su Drive (S13). Poi gli ADR per Google Tasks (S3), IA nel Planner (S9) e moduli (S4).
+2. Le task di codice sono descritte in [istruzioni-task.md](istruzioni-task.md): semplici (A1 Inbox, A2 Planner) per un altro agente, complesse (Cestino, backup su Drive, Google Tasks, IA, moduli) per Claude.
 4. Dopo il merge della PR #144, collegare questo documento da `docs/README.md`.
