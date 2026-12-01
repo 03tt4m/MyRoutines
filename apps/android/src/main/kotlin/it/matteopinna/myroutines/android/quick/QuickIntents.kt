@@ -36,6 +36,21 @@ internal object QuickIntents {
             FLAGS,
         )
 
+    /**
+     * Opens the app on the Tasks section. The extra is read by [MainActivity], which turns it into a
+     * navigation request; the data URI keeps it distinct from a plain open.
+     */
+    fun openTasks(context: Context): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            REQUEST_TASKS,
+            Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_OPEN_SECTION, SECTION_TASKS)
+                .setData(Uri.parse("myroutines://section/$SECTION_TASKS"))
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            FLAGS,
+        )
+
     fun capture(context: Context, source: InboxSource): PendingIntent =
         PendingIntent.getActivity(
             context,
@@ -49,4 +64,11 @@ internal object QuickIntents {
 
     private const val REQUEST_OPEN = 1
     private const val REQUEST_CAPTURE = 2
+    private const val REQUEST_TASKS = 3
+
+    /** Extra of the activity intent: the section the app should open on. */
+    const val EXTRA_OPEN_SECTION = "it.matteopinna.myroutines.android.OPEN_SECTION"
+
+    /** Value of [EXTRA_OPEN_SECTION] that opens the Tasks section. */
+    const val SECTION_TASKS = "tasks"
 }
