@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.Selection
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.feature.tasks.data.TaskListSettings
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
@@ -182,10 +183,11 @@ class TasksViewModel(
     private val savedViews: SavedViewStore,
     private val ids: IdGenerator,
     private val templates: TemplateRepository,
+    private val parentCompletion: ParentCompletionSettings,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    internal val actions = TaskActions(repository, dependencies, queue, viewModelScope)
+    internal val actions = TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope)
     private val batches = TaskBatchRunner(repository, queue, viewModelScope)
 
     private val filter = MutableStateFlow<TaskFilter?>(null)

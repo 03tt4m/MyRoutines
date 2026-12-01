@@ -53,6 +53,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.ParentCompletionDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
@@ -110,6 +111,7 @@ fun TaskEditor(
     val parentCandidates by viewModel.parentCandidates.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
+    ParentCompletionDialog(viewModel.actions)
     DisposableEffect(viewModel) { onDispose { viewModel.flush() } }
 
     var savingTemplate by rememberSaveable { mutableStateOf(false) }

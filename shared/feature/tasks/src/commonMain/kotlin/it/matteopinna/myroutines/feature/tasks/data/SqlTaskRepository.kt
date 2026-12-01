@@ -309,6 +309,39 @@ internal class SqlTaskRepository(
         return outcome.map { created -> created.forEach { reminders.copy(it.templateId, it.id) } }
     }
 
+    override suspend fun completeWithChildren(id: String): Outcome<Unit> {
+        val outcome =
+            writing {
+                val current = tasks.selectById(id).executeAsOneOrNull() ?: return@writing emptyList()
+                val children =
+                    tasks
+                        .selectChildren(id)
+                        .executeAsList()
+                        .filter { it.deleted_at == null && TaskState.fromStorage(it.state).isOpen }
+                val now = now()
+                // Complete the parent and every open subtask, recording each state change.
+                val toComplete = listOf(current) + children
+                toComplete.forEach { row ->
+                    if (row.state != TaskState.COMPLETED.name) {
+                        tasks.updateState(
+                            state = TaskState.COMPLETED.name,
+                            completedAt = now,
+                            updatedAt = now,
+                            id = row.id,
+                        )
+                        history.insert(row.id, row.state, TaskState.COMPLETED.name, now, outbox.deviceId(), null)
+                        recordTask(row.id)
+                    }
+                }
+                val wasOpen = TaskState.fromStorage(current.state).isOpen
+                when {
+                    wasOpen -> recurrences.onClosed(current, clock.today(), clock.today())
+                    else -> emptyList()
+                }
+            }
+        return outcome.map { created -> created.forEach { reminders.copy(it.templateId, it.id) } }
+    }
+
     override suspend fun delete(id: String): Outcome<Unit> = setDeleted(id, now())
 
     override suspend fun restore(id: String): Outcome<Unit> = setDeleted(id, null)

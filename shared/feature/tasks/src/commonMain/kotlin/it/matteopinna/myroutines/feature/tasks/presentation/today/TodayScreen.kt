@@ -25,6 +25,7 @@ import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.itemMotion
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.ParentCompletionDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.today_agenda
@@ -49,6 +50,7 @@ fun TodayScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
+    ParentCompletionDialog(viewModel.actions)
     val spacing = AppTheme.spacing
     val current = state
 

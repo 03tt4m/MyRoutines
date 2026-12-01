@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
@@ -127,10 +128,11 @@ class ProjectEditorViewModel(
     fields: CustomFieldRepository,
     private val templates: TemplateRepository,
     private val calendarLinks: ProjectCalendarLinkRepository,
+    private val parentCompletion: ParentCompletionSettings,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    internal val actions = TaskActions(tasks, dependencies, queue, viewModelScope)
+    internal val actions = TaskActions(tasks, dependencies, parentCompletion, queue, viewModelScope)
     internal val customValues = CustomValues(fields, projectId, FieldScope.PROJECT, queue, viewModelScope)
     private val mutableDraft = MutableStateFlow<Project?>(null)
     val draft: StateFlow<Project?> = mutableDraft

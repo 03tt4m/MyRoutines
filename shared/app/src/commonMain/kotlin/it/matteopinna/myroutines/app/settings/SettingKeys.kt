@@ -29,6 +29,7 @@ internal object SettingKeys {
 
     // Written by feature modules; listed here so the sync knows they are shared.
     val overduePolicy = SettingDefinition("tasks.overdue_policy", SettingScope.SHARED)
+    val parentCompletion = SettingDefinition("tasks.parent_completion", SettingScope.SHARED)
     val insightsEnabled = SettingDefinition("analytics.insights.enabled", SettingScope.SHARED)
     val insightsMuted = SettingDefinition("analytics.insights.muted", SettingScope.SHARED)
     val insightsDismissed = SettingDefinition("analytics.insights.dismissed", SettingScope.SHARED)
@@ -56,6 +57,7 @@ internal object SettingKeys {
             windowsClose,
             windowsMiniWindow,
             overduePolicy,
+            parentCompletion,
             insightsEnabled,
             insightsMuted,
             insightsDismissed,

@@ -234,4 +234,48 @@ class SqlTaskRepositoryTest {
             // Parent is already a subtask: child cannot go under it (one level only).
             assertIs<Outcome.Failure>(tasks.setParent(child, parent))
         }
+
+    @Test
+    fun completeWithChildrenCompletesOnlyOpenChildrenAndRecordsHistory() =
+        runTest {
+            val parent = (tasks.create(TaskDetails(title = "Parent")) as Outcome.Success<String>).value
+            val openChild =
+                (
+                    tasks.create(
+                        TaskDetails(title = "Open"),
+                        parentId = parent,
+                    ) as Outcome.Success<String>
+                ).value
+            val doneChild =
+                (
+                    tasks.create(
+                        TaskDetails(title = "Done"),
+                        parentId = parent,
+                    ) as Outcome.Success<String>
+                ).value
+            tasks.setState(doneChild, TaskState.COMPLETED)
+
+            assertIs<Outcome.Success<Unit>>(tasks.completeWithChildren(parent))
+
+            // Parent and open child are completed; the already-done child stays completed.
+            assertEquals(TaskState.COMPLETED, tasks.observeTask(parent).first()?.state)
+            assertEquals(TaskState.COMPLETED, tasks.observeTask(openChild).first()?.state)
+            assertEquals(TaskState.COMPLETED, tasks.observeTask(doneChild).first()?.state)
+
+            // History recorded for parent and open child (done child already had its own).
+            val parentHistory =
+                database.taskStateChangeQueries
+                    .selectForTask(
+                        parent,
+                    ).executeAsList()
+                    .map { it.to_state }
+            val openHistory =
+                database.taskStateChangeQueries
+                    .selectForTask(
+                        openChild,
+                    ).executeAsList()
+                    .map { it.to_state }
+            assertEquals(listOf("TODO", "COMPLETED"), parentHistory)
+            assertEquals(listOf("TODO", "COMPLETED"), openHistory)
+        }
 }

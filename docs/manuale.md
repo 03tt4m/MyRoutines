@@ -231,6 +231,8 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 
 Sotto-attività e attività. Dal menu con i tre puntini dell'editor puoi trasformare una sotto-attività in attività indipendente (Rendi attività indipendente) oppure spostare un'attività senza figli sotto un'altra (Sposta sotto un'altra attività). Identità, storico, checklist e tempo nel Registro restano invariati; Annulla ripristina il padre di prima. Restano un solo livello di sotto-attività: un'attività che è già sotto un'altra non può farne a sua volta.
 
+Completamento del padre. In Impostazioni > Attività scegli cosa succede quando completi un'attività con sottoattività aperte: Chiedi (predefinito, mostra un dialogo con Completa anche le sottoattività, Lascia aperte le sottoattività e Annulla), Completa anche le sottoattività (padre e figli in un colpo solo), oppure Lascia aperte le sottoattività. La scelta vale su tutti i dispositivi. Annulla riapre insieme il padre e i figli completati.
+
 Ripetizione. Ogni giorno, settimana (anche in giorni scelti), mese o anno, ogni N. Opzioni:
 - Ogni mese, Quale giorno: lo stesso numero (Il giorno 14), lo stesso giorno della settimana (Il secondo giovedì) oppure, se la data cade nell'ultima settimana del mese, l'ultimo (L'ultimo venerdì). Le scelte dipendono dalla data dell'attività. Se un mese non ha il quinto giovedì vale l'ultimo.
 - La prossima volta conta: dal calendario (torna nei giorni stabiliti anche se la finisci in ritardo) oppure da quando la finisci.
@@ -473,11 +475,9 @@ Le categorie, nell'ordine in cui compaiono:
 4. Home (uguale su tutti i dispositivi)
    - Pagina iniziale: Oggi o Planner.
    - Sezioni di Oggi: cosa vedere e in che ordine (vedi [Oggi](#31-oggi)).
-5. Attività in ritardo (uguale su tutti i dispositivi)
-   - Solo segnate: restano nella sezione In ritardo.
-   - Proponi di spostarle: in Oggi un riquadro per spostarle a oggi o a domani.
-   - Spostale da sole: ogni mattina le scadenze flessibili passano a oggi. Quelle rigide te le propone e basta.
-   - Le scadenze di partenza restano nella storia dell'attività.
+5. Attività (uguale su tutti i dispositivi)
+   - Attività in ritardo: Solo segnate (restano nella sezione In ritardo), Proponi di spostarle (in Oggi un riquadro per spostarle a oggi o a domani), oppure Spostale da sole (ogni mattina le scadenze flessibili passano a oggi; quelle rigide te le propone e basta). Le scadenze di partenza restano nella storia dell'attività.
+   - Quando completi un'attività con sottoattività aperte: Chiedi (predefinito, mostra un dialogo), Completa anche le sottoattività, oppure Lascia aperte le sottoattività. Vale su tutti i dispositivi.
 6. Promemoria e notifiche
    - Promemoria attivi (vale per questo dispositivo).
    - Ora dei promemoria senza orario (per scadenze ed eventi di tutto il giorno).

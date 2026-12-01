@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
+import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.data.ProjectEvents
 import it.matteopinna.myroutines.feature.tasks.data.ReminderCopier
 import it.matteopinna.myroutines.feature.tasks.data.RepositoryReminderCopier
@@ -43,6 +44,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsViewMod
 import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectEditorViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompletionSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplatesViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayViewModel
@@ -65,6 +67,7 @@ val tasksModule =
         single<DependencyBlocker> { SqlDependencyBlocker(get(), get(), get(), get()) }
         single<OverdueRepository> { SqlOverdueRepository(get(), get(), get(), get()) }
         single { OverdueSettings(get()) }
+        single { ParentCompletionSettings(get()) }
         single { TaskListSettings(get()) }
         single { SavedViewStore(get()) }
         single { TaskMaintenance(get(), get(), get(), get(), get(), get(), get()) }
@@ -90,11 +93,12 @@ val tasksModule =
         viewModelOf(::ProjectsViewModel)
         viewModelOf(::LabelsViewModel)
         viewModelOf(::OverdueSettingsViewModel)
+        viewModelOf(::ParentCompletionSettingsViewModel)
         viewModelOf(::TemplatesViewModel)
         viewModel { (projectId: String) ->
-            ProjectEditorViewModel(projectId, get(), get(), get(), get(), get(), get(), get(), get(), get())
+            ProjectEditorViewModel(projectId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
         }
         viewModel { (taskId: String) ->
-            TaskEditorViewModel(taskId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+            TaskEditorViewModel(taskId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
         }
     }

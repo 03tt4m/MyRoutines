@@ -3,9 +3,11 @@ package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
+import it.matteopinna.myroutines.feature.tasks.domain.ParentCompletion
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskMove
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
@@ -35,15 +37,25 @@ data class BypassRequest(
     val waitingFor: List<String>,
 )
 
+/** Completing a task with open subtasks, when the setting is "ask": the user chooses (spec §3). */
+data class ParentCompletionRequest(
+    val task: Task,
+    val reason: String?,
+)
+
 /** Completion and deletion with undo, shared by Tasks, Today, projects and the editor. */
 internal class TaskActions(
     private val repository: TaskRepository,
     private val dependencies: DependencyRepository,
+    private val parentCompletion: ParentCompletionSettings,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
 ) {
     private val _bypass = MutableStateFlow<BypassRequest?>(null)
     val bypass: StateFlow<BypassRequest?> = _bypass.asStateFlow()
+
+    private val _parentCompletionRequest = MutableStateFlow<ParentCompletionRequest?>(null)
+    val parentCompletionRequest: StateFlow<ParentCompletionRequest?> = _parentCompletionRequest.asStateFlow()
 
     fun toggleCompleted(task: Task) {
         if (task.isCompleted) setState(task.id, TaskState.TODO) else complete(task)
@@ -51,7 +63,7 @@ internal class TaskActions(
 
     /** Completes the task, asking first when it still waits for strict or recommended prerequisites. */
     fun complete(task: Task) {
-        if (!task.needsBypass()) return completeNow(task, reason = null)
+        if (!task.needsBypass()) return completeWithSetting(task, reason = null)
         scope.launch {
             val waiting =
                 dependencies
@@ -68,11 +80,49 @@ internal class TaskActions(
         val request = _bypass.value ?: return
         _bypass.value = null
         val note = reason.trim()
-        completeNow(request.task, if (note.isEmpty()) REASON_BYPASS else "$REASON_BYPASS: $note")
+        completeWithSetting(request.task, if (note.isEmpty()) REASON_BYPASS else "$REASON_BYPASS: $note")
     }
 
     fun dismissBypass() {
         _bypass.value = null
+    }
+
+    /** Reads the parent-completion setting: complete subtasks, leave them, or ask with a dialog. */
+    private fun completeWithSetting(task: Task, reason: String?) {
+        scope.launch {
+            when (parentCompletion.current()) {
+                ParentCompletion.COMPLETE -> {
+                    completeWithChildren(task, reason)
+                }
+
+                ParentCompletion.LEAVE -> {
+                    completeNow(task, reason)
+                }
+
+                ParentCompletion.ASK -> {
+                    val hasOpenChildren = repository.observeSubtasks(task.id).first().any { it.state.isOpen }
+                    if (hasOpenChildren) {
+                        _parentCompletionRequest.value = ParentCompletionRequest(task, reason)
+                    } else {
+                        completeNow(task, reason)
+                    }
+                }
+            }
+        }
+    }
+
+    fun confirmParentCompletion(completeChildren: Boolean) {
+        val request = _parentCompletionRequest.value ?: return
+        _parentCompletionRequest.value = null
+        if (completeChildren) {
+            completeWithChildren(request.task, request.reason)
+        } else {
+            completeNow(request.task, request.reason)
+        }
+    }
+
+    fun dismissParentCompletion() {
+        _parentCompletionRequest.value = null
     }
 
     /** Board and Timeline: change the field represented by the target group, with undo. */
@@ -186,6 +236,32 @@ internal class TaskActions(
             val outcome = repository.setState(task.id, TaskState.COMPLETED, reason)
             if (outcome is Outcome.Success) {
                 queue.send(UserMessage(Res.string.tasks_completed, undo = { setState(task.id, previous) }))
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    /** Completes the task and its open subtasks; undo reopens the parent and the completed children. */
+    private fun completeWithChildren(task: Task, reason: String?) {
+        val previous = task.state
+        scope.launch {
+            val children = repository.observeSubtasks(task.id).first().filter { it.state.isOpen }
+            val outcome = repository.completeWithChildren(task.id)
+            if (outcome is Outcome.Success) {
+                queue.send(
+                    UserMessage(
+                        Res.string.tasks_completed,
+                        undo = {
+                            scope.launch {
+                                queue.reportFailure(repository.setState(task.id, previous))
+                                children.forEach { child ->
+                                    queue.reportFailure(repository.setState(child.id, child.state))
+                                }
+                            }
+                        },
+                    ),
+                )
             } else {
                 queue.reportFailure(outcome)
             }
