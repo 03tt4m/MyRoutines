@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.sync.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.sync.SyncConflict
 import it.matteopinna.myroutines.database.sync.SyncRows
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -43,6 +45,7 @@ class SyncViewModel(
     private val coordinator: SyncCoordinator,
     private val rows: SyncRows,
     private val dispatchers: AppDispatchers,
+    private val settings: KeyValueStore,
 ) : ViewModel() {
     val status: StateFlow<SyncStatus> = coordinator.status
     val pending: StateFlow<Long> =
@@ -54,6 +57,13 @@ class SyncViewModel(
     val conflicts: StateFlow<List<SyncConflict>> =
         rows.observeConflicts().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptyList())
     val messages = MessageQueue()
+
+    /** "Sincronizza in background solo con Wi-Fi": device-local, only the Android background jobs obey it. */
+    val wifiOnly: StateFlow<Boolean> =
+        settings
+            .observe(SyncKeys.WIFI_ONLY)
+            .map { it == "true" }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), false)
 
     private val _signingIn = MutableStateFlow(false)
     val signingIn: StateFlow<Boolean> = _signingIn.asStateFlow()
@@ -96,6 +106,11 @@ class SyncViewModel(
     }
 
     fun syncNow() = coordinator.request(manual = true)
+
+    /** Turns the "Wi-Fi only" background preference on or off; the schedulers pick it up and reschedule. */
+    fun setWifiOnly(enabled: Boolean) {
+        viewModelScope.launch { settings.put(SyncKeys.WIFI_ONLY, enabled.toString()) }
+    }
 
     fun signOut() {
         viewModelScope.launch {

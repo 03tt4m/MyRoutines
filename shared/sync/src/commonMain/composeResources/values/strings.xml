@@ -18,6 +18,8 @@
     <string name="sync_last">Ultima sincronizzazione: %1$s</string>
     <string name="sync_pending">Modifiche da inviare: %1$d</string>
     <string name="sync_all_sent">Tutte le modifiche sono nel cloud</string>
+    <string name="sync_wifi_only">Sincronizza in background solo con Wi-Fi</string>
+    <string name="sync_wifi_only_hint">Spento, i lavori in background usano anche i dati mobili. La sync manuale e quella all'apertura funzionano sempre. Vale solo su questo dispositivo.</string>
     <string name="sync_problem_offline">Nessuna connessione. Riprovo da solo appena torna la rete.</string>
     <string name="sync_problem_quota">Per oggi è finita la quota gratuita del cloud. Riprende da sola alle %1$s; intanto lavori in locale come sempre.</string>
     <string name="sync_problem_server">Il cloud ha risposto con un errore. Riprovo tra poco.</string>

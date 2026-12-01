@@ -18,8 +18,8 @@ val androidSyncModule =
         single<SessionStore> { KeystoreSessionStore(androidContext()) }
         single<CalendarTokens> { AndroidGoogleTokens(androidContext()) }
         single<DriveTokens> { AndroidGoogleTokens(androidContext(), DRIVE_SCOPES) }
-        single { SyncScheduler(androidContext(), get(), get()) }
-        single { CalendarScheduler(androidContext(), get(), get()) }
+        single { SyncScheduler(androidContext(), get(), get(), get()) }
+        single { CalendarScheduler(androidContext(), get(), get(), get()) }
         single {
             val maker = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
             val model =

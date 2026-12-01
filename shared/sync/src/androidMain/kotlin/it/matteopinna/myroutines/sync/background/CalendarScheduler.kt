@@ -11,8 +11,10 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOne
+import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
+import it.matteopinna.myroutines.sync.presentation.SyncKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -29,19 +31,18 @@ import java.util.concurrent.TimeUnit
  *   An incremental pass costs a few calls per selected calendar, far below the free Calendar API quota.
  * - On change: changes to Google events not yet sent (for example when the app is closed right after an edit)
  *   schedule one pass as soon as the network is there, dropped if the app sends them first.
+ *
+ * With the device preference "sync.wifi_only" the jobs wait for an unmetered network (Wi-Fi); the choice
+ * is re-applied and the jobs rescheduled whenever it changes.
  */
 class CalendarScheduler(
     context: Context,
     private val coordinator: CalendarCoordinator,
     private val database: MyRoutinesDatabase,
+    private val settings: KeyValueStore,
 ) {
     private val work = WorkManager.getInstance(context)
-    private val constraints =
-        Constraints
-            .Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .setRequiresBatteryNotLow(true)
-            .build()
+    private var constraints = buildConstraints(wifiOnly = false)
 
     fun follow(scope: CoroutineScope) {
         val connected = coordinator.status.map { it.email != null }.distinctUntilChanged()
@@ -58,6 +59,20 @@ class CalendarScheduler(
             combine(connected, pending) { account, waiting -> account && waiting }
                 .distinctUntilChanged()
                 .collect { if (it) scheduleNow() else work.cancelUniqueWork(NOW) }
+        }
+        // The "Wi-Fi only" preference is device-local: re-apply it and reschedule the background jobs.
+        scope.launch {
+            settings
+                .observe(SyncKeys.WIFI_ONLY)
+                .map { it == "true" }
+                .distinctUntilChanged()
+                .collect { wifiOnly ->
+                    constraints = buildConstraints(wifiOnly)
+                    if (coordinator.status.value.email != null) {
+                        schedulePeriodic()
+                        scheduleNow()
+                    }
+                }
         }
     }
 
@@ -91,5 +106,16 @@ class CalendarScheduler(
         const val PERIOD_MINUTES = 30L
         const val BACKOFF_MINUTES = 10L
         const val NOW_DELAY_SECONDS = 20L
+
+        fun buildConstraints(wifiOnly: Boolean): Constraints =
+            Constraints
+                .Builder()
+                .setRequiredNetworkType(
+                    when (backgroundNetwork(wifiOnly)) {
+                        BackgroundNetwork.UNMETERED -> NetworkType.UNMETERED
+                        BackgroundNetwork.ANY -> NetworkType.CONNECTED
+                    },
+                ).setRequiresBatteryNotLow(true)
+                .build()
     }
 }
