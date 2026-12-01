@@ -16,6 +16,7 @@ import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerVi
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsViewModel
 import it.matteopinna.myroutines.feature.goals.presentation.GoalsViewModel
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesViewModel
 import it.matteopinna.myroutines.feature.search.presentation.SearchViewModel
@@ -125,6 +126,7 @@ class KoinGraphTest {
                 DayReviewViewModel::class,
                 WeekPlanViewModel::class,
                 ConflictConfirmationSettingsViewModel::class,
+                PlannerSettingsViewModel::class,
                 GoalsViewModel::class,
                 RoutinesViewModel::class,
                 TimerViewModel::class,

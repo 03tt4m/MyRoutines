@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlanTier
+import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -98,6 +99,11 @@ internal class SqlPlannerSource(
     override suspend fun reschedule(moves: Map<String, LocalDate>): Outcome<Unit> =
         database.write(dispatchers) { moves.forEach { (id, day) -> tasks.reschedule(id, day.toString()) } }
 
+    override fun observeWeights(): Flow<ScoreWeights> =
+        settings.observe(weightsKey).map { ScoreWeights.decode(it) ?: ScoreWeights() }
+
+    override suspend fun setWeights(weights: ScoreWeights) = settings.put(weightsKey, weights.encode())
+
     private fun profileKey(day: LocalDate) = "planner.profile.$day"
 
     private fun energyKey(day: LocalDate) = "planner.energy.$day"
@@ -107,6 +113,8 @@ internal class SqlPlannerSource(
     private fun availabilityKey(profile: DayProfile) = "planner.availability.${profile.name}"
 
     private fun routineVariantsKey(day: LocalDate) = "planner.routine_variants.$day"
+
+    private val weightsKey = "planner.weights"
 
     private fun encodeRoutineVariants(map: Map<String, RoutineVariant>): String =
         map.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value.name}" }

@@ -335,6 +335,8 @@ class SqlCalendarRepositoriesTest {
                 null,
                 null,
                 "TARGET",
+                null,
+                null,
             )
             // Monday and Wednesday at 7:00.
             database.routineQueries.insert(
@@ -473,6 +475,8 @@ class SqlCalendarRepositoriesTest {
                     null,
                     null,
                     tier,
+                    null,
+                    null,
                 )
             insert("parent", "TODO")
             insert("child", "TODO", parent = "parent", tier = "ESSENTIAL")
@@ -522,6 +526,8 @@ class SqlCalendarRepositoriesTest {
                     null,
                     null,
                     "TARGET",
+                    null,
+                    null,
                 )
             insert("flexible", 0)
             insert("hard", 1)
@@ -621,6 +627,8 @@ class SqlCalendarRepositoriesTest {
                     null,
                     null,
                     "TARGET",
+                    null,
+                    null,
                 )
 
             fun complete(id: String) =
@@ -719,6 +727,8 @@ class SqlCalendarRepositoriesTest {
                 null,
                 null,
                 "TARGET",
+                null,
+                null,
             )
             val reviews =
                 SqlReviewRepository(database, outbox, TaskSync(database, outbox, clock), ids, clock, dispatchers)
@@ -824,6 +834,8 @@ class SqlCalendarRepositoriesTest {
                     null,
                     null,
                     "TARGET",
+                    null,
+                    null,
                 )
             insert("free")
             insert("blocked")

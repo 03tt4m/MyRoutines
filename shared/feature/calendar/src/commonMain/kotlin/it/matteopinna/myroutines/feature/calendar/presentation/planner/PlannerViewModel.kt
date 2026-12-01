@@ -37,6 +37,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Replanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantAdvice
 import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantAdvisor
+import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.UpcomingDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.minuteOfDay
@@ -220,9 +221,24 @@ class PlannerViewModel(
                 needingTime.map(Candidate::forGoal)
         }
 
+    private val weights: Flow<ScoreWeights> = source.observeWeights()
+
+    private data class BuildParams(
+        val day: LocalDate,
+        val data: DayData,
+        val candidates: List<Candidate>,
+        val excludedIds: Set<String>,
+        val now: LocalDateTime,
+    )
+
     val state: StateFlow<PlannerUiState?> =
-        combine(day, dayData, candidates, excluded, now) { selected, data, candidates, off, time ->
-            build(selected, data, candidates, off, time)
+        combine(
+            combine(day, dayData, candidates, excluded, now) { selected, data, candidates, off, time ->
+                BuildParams(selected, data, candidates, off, time)
+            },
+            weights,
+        ) { params, weights ->
+            build(params.day, params.data, params.candidates, weights, params.excludedIds, params.now)
         }.combine(
             replanDismissed,
         ) { state, dismissed -> if (dismissed) state.copy(replanning = emptyList()) else state }
@@ -232,6 +248,7 @@ class PlannerViewModel(
         day: LocalDate,
         data: DayData,
         candidates: List<Candidate>,
+        weights: ScoreWeights,
         excludedIds: Set<String>,
         now: LocalDateTime,
     ): PlannerUiState {
@@ -255,7 +272,7 @@ class PlannerViewModel(
         val scored =
             candidates
                 .filter { it.id !in scheduledTasks && it.id !in excludedIds }
-                .map { PlannerScoring.score(it, day, data.situation) }
+                .map { PlannerScoring.score(it, day, data.situation, weights) }
         val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored)
         val hasOverride =
             data.routines.any { candidate ->
@@ -308,7 +325,7 @@ class PlannerViewModel(
             excluded = candidates.filter { it.id in excludedIds },
             timeline = (eventItems + adjustedOthers + proposal).sortedWith(compareBy({ !it.allDay }, { it.start })),
             saved = stored == proposed,
-            replanning = replanning(day, now.date, plan.left, candidates, data),
+            replanning = replanning(day, now.date, plan.left, candidates, data, weights),
             routines = routineItems,
         )
     }
@@ -344,6 +361,7 @@ class PlannerViewModel(
         left: List<Scored>,
         candidates: List<Candidate>,
         data: DayData,
+        weights: ScoreWeights,
     ): List<ProposedMove> {
         val late = left.filter(Replanner::isLate)
         if (day < today || late.isEmpty()) return emptyList()
@@ -351,7 +369,7 @@ class PlannerViewModel(
             data.upcomingBusy.map { (date, busy) ->
                 UpcomingDay(date, busy, candidates.filter { it.plannedDate == date || it.dueDate == date })
             }
-        return Replanner.spread(late, days.sortedBy { it.day }, data.availability)
+        return Replanner.spread(late, days.sortedBy { it.day }, data.availability, weights)
     }
 
     private fun busyOn(day: LocalDate, items: List<CalendarItem>): List<IntRange> =

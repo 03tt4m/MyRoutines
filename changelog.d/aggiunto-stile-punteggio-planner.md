@@ -1,0 +1,1 @@
+- In Impostazioni > Planner puoi scegliere lo stile del punteggio (Bilanciato, Prima le scadenze, Prima gli obiettivi) e, in Avanzate, regolare il peso di ogni gruppo di fattori con quattro cursori da 0% a 200%.

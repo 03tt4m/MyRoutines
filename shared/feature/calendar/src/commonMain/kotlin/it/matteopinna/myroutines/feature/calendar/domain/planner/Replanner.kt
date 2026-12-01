@@ -30,13 +30,18 @@ object Replanner {
                 it.reason == Reason.PLANNED_EARLIER
         }
 
-    fun spread(late: List<Scored>, days: List<UpcomingDay>, availability: Availability): List<ProposedMove> {
+    fun spread(
+        late: List<Scored>,
+        days: List<UpcomingDay>,
+        availability: Availability,
+        weights: ScoreWeights = ScoreWeights(),
+    ): List<ProposedMove> {
         val added = days.associate { it.day to mutableListOf<Candidate>() }
         return late.map { scored ->
             val target =
                 days.firstOrNull { upcoming ->
                     val moved = scored.candidate.copy(dueDate = upcoming.day, plannedDate = upcoming.day)
-                    fits(upcoming, added.getValue(upcoming.day) + moved, availability)
+                    fits(upcoming, added.getValue(upcoming.day) + moved, availability, weights)
                 }
             target?.let { added.getValue(it.day) += scored.candidate.copy(dueDate = it.day, plannedDate = it.day) }
             ProposedMove(scored.candidate, target?.day)
@@ -44,8 +49,13 @@ object Replanner {
     }
 
     /** True when the day's own tasks and [extra] all get a block, so nothing that was planned is pushed out. */
-    private fun fits(upcoming: UpcomingDay, extra: List<Candidate>, availability: Availability): Boolean {
-        val scored = (upcoming.tasks + extra).map { PlannerScoring.score(it, upcoming.day) }
+    private fun fits(
+        upcoming: UpcomingDay,
+        extra: List<Candidate>,
+        availability: Availability,
+        weights: ScoreWeights,
+    ): Boolean {
+        val scored = (upcoming.tasks + extra).map { PlannerScoring.score(it, upcoming.day, weights = weights) }
         val planned =
             DayPlanner.plan(availability, 0, upcoming.busy, scored).blocks.mapTo(mutableSetOf()) {
                 it.scored.candidate.id
@@ -56,7 +66,7 @@ object Replanner {
                 0,
                 upcoming.busy,
                 upcoming.tasks.map {
-                    PlannerScoring.score(it, upcoming.day)
+                    PlannerScoring.score(it, upcoming.day, weights = weights)
                 },
             )
         val kept = before.blocks.all { it.scored.candidate.id in planned }

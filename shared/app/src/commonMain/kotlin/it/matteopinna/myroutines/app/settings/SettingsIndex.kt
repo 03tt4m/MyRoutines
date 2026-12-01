@@ -7,6 +7,7 @@ internal enum class SettingsSection {
     APPEARANCE,
     HOME,
     TASKS,
+    PLANNER,
     REMINDERS,
     WINDOWS,
     LABELS,
