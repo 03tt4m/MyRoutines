@@ -49,11 +49,13 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.domain.StateHistoryEntry
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.ParentCompletionDialog
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.StateReasonDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
@@ -72,6 +74,10 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_planned
 import it.matteopinna.myroutines.feature.tasks.resources.editor_start_timer
 import it.matteopinna.myroutines.feature.tasks.resources.editor_title
 import it.matteopinna.myroutines.feature.tasks.resources.more_actions
+import it.matteopinna.myroutines.feature.tasks.resources.state_TODO
+import it.matteopinna.myroutines.feature.tasks.resources.state_history_change
+import it.matteopinna.myroutines.feature.tasks.resources.state_history_reason
+import it.matteopinna.myroutines.feature.tasks.resources.state_history_title
 import it.matteopinna.myroutines.feature.tasks.resources.task_make_independent
 import it.matteopinna.myroutines.feature.tasks.resources.task_move_under
 import it.matteopinna.myroutines.feature.tasks.resources.task_move_under_empty
@@ -109,9 +115,11 @@ fun TaskEditor(
     val customFields by viewModel.customFields.collectAsStateWithLifecycle()
     val candidates by viewModel.prerequisiteCandidates.collectAsStateWithLifecycle()
     val parentCandidates by viewModel.parentCandidates.collectAsStateWithLifecycle()
+    val stateHistory by viewModel.stateHistory.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
     ParentCompletionDialog(viewModel.actions)
+    StateReasonDialog(viewModel.actions)
     DisposableEffect(viewModel) { onDispose { viewModel.flush() } }
 
     var savingTemplate by rememberSaveable { mutableStateOf(false) }
@@ -355,6 +363,8 @@ fun TaskEditor(
             minLines = 4,
             modifier = Modifier.fillMaxWidth(),
         )
+
+        StateHistorySection(history = stateHistory)
     }
 }
 
@@ -436,6 +446,34 @@ private fun ParentPickerDialog(
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
+}
+
+/** State transitions of the task, oldest first, with the optional reason (spec §3 States). */
+@Composable
+private fun StateHistorySection(history: List<StateHistoryEntry>) {
+    if (history.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        SectionHeader(stringResource(Res.string.state_history_title))
+        history.forEach { entry ->
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(
+                        Res.string.state_history_change,
+                        stringResource(entry.fromState?.label() ?: Res.string.state_TODO),
+                        stringResource(entry.toState.label()),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                entry.reason?.let { reason ->
+                    Text(
+                        stringResource(Res.string.state_history_reason, reason),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

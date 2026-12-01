@@ -29,6 +29,19 @@
     <string name="tile_capture_label">Annota</string>
     <string name="tile_capture_subtitle">Nell\'Inbox</string>
 
+    <string name="tile_sync_label">Sincronizza</string>
+    <string name="tile_sync_idle">Tocca per sincronizzare</string>
+    <string name="tile_sync_running">Sincronizzazione…</string>
+    <string name="tile_sync_done">Tutto aggiornato</string>
+    <string name="tile_sync_offline">Offline</string>
+    <string name="tile_sync_quota">Limite di oggi raggiunto</string>
+    <string name="tile_sync_signed_out">Non collegato</string>
+    <string name="tile_sync_server">Errore del server</string>
+    <string name="tile_sync_local">Errore locale</string>
+    <string name="tile_sync_not_linked">Non collegato</string>
+    <string name="tile_tasks_label">Attività</string>
+    <string name="tile_tasks_subtitle">Apri le attività</string>
+
     <string name="shortcut_capture_short">Annota</string>
     <string name="shortcut_capture_long">Annota nell\'Inbox</string>
     <string name="shortcut_timer_short">Cronometro</string>

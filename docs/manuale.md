@@ -77,6 +77,8 @@ Durante un Focus (vedi [Timer](#48-timer)) la navigazione sparisce, così sullo 
 
 Le azioni distruttive di gruppo (eliminare, completare, spostare più attività insieme) mostrano un avviso con la possibilità di annullare con un tocco. Su Windows vale anche Ctrl+Z.
 
+Quando cambi lo stato di un'attività in Annullata, In pausa o Archiviata compare un piccolo dialogo per scrivere un motivo facoltativo: lo ritrovi nello storico degli stati, in fondo all'editor dell'attività. Puoi anche saltarlo con «Salta»: il cambio di stato avviene comunque. Il motivo resta solo su questo dispositivo, non viene sincronizzato.
+
 ---
 
 ## 3. Principale
@@ -528,6 +530,8 @@ Riquadri delle Impostazioni rapide (scorri dall'alto, modifica i riquadri e aggi
 - Timer: avvia, mette in pausa o riprende il timer.
 - Focus: ferma il Pomodoro in corso, altrimenti avvia l'ultimo preset usato. Se c'è un altro timer lo segnala.
 - Annota: apre la finestra di annotazione.
+- Sincronizza: avvia un passaggio di sync e mostra l'esito nel sottotitolo (In corso, Tutto aggiornato, Offline, Errore). Senza account collegato il riquadro è disattivato e mostra "Non collegato".
+- Attività: apre la sezione Attività.
 
 Scorciatoie dall'icona dell'app (tocco prolungato):
 - Annota e Cronometro, sempre presenti.

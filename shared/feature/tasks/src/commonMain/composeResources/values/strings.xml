@@ -588,5 +588,14 @@
     <string name="history_milestone_reopened">Tappa riaperta: %1$s</string>
     <string name="history_milestone_removed">Tappa eliminata: %1$s</string>
     <string name="history_task_completed">Completata: %1$s</string>
+
+    <string name="state_reason_title">Motivo: %1$s</string>
+    <string name="state_reason_hint">Il motivo è facoltativo. Compare nello storico degli stati, solo su questo dispositivo.</string>
+    <string name="state_reason_label">Motivo (facoltativo)</string>
+    <string name="state_reason_save">Salva</string>
+    <string name="state_reason_skip">Salta</string>
+    <string name="state_history_title">Storico degli stati</string>
+    <string name="state_history_change">%1$s → %2$s</string>
+    <string name="state_history_reason">Motivo: %1$s</string>
 </resources>
 
