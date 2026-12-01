@@ -103,8 +103,10 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
-      - run: ./gradlew :apps:desktop:packageMsi :apps:desktop:createDistributable
+          java-version: |
+            21
+            25
+      - run: ./gradlew -Dorg.gradle.java.installations.fromEnv="JAVA_HOME_21_X64,JAVA_HOME_25_X64" :apps:desktop:packageMsi :apps:desktop:createDistributable
 
       - name: Prepara MSI e versione portatile
         run: |
@@ -139,5 +141,6 @@ jobs:
           gh release create "v$VERSION" dl/android/* dl/windows/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "MyRoutines $VERSION" --notes-file dl/release-notes/notes.md $flag
+
 
 

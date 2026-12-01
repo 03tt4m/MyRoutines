@@ -1,14 +1,14 @@
-﻿<resources>
+<resources>
     <string name="app_name">MyRoutines</string>
     <string name="share_label">Annota in MyRoutines</string>
 
     <string name="widget_today_title">Oggi</string>
     <string name="widget_today_empty">Niente in programma oggi</string>
-    <string name="widget_today_description">Le attivitÃ  di oggi, da spuntare al volo.</string>
+    <string name="widget_today_description">Le attivita di oggi, da spuntare al volo.</string>
     <string name="widget_today_count">%1$d da fare</string>
     <string name="widget_complete">Segna come fatta</string>
     <string name="widget_capture_label">Annota</string>
-    <string name="widget_capture_description">Un tocco per annotare nell'Inbox.</string>
+    <string name="widget_capture_description">Un tocco per annotare nell\'Inbox.</string>
     <string name="widget_timer_description">Il timer in corso, con pausa e stop.</string>
     <string name="widget_timer_idle">Nessun timer</string>
     <string name="widget_timer_idle_hint">Avvia un Focus o un cronometro</string>
@@ -27,10 +27,10 @@
     <string name="tile_focus_break">In pausa</string>
     <string name="tile_focus_busy">Altro timer in corso</string>
     <string name="tile_capture_label">Annota</string>
-    <string name="tile_capture_subtitle">Nell'Inbox</string>
+    <string name="tile_capture_subtitle">Nell\'Inbox</string>
 
     <string name="shortcut_capture_short">Annota</string>
-    <string name="shortcut_capture_long">Annota nell'Inbox</string>
+    <string name="shortcut_capture_long">Annota nell\'Inbox</string>
     <string name="shortcut_timer_short">Cronometro</string>
     <string name="shortcut_timer_long">Avvia o metti in pausa il cronometro</string>
     <string name="shortcut_focus_short">Focus %1$s</string>
@@ -41,10 +41,9 @@
     <string name="capture_save">Salva</string>
     <string name="cancel">Annulla</string>
 
-    <string name="toast_capture_saved">Salvato nell'Inbox</string>
+    <string name="toast_capture_saved">Salvato nell\'Inbox</string>
     <string name="toast_focus_started">Focus avviato</string>
-    <string name="toast_timer_busy">C'Ã¨ giÃ  un timer attivo</string>
+    <string name="toast_timer_busy">C\'e gia un timer attivo</string>
     <string name="toast_failed">Non sono riuscito a salvare</string>
     <string name="toast_share_empty">Niente da salvare</string>
 </resources>
-
