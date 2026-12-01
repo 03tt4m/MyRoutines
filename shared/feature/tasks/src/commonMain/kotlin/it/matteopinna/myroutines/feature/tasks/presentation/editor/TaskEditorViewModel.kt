@@ -28,6 +28,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
+import it.matteopinna.myroutines.feature.tasks.domain.StateHistoryEntry
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
@@ -157,6 +158,12 @@ class TaskEditorViewModel(
             SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
             emptyList(),
         )
+
+    /** State transitions of this task, oldest first, with the optional reason (spec §3 States). */
+    val stateHistory: StateFlow<List<StateHistoryEntry>> =
+        repository
+            .observeStateHistory(taskId)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     private val _draft = MutableStateFlow<TaskDetails?>(null)
 

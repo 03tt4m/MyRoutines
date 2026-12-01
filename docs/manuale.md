@@ -77,6 +77,8 @@ Durante un Focus (vedi [Timer](#48-timer)) la navigazione sparisce, così sullo 
 
 Le azioni distruttive di gruppo (eliminare, completare, spostare più attività insieme) mostrano un avviso con la possibilità di annullare con un tocco. Su Windows vale anche Ctrl+Z.
 
+Quando cambi lo stato di un'attività in Annullata, In pausa o Archiviata compare un piccolo dialogo per scrivere un motivo facoltativo: lo ritrovi nello storico degli stati, in fondo all'editor dell'attività. Puoi anche saltarlo con «Salta»: il cambio di stato avviene comunque. Il motivo resta solo su questo dispositivo, non viene sincronizzato.
+
 ---
 
 ## 3. Principale
