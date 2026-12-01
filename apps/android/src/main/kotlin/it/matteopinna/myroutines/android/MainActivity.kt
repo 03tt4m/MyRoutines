@@ -17,13 +17,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.lifecycleScope
+import it.matteopinna.myroutines.android.quick.QuickIntents
 import it.matteopinna.myroutines.app.App
 import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.platform.TimerSurface
+import it.matteopinna.myroutines.notifications.domain.LinkTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.engine.NotificationActions
+import it.matteopinna.myroutines.notifications.engine.NotificationLinks
+import it.matteopinna.myroutines.notifications.engine.OpenRequest
 import it.matteopinna.myroutines.notifications.platform.AndroidNotificationPoster
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
@@ -38,6 +42,7 @@ class MainActivity : ComponentActivity() {
         val versionName = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         val fileTransfer = AndroidFileTransfer(this)
         openTappedNotification(intent)
+        openRequestedSection(intent)
         setContent {
             NotificationPermission()
             App(style = PlatformStyle.MOBILE, appInfo = AppInfo(versionName), fileTransfer = fileTransfer)
@@ -54,6 +59,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         openTappedNotification(intent)
+        openRequestedSection(intent)
     }
 
     /** A tap on a reminder opens what it is about; the extra is removed so a rotation does not repeat it. */
@@ -62,6 +68,16 @@ class MainActivity : ComponentActivity() {
         intent.removeExtra(AndroidNotificationPoster.EXTRA_OPEN_ENTRY)
         val actions = KoinPlatform.getKoin().get<NotificationActions>()
         lifecycleScope.launch { actions.open(entryId) }
+    }
+
+    /** A tile (for example "Attività") asks for a section; the shell turns the request into navigation. */
+    private fun openRequestedSection(intent: Intent?) {
+        val section = intent?.getStringExtra(QuickIntents.EXTRA_OPEN_SECTION) ?: return
+        intent.removeExtra(QuickIntents.EXTRA_OPEN_SECTION)
+        val links = KoinPlatform.getKoin().get<NotificationLinks>()
+        when (section) {
+            QuickIntents.SECTION_TASKS -> links.open(OpenRequest(LinkTarget.TASK, null))
+        }
     }
 }
 

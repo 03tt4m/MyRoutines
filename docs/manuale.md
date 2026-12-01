@@ -528,6 +528,8 @@ Riquadri delle Impostazioni rapide (scorri dall'alto, modifica i riquadri e aggi
 - Timer: avvia, mette in pausa o riprende il timer.
 - Focus: ferma il Pomodoro in corso, altrimenti avvia l'ultimo preset usato. Se c'è un altro timer lo segnala.
 - Annota: apre la finestra di annotazione.
+- Sincronizza: avvia un passaggio di sync e mostra l'esito nel sottotitolo (In corso, Tutto aggiornato, Offline, Errore). Senza account collegato il riquadro è disattivato e mostra "Non collegato".
+- Attività: apre la sezione Attività.
 
 Scorciatoie dall'icona dell'app (tocco prolungato):
 - Annota e Cronometro, sempre presenti.
