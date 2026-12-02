@@ -23,6 +23,14 @@ internal object SettingKeys {
     // "Programmato" theme: minutes from midnight when it is light (device-local).
     val lightFrom = SettingDefinition("appearance.light_from", SettingScope.DEVICE)
     val lightTo = SettingDefinition("appearance.light_to", SettingScope.DEVICE)
+
+    // B3 part 1: learned task duration estimates (device-local).
+    val plannerDurationLearning = SettingDefinition("planner.duration_learning_enabled", SettingScope.DEVICE)
+
+    // B3 part 1: "proponi ogni mattina" planner proposal (device-local).
+    val plannerProposeEveryMorning = SettingDefinition("planner.propose_every_morning", SettingScope.DEVICE)
+    val plannerLastProposeDate = SettingDefinition("planner.last_propose_date", SettingScope.DEVICE)
+
     val startPage = SettingDefinition("home.start_page", SettingScope.SHARED)
     val todayOrder = SettingDefinition("home.today_order", SettingScope.SHARED)
     val todayHidden = SettingDefinition("home.today_hidden", SettingScope.SHARED)
@@ -59,6 +67,9 @@ internal object SettingKeys {
             reducedMotion,
             lightFrom,
             lightTo,
+            plannerDurationLearning,
+            plannerProposeEveryMorning,
+            plannerLastProposeDate,
             startPage,
             todayOrder,
             todayHidden,

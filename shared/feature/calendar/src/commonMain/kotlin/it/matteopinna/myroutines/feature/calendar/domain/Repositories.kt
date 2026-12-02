@@ -113,6 +113,16 @@ interface PlannerSource {
     fun observeWeights(): Flow<ScoreWeights>
 
     suspend fun setWeights(weights: ScoreWeights)
+
+    /** B3 part 1: whether to propose a plan every morning (device-local). */
+    fun observeProposeEveryMorning(): Flow<Boolean>
+
+    suspend fun setProposeEveryMorning(enabled: Boolean)
+
+    /** B3 part 1: last date a morning proposal was shown (device-local). */
+    fun observeLastProposeDate(): Flow<LocalDate?>
+
+    suspend fun setLastProposeDate(date: LocalDate?)
 }
 
 /** Daily review and weekly planning: what happened, the saved reviews, and moving tasks between days. */

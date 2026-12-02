@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
+import it.matteopinna.myroutines.database.ledger.TaskDurationLearner
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
@@ -82,6 +83,7 @@ class TaskEditorViewModel(
     private val templates: TemplateRepository,
     private val placeRepository: PlaceRepository,
     private val parentCompletion: ParentCompletionSettings,
+    private val durationLearner: TaskDurationLearner,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -164,6 +166,15 @@ class TaskEditorViewModel(
         repository
             .observeStateHistory(taskId)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** Suggested estimate in minutes, learned from the Activity Ledger (B3 part 1, spec §7). */
+    val suggestedEstimateMinutes: StateFlow<Int?> =
+        task
+            .map { current ->
+                current?.let { t ->
+                    durationLearner.suggestedEstimateMinutes(t.id, t.title)
+                } ?: null
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     private val _draft = MutableStateFlow<TaskDetails?>(null)
 

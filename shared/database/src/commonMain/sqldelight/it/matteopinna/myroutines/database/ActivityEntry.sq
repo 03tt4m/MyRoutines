@@ -58,3 +58,9 @@ WHERE id = :id;
 
 setDeleted:
 UPDATE activity_entry SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+-- Completed entries linked to a task, for learning typical durations (B3 part 1).
+selectCompletedWithTask:
+SELECT task_id, title, duration_ms FROM activity_entry
+WHERE deleted_at IS NULL AND task_id IS NOT NULL AND outcome = 'COMPLETED' AND duration_ms > 0
+ORDER BY started_at DESC;

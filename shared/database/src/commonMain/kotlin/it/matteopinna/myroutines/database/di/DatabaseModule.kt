@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.database.backup.AutomaticBackups
 import it.matteopinna.myroutines.database.backup.BackupService
 import it.matteopinna.myroutines.database.export.CsvExporter
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
+import it.matteopinna.myroutines.database.ledger.TaskDurationLearner
 import it.matteopinna.myroutines.database.sync.SyncReconciler
 import it.matteopinna.myroutines.database.sync.SyncRows
 import it.matteopinna.myroutines.database.task.TaskSync
@@ -26,6 +27,7 @@ val databaseModule =
         single { DeviceIdentity(get(), get(), get()) }
         single { SyncOutbox(get(), get(), get()) }
         single { ActivityLedger(get(), get(), get(), get()) }
+        single { TaskDurationLearner(get()) }
         single { TaskSync(get(), get(), get()) }
         single { BackupService(get(), get(), get(), get(), get(), get(), get()) }
         single { AutomaticBackups(get(), get(), get(), get(), get()) }

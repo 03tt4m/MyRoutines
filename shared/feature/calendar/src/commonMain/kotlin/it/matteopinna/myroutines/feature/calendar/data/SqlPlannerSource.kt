@@ -104,7 +104,22 @@ internal class SqlPlannerSource(
 
     override suspend fun setWeights(weights: ScoreWeights) = settings.put(weightsKey, weights.encode())
 
+    override fun observeProposeEveryMorning(): Flow<Boolean> =
+        settings.observe(proposeEveryMorningKey).map { it == "true" }
+
+    override suspend fun setProposeEveryMorning(enabled: Boolean) =
+        settings.put(proposeEveryMorningKey, enabled.toString())
+
+    override fun observeLastProposeDate(): Flow<LocalDate?> =
+        settings.observe(lastProposeDateKey).map { it?.let { LocalDate.parse(it) } }
+
+    override suspend fun setLastProposeDate(date: LocalDate?) =
+        settings.put(lastProposeDateKey, date?.toString().orEmpty())
+
     private fun profileKey(day: LocalDate) = "planner.profile.$day"
+
+    private val proposeEveryMorningKey = "planner.propose_every_morning"
+    private val lastProposeDateKey = "planner.last_propose_date"
 
     private fun energyKey(day: LocalDate) = "planner.energy.$day"
 
