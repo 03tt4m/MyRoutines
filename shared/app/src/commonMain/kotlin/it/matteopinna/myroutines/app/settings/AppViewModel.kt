@@ -33,6 +33,10 @@ interface SettingsActions {
 
     fun onAccentSelected(accent: Accent)
 
+    fun onLightFromSelected(minutes: Int)
+
+    fun onLightToSelected(minutes: Int)
+
     fun onAppearanceReset()
 
     fun onStartPageSelected(page: StartPage)
@@ -77,6 +81,10 @@ class AppViewModel(
     override fun onReducedMotionChanged(enabled: Boolean) = launch { appearanceRepository.setReducedMotion(enabled) }
 
     override fun onAccentSelected(accent: Accent) = launch { appearanceRepository.setAccent(accent) }
+
+    override fun onLightFromSelected(minutes: Int) = launch { appearanceRepository.setLightFrom(minutes) }
+
+    override fun onLightToSelected(minutes: Int) = launch { appearanceRepository.setLightTo(minutes) }
 
     override fun onAppearanceReset() = launch { appearanceRepository.reset() }
 

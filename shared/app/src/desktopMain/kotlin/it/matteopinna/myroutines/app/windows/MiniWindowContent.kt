@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettings
+import it.matteopinna.myroutines.app.settings.rememberScheduledDark
 import it.matteopinna.myroutines.designsystem.theme.MyRoutinesTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCapturePanel
@@ -30,12 +31,14 @@ enum class MiniMode { CAPTURE, TIMER }
 fun MiniWindowContent(mode: MiniMode, onClose: () -> Unit) {
     val settings by koinViewModel<AppViewModel>().settings.collectAsStateWithLifecycle()
     val appearance = settings?.appearance ?: AppearanceSettings()
+    val scheduledDark = rememberScheduledDark(appearance.lightFrom, appearance.lightTo)
     MyRoutinesTheme(
         style = PlatformStyle.DESKTOP,
         themeMode = appearance.themeMode,
         amoled = appearance.amoled,
         density = appearance.density,
         accent = appearance.accent?.color,
+        scheduledDark = scheduledDark,
     ) {
         Surface(
             modifier =

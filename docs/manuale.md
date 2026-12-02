@@ -469,7 +469,7 @@ Le categorie, nell'ordine in cui compaiono:
    - Modifiche messe da parte: compare se una tua modifica non è arrivata su Google perché nel frattempo l'evento è cambiato o è stato eliminato lì, o perché Google l'ha rifiutata. Riapplica la mia la manda di nuovo, Lascia stare tiene la versione di Google.
    - Scollega: toglie l'accesso e cancella gli eventi Google da questo dispositivo. Su Google non cambia niente. Se ci sono modifiche non ancora inviate l'app lo dice prima.
 3. Aspetto (solo questo dispositivo)
-   - Tema: Sistema, Chiaro, Scuro.
+   - Tema: Sistema, Chiaro, Scuro, Programmato. Con Programmato il tema è chiaro tra due orari (predefiniti dalle 7 alle 20) e scuro nel resto del giorno; scegli gli orari con "Chiaro dalle" e "Chiaro fino alle". Il tema cambia da solo quando arriva l'orario, anche con l'app aperta. Per chi usa Sistema non cambia nulla.
    - Nero pieno (AMOLED): solo lo sfondo diventa nero, le schede restano grigie.
    - Densità: Compatta, Standard, Comoda. Cambia lo spazio tra righe, pulsanti e schede in tutte le pagine.
    - Colore principale: il colore di pulsanti, voce attiva del menu e grafici. Su Windows Menta (predefinito), Blu, Verde, Rosso, Marrone, Ambra, Petrolio, Ardesia; su Android gli stessi senza Menta, con Blu predefinito. I colori con un significato (ritardo, avviso, errore) non cambiano. Ripristina lo riporta al predefinito.
