@@ -287,6 +287,7 @@ class GoogleCalendarSyncTest {
             updated_at = clock.millis,
             origin = "USER",
             goal_id = null,
+            presence = "PRESENT",
         )
         queries.insertGoogleEventImport(
             id = "import-$googleId",

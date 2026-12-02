@@ -26,6 +26,7 @@ Questa pagina indica quale documento consultare e quale fonte fa fede. Le istruz
 | [Guida alle release](release.md) | Artefatti di test con CI manuale e pre-release/release tramite GitHub Actions. `release-footer.md` è il testo fisso aggiunto dal workflow alle note di rilascio. |
 | [Workflow locale](WORKFLOW_LOCALE.md) | Comandi e prerequisiti dell'ambiente Windows condiviso; niente credenziali. |
 | [Stile UI](design/linee-guida-stile.md) | Convenzioni visive e di testo. |
+| [Registro del debito tecnico](debito-tecnico.md) | Debiti tecnici noti, test rotti e scelte da risolvere in futuro. |
 | [Promemoria del clone](../.lavoro-corrente.md) | Chi sta lavorando nel clone condiviso e il passaggio di consegne; la cronologia sta nel registro attività. |
 | [Pagine per la verifica OAuth](../pagine%20web%20per%20verifica/index.html) | Home, privacy e termini da pubblicare per la schermata di consenso Google; l'hosting è a cura di Matteo. |
 
