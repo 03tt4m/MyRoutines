@@ -19,6 +19,10 @@ internal object SettingKeys {
     val accent = SettingDefinition("appearance.accent", SettingScope.DEVICE)
     val density = SettingDefinition("appearance.density", SettingScope.DEVICE)
     val reducedMotion = SettingDefinition("appearance.reduced_motion", SettingScope.DEVICE)
+
+    // "Programmato" theme: minutes from midnight when it is light (device-local).
+    val lightFrom = SettingDefinition("appearance.light_from", SettingScope.DEVICE)
+    val lightTo = SettingDefinition("appearance.light_to", SettingScope.DEVICE)
     val startPage = SettingDefinition("home.start_page", SettingScope.SHARED)
     val todayOrder = SettingDefinition("home.today_order", SettingScope.SHARED)
     val todayHidden = SettingDefinition("home.today_hidden", SettingScope.SHARED)
@@ -53,6 +57,8 @@ internal object SettingKeys {
             amoled,
             density,
             reducedMotion,
+            lightFrom,
+            lightTo,
             startPage,
             todayOrder,
             todayHidden,

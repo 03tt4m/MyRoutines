@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ThemeMode { SYSTEM, LIGHT, DARK, SCHEDULED }
 
 val LocalPlatformStyle = staticCompositionLocalOf { PlatformStyle.DESKTOP }
 
@@ -21,13 +21,19 @@ fun MyRoutinesTheme(
     density: Density = Density.STANDARD,
     accent: Color? = null,
     reducedMotion: Boolean = false,
+    scheduledDark: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val dark =
         when (themeMode) {
             ThemeMode.SYSTEM -> isSystemInDarkTheme()
+
             ThemeMode.LIGHT -> false
+
             ThemeMode.DARK -> true
+
+            // The caller recomputes this at every light/dark boundary (see rememberScheduledDark).
+            ThemeMode.SCHEDULED -> scheduledDark
         }
     val resolvedAccent = accent ?: defaultAccent(style)
     val colorScheme =
