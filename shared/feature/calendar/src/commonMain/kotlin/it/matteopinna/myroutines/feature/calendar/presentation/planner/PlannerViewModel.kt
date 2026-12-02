@@ -231,6 +231,17 @@ class PlannerViewModel(
         val now: LocalDateTime,
     )
 
+    /** B3 part 1: whether a morning plan proposal should be shown for the selected day. */
+    val shouldProposeMorningPlan: StateFlow<Boolean> =
+        combine(
+            source.observeProposeEveryMorning(),
+            source.observeLastProposeDate(),
+            day,
+            now,
+        ) { enabled, lastPropose, selected, now ->
+            enabled && (lastPropose == null || lastPropose != now.date)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
+
     val state: StateFlow<PlannerUiState?> =
         combine(
             combine(day, dayData, candidates, excluded, now) { selected, data, candidates, off, time ->

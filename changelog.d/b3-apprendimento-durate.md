@@ -1,0 +1,1 @@
+- Nell'editor attività, quando si crea o modifica una attività, viene suggerita una stima di durata basata sulla mediana dei tempi realmente registrati nel Registro per attività simili (B3 parte 1). La stima è mostrata e resta modificabile.

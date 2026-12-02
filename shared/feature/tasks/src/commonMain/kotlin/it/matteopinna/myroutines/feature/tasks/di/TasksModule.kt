@@ -99,6 +99,20 @@ val tasksModule =
             ProjectEditorViewModel(projectId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
         }
         viewModel { (taskId: String) ->
-            TaskEditorViewModel(taskId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+            TaskEditorViewModel(
+                taskId,
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+            )
         }
     }

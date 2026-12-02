@@ -174,4 +174,12 @@ private class FixedPlanner : PlannerSource {
     override fun observeWeights(): Flow<ScoreWeights> = flowOf(ScoreWeights())
 
     override suspend fun setWeights(weights: ScoreWeights) = Unit
+
+    override fun observeProposeEveryMorning(): Flow<Boolean> = flowOf(false)
+
+    override suspend fun setProposeEveryMorning(enabled: Boolean) = Unit
+
+    override fun observeLastProposeDate(): Flow<LocalDate?> = flowOf(null)
+
+    override suspend fun setLastProposeDate(date: LocalDate?) = Unit
 }
