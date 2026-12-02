@@ -14,7 +14,16 @@ data class AppearanceSettings(
     val reducedMotion: Boolean = false,
     /** Null = the platform default (mint on Windows, blue on Android). */
     val accent: Accent? = null,
-)
+    /** "Programmato" theme: light from this minute of the day (default 07:00). */
+    val lightFrom: Int = DEFAULT_LIGHT_FROM,
+    /** "Programmato" theme: light until this minute of the day (default 20:00). */
+    val lightTo: Int = DEFAULT_LIGHT_TO,
+) {
+    companion object {
+        const val DEFAULT_LIGHT_FROM = 7 * 60
+        const val DEFAULT_LIGHT_TO = 20 * 60
+    }
+}
 
 /** Appearance stays on the device and is never synced (style guide). */
 class AppearanceSettingsRepository(
@@ -27,13 +36,17 @@ class AppearanceSettingsRepository(
             store.observe(SettingKeys.density.key),
             store.observe(SettingKeys.reducedMotion.key),
             store.observe(SettingKeys.accent.key),
-        ) { mode, amoled, density, reducedMotion, accent ->
+            store.observe(SettingKeys.lightFrom.key),
+            store.observe(SettingKeys.lightTo.key),
+        ) { values ->
             AppearanceSettings(
-                themeMode = ThemeMode.entries.firstOrNull { it.name == mode } ?: ThemeMode.SYSTEM,
-                amoled = amoled.toBoolean(),
-                density = Density.entries.firstOrNull { it.name == density } ?: Density.STANDARD,
-                reducedMotion = reducedMotion.toBoolean(),
-                accent = Accent.fromStorage(accent),
+                themeMode = ThemeMode.entries.firstOrNull { it.name == values[0] } ?: ThemeMode.SYSTEM,
+                amoled = values[1].toBoolean(),
+                density = Density.entries.firstOrNull { it.name == values[2] } ?: Density.STANDARD,
+                reducedMotion = values[3].toBoolean(),
+                accent = Accent.fromStorage(values[4]),
+                lightFrom = values[5]?.toIntOrNull() ?: AppearanceSettings.DEFAULT_LIGHT_FROM,
+                lightTo = values[6]?.toIntOrNull() ?: AppearanceSettings.DEFAULT_LIGHT_TO,
             )
         }
 
@@ -48,6 +61,10 @@ class AppearanceSettingsRepository(
     /** An empty value goes back to the platform default (the store has no removal). */
     suspend fun setAccent(accent: Accent?) = store.put(SettingKeys.accent.key, accent?.name.orEmpty())
 
+    suspend fun setLightFrom(minutes: Int) = store.put(SettingKeys.lightFrom.key, minutes.toString())
+
+    suspend fun setLightTo(minutes: Int) = store.put(SettingKeys.lightTo.key, minutes.toString())
+
     suspend fun reset() {
         val defaults = AppearanceSettings()
         setThemeMode(defaults.themeMode)
@@ -55,5 +72,7 @@ class AppearanceSettingsRepository(
         setDensity(defaults.density)
         setReducedMotion(defaults.reducedMotion)
         setAccent(defaults.accent)
+        setLightFrom(defaults.lightFrom)
+        setLightTo(defaults.lightTo)
     }
 }

@@ -41,6 +41,10 @@
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_light">Chiaro</string>
     <string name="settings_theme_dark">Scuro</string>
+    <string name="settings_theme_scheduled">Programmato</string>
+    <string name="settings_light_from">Chiaro dalle</string>
+    <string name="settings_light_to">Chiaro fino alle</string>
+    <string name="settings_change">Cambia</string>
     <string name="settings_accent">Colore principale</string>
     <string name="settings_amoled">Nero pieno (AMOLED)</string>
     <string name="settings_amoled_hint">Solo lo sfondo diventa nero, le schede restano grigie.</string>

@@ -56,6 +56,7 @@ import it.matteopinna.myroutines.app.resources.settings_back
 import it.matteopinna.myroutines.app.resources.settings_backup_keywords
 import it.matteopinna.myroutines.app.resources.settings_calendar
 import it.matteopinna.myroutines.app.resources.settings_calendar_keywords
+import it.matteopinna.myroutines.app.resources.settings_change
 import it.matteopinna.myroutines.app.resources.settings_clear_search
 import it.matteopinna.myroutines.app.resources.settings_density
 import it.matteopinna.myroutines.app.resources.settings_density_comfortable
@@ -81,6 +82,8 @@ import it.matteopinna.myroutines.app.resources.settings_home
 import it.matteopinna.myroutines.app.resources.settings_home_keywords
 import it.matteopinna.myroutines.app.resources.settings_labels
 import it.matteopinna.myroutines.app.resources.settings_labels_keywords
+import it.matteopinna.myroutines.app.resources.settings_light_from
+import it.matteopinna.myroutines.app.resources.settings_light_to
 import it.matteopinna.myroutines.app.resources.settings_move_down
 import it.matteopinna.myroutines.app.resources.settings_move_up
 import it.matteopinna.myroutines.app.resources.settings_no_results
@@ -104,6 +107,7 @@ import it.matteopinna.myroutines.app.resources.settings_templates_keywords
 import it.matteopinna.myroutines.app.resources.settings_theme
 import it.matteopinna.myroutines.app.resources.settings_theme_dark
 import it.matteopinna.myroutines.app.resources.settings_theme_light
+import it.matteopinna.myroutines.app.resources.settings_theme_scheduled
 import it.matteopinna.myroutines.app.resources.settings_theme_system
 import it.matteopinna.myroutines.app.resources.settings_today_sections
 import it.matteopinna.myroutines.app.resources.settings_today_sections_hint
@@ -131,6 +135,7 @@ import it.matteopinna.myroutines.core.storage.SettingScope
 import it.matteopinna.myroutines.designsystem.component.AccentPicker
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.Accent
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.Density
@@ -145,6 +150,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.today.TodaySection
 import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsSection
 import it.matteopinna.myroutines.sync.presentation.CalendarSection
 import it.matteopinna.myroutines.sync.presentation.SyncSection
+import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -262,6 +268,14 @@ private fun SectionContent(
                     visibleIds
                 ) {
                     ThemeModeRow(settings.appearance.themeMode, actions::onThemeModeSelected)
+                    if (settings.appearance.themeMode == ThemeMode.SCHEDULED) {
+                        ScheduledTimeRows(
+                            lightFrom = settings.appearance.lightFrom,
+                            lightTo = settings.appearance.lightTo,
+                            onLightFrom = actions::onLightFromSelected,
+                            onLightTo = actions::onLightToSelected,
+                        )
+                    }
                 }
                 if ("density" in visibleIds) DensityRow(settings.appearance.density, actions::onDensitySelected)
                 if ("accent" in visibleIds) {
@@ -658,11 +672,82 @@ private fun ThemeModeRow(selected: ThemeMode, onSelected: (ThemeMode) -> Unit) {
                     ThemeMode.SYSTEM -> Res.string.settings_theme_system
                     ThemeMode.LIGHT -> Res.string.settings_theme_light
                     ThemeMode.DARK -> Res.string.settings_theme_dark
+                    ThemeMode.SCHEDULED -> Res.string.settings_theme_scheduled
                 },
             )
         },
         onSelected = onSelected,
     )
+}
+
+/**
+ * The two time pickers of the "Programmato" theme: light from [lightFrom] to [lightTo] (minutes from
+ * midnight). Outside that window the theme is dark.
+ */
+@Composable
+private fun ScheduledTimeRows(
+    lightFrom: Int,
+    lightTo: Int,
+    onLightFrom: (Int) -> Unit,
+    onLightTo: (Int) -> Unit,
+) {
+    // "from" or "to": which picker is open.
+    var picking by remember { mutableStateOf<String?>(null) }
+    TimeRow(
+        title = stringResource(Res.string.settings_light_from),
+        value = minutesToLabel(lightFrom),
+        onChange = { picking = "from" },
+    )
+    TimeRow(
+        title = stringResource(Res.string.settings_light_to),
+        value = minutesToLabel(lightTo),
+        onChange = { picking = "to" },
+    )
+    picking?.let { which ->
+        val isFrom = which == "from"
+        TimePickDialog(
+            title =
+                stringResource(
+                    if (isFrom) Res.string.settings_light_from else Res.string.settings_light_to,
+                ),
+            initial = minutesToLocalTime(if (isFrom) lightFrom else lightTo),
+            onDismiss = { picking = null },
+            onConfirm = { time ->
+                val minutes = time.hour * 60 + time.minute
+                if (isFrom) onLightFrom(minutes) else onLightTo(minutes)
+                picking = null
+            },
+        )
+    }
+}
+
+@Composable
+private fun TimeRow(title: String, value: String, onChange: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                value,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        TextButton(onClick = onChange) { Text(stringResource(Res.string.settings_change)) }
+    }
+}
+
+/** Minutes from midnight as "HH:MM". */
+private fun minutesToLabel(minutes: Int): String {
+    val normalized = ((minutes % 1440) + 1440) % 1440
+    val hours = (normalized / 60).toString().padStart(2, '0')
+    val mins = (normalized % 60).toString().padStart(2, '0')
+    return "$hours:$mins"
+}
+
+/** Minutes from midnight as a [LocalTime] for the picker. */
+private fun minutesToLocalTime(minutes: Int): LocalTime {
+    val normalized = ((minutes % 1440) + 1440) % 1440
+    return LocalTime(hour = normalized / 60, minute = normalized % 60)
 }
 
 @Composable

@@ -1,0 +1,1 @@
+- In Impostazioni > Aspetto, nuova voce di tema "Programmato": chiaro tra due orari (predefiniti dalle 7 alle 20) e scuro nel resto del giorno. Gli orari si scelgono con "Chiaro dalle" e "Chiaro fino alle"; il tema cambia da solo all'orario, anche con l'app aperta. Per chi usa Sistema non cambia nulla.

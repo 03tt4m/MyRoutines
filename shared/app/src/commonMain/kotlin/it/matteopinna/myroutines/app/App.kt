@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.app.platform.FileTransfer
 import it.matteopinna.myroutines.app.platform.LocalFileTransfer
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettings
+import it.matteopinna.myroutines.app.settings.rememberScheduledDark
 import it.matteopinna.myroutines.app.shell.AppShell
 import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsIntegration
@@ -30,6 +31,7 @@ fun App(
     val viewModel = koinViewModel<AppViewModel>()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val appearance = settings?.appearance ?: AppearanceSettings()
+    val scheduledDark = rememberScheduledDark(appearance.lightFrom, appearance.lightTo)
 
     MyRoutinesTheme(
         style = style,
@@ -38,6 +40,7 @@ fun App(
         density = appearance.density,
         reducedMotion = appearance.reducedMotion,
         accent = appearance.accent?.color,
+        scheduledDark = scheduledDark,
     ) {
         CompositionLocalProvider(
             LocalFileTransfer provides fileTransfer,

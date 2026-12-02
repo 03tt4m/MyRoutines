@@ -150,6 +150,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 ### 5.2 Impostazioni
 - [ ] Cerca nelle impostazioni; Mostra avanzate; Ripristina valori predefiniti per sezione.
 - [ ] Tema Sistema/Chiaro/Scuro, AMOLED, densità, Riduci movimento.
+- [ ] Tema Programmato: scegli "Chiaro dalle"/"Chiaro fino alle"; il tema è chiaro tra i due orari e scuro fuori; cambia da solo all'orario anche con l'app aperta (prova con orari vicini). Per Sistema non cambia nulla.
 - [ ] Impostazioni "uguale su tutti i dispositivi" (Home, Attività in ritardo) → si propagano; "solo questo dispositivo" no.
 - [ ] Categorie e tag: crea, modifica, elimina.
 - [ ] Sincronizzazione, Google Calendar, Windows: vedi §7, §11, §13.
