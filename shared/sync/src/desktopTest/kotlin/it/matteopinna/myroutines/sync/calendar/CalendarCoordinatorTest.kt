@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.sync.engine.FakeTokens
 import it.matteopinna.myroutines.sync.engine.SyncProblem
 import it.matteopinna.myroutines.sync.engine.TestClock
 import kotlinx.coroutines.flow.Flow
@@ -85,6 +86,7 @@ class CalendarCoordinatorTest {
             object : Logger {
                 override fun log(level: LogLevel, tag: String, message: String, throwable: Throwable?) = Unit
             },
+            auth = FakeTokens(),
         )
 
     @Test

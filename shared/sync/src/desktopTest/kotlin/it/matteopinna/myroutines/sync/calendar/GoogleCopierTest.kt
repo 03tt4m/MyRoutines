@@ -148,6 +148,7 @@ class GoogleCopierTest {
             0,
             "USER",
             null,
+            "PRESENT",
         )
 
     private suspend fun enable(calendarId: String) = settings.put(CopySettings.CALENDAR, calendarId)
@@ -274,26 +275,27 @@ class GoogleCopierTest {
             // The link has not arrived yet on the other device: it inserts again, gets 409 and replaces.
             database.googleCopyQueries.markCopyDeleted(clock.millis, eventId)
             database.calendarEventQueries.update(
-                "Lezione spostata",
-                "",
-                "Aula 3",
-                "EVENT",
-                "2026-11-30",
-                540,
-                "2026-11-30",
-                600,
-                "Europe/Rome",
-                0,
-                null,
-                "WEEKLY",
-                1,
-                5,
-                "2026-12-31",
-                "2026-12-07",
-                "USER",
-                null,
-                1,
-                eventId,
+                title = "Lezione spostata",
+                notes = "",
+                location = "Aula 3",
+                kind = "EVENT",
+                startDate = "2026-11-30",
+                startMinute = 540,
+                endDate = "2026-11-30",
+                endMinute = 600,
+                timeZone = "Europe/Rome",
+                color = 0,
+                taskId = null,
+                recurrence = "WEEKLY",
+                repeatInterval = 1,
+                repeatDays = 5,
+                repeatUntil = "2026-12-31",
+                excludedDates = "2026-12-07",
+                origin = "USER",
+                goalId = null,
+                presence = "PRESENT",
+                updatedAt = 1,
+                id = eventId,
             )
 
             assertEquals(1, copier.run().copied)
@@ -435,6 +437,8 @@ class GoogleCopierTest {
                 null,
                 taskCategory,
                 "TARGET",
+                null,
+                null,
             )
             assertEquals(clock.millis + 4, database.googleCopyQueries.lastCopyableChange().executeAsOne())
             event(taskId = taskId)
