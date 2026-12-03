@@ -70,7 +70,7 @@ class CalendarScheduler(
                     constraints = buildConstraints(wifiOnly)
                     if (coordinator.status.value.email != null) {
                         schedulePeriodic()
-                        scheduleNow()
+                        scheduleNow(networkChanged = true)
                     }
                 }
         }
@@ -85,14 +85,19 @@ class CalendarScheduler(
         work.enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
-    private fun scheduleNow() {
+    private fun scheduleNow(networkChanged: Boolean = false) {
         val request =
             OneTimeWorkRequestBuilder<CalendarWorker>()
                 .setConstraints(constraints)
                 .setInitialDelay(NOW_DELAY_SECONDS, TimeUnit.SECONDS)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_MINUTES, TimeUnit.MINUTES)
                 .build()
-        work.enqueueUniqueWork(NOW, ExistingWorkPolicy.KEEP, request)
+        val policy =
+            when (pendingJob(networkChanged)) {
+                PendingJob.KEEP -> ExistingWorkPolicy.KEEP
+                PendingJob.REPLACE -> ExistingWorkPolicy.REPLACE
+            }
+        work.enqueueUniqueWork(NOW, policy, request)
     }
 
     private fun cancelAll() {
