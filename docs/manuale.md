@@ -140,6 +140,7 @@ Comandi principali:
 - Non oggi lascia fuori un'attività dal piano del giorno (compare sotto Lasciate fuori oggi), Rimetti la riporta dentro.
 - Metti nel calendario trasforma il piano in blocchi del calendario. Se è già stato fatto lo stato diventa Già nel calendario.
 - Un giorno passato non si ripianifica: il piano resta com'era.
+- Proponi il piano ogni mattina (da Impostazioni > Planner, spento all'inizio): quando guardi il piano di oggi e c'è qualcosa da mettere in calendario, in alto compare il riquadro Piano proposto per oggi. Applica fa quello che fa Metti nel calendario; Non ora lo chiude. In entrambi i casi non riappare fino a domani. Nel calendario non entra niente senza la tua conferma. Se l'app resta aperta oltre la mezzanotte, tocca Oggi per passare al giorno nuovo.
 
 ### Stile del punteggio
 
@@ -223,7 +224,7 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Appena possibile | Mette l'attività in cima alle priorità, senza occupare spazio nel calendario |
 | Scadenza, Scadenza rigida | La scadenza rigida non viene spostata da sola |
 | Pianificata per | Il giorno in cui vuoi farla |
-| Stima (minuti) | Usata dal Planner |
+| Stima (minuti) | Usata dal Planner. Quando l'app conosce la durata abituale, sotto compare Di solito ci metti N min con il pulsante Usa (vedi sotto) |
 | Progetto, Categoria, Tag | I tag si creano anche da qui |
 | Tappa | Compare quando il progetto ha delle tappe; cambiando progetto la tappa si toglie |
 | Campi personalizzati | Compaiono quando ne hai creati in Impostazioni > Modelli e campi (vedi sotto) |
@@ -233,6 +234,8 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Dipendenze | Vedi sotto |
 | Promemoria | Vedi [Notifiche](#51-notifiche) |
 | Avvia timer | Apre il Timer già collegato all'attività |
+
+Durata abituale. Con almeno due voci completate nel Registro, della stessa attività o di attività con lo stesso titolo, l'editor mostra la durata tipica (la mediana dei tempi registrati, almeno un minuto). Usa la copia nella stima; finché non la tocchi la stima resta com'è. La riga sparisce quando la stima è già uguale.
 
 Sotto-attività e attività. Dal menu con i tre puntini dell'editor puoi trasformare una sotto-attività in attività indipendente (Rendi attività indipendente) oppure spostare un'attività senza figli sotto un'altra (Sposta sotto un'altra attività). Identità, storico, checklist e tempo nel Registro restano invariati; Annulla ripristina il padre di prima. Restano un solo livello di sotto-attività: un'attività che è già sotto un'altra non può farne a sua volta.
 
@@ -513,7 +516,7 @@ Le categorie, nell'ordine in cui compaiono:
 5. Attività in ritardo (uguale su tutti i dispositivi)
    - Attività in ritardo: Solo segnate (restano nella sezione In ritardo), Proponi di spostarle (in Oggi un riquadro per spostarle a oggi o a domani), oppure Spostale da sole (ogni mattina le scadenze flessibili passano a oggi; quelle rigide te le propone e basta). Le scadenze di partenza restano nella storia dell'attività.
    - Quando completi un'attività con sottoattività aperte: Chiedi (predefinito, mostra un dialogo), Completa anche le sottoattività, oppure Lascia aperte le sottoattività. Vale su tutti i dispositivi.
-6. Planner: lo stile del punteggio e i pesi dei fattori (vedi [Stile del punteggio](#stile-del-punteggio)).
+6. Planner (vale per questo dispositivo): Proponi il piano ogni mattina (vedi [Planner](#41-planner)), lo stile del punteggio e i pesi dei fattori (vedi [Stile del punteggio](#stile-del-punteggio)).
 7. Promemoria e notifiche
    - Promemoria attivi (vale per questo dispositivo).
    - Ora dei promemoria senza orario (per scadenze ed eventi di tutto il giorno).

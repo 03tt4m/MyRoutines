@@ -45,6 +45,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 
 ### 4.1 Planner
 - [ ] Piano e Priorità; Perché spiega il punteggio.
+- [ ] Proponi il piano ogni mattina: acceso in Impostazioni > Planner, resta dopo il riavvio; con attività da pianificare compare il riquadro oggi; Applica mette i blocchi, Non ora lo chiude; non torna lo stesso giorno e torna il giorno dopo; spento non compare mai (A e W).
 - [ ] Step 9c: obiettivo A rischio collegato a progetto/tag → attività collegate salgono; Perché mostra "Aiuta un obiettivo a rischio (titolo)".
 - [ ] Step 9d: obiettivo di tempo A rischio senza attività aperte → blocco proposto; Metti nel calendario; nella scheda Segna come fatto → progresso sale; secondo tocco non conta di nuovo; il blocco arriva sull'altro dispositivo con il legame.
 - [ ] Step 13b: attività in ritardo fuori dal piano → proposta di giorno; Sposta così sposta; Non ora la nasconde fino a domani.
@@ -60,6 +61,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Numeri coerenti con la giornata; Sposta tutte a domani; voto e nota; Chiudi / Salta.
 
 ### 4.4 Attività
+- [ ] Durata abituale: registra due sessioni completate sulla stessa attività; nell'editor compare Di solito ci metti N min, Usa compila la stima e la riga sparisce; con una sola sessione non compare.
 - [ ] Step 13: ripetizione: completa → nuova occorrenza; annulla; Salta questa volta; Non ripetere più.
 - [ ] Step 13: completare un'attività bloccata chiede conferma (motivo facoltativo).
 - [ ] Contesto ed energia: nell'editor imposta Dove si fa ed Energia che serve, chiudi e riapri (restano); nella lista compaiono i chip solo dei valori usati, filtrano da soli e insieme a vista e progetto/tag; la riga mostra posto ed energia; un'attività che si ripete passa i valori alla volta successiva; dopo la sync l'altro dispositivo li vede.

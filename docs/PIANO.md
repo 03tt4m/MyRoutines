@@ -80,7 +80,7 @@ ADR 0014 e 0015 accettati; 0017 accettato come quadro con parte 1 incompleta; no
 
 #### T0.6 Completare B3 parte 1 (durate apprese e "Proponi ogni mattina")
 
-**Stato:** [ ] da fare
+**Stato:** [x] (2026-12-03 11:10, Claude, PR di T0.6). Somiglianza lasciata a stessa attività o stesso titolo (ADR 0017 §8); contano solo le voci completate collegate a un'attività. La chiave `planner.duration_learning_enabled` è rispettata (spenta solo se vale `false`) ma non ha un interruttore.
 
 **Perché.** La PR #159 ha lasciato logica senza interfaccia e senza test: `TaskDurationLearner` (`shared/database/.../ledger/TaskDurationLearner.kt`) è usato solo da `TaskEditorViewModel.suggestedEstimateMinutes`, che nessuna schermata legge; `PlannerViewModel.shouldProposeMorningPlan` e `SqlPlannerSource.setProposeEveryMorning`/`setLastProposeDate` non sono chiamati da nessuna UI; non esiste un interruttore in Impostazioni; nessun test copre il learner. Il frammento `changelog.d/b3-apprendimento-durate.md` promette un comportamento che l'utente oggi non vede.
 
