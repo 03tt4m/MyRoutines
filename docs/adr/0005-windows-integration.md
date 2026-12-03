@@ -2,7 +2,7 @@
 
 Stato: accettato (2026-11-26)
 
-Nota sul numero: 0005 è usato anche da `0005-notifications.md` per un errore di numerazione. I due file restano così per non rompere i riferimenti già presenti; il prossimo ADR è il 0014.
+Nota sul numero: 0005 è usato anche da `0005-notifications.md` per un errore di numerazione. I due file restano così per non rompere i riferimenti già presenti. Il numero 0016 è riservato a Google Tasks (`docs/PIANO.md`).
 
 ## Decisione
 

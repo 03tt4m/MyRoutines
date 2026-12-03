@@ -1,39 +1,31 @@
 # Documentazione
 
-Questa pagina indica quale documento consultare e quale fonte fa fede. Le istruzioni di collaborazione sono in `AGENTS.md` e `CLAUDE.md`.
+Indice dei documenti. Le regole sono in un unico file: [REGOLE.md](REGOLE.md). `CLAUDE.md` e `AGENTS.md` nella radice rimandano solo a quello.
 
 ## Per lavorare al progetto
 
-1. Leggi `CLAUDE.md` per vincoli e pratiche comuni; `AGENTS.md` per il clone condiviso.
-2. Controlla [lo stato su main](STATO.md) e [la mappa v0.3](requirements/implementation-map-v0.3.md).
-3. Consulta la [specifica v0.3](requirements/spec_v0.3.md) per requisiti e gli [ADR](adr/) per le decisioni tecniche.
-4. Usa le istruzioni operative condivise `WORKFLOW_LOCALE.md` per ambiente e comandi Windows. Credenziali e configurazioni specifiche del PC restano fuori dal repository, in `local.properties` o nell'ambiente locale.
+1. Leggi [REGOLE.md](REGOLE.md) e segui la procedura in ordine.
+2. Leggi cosa fare in [PIANO.md](PIANO.md); controlla lo stato e chi sta lavorando in [STATO.md](STATO.md).
+3. Per i requisiti: [specifica v0.3](requirements/spec_v0.3.md) e [mappa di implementazione](requirements/implementation-map-v0.3.md). Per le decisioni tecniche: [ADR](adr/).
 
-## Documenti per argomento
+## Documenti
 
-| Documento | Scopo e fonte di verità |
+| Documento | Scopo |
 |---|---|
-| [Specifiche v0.3](requirements/spec_v0.3.md) | Baseline dei requisiti di prodotto e direzioni future; non certifica lo stato implementato. |
-| [Mappa di implementazione](requirements/implementation-map-v0.3.md) | Copertura della specifica, differenze deliberate e gate da validare. |
-| [Stato del progetto](STATO.md) | Funzioni integrate su `main` e verifiche di prodotto ancora pendenti. Si aggiorna dopo l'integrazione. |
-| [Registro attività](REGISTRO_ATTIVITA.md) | Lavoro concluso e follow-up, con autore ed esiti. Non sostituisce lo stato di `main`. |
-| [QA manuale](QA-manuale.md) | Lista di prove manuali. Segna un esito solo dopo avere eseguito la prova. |
-| [Manuale d'uso](manuale.md) | Documentazione rivolta a chi usa l'app; descrive le funzioni presenti su `main`. |
-| [Guida ai controlli](guida-controlli.md) | Guida breve e semplice per orientarsi nell'app e nelle Impostazioni. |
-| [Setup account](setup-account.md) | Configurazione Firebase e Google richiesta per le integrazioni. |
-| [Verifica requisiti](VERIFICA_REQUISITI.md) | Confronto della spec v0.3 con il codice e decisioni di Matteo sugli scostamenti (dicembre 2026). |
-| [Architettura](architecture/overview.md) e [ADR](adr/) | Struttura tecnica e decisioni approvate. Gli ADR chiariscono le scelte quando la specifica lascia alternative. |
-| [Guida alle release](release.md) | Artefatti di test con CI manuale e pre-release/release tramite GitHub Actions. `release-footer.md` è il testo fisso aggiunto dal workflow alle note di rilascio. |
-| [Workflow locale](WORKFLOW_LOCALE.md) | Comandi e prerequisiti dell'ambiente Windows condiviso; niente credenziali. |
-| [Stile UI](design/linee-guida-stile.md) | Convenzioni visive e di testo. |
-| [Registro del debito tecnico](debito-tecnico.md) | Debiti tecnici noti, test rotti e scelte da risolvere in futuro. |
-| [Promemoria del clone](../.lavoro-corrente.md) | Chi sta lavorando nel clone condiviso e il passaggio di consegne; la cronologia sta nel registro attività. |
-| [Pagine per la verifica OAuth](../pagine%20web%20per%20verifica/index.html) | Home, privacy e termini da pubblicare per la schermata di consenso Google; l'hosting è a cura di Matteo. |
+| [REGOLE.md](REGOLE.md) | Regole uniche: procedura, vincoli, controlli, git, documentazione, release |
+| [PIANO.md](PIANO.md) | Prossime cose da fare, in ordine, con istruzioni e spunte |
+| [STATO.md](STATO.md) | Cosa c'è su `main`, lavoro in corso e passaggio di consegne |
+| [REGISTRO_ATTIVITA.md](REGISTRO_ATTIVITA.md) | Cronologia del lavoro concluso, con data, ora, autore ed esiti |
+| [Specifica v0.3](requirements/spec_v0.3.md) | Baseline dei requisiti di prodotto; non certifica lo stato implementato |
+| [Mappa di implementazione](requirements/implementation-map-v0.3.md) | Copertura della specifica, lacune, scostamenti e decisioni di Matteo |
+| [ADR](adr/) | Decisioni tecniche. I numeri 0005 sono due: citarli per nome intero. 0016 è riservato a Google Tasks |
+| [Stile UI](design/linee-guida-stile.md) | Convenzioni visive e di testo |
+| [Manuale d'uso](manuale.md) | Per chi usa l'app; descrive le funzioni presenti su `main` |
+| [QA manuale](QA-manuale.md) | Prove manuali; segna un esito solo dopo aver eseguito la prova |
+| [Setup account](setup-account.md) | Configurazione Firebase e Google per le integrazioni |
+| [Release](release.md) | Procedura di pre-release e release; `release-footer.md` è il testo fisso delle note di rilascio |
+| [Pagine per la verifica OAuth](../pagine%20web%20per%20verifica/index.html) | Home, privacy e termini per la schermata di consenso Google |
 
-La directory `changelog.d/` contiene frammenti per le modifiche non ancora incluse in una release; `CHANGELOG.md` è lo storico pubblicato e si aggiorna durante il rilascio.
+Nella radice: `CHANGELOG.md` (storico delle release, aggiornato a ogni release) e `changelog.d/` (un frammento per ogni PR con novità per l'utente, uniti al rilascio).
 
-Numerazione ADR: i numeri 0005 sono due, `0005-notifications` e `0005-windows-integration`. Non sono stati rinumerati per non rompere i riferimenti esistenti; citarli con il nome per intero.
-
-## Archivio
-
-La [specifica v0.2](archive/requirements/spec_v0.2.md) è conservata solo come riferimento storico. Per il lavoro corrente usare la v0.3.
+La specifica v0.2 e gli altri documenti rimossi si ritrovano nella storia di Git (vedi la PR di riordino della documentazione).

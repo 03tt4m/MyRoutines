@@ -2,6 +2,8 @@
 
 Stato: accettato (2026-11-26)
 
+Nota sul numero: 0005 è usato anche da `0005-windows-integration.md`. I due file non sono stati rinumerati per non rompere i riferimenti; citarli con il nome per intero.
+
 ## Decisione
 
 - Modulo condiviso `shared/notifications`, non un modulo feature: promemoria, motore, centro notifiche e consegna di piattaforma. I moduli feature dipendono da lui come da `shared/database`, e lui non dipende da nessuna feature (ADR 0002).

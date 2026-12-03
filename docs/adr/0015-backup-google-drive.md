@@ -1,10 +1,10 @@
 # ADR 0015: Backup su Google Drive
 
-Stato: proposto (2026-12-01, in attesa dell'ok di Matteo con la PR del backup su Drive)
+Stato: accettato (2026-12-03, coerente con il codice su main dalla PR #147, salvo la frequenza della copia automatica, corretta sotto)
 
 ## Contesto
 
-Il backup (ADR 0004) è locale: copie automatiche nell'app e file JSON salvati a mano. Se il dispositivo si perde, le copie si perdono con lui; la sync non è un backup, perché propaga anche cancellazioni ed errori. Matteo ha chiesto il backup su Google Drive (S13, `docs/VERIFICA_REQUISITI.md`); la spec §20 prevede un backup cloud facoltativo e separato dalla sync.
+Il backup (ADR 0004) è locale: copie automatiche nell'app e file JSON salvati a mano. Se il dispositivo si perde, le copie si perdono con lui; la sync non è un backup, perché propaga anche cancellazioni ed errori. Matteo ha chiesto il backup su Google Drive (S13, la mappa di implementazione (`docs/requirements/implementation-map-v0.3.md`)); la spec §20 prevede un backup cloud facoltativo e separato dalla sync.
 
 ## Decisione
 
@@ -12,7 +12,7 @@ Il backup (ADR 0004) è locale: copie automatiche nell'app e file JSON salvati a
 - **Accesso per dispositivo**, separato da Calendar e dall'account di sync, con lo stesso meccanismo dell'ADR 0008: Play services su Android, flusso loopback con refresh token protetto da DPAPI (`drive.bin`) su Windows. `DesktopGoogleTokens` e `AndroidGoogleTokens` ora prendono l'elenco degli scope; Calendar resta invariato.
 - **Contenuto**: lo stesso JSON di "Salva un backup su file" (`BackupService.exportJson`), con checksum e controlli invariati. Il download conserva i byte esatti (`textCall`), quindi il ripristino passa dalla stessa anteprima e conferma di un file.
 - **Dove**: cartella `MyRoutines` nella radice del Drive, creata dall'app; un file per copia, `myroutines-<dispositivo>-<data_ora>.json`, con `appProperties.device` = id del dispositivo. Se la cartella viene cancellata a mano, l'app ne crea una nuova.
-- **Quando**: "Salva ora su Drive" a mano, e una copia automatica al giorno all'avvio dell'app (dopo la copia locale), se il dispositivo è collegato e l'opzione è attiva (predefinita sì). Gli errori della copia automatica sono silenziosi: si riprova all'avvio successivo.
+- **Quando**: "Salva ora su Drive" a mano, e una copia automatica all'avvio dell'app (dopo la copia locale) quando l'ultima ha più di 20 ore (di fatto una al giorno), se il dispositivo è collegato e l'opzione è attiva (predefinita sì). Gli errori della copia automatica sono silenziosi: si riprova all'avvio successivo.
 - **Conservazione**: dopo ogni upload restano le ultime 10 copie di quel dispositivo; quelle degli altri dispositivi non si toccano.
 - **Ripristino**: elenco dei backup di tutti i dispositivi, dal più recente; scegliendone uno parte il ripristino normale.
 
