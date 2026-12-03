@@ -1,12 +1,12 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-03 10:50 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
+Ultimo aggiornamento: 2026-12-03 11:19 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Le istruzioni sono pensate per essere eseguite senza altro contesto che il repository. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
 ## Decisioni già prese (2026-12-03)
 
-- Ordine: T0.4, T0.5, T0.6; poi una PR di soli documenti con il codice per B4, B5, B6, B2, B7 e il debito tecnico; poi le funzioni: B4 (progetti in modulo), B5 (campi attività), B6 (Inbox verso altri tipi), B2 (Google Tasks), B3 parte 2 (IA), B7 (registro più ricco), debito tecnico.
+- Ordine: T0.4, T0.5, T0.6; poi una PR di soli documenti con le direttive di implementazione per B4, B5, B6, B2, B7 e il debito tecnico (fatta, cartella `docs/piano/`; B3 con l'IA esclusa); poi le funzioni: B4 (progetti in modulo), B5 (campi attività), B6 (Inbox verso altri tipi), B2 (Google Tasks), B3 parte 2 (IA), B7 (registro più ricco), debito tecnico.
 - ADR 0014 (Cestino) e 0015 (backup su Drive): accettati, coerenti con il codice su `main` (nell'ADR 0015 corretta la frequenza della copia automatica: all'avvio se l'ultima ha più di 20 ore).
 - ADR 0017 (Planner con IA): accettato come quadro di regole per la parte 2 (modelli gratuiti, 200 richieste al giorno, chiave locale, consenso, proposte da confermare). La parte 1 NON è completa: vedi T0.6. La parte 2 non parte finché non è verificato che OpenRouter sia gratuito senza carta.
 - La pre-release la pubblica solo Matteo. `0.2.0-alpha.3` per ora è saltata (decisione di Matteo del 2026-12-03): le funzioni non aspettano la release.
@@ -144,6 +144,8 @@ Motivo per farla, quando servirà: Dopo `0.2.0-alpha.2` sono arrivati Cestino, b
 
 #### T1. B4: Progetti in un modulo separato
 
+**Direttive di esecuzione:** [piano/B4-progetti.md](piano/B4-progetti.md). Il controllo del codice mostra dipendenze nei due sensi: l'[ADR 0018](adr/0018-projects-module.md), riscritto e da approvare, propone che `projects` dipenda da `tasks` (eccezione all'ADR 0002). Con l'approvazione, il criterio qui sotto "nessun modulo feature dipende da un altro" vale con questa sola eccezione, e i passi del file sostituiscono quelli elencati qui.
+
 **Stato:** [ ] da fare
 
 
@@ -171,6 +173,8 @@ Motivo per farla, quando servirà: Dopo `0.2.0-alpha.2` sono arrivati Cestino, b
 
 #### T2. B5: Campi mancanti delle attività
 
+**Direttive di esecuzione:** [piano/B5-campi-attivita.md](piano/B5-campi-attivita.md).
+
 **Stato:** [ ] da fare
 
 
@@ -196,6 +200,8 @@ Motivo per farla, quando servirà: Dopo `0.2.0-alpha.2` sono arrivati Cestino, b
 
 #### T3. B6: Conversione dall'Inbox verso gli altri tipi
 
+**Direttive di esecuzione:** [piano/B6-inbox-altri-tipi.md](piano/B6-inbox-altri-tipi.md).
+
 **Stato:** [ ] da fare
 
 
@@ -216,6 +222,8 @@ Motivo per farla, quando servirà: Dopo `0.2.0-alpha.2` sono arrivati Cestino, b
 **Effetti.** Nessuna migrazione prevista (la colonna esiste). Manuale §3.2; frammento `aggiunto-inbox-altri-tipi.md`.
 
 #### T4. B2: Google Tasks bidirezionale e attività senza durata
+
+**Direttive di esecuzione:** [piano/B2-google-tasks.md](piano/B2-google-tasks.md). Cambiano un punto: i legami tra task Google e attività vanno sincronizzati, altrimenti due dispositivi creano doppioni.
 
 **Stato:** [ ] da fare
 
@@ -275,6 +283,8 @@ Fermati per l'approvazione. Matteo deve abilitare la Tasks API nel progetto Goog
 
 #### T6. B7: Registro attività più ricco
 
+**Direttive di esecuzione:** [piano/B7-registro-e-debito.md](piano/B7-registro-e-debito.md).
+
 **Stato:** [ ] da fare
 
 
@@ -293,6 +303,8 @@ Fermati per l'approvazione. Matteo deve abilitare la Tasks API nel progetto Goog
 **Effetti.** Migrazione e nuova versione di payload; manuale §4.8 e §4.10; frammento `aggiunto-registro-ricco.md`.
 
 #### T7. Debito tecnico
+
+**Direttive di esecuzione:** seconda parte di [piano/B7-registro-e-debito.md](piano/B7-registro-e-debito.md).
 
 **Stato:** [ ] da fare
 
