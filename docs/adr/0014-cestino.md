@@ -1,10 +1,10 @@
 # ADR 0014: Cestino ed eliminazione definitiva
 
-Stato: proposto (2026-12-01, in attesa dell'ok di Matteo con la PR del Cestino)
+Stato: accettato (2026-12-03, coerente con il codice su main dalla PR #146)
 
 ## Contesto
 
-Le eliminazioni sono già soft delete: la riga resta con `deleted_at` e la sync la porta agli altri dispositivi come tombstone (ADR 0007). Mancano una vista per ritrovare gli elementi eliminati, il ripristino fuori dall'Annulla immediato e un'eliminazione definitiva (spec §3 "Bulk and lifecycle", §20, Appendice E5). Matteo l'ha chiesta come necessaria (S10, `docs/VERIFICA_REQUISITI.md`).
+Le eliminazioni sono già soft delete: la riga resta con `deleted_at` e la sync la porta agli altri dispositivi come tombstone (ADR 0007). Mancano una vista per ritrovare gli elementi eliminati, il ripristino fuori dall'Annulla immediato e un'eliminazione definitiva (spec §3 "Bulk and lifecycle", §20, Appendice E5). Matteo l'ha chiesta come necessaria (S10, la mappa di implementazione (`docs/requirements/implementation-map-v0.3.md`)).
 
 Il problema è la sync: le righe viaggiano come istantanee intere e una riga assente in locale viene reinserita al download. Se un dispositivo cancellasse fisicamente una riga, la copia nel cloud la farebbe ricomparire, anche su un dispositivo nuovo.
 
