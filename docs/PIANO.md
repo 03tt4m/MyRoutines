@@ -67,7 +67,7 @@ ADR 0014 e 0015 accettati; 0017 accettato come quadro con parte 1 incompleta; no
 
 #### T0.5 Test mancanti di A6 e A7
 
-**Stato:** [ ] da fare
+**Stato:** [x] (2026-12-03 10:53, Claude, PR di T0.5). Il lavoro era già su `main` dal commit `dcbd43a` (A7): `BackgroundNetwork.kt` in `commonMain`, usato dai due scheduler, con `BackgroundNetworkTest`; le prove A6 e A7 sono in `docs/QA-manuale.md`. Verificato con `:shared:sync:desktopTest` (82 test, 0 falliti). Trovato il difetto T0.9.
 
 **Obiettivo.** Il vincolo di rete di A7 ha un test, A6 ha prove in QA.
 
@@ -117,6 +117,14 @@ ADR 0014 e 0015 accettati; 0017 accettato come quadro con parte 1 incompleta; no
 **Difetto (dal codice, non provato a mano).** In `shared/app/.../settings/StandaloneChecklistScreen.kt` il titolo della pagina e il campo "Nome checklist" hanno `Modifier.width(1.dp)`.
 
 **Passi.** Sostituisci con `Modifier.weight(1f)`, sposta i testi in `strings.xml` di `shared/app`, usa icone Material Rounded al posto dei caratteri di spunta in `StandaloneChecklistDetailScreen.kt`. Manuale §4.11 (togli il limite noto), frammento `corretto-checklist.md`, prova in `docs/QA-manuale.md`.
+
+#### T0.9 Sync solo Wi-Fi: il lavoro una tantum già in coda tiene il vecchio vincolo
+
+**Stato:** [ ] da fare (trovato verificando T0.5, 2026-12-03; non provato su dispositivo)
+
+**Difetto (dal codice).** In `shared/sync/src/androidMain/.../sync/background/SyncScheduler.kt` e `CalendarScheduler.kt`, quando cambia `sync.wifi_only` si richiama `scheduleNow()`, che usa `ExistingWorkPolicy.KEEP`: un lavoro "now" già in attesa resta con il vincolo di rete precedente. Il periodico usa `UPDATE` ed è a posto.
+
+**Passi.** Dai a `scheduleNow` un parametro per la policy e usa `ExistingWorkPolicy.REPLACE` solo quando cambia la preferenza, e solo se c'è davvero un lavoro da fare (coda non vuota); negli altri casi resta `KEEP`. Metti la scelta della policy in una funzione pura in `commonMain` accanto a `backgroundNetwork`, con test. Prova su dispositivo in `docs/QA-manuale.md`.
 
 ---
 
