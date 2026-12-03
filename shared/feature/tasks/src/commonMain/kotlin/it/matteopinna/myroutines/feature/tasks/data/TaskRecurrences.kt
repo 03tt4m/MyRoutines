@@ -27,7 +27,7 @@ import kotlin.time.Clock
 import it.matteopinna.myroutines.database.Task as TaskRow
 
 /** A new occurrence and the one it was copied from, whose reminders it takes after the transaction. */
-internal data class CreatedOccurrence(
+data class CreatedOccurrence(
     val id: String,
     val templateId: String,
 )
@@ -36,7 +36,7 @@ internal data class CreatedOccurrence(
  * Series bookkeeping. Every function runs inside the caller's transaction and records its changes for sync.
  * The series keeps a cursor, next_date: the day of the next occurrence still to create.
  */
-internal class TaskRecurrences(
+class TaskRecurrences(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
     private val ids: IdGenerator,

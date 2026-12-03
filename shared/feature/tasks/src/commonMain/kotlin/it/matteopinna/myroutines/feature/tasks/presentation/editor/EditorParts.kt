@@ -128,7 +128,7 @@ internal fun TierSelector(tier: Tier, onSelected: (Tier) -> Unit) {
 }
 
 @Composable
-internal fun PrioritySelector(priority: Priority, onSelected: (Priority) -> Unit) {
+fun PrioritySelector(priority: Priority, onSelected: (Priority) -> Unit) {
     val labels =
         mapOf(
             Priority.NONE to stringResource(Res.string.priority_none),
@@ -167,7 +167,7 @@ internal fun SuggestedEstimate(minutes: Int, onUse: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun DateRow(label: String, date: LocalDate?, today: LocalDate, onDateChange: (LocalDate?) -> Unit) {
+fun DateRow(label: String, date: LocalDate?, today: LocalDate, onDateChange: (LocalDate?) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
     LabeledRow(label) {
         TextButton(onClick = { picking = true }) {

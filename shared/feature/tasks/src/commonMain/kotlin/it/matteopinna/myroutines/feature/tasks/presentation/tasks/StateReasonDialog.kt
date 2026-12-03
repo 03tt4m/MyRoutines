@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
  * ARCHIVED: the user may give an optional reason, or skip it (spec §3).
  */
 @Composable
-internal fun StateReasonDialog(actions: TaskActions) {
+fun StateReasonDialog(actions: TaskActions) {
     val request by actions.stateReasonRequest.collectAsStateWithLifecycle()
     val current = request ?: return
     var reason by rememberSaveable(current.task.id, current.state.name) { mutableStateOf("") }

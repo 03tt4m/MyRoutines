@@ -80,11 +80,11 @@ internal class SqlRecurrenceRepository(
 }
 
 /** Lets a validation failure leave a transaction (rolling it back) and come out as a typed error. */
-internal class ValidationException(
+class ValidationException(
     val error: AppError.Validation,
 ) : Exception(error.toString())
 
-internal fun <T> Outcome<T>.unwrapValidation(): Outcome<T> {
+fun <T> Outcome<T>.unwrapValidation(): Outcome<T> {
     if (this !is Outcome.Failure) return this
     val cause = (error as? AppError.Storage)?.cause as? ValidationException ?: return this
     return Outcome.Failure(cause.error)

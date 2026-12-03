@@ -50,7 +50,7 @@ import org.jetbrains.compose.resources.stringResource
  * typed or picked and returns false when it is not a valid value; [debounce] is true while typing.
  */
 @Composable
-internal fun CustomFieldsCard(
+fun CustomFieldsCard(
     state: FieldsState,
     today: LocalDate,
     onSet: (field: CustomField, input: String, debounce: Boolean) -> Boolean,

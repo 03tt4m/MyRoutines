@@ -23,7 +23,7 @@ import org.jetbrains.compose.resources.stringResource
  * task has open subtasks: the user completes the subtasks too or leaves them open (spec §3).
  */
 @Composable
-internal fun ParentCompletionDialog(actions: TaskActions) {
+fun ParentCompletionDialog(actions: TaskActions) {
     val request by actions.parentCompletionRequest.collectAsStateWithLifecycle()
     val current = request ?: return
     AlertDialog(

@@ -14,7 +14,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.state_TODO
 import it.matteopinna.myroutines.feature.tasks.resources.state_WAITING
 import org.jetbrains.compose.resources.StringResource
 
-internal fun TaskState.label(): StringResource =
+fun TaskState.label(): StringResource =
     when (this) {
         TaskState.TODO -> Res.string.state_TODO
         TaskState.PLANNED -> Res.string.state_PLANNED

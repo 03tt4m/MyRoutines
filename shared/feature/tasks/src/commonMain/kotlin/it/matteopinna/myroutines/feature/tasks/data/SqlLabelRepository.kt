@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
-internal class SqlLabelRepository(
+class SqlLabelRepository(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
     private val tasks: SqlTaskRepository,

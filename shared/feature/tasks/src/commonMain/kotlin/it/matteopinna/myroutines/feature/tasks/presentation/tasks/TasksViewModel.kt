@@ -31,7 +31,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
 import it.matteopinna.myroutines.feature.tasks.domain.ListSetup
 import it.matteopinna.myroutines.feature.tasks.domain.Project
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
 import it.matteopinna.myroutines.feature.tasks.domain.SavedTaskView
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
@@ -175,7 +175,7 @@ private const val DEFAULT_TIMELINE_DAYS = 7
 class TasksViewModel(
     private val repository: TaskRepository,
     private val clock: Clock,
-    projects: ProjectRepository,
+    projects: ProjectCatalog,
     labels: LabelRepository,
     private val customFields: CustomFieldRepository,
     dependencies: DependencyRepository,

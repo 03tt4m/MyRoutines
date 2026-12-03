@@ -55,7 +55,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Picks one item or none from a short list, shown as a text button with a menu. */
 @Composable
-internal fun <T> LinkPicker(
+fun <T> LinkPicker(
     label: String,
     items: List<T>,
     selected: T?,
@@ -180,7 +180,7 @@ internal fun ProjectAndCategory(
 /** Linked tags as removable chips, other tags as suggestions, and a field for a new one. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TagsEditor(
+fun TagsEditor(
     linked: List<Label>,
     all: List<Label>,
     onToggle: (Label) -> Unit,

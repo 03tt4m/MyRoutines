@@ -27,7 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Shown by every screen that completes tasks, while [actions] waits for the user's confirmation. */
 @Composable
-internal fun BypassDialog(actions: TaskActions) {
+fun BypassDialog(actions: TaskActions) {
     val request by actions.bypass.collectAsStateWithLifecycle()
     val current = request ?: return
     var reason by rememberSaveable(current.task.id) { mutableStateOf("") }
