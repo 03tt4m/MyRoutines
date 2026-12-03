@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -36,6 +35,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.app.resources.Res
+import it.matteopinna.myroutines.app.resources.cancel
+import it.matteopinna.myroutines.app.resources.checklist_add
+import it.matteopinna.myroutines.app.resources.checklist_back
+import it.matteopinna.myroutines.app.resources.checklist_delete
+import it.matteopinna.myroutines.app.resources.checklist_delete_text
+import it.matteopinna.myroutines.app.resources.checklist_delete_title
+import it.matteopinna.myroutines.app.resources.checklist_name
+import it.matteopinna.myroutines.app.resources.destination_checklist
 import it.matteopinna.myroutines.app.settings.StandaloneChecklistDetailScreen
 import it.matteopinna.myroutines.database.StandaloneChecklist
 import org.jetbrains.compose.resources.stringResource
@@ -65,17 +73,21 @@ fun StandaloneChecklistScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+                    Icon(
+                        Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(Res.string.checklist_back),
+                    )
                 }
                 Text(
-                    text = "Checklist",
+                    text = stringResource(Res.string.destination_checklist),
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.width(1.dp),
+                    modifier = Modifier.weight(1f),
                 )
             }
 
+            // Without a weight a long list would push the field below off the screen.
             LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
             ) {
                 items(
                     items = lists,
@@ -89,7 +101,10 @@ fun StandaloneChecklistScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 TextButton(onClick = { confirmDeleteId = checklist.id }) {
-                                    Icon(Icons.Rounded.Delete, contentDescription = null)
+                                    Icon(
+                                        Icons.Rounded.Delete,
+                                        contentDescription = stringResource(Res.string.checklist_delete),
+                                    )
                                 }
                             }
                         },
@@ -109,9 +124,9 @@ fun StandaloneChecklistScreen(
                 OutlinedTextField(
                     value = newTitle,
                     onValueChange = { newTitle = it },
-                    placeholder = { Text("Nome checklist") },
+                    placeholder = { Text(stringResource(Res.string.checklist_name)) },
                     singleLine = true,
-                    modifier = Modifier.width(1.dp),
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
                 Button(onClick = {
                     if (newTitle.isNotBlank()) {
@@ -119,7 +134,7 @@ fun StandaloneChecklistScreen(
                         newTitle = ""
                     }
                 }) {
-                    Text("Aggiungi")
+                    Text(stringResource(Res.string.checklist_add))
                 }
             }
         }
@@ -127,19 +142,19 @@ fun StandaloneChecklistScreen(
         confirmDeleteId?.let { id ->
             AlertDialog(
                 onDismissRequest = { confirmDeleteId = null },
-                title = { Text("Elimina checklist?") },
-                text = { Text("La checklist e tutte le sue voci verranno eliminate.") },
+                title = { Text(stringResource(Res.string.checklist_delete_title)) },
+                text = { Text(stringResource(Res.string.checklist_delete_text)) },
                 confirmButton = {
                     TextButton(onClick = {
                         viewModel.deleteChecklist(id)
                         confirmDeleteId = null
                     }) {
-                        Text("Elimina")
+                        Text(stringResource(Res.string.checklist_delete))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { confirmDeleteId = null }) {
-                        Text("Annulla")
+                        Text(stringResource(Res.string.cancel))
                     }
                 },
             )

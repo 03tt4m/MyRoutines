@@ -1,0 +1,1 @@
+- Nelle Checklist il titolo della pagina e il campo per il nome ora hanno la larghezza giusta, le liste lunghe non spingono più il campo fuori dallo schermo e le voci si spuntano con una casella.

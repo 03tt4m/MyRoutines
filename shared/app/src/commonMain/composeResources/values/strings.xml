@@ -185,6 +185,15 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="sync_session_expired">La sessione Google è scaduta. Accedi di nuovo per sincronizzare.</string>
     <string name="destination_checklist">Checklist</string>
     <string name="destination_places">Luoghi</string>
+    <string name="checklist_back">Indietro</string>
+    <string name="checklist_name">Nome checklist</string>
+    <string name="checklist_add">Aggiungi</string>
+    <string name="checklist_delete">Elimina</string>
+    <string name="checklist_delete_title">Eliminare la checklist?</string>
+    <string name="checklist_delete_text">La checklist e tutte le sue voci verranno eliminate.</string>
+    <string name="checklist_item_new">Nuova voce</string>
+    <string name="checklist_item_delete_title">Eliminare la voce?</string>
+    <string name="checklist_item_delete_text">La voce verrà tolta dalla checklist.</string>
     <string name="places_back">Indietro</string>
     <string name="places_name">Nome del luogo</string>
     <string name="places_address">Indirizzo (facoltativo)</string>
