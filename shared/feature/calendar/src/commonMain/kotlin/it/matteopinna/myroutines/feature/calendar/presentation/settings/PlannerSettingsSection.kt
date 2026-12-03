@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +33,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerStyle
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.planner_morning_setting
+import it.matteopinna.myroutines.feature.calendar.resources.planner_morning_setting_hint
 import it.matteopinna.myroutines.feature.calendar.resources.planner_style_advanced_hide
 import it.matteopinna.myroutines.feature.calendar.resources.planner_style_advanced_show
 import it.matteopinna.myroutines.feature.calendar.resources.planner_style_balanced
@@ -67,6 +72,17 @@ class PlannerSettingsViewModel(
             SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
             ScoreWeights(),
         )
+
+    val proposeEveryMorning: StateFlow<Boolean> =
+        source.observeProposeEveryMorning().stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+            false,
+        )
+
+    fun setProposeEveryMorning(enabled: Boolean) {
+        viewModelScope.launch { source.setProposeEveryMorning(enabled) }
+    }
 
     fun selectStyle(style: PlannerStyle) {
         if (style == PlannerStyle.CUSTOM) return
@@ -107,6 +123,8 @@ fun PlannerSettingsSection(modifier: Modifier = Modifier) {
         modifier.widthIn(max = LayoutWidths.contentMax).padding(top = spacing.sectionGap),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
+        val proposeEveryMorning by viewModel.proposeEveryMorning.collectAsStateWithLifecycle()
+        MorningSwitch(checked = proposeEveryMorning, onCheckedChange = viewModel::setProposeEveryMorning)
         Text(
             stringResource(Res.string.planner_style_title),
             style = MaterialTheme.typography.titleSmall,
@@ -151,6 +169,25 @@ fun PlannerSettingsSection(modifier: Modifier = Modifier) {
                 onValueChange = { viewModel.setWeight(WeightGroup.FIT, it) },
             )
         }
+    }
+}
+
+@Composable
+private fun MorningSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.cardGap),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(Res.string.planner_morning_setting), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(Res.string.planner_morning_setting_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

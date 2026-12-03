@@ -231,17 +231,6 @@ class PlannerViewModel(
         val now: LocalDateTime,
     )
 
-    /** B3 part 1: whether a morning plan proposal should be shown for the selected day. */
-    val shouldProposeMorningPlan: StateFlow<Boolean> =
-        combine(
-            source.observeProposeEveryMorning(),
-            source.observeLastProposeDate(),
-            day,
-            now,
-        ) { enabled, lastPropose, selected, now ->
-            enabled && (lastPropose == null || lastPropose != now.date)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
-
     val state: StateFlow<PlannerUiState?> =
         combine(
             combine(day, dayData, candidates, excluded, now) { selected, data, candidates, off, time ->
@@ -254,6 +243,20 @@ class PlannerViewModel(
             replanDismissed,
         ) { state, dismissed -> if (dismissed) state.copy(replanning = emptyList()) else state }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /**
+     * Whether to put today's proposal in front of the user (spec §7): switched on, not answered yet
+     * today, looking at today, and with something to add to the calendar.
+     */
+    val shouldProposeMorningPlan: StateFlow<Boolean> =
+        combine(
+            source.observeProposeEveryMorning(),
+            source.observeLastProposeDate(),
+            state,
+        ) { enabled, answeredOn, current ->
+            enabled && current != null && current.day == current.today && answeredOn != current.today &&
+                current.plan.blocks.isNotEmpty() && !current.saved
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
 
     private fun build(
         day: LocalDate,
@@ -510,7 +513,18 @@ class PlannerViewModel(
     }
 
     /** Writes the proposal to the calendar, replacing the Planner's earlier blocks from now on. */
-    fun apply() {
+    fun apply() = writePlan()
+
+    /** Applies the morning proposal; it counts as answered only once the blocks are stored. */
+    fun applyMorningProposal() = writePlan { source.setLastProposeDate(it) }
+
+    /** Hides the morning proposal until tomorrow. */
+    fun dismissMorningProposal() {
+        val today = state.value?.today ?: return
+        viewModelScope.launch { source.setLastProposeDate(today) }
+    }
+
+    private fun writePlan(onStored: suspend (LocalDate) -> Unit = {}) {
         val current = state.value ?: return
         if (!current.canPlan) return
         val zone = zone
@@ -538,6 +552,7 @@ class PlannerViewModel(
         viewModelScope.launch {
             val outcome = events.replacePlannerBlocks(current.day, startMinute(current.day, current.now), blocks)
             if (outcome is Outcome.Success) {
+                onStored(current.today)
                 queue.send(
                     UserMessage(Res.string.planner_saved),
                 )

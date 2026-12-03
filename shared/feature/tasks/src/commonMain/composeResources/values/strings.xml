@@ -93,6 +93,8 @@
     <string name="editor_pick_date">Scegli</string>
     <string name="editor_clear_date">Togli</string>
     <string name="editor_estimate">Stima (minuti)</string>
+    <string name="editor_estimate_suggestion">Di solito ci metti %1$d min</string>
+    <string name="editor_estimate_use">Usa</string>
     <string name="editor_state">Stato</string>
     <string name="editor_checklist">Checklist</string>
     <string name="editor_checklist_add">Aggiungi voce</string>

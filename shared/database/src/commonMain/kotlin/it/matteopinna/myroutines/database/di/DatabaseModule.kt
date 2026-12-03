@@ -27,7 +27,7 @@ val databaseModule =
         single { DeviceIdentity(get(), get(), get()) }
         single { SyncOutbox(get(), get(), get()) }
         single { ActivityLedger(get(), get(), get(), get()) }
-        single { TaskDurationLearner(get()) }
+        single { TaskDurationLearner(get(), get()) }
         single { TaskSync(get(), get(), get()) }
         single { BackupService(get(), get(), get(), get(), get(), get(), get()) }
         single { AutomaticBackups(get(), get(), get(), get(), get()) }

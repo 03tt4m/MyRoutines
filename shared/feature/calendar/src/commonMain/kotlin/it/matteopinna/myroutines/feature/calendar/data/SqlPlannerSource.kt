@@ -111,7 +111,10 @@ internal class SqlPlannerSource(
         settings.put(proposeEveryMorningKey, enabled.toString())
 
     override fun observeLastProposeDate(): Flow<LocalDate?> =
-        settings.observe(lastProposeDateKey).map { it?.let { LocalDate.parse(it) } }
+        // Empty after a reset; an unreadable value counts as never proposed.
+        settings.observe(lastProposeDateKey).map { stored ->
+            stored?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        }
 
     override suspend fun setLastProposeDate(date: LocalDate?) =
         settings.put(lastProposeDateKey, date?.toString().orEmpty())
