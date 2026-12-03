@@ -1,8 +1,14 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 32 (ultima migrazione `31.sqm`). Codice incluso: `main` a `66f5edc`, PR fino alla #143. Vedi `docs/release.md`.
+Aggiornato: 2026-12-03 11:30 (Europe/Rome), Claude: riordino della documentazione (regole in un solo file, piano delle prossime cose), decisioni sugli ADR 0014, 0015 e 0017. Codice incluso: `main` a `6746cba`, PR fino alla #159. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
 
-Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni merge. Le attività concluse e da fare, con autore, sono nel registro condiviso `docs/REGISTRO_ATTIVITA.md`.
+Questo file descrive il prodotto e le verifiche su `main` più il lavoro in corso, e si aggiorna nella stessa PR di ogni lavoro (REGOLE.md §7). Le attività concluse, con autore, data e ora, sono in `docs/REGISTRO_ATTIVITA.md`; le prossime cose da fare in `docs/PIANO.md`.
+
+## In corso
+
+- **Chi e dove:** nessun lavoro di codice aperto. Clone libero. L'ultimo intervento è il riordino della documentazione (branch `claude/project-thread-dd1p8s`, PR in attesa del merge di Matteo).
+- **Prossimo punto:** primo non spuntato di `docs/PIANO.md` (Fase 0: T0.1 codifica e BOM).
+- **Passaggio di consegne:** B4 (progetti in modulo) ha un ADR 0018 scritto ma non su `main` e non approvato; si riprende dopo la Fase 0 e la pre-release alpha.3.
 
 ## Fatto (su main)
 
@@ -71,17 +77,21 @@ Questo file descrive il prodotto e le verifiche su `main`; si aggiorna a ogni me
 | - | Pulizia (Cline): codec inutilizzati rimossi, `PlannerContextFactory` estratto, picker di data e ora condivisi, `rememberSaveable` per i dialoghi, testi della scheda obiettivo separati; Gradle 9.9.3 con daemon JDK 25 | #105–#116 | 29 |
 | 20 | Release: APK firmato, MSI, zip portatile, note e checksum; frammenti `changelog.d/`, `docs/release.md`; prima pre-release pubblicata 0.1.0-alpha.3 | #32 | 12 |
 | - | Accesso Google e installazione (alpha.4–alpha.6): login Windows con audience del client Web e redirect loopback su porta fissa, messaggio chiaro per `ADMIN_ONLY_OPERATION`, task Android unica (`singleTask`), installazione Windows in `C:\Program Files\MyRoutines` | #131–#136 | 29 |
-| - | Windows: struttura dei messaggi Win32 resa pubblica per le scorciatoie globali; Impostazioni a categorie con sottomenu e `docs/guida-controlli.md` (alpha.7) | #137, #138 | 29 |
+| - | Windows: struttura dei messaggi Win32 resa pubblica per le scorciatoie globali; Impostazioni a categorie con sottomenu (alpha.7) | #137, #138 | 29 |
 | 24 | Checklist standalone (spec §3): sezione indipendente dagli impegni, con voci e stato di completamento (`standalone_checklist`) | #141 | 31 |
 | 25 | Luoghi e spostamenti (spec §3): `place` e spostamenti tipici con durate, selettore luogo e luogo successivo nell'editor attività, schermata dedicata | #141 | 32 |
 | - | Windows e GUI (0.2.0-alpha.1): istanza unica con ripristino della finestra, scorciatoie di tastiera di nuovo funzionanti (Ctrl+K, Ctrl+Z, Ctrl+N, Ctrl+/, Ctrl+1…9), pulsante Sincronizza nella barra laterale; correzione dell'editor attività | #141 | 32 |
 | - | Correzioni (0.2.0-alpha.2): accenti ripristinati nelle risorse Android e desktop (doppia codifica), scorrimento del dettaglio attività nella sezione Luogo; CI con heap Gradle a 4 GB | #142, #143 | 32 |
+| - | Cestino (ADR 0014): vista in Impostazioni, Ripristina, Elimina definitivamente e Svuota cestino, conservazione 30 giorni, marcatore sincronizzato `purged_row` | #146 | 33 |
+| - | Backup su Google Drive (ADR 0015): scope `drive.file` per dispositivo, Salva ora, copia automatica, ultime 10 copie, ripristino da Drive | #147 | 33 |
+| - | Attività, rifiniture (A1-A5): dall'Inbox si apre l'attività da completare, stile del punteggio del Planner, conversione tra sottoattività e attività, completamento del padre configurabile, motivo del cambio stato | #149-#153 | 33 |
+| - | Android e sync (A6-A7): riquadri Sincronizza e Attività, sync in background solo Wi-Fi | #154, #155 | 33 |
+| - | Tema programmato (A8) e correzione dei test del calendario (A9) | #156, #157 | 33 |
+| - | B3 parte 1, incompleta: `TaskDurationLearner` e chiavi per "Proponi ogni mattina" su `main`, ma senza interfaccia né test (completamento: T0.6 del piano). ADR 0017 e 0018 solo come proposte | #158, #159 | 33 |
 
 ## Da fare
 
-La versione `0.2.0-alpha.2` è pubblicata come pre-release. Restano da eseguire le prove di QA manuale elencate in `docs/QA-manuale.md`, comprese quelle delle funzioni nuove (checklist, luoghi e spostamenti, istanza unica, scorciatoie, sincronizzazione rapida). Per le release e i relativi gate, vedi `docs/release.md`.
-
-Scostamenti documentali noti: `docs/manuale.md` descrive ancora la `0.1.0-alpha.2` e non copre checklist, luoghi e spostamenti, istanza unica, scorciatoie e pulsante Sincronizza; va allineato in una task dedicata. Il registro `docs/REGISTRO_ATTIVITA.md` segnala inoltre i residui tecnici sulla struttura del codice.
+Il piano ordinato, con le istruzioni di ogni punto, è in [PIANO.md](PIANO.md). Restano da eseguire le prove di QA manuale di [QA-manuale.md](QA-manuale.md), comprese quelle delle funzioni nuove. Per le release e i gate, vedi `docs/release.md`.
 
 Step che richiedono Matteo:
 

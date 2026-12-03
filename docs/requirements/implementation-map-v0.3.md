@@ -1,6 +1,6 @@
 # Mappa di implementazione rispetto alla specifica v0.3
 
-Aggiornata: 2026-12-01. Riferimento di codice: `main` a `66f5edc` (DB 32, migrazione `31.sqm`). Le PR #43–#143 risultano integrate. Dopo la #129 sono arrivati checklist standalone e luoghi e spostamenti (spec §3, PR #141), correzioni e rifiniture Windows/Android; l'elenco è in `docs/STATO.md`.
+Aggiornata: 2026-12-03 11:30 (Europe/Rome), Claude. Riferimento di codice: `main` a `6746cba` (database 33, ultima migrazione `32.sqm`). Le PR fino alla #159 risultano integrate; l'elenco è in `docs/STATO.md`.
 
 ## Come leggere questo documento
 
@@ -23,19 +23,21 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operativ
 | Layout e aspetto | Implementati su main | PR #123: spaziature che seguono la densità, larghezze condivise, Oggi e editor eventi a due colonne su finestre larghe e scelta del colore principale. Prove manuali ancora da fare (vedi `docs/QA-manuale.md`). |
 | Quick Settings, widget, scorciatoie, tray Windows, accessibilità | Implementati in parte su main | Step 17–19 e prove manuali elencate in `docs/QA-manuale.md`; i gate v0.3 richiedono evidenze sulle piattaforme, non solo il codice. |
 | Google Calendar | Implementato su main (#47, #50, #52, #54, #56, #65, #66, #69, #71, #83, #84, #85), da provare manualmente | Step 22, ADR 0008, DB 20: serie intera per titolo e note (22d), orari (22f), ripetizione (22g), data (22h); lettura incrementale, scrittura per calendari abilitati, privacy, Planner e conflitti. PR #83 aggiunge COUNT e alcune regole mensili ordinali/BYSETPOS, copia manuale di un'occorrenza Google come evento locale indipendente e copia facoltativa delle routine in serie settimanali. PR #84 e #85 aggiungono collegamenti agli eventi dei progetti, regole di copia per categoria/progetto, importazione aggiornabile di un'occorrenza e conferme configurabili dei conflitti. Default prudente come da E2-E3: nessun calendario modificabile finché l'utente non lo abilita. Prove con account reale pendenti. Aggiornamento ad app chiusa su Android (22i, #71). |
-| Integrazioni esterne, automazioni avanzate, viste personalizzate | Incompleti o differiti | Google Tasks rimandato con ADR 0013 fino alla chiusura della QA manuale; Drive solo come link nei progetti. Motore generico Trigger→Condizioni→Azioni per le notifiche (spec §13) non presente. |
+| Integrazioni esterne, automazioni avanzate, viste personalizzate | Parziali o differiti | Backup su Google Drive implementato (ADR 0015, #147). Google Tasks da reintegrare in modo bidirezionale: serve l'ADR 0016 che sostituisce lo 0013 (`docs/PIANO.md`). Automazione del Planner con IA: ADR 0017 accettato come quadro, parte 1 incompleta, parte 2 non iniziata. Motore generico Trigger→Condizioni→Azioni per le notifiche (spec §13) non presente, rimandato. |
 
 ## Lacune note rispetto alla v0.3
 
-Verificate leggendo il codice il 2026-11-29. Sono lavoro da pianificare, non difetti da correggere in silenzio.
+Verificate leggendo il codice il 2026-12-03. Sono lavoro da pianificare, non difetti da correggere in silenzio. Il piano è in `docs/PIANO.md`.
 
-- §2 Inbox: la conversione porta solo ad Attività; mancano gli altri tipi e i suggerimenti di classificazione.
-- §3 Attività: mancano date di inizio e preferita, stime minima e massima, regola di completamento del padre, conversione tra sottoattività e attività, stati personalizzati, cestino con eliminazione definitiva.
+- §2 Inbox: la conversione porta solo ad Attività; mancano gli altri tipi e i suggerimenti di classificazione (B6).
+- §3 Attività: mancano date di inizio e preferita, stime minima e massima, attività opportunistiche e difficoltà (B5); stati personalizzati sostituiti dai campi personalizzati (decisione S14). Cestino, completamento configurabile del padre e conversione tra sottoattività e attività sono su `main`.
+- §5 Registro: mancano quantità, qualità, energia, attribuzione a più elementi e import CSV/JSON (B7).
+- §7 Planner: stile e pesi del punteggio sono su `main` (A2). L'apprendimento delle durate reali e "proponi ogni mattina" hanno solo la logica, non l'interfaccia (T0.6); l'IA non c'è (B3 parte 2).
 - §12 Impostazioni: solo italiano; mancano feature flag, export della configurazione, precedenze per modulo/categoria/progetto, controlli della sync per rete.
+- §14 Integrazioni: Google Tasks (B2).
 - §19 Sicurezza: mancano blocco app con PIN o biometria e Privacy Center.
-- §10 e §20: mancano export Excel e PDF e ripristino selettivo.
+- §10 e §20: mancano export Excel, PDF e ICS e il ripristino selettivo.
 - §6 Timer: mancano timer a intervalli e progressivi e i profili audio.
-- §7 Planner: pesi del punteggio e modalità di automazione non configurabili; nessun apprendimento dalle durate reali.
 - §8 Calendario: manca la stima punto-punto del tragitto; serve una sorgente di routing esterna non disponibile offline, quindi è una decisione di prodotto prima che di codice (restano buffer tra blocchi, luoghi e spostamenti tipici con durata).
 
 ## Scostamenti o decisioni già implementate da preservare
@@ -46,8 +48,29 @@ Verificate leggendo il codice il 2026-11-29. Sono lavoro da pianificare, non dif
 
 ## Verifiche locali e artefatti di prova
 
-Scegliere i controlli locali pertinenti seguendo `docs/WORKFLOW_LOCALE.md`. Quando un gruppo di modifiche è abbastanza maturo per una prova, la CI manuale può generare un APK debug e il distributable Windows temporanei; non avviarla a ogni task. Le prove su account, dispositivi e sistemi reali restano distinte e si registrano solo dopo averle svolte. Una build riuscita non valida da sola piattaforma o prodotto (vedi Appendice F).
+Scegliere i controlli locali pertinenti seguendo `docs/REGOLE.md` §6. Quando un gruppo di modifiche è abbastanza maturo per una prova, la CI manuale può generare un APK debug e il distributable Windows temporanei; non avviarla a ogni task. Le prove su account, dispositivi e sistemi reali restano distinte e si registrano solo dopo averle svolte. Una build riuscita non valida da sola piattaforma o prodotto (vedi Appendice F).
 
 ## Verifiche v0.3 ancora da registrare
 
 L'Appendice F richiede per ogni gate obiettivo, prova riproducibile, risultati, limiti, decisione e follow-up. Non considerare un gate chiuso solo perché il progetto compila. La documentazione attuale segnala test manuali mancanti per sync su dispositivi, notifiche, integrazioni Android/Windows, accessibilità e packaging. Tracciare ciascun risultato insieme al relativo task/ADR invece di marcare l'intera fase come validata.
+
+## Decisioni di Matteo sugli scostamenti (2026-12-01)
+
+S1 (sync per riga intera LWW invece di merge per campo, §17) resta com'è: ADR 0007 accettato, la versione persa resta in `sync_conflict`.
+
+| # | Scostamento | Decisione | Seguito |
+|---|---|---|---|
+| S2 | Inbox entità separata invece degli stati Inbox e Unorganized (§3) | L'Inbox resta un'entità separata. Convertire una voce in attività apre l'editor dell'attività da compilare. Un'attività senza durata va in calendario come un elemento di Google Tasks (in giornata, senza orario); con una durata va in calendario come evento | Task di codice; la parte "come Google Tasks" dipende da S3 |
+| S4 | Moduli diversi da quelli suggeriti (§16) | Moduli separati e fatti bene nel codice (progetti distinti dalle attività); nella UI le attività di progetto e quelle libere restano insieme come oggi | Refactor tecnico con ADR che aggiorna lo 0002, senza cambi visibili |
+| S3 | Google Tasks rimandato (§14, MVP+) | Google Tasks va reintegrato, bidirezionale: import e classificazione dei task, attività inviate come task, gestione delle diverse liste | Nuovo ADR che sostituisce lo 0013, poi task di codice |
+| S5 | Revoca dei dispositivi come rimozione dalla lista (§17) | "Rimuovi dalla lista" e data dell'ultima sincronizzazione di ogni dispositivo | Già presenti in `SyncSection.kt`: nessuna task |
+| S6 | Modelli di attività e progetto come copie indipendenti (§3, §4) | Priorità bassa. Utile Duplica con nuove date e parametri; i modelli restano | Task di codice, più avanti |
+| S7 | Lingue italiano, inglese, spagnolo (§12) contro solo italiano | Altre lingue in una release successiva | Spec: lingue dopo l'italiano |
+| S9 | Modalità di automazione del Planner (§7, E2) | Più automazione nel Planner, anche con un modello di IA via OpenRouter (limite 1000 richieste al giorno, al massimo 200 per l'app) | ADR su modelli gratuiti, privacy, chiave e limite giornaliero prima del codice |
+| S10 | Cestino ed eliminazione definitiva (§3, §20, E5) | Cestino necessario | Task di codice, priorità alta |
+| S11 | Sicurezza locale: PIN o biometria, Privacy Center, cifratura del DB (§12, §19) | Importante ma non prioritario | Più avanti |
+| S12 | Motore generico Trigger → Azioni (§13) | Motore di regole Trigger → Azioni rimandato, da fare tutto insieme in una release successiva | Spec: release successiva, insieme a S9 |
+| S13 | Ripristino selettivo, backup su cloud, Excel e PDF (§10, §20) | Backup su Google Drive; export selettivi ICS, Excel e PDF in release successive | Task di codice (Drive), poi export |
+| S14 | Stati personalizzati delle attività (§3) | Al posto degli stati personalizzati, i campi personalizzati (già presenti, step 5d). Aggiungere un campo direttamente dalla scheda dell'attività: da valutare in futuro | Nessuna task ora |
+| S8 | Pesi del punteggio del Planner fissi (§7); capacità e buffer sono già modificabili | Impostazioni > Planner con tre stili (Bilanciato, Prima le scadenze, Prima gli obiettivi) e pesi negli Avanzate; capacità e margine per profilo sono già modificabili | Fatta (#150) |
+| S15 | ADR 0010 "proposto" pur essendo su main; due ADR 0005 | Corretto: ADR 0010 accettato, nota sul doppio 0005 | Fatto |
