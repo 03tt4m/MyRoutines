@@ -12,7 +12,7 @@ import kotlinx.coroutines.plus
  * evaluate `FieldIs` dependency conditions synchronously (ADR 0012). The snapshot refreshes on every
  * store change; a consumer with no provider simply treats fields as absent.
  */
-internal class TaskFieldValuesProvider(
+class TaskFieldValuesProvider(
     repository: CustomFieldRepository,
     dispatchers: AppDispatchers,
 ) {

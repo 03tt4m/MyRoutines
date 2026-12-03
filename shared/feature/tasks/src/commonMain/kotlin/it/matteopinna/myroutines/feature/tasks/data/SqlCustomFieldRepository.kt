@@ -22,7 +22,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
-internal class SqlCustomFieldRepository(
+class SqlCustomFieldRepository(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
     private val ids: IdGenerator,

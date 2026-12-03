@@ -42,10 +42,10 @@ import kotlin.time.Clock
 import it.matteopinna.myroutines.database.Task as TaskRow
 
 /** The collaborators a template needs to read and rebuild tasks and projects. */
-internal class TemplateParts(
+class TemplateParts(
     val tasks: SqlTaskRepository,
     val projects: ProjectTemplateStore,
-    val details: SqlProjectDetailsRepository,
+    val details: ProjectTemplateStore,
     val labels: SqlLabelRepository,
     val fields: SqlCustomFieldRepository,
     val recurrences: TaskRecurrences,
@@ -58,7 +58,7 @@ internal class TemplateParts(
  * made from a template keep no link to it (independent copies). Using a template is one transaction; reminders
  * follow in their own, as for the occurrences of a series.
  */
-internal class SqlTemplateRepository(
+class SqlTemplateRepository(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
     private val parts: TemplateParts,

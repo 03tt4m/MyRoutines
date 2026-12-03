@@ -1,11 +1,9 @@
 package it.matteopinna.myroutines.feature.tasks.di
 
-import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
-import it.matteopinna.myroutines.feature.tasks.data.ProjectEvents
 import it.matteopinna.myroutines.feature.tasks.data.ReminderCopier
 import it.matteopinna.myroutines.feature.tasks.data.RepositoryReminderCopier
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
@@ -15,8 +13,6 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlInboxRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlOverdueRepository
-import it.matteopinna.myroutines.feature.tasks.data.SqlProjectDetailsRepository
-import it.matteopinna.myroutines.feature.tasks.data.SqlProjectRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTemplateRepository
@@ -32,11 +28,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.OverdueRepository
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
-import it.matteopinna.myroutines.feature.tasks.domain.MilestoneSource
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateStore
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
@@ -44,8 +35,6 @@ import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCapture
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditorViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsViewModel
-import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectEditorViewModel
-import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompletionSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel
@@ -77,15 +66,6 @@ val tasksModule =
         single<TaskRepository> { get<SqlTaskRepository>() }
         single { TaskReminderSource(get(), get(), get()) } bind ReminderSource::class
         single<OverdueSource> { TaskOverdueSource(get(), get()) }
-        single { ProjectEvents(get(), get(), get()) }
-        single { SqlProjectDetailsRepository(get(), get(), get(), get(), get(), get(), get()) }
-        single<ProjectDetailsRepository> { get<SqlProjectDetailsRepository>() }
-        single<ProjectCatalog> { get<SqlProjectRepository>() }
-        single<MilestoneSource> { get<SqlProjectDetailsRepository>() }
-        single<ProjectTemplateStore> { get<SqlProjectRepository>() }
-        single<ProjectCalendarLinkRepository> { get<SqlProjectDetailsRepository>() }
-        single { SqlProjectRepository(get(), get(), get(), get(), get(), get(), get(), get()) }
-        single<ProjectRepository> { get<SqlProjectRepository>() }
         single { SqlLabelRepository(get(), get(), get(), get(), get(), get()) }
         single<LabelRepository> { get<SqlLabelRepository>() }
         single { SqlCustomFieldRepository(get(), get(), get(), get(), get()) }
@@ -96,14 +76,10 @@ val tasksModule =
         viewModelOf(::InboxViewModel)
         viewModelOf(::TasksViewModel)
         viewModelOf(::TodayViewModel)
-        viewModelOf(::ProjectsViewModel)
         viewModelOf(::LabelsViewModel)
         viewModelOf(::OverdueSettingsViewModel)
         viewModelOf(::ParentCompletionSettingsViewModel)
         viewModelOf(::TemplatesViewModel)
-        viewModel { (projectId: String) ->
-            ProjectEditorViewModel(projectId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
-        }
         viewModel { (taskId: String) ->
             TaskEditorViewModel(
                 taskId,

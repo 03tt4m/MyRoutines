@@ -21,7 +21,7 @@ import it.matteopinna.myroutines.database.Project as ProjectRow
 import it.matteopinna.myroutines.database.Task as TaskRow
 
 /** Versioned sync DTOs, kept apart from both the domain model and the local schema (spec §15). */
-internal object SyncPayloads {
+object SyncPayloads {
     const val TASK = TaskSync.ENTITY
     const val CHECKLIST_ITEM = "checklist_item"
     const val INBOX_ITEM = "inbox_item"

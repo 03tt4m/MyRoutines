@@ -373,7 +373,7 @@ fun TaskEditor(
 
 /** A "more" button with one action, for actions used rarely (Salva come modello). */
 @Composable
-internal fun MoreMenu(
+fun MoreMenu(
     label: String,
     onSelect: () -> Unit,
     extraItems: List<Pair<String, () -> Unit>> = emptyList(),
@@ -480,7 +480,7 @@ private fun StateHistorySection(history: List<StateHistoryEntry>) {
 }
 
 @Composable
-internal fun EditorCard(content: @Composable () -> Unit) {
+fun EditorCard(content: @Composable () -> Unit) {
     Column(
         modifier =
             Modifier

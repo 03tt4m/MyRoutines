@@ -25,7 +25,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.MilestoneSource
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository

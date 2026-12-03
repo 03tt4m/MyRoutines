@@ -6,11 +6,11 @@ import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import kotlinx.coroutines.flow.first
 
 /** A new occurrence rings like the one it was copied from. */
-internal fun interface ReminderCopier {
+fun interface ReminderCopier {
     suspend fun copy(fromTaskId: String, toTaskId: String)
 }
 
-internal class RepositoryReminderCopier(
+class RepositoryReminderCopier(
     private val reminders: ReminderRepository,
 ) : ReminderCopier {
     override suspend fun copy(fromTaskId: String, toTaskId: String) {

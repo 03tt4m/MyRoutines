@@ -41,7 +41,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import it.matteopinna.myroutines.database.Task as TaskRow
 
-internal class SqlTaskRepository(
+class SqlTaskRepository(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
     private val ids: IdGenerator,
@@ -186,7 +186,7 @@ internal class SqlTaskRepository(
         }
 
     /** Used by projects: same mapping as every other task list. */
-    internal fun observeForProject(projectId: String): Flow<List<Task>> =
+    fun observeForProject(projectId: String): Flow<List<Task>> =
         combine(tasks.selectForProject(projectId).asFlow().mapToList(dispatchers.io), extras) { rows, extras ->
             rows.map { it.withExtras(extras) }
         }
@@ -477,7 +477,7 @@ internal class SqlTaskRepository(
         return id.takeIf { milestone.deleted_at == null && milestone.project_id == details.projectId }
     }
 
-    internal fun recordTask(id: String) {
+    fun recordTask(id: String) {
         val row = tasks.selectById(id).executeAsOne()
         val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
         outbox.record(SyncPayloads.TASK, id, row.version, operation, SyncPayloads.task(row), SyncPayloads.VERSION)

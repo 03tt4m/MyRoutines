@@ -50,7 +50,7 @@ data class StateReasonRequest(
 )
 
 /** Completion and deletion with undo, shared by Tasks, Today, projects and the editor. */
-internal class TaskActions(
+class TaskActions(
     private val repository: TaskRepository,
     private val dependencies: DependencyRepository,
     private val parentCompletion: ParentCompletionSettings,

@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.database.standaloneChecklistRepository
 import it.matteopinna.myroutines.feature.analytics.di.analyticsModule
 import it.matteopinna.myroutines.feature.calendar.di.calendarModule
 import it.matteopinna.myroutines.feature.goals.di.goalsModule
+import it.matteopinna.myroutines.feature.projects.di.projectsModule
 import it.matteopinna.myroutines.feature.routines.di.routinesModule
 import it.matteopinna.myroutines.feature.search.di.searchModule
 import it.matteopinna.myroutines.feature.tasks.di.tasksModule
@@ -52,6 +53,7 @@ val sharedModules =
         databaseModule,
         notificationsModule,
         tasksModule,
+        projectsModule,
         timerModule,
         routinesModule,
         calendarModule,

@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Name and description of a template, with what it will copy; also used to edit them later. */
 @Composable
-internal fun TemplateNameDialog(
+fun TemplateNameDialog(
     title: String,
     hint: String?,
     initialName: String,
@@ -92,7 +92,7 @@ internal fun TemplateNameDialog(
 
 /** Picks a project template, the new project's name and its start day. */
 @Composable
-internal fun ProjectFromTemplateDialog(
+fun ProjectFromTemplateDialog(
     templates: List<ItemTemplate>,
     today: LocalDate,
     onDismiss: () -> Unit,

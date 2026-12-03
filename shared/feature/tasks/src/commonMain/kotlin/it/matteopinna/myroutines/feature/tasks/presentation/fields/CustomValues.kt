@@ -28,7 +28,7 @@ data class FieldsState(
  * Reads and writes the custom values of [entityId] for an editor's view model. Typed values are saved shortly
  * after typing stops, like the other text fields of the editors; [flush] saves what is pending.
  */
-internal class CustomValues(
+class CustomValues(
     private val repository: CustomFieldRepository,
     private val entityId: String,
     scope: FieldScope,
