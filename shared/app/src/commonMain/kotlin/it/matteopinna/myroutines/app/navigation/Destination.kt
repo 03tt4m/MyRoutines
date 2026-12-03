@@ -1,4 +1,4 @@
-﻿package it.matteopinna.myroutines.app.navigation
+package it.matteopinna.myroutines.app.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List

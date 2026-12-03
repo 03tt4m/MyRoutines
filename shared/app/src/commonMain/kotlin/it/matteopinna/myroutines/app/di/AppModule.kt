@@ -1,4 +1,4 @@
-﻿package it.matteopinna.myroutines.app.di
+package it.matteopinna.myroutines.app.di
 
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository

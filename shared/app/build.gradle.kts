@@ -30,3 +30,20 @@ kotlin {
 compose.resources {
     packageOfResClass = "it.matteopinna.myroutines.app.resources"
 }
+
+// RepositoryEncodingTest reads text files from the whole repository: unless they are declared here,
+// Gradle reports the test as up to date after a change to a document or to another module.
+tasks.withType<Test>().matching { it.name == "desktopTest" }.configureEach {
+    inputs
+        .files(
+            fileTree(rootDir) {
+                listOf("bat", "html", "json", "kt", "kts", "md", "pro", "properties", "rules")
+                    .plus(listOf("sh", "sq", "sqm", "toml", "txt", "xml", "yaml", "yml"))
+                    .forEach { include("**/*.$it") }
+                include("**/.editorconfig", "**/.gitattributes", "**/.gitignore", "**/LICENSE", "**/gradlew")
+                exclude("**/build/**", "**/node_modules/**", "**/local.properties")
+                exclude("**/.git/**", "**/.gradle/**", "**/.kotlin/**", "**/.idea/**", "**/.vscode/**", "**/.claude/**")
+            },
+        ).withPropertyName("repositoryTextFiles")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

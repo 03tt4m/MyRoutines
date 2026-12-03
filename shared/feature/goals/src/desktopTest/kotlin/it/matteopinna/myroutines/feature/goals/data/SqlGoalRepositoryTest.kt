@@ -102,6 +102,8 @@ class SqlGoalRepositoryTest {
             projectId,
             categoryId,
             "TARGET",
+            null,
+            null,
         )
         if (completedAt != null) database.taskQueries.updateState("COMPLETED", completedAt, 1, id)
     }

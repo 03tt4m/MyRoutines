@@ -1,4 +1,4 @@
-﻿package it.matteopinna.myroutines.app.settings
+package it.matteopinna.myroutines.app.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

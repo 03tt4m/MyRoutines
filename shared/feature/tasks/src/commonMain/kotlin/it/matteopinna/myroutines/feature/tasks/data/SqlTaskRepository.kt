@@ -1,4 +1,4 @@
-﻿package it.matteopinna.myroutines.feature.tasks.data
+package it.matteopinna.myroutines.feature.tasks.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
@@ -486,7 +486,7 @@ internal class SqlTaskRepository(
         )
     }
 
-    /** Moving a deadline that has already passed keeps the first one (spec Â§3 Overdue). */
+    /** Moving a deadline that has already passed keeps the first one (spec §3 Overdue). */
     private fun originalDueAfter(current: TaskRow, newDue: LocalDate?): String? {
         val oldDue = current.due_date ?: return current.original_due_date
         val moved = newDue?.toString() != oldDue && LocalDate.parse(oldDue) < clock.today()

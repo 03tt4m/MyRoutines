@@ -1,4 +1,4 @@
-﻿package it.matteopinna.myroutines.app.settings
+package it.matteopinna.myroutines.app.settings
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
