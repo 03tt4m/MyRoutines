@@ -138,6 +138,10 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Trigger di routine (ADR 0011): "Dopo le 09:00", profilo, energia e "Routine completata" fanno comparire la routine solo quando vere, senza cicli su se stessa; prova Tutte e Almeno una con due condizioni; luogo ed evento in calendario si modificano dall'editor senza errori.
 - [ ] Dipendenze annidate (ADR 0006): "Trasforma in gruppi", un ramo OR dentro un gruppo AND, salva e riapri; il Planner esclude l'attività bloccata e la riammette quando il gruppo è soddisfatto; prova anche le regole su stato e su campo (valori separati da virgola).
 
+### 4.12 Checklist e luoghi (manuale §4.11 e §4.12)
+- [ ] Checklist: titolo e campo del nome nell'elenco sono usabili su Android e Windows (T0.8); crea una checklist, aggiungi voci, spunta, elimina.
+- [ ] Luoghi: aggiungi ed elimina un luogo. Nell'editor di un'attività scegli un luogo, chiudi e riapri: oggi atteso che non resti (T0.7).
+
 ## 5. Strumenti
 
 ### 5.1 Notifiche
