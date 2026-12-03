@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.feature.tasks.data
+package it.matteopinna.myroutines.feature.projects.data
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
@@ -19,10 +19,10 @@ import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.FieldValues
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectEventKind
+import it.matteopinna.myroutines.feature.projects.domain.ProjectEventKind
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
@@ -30,7 +30,17 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
 import it.matteopinna.myroutines.feature.tasks.domain.Tier
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.details
+import it.matteopinna.myroutines.feature.tasks.data.SyncPayloads
+import it.matteopinna.myroutines.feature.tasks.data.RepositoryReminderCopier
+import it.matteopinna.myroutines.feature.tasks.data.SqlCustomFieldRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlTemplateRepository
+import it.matteopinna.myroutines.feature.tasks.data.TemplateParts
+import it.matteopinna.myroutines.feature.tasks.data.TaskRecurrences
 import it.matteopinna.myroutines.notifications.domain.Reminder
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
@@ -77,7 +87,7 @@ class TemplatesAndFieldsTest {
         SqlTemplateRepository(
             database,
             outbox,
-            TemplateParts(tasks, projects, details, labels, fields, recurrences, reminders, copier),
+            TemplateParts(tasks, projects, projects, labels, fields, recurrences, reminders, copier),
             ids,
             clock,
             dispatchers,
@@ -622,7 +632,8 @@ class TemplatesAndFieldsTest {
             val created = ok(templates.createProject(templateId, "Esame di fisica", newStart))
 
             val project = projects.observe(created).first()!!
-            assertEquals("Esame di fisica" to newStart, project.name to project.startDate)
+            assertEquals("Esame di fisica", project.name)
+            assertEquals(newStart, project.startDate)
             assertEquals(LocalDate(2026, 7, 1), project.dueDate)
             assertEquals(mapOf(budget to "100"), fields.observeValues(created).first())
             val milestones = details.observeMilestones(created).first()

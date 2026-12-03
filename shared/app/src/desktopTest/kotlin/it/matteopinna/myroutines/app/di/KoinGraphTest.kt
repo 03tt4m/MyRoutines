@@ -23,7 +23,7 @@ import it.matteopinna.myroutines.feature.search.presentation.SearchViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsViewModel
-import it.matteopinna.myroutines.feature.tasks.presentation.projects.ProjectsViewModel
+import it.matteopinna.myroutines.feature.projects.presentation.ProjectsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompletionSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel

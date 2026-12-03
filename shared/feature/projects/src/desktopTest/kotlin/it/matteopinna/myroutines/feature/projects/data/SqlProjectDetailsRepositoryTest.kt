@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.feature.tasks.data
+package it.matteopinna.myroutines.feature.projects.data
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
@@ -15,6 +15,12 @@ import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.details
+import it.matteopinna.myroutines.feature.tasks.data.SqlCustomFieldRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
+import it.matteopinna.myroutines.feature.tasks.data.TaskRecurrences
+import it.matteopinna.myroutines.feature.tasks.data.SyncPayloads
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
