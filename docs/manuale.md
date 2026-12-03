@@ -1,6 +1,6 @@
 # Manuale d'uso di MyRoutines
 
-Versione descritta: 0.1.0-alpha.2. Piattaforme: Android 15 o successivo, Windows 10 o successivo.
+Versione descritta: 0.2.0-alpha.2, più le funzioni già integrate su `main` e non ancora rilasciate (le trovi in `changelog.d/`). Piattaforme: Android 15 o successivo, Windows 10 o successivo.
 
 Il manuale segue l'app: prima l'installazione e la struttura della navigazione, poi le sezioni nello stesso ordine del menu, infine le funzioni che stanno fuori dalle sezioni (widget Android, scorciatoie Windows). I percorsi si leggono così: Impostazioni > Promemoria e notifiche vuol dire aprire Impostazioni e cercare la sezione Promemoria e notifiche.
 
@@ -24,6 +24,8 @@ Indicazioni sulle piattaforme: dove non c'è scritto niente, la funzione è ugua
    - [Timer](#48-timer)
    - [Routine](#49-routine)
    - [Statistiche](#410-statistiche)
+   - [Checklist](#411-checklist)
+   - [Luoghi e spostamenti](#412-luoghi-e-spostamenti)
 5. [Strumenti](#5-strumenti)
    - [Notifiche](#51-notifiche)
    - [Impostazioni](#52-impostazioni)
@@ -58,7 +60,7 @@ Le sezioni hanno gli stessi nomi e lo stesso ordine su telefono e computer, divi
 | Gruppo | Sezioni, in ordine |
 |---|---|
 | Principale | Oggi, Inbox |
-| Pianificazione | Planner, Settimana, Revisione, Attività, Progetti, Obiettivi, Calendario, Timer, Routine, Statistiche |
+| Pianificazione | Planner, Settimana, Revisione, Attività, Progetti, Obiettivi, Calendario, Timer, Routine, Statistiche, Checklist, Luoghi |
 | Strumenti | Notifiche, Impostazioni |
 
 Android:
@@ -216,6 +218,7 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Priorità | Nessuna, Bassa, Media, Alta |
 | Nel piano della giornata | Essenziale, Normale, Facoltativa (vedi [Planner](#41-planner)) |
 | Dove si fa | Ovunque (nessun posto), Casa, Università, Palestra, Biblioteca, Al computer, Al telefono, Online, Senza rete |
+| Luogo, Luogo successivo | I tuoi luoghi. Per ora la scelta non viene salvata (vedi [Luoghi e spostamenti](#412-luoghi-e-spostamenti)) |
 | Energia che serve | Non so, Poca, Media, Molta. Insieme al posto la usa il Planner (vedi [Planner](#41-planner)); le attività che si ripetono la passano alla volta successiva |
 | Appena possibile | Mette l'attività in cima alle priorità, senza occupare spazio nel calendario |
 | Scadenza, Scadenza rigida | La scadenza rigida non viene spostata da sola |
@@ -233,7 +236,7 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 
 Sotto-attività e attività. Dal menu con i tre puntini dell'editor puoi trasformare una sotto-attività in attività indipendente (Rendi attività indipendente) oppure spostare un'attività senza figli sotto un'altra (Sposta sotto un'altra attività). Identità, storico, checklist e tempo nel Registro restano invariati; Annulla ripristina il padre di prima. Restano un solo livello di sotto-attività: un'attività che è già sotto un'altra non può farne a sua volta.
 
-Completamento del padre. In Impostazioni > Attività scegli cosa succede quando completi un'attività con sottoattività aperte: Chiedi (predefinito, mostra un dialogo con Completa anche le sottoattività, Lascia aperte le sottoattività e Annulla), Completa anche le sottoattività (padre e figli in un colpo solo), oppure Lascia aperte le sottoattività. La scelta vale su tutti i dispositivi. Annulla riapre insieme il padre e i figli completati.
+Completamento del padre. In Impostazioni > Attività in ritardo scegli cosa succede quando completi un'attività con sottoattività aperte: Chiedi (predefinito, mostra un dialogo con Completa anche le sottoattività, Lascia aperte le sottoattività e Annulla), Completa anche le sottoattività (padre e figli in un colpo solo), oppure Lascia aperte le sottoattività. La scelta vale su tutti i dispositivi. Annulla riapre insieme il padre e i figli completati.
 
 Ripetizione. Ogni giorno, settimana (anche in giorni scelti), mese o anno, ogni N. Opzioni:
 - Ogni mese, Quale giorno: lo stesso numero (Il giorno 14), lo stesso giorno della settimana (Il secondo giovedì) oppure, se la data cade nell'ultima settimana del mese, l'ultimo (L'ultimo venerdì). Le scelte dipendono dalla data dell'attività. Se un mese non ha il quinto giovedì vale l'ultimo.
@@ -334,7 +337,7 @@ Il calendario dell'app. Mostra anche gli eventi di Google Calendar, se lo colleg
 - Con una finestra larga l'editor di un evento mostra due colonne: a sinistra titolo, tipo, orari, sovrapposizioni e ripetizione; a destra promemoria, luogo, colore, note e progetto.
 - Ripetizione: mai, ogni giorno, settimana, mese, anno, con intervallo da 1 a 99 e data di fine facoltativa. Quando modifichi o elimini un evento che si ripete scegli: Solo questo, Questo e i successivi, Tutti.
 - Sovrapposizioni: mentre scegli gli orari, l'app ti dice con cosa si sovrappone l'evento, contando anche gli eventi Google, i blocchi e le routine. In rosso gli impegni veri (eventi, eventi Google, spostamenti) quando si accavallano per più di 15 minuti; in giallo il resto, che di solito puoi spostare. Sotto trovi fino a tre orari liberi della stessa durata: il primo più tardi nella giornata, il più vicino prima e lo stesso orario il giorno dopo (o il primo libero di quel giorno). Toccane uno per spostarci l'evento. Gli orari proposti stanno nelle ore disponibili del Planner per quel giorno. Se salvi sopra un impegno, l'app chiede conferma con Salva lo stesso.
-- Conferma delle sovrapposizioni: la descrizione qui sopra vale con Solo gravi, la modalità predefinita. In Impostazioni > Conflitti di orario puoi scegliere anche Tutte (conferma pure blocchi e routine) o Nessuna (senza dialogo). La scelta vale per gli editor degli eventi MyRoutines e Google ed è condivisa con gli altri dispositivi collegati. Gli avvisi restano visibili anche con Nessuna; il trascinamento continua a mostrare Annulla.
+- Conferma delle sovrapposizioni: la descrizione qui sopra vale con Solo gravi, la modalità predefinita. In Impostazioni > Google Calendar, alla voce Conferma per sovrapposizioni, puoi scegliere anche Tutte (conferma pure blocchi e routine) o Nessuna (senza dialogo). La scelta vale per gli editor degli eventi MyRoutines e Google ed è condivisa con gli altri dispositivi collegati. Gli avvisi restano visibili anche con Nessuna; il trascinamento continua a mostrare Annulla.
 - Blocchi per un obiettivo: li crea il Planner (vedi [Planner](#41-planner)). Nella scheda del blocco, Segna come fatto registra il tempo del blocco tra le cose fatte e lo conta per l'obiettivo; per ogni volta del blocco vale una sola volta. Se cambi il tipo del blocco il legame con l'obiettivo si perde.
 - Spostare: trascina con il dito o il mouse. Con la tastiera, su Windows, Alt+frecce sposta l'evento selezionato. Compare un avviso con Annulla; se l'hai messo sopra un impegno (un evento, un evento Google o uno spostamento) l'avviso lo dice, per esempio "Spostato sopra un impegno: Esame", così puoi annullare subito.
 - Le attività con scadenza e le attività pianificate compaiono nel calendario come scadenza, scadenza rigida e pianificata.
@@ -423,6 +426,35 @@ Sono calcolate su quello che hai registrato: timer, attività, routine, revision
 
 Personalizza, in alto a destra, sceglie quali sezioni vedere sotto i riquadri e in che ordine: frecce per spostarle, interruttore per mostrarle o nasconderle. Completa mostra tutto; Essenziale lascia Cosa emerge, Dove va il tempo, Piano e realtà e Obiettivi. La scelta arriva anche sugli altri dispositivi collegati. I riquadri restano sempre in cima, e una sezione senza dati nel periodo non compare comunque.
 
+### 4.11 Checklist
+
+Percorso: Pianificazione > Checklist. Su Android si apre da Menu.
+
+Le checklist di questa sezione stanno per conto loro: non sono attività, non hanno date e non entrano nel Planner. Sono diverse dalla checklist che trovi nell'editor di un'attività.
+
+- Per crearne una scrivi il nome in basso e tocca Aggiungi.
+- Toccando una checklist si aprono le sue voci. Scrivi in Nuova voce e tocca Aggiungi; il simbolo a sinistra di una voce la segna come fatta o la riapre.
+- Il cestino elimina una voce o l'intera checklist, dopo una conferma.
+- Nomi di checklist e voci non si possono modificare.
+- Le checklist passano sugli altri dispositivi con la sincronizzazione.
+
+Limite noto: nell'elenco delle checklist il titolo della pagina e il campo del nome hanno una larghezza di un solo punto, per un errore di impaginazione ricavato dal codice e non ancora controllato a mano. Creare una checklist nuova può quindi risultare scomodo o impossibile. La correzione è nel piano.
+
+### 4.12 Luoghi e spostamenti
+
+Percorso: Pianificazione > Luoghi. Su Android si apre da Menu.
+
+Un luogo è un posto tuo, con un nome e un indirizzo facoltativo, per esempio la sede di un corso. È una cosa diversa da Dove si fa e da Dove sei, che usano un elenco fisso di posti e contano nel Planner.
+
+- Per aggiungere un luogo scrivi Nome luogo e, se vuoi, Indirizzo, poi tocca Aggiungi.
+- Il cestino accanto a un luogo lo elimina, dopo una conferma.
+- Un luogo salvato non si può modificare: per cambiarlo eliminalo e ricrealo.
+- Spostamenti: la pagina ha anche l'elenco degli spostamenti tipici tra due luoghi, con la durata in minuti. Per ora l'app non ha un modulo per crearli, quindi l'elenco resta vuoto.
+
+Nell'editor di un'attività c'è il riquadro Luogo, con Luogo e Luogo successivo. Il segno di spunta accanto a una delle due righe avvia la scelta, poi si tocca la spunta accanto al luogo; Annulla selezione chiude la scelta senza cambiare niente. Attenzione: il cestino accanto al luogo scelto elimina quel luogo dappertutto, non lo toglie soltanto dall'attività.
+
+Limite noto: la scelta fatta nell'editor non viene salvata. Chiudendo e riaprendo l'attività, Luogo e Luogo successivo tornano a Nessuno. I luoghi non influiscono ancora sul Planner. La correzione è nel piano.
+
 ---
 
 ## 5. Strumenti
@@ -448,7 +480,7 @@ Le impostazioni dei promemoria sono in Impostazioni > Promemoria e notifiche (ve
 
 Percorso: Strumenti > Impostazioni.
 
-Le impostazioni sono raccolte in categorie: all'ingresso vedi un elenco di schede (Account e sincronizzazione, Google Calendar, Aspetto, Home, Attività in ritardo, Promemoria, Windows, Categorie e tag, Modelli e campi, Backup, Cestino, Diagnostica, Info). Tocca una categoria per aprire le sue opzioni; in alto "Tutte le impostazioni" ti riporta all'elenco. In cima il campo Cerca nelle impostazioni trova qualunque voce per nome o parola chiave; in fondo all'elenco l'interruttore Mostra le impostazioni avanzate accende le opzioni in più. Ogni categoria ha un pulsante per Ripristinare i valori predefiniti. Accanto al titolo di una categoria è indicato se vale solo per questo dispositivo o se è uguale su tutti i dispositivi.
+Le impostazioni sono raccolte in categorie: all'ingresso vedi un elenco di schede (Account e sincronizzazione, Google Calendar, Aspetto, Home, Attività in ritardo, Planner, Promemoria e notifiche, Windows, Categorie e tag, Modelli e campi, Backup e esportazione, Cestino, Diagnostica, Info). Tocca una categoria per aprire le sue opzioni; in alto "Tutte le impostazioni" ti riporta all'elenco. In cima il campo Cerca nelle impostazioni trova qualunque voce per nome o parola chiave; in fondo all'elenco l'interruttore Mostra le impostazioni avanzate accende le opzioni in più. Ogni categoria ha un pulsante per Ripristinare i valori predefiniti. Accanto al titolo di una categoria è indicato se vale solo per questo dispositivo o se è uguale su tutti i dispositivi.
 
 Le categorie, nell'ordine in cui compaiono:
 
@@ -459,7 +491,8 @@ Le categorie, nell'ordine in cui compaiono:
    - Esci: ferma la sincronizzazione su questo dispositivo e prova a toglierlo dall'elenco dei dispositivi collegati. I dati restano. Se non c'è rete, il logout si completa ma la voce può restare da rimuovere manualmente.
    - Versioni messe da parte: compare solo se lo stesso elemento è cambiato su due dispositivi. Ripristina riporta la versione scartata, Ignora la toglie dall'elenco.
    - Dispositivi collegati: Mostra i dispositivi elenca le installazioni con l'ultima sincronizzazione. Rimuovi dalla lista elimina solo la voce selezionata, senza fare logout o cancellare dati; un dispositivo ancora collegato può ricomparire alla successiva registrazione periodica. Se due dispositivi hanno lo stesso nome, compare anche una parte del loro ID.
-2. Google Calendar (solo questo dispositivo)
+2. Google Calendar (solo questo dispositivo, tranne dove indicato)
+   - Conferma per sovrapposizioni (uguale su tutti i dispositivi): Solo gravi, Tutte o Nessuna (vedi [Calendario](#47-calendario)).
    - Collega Google Calendar: su Android si apre la richiesta di permesso di Google; su Windows si apre il browser, scegli l'account, accetta e torna all'app quando la pagina dice Fatto. Non serve l'accesso di Account e sincronizzazione.
    - Collegato: l'account, l'ultimo aggiornamento, le modifiche da mandare a Google e gli eventuali problemi. Se l'accesso scade o lo togli da Google compare di nuovo Collega Google Calendar.
    - Aggiorna ora: non serve di solito, l'app controlla da sola.
@@ -477,26 +510,28 @@ Le categorie, nell'ordine in cui compaiono:
 4. Home (uguale su tutti i dispositivi)
    - Pagina iniziale: Oggi o Planner.
    - Sezioni di Oggi: cosa vedere e in che ordine (vedi [Oggi](#31-oggi)).
-5. Attività (uguale su tutti i dispositivi)
+5. Attività in ritardo (uguale su tutti i dispositivi)
    - Attività in ritardo: Solo segnate (restano nella sezione In ritardo), Proponi di spostarle (in Oggi un riquadro per spostarle a oggi o a domani), oppure Spostale da sole (ogni mattina le scadenze flessibili passano a oggi; quelle rigide te le propone e basta). Le scadenze di partenza restano nella storia dell'attività.
    - Quando completi un'attività con sottoattività aperte: Chiedi (predefinito, mostra un dialogo), Completa anche le sottoattività, oppure Lascia aperte le sottoattività. Vale su tutti i dispositivi.
-6. Promemoria e notifiche
+6. Planner: lo stile del punteggio e i pesi dei fattori (vedi [Stile del punteggio](#stile-del-punteggio)).
+7. Promemoria e notifiche
    - Promemoria attivi (vale per questo dispositivo).
    - Ora dei promemoria senza orario (per scadenze ed eventi di tutto il giorno).
    - Durata del rinvio.
    - Promemoria per i nuovi eventi.
    - Attività in ritardo: scegli una notifica al giorno, all'ora che preferisci, e il formato: un riepilogo con il numero e i primi titoli oppure una notifica per ogni attività. Il formato singolo apre direttamente l'attività e su Android permette di completarla dalla notifica. Spento all'inizio; se non ci sono attività in ritardo non arriva niente.
    - Ore di silenzio: fasce con ora di inizio e fine, giorni della settimana, anche oltre la mezzanotte. In queste fasce i promemoria arrivano senza suono, tranne quelli segnati Importante.
-7. Windows (compare solo su Windows)
+8. Windows (compare solo su Windows)
    - Scorciatoie globali: Annota al volo, Timer, Focus, Oggi, Planner, Cerca e comandi. Servono Ctrl, Alt o Win più una lettera, un numero, F1-F12 o Spazio. Se un altro programma usa già la combinazione l'app lo dice. Scorciatoie predefinite le ripristina.
    - Avvio con Windows: Non avviare, Solo nel tray, Finestra aperta.
    - Pulsante di chiusura: Resta nel tray oppure Chiudi l'app.
    - Mini finestra: annota e timer si aprono in una finestrella sopra le altre.
-8. Categorie e tag: crea, modifica ed elimina categorie (una per attività o progetto, con un colore che resta lo stesso anche nei grafici) e tag (quanti ne vuoi per attività e progetto). Eliminando, le attività restano senza quell'etichetta. Per eliminare tocca due volte.
-9. Modelli e campi: i campi personalizzati delle attività e dei progetti (Aggiungi campo, tocca un campo per cambiarlo o eliminarlo, frecce per l'ordine) e i modelli salvati, con quello che contengono (tocca per cambiare nome e descrizione, cestino per eliminare: le attività e i progetti già creati restano).
-10. Backup e esportazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
-11. Diagnostica: Esporta diagnostica salva un file di testo con il registro dell'app (vedi [sezione 10](#10-dati-backup-e-privacy)).
-12. Versione dell'app, in fondo.
+9. Categorie e tag: crea, modifica ed elimina categorie (una per attività o progetto, con un colore che resta lo stesso anche nei grafici) e tag (quanti ne vuoi per attività e progetto). Eliminando, le attività restano senza quell'etichetta. Per eliminare tocca due volte.
+10. Modelli e campi: i campi personalizzati delle attività e dei progetti (Aggiungi campo, tocca un campo per cambiarlo o eliminarlo, frecce per l'ordine) e i modelli salvati, con quello che contengono (tocca per cambiare nome e descrizione, cestino per eliminare: le attività e i progetti già creati restano).
+11. Backup e esportazione (vedi [sezione 10](#10-dati-backup-e-privacy)).
+12. Cestino (vedi [sezione 10](#cestino)).
+13. Diagnostica: Esporta diagnostica salva un file di testo con il registro dell'app (vedi [sezione 10](#10-dati-backup-e-privacy)).
+14. Info: la versione dell'app.
 
 ---
 
@@ -651,6 +686,15 @@ Percorso: Impostazioni > Diagnostica.
 
 ## 11. Funzioni non ancora disponibili
 
+- Google Tasks: nessun collegamento.
+- Intelligenza artificiale: il Planner funziona solo con le sue regole, senza assistente.
+- Campi delle attività: mancano data di inizio, data preferita, stima minima e massima, il contrassegno per le attività da fare solo quando capita e la difficoltà.
+- Inbox: una voce si trasforma solo in attività, non ancora in progetto, evento, routine o obiettivo.
+- Blocco dell'app con PIN o biometria.
+- Esportazione in ICS, Excel o PDF e ripristino di una sola parte dei dati (ci sono il backup completo e l'esportazione in CSV).
+- Altre lingue oltre all'italiano.
+- Timer a intervalli o progressivi e profili audio.
+- Luoghi: non si possono creare spostamenti né modificare un luogo, e il luogo scelto in un'attività non viene salvato (vedi [Luoghi e spostamenti](#412-luoghi-e-spostamenti)).
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
 - Attività: le dipendenze si possono annidare in gruppi AND/OR e far valere solo a certe condizioni (stato o campo di un'altra attività, luogo, evento in calendario), e una ripetizione può creare una volta solo se una condizione è vera. Restano per dopo gli stati personalizzati.

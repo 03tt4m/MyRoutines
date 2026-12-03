@@ -1,15 +1,15 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-03 11:41 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
+Ultimo aggiornamento: 2026-12-03 10:50 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Le istruzioni sono pensate per essere eseguite senza altro contesto che il repository. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
 ## Decisioni già prese (2026-12-03)
 
-- Ordine: correzioni, pre-release `0.2.0-alpha.3`, poi B4 (progetti in modulo), B5 (campi attività), B6 (Inbox verso altri tipi), B2 (Google Tasks), B3 parte 2 (IA), B7 (registro più ricco), debito tecnico.
+- Ordine: T0.4, T0.5, T0.6; poi una PR di soli documenti con il codice per B4, B5, B6, B2, B7 e il debito tecnico; poi le funzioni: B4 (progetti in modulo), B5 (campi attività), B6 (Inbox verso altri tipi), B2 (Google Tasks), B3 parte 2 (IA), B7 (registro più ricco), debito tecnico.
 - ADR 0014 (Cestino) e 0015 (backup su Drive): accettati, coerenti con il codice su `main` (nell'ADR 0015 corretta la frequenza della copia automatica: all'avvio se l'ultima ha più di 20 ore).
 - ADR 0017 (Planner con IA): accettato come quadro di regole per la parte 2 (modelli gratuiti, 200 richieste al giorno, chiave locale, consenso, proposte da confermare). La parte 1 NON è completa: vedi T0.6. La parte 2 non parte finché non è verificato che OpenRouter sia gratuito senza carta.
-- La pre-release la pubblica solo Matteo.
+- La pre-release la pubblica solo Matteo. `0.2.0-alpha.3` per ora è saltata (decisione di Matteo del 2026-12-03): le funzioni non aspettano la release.
 - Decisioni di prodotto S1-S15 (2026-12-01): nella [mappa di implementazione](requirements/implementation-map-v0.3.md).
 
 ## Fatti da conoscere prima di lavorare
@@ -53,7 +53,7 @@ ADR 0014 e 0015 accettati; 0017 accettato come quadro con parte 1 incompleta; no
 
 #### T0.4 Manuale d'uso
 
-**Stato:** [ ] da fare
+**Stato:** [x] (2026-12-03 10:50, Claude, PR di T0.4). Luoghi, spostamenti e checklist sono descritti come stanno nel codice; i difetti trovati sono in T0.7 e T0.8.
 
 **Obiettivo.** `docs/manuale.md` descrive tutto ciò che è su `main`.
 
@@ -98,16 +98,35 @@ ADR 0014 e 0015 accettati; 0017 accettato come quadro con parte 1 incompleta; no
 
 **Verifiche.** `:shared:database:desktopTest`, `:shared:feature:tasks:desktopTest`, `:shared:feature:calendar:desktopTest`, `KoinGraphTest`, build Android e desktop.
 
+#### T0.7 Luoghi: la scelta nell'editor non si salva
+
+**Stato:** [ ] da fare (trovato scrivendo il manuale, 2026-12-03; da confermare con Matteo la posizione nell'ordine)
+
+**Difetto (dal codice).** In `shared/feature/tasks/.../data/SqlTaskRepository.kt` `updateDetails` passa `placeId = null` e `nextPlaceId = null`, la creazione passa `place_id = null` e `next_place_id = null`, e il mapper `toDomain` non legge le due colonne: la scelta fatta in `PlaceSelector` si perde. In `PlacesScreen.kt` non c'è un modulo per creare spostamenti (`PlaceViewModel.saveMovement` non è chiamato da nessuna schermata) né per modificare un luogo. In `PlaceSelector.kt` non si può tornare a Nessuno, e il cestino accanto al luogo scelto elimina il luogo, non l'assegnazione.
+
+**Passi.**
+1. Repository: salva e rileggi `placeId` e `nextPlaceId` in creazione, aggiornamento e mapper; controlla le copie (`TaskRecurrences`, modelli). Test in `SqlTaskRepositoryTest`: salva, rileggi, togli, luogo eliminato.
+2. `PlaceSelector`: voce Nessuno per togliere l'assegnazione; niente eliminazione del luogo dall'editor. Testi in `strings.xml`.
+3. `PlacesScreen`: modulo per creare uno spostamento (partenza, arrivo, durata maggiore di zero) e modifica di un luogo. Testi in `strings.xml`.
+4. Manuale §4.4 e §4.12, frammento `corretto-luoghi.md`, prove in `docs/QA-manuale.md`.
+
+#### T0.8 Checklist: impaginazione dell'elenco
+
+**Stato:** [ ] da fare (trovato scrivendo il manuale, 2026-12-03)
+
+**Difetto (dal codice, non provato a mano).** In `shared/app/.../settings/StandaloneChecklistScreen.kt` il titolo della pagina e il campo "Nome checklist" hanno `Modifier.width(1.dp)`.
+
+**Passi.** Sostituisci con `Modifier.weight(1f)`, sposta i testi in `strings.xml` di `shared/app`, usa icone Material Rounded al posto dei caratteri di spunta in `StandaloneChecklistDetailScreen.kt`. Manuale §4.11 (togli il limite noto), frammento `corretto-checklist.md`, prova in `docs/QA-manuale.md`.
+
 ---
 
 ### Fase 1. Pre-release di controllo
 
 #### R1 Pre-release `0.2.0-alpha.3`
 
-**Stato:** [ ] da fare
+**Stato:** saltata per ora (decisione di Matteo del 2026-12-03): non blocca B4 né le altre funzioni. Si riprende solo se Matteo la chiede.
 
-
-Decisione (2026-12-03): sì, da preparare dopo la Fase 0 (T0.4 e T0.6 compresi, così la release contiene funzioni complete) e prima di B4. Dopo `0.2.0-alpha.2` sono arrivati Cestino, backup su Drive, A1-A9 e B3 parte 1, e nessuno è provato a mano. Una pre-release dà a Matteo una base per la QA e un punto di ritorno prima del refactor.
+Motivo per farla, quando servirà: Dopo `0.2.0-alpha.2` sono arrivati Cestino, backup su Drive, A1-A9 e B3 parte 1, e nessuno è provato a mano. Una pre-release dà a Matteo una base per la QA e un punto di ritorno prima del refactor.
 
 **Passi.** Segui `docs/release.md` e `docs/adr/0003-versioning.md`: `scripts/release-changelog.sh 0.2.0-alpha.3` unisce i frammenti di `changelog.d/`, poi workflow GitHub `Release`. Il workflow pubblica davvero una release: lo lancia solo Matteo, con il suo ok esplicito. L'agente prepara tutto (versione in `gradle.properties`, `scripts/release-changelog.sh`, controlli) e si ferma. Il CHANGELOG aggiornato è obbligatorio (REGOLE.md §9). Non avviare la CI manuale per altro.
 
@@ -309,4 +328,4 @@ Voci note, da trattare in T7 o quando si tocca il codice interessato:
 - QA manuale su dispositivi reali ([QA-manuale.md](QA-manuale.md)): sync su due dispositivi, notifiche, Google Calendar reale, timer multi-dispositivo, widget, funzioni Windows, Drive, Cestino, A1-A9.
 - Approvare gli ADR delle task con ADR (B4, B5, B2, B7, parte IA).
 - Abilitare la Tasks API e aggiungere lo scope (B2); inserire la chiave OpenRouter (parte IA); schermata OAuth "In production" se non già fatta.
-- Lanciare la pubblicazione di `0.2.0-alpha.3` (R1) e delle release successive.
+- Decidere quando lanciare le prossime release (`0.2.0-alpha.3` saltata per ora, R1).

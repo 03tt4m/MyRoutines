@@ -1,14 +1,14 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-03 11:41 (Europe/Rome), Claude: punto T0.1 del piano (BOM e doppia codifica rimossi, test che li blocca) e correzione del modulo di test degli obiettivi. Codice incluso: `main` a `48d92ce`, PR fino alla #160, più la PR di T0.1 in attesa del merge. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
+Aggiornato: 2026-12-03 10:50 (Europe/Rome), Claude: punto T0.4 del piano (manuale d'uso). Codice incluso: `main` a `1ac4292`, PR fino alla #161; la PR di T0.4 cambia solo documenti. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
 
 Questo file descrive il prodotto e le verifiche su `main` più il lavoro in corso, e si aggiorna nella stessa PR di ogni lavoro (REGOLE.md §7). Le attività concluse, con autore, data e ora, sono in `docs/REGISTRO_ATTIVITA.md`; le prossime cose da fare in `docs/PIANO.md`.
 
 ## In corso
 
-- **Chi e dove:** Claude ha chiuso T0.1 sul branch `claude/project-thread-146j1t`; PR in attesa del merge di Matteo. Nessun altro lavoro aperto, clone libero.
-- **Prossimo punto:** primo non spuntato di `docs/PIANO.md` (Fase 0: T0.4 manuale d'uso), dopo il merge e l'ok di Matteo.
-- **Passaggio di consegne:** B4 (progetti in modulo) ha un ADR 0018 scritto ma non su `main` e non approvato; si riprende dopo la Fase 0 e la pre-release alpha.3.
+- **Chi e dove:** Claude su `claude/project-thread-vtnxah`, T0.4 (solo documenti); PR in attesa del merge di Matteo.
+- **Prossimo punto:** T0.5 di `docs/PIANO.md`, dopo il merge e l'ok di Matteo.
+- **Passaggio di consegne:** la pre-release alpha.3 è saltata per ora. B4 (progetti in modulo) ha un ADR 0018 non su `main` e non approvato. Difetti trovati scrivendo il manuale: la scelta del luogo nell'editor non si salva e non si creano spostamenti (T0.7), impaginazione dell'elenco checklist (T0.8).
 
 ## Fatto (su main)
 
@@ -79,7 +79,7 @@ Questo file descrive il prodotto e le verifiche su `main` più il lavoro in cors
 | - | Accesso Google e installazione (alpha.4–alpha.6): login Windows con audience del client Web e redirect loopback su porta fissa, messaggio chiaro per `ADMIN_ONLY_OPERATION`, task Android unica (`singleTask`), installazione Windows in `C:\Program Files\MyRoutines` | #131–#136 | 29 |
 | - | Windows: struttura dei messaggi Win32 resa pubblica per le scorciatoie globali; Impostazioni a categorie con sottomenu (alpha.7) | #137, #138 | 29 |
 | 24 | Checklist standalone (spec §3): sezione indipendente dagli impegni, con voci e stato di completamento (`standalone_checklist`) | #141 | 31 |
-| 25 | Luoghi e spostamenti (spec §3): `place` e spostamenti tipici con durate, selettore luogo e luogo successivo nell'editor attività, schermata dedicata | #141 | 32 |
+| 25 | Luoghi e spostamenti (spec §3): `place` e spostamenti tipici con durate, selettore luogo e luogo successivo nell'editor attività, schermata dedicata. Parziale: la scelta nell'editor non si salva e gli spostamenti non si creano dall'interfaccia (T0.7) | #141 | 32 |
 | - | Windows e GUI (0.2.0-alpha.1): istanza unica con ripristino della finestra, scorciatoie di tastiera di nuovo funzionanti (Ctrl+K, Ctrl+Z, Ctrl+N, Ctrl+/, Ctrl+1…9), pulsante Sincronizza nella barra laterale; correzione dell'editor attività | #141 | 32 |
 | - | Correzioni (0.2.0-alpha.2): accenti ripristinati nelle risorse Android e desktop (doppia codifica), scorrimento del dettaglio attività nella sezione Luogo; CI con heap Gradle a 4 GB | #142, #143 | 32 |
 | - | Cestino (ADR 0014): vista in Impostazioni, Ripristina, Elimina definitivamente e Svuota cestino, conservazione 30 giorni, marcatore sincronizzato `purged_row` | #146 | 33 |
@@ -88,7 +88,7 @@ Questo file descrive il prodotto e le verifiche su `main` più il lavoro in cors
 | - | Android e sync (A6-A7): riquadri Sincronizza e Attività, sync in background solo Wi-Fi | #154, #155 | 33 |
 | - | Tema programmato (A8) e correzione dei test del calendario (A9) | #156, #157 | 33 |
 | - | B3 parte 1, incompleta: `TaskDurationLearner` e chiavi per "Proponi ogni mattina" su `main`, ma senza interfaccia né test (completamento: T0.6 del piano). ADR 0017 e 0018 solo come proposte | #158, #159 | 33 |
-| - | Codifica dei file (T0.1): BOM e doppia codifica rimossi, `RepositoryEncodingTest` li blocca; `gradle.properties` di nuovo letto per intero; test degli obiettivi di nuovo compilabili | PR T0.1, da unire | 33 |
+| - | Codifica dei file (T0.1): BOM e doppia codifica rimossi, `RepositoryEncodingTest` li blocca; `gradle.properties` di nuovo letto per intero; test degli obiettivi di nuovo compilabili | #161 | 33 |
 
 ## Da fare
 
