@@ -13,4 +13,10 @@ class BackgroundNetworkTest {
     fun wifiOnlyWaitsForUnmetered() {
         assertEquals(BackgroundNetwork.UNMETERED, backgroundNetwork(true))
     }
+
+    @Test
+    fun aWaitingJobIsReplacedOnlyWhenTheNetworkChanges() {
+        assertEquals(PendingJob.REPLACE, pendingJob(networkChanged = true))
+        assertEquals(PendingJob.KEEP, pendingJob(networkChanged = false))
+    }
 }

@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-03 11:54 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
+Ultimo aggiornamento: 2026-12-03 11:56 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Le istruzioni sono pensate per essere eseguite senza altro contesto che il repository. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -8,10 +8,24 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 - Ordine: T0.4, T0.5, T0.6; poi una PR di soli documenti con le direttive di implementazione per B4, B5, B6, B2, B7 e il debito tecnico (fatta, cartella `docs/piano/`; B3 con l'IA esclusa); poi le funzioni: B4 (progetti in modulo), B5 (campi attività), B6 (Inbox verso altri tipi), B2 (Google Tasks), B3 parte 2 (IA), B7 (registro più ricco), debito tecnico.
 - ADR 0014 (Cestino) e 0015 (backup su Drive): accettati, coerenti con il codice su `main` (nell'ADR 0015 corretta la frequenza della copia automatica: all'avvio se l'ultima ha più di 20 ore).
-- ADR 0017 (Planner con IA): accettato come quadro di regole per la parte 2 (modelli gratuiti, 200 richieste al giorno, chiave locale, consenso, proposte da confermare). La parte 1 NON è completa: vedi T0.6. La parte 2 non parte finché non è verificato che OpenRouter sia gratuito senza carta.
+- ADR 0017 (Planner con IA): accettato come quadro di regole per la parte 2 (modelli gratuiti, 200 richieste al giorno, chiave locale, consenso, proposte da confermare). La parte 1 è completa dal 2026-12-03 (T0.6). La parte 2 non parte finché non è verificato che OpenRouter sia gratuito senza carta.
 - Ordine dal 2026-12-03 (Matteo): T0.7, T0.8, T0.9, poi B4 in due PR (prima il taglio dei legami dalle attività verso i progetti, poi il modulo), poi B5 e il resto. Matteo ha approvato l'ADR 0018 con la strada A.
 - La pre-release la pubblica solo Matteo. `0.2.0-alpha.3` per ora è saltata (decisione di Matteo del 2026-12-03): le funzioni non aspettano la release.
 - Decisioni di prodotto S1-S15 (2026-12-01): nella [mappa di implementazione](requirements/implementation-map-v0.3.md).
+
+## Cosa resta da implementare, in ordine
+
+Solo i passaggi; i dettagli sono nel punto indicato e nei file di `piano/`. Ogni passaggio è una PR.
+
+1. B4, PR 1: interfacce `ProjectCatalog`, `MilestoneSource`, `ProjectTemplateStore`, tipi comuni e selettore colore in `feature/tasks` (T1, passi 1 e 2).
+2. B4, PR 2: modulo `shared/feature/projects`, spostamento di file e test, Koin, eccezione nell'ADR 0002 (T1, passi da 3 a 6).
+3. B5: ADR dei campi attività da approvare; poi migrazione, dominio, dati e sync, Planner, interfaccia (T2).
+4. B6: tipi e repository, shell, editor precompilati, suggerimenti locali (T3).
+5. B2: ADR 0016 da approvare; Tasks API e scope abilitati da Matteo; poi schema, regola senza durata, accesso, sync, Android, impostazioni (T4).
+6. B7: ADR di attribuzione da approvare; poi schema, dati, interfaccia, statistiche, import ed export (T6).
+7. Debito tecnico: test di `TimerViewModel` e `TasksViewModel`, divisione di `TasksViewModel` e `GoalEvaluator` (T7).
+
+Fuori da questa sequenza: B3 parte 2 con l'IA (T5), non pianificata nel dettaglio; release (R1), solo su richiesta di Matteo; Fase 3.
 
 ## Fatti da conoscere prima di lavorare
 
@@ -121,7 +135,7 @@ ADR 0014 e 0015 accettati; 0017 accettato come quadro con parte 1 incompleta; no
 
 #### T0.9 Sync solo Wi-Fi: il lavoro una tantum già in coda tiene il vecchio vincolo
 
-**Stato:** [ ] da fare (trovato verificando T0.5, 2026-12-03; non provato su dispositivo)
+**Stato:** [x] (2026-12-03 11:56, Claude, PR di T0.9; non provato su dispositivo). Differenza rispetto ai passi: si sostituisce il lavoro a ogni cambio di preferenza, anche con la coda vuota, perché anche un lavoro di solo scaricamento avrebbe tenuto il vincolo vecchio.
 
 **Difetto (dal codice).** In `shared/sync/src/androidMain/.../sync/background/SyncScheduler.kt` e `CalendarScheduler.kt`, quando cambia `sync.wifi_only` si richiama `scheduleNow()`, che usa `ExistingWorkPolicy.KEEP`: un lavoro "now" già in attesa resta con il vincolo di rete precedente. Il periodico usa `UPDATE` ed è a posto.
 
@@ -317,7 +331,7 @@ Fermati per l'approvazione. Matteo deve abilitare la Tasks API nel progetto Goog
 2. Test di `TasksViewModel` per i casi principali (filtri, selezione, azioni in blocco, viste salvate).
 3. Dividi `TasksViewModel.kt` (585 righe) in tre classi con responsabilità separate: filtri e viste, selezione, azioni in blocco (esistono già `TaskBatchRunner.kt` e `TaskSelectionBar.kt`: riusa). Non cambiare i comportamenti: i test del punto 2 devono restare verdi prima e dopo.
 4. `GoalEvaluator.kt` (602 righe): estrai un file per tipo di obiettivo solo se i test esistenti restano verdi e non servono nuove astrazioni.
-5. Aggiorna `docs/debito-tecnico.md` togliendo le voci chiuse.
+5. Aggiorna la sezione "Debito tecnico" di questo piano togliendo le voci chiuse.
 
 **Verifiche.** `desktopTest` di tasks, timer e goals, `KoinGraphTest`, spotless.
 
@@ -339,10 +353,7 @@ Voci note, da trattare in T7 o quando si tocca il codice interessato:
 - `TasksViewModel.kt` (585 righe): filtri, selezione e azioni in blocco insieme; senza test.
 - `TimerViewModel.kt` (388 righe): senza test.
 - `GoalEvaluator.kt` (602 righe): oltre il limite pratico di 600.
-- Codec delle dipendenze delle attività: verifica con `grep -rn "Codec\|codec" shared/feature/tasks/src/commonMain` se esistono ancora formati legacy; se non ne trovi, togli la voce e scrivilo nel registro.
 - Due ADR con numero 0005 (non rinumerati, si citano per nome intero).
-- Test dei tre file del calendario sistemati con la task A9 (#157): ricontrolla che `:shared:sync:desktopTest` sia verde.
-- 57 `TODO`/`FIXME` nel codice (`grep -rn "TODO\|FIXME" --include=*.kt shared apps`): valuta quali sono ancora vivi.
 
 ## A carico di Matteo
 

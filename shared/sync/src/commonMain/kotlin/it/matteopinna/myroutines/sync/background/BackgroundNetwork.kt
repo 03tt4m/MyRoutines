@@ -12,6 +12,20 @@ enum class BackgroundNetwork {
     UNMETERED,
 }
 
+/** What to do with a one-time job already waiting when the same job is asked again. */
+enum class PendingJob {
+    KEEP,
+
+    /** Drop the waiting job and enqueue the new one. */
+    REPLACE,
+}
+
+/**
+ * A waiting job keeps the network it was enqueued with, so after the preference changes it must be
+ * replaced; otherwise it is kept, and repeated requests do not push it further away.
+ */
+fun pendingJob(networkChanged: Boolean): PendingJob = if (networkChanged) PendingJob.REPLACE else PendingJob.KEEP
+
 /** The network a background job should wait for, given the "Wi-Fi only" preference. */
 fun backgroundNetwork(wifiOnly: Boolean): BackgroundNetwork =
     if (wifiOnly) BackgroundNetwork.UNMETERED else BackgroundNetwork.ANY

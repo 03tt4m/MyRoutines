@@ -124,12 +124,6 @@ Solo dopo il punto 2 verde. Stesso package, nessun nuovo ViewModel Koin:
 
 Sposta, senza cambiare firme pubbliche: `evaluateCompound` in `CompoundEvaluator.kt`, `evaluateOutcome` in `OutcomeEvaluator.kt`, `forecast` e `risk` in `GoalForecast.kt`, tutte `internal`. I test di `shared/feature/goals` restano identici e verdi.
 
-## 5. Voci da chiudere nella tabella del debito di PIANO.md
-
-- Codec delle dipendenze: `grep -rniI "legacy" shared/feature/tasks/src/commonMain` non trova formati vecchi; il codec rimasto è quello in uso (ADR 0012). Togli la voce.
-- "57 TODO/FIXME": le occorrenze sono il nome dello stato `TaskState.TODO` e stringhe collegate; non risultano commenti TODO o FIXME. Ricontrolla con `grep -rnE "//.*(TODO|FIXME)" --include=*.kt shared apps` e togli la voce.
-- Test del calendario (#157): `:shared:sync:desktopTest` è verde al 2026-12-03 (82 test). Togli la voce.
-
 ## Controlli
 
 `./gradlew spotlessApply desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable --max-workers=2`, con `KoinGraphTest` compreso.

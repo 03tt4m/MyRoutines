@@ -1,10 +1,10 @@
 # Mappa di implementazione rispetto alla specifica v0.3
 
-Aggiornata: 2026-12-03 11:30 (Europe/Rome), Claude. Riferimento di codice: `main` a `6746cba` (database 33, ultima migrazione `32.sqm`). Le PR fino alla #159 risultano integrate; l'elenco è in `docs/STATO.md`.
+Aggiornata: 2026-12-03 11:56 (Europe/Rome), Claude. Riferimento di codice: `main` a `17b67d8` (database 33, ultima migrazione `32.sqm`). Le PR fino alla #166 risultano integrate; l'elenco è in `docs/STATO.md`.
 
 ## Come leggere questo documento
 
-La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operative comuni sono in `CLAUDE.md`; la mappa non le duplica. Un requisito descritto non è automaticamente implementato o validato. Per le decisioni vigenti valgono codice, ADR, stato su main e verifiche registrate.
+La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operative comuni sono in `docs/REGOLE.md`; la mappa non le duplica. Un requisito descritto non è automaticamente implementato o validato. Per le decisioni vigenti valgono codice, ADR, stato su main e verifiche registrate.
 
 ## Copertura sintetica
 
@@ -32,7 +32,7 @@ Verificate leggendo il codice il 2026-12-03. Sono lavoro da pianificare, non dif
 - §2 Inbox: la conversione porta solo ad Attività; mancano gli altri tipi e i suggerimenti di classificazione (B6).
 - §3 Attività: mancano date di inizio e preferita, stime minima e massima, attività opportunistiche e difficoltà (B5); stati personalizzati sostituiti dai campi personalizzati (decisione S14). Cestino, completamento configurabile del padre e conversione tra sottoattività e attività sono su `main`.
 - §5 Registro: mancano quantità, qualità, energia, attribuzione a più elementi e import CSV/JSON (B7).
-- §7 Planner: stile e pesi del punteggio sono su `main` (A2). L'apprendimento delle durate reali e "proponi ogni mattina" hanno solo la logica, non l'interfaccia (T0.6); l'IA non c'è (B3 parte 2).
+- §7 Planner: stile e pesi del punteggio sono su `main` (A2). La durata appresa e "proponi ogni mattina" si usano dall'interfaccia (#164); l'IA non c'è (B3 parte 2).
 - §12 Impostazioni: solo italiano; mancano feature flag, export della configurazione, precedenze per modulo/categoria/progetto, controlli della sync per rete.
 - §14 Integrazioni: Google Tasks (B2).
 - §19 Sicurezza: mancano blocco app con PIN o biometria e Privacy Center.
@@ -43,7 +43,7 @@ Verificate leggendo il codice il 2026-12-03. Sono lavoro da pianificare, non dif
 ## Scostamenti o decisioni già implementate da preservare
 
 - **Sync e merge per riga:** l'ADR 0007 e lo step 21 su main adottano documenti/righe interi con merge last-write-wins e conservazione della versione perdente in `sync_conflict`. La sezione 17 della v0.3 elenca merge task consapevole dei campi, merge note e checklist per elemento come direzione di prodotto, ma non autorizza una sostituzione silenziosa dell'ADR. Preservare l'implementazione attuale; una modifica richiede progetto di compatibilità, test/recupero e nuovo ADR approvato.
-- **Versioni minime piattaforma:** `CLAUDE.md` dichiara Android 15+ e Windows 10+. La v0.3 mantiene le versioni minime come gate tecnico da validare; trattare questi valori come target del repository, non come prova che ogni comportamento sia stato verificato su quei sistemi.
+- **Versioni minime piattaforma:** `docs/REGOLE.md` dichiara Android 15+ e Windows 10+. La v0.3 mantiene le versioni minime come gate tecnico da validare; trattare questi valori come target del repository, non come prova che ogni comportamento sia stato verificato su quei sistemi.
 - **Step differiti:** le funzioni segnate come rimandate in `docs/STATO.md` e ADR 0006/0007 restano differite; non trasformare elenchi ampi della specifica in lavoro automatico senza un task con criteri di accettazione e dipendenze.
 
 ## Verifiche locali e artefatti di prova

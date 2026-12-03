@@ -61,7 +61,7 @@ class SyncScheduler(
                     constraints = buildConstraints(wifiOnly)
                     if (coordinator.status.value.account != null) {
                         schedulePeriodic()
-                        scheduleNow()
+                        scheduleNow(networkChanged = true)
                     }
                 }
         }
@@ -76,14 +76,19 @@ class SyncScheduler(
         work.enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
-    private fun scheduleNow() {
+    private fun scheduleNow(networkChanged: Boolean = false) {
         val request =
             OneTimeWorkRequestBuilder<SyncWorker>()
                 .setConstraints(constraints)
                 .setInitialDelay(NOW_DELAY_SECONDS, TimeUnit.SECONDS)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_MINUTES, TimeUnit.MINUTES)
                 .build()
-        work.enqueueUniqueWork(NOW, ExistingWorkPolicy.KEEP, request)
+        val policy =
+            when (pendingJob(networkChanged)) {
+                PendingJob.KEEP -> ExistingWorkPolicy.KEEP
+                PendingJob.REPLACE -> ExistingWorkPolicy.REPLACE
+            }
+        work.enqueueUniqueWork(NOW, policy, request)
     }
 
     private fun cancelAll() {
