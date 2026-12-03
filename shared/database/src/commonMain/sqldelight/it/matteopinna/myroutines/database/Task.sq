@@ -1,10 +1,10 @@
-﻿-- Tasks and nested subtasks (spec Â§3). Dates are local calendar days (ISO yyyy-MM-dd):
+-- Tasks and nested subtasks (spec §3). Dates are local calendar days (ISO yyyy-MM-dd):
 -- a deadline is a day, not an instant, and must not move when the time zone changes.
--- tier (spec Â§7): ESSENTIAL is protected by the Planner, OPTIONAL is the first to go, TARGET in between.
+-- tier (spec §7): ESSENTIAL is protected by the Planner, OPTIONAL is the first to go, TARGET in between.
 -- recurrence_id and occurrence_date (step 13): the series the task is one occurrence of, and the day of that
--- occurrence. original_due_date: the deadline before the first rescheduling, kept for history (spec Â§3 Overdue).
--- context and energy (spec Â§3 Context/energy): optional, names of WorkContext and Energy in shared/core.
--- milestone_id (spec Â§3 Projects): a milestone of the task's project, NULL when none.
+-- occurrence. original_due_date: the deadline before the first rescheduling, kept for history (spec §3 Overdue).
+-- context and energy (spec §3 Context/energy): optional, names of WorkContext and Energy in shared/core.
+-- milestone_id (spec §3 Projects): a milestone of the task's project, NULL when none.
 CREATE TABLE task (
     id TEXT NOT NULL PRIMARY KEY,
     parent_id TEXT REFERENCES task(id),
@@ -192,7 +192,7 @@ UPDATE task SET recurrence_id = :recurrenceId, occurrence_date = :occurrenceDate
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
--- Moves a deadline and remembers the first one (spec Â§3 Overdue: preserve the original deadline).
+-- Moves a deadline and remembers the first one (spec §3 Overdue: preserve the original deadline).
 reschedule:
 UPDATE task SET original_due_date = coalesce(original_due_date, due_date), due_date = :dueDate,
     planned_date = :plannedDate, updated_at = :updatedAt, version = version + 1

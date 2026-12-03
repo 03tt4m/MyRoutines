@@ -1,4 +1,4 @@
-﻿package it.matteopinna.myroutines.feature.tasks.presentation.editor
+package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

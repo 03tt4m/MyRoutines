@@ -1,4 +1,4 @@
-﻿package it.matteopinna.myroutines.app.shell
+package it.matteopinna.myroutines.app.shell
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
