@@ -1,14 +1,14 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-03 10:50 (Europe/Rome), Claude: punto T0.4 del piano (manuale d'uso). Codice incluso: `main` a `1ac4292`, PR fino alla #161; la PR di T0.4 cambia solo documenti. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
+Aggiornato: 2026-12-03 10:53 (Europe/Rome), Claude: punto T0.5 del piano (verifica del test di A7). Codice incluso: `main` a `1ac4292`, PR fino alla #161; la PR di T0.4 cambia solo documenti. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
 
 Questo file descrive il prodotto e le verifiche su `main` più il lavoro in corso, e si aggiorna nella stessa PR di ogni lavoro (REGOLE.md §7). Le attività concluse, con autore, data e ora, sono in `docs/REGISTRO_ATTIVITA.md`; le prossime cose da fare in `docs/PIANO.md`.
 
 ## In corso
 
-- **Chi e dove:** Claude su `claude/project-thread-vtnxah`, T0.4 (solo documenti); PR in attesa del merge di Matteo.
-- **Prossimo punto:** T0.5 di `docs/PIANO.md`, dopo il merge e l'ok di Matteo.
-- **Passaggio di consegne:** la pre-release alpha.3 è saltata per ora. B4 (progetti in modulo) ha un ADR 0018 non su `main` e non approvato. Difetti trovati scrivendo il manuale: la scelta del luogo nell'editor non si salva e non si creano spostamenti (T0.7), impaginazione dell'elenco checklist (T0.8).
+- **Chi e dove:** Claude su `claude/project-thread-vtnxah`, T0.5 (solo documenti): test di A7 già presente e verificato.
+- **Prossimo punto:** T0.6 di `docs/PIANO.md`, dopo il merge e l'ok di Matteo.
+- **Passaggio di consegne:** la pre-release alpha.3 è saltata per ora. B4 (progetti in modulo) ha un ADR 0018 non su `main` e non approvato. Difetti trovati scrivendo il manuale: la scelta del luogo nell'editor non si salva e non si creano spostamenti (T0.7), impaginazione dell'elenco checklist (T0.8). Verificando T0.5: il lavoro Android una tantum in coda non prende il nuovo vincolo Wi-Fi (T0.9).
 
 ## Fatto (su main)
 
