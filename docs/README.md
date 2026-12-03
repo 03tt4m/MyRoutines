@@ -29,3 +29,5 @@ Indice dei documenti. Le regole sono in un unico file: [REGOLE.md](REGOLE.md). `
 Nella radice: `CHANGELOG.md` (storico delle release, aggiornato a ogni release) e `changelog.d/` (un frammento per ogni PR con novità per l'utente, uniti al rilascio).
 
 La specifica v0.2 e gli altri documenti rimossi si ritrovano nella storia di Git (vedi la PR di riordino della documentazione).
+
+Direttive di esecuzione dei punti più grandi del piano: cartella `piano/`, richiamata da [PIANO.md](PIANO.md).
