@@ -82,7 +82,7 @@ Non creare repository secrets per Actions. Quando prepari una release firmata, i
 
 ### 1.6 Pubblicazione
 
-La compilazione e la verifica dei pacchetti avvengono sul PC Windows. Dopo il commit e il push della task di release, crea la GitHub Release manualmente e allega APK, MSI, archivio portabile, note e checksum. Dettagli e gate: `docs/WORKFLOW_LOCALE.md` e `docs/release.md`.
+La compilazione e la verifica dei pacchetti avvengono sul PC Windows. Dopo il commit e il push della task di release, crea la GitHub Release manualmente e allega APK, MSI, archivio portabile, note e checksum. Dettagli e gate: `docs/REGOLE.md` §6 e `docs/release.md`.
 
 Installazione: APK sul telefono (consenti origini sconosciute); MSI su Windows, SmartScreen mostra un avviso perché l'MSI non è firmato ("Ulteriori informazioni", "Esegui comunque").
 

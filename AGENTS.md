@@ -1,5 +1,3 @@
 # Regole per gli agenti
 
-Leggi per intero `CLAUDE.md` prima di lavorare: contiene le regole comuni di progetto. Usa [l'indice della documentazione](docs/README.md) per trovare lo stato, i requisiti e le guide. I dettagli specifici del PC sono nel file locale `docs/WORKFLOW_LOCALE.md`.
-
-Nel clone Windows condiviso scrive un solo agente alla volta. Prima di iniziare controlla `git status --short --branch` e `.lavoro-corrente.md`; conserva tutte le modifiche preesistenti. Aggiorna il promemoria durante il lavoro e dichiara il passaggio di consegne all'altro agente.
+Tutte le regole sono in un unico file: **[docs/REGOLE.md](docs/REGOLE.md)**. Leggilo per intero prima di fare qualunque cosa e segui la procedura in ordine (sezione 1). Questo file contiene solo il rimando e non va esteso: ogni regola nuova si scrive in `docs/REGOLE.md`.
