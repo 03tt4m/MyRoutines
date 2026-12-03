@@ -142,7 +142,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 
 ### 4.12 Checklist e luoghi (manuale §4.11 e §4.12)
 - [ ] Checklist: titolo e campo del nome nell'elenco sono usabili su Android e Windows (T0.8); crea una checklist, aggiungi voci, spunta, elimina.
-- [ ] Luoghi: aggiungi ed elimina un luogo. Nell'editor di un'attività scegli un luogo, chiudi e riapri: oggi atteso che non resti (T0.7).
+- [ ] Luoghi: aggiungi, modifica ed elimina un luogo; aggiungi ed elimina uno spostamento; nell'editor scegli Luogo e Luogo successivo, chiudi e riapri (restano), rimetti Nessuno; eliminando un luogo l'attività resta senza (A e W, e sull'altro dispositivo dopo la sync).
 
 ## 5. Strumenti
 

@@ -1,6 +1,6 @@
 # B4: Progetti in un modulo separato
 
-Direttive per T1 di [PIANO.md](../PIANO.md). Presupposto: [ADR 0018](../adr/0018-projects-module.md) approvato con l'alternativa A. Verificato sul codice di `main` il 2026-12-03.
+Direttive per T1 di [PIANO.md](../PIANO.md). [ADR 0018](../adr/0018-projects-module.md) approvato con l'alternativa A. Due PR: PR 1 = passi 1 e 2; PR 2 = passi da 3 a 6. Verificato sul codice di `main` il 2026-12-03.
 
 Percorsi usati sotto:
 - `T` = `shared/feature/tasks/src/commonMain/kotlin/it/matteopinna/myroutines/feature/tasks`

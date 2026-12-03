@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-03 11:19 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
+Ultimo aggiornamento: 2026-12-03 11:44 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Le istruzioni sono pensate per essere eseguite senza altro contesto che il repository. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -9,6 +9,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 - Ordine: T0.4, T0.5, T0.6; poi una PR di soli documenti con le direttive di implementazione per B4, B5, B6, B2, B7 e il debito tecnico (fatta, cartella `docs/piano/`; B3 con l'IA esclusa); poi le funzioni: B4 (progetti in modulo), B5 (campi attività), B6 (Inbox verso altri tipi), B2 (Google Tasks), B3 parte 2 (IA), B7 (registro più ricco), debito tecnico.
 - ADR 0014 (Cestino) e 0015 (backup su Drive): accettati, coerenti con il codice su `main` (nell'ADR 0015 corretta la frequenza della copia automatica: all'avvio se l'ultima ha più di 20 ore).
 - ADR 0017 (Planner con IA): accettato come quadro di regole per la parte 2 (modelli gratuiti, 200 richieste al giorno, chiave locale, consenso, proposte da confermare). La parte 1 NON è completa: vedi T0.6. La parte 2 non parte finché non è verificato che OpenRouter sia gratuito senza carta.
+- Ordine dal 2026-12-03 (Matteo): T0.7, T0.8, T0.9, poi B4 in due PR (prima il taglio dei legami dalle attività verso i progetti, poi il modulo), poi B5 e il resto. Matteo ha approvato l'ADR 0018 con la strada A.
 - La pre-release la pubblica solo Matteo. `0.2.0-alpha.3` per ora è saltata (decisione di Matteo del 2026-12-03): le funzioni non aspettano la release.
 - Decisioni di prodotto S1-S15 (2026-12-01): nella [mappa di implementazione](requirements/implementation-map-v0.3.md).
 
@@ -100,7 +101,7 @@ ADR 0014 e 0015 accettati; 0017 accettato come quadro con parte 1 incompleta; no
 
 #### T0.7 Luoghi: la scelta nell'editor non si salva
 
-**Stato:** [ ] da fare (trovato scrivendo il manuale, 2026-12-03; da confermare con Matteo la posizione nell'ordine)
+**Stato:** [x] (2026-12-03 11:44, Claude, PR di T0.7)
 
 **Difetto (dal codice).** In `shared/feature/tasks/.../data/SqlTaskRepository.kt` `updateDetails` passa `placeId = null` e `nextPlaceId = null`, la creazione passa `place_id = null` e `next_place_id = null`, e il mapper `toDomain` non legge le due colonne: la scelta fatta in `PlaceSelector` si perde. In `PlacesScreen.kt` non c'è un modulo per creare spostamenti (`PlaceViewModel.saveMovement` non è chiamato da nessuna schermata) né per modificare un luogo. In `PlaceSelector.kt` non si può tornare a Nessuno, e il cestino accanto al luogo scelto elimina il luogo, non l'assegnazione.
 
@@ -144,7 +145,7 @@ Motivo per farla, quando servirà: Dopo `0.2.0-alpha.2` sono arrivati Cestino, b
 
 #### T1. B4: Progetti in un modulo separato
 
-**Direttive di esecuzione:** [piano/B4-progetti.md](piano/B4-progetti.md). Il controllo del codice mostra dipendenze nei due sensi: l'[ADR 0018](adr/0018-projects-module.md), riscritto e da approvare, propone che `projects` dipenda da `tasks` (eccezione all'ADR 0002). Con l'approvazione, il criterio qui sotto "nessun modulo feature dipende da un altro" vale con questa sola eccezione, e i passi del file sostituiscono quelli elencati qui.
+**Direttive di esecuzione:** [piano/B4-progetti.md](piano/B4-progetti.md). Si esegue in due PR: la prima con i passi 1 e 2, la seconda con i passi da 3 a 6. Il controllo del codice mostra dipendenze nei due sensi: l'[ADR 0018](adr/0018-projects-module.md), riscritto e da approvare, propone che `projects` dipenda da `tasks` (eccezione all'ADR 0002). Con l'approvazione, il criterio qui sotto "nessun modulo feature dipende da un altro" vale con questa sola eccezione, e i passi del file sostituiscono quelli elencati qui.
 
 **Stato:** [ ] da fare
 

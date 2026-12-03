@@ -1,14 +1,14 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-03 11:19 (Europe/Rome), Claude: direttive di implementazione per B4, B5, B6, B2, B7 e debito tecnico (solo documenti). Codice incluso: `main` a `6b093a8`, PR fino alla #164. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
+Aggiornato: 2026-12-03 11:44 (Europe/Rome), Claude: punto T0.7 (luoghi) e approvazione dell'ADR 0018. Codice incluso: `main` a `f12b2c1`, PR fino alla #165. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
 
 Questo file descrive il prodotto e le verifiche su `main` più il lavoro in corso, e si aggiorna nella stessa PR di ogni lavoro (REGOLE.md §7). Le attività concluse, con autore, data e ora, sono in `docs/REGISTRO_ATTIVITA.md`; le prossime cose da fare in `docs/PIANO.md`.
 
 ## In corso
 
-- **Chi e dove:** Claude su `claude/project-thread-vtnxah`, direttive di implementazione (solo documenti); PR in attesa del merge di Matteo.
-- **Prossimo punto:** B4, dopo che Matteo ha approvato l'ADR 0018 (alternativa A o B). T0.7, T0.8 e T0.9 aspettano che Matteo ne decida l'ordine.
-- **Passaggio di consegne:** la pre-release alpha.3 è saltata per ora. L'ADR 0018 riscritto sostituisce la bozza del branch `feat/b4-projects-module`. Le regole dell'API Google Tasks vanno verificate quando si scrive l'ADR 0016.
+- **Chi e dove:** Claude su `claude/project-thread-vtnxah`, T0.7; PR in attesa del merge di Matteo.
+- **Prossimo punto:** T0.8, poi T0.9, poi B4 in due PR.
+- **Passaggio di consegne:** la pre-release alpha.3 è saltata per ora. ADR 0018 accettato con la strada A. Le regole dell'API Google Tasks vanno verificate quando si scrive l'ADR 0016.
 
 ## Fatto (su main)
 
@@ -79,7 +79,7 @@ Questo file descrive il prodotto e le verifiche su `main` più il lavoro in cors
 | - | Accesso Google e installazione (alpha.4–alpha.6): login Windows con audience del client Web e redirect loopback su porta fissa, messaggio chiaro per `ADMIN_ONLY_OPERATION`, task Android unica (`singleTask`), installazione Windows in `C:\Program Files\MyRoutines` | #131–#136 | 29 |
 | - | Windows: struttura dei messaggi Win32 resa pubblica per le scorciatoie globali; Impostazioni a categorie con sottomenu (alpha.7) | #137, #138 | 29 |
 | 24 | Checklist standalone (spec §3): sezione indipendente dagli impegni, con voci e stato di completamento (`standalone_checklist`) | #141 | 31 |
-| 25 | Luoghi e spostamenti (spec §3): `place` e spostamenti tipici con durate, selettore luogo e luogo successivo nell'editor attività, schermata dedicata. Parziale: la scelta nell'editor non si salva e gli spostamenti non si creano dall'interfaccia (T0.7) | #141 | 32 |
+| 25 | Luoghi e spostamenti (spec §3): `place` e spostamenti tipici con durate, selettore luogo e luogo successivo nell'editor attività, schermata dedicata. Scelta salvata, modifica dei luoghi e creazione degli spostamenti con T0.7 | #141 | 32 |
 | - | Windows e GUI (0.2.0-alpha.1): istanza unica con ripristino della finestra, scorciatoie di tastiera di nuovo funzionanti (Ctrl+K, Ctrl+Z, Ctrl+N, Ctrl+/, Ctrl+1…9), pulsante Sincronizza nella barra laterale; correzione dell'editor attività | #141 | 32 |
 | - | Correzioni (0.2.0-alpha.2): accenti ripristinati nelle risorse Android e desktop (doppia codifica), scorrimento del dettaglio attività nella sezione Luogo; CI con heap Gradle a 4 GB | #142, #143 | 32 |
 | - | Cestino (ADR 0014): vista in Impostazioni, Ripristina, Elimina definitivamente e Svuota cestino, conservazione 30 giorni, marcatore sincronizzato `purged_row` | #146 | 33 |
@@ -87,7 +87,7 @@ Questo file descrive il prodotto e le verifiche su `main` più il lavoro in cors
 | - | Attività, rifiniture (A1-A5): dall'Inbox si apre l'attività da completare, stile del punteggio del Planner, conversione tra sottoattività e attività, completamento del padre configurabile, motivo del cambio stato | #149-#153 | 33 |
 | - | Android e sync (A6-A7): riquadri Sincronizza e Attività, sync in background solo Wi-Fi | #154, #155 | 33 |
 | - | Tema programmato (A8) e correzione dei test del calendario (A9) | #156, #157 | 33 |
-| - | B3 parte 1: durata abituale suggerita nell'editor (`TaskDurationLearner`) e "Proponi il piano ogni mattina" in Impostazioni > Planner, con test (T0.6). ADR 0017 e 0018 solo come proposte | #158, #159, #164 | 33 |
+| - | B3 parte 1: durata abituale suggerita nell'editor (`TaskDurationLearner`) e "Proponi il piano ogni mattina" in Impostazioni > Planner, con test (T0.6). ADR 0018 accettato | #158, #159, #164 | 33 |
 | - | Codifica dei file (T0.1): BOM e doppia codifica rimossi, `RepositoryEncodingTest` li blocca; `gradle.properties` di nuovo letto per intero; test degli obiettivi di nuovo compilabili | #161 | 33 |
 
 ## Da fare
