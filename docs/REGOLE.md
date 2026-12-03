@@ -37,14 +37,14 @@ Per le task piccole i passi restano gli stessi, ma ognuno può essere breve.
 - **Dati.** Nuove tabelle con ID UUID v7 e timestamp UTC in millisecondi; soft delete dove serve. Una migrazione per task, senza accorpare cambi di schema non correlati. Ogni modifica a sync, schema, sicurezza, architettura o dipendenze principali richiede una valutazione esplicita di compatibilità (versioni precedenti, backup, payload di sync).
 - **Dipendenze.** Nessuna nuova libreria senza chiedere.
 - **UI.** Segui [design/linee-guida-stile.md](design/linee-guida-stile.md): icone Material Rounded, niente emoji, testi in italiano parlato nelle risorse `strings.xml` del modulo.
-- **Codifica dei file.** Tutti i file di testo sono UTF-8 senza BOM, con fine riga LF. Non salvare file con PowerShell (`Out-File`, `>`, `Set-Content` senza codifica esplicita): producono UTF-16 o doppia codifica e Git li tratta come binari. Prima del commit controlla `git diff --stat`: un file di testo mostrato come "Bin" è un errore.
+- **Codifica dei file.** Tutti i file di testo sono UTF-8 senza BOM, con fine riga LF. Non salvare file con PowerShell (`Out-File`, `>`, `Set-Content` senza codifica esplicita): producono UTF-16 o doppia codifica e Git li tratta come binari. Prima del commit controlla `git diff --stat`: un file di testo mostrato come "Bin" è un errore. Un test automatico (punto T0.1 di [PIANO.md](PIANO.md)) fa fallire la build se un file ha BOM, UTF-16 o doppia codifica; finché non esiste, il controllo è a mano.
 - **Segreti.** Mai nel repository chiavi, password, token, `local.properties` con credenziali. Restano nell'ambiente locale.
 
 ## 4. Documentazione da aggiornare
 
 | Quando | Cosa |
 |---|---|
-| Cambia qualcosa per chi usa l'app | `docs/manuale.md` nella stessa PR (descrive solo ciò che è su `main` più questa PR) e un frammento in `changelog.d/` |
+| Cambia qualcosa per chi usa l'app | `docs/manuale.md` nella stessa PR (descrive solo ciò che è su `main` più questa PR) e un frammento in `changelog.d/` che descrive solo ciò che l'utente può fare davvero con la PR integrata (mai funzioni parziali o non raggiungibili) |
 | Si prende o cambia una decisione tecnica o di prodotto | ADR in `docs/adr/` |
 | Serve una prova su dispositivo reale, account reale o piattaforma | Voce in `docs/QA-manuale.md` |
 | Cambia la copertura della spec | `docs/requirements/implementation-map-v0.3.md` |
@@ -58,7 +58,8 @@ Non creare un documento nuovo per ogni task: aggiorna quello esistente. Non dupl
 - Una task alla volta, nessun lavoro in parallelo sugli stessi file. Finita una task, aspetta l'ok di Matteo prima della successiva.
 - Non modificare codice che funziona per miglioramenti estetici o architetturali non richiesti.
 - Segnala sempre breaking changes ed effetti collaterali (schema, payload di sync, backup, API tra moduli) nella descrizione della PR.
-- Non dichiarare mai provato a mano ciò che non lo è stato. L'esecuzione dell'app e le prove manuali su dispositivi e installazioni reali spettano a Matteo, salvo sua richiesta esplicita.
+- **Una funzione è finita solo se l'utente la raggiunge dall'interfaccia.** Logica, chiavi e ViewModel senza schermata, interruttore o punto d'ingresso non contano come funzione fatta: nel registro e nello stato vanno scritti come "parziale" e il completamento resta un punto del piano.
+- Non dichiarare mai provato a mano ciò che non lo è stato. L'esecuzione dell'app e le prove manuali su dispositivi e installazioni reali spettano a Matteo, salvo sua richiesta esplicita. Dopo ogni PR di codice Matteo esegue le prove manuali che la riguardano (voci di `docs/QA-manuale.md`) e registra l'esito lì; l'agente nella PR le elenca per nome.
 
 ## 6. Controlli e test
 
