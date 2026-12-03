@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-03 11:30 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
+Ultimo aggiornamento: 2026-12-03 11:41 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Le istruzioni sono pensate per essere eseguite senza altro contesto che il repository. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -27,15 +27,15 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 #### T0.1 Codifica e BOM
 
-**Stato:** [ ] da fare (la parte ADR 0017 è fatta il 2026-12-03, Claude, in questa PR di documentazione)
+**Stato:** [x] (2026-12-03 11:41, Claude, commit `bb0eae5`; ADR 0017 già corretto con la PR #160). Oltre ai file elencati: BOM tolto anche da `gradle.properties`, doppia codifica corretta in `Task.sq` e `SqlTaskRepository.kt`, il nuovo `RepositoryEncodingTest.kt` sostituisce `StringResourcesEncodingTest.kt`. Corretto a parte un test degli obiettivi che su `main` non compilava (commit `4d3bf10`).
 
 **Obiettivo.** Nessun BOM e nessuna doppia codifica nel repository, con un test che lo impedisce.
 
 **Passi.**
 1. Togli i primi tre byte `EF BB BF` da `CHANGELOG.md`, `.github/workflows/release.yml`, `Task.sq`, `TaskEditor.kt`, `PlaceSelector.kt`, `SqlTaskRepository.kt`, `Destination.kt`, `DestinationContent.kt`, `AppModule.kt`, `StandaloneChecklistViewModel.kt`, `StandaloneChecklistDetailScreen.kt`, `StandaloneChecklistScreen.kt`. Da Git Bash: `sed -i '1s/^\xEF\xBB\xBF//' <file>`. Non cambiare altro.
-2. Estendi `shared/app/src/desktopTest/kotlin/it/matteopinna/myroutines/app/resources/StringResourcesEncodingTest.kt` (o aggiungi un test accanto) in modo che scorra `docs/**/*.md`, `changelog.d/*.md`, `*.kt`, `*.sq`, `*.sqm`, `*.kts`, `*.yml`, `*.xml` del repository e fallisca se: il file inizia con BOM o con `FF FE`/`FE FF` (UTF-16); non è UTF-8 valido; contiene i marcatori di doppia codifica "┬", "├", "Ã" seguito da un carattere accentato, "â€". Escludi `build/`, `.gradle/`, `.kotlin/` e il test stesso. Il test trova la radice risalendo fino a `settings.gradle.kts`.
+2. Estendi `shared/app/src/desktopTest/kotlin/it/matteopinna/myroutines/app/resources/StringResourcesEncodingTest.kt` (o aggiungi un test accanto) in modo che scorra `docs/**/*.md`, `changelog.d/*.md`, `*.kt`, `*.sq`, `*.sqm`, `*.kts`, `*.yml`, `*.xml` del repository e fallisca se: il file inizia con BOM o con `FF FE`/`FE FF` (UTF-16); non è UTF-8 valido; contiene i marcatori di doppia codifica U+252C, U+251C, U+00C3 seguito da un carattere accentato, U+00E2 seguito da U+20AC. Escludi `build/`, `.gradle/`, `.kotlin/` e il test stesso. Il test trova la radice risalendo fino a `settings.gradle.kts`.
 
-**Criteri.** `git grep -lI $'\xEF\xBB\xBF'` non trova nulla; il test è verde; con un file di prova che contiene "┬º" il test fallisce (verificalo una volta, poi ripristina).
+**Criteri.** `git grep -lI $'\xEF\xBB\xBF'` non trova nulla; il test è verde; con un file di prova che contiene U+252C seguito da U+00BA il test fallisce (verificalo una volta, poi ripristina).
 
 **Verifiche.** `spotlessCheck`, `:shared:app:desktopTest`, build Android e desktop. Nessun cambio di comportamento; controlla che `release.yml` inizi con `name:`.
 

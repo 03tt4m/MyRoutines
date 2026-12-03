@@ -1,13 +1,13 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-03 11:30 (Europe/Rome), Claude: riordino della documentazione (regole in un solo file, piano delle prossime cose), decisioni sugli ADR 0014, 0015 e 0017. Codice incluso: `main` a `6746cba`, PR fino alla #159. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
+Aggiornato: 2026-12-03 11:41 (Europe/Rome), Claude: punto T0.1 del piano (BOM e doppia codifica rimossi, test che li blocca) e correzione del modulo di test degli obiettivi. Codice incluso: `main` a `48d92ce`, PR fino alla #160, più la PR di T0.1 in attesa del merge. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
 
 Questo file descrive il prodotto e le verifiche su `main` più il lavoro in corso, e si aggiorna nella stessa PR di ogni lavoro (REGOLE.md §7). Le attività concluse, con autore, data e ora, sono in `docs/REGISTRO_ATTIVITA.md`; le prossime cose da fare in `docs/PIANO.md`.
 
 ## In corso
 
-- **Chi e dove:** nessun lavoro di codice aperto. Clone libero. L'ultimo intervento è il riordino della documentazione (branch `claude/project-thread-dd1p8s`, PR in attesa del merge di Matteo).
-- **Prossimo punto:** primo non spuntato di `docs/PIANO.md` (Fase 0: T0.1 codifica e BOM).
+- **Chi e dove:** Claude ha chiuso T0.1 sul branch `claude/project-thread-146j1t`; PR in attesa del merge di Matteo. Nessun altro lavoro aperto, clone libero.
+- **Prossimo punto:** primo non spuntato di `docs/PIANO.md` (Fase 0: T0.4 manuale d'uso), dopo il merge e l'ok di Matteo.
 - **Passaggio di consegne:** B4 (progetti in modulo) ha un ADR 0018 scritto ma non su `main` e non approvato; si riprende dopo la Fase 0 e la pre-release alpha.3.
 
 ## Fatto (su main)
@@ -88,6 +88,7 @@ Questo file descrive il prodotto e le verifiche su `main` più il lavoro in cors
 | - | Android e sync (A6-A7): riquadri Sincronizza e Attività, sync in background solo Wi-Fi | #154, #155 | 33 |
 | - | Tema programmato (A8) e correzione dei test del calendario (A9) | #156, #157 | 33 |
 | - | B3 parte 1, incompleta: `TaskDurationLearner` e chiavi per "Proponi ogni mattina" su `main`, ma senza interfaccia né test (completamento: T0.6 del piano). ADR 0017 e 0018 solo come proposte | #158, #159 | 33 |
+| - | Codifica dei file (T0.1): BOM e doppia codifica rimossi, `RepositoryEncodingTest` li blocca; `gradle.properties` di nuovo letto per intero; test degli obiettivi di nuovo compilabili | PR T0.1, da unire | 33 |
 
 ## Da fare
 
