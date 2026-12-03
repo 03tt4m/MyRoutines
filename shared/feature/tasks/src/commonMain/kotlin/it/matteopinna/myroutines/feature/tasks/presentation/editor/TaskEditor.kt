@@ -274,6 +274,10 @@ fun TaskEditor(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
             )
+            val suggested by viewModel.suggestedEstimateMinutes.collectAsStateWithLifecycle()
+            suggested?.takeIf { it != current.estimateMinutes }?.let { minutes ->
+                SuggestedEstimate(minutes, onUse = { update(current.copy(estimateMinutes = minutes)) })
+            }
             LiveRemindersField(
                 target = ReminderTarget(ReminderTargetType.TASK, viewModel.taskId),
                 anchors =

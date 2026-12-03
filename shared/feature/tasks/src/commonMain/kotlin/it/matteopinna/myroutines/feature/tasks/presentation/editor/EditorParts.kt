@@ -50,6 +50,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import it.matteopinna.myroutines.feature.tasks.resources.editor_checklist
 import it.matteopinna.myroutines.feature.tasks.resources.editor_checklist_add
 import it.matteopinna.myroutines.feature.tasks.resources.editor_clear_date
+import it.matteopinna.myroutines.feature.tasks.resources.editor_estimate_suggestion
+import it.matteopinna.myroutines.feature.tasks.resources.editor_estimate_use
 import it.matteopinna.myroutines.feature.tasks.resources.editor_move_down
 import it.matteopinna.myroutines.feature.tasks.resources.editor_move_up
 import it.matteopinna.myroutines.feature.tasks.resources.editor_no_date
@@ -146,6 +148,20 @@ internal fun PrioritySelector(priority: Priority, onSelected: (Priority) -> Unit
                 )
             }
         }
+    }
+}
+
+/** The duration learned from the Activity Ledger (spec §7): offered, never filled in by itself. */
+@Composable
+internal fun SuggestedEstimate(minutes: Int, onUse: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(Res.string.editor_estimate_suggestion, minutes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onUse) { Text(stringResource(Res.string.editor_estimate_use)) }
     }
 }
 

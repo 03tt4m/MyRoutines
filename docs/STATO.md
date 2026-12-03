@@ -1,13 +1,13 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-03 10:53 (Europe/Rome), Claude: punto T0.5 del piano (verifica del test di A7). Codice incluso: `main` a `1ac4292`, PR fino alla #161; la PR di T0.4 cambia solo documenti. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
+Aggiornato: 2026-12-03 11:10 (Europe/Rome), Claude: punto T0.6 del piano (durata abituale e proposta del mattino nell'interfaccia). Codice incluso: `main` a `1ac4292`, PR fino alla #161; la PR di T0.4 cambia solo documenti. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
 
 Questo file descrive il prodotto e le verifiche su `main` più il lavoro in corso, e si aggiorna nella stessa PR di ogni lavoro (REGOLE.md §7). Le attività concluse, con autore, data e ora, sono in `docs/REGISTRO_ATTIVITA.md`; le prossime cose da fare in `docs/PIANO.md`.
 
 ## In corso
 
-- **Chi e dove:** Claude su `claude/project-thread-vtnxah`, T0.5 (solo documenti): test di A7 già presente e verificato.
-- **Prossimo punto:** T0.6 di `docs/PIANO.md`, dopo il merge e l'ok di Matteo.
+- **Chi e dove:** Claude su `claude/project-thread-vtnxah`, T0.6; PR in attesa del merge di Matteo.
+- **Prossimo punto:** dopo T0.6, la PR di soli documenti con le direttive di implementazione per B4, B5, B6, B2, B7 e debito tecnico; T0.7, T0.8 e T0.9 aspettano che Matteo ne decida l'ordine.
 - **Passaggio di consegne:** la pre-release alpha.3 è saltata per ora. B4 (progetti in modulo) ha un ADR 0018 non su `main` e non approvato. Difetti trovati scrivendo il manuale: la scelta del luogo nell'editor non si salva e non si creano spostamenti (T0.7), impaginazione dell'elenco checklist (T0.8). Verificando T0.5: il lavoro Android una tantum in coda non prende il nuovo vincolo Wi-Fi (T0.9).
 
 ## Fatto (su main)
@@ -87,7 +87,7 @@ Questo file descrive il prodotto e le verifiche su `main` più il lavoro in cors
 | - | Attività, rifiniture (A1-A5): dall'Inbox si apre l'attività da completare, stile del punteggio del Planner, conversione tra sottoattività e attività, completamento del padre configurabile, motivo del cambio stato | #149-#153 | 33 |
 | - | Android e sync (A6-A7): riquadri Sincronizza e Attività, sync in background solo Wi-Fi | #154, #155 | 33 |
 | - | Tema programmato (A8) e correzione dei test del calendario (A9) | #156, #157 | 33 |
-| - | B3 parte 1, incompleta: `TaskDurationLearner` e chiavi per "Proponi ogni mattina" su `main`, ma senza interfaccia né test (completamento: T0.6 del piano). ADR 0017 e 0018 solo come proposte | #158, #159 | 33 |
+| - | B3 parte 1: durata abituale suggerita nell'editor (`TaskDurationLearner`) e "Proponi il piano ogni mattina" in Impostazioni > Planner, con test (T0.6). ADR 0017 e 0018 solo come proposte | #158, #159, PR T0.6 | 33 |
 | - | Codifica dei file (T0.1): BOM e doppia codifica rimossi, `RepositoryEncodingTest` li blocca; `gradle.properties` di nuovo letto per intero; test degli obiettivi di nuovo compilabili | #161 | 33 |
 
 ## Da fare

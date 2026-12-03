@@ -160,6 +160,15 @@ fun PlannerScreen(
             PageHeader(title = title)
             val current = state
             if (current != null) {
+                val proposeNow by viewModel.shouldProposeMorningPlan.collectAsStateWithLifecycle()
+                if (proposeNow) {
+                    MorningProposalCard(
+                        blocks = current.plan.blocks.size,
+                        duration = durationText(current.plan.plannedMinutes),
+                        onApply = viewModel::applyMorningProposal,
+                        onDismiss = viewModel::dismissMorningProposal,
+                    )
+                }
                 DayBar(current, viewModel::goToday, { viewModel.shiftDay(-1) }, { viewModel.shiftDay(1) })
                 ProfileRow(current.profile, viewModel::setProfile, onEditAvailability = { editingAvailability = true })
                 SituationRow(current.situation, viewModel::setSituation)

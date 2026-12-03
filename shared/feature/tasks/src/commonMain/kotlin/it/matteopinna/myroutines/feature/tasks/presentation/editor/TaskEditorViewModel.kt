@@ -47,6 +47,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.repeat_skipped
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_stopped
 import it.matteopinna.myroutines.feature.tasks.resources.template_error_name
 import it.matteopinna.myroutines.feature.tasks.resources.template_saved
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -60,6 +61,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -169,12 +171,10 @@ class TaskEditorViewModel(
 
     /** Suggested estimate in minutes, learned from the Activity Ledger (B3 part 1, spec §7). */
     val suggestedEstimateMinutes: StateFlow<Int?> =
-        task
-            .map { current ->
-                current?.let { t ->
-                    durationLearner.suggestedEstimateMinutes(t.id, t.title)
-                } ?: null
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+        combine(task, durationLearner.observeEnabled()) { current, enabled ->
+            current?.takeIf { enabled }?.let { durationLearner.suggestedEstimateMinutes(it.id, it.title) }
+        }.flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     private val _draft = MutableStateFlow<TaskDetails?>(null)
 
