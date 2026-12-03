@@ -5,8 +5,9 @@ import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
-import kotlinx.coroutines.flow.Flow
+import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -14,23 +15,29 @@ import kotlinx.coroutines.launch
 class PlaceViewModel(
     private val repository: PlaceRepository,
 ) : ViewModel() {
-    val places: Flow<List<Place>> =
+    private val queue = MessageQueue()
+    val messages = queue.messages
+
+    val places: StateFlow<List<Place>> =
         repository.observeAllPlaces().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
 
-    val movements: Flow<List<Movement>> =
+    val movements: StateFlow<List<Movement>> =
         repository.observeMovements().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
 
-    fun savePlace(title: String, address: String) {
+    /** Creates the place when [id] is blank, otherwise changes that one. */
+    fun savePlace(id: String, title: String, address: String) {
         viewModelScope.launch {
-            repository.savePlace(
-                Place(
-                    id = "",
-                    title = title,
-                    address = address,
-                    created_at = 0,
-                    updated_at = 0,
-                    deleted_at = null,
-                    version = 0,
+            queue.reportFailure(
+                repository.savePlace(
+                    Place(
+                        id = id,
+                        title = title,
+                        address = address.trim(),
+                        created_at = 0,
+                        updated_at = 0,
+                        deleted_at = null,
+                        version = 0,
+                    ),
                 ),
             )
         }
@@ -38,30 +45,28 @@ class PlaceViewModel(
 
     fun saveMovement(fromPlaceId: String, toPlaceId: String, durationMinutes: Int) {
         viewModelScope.launch {
-            repository.saveMovement(
-                Movement(
-                    id = "",
-                    from_place_id = fromPlaceId,
-                    to_place_id = toPlaceId,
-                    duration_minutes = durationMinutes.toLong(),
-                    created_at = 0,
-                    updated_at = 0,
-                    deleted_at = null,
-                    version = 0,
+            queue.reportFailure(
+                repository.saveMovement(
+                    Movement(
+                        id = "",
+                        from_place_id = fromPlaceId,
+                        to_place_id = toPlaceId,
+                        duration_minutes = durationMinutes.toLong(),
+                        created_at = 0,
+                        updated_at = 0,
+                        deleted_at = null,
+                        version = 0,
+                    ),
                 ),
             )
         }
     }
 
     fun deletePlace(id: String) {
-        viewModelScope.launch {
-            repository.deletePlace(id)
-        }
+        viewModelScope.launch { queue.reportFailure(repository.deletePlace(id)) }
     }
 
     fun deleteMovement(id: String) {
-        viewModelScope.launch {
-            repository.deleteMovement(id)
-        }
+        viewModelScope.launch { queue.reportFailure(repository.deleteMovement(id)) }
     }
 }

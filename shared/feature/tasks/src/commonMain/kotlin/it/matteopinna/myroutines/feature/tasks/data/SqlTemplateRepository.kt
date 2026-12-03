@@ -339,6 +339,8 @@ internal class SqlTemplateRepository(
                     context = WorkContext.fromStorage(blueprint.context),
                     energy = Energy.fromStorage(blueprint.energy),
                     milestoneId = milestoneId,
+                    placeId = blueprint.placeId,
+                    nextPlaceId = blueprint.nextPlaceId,
                 ),
                 parentId = null,
             )
@@ -392,6 +394,8 @@ internal class SqlTemplateRepository(
             context = row.context,
             energy = row.energy,
             categoryId = row.category_id,
+            placeId = row.place_id,
+            nextPlaceId = row.next_place_id,
             projectId = row.project_id,
             tagIds =
                 database.labelQueries

@@ -223,9 +223,18 @@ SELECT id, dependency_tree FROM task WHERE dependency_tree <> '' AND deleted_at 
 
 selectAllStates:
 SELECT id, state FROM task WHERE deleted_at IS NULL;
-taskNullPlaceId:
-UPDATE task SET place_id = NULL WHERE place_id = :placeId;
+-- Tasks that point at a place, to update and sync each one when the place is deleted.
+selectIdsForPlace:
+SELECT id FROM task WHERE place_id = :placeId OR next_place_id = :placeId;
 
-taskNullNextPlaceId:
-UPDATE task SET next_place_id = NULL WHERE next_place_id = :nextPlaceId;
+clearPlace:
+UPDATE task SET
+    place_id = CASE WHEN place_id = :placeId THEN NULL ELSE place_id END,
+    next_place_id = CASE WHEN next_place_id = :placeId THEN NULL ELSE next_place_id END,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+-- Places of a row just inserted, in the same transaction: no new version.
+setPlaces:
+UPDATE task SET place_id = :placeId, next_place_id = :nextPlaceId WHERE id = :id;
 

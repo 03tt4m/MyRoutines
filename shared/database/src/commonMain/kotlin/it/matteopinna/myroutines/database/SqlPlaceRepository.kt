@@ -4,10 +4,12 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
+import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.database.write
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -26,6 +28,7 @@ internal class SqlPlaceRepository(
 ) : PlaceRepository {
     private val places = database.placeQueries
     private val movements = database.movementQueries
+    private val tasks = TaskSync(database, outbox, clock)
 
     override fun observeAllPlaces(): Flow<List<Place>> =
         places.selectAll().asFlow().mapToList(dispatchers.io)
@@ -48,20 +51,41 @@ internal class SqlPlaceRepository(
             row?.takeIf { it.deleted_at == null }
         }
 
-    override suspend fun savePlace(place: Place): Outcome<String> =
-        database.write(dispatchers) { putPlace(place, now()) }
+    override suspend fun savePlace(place: Place): Outcome<String> {
+        if (place.title.isBlank()) return invalid("title", AppError.Validation.Reason.MISSING_TEXT)
+        return database.write(dispatchers) { putPlace(place.copy(title = place.title.trim()), now()) }
+    }
 
-    override suspend fun saveMovement(movement: Movement): Outcome<String> =
-        database.write(dispatchers) { putMovement(movement, now()) }
+    override suspend fun saveMovement(movement: Movement): Outcome<String> {
+        val valid =
+            movement.duration_minutes > 0 &&
+                movement.from_place_id != movement.to_place_id &&
+                isLive(movement.from_place_id) &&
+                isLive(movement.to_place_id)
+        if (!valid) return invalid("movement", AppError.Validation.Reason.OUT_OF_RANGE)
+        return database.write(dispatchers) { putMovement(movement, now()) }
+    }
 
     override suspend fun deletePlace(placeId: String): Outcome<Unit> =
         database.write(dispatchers) {
             val now = now()
-            database.taskQueries.taskNullPlaceId(placeId)
-            database.taskQueries.taskNullNextPlaceId(placeId)
+            database.taskQueries.selectIdsForPlace(placeId).executeAsList().forEach { taskId ->
+                database.taskQueries.clearPlace(placeId = placeId, updatedAt = now, id = taskId)
+                tasks.record(taskId)
+            }
+            movements.selectIdsForPlace(placeId).executeAsList().forEach { movementId ->
+                movements.setDeleted(deletedAt = now, updatedAt = now, id = movementId)
+                recordMovement(movementId)
+            }
             places.setDeleted(deletedAt = now, updatedAt = now, id = placeId)
             recordPlace(placeId)
         }
+
+    private fun isLive(placeId: String): Boolean =
+        places.selectById(placeId).executeAsOneOrNull()?.let { it.deleted_at == null } == true
+
+    private fun invalid(field: String, reason: AppError.Validation.Reason): Outcome<Nothing> =
+        Outcome.Failure(AppError.Validation(field, "Invalid $field", reason))
 
     override suspend fun deleteMovement(id: String): Outcome<Unit> =
         database.write(dispatchers) {

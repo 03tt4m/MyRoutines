@@ -257,8 +257,8 @@ internal class SqlTaskRepository(
                 context = details.context?.name,
                 energy = details.energy?.name,
                 milestoneId = milestoneOf(details),
-                placeId = null,
-                nextPlaceId = null,
+                placeId = livePlace(details.placeId),
+                nextPlaceId = livePlace(details.nextPlaceId),
                 updatedAt = now(),
                 id = id,
             )
@@ -448,8 +448,8 @@ internal class SqlTaskRepository(
             project_id = details.projectId,
             category_id = details.categoryId,
             tier = details.tier.name,
-            place_id = null,
-            next_place_id = null,
+            place_id = livePlace(details.placeId),
+            next_place_id = livePlace(details.nextPlaceId),
         )
         if (details.context != null || details.energy != null) {
             tasks.setContextEnergy(context = details.context?.name, energy = details.energy?.name, id = id)
@@ -459,6 +459,16 @@ internal class SqlTaskRepository(
         recordTask(id)
         return id
     }
+
+    /** [id] if that place still exists: an editor draft may hold one deleted meanwhile. */
+    private fun livePlace(id: String?): String? =
+        id?.takeIf {
+            database.placeQueries
+                .selectById(it)
+                .executeAsOneOrNull()
+                ?.let { row -> row.deleted_at == null } ==
+                true
+        }
 
     /** The milestone of [details] if it belongs to its project and still exists; otherwise none. */
     private fun milestoneOf(details: TaskDetails): String? {
@@ -560,4 +570,6 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
         context = WorkContext.fromStorage(context),
         energy = Energy.fromStorage(energy),
         milestoneId = milestone_id,
+        placeId = place_id,
+        nextPlaceId = next_place_id,
     )

@@ -65,6 +65,9 @@ internal data class TaskBlueprint(
     val fields: Map<String, String> = emptyMap(),
     /** Index in [ProjectBlueprint.milestones]; only in project templates. */
     val milestone: Int? = null,
+    /** The user's places (spec §3); dropped when the template is used if the place is gone. */
+    val placeId: String? = null,
+    val nextPlaceId: String? = null,
 )
 
 @Serializable
