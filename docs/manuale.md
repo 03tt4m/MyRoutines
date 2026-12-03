@@ -436,12 +436,10 @@ Percorso: Pianificazione > Checklist. Su Android si apre da Menu.
 Le checklist di questa sezione stanno per conto loro: non sono attività, non hanno date e non entrano nel Planner. Sono diverse dalla checklist che trovi nell'editor di un'attività.
 
 - Per crearne una scrivi il nome in basso e tocca Aggiungi.
-- Toccando una checklist si aprono le sue voci. Scrivi in Nuova voce e tocca Aggiungi; il simbolo a sinistra di una voce la segna come fatta o la riapre.
+- Toccando una checklist si aprono le sue voci. Scrivi in Nuova voce e tocca Aggiungi; la casella a sinistra di una voce la segna come fatta o la riapre.
 - Il cestino elimina una voce o l'intera checklist, dopo una conferma.
 - Nomi di checklist e voci non si possono modificare.
 - Le checklist passano sugli altri dispositivi con la sincronizzazione.
-
-Limite noto: nell'elenco delle checklist il titolo della pagina e il campo del nome hanno una larghezza di un solo punto, per un errore di impaginazione ricavato dal codice e non ancora controllato a mano. Creare una checklist nuova può quindi risultare scomodo o impossibile. La correzione è nel piano.
 
 ### 4.12 Luoghi e spostamenti
 

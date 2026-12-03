@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-03 11:44 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
+Ultimo aggiornamento: 2026-12-03 11:54 (Europe/Rome), Claude. Sostituisce `istruzioni-task.md`, `debito-tecnico.md` e le liste "Da fare" sparse negli altri documenti.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Le istruzioni sono pensate per essere eseguite senza altro contesto che il repository. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -113,7 +113,7 @@ ADR 0014 e 0015 accettati; 0017 accettato come quadro con parte 1 incompleta; no
 
 #### T0.8 Checklist: impaginazione dell'elenco
 
-**Stato:** [ ] da fare (trovato scrivendo il manuale, 2026-12-03)
+**Stato:** [x] (2026-12-03 11:54, Claude, PR di T0.8)
 
 **Difetto (dal codice, non provato a mano).** In `shared/app/.../settings/StandaloneChecklistScreen.kt` il titolo della pagina e il campo "Nome checklist" hanno `Modifier.width(1.dp)`.
 

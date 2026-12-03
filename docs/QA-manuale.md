@@ -141,7 +141,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Dipendenze annidate (ADR 0006): "Trasforma in gruppi", un ramo OR dentro un gruppo AND, salva e riapri; il Planner esclude l'attività bloccata e la riammette quando il gruppo è soddisfatto; prova anche le regole su stato e su campo (valori separati da virgola).
 
 ### 4.12 Checklist e luoghi (manuale §4.11 e §4.12)
-- [ ] Checklist: titolo e campo del nome nell'elenco sono usabili su Android e Windows (T0.8); crea una checklist, aggiungi voci, spunta, elimina.
+- [ ] Checklist: titolo e campo del nome usabili (A e W); crea una checklist, aggiungi voci fino a superare lo schermo (il campo resta visibile), spunta, elimina.
 - [ ] Luoghi: aggiungi, modifica ed elimina un luogo; aggiungi ed elimina uno spostamento; nell'editor scegli Luogo e Luogo successivo, chiudi e riapri (restano), rimetti Nessuno; eliminando un luogo l'attività resta senza (A e W, e sull'altro dispositivo dopo la sync).
 
 ## 5. Strumenti
