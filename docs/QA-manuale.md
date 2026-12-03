@@ -1,6 +1,6 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-11-29. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-12-03. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
 Segna una prova solo dopo averla eseguita (`[x]` ok, `[!]` problema) e annota sotto dispositivo, versione e risultato. Le caselle vuote indicano che l'esito non è registrato qui.
 
@@ -210,7 +210,7 @@ Serve APK firmato di release. Step 21.
 - [ ] Coda piena → sync una tantum parte da sola.
 - [ ] Con risparmio energetico/Doze il controllo può slittare (atteso, annotare quanto).
 - [ ] Riaprire l'app → sync al ritorno in primo piano.
-- [ ] "Sincronizza in background solo con Wi-Fi" (Attivo): con i soli dati mobili la sync periodica ad app chiusa non parte; con il Wi-Fi sì. La sync manuale (Sincronizza ora) e quella all'apertura funzionano anche con i dati mobili. Riattivando l'interruttore i lavori vengono ripianificati.
+- [ ] "Sincronizza in background solo con Wi-Fi" (Attivo): con i soli dati mobili la sync periodica ad app chiusa non parte; con il Wi-Fi sì. La sync manuale (Sincronizza ora) e quella all'apertura funzionano anche con i dati mobili. Riattivando l'interruttore i lavori vengono ripianificati. Con una modifica in coda e senza rete, accendi "solo Wi-Fi" e torna sui dati mobili: la sync in background non parte.
 
 ## 9. Realtime Database (PR #46, step 21c)
 

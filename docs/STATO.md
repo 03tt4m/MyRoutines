@@ -1,13 +1,13 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-03 11:54 (Europe/Rome), Claude: punto T0.8 (impaginazione delle checklist). Codice incluso: `main` a `17b67d8`, PR fino alla #166. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
+Aggiornato: 2026-12-03 11:56 (Europe/Rome), Claude: punto T0.9 (sync solo Wi-Fi) e controllo della documentazione. Codice incluso: `main` a `17b67d8`, PR fino alla #166. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
 
 Questo file descrive il prodotto e le verifiche su `main` più il lavoro in corso, e si aggiorna nella stessa PR di ogni lavoro (REGOLE.md §7). Le attività concluse, con autore, data e ora, sono in `docs/REGISTRO_ATTIVITA.md`; le prossime cose da fare in `docs/PIANO.md`.
 
 ## In corso
 
-- **Chi e dove:** Claude su `claude/project-thread-vtnxah`, T0.8; PR in attesa del merge di Matteo.
-- **Prossimo punto:** T0.9, poi B4 in due PR.
+- **Chi e dove:** Claude su `claude/project-thread-vtnxah`, T0.9; PR dopo il merge di quella di T0.8.
+- **Prossimo punto:** B4, PR 1 (vedi "Cosa resta da implementare" in PIANO.md).
 - **Passaggio di consegne:** la pre-release alpha.3 è saltata per ora. ADR 0018 accettato con la strada A. Le regole dell'API Google Tasks vanno verificate quando si scrive l'ADR 0016.
 
 ## Fatto (su main)

@@ -1,0 +1,1 @@
+- Android: quando cambi "Sincronizza in background solo con Wi-Fi", anche un invio già in attesa rispetta subito la nuova scelta.
