@@ -222,11 +222,10 @@ fun TaskEditor(
         EditorCard {
             PlaceSelector(
                 places = places,
-                currentPlaceId = current.placeId,
-                currentNextPlaceId = current.nextPlaceId,
+                placeId = current.placeId,
+                nextPlaceId = current.nextPlaceId,
                 onPlaceChanged = { update(current.copy(placeId = it)) },
                 onNextPlaceChanged = { update(current.copy(nextPlaceId = it)) },
-                onDeletePlace = { viewModel.deletePlace(it) },
             )
         }
 

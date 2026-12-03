@@ -1,6 +1,6 @@
 # ADR 0018: Modulo progetti separato (feature/projects)
 
-Stato: proposto (riscritto il 2026-12-03 dopo il controllo del codice; nessun codice finché Matteo non approva)
+Stato: accettato (Matteo, 2026-12-03, alternativa A; riscritto lo stesso giorno dopo il controllo del codice). Si esegue in due PR: prima il taglio dei legami dalle attività verso i progetti, poi il nuovo modulo.
 
 ## Contesto
 
@@ -25,7 +25,7 @@ Le attività usano dai progetti: `Project` e `ProjectState` (filtri, gruppi, sel
 | Dimensione | circa 20 file | la maggior parte di `feature/tasks` | grande, con molte astrazioni nuove |
 | Rischio | basso | medio: molti package cambiati | alto |
 
-## Decisione proposta: A
+## Decisione: A
 
 1. `shared/feature/projects` dipende da `shared/feature/tasks`. `feature/tasks` non dipende mai da `feature/projects`, nemmeno nei test.
 2. L'ADR 0002 riceve una riga: "Unica eccezione: `feature/projects` estende `feature/tasks` (ADR 0018). Il verso opposto è vietato".

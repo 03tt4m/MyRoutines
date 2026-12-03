@@ -343,10 +343,6 @@ class TaskEditorViewModel(
         viewModelScope.launch { queue.reportFailure(repository.deleteChecklistItem(item.id)) }
     }
 
-    fun deletePlace(placeId: String) {
-        viewModelScope.launch { queue.reportFailure(placeRepository.deletePlace(placeId)) }
-    }
-
     fun moveChecklistItem(item: ChecklistItem, offset: Int) {
         val items = checklist.value.toMutableList()
         val from = items.indexOfFirst { it.id == item.id }

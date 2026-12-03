@@ -18,6 +18,10 @@ SELECT * FROM movement WHERE deleted_at IS NULL ORDER BY from_place_id, to_place
 selectById:
 SELECT * FROM movement WHERE id = ?;
 
+-- Live movements that start or end at a place: they go when the place does.
+selectIdsForPlace:
+SELECT id FROM movement WHERE (from_place_id = :placeId OR to_place_id = :placeId) AND deleted_at IS NULL;
+
 selectForRoute:
 SELECT * FROM movement WHERE from_place_id = :fromPlaceId AND to_place_id = :toPlaceId AND deleted_at IS NULL;
 

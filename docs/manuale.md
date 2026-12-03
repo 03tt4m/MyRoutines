@@ -219,7 +219,7 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Priorità | Nessuna, Bassa, Media, Alta |
 | Nel piano della giornata | Essenziale, Normale, Facoltativa (vedi [Planner](#41-planner)) |
 | Dove si fa | Ovunque (nessun posto), Casa, Università, Palestra, Biblioteca, Al computer, Al telefono, Online, Senza rete |
-| Luogo, Luogo successivo | I tuoi luoghi. Per ora la scelta non viene salvata (vedi [Luoghi e spostamenti](#412-luoghi-e-spostamenti)) |
+| Luogo, Luogo successivo | Dove si svolge l'attività e dove vai dopo, scelti tra i tuoi luoghi, oppure Nessuno (vedi [Luoghi e spostamenti](#412-luoghi-e-spostamenti)) |
 | Energia che serve | Non so, Poca, Media, Molta. Insieme al posto la usa il Planner (vedi [Planner](#41-planner)); le attività che si ripetono la passano alla volta successiva |
 | Appena possibile | Mette l'attività in cima alle priorità, senza occupare spazio nel calendario |
 | Scadenza, Scadenza rigida | La scadenza rigida non viene spostata da sola |
@@ -449,14 +449,12 @@ Percorso: Pianificazione > Luoghi. Su Android si apre da Menu.
 
 Un luogo è un posto tuo, con un nome e un indirizzo facoltativo, per esempio la sede di un corso. È una cosa diversa da Dove si fa e da Dove sei, che usano un elenco fisso di posti e contano nel Planner.
 
-- Per aggiungere un luogo scrivi Nome luogo e, se vuoi, Indirizzo, poi tocca Aggiungi.
-- Il cestino accanto a un luogo lo elimina, dopo una conferma.
-- Un luogo salvato non si può modificare: per cambiarlo eliminalo e ricrealo.
-- Spostamenti: la pagina ha anche l'elenco degli spostamenti tipici tra due luoghi, con la durata in minuti. Per ora l'app non ha un modulo per crearli, quindi l'elenco resta vuoto.
+- Per aggiungere un luogo scrivi Nome del luogo e, se vuoi, l'indirizzo, poi tocca Aggiungi luogo.
+- La matita accanto a un luogo lo carica nel modulo: cambialo e tocca Salva.
+- Il cestino lo elimina, dopo una conferma: le attività che lo usano restano senza quel luogo e gli spostamenti che lo toccano vengono eliminati.
+- Spostamenti: scegli Da, A e la durata in minuti, poi Aggiungi spostamento. Servono almeno due luoghi diversi. Il cestino elimina uno spostamento.
 
-Nell'editor di un'attività c'è il riquadro Luogo, con Luogo e Luogo successivo. Il segno di spunta accanto a una delle due righe avvia la scelta, poi si tocca la spunta accanto al luogo; Annulla selezione chiude la scelta senza cambiare niente. Attenzione: il cestino accanto al luogo scelto elimina quel luogo dappertutto, non lo toglie soltanto dall'attività.
-
-Limite noto: la scelta fatta nell'editor non viene salvata. Chiudendo e riaprendo l'attività, Luogo e Luogo successivo tornano a Nessuno. I luoghi non influiscono ancora sul Planner. La correzione è nel piano.
+Nell'editor di un'attività scegli Luogo e Luogo successivo dai menu; Nessuno toglie la scelta senza eliminare il luogo. La scelta resta nelle volte successive di un'attività che si ripete e nei modelli. I luoghi e gli spostamenti passano sugli altri dispositivi con la sincronizzazione, ma non influiscono ancora sul Planner.
 
 ---
 
@@ -697,7 +695,7 @@ Percorso: Impostazioni > Diagnostica.
 - Esportazione in ICS, Excel o PDF e ripristino di una sola parte dei dati (ci sono il backup completo e l'esportazione in CSV).
 - Altre lingue oltre all'italiano.
 - Timer a intervalli o progressivi e profili audio.
-- Luoghi: non si possono creare spostamenti né modificare un luogo, e il luogo scelto in un'attività non viene salvato (vedi [Luoghi e spostamenti](#412-luoghi-e-spostamenti)).
+- Luoghi e spostamenti non entrano ancora nel calcolo del Planner.
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
 - Attività: le dipendenze si possono annidare in gruppi AND/OR e far valere solo a certe condizioni (stato o campo di un'altra attività, luogo, evento in calendario), e una ripetizione può creare una volta solo se una condizione è vera. Restano per dopo gli stati personalizzati.
