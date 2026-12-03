@@ -85,9 +85,7 @@ data class StateHistoryEntry(
     val reason: String?,
 )
 
-interface ProjectRepository {
-    fun observeAll(): Flow<List<Project>>
-
+interface ProjectRepository : ProjectCatalog {
     fun observe(id: String): Flow<Project?>
 
     /** Top-level tasks of the project, open first. */
@@ -107,9 +105,7 @@ interface ProjectRepository {
 }
 
 /** What a project holds besides its tasks (spec §3 Projects): milestones, links, Ledger, goals, analysis. */
-interface ProjectDetailsRepository {
-    fun observeMilestones(projectId: String): Flow<List<ProjectMilestone>>
-
+interface ProjectDetailsRepository : MilestoneSource {
     /** Creates the milestone when its id is blank. Returns the id. */
     suspend fun saveMilestone(milestone: ProjectMilestone): Outcome<String>
 

@@ -17,8 +17,10 @@ import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectEventKind
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateStore
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTime
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.projectChanges
@@ -38,7 +40,7 @@ internal class SqlProjectRepository(
     private val ids: IdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
-) : ProjectRepository {
+) : ProjectRepository, ProjectTemplateStore {
     private val projects = database.projectQueries
 
     private val progress: Flow<Map<String, Progress>> =
@@ -100,7 +102,7 @@ internal class SqlProjectRepository(
     }
 
     /** Inserts a new project inside the caller's transaction, with its CREATED event ([template]: its name). */
-    internal fun insertProject(project: Project, now: Long, template: String?): String {
+    override fun insertProject(project: Project, now: Long, template: String?): String {
         val id = ids.newId()
         val parent =
             project.parentId?.takeIf { parentId ->
@@ -126,6 +128,20 @@ internal class SqlProjectRepository(
         events.record(id, ProjectEventKind.CREATED, null, template, now)
         record(id)
         return id
+    }
+
+    override fun insertMilestone(projectId: String, title: String, notes: String, due: LocalDate?, now: Long): String =
+        details.insertMilestone(projectId, title, notes, due, now)
+
+    override fun insertLinkRow(
+        projectId: String,
+        kind: ProjectLinkKind,
+        title: String,
+        url: String?,
+        targetId: String?,
+        now: Long,
+    ) {
+        details.insertLinkRow(projectId, kind, title, url, targetId, now)
     }
 
     override suspend fun delete(id: String): Outcome<Unit> =

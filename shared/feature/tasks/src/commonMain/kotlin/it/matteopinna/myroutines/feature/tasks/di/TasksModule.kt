@@ -32,8 +32,11 @@ import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.OverdueRepository
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
+import it.matteopinna.myroutines.feature.tasks.domain.MilestoneSource
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateStore
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
@@ -77,6 +80,9 @@ val tasksModule =
         single { ProjectEvents(get(), get(), get()) }
         single { SqlProjectDetailsRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<ProjectDetailsRepository> { get<SqlProjectDetailsRepository>() }
+        single<ProjectCatalog> { get<SqlProjectRepository>() }
+        single<MilestoneSource> { get<SqlProjectDetailsRepository>() }
+        single<ProjectTemplateStore> { get<SqlProjectRepository>() }
         single<ProjectCalendarLinkRepository> { get<SqlProjectDetailsRepository>() }
         single { SqlProjectRepository(get(), get(), get(), get(), get(), get(), get(), get()) }
         single<ProjectRepository> { get<SqlProjectRepository>() }

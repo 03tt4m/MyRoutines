@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateStore
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
@@ -43,7 +44,7 @@ import it.matteopinna.myroutines.database.Task as TaskRow
 /** The collaborators a template needs to read and rebuild tasks and projects. */
 internal class TemplateParts(
     val tasks: SqlTaskRepository,
-    val projects: SqlProjectRepository,
+    val projects: ProjectTemplateStore,
     val details: SqlProjectDetailsRepository,
     val labels: SqlLabelRepository,
     val fields: SqlCustomFieldRepository,

@@ -24,9 +24,10 @@ import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
+import it.matteopinna.myroutines.feature.tasks.domain.MilestoneSource
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.StateHistoryEntry
@@ -76,11 +77,11 @@ class TaskEditorViewModel(
     val taskId: String,
     private val repository: TaskRepository,
     clock: Clock,
-    projectRepository: ProjectRepository,
+    projectRepository: ProjectCatalog,
     private val labels: LabelRepository,
     private val dependencies: DependencyRepository,
     private val recurrence: RecurrenceRepository,
-    projectDetails: ProjectDetailsRepository,
+    projectDetails: MilestoneSource,
     fields: CustomFieldRepository,
     private val templates: TemplateRepository,
     private val placeRepository: PlaceRepository,

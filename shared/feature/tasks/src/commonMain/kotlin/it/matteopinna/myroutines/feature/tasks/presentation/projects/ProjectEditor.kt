@@ -47,6 +47,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import it.matteopinna.myroutines.feature.tasks.domain.nextOpen
+import it.matteopinna.myroutines.feature.tasks.presentation.common.ColorPicker
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.LinkPicker
@@ -371,9 +372,4 @@ private fun NextMilestone(milestones: List<ProjectMilestone>, today: LocalDate, 
         Icon(ProjectIcons.Flag, contentDescription = null, tint = next.status(today).color())
         Text(text, Modifier.padding(start = ButtonDefaults.IconSpacing))
     }
-}
-
-@Composable
-internal fun ColorPicker(selected: Int, onSelected: (Int) -> Unit) {
-    LabelColorPicker(stringResource(Res.string.project_color), selected, onSelected)
 }
