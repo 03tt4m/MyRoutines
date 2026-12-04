@@ -6,9 +6,9 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.write
-import it.matteopinna.myroutines.notifications.domain.MINUTES_PER_DAY
 import it.matteopinna.myroutines.notifications.domain.QuietHoursRepository
 import it.matteopinna.myroutines.notifications.domain.QuietPeriod
 import it.matteopinna.myroutines.notifications.domain.daysFromBits

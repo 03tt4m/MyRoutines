@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.notifications.domain
 
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDateTime

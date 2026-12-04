@@ -29,13 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.notifications.domain.MINUTES_PER_DAY
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderLabels
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
-import it.matteopinna.myroutines.notifications.domain.minuteOfDay
 import it.matteopinna.myroutines.notifications.domain.timeOfDay
 import it.matteopinna.myroutines.notifications.resources.Res
 import it.matteopinna.myroutines.notifications.resources.add

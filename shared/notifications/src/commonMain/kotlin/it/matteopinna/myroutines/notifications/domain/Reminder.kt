@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.notifications.domain
 
+import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -84,10 +85,6 @@ fun timeOfDay(minute: Int): LocalTime =
         minute.coerceIn(0, MINUTES_PER_DAY - 1) / 60,
         minute.coerceIn(0, MINUTES_PER_DAY - 1) % 60,
     )
-
-fun LocalTime.minuteOfDay(): Int = hour * 60 + minute
-
-const val MINUTES_PER_DAY = 24 * 60
 
 /**
  * Adapts a reminder to an anchor that gained or lost its time of day: without a time the offset becomes

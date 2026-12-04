@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -135,8 +136,6 @@ object TimeConflicts {
     private fun roundUp(minute: Int): Int = (minute + STEP_MINUTES - 1) / STEP_MINUTES * STEP_MINUTES
 
     private fun roundDown(minute: Int): Int = minute / STEP_MINUTES * STEP_MINUTES
-
-    private fun LocalTime.minuteOfDay(): Int = hour * 60 + minute
 
     /** Minutes past midnight; the end of the day (24:00) becomes 23:59, the last time a [LocalTime] holds. */
     private fun Int.toTime(): LocalTime =
