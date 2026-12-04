@@ -149,4 +149,7 @@
     <string name="drive_error_scopes">Google non ha dato l'accesso a Drive. Riprova e, nella pagina di Google, lascia spuntata la casella di Drive.</string>
     <string name="drive_error_api_disabled">Nel progetto Google dell'app la Google Drive API non è attiva: va abilitata nella console di Google Cloud.</string>
     <string name="drive_unavailable">Google Drive non è disponibile in questa versione dell'app.</string>
+    <string name="settings_calendar">Google Calendar</string>
+    <string name="settings_calendar_keywords">google calendar calendario calendari agenda eventi appuntamenti collega scollega privacy planner occupato conflitto conflitti sovrapposizione sovrapposizioni orario orari</string>
+    <string name="settings_group_calendar">Collega Google Calendar e gestisci i conflitti di orario.</string>
 </resources>

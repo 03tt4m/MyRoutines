@@ -27,6 +27,8 @@ Regole:
 - `feature/routines` contiene modelli, esecuzioni e serie delle routine. Oggi le mostra tramite uno slot passato dalla shell.
 - `shared/notifications` è infrastruttura come `shared/database`: le feature ne dipendono e gli forniscono i loro elementi tramite `ReminderSource`. Lui non dipende da nessuna feature.
 - Quando una feature ha bisogno di un giudizio calcolato da un'altra (non solo dei dati), il contratto sta in `shared/core` e l'implementazione nella feature che lo calcola, collegata da Koin. Esempio: `GoalSignals` (dal 2026-11-27), scritto dagli obiettivi e letto dal Planner per il fattore "aiuta un obiettivo a rischio" e per i blocchi degli obiettivi senza attività aperte (step 9d).
+- Le impostazioni (dal 2026-12-04, R4): ogni modulo registra in Koin le proprie pagine come `SettingsPage` (contratto in `shared/designsystem`) e `SettingsHub` in `shared/app` le elenca. Restano in `app` le pagine che uniscono più moduli o sono dell'applicazione (sync, aspetto, home, Windows, backup, cestino, diagnostica, versione).
+- Luoghi e checklist libere stanno in `feature/tasks` (R4), con i dati in `shared/database`. Cestino e conversione dall'Inbox restano in `shared/app` perché toccano più feature insieme.
 - Il codice specifico di piattaforma sta in `androidMain`/`desktopMain`. Diventa un modulo a sé solo se è grande (widget, tray).
 - Ogni dato ha un UUID v7 stabile. Le modifiche da sincronizzare entrano nella `sync_outbox` nella stessa transazione.
 

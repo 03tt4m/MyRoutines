@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.app.settings
+package it.matteopinna.myroutines.feature.tasks.presentation.places
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,34 +40,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import it.matteopinna.myroutines.app.resources.Res
-import it.matteopinna.myroutines.app.resources.cancel
-import it.matteopinna.myroutines.app.resources.destination_places
-import it.matteopinna.myroutines.app.resources.movements_add
-import it.matteopinna.myroutines.app.resources.movements_choose
-import it.matteopinna.myroutines.app.resources.movements_delete
-import it.matteopinna.myroutines.app.resources.movements_from
-import it.matteopinna.myroutines.app.resources.movements_minutes
-import it.matteopinna.myroutines.app.resources.movements_need_places
-import it.matteopinna.myroutines.app.resources.movements_section
-import it.matteopinna.myroutines.app.resources.movements_to
-import it.matteopinna.myroutines.app.resources.movements_value
-import it.matteopinna.myroutines.app.resources.places_add
-import it.matteopinna.myroutines.app.resources.places_address
-import it.matteopinna.myroutines.app.resources.places_back
-import it.matteopinna.myroutines.app.resources.places_delete
-import it.matteopinna.myroutines.app.resources.places_delete_text
-import it.matteopinna.myroutines.app.resources.places_delete_title
-import it.matteopinna.myroutines.app.resources.places_edit
-import it.matteopinna.myroutines.app.resources.places_name
-import it.matteopinna.myroutines.app.resources.places_no_address
-import it.matteopinna.myroutines.app.resources.places_save
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.cancel
+import it.matteopinna.myroutines.feature.tasks.resources.movements_add
+import it.matteopinna.myroutines.feature.tasks.resources.movements_choose
+import it.matteopinna.myroutines.feature.tasks.resources.movements_delete
+import it.matteopinna.myroutines.feature.tasks.resources.movements_from
+import it.matteopinna.myroutines.feature.tasks.resources.movements_minutes
+import it.matteopinna.myroutines.feature.tasks.resources.movements_need_places
+import it.matteopinna.myroutines.feature.tasks.resources.movements_section
+import it.matteopinna.myroutines.feature.tasks.resources.movements_to
+import it.matteopinna.myroutines.feature.tasks.resources.movements_value
+import it.matteopinna.myroutines.feature.tasks.resources.places_add
+import it.matteopinna.myroutines.feature.tasks.resources.places_address
+import it.matteopinna.myroutines.feature.tasks.resources.places_back
+import it.matteopinna.myroutines.feature.tasks.resources.places_delete
+import it.matteopinna.myroutines.feature.tasks.resources.places_delete_text
+import it.matteopinna.myroutines.feature.tasks.resources.places_delete_title
+import it.matteopinna.myroutines.feature.tasks.resources.places_edit
+import it.matteopinna.myroutines.feature.tasks.resources.places_name
+import it.matteopinna.myroutines.feature.tasks.resources.places_no_address
+import it.matteopinna.myroutines.feature.tasks.resources.places_save
+import it.matteopinna.myroutines.feature.tasks.resources.places_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -104,7 +104,7 @@ fun PlacesScreen(
                         contentDescription = stringResource(Res.string.places_back),
                     )
                 }
-                Text(stringResource(Res.string.destination_places), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(Res.string.places_title), style = MaterialTheme.typography.titleLarge)
             }
         }
         items(places, key = { "place-" + it.id }) { place ->

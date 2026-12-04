@@ -318,4 +318,7 @@
     <string name="planner_weight_priority">Priorità</string>
     <string name="planner_weight_goals">Obiettivi</string>
     <string name="planner_weight_fit">Contesto ed energia</string>
+    <string name="settings_planner">Planner</string>
+    <string name="settings_planner_keywords">planner proponi piano mattina punteggio stile pesi fattori scadenze obiettivi priorità contesto energia bilanciato personalizzato</string>
+    <string name="settings_group_planner">Piano del mattino, stile del punteggio e pesi dei fattori.</string>
 </resources>

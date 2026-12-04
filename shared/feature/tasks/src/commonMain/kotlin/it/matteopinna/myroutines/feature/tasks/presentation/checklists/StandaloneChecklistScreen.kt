@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.app.settings
+package it.matteopinna.myroutines.feature.tasks.presentation.checklists
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,17 +35,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import it.matteopinna.myroutines.app.resources.Res
-import it.matteopinna.myroutines.app.resources.cancel
-import it.matteopinna.myroutines.app.resources.checklist_add
-import it.matteopinna.myroutines.app.resources.checklist_back
-import it.matteopinna.myroutines.app.resources.checklist_delete
-import it.matteopinna.myroutines.app.resources.checklist_delete_text
-import it.matteopinna.myroutines.app.resources.checklist_delete_title
-import it.matteopinna.myroutines.app.resources.checklist_name
-import it.matteopinna.myroutines.app.resources.destination_checklist
-import it.matteopinna.myroutines.app.settings.StandaloneChecklistDetailScreen
 import it.matteopinna.myroutines.database.StandaloneChecklist
+import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.cancel
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_add
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_back
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete_text
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete_title
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_name
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -79,7 +78,7 @@ fun StandaloneChecklistScreen(
                     )
                 }
                 Text(
-                    text = stringResource(Res.string.destination_checklist),
+                    text = stringResource(Res.string.checklist_title),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f),
                 )

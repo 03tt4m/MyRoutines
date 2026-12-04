@@ -10,6 +10,8 @@ import it.matteopinna.myroutines.core.logging.DiagnosticLog
 import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.database.di.desktopDatabaseModule
+import it.matteopinna.myroutines.designsystem.settings.SettingsPage
+import it.matteopinna.myroutines.designsystem.settings.SettingsSection
 import it.matteopinna.myroutines.feature.analytics.presentation.StatisticsViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewModel
@@ -23,8 +25,10 @@ import it.matteopinna.myroutines.feature.projects.presentation.ProjectsViewModel
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesViewModel
 import it.matteopinna.myroutines.feature.search.presentation.SearchViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.checklists.StandaloneChecklistViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.places.PlaceViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompletionSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel
@@ -57,6 +61,7 @@ import kotlin.reflect.KClass
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -99,9 +104,27 @@ class KoinGraphTest {
                 }
         }
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
+        assertEquals(
+            MODULE_PAGES,
+            koin.getAll<SettingsPage>().map { it.section to it.position }.sortedWith(
+                compareBy({ it.first }, { it.second }),
+            ),
+        )
     }
 
     private companion object {
+        /** The settings pages the modules register: a missing one would silently disappear from the hub. */
+        val MODULE_PAGES =
+            listOf(
+                SettingsSection.CALENDAR to 0,
+                SettingsSection.CALENDAR to 1,
+                SettingsSection.TASKS to 0,
+                SettingsSection.PLANNER to 0,
+                SettingsSection.REMINDERS to 0,
+                SettingsSection.LABELS to 0,
+                SettingsSection.TEMPLATES to 0,
+            )
+
         val REQUIRED: List<KClass<*>> =
             listOf(
                 Logger::class,
@@ -122,6 +145,8 @@ class KoinGraphTest {
                 ProjectsViewModel::class,
                 LabelsViewModel::class,
                 TemplatesViewModel::class,
+                PlaceViewModel::class,
+                StandaloneChecklistViewModel::class,
                 OverdueSettingsViewModel::class,
                 ParentCompletionSettingsViewModel::class,
                 CalendarViewModel::class,

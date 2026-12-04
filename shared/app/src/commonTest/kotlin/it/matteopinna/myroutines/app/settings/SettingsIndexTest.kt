@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.app.settings
 
+import it.matteopinna.myroutines.designsystem.settings.SettingsSection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

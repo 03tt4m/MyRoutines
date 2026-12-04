@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.notifications.di
 
+import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
 import it.matteopinna.myroutines.notifications.data.NotificationPayloads
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
@@ -14,7 +15,9 @@ import it.matteopinna.myroutines.notifications.engine.ReminderEngine
 import it.matteopinna.myroutines.notifications.engine.ReminderSupervisor
 import it.matteopinna.myroutines.notifications.presentation.NotificationCenterViewModel
 import it.matteopinna.myroutines.notifications.presentation.NotificationSettingsViewModel
+import it.matteopinna.myroutines.notifications.presentation.ReminderSettingsPage
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /**
@@ -24,6 +27,7 @@ import org.koin.dsl.module
  */
 val notificationsModule =
     module {
+        single { ReminderSettingsPage() } bind SettingsPage::class
         single { NotificationPayloads(get()) }
         single<ReminderRepository> { SqlReminderRepository(get(), get(), get(), get(), get()) }
         single<QuietHoursRepository> { SqlQuietHoursRepository(get(), get(), get(), get(), get()) }
