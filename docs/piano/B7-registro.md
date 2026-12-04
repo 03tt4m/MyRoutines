@@ -1,6 +1,6 @@
-# B7: Registro attività più ricco, e debito tecnico
+# B7: Registro attività più ricco
 
-Direttive per T6 e T7 di [PIANO.md](../PIANO.md). Verificato sul codice di `main` il 2026-12-03.
+Direttive per B7 di [PIANO.md](../PIANO.md). Verificato sul codice di `main` il 2026-12-03.
 
 Percorsi: `DB` = `shared/database/src/commonMain`, `L` = `DB/kotlin/it/matteopinna/myroutines/database/ledger`, `TM` = `shared/feature/timer/src/commonMain/kotlin/it/matteopinna/myroutines/feature/timer`, `AN` = `shared/feature/analytics/src/commonMain/kotlin/it/matteopinna/myroutines/feature/analytics`.
 
@@ -97,33 +97,6 @@ Pesi (0, 100, somma 99, ripetuti), `splitDuration` con resti, totale invariato c
 
 Documenti: manuale §4.8, §4.10 e §10; `changelog.d/aggiunto-registro-ricco.md`; QA-manuale; mappa v0.3.
 
----
+## B7 criteri ed effetti
 
-# T7. Debito tecnico
-
-Nessun cambio di comportamento. Un commit per voce, in quest'ordine.
-
-## 1. Test di `TimerViewModel` (388 righe, nessun test)
-
-Nuovo `shared/feature/timer/src/desktopTest/kotlin/it/matteopinna/myroutines/feature/timer/presentation/TimerViewModelTest.kt`, con database in memoria e repository veri (`TM/data`), orologio finto, `Dispatchers.setMain`, sul modello di `RunViewModelTest` delle routine. Casi: `start` per cronometro, countdown e Pomodoro; `pause`/`resume`; `finish` scrive una voce; `discard` non la scrive; secondo avvio con conflitto e `stopActiveAndStartConflicting`; `startBreak` e `startNextPomodoro`; `finishForgottenAt` con ora prima dell'inizio e oltre la mezzanotte; `savePreset`, `deletePreset` dell'ultimo preset.
-
-## 2. Test di `TasksViewModel` (585 righe)
-
-`.../feature/tasks/presentation/tasks/TasksViewModelTest.kt`: `setView`, `setFilter`, `setFit`, `setGrouping`, `setLayout`; `saveCurrentView`, `applySavedView`, `deleteSavedView` con Annulla; `startSelecting`, `selectAll`, `requestBatch`, `confirmBatch`, `dismissPreview`; `shiftTimeline`, `timelineToday`; `add` con titolo vuoto.
-
-## 3. Divisione di `TasksViewModel`
-
-Solo dopo il punto 2 verde. Stesso package, nessun nuovo ViewModel Koin:
-- `TaskListControls(listSettings, scope)`: `view`, `filter`, `fit`, filtri dei campi, raggruppamento, disposizione, posizione della timeline e relativi metodi;
-- `SavedViewActions(savedViews, ids, queue, scope)`: le tre operazioni sulle viste salvate;
-- `TaskSelectionController(runner: TaskBatchRunner, queue, scope)`: selezione, anteprima, conferma.
-
-`TasksViewModel` le crea nel costruttore e inoltra i metodi pubblici: la schermata non cambia. Obiettivo: sotto 350 righe.
-
-## 4. `GoalEvaluator.kt` (602 righe)
-
-Sposta, senza cambiare firme pubbliche: `evaluateCompound` in `CompoundEvaluator.kt`, `evaluateOutcome` in `OutcomeEvaluator.kt`, `forecast` e `risk` in `GoalForecast.kt`, tutte `internal`. I test di `shared/feature/goals` restano identici e verdi.
-
-## Controlli
-
-`./gradlew spotlessApply desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable --max-workers=2`, con `KoinGraphTest` compreso.
+Nessun doppio conteggio; l'import rilanciato non crea doppioni; esportazione e importazione di seguito restituiscono gli stessi dati. Effetti: una migrazione e una nuova versione del payload del registro. Controlli: comando completo di REGOLE.md §6.1.

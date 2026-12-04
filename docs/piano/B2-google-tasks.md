@@ -1,12 +1,21 @@
 # B2: Google Tasks bidirezionale e attività senza durata
 
-Direttive per T4 di [PIANO.md](../PIANO.md). Struttura del codice verificata su `main` il 2026-12-03. Le regole dell'API Google Tasks citate qui vanno ricontrollate sulla documentazione ufficiale prima di scrivere l'ADR: non sono state verificate in questa stesura.
+Direttive per B2 di [PIANO.md](../PIANO.md). Struttura del codice verificata su `main` il 2026-12-03. Le regole dell'API Google Tasks citate qui vanno ricontrollate sulla documentazione ufficiale prima di scrivere l'ADR: non sono state verificate in questa stesura.
 
 Percorsi: `S` = `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync`, `DB` = `shared/database/src/commonMain`.
 
 ## Passo 0. ADR 0016, poi fermarsi
 
-Scrivi `docs/adr/0016-google-tasks.md` (il numero è libero; segna 0013 "sostituito da 0016") con le decisioni qui sotto e quelle elencate in T4. Verifica e riporta con il link: quota gratuita giornaliera della Tasks API; che `due` conserva solo la data; limiti di lunghezza di titolo e note; sottotask a un solo livello; parametri `updatedMin`, `showDeleted`, `showHidden`, `showCompleted`. Aspetta l'approvazione. Matteo deve abilitare la Tasks API e aggiungere lo scope (`docs/setup-account.md` §3).
+Scrivi `docs/adr/0016-google-tasks.md` (il numero è libero; segna 0013 "sostituito da 0016"). Deve fissare:
+- lo scope `https://www.googleapis.com/auth/tasks` e l'accesso per dispositivo con lo stesso meccanismo di Calendar e Drive (`AndroidGoogleTokens` e `DesktopGoogleTokens` prendono già l'elenco degli scope; Windows tiene il refresh token in DPAPI, file `tasks.bin`);
+- quali liste si sincronizzano, con un interruttore per lista, e il legame di una lista con un progetto o una categoria;
+- la corrispondenza tra task e attività: titolo, note, scadenza solo come data, completata, un solo livello di sotto-attività; gli altri campi restano nell'app;
+- la classificazione all'importazione: regole per lista (progetto, categoria, priorità proposti) e conferma dell'utente;
+- i conflitti (vince l'ultima modifica, la versione persa resta da parte) e le eliminazioni coerenti con il Cestino (ADR 0014);
+- i limiti: Google Tasks non ha orari né ricorrenze;
+- la regola S2: un'attività senza durata va a Google Tasks e compare nel calendario come elemento di giornata; con una durata diventa un blocco o un evento come oggi, con la copia su Google Calendar se attiva; vale anche per la conversione dall'Inbox;
+- le quote gratuite della Tasks API e come si resta sotto;
+- le decisioni proposte nella tabella qui sotto. Verifica e riporta con il link: quota gratuita giornaliera della Tasks API; che `due` conserva solo la data; limiti di lunghezza di titolo e note; sottotask a un solo livello; parametri `updatedMin`, `showDeleted`, `showHidden`, `showCompleted`. Aspetta l'approvazione. Matteo deve abilitare la Tasks API e aggiungere lo scope (`docs/setup-account.md` §3).
 
 Decisioni proposte:
 
@@ -20,7 +29,7 @@ Decisioni proposte:
 | Eliminazioni | eliminata o cestinata nell'app: delete su Google; eliminata su Google: l'attività va nel Cestino |
 | Campi | titolo, note, scadenza (solo data), completata, padre. Tutto il resto resta solo nell'app e non viene mai azzerato da Google |
 
-Nota: PIANO.md diceva di tenere i legami fuori dalla sync come la cache di Calendar. Per i legami non funziona: due dispositivi creerebbero due task. La cache delle liste invece resta locale.
+I legami non possono stare fuori dalla sync come la cache di Calendar: due dispositivi creerebbero due task. La cache delle liste invece resta locale.
 
 ## Passo 1. Schema
 
@@ -136,3 +145,7 @@ Categoria Google Tasks in `SettingsHub` (nuova voce di `SettingsSection`, titolo
 ## Documenti
 
 Manuale (nuova sezione in §10 e §4.4), `docs/setup-account.md`, `changelog.d/aggiunto-google-tasks.md`, QA-manuale con account reale, mappa v0.3.
+
+## Criteri ed effetti
+
+Un'attività senza durata compare in Google Tasks e come elemento di giornata; con una durata diventa un blocco; le modifiche passano nei due versi; conflitti e cancellazioni si comportano come dice l'ADR; nessuna chiamata oltre le quote gratuite. Effetti: nuova migrazione e nuovo scope OAuth (serve un nuovo consenso). Controlli: comando completo di REGOLE.md §6.1; la prova con account reale spetta a Matteo.
