@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation.review
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -56,15 +57,16 @@ class DayReviewViewModel(
     private val feed: CalendarFeed,
     private val source: PlannerSource,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val day = MutableStateFlow(clock.today())
+    private val day = MutableStateFlow(clock.today(zones.current()))
 
     val state: StateFlow<DayReviewUiState?> =
         day
             .flatMapLatest { selected ->
-                val zone = TimeZone.currentSystemDefault()
+                val zone = zones.current()
                 val summary = summary(selected, zone)
                 combine(
                     summary,
@@ -88,11 +90,11 @@ class DayReviewViewModel(
 
     fun shiftDay(days: Int) {
         val next = day.value.plus(days, DateTimeUnit.DAY)
-        if (next <= clock.today()) day.value = next
+        if (next <= clock.today(zones.current())) day.value = next
     }
 
     fun goToday() {
-        day.value = clock.today()
+        day.value = clock.today(zones.current())
     }
 
     fun close(rating: Int?, note: String) = save(ReviewState.DONE, rating, note)

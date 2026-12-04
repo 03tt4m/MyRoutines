@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -31,7 +32,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 
@@ -75,11 +75,12 @@ class GoalEditorViewModel(
     private val goalId: String,
     private val repository: GoalRepository,
     clock: Clock,
+    private val zones: ZoneProvider,
     private val prefill: InboxDraft? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    val today: LocalDate = clock.today()
+    val today: LocalDate = clock.today(zones.current())
     val isNew: Boolean get() = goalId.isBlank()
     private var stored: Goal? = null
     private val mutableForm = MutableStateFlow<GoalForm?>(null)
@@ -88,7 +89,7 @@ class GoalEditorViewModel(
     /** Compound goals this one can belong to: open, on their own, not itself. */
     val parents: StateFlow<List<Goal>> =
         repository
-            .observeAll(TimeZone.currentSystemDefault())
+            .observeAll(zones.current())
             .map { all ->
                 all.map { it.goal }.filter {
                     it.kind == GoalKind.COMPOUND && it.parentId == null && it.id != goalId && it.state.isOpen
@@ -109,7 +110,7 @@ class GoalEditorViewModel(
                 } else {
                     val goal =
                         repository
-                            .observeAll(TimeZone.currentSystemDefault())
+                            .observeAll(zones.current())
                             .first()
                             .firstOrNull { it.goal.id == goalId }
                             ?.goal ?: return@launch

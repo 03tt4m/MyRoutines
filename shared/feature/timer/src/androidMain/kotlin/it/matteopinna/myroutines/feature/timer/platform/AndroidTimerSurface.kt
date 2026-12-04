@@ -10,6 +10,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.resources.Res
@@ -37,6 +38,7 @@ class AndroidTimerSurface(
     private val context: Context,
     private val config: AndroidTimerConfig,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val center: NotificationCenter,
 ) : TimerSurface {
     private val notifications = context.getSystemService(NotificationManager::class.java)
@@ -83,7 +85,7 @@ class AndroidTimerSurface(
                 .setSmallIcon(config.smallIcon)
                 .setContentTitle(TimerTexts.headline(session))
                 .setSubText(TimerTexts.kindLabel(session))
-                .setContentText(TimerTexts.status(session, now))
+                .setContentText(TimerTexts.status(session, now, zones.current()))
                 .setCategory(Notification.CATEGORY_STOPWATCH)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)

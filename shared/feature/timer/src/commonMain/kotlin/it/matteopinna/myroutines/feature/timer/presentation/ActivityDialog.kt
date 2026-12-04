@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.Activity
@@ -66,6 +67,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -103,7 +105,8 @@ internal fun ActivityDialog(
     onSave: (ActivityDraft, String?) -> Unit,
     onDelete: (() -> Unit)?,
 ) {
-    val timeZone = remember { TimeZone.currentSystemDefault() }
+    val zones = koinInject<ZoneProvider>()
+    val timeZone = remember { zones.current() }
     val defaultEnd = remember { if (isToday) now else atTime(day, LocalTime(10, 0), timeZone) }
     var title by remember { mutableStateOf(initial?.title.orEmpty()) }
     var taskId by remember { mutableStateOf(initial?.taskId) }

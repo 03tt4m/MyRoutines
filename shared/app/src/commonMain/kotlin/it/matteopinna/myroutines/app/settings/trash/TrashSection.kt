@@ -44,17 +44,19 @@ import it.matteopinna.myroutines.app.resources.trash_kind_routine
 import it.matteopinna.myroutines.app.resources.trash_kind_task
 import it.matteopinna.myroutines.app.resources.trash_restore
 import it.matteopinna.myroutines.app.resources.trash_title
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.shortDateLabel
+import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.trash.Trash
 import it.matteopinna.myroutines.database.trash.TrashItem
 import it.matteopinna.myroutines.database.trash.TrashKind
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -114,12 +116,8 @@ internal fun TrashSection(modifier: Modifier = Modifier) {
 @Composable
 private fun TrashRow(item: TrashItem, onRestore: () -> Unit, onDelete: () -> Unit) {
     val spacing = AppTheme.spacing
-    val zone = TimeZone.currentSystemDefault()
-    val today =
-        Clock.System
-            .now()
-            .toLocalDateTime(zone)
-            .date
+    val zone = koinInject<ZoneProvider>().current()
+    val today = koinInject<Clock>().today(zone)
     val deletedOn = Instant.fromEpochMilliseconds(item.deletedAt).toLocalDateTime(zone).date
     Row(
         modifier =

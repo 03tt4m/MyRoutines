@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -53,18 +54,19 @@ class PlannerViewModel(
     private val google: GoogleEventRepository,
     private val source: PlannerSource,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     goals: GoalSignals,
     private val routines: RoutineSignals,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val mover = EventMover(events, google, feed, source, queue, viewModelScope)
-    private val day = MutableStateFlow(clock.today())
+    private val mover = EventMover(events, google, feed, source, zones, queue, viewModelScope)
+    private val day = MutableStateFlow(clock.today(zones.current()))
     private val excluded = MutableStateFlow<Set<String>>(emptySet())
     private val replanDismissed = MutableStateFlow(false)
-    private val zone: TimeZone get() = TimeZone.currentSystemDefault()
+    private val zone: TimeZone get() = zones.current()
 
-    private val inputs = PlannerInputs(events, feed, google, source, clock, goals, routines)
+    private val inputs = PlannerInputs(events, feed, google, source, clock, zones, goals, routines)
 
     private val weights: Flow<ScoreWeights> = source.observeWeights()
 
@@ -127,7 +129,7 @@ class PlannerViewModel(
     }
 
     fun goToday() {
-        day.value = clock.today()
+        day.value = clock.today(zones.current())
         excluded.value = emptySet()
         replanDismissed.value = false
     }

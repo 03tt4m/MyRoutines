@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.ConversionType
 import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -35,6 +36,7 @@ class InboxViewModel(
     private val tasks: TaskRepository,
     private val projects: ProjectCatalog,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -54,7 +56,10 @@ class InboxViewModel(
 
     /** What the local rules propose for each open capture. Nothing is applied without a tap. */
     val suggestions: StateFlow<Map<String, InboxSuggestion>> =
-        combine(inbox.observeOpen(), projects.observeAll()) { open, all -> suggest(open, all, clock.today()) }
+        combine(
+            inbox.observeOpen(),
+            projects.observeAll(),
+        ) { open, all -> suggest(open, all, clock.today(zones.current())) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
 
     private fun suggest(open: List<InboxItem>, all: List<Project>, today: LocalDate): Map<String, InboxSuggestion> =

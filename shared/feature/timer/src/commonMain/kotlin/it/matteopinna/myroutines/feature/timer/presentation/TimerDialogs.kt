@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.data.defaultTitle
@@ -84,11 +85,11 @@ import it.matteopinna.myroutines.feature.timer.resources.summary_hide
 import it.matteopinna.myroutines.feature.timer.resources.summary_title
 import it.matteopinna.myroutines.feature.timer.resources.summary_worked
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -326,6 +327,7 @@ internal fun ForgottenTimerCard(
     onEndAt: (LocalTime) -> Unit,
     onFine: () -> Unit,
 ) {
+    val zone = koinInject<ZoneProvider>().current()
     var picking by remember { mutableStateOf(false) }
     TimerCard {
         Text(
@@ -336,7 +338,7 @@ internal fun ForgottenTimerCard(
         Text(
             stringResource(
                 Res.string.forgotten_text,
-                timeText(session.startedAt),
+                timeText(session.startedAt, zone),
                 durationText(now - session.startedAt),
             ),
             style = MaterialTheme.typography.bodyMedium,
@@ -348,7 +350,7 @@ internal fun ForgottenTimerCard(
     }
     if (picking) {
         // The last command is the earliest valid end, so it is the most likely answer.
-        val initial = session.lastEventAt.toLocalDateTime(TimeZone.currentSystemDefault()).time
+        val initial = session.lastEventAt.toLocalDateTime(zone).time
         TimePickDialog(
             title = stringResource(Res.string.forgotten_pick_end),
             initial = initial,
@@ -373,6 +375,7 @@ internal fun OtherTimerCard(
     onStopNow: () -> Unit,
     onDiscard: () -> Unit,
 ) {
+    val zone = koinInject<ZoneProvider>().current()
     TimerCard {
         Text(
             stringResource(Res.string.other_timer_title),
@@ -383,7 +386,7 @@ internal fun OtherTimerCard(
             stringResource(
                 Res.string.other_timer_text,
                 session.title.ifBlank { session.kind.defaultTitle() },
-                timeText(session.startedAt),
+                timeText(session.startedAt, zone),
             ),
             style = MaterialTheme.typography.bodyMedium,
         )

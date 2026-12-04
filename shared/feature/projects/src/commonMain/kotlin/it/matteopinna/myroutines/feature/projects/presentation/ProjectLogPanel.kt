@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
@@ -43,6 +44,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 private val CHART_HEIGHT = 96.dp
 
@@ -53,7 +55,7 @@ internal fun ProjectLogPanel(entries: List<ProjectEntry>, today: LocalDate, limi
         EmptyState(stringResource(Res.string.log_empty))
         return
     }
-    val zone = TimeZone.currentSystemDefault()
+    val zone = koinInject<ZoneProvider>().current()
     entries.groupBy { it.startedAt.toLocalDateTime(zone).date }.forEach { (day, list) ->
         SectionHeader(
             "${shortDateLabel(

@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.project.ProjectCalendarProject
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -60,7 +61,6 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -85,6 +85,7 @@ class EventEditorViewModel(
     feed: CalendarFeed,
     planner: PlannerSource,
     clock: Clock,
+    private val zones: ZoneProvider,
     private val reminderRepository: ReminderRepository,
     reminderSettings: ReminderSettings,
     private val projectLinks: ProjectCalendarLinkRepository,
@@ -92,9 +93,9 @@ class EventEditorViewModel(
     private val prefill: InboxDraft? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
-    private val finder = ConflictFinder(events, feed, planner)
+    private val finder = ConflictFinder(events, feed, planner, zones)
     val messages = queue.messages
-    val today: LocalDate = clock.today()
+    val today: LocalDate = clock.today(zones.current())
     val isNew: Boolean = eventId.isBlank()
     val conflictConfirmationPolicy: StateFlow<ConflictConfirmationPolicy> =
         conflictConfirmationSettings
@@ -144,7 +145,7 @@ class EventEditorViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
 
     /** Moves the draft to a proposed free time, keeping everything else. */
-    fun moveTo(slot: TimeSlot) = update { it.movedTo(slot) }
+    fun moveTo(slot: TimeSlot) = update { it.movedTo(slot, zones.current()) }
 
     init {
         viewModelScope.launch {
@@ -177,7 +178,7 @@ class EventEditorViewModel(
     }
 
     private fun newEvent(start: LocalDateTime?): CalendarEvent {
-        val zone = TimeZone.currentSystemDefault()
+        val zone = zones.current()
         val begin = start ?: LocalDateTime(today, LocalTime(DEFAULT_START_HOUR, 0))
         val end = begin.toInstant(zone).plus(1.hours).toLocalDateTime(zone)
         return CalendarEvent(

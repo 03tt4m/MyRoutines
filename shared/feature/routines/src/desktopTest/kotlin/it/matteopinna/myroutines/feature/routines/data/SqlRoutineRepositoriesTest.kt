@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import java.util.Properties
 import kotlin.test.Test
@@ -78,7 +79,7 @@ class SqlRoutineRepositoriesTest {
         Routine(
             id = "",
             title = "Mattina",
-            schedule = RoutineSchedule(days = setOf(clock.today().dayOfWeek)),
+            schedule = RoutineSchedule(days = setOf(clock.today(TimeZone.currentSystemDefault()).dayOfWeek)),
             steps =
                 listOf(
                     RoutineStep("new-1", "Bagno", isPhase = true),
@@ -211,14 +212,14 @@ class SqlRoutineRepositoriesTest {
             val routine = saved()
             runs.skipToday(routine.id)
             runs.skipToday(routine.id)
-            val today = runs.observeSince(clock.today()).first()
+            val today = runs.observeSince(clock.today(TimeZone.currentSystemDefault())).first()
             assertEquals(listOf(RunState.SKIPPED), today.map { it.state })
         }
 
     @Test
     fun scheduleAndRulesSurviveSavingAndAnUnplannedDayIsSpontaneous() =
         runTest {
-            val today = clock.today()
+            val today = clock.today(TimeZone.currentSystemDefault())
             val schedule =
                 RoutineSchedule(
                     unit = RepeatUnit.DAY,
@@ -426,7 +427,7 @@ class SqlRoutineRepositoriesTest {
     @Test
     fun reminderSourceIncludesTriggeredRoutineOnlyWhenDue() =
         runTest {
-            val today = clock.today()
+            val today = clock.today(TimeZone.currentSystemDefault())
             val earlyId =
                 assertIs<Outcome.Success<String>>(
                     routines.save(

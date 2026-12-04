@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.notifications.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
 import it.matteopinna.myroutines.notifications.data.ReminderPreferences
@@ -62,6 +63,7 @@ class NotificationCenterViewModel(
     private val actions: NotificationActions,
     settings: ReminderSettings,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -80,7 +82,7 @@ class NotificationCenterViewModel(
             CenterState(entries, next, current, preferences, loaded = true)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CenterState())
 
-    val zone: TimeZone get() = TimeZone.currentSystemDefault()
+    val zone: TimeZone get() = zones.current()
 
     fun today(): LocalDate = clock.now().toLocalDateTime(zone).date
 

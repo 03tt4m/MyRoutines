@@ -6,16 +6,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.designsystem.theme.isDarkAt
 import it.matteopinna.myroutines.designsystem.theme.minutesUntilBoundary
 import kotlinx.coroutines.delay
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.koin.compose.koinInject
 import kotlin.time.Clock
 
 /** Current minute of the local day. */
-private fun currentMinuteOfDay(): Int {
-    val local = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+private fun currentMinuteOfDay(
+    clock: Clock,
+    zones: ZoneProvider,
+): Int {
+    val local = clock.now().toLocalDateTime(zones.current())
     return local.hour * 60 + local.minute
 }
 
@@ -29,10 +33,12 @@ fun rememberScheduledDark(
     lightFromMinute: Int,
     lightToMinute: Int,
 ): Boolean {
-    var minute by remember { mutableIntStateOf(currentMinuteOfDay()) }
+    val clock = koinInject<Clock>()
+    val zones = koinInject<ZoneProvider>()
+    var minute by remember { mutableIntStateOf(currentMinuteOfDay(clock, zones)) }
     LaunchedEffect(lightFromMinute, lightToMinute) {
         while (true) {
-            minute = currentMinuteOfDay()
+            minute = currentMinuteOfDay(clock, zones)
             val waitMinutes = minutesUntilBoundary(minute, lightFromMinute, lightToMinute)
             delay(waitMinutes * 60_000L)
         }

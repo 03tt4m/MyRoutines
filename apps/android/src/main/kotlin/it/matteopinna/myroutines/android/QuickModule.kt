@@ -19,6 +19,7 @@ val quickModule =
                 get(),
                 get(),
                 get(),
+                get(),
                 CoroutineScope(SupervisorJob() + Dispatchers.Default),
             )
         }

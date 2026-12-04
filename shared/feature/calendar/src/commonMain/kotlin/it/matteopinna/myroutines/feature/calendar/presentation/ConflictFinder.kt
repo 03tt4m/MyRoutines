@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
@@ -34,13 +35,14 @@ internal class ConflictFinder(
     private val events: EventRepository,
     private val feed: CalendarFeed,
     private val planner: PlannerSource,
+    private val zones: ZoneProvider,
 ) {
     /**
      * Checks the first occurrence of [draft]; items whose ref matches [isSelf] are the event itself (or
      * other occurrences of its series) and never count. All-day drafts never clash.
      */
     fun observe(draft: CalendarEvent, isSelf: (ItemRef) -> Boolean): Flow<ConflictCheck> {
-        val zone = TimeZone.currentSystemDefault()
+        val zone = zones.current()
         val probe = draft.copy(title = "x", recurrence = draft.recurrence.copy(frequency = Frequency.NONE))
         val mine = probe.toItems(probe.startDate, probe.endDate, zone).firstOrNull()
         if (probe.allDay || mine == null) return flowOf(ConflictCheck.NONE)
@@ -70,9 +72,11 @@ internal fun eventRef(id: String): (ItemRef) -> Boolean = { it is ItemRef.Event 
 /** Matches a cached Google event. */
 internal fun googleRef(id: String): (ItemRef) -> Boolean = { it is ItemRef.Google && it.id == id }
 
-/** The event at a proposed free time (given in the device's zone), everything else kept. */
-internal fun CalendarEvent.movedTo(slot: TimeSlot): CalendarEvent {
-    val zone = TimeZone.currentSystemDefault()
+/** The event at a proposed free time (given in the user's [zone]), everything else kept. */
+internal fun CalendarEvent.movedTo(
+    slot: TimeSlot,
+    zone: TimeZone,
+): CalendarEvent {
     val start = slot.start.toInstant(zone).toLocalDateTime(timeZone)
     val end = slot.end.toInstant(zone).toLocalDateTime(timeZone)
     return copy(startDate = start.date, startTime = start.time, endDate = end.date, endTime = end.time)

@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.goals.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -31,7 +32,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 
 /** One goal: its evaluation, links, milestones, manual progress and history. Every change is saved at once. */
@@ -39,17 +39,24 @@ class GoalDetailViewModel(
     private val goalId: String,
     private val repository: GoalRepository,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val dashboardStore: GoalDashboardStore,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    val today: LocalDate get() = clock.today()
+    val today: LocalDate get() = clock.today(zones.current())
 
     val status: StateFlow<GoalStatus?> =
         repository
-            .observeAll(TimeZone.currentSystemDefault())
-            .map { all -> all.firstOrNull { it.goal.id == goalId }?.let { GoalEvaluator.evaluate(it, clock.today()) } }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+            .observeAll(zones.current())
+            .map { all ->
+                all.firstOrNull { it.goal.id == goalId }?.let {
+                    GoalEvaluator.evaluate(
+                        it,
+                        clock.today(zones.current()),
+                    )
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     val links: StateFlow<List<GoalLink>> = repository.observeLinks(goalId).stateIn(emptyList())
 

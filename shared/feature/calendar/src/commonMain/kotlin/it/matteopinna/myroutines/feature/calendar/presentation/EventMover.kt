@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
@@ -32,10 +33,11 @@ internal class EventMover(
     private val google: GoogleEventRepository,
     feed: CalendarFeed,
     planner: PlannerSource,
+    zones: ZoneProvider,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
 ) {
-    private val finder = ConflictFinder(events, feed, planner)
+    private val finder = ConflictFinder(events, feed, planner, zones)
 
     fun move(item: CalendarItem, days: Int, minutes: Int) {
         if (!item.isMovable || (days == 0 && minutes == 0)) return

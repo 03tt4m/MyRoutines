@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.inbox.ConversionType
 import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.goals.data.GoalSync
@@ -69,7 +70,7 @@ class GoalEditorViewModelTest {
     }
 
     private suspend fun editor(id: String = "", prefill: InboxDraft? = null): GoalEditorViewModel {
-        val viewModel = GoalEditorViewModel(id, repository, clock, prefill)
+        val viewModel = GoalEditorViewModel(id, repository, clock, SystemZoneProvider, prefill)
         viewModel.form.first { it != null }
         return viewModel
     }

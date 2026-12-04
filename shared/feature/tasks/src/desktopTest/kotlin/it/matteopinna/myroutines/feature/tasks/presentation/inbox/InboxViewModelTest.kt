@@ -70,7 +70,7 @@ class InboxViewModelTest {
             override fun observeAll() = flowOf(listOf(Project(id = "t", name = "Tesi")))
         }
 
-    private fun viewModel() = InboxViewModel(inbox, tasks, projects, clock)
+    private fun viewModel() = InboxViewModel(inbox, tasks, projects, clock, SystemZoneProvider)
 
     private suspend fun capture(text: String) = (inbox.capture(text) as Outcome.Success<InboxItem>).value
 

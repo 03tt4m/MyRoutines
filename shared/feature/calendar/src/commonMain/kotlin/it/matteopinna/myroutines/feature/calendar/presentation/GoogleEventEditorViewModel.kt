@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.project.ProjectCalendarProject
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -50,7 +51,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
@@ -71,14 +71,15 @@ class GoogleEventEditorViewModel(
     feed: CalendarFeed,
     planner: PlannerSource,
     clock: Clock,
+    private val zones: ZoneProvider,
     private val projectLinks: ProjectCalendarLinkRepository,
     conflictConfirmationSettings: ConflictConfirmationSettings,
     private val googleImports: GoogleEventImportRepository,
 ) : ViewModel() {
     private val queue = MessageQueue()
-    private val finder = ConflictFinder(events, feed, planner)
+    private val finder = ConflictFinder(events, feed, planner, zones)
     val messages = queue.messages
-    val today: LocalDate = clock.today()
+    val today: LocalDate = clock.today(zones.current())
     val isNew: Boolean = eventId.isBlank()
     val conflictConfirmationPolicy: StateFlow<ConflictConfirmationPolicy> =
         conflictConfirmationSettings
@@ -141,7 +142,7 @@ class GoogleEventEditorViewModel(
     }
 
     private fun newEvent(start: LocalDateTime?): CalendarEvent {
-        val zone = TimeZone.currentSystemDefault()
+        val zone = zones.current()
         val begin = start ?: LocalDateTime(today, LocalTime(9, 0))
         val end = begin.toInstant(zone).plus(1.hours).toLocalDateTime(zone)
         return CalendarEvent(
@@ -191,7 +192,7 @@ class GoogleEventEditorViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
 
     /** Moves the draft to a proposed free time, keeping everything else. */
-    fun moveTo(slot: TimeSlot) = update { it.movedTo(slot) }
+    fun moveTo(slot: TimeSlot) = update { it.movedTo(slot, zones.current()) }
 
     fun setTargetCalendar(calendarId: String) {
         mutableTargetCalendar.value = calendarId

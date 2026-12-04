@@ -156,6 +156,7 @@ fun main(args: Array<String>) {
                 surface = koin.get<DesktopTimerSurface>(),
                 timer = koin.get(),
                 clock = koin.get(),
+                zones = koin.get(),
                 onOpen = {
                     visible = true
                     raiseTick++

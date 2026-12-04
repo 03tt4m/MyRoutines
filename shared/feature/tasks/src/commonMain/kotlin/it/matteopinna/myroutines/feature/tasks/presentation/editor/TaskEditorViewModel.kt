@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
@@ -68,6 +69,7 @@ class TaskEditorViewModel(
     val taskId: String,
     private val repository: TaskRepository,
     clock: Clock,
+    private val zones: ZoneProvider,
     projectRepository: ProjectCatalog,
     labels: LabelRepository,
     dependencies: DependencyRepository,
@@ -84,7 +86,7 @@ class TaskEditorViewModel(
     internal val actions = TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope)
     internal val customValues = CustomValues(fields, taskId, FieldScope.TASK, queue, viewModelScope)
 
-    val today: LocalDate = clock.today()
+    val today: LocalDate = clock.today(zones.current())
 
     private val streams =
         TaskEditorStreams(

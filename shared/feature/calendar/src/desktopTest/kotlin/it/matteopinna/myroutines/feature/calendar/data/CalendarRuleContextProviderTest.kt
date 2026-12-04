@@ -102,7 +102,14 @@ class CalendarRuleContextProviderTest {
 
     @Test
     fun aMultiDayEventCountsOnEveryDayItTouchesAndPlannerBlocksDoNot() {
-        val trip = CalendarEvent(id = "a", title = "Viaggio", startDate = monday, endDate = LocalDate(2026, 11, 4))
+        val trip =
+            CalendarEvent(
+                id = "a",
+                title = "Viaggio",
+                startDate = monday,
+                endDate = LocalDate(2026, 11, 4),
+                timeZone = TimeZone.currentSystemDefault(),
+            )
         val block = event("Blocco", LocalDate(2026, 11, 6)).copy(origin = EventOrigin.PLANNER)
         val days = EventDays.of(listOf(trip, block), emptyList(), monday, LocalDate(2026, 11, 8))
         assertEquals(setOf(monday, LocalDate(2026, 11, 3), LocalDate(2026, 11, 4)), days)

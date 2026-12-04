@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
@@ -100,18 +101,19 @@ class CalendarViewModel(
     planner: PlannerSource,
     private val settings: KeyValueStore,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val mover = EventMover(events, google, feed, planner, queue, viewModelScope)
+    private val mover = EventMover(events, google, feed, planner, zones, queue, viewModelScope)
     private val view = MutableStateFlow<CalendarView?>(null)
-    private val anchor = MutableStateFlow(clock.today())
+    private val anchor = MutableStateFlow(clock.today(zones.current()))
     private val hidden = MutableStateFlow<Set<CalendarLayer>>(emptySet())
     private var defaultView: CalendarView? = null
     private var stored: CalendarView? = null
     private var loaded = false
 
-    private val zone: TimeZone get() = TimeZone.currentSystemDefault()
+    private val zone: TimeZone get() = zones.current()
 
     /** Ticks so the "now" line and today's highlight move on their own. */
     private val now: Flow<LocalDateTime> =
@@ -208,7 +210,7 @@ class CalendarViewModel(
     }
 
     fun goToday() {
-        anchor.value = clock.today()
+        anchor.value = clock.today(zones.current())
     }
 
     /** Opens one day in the day view, for example from the month grid. */

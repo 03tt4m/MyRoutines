@@ -213,7 +213,8 @@ class PlannerViewModelTest {
                     override fun observeGoalsNeedingTime(): Flow<List<GoalPush>> = flowOf(emptyList())
                 }
 
-            val viewModel = PlannerViewModel(events, feed, google, source, clock, goalSignals, routineSignals)
+            val viewModel =
+                PlannerViewModel(events, feed, google, source, clock, SystemZoneProvider, goalSignals, routineSignals)
             val collector = backgroundScope.launch { viewModel.state.collect {} }
 
             val initial = viewModel.state.filterNotNull().first()

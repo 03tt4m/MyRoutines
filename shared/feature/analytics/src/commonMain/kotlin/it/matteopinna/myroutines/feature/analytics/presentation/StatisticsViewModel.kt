@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.layout.SectionLayout
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.analytics.domain.ActivityRecord
 import it.matteopinna.myroutines.feature.analytics.domain.AnalyticsSource
@@ -30,7 +31,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 
 private const val STOP_TIMEOUT_MS = 5_000L
@@ -64,15 +64,16 @@ class StatisticsViewModel(
     private val preferences: InsightPreferences,
     private val layoutStore: StatisticsLayoutStore,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     dispatchers: AppDispatchers,
 ) : ViewModel() {
-    private val period = MutableStateFlow(Period.of(PeriodKind.WEEK, clock.today()))
+    private val period = MutableStateFlow(Period.of(PeriodKind.WEEK, clock.today(zones.current())))
     private val path = MutableStateFlow(DrillPath())
 
     private val computed =
         period
             .flatMapLatest { selected ->
-                val zone = TimeZone.currentSystemDefault()
+                val zone = zones.current()
                 combine(source.observe(selected, zone), source.observe(selected.previous(), zone)) { now, before ->
                     val today = clock.today(zone)
                     Computed(selected, today, Statistics.report(selected, now, before, today), now.activities)
@@ -110,10 +111,10 @@ class StatisticsViewModel(
 
     fun shift(steps: Int) {
         val next = period.value.shift(steps)
-        if (next.start <= clock.today()) setPeriod(next)
+        if (next.start <= clock.today(zones.current())) setPeriod(next)
     }
 
-    fun goToday() = setPeriod(Period.of(period.value.kind, clock.today()))
+    fun goToday() = setPeriod(Period.of(period.value.kind, clock.today(zones.current())))
 
     fun setCustom(start: LocalDate, end: LocalDate) = setPeriod(Period.custom(start, end))
 
@@ -152,7 +153,7 @@ class StatisticsViewModel(
 
     /** The day a new kind of period is built around: today when it falls in the shown period, else its start. */
     private fun anchor(): LocalDate {
-        val today = clock.today()
+        val today = clock.today(zones.current())
         return if (today in period.value) today else period.value.start
     }
 

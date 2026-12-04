@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.goals.presentation
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.localDate
 import it.matteopinna.myroutines.feature.goals.domain.Goal
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
@@ -33,6 +34,7 @@ import it.matteopinna.myroutines.feature.goals.resources.reason_streak_broken
 import it.matteopinna.myroutines.feature.goals.resources.reason_subgoals_behind
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 /** Text/formatting helpers for the goal detail, extracted from [GoalDetail] (SRP). */
 @Composable
@@ -115,8 +117,9 @@ internal fun labelColorFor(status: GoalStatus) =
 
 @Composable
 internal fun milestoneMeta(item: MilestoneStatus, goal: Goal, automatic: Boolean, today: LocalDate): List<String> {
+    val zone = koinInject<ZoneProvider>().current()
     val milestone = item.milestone
-    val reachedDay = item.reachedOn ?: milestone.reachedAt?.localDate()
+    val reachedDay = item.reachedOn ?: milestone.reachedAt?.localDate(zone)
     return listOfNotNull(
         milestone.threshold
             ?.takeIf { automatic }

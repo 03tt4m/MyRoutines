@@ -9,17 +9,18 @@ import it.matteopinna.myroutines.android.quick.QuickActionReceiver
 import it.matteopinna.myroutines.android.quick.QuickIntents
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.platform.TimerTexts
+import kotlinx.datetime.TimeZone
 import kotlin.time.Duration
 import kotlin.time.Instant
 
 internal object TimerWidget {
-    suspend fun views(context: Context, session: TimerSession?, now: Instant): RemoteViews {
+    suspend fun views(context: Context, session: TimerSession?, now: Instant, zone: TimeZone): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_timer)
         views.setOnClickPendingIntent(R.id.widget_root, QuickIntents.openApp(context))
         if (session == null) {
             idle(context, views)
         } else {
-            active(context, views, session, now)
+            active(context, views, session, now, zone)
         }
         return views
     }
@@ -40,9 +41,15 @@ internal object TimerWidget {
         )
     }
 
-    private suspend fun active(context: Context, views: RemoteViews, session: TimerSession, now: Instant) {
+    private suspend fun active(
+        context: Context,
+        views: RemoteViews,
+        session: TimerSession,
+        now: Instant,
+        zone: TimeZone,
+    ) {
         views.setTextViewText(R.id.timer_title, TimerTexts.headline(session))
-        views.setTextViewText(R.id.timer_status, TimerTexts.status(session, now))
+        views.setTextViewText(R.id.timer_status, TimerTexts.status(session, now, zone))
         views.setViewVisibility(R.id.timer_clock, View.VISIBLE)
         showClock(views, session, now)
         val primary = if (session.isPaused) R.string.widget_timer_resume else R.string.widget_timer_pause

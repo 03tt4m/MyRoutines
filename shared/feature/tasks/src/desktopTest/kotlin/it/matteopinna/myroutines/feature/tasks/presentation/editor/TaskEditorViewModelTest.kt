@@ -118,6 +118,7 @@ class TaskEditorViewModelTest {
                 id,
                 tasks,
                 clock,
+                SystemZoneProvider,
                 projects,
                 labels,
                 dependencies,

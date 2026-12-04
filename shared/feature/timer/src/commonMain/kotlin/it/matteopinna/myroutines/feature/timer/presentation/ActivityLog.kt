@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
@@ -41,6 +42,7 @@ import it.matteopinna.myroutines.feature.timer.resources.log_routine
 import it.matteopinna.myroutines.feature.timer.resources.log_title
 import it.matteopinna.myroutines.feature.timer.resources.log_total
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.minutes
 
 @Composable
@@ -95,13 +97,14 @@ internal fun ActivityLog(
 
 @Composable
 private fun ActivityRow(activity: Activity, onClick: () -> Unit) {
+    val zone = koinInject<ZoneProvider>().current()
     Row(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
     ) {
         Text(
-            "${timeText(activity.startedAt)}–${timeText(activity.endedAt)}",
+            "${timeText(activity.startedAt, zone)}–${timeText(activity.endedAt, zone)}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

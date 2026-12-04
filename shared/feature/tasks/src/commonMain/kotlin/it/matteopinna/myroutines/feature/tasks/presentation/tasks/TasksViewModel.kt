@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -44,6 +45,7 @@ import kotlin.time.Clock
 class TasksViewModel(
     private val repository: TaskRepository,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     projects: ProjectCatalog,
     labels: LabelRepository,
     customFields: CustomFieldRepository,
@@ -85,7 +87,7 @@ class TasksViewModel(
 
     val state: StateFlow<TasksUiState?> =
         combine(tasksData, customData, picked, shown) { data, custom, chosen, display ->
-            buildTasksState(data, custom, chosen, display, clock.today())
+            buildTasksState(data, custom, chosen, display, clock.today(zones.current()))
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     fun setFilter(value: TaskFilter?) = controls.setFilter(value)

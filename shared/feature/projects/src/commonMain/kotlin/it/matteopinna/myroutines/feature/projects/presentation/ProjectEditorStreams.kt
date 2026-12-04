@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.projects.presentation
 
 import it.matteopinna.myroutines.core.project.ProjectCalendarLink
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectDetailsRepository
@@ -32,7 +33,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -51,6 +51,7 @@ internal class ProjectEditorStreams(
     projects: ProjectRepository,
     labels: LabelRepository,
     clock: Clock,
+    private val zones: ZoneProvider,
     private val details: ProjectDetailsRepository,
     calendarLinks: ProjectCalendarLinkRepository,
     draft: StateFlow<Project?>,
@@ -120,7 +121,7 @@ internal class ProjectEditorStreams(
     /** The last weeks of Ledger time and completed tasks, oldest first. */
     val weeks: StateFlow<List<ProjectWeek>> =
         live(emptyList()) {
-            val zone = TimeZone.currentSystemDefault()
+            val zone = zones.current()
             val since = analysisStart(today).atStartOfDayIn(zone).toEpochMilliseconds()
             combine(details.observeEntryTimes(projectId, since), projects.observeTasks(projectId)) { times, list ->
                 projectWeeks(times, list, today, zone)

@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.domain
 import it.matteopinna.myroutines.feature.calendar.presentation.dragToMove
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -17,6 +18,7 @@ class EventMoveTest {
             startTime = LocalTime(9, 0),
             endDate = LocalDate(2026, 11, 26),
             endTime = LocalTime(10, 30),
+            timeZone = TimeZone.currentSystemDefault(),
         )
 
     @Test

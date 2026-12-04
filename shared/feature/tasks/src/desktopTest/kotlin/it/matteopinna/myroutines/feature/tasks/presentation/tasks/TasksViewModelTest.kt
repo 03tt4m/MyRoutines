@@ -114,6 +114,7 @@ class TasksViewModelTest {
             TasksViewModel(
                 tasks,
                 clock,
+                SystemZoneProvider,
                 projects,
                 labels,
                 fields,

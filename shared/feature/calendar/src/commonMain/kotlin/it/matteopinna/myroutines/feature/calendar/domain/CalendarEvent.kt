@@ -85,7 +85,7 @@ data class CalendarEvent(
     val endDate: LocalDate = startDate,
     val endTime: LocalTime? = null,
     val kind: EventKind = EventKind.EVENT,
-    val timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    val timeZone: TimeZone,
     val notes: String = "",
     val location: String = "",
     val color: Int = 0,

@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
@@ -51,6 +52,7 @@ class WidgetRefresher(
     private val tasks: TaskRepository,
     private val timer: TimerRepository,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val scope: CoroutineScope,
 ) {
     private val manager = AppWidgetManager.getInstance(context)
@@ -77,12 +79,17 @@ class WidgetRefresher(
 
     private suspend fun draw(snapshot: Snapshot) {
         val now = clock.now()
-        val agenda = todayAgenda(snapshot.tasks, clock.today())
+        val agenda = todayAgenda(snapshot.tasks, clock.today(zones.current()))
         for (id in idsOf<TodayWidgetProvider>()) {
             manager.updateAppWidget(id, TodayWidget.views(context, agenda, rowsFor(id)))
         }
         val timerIds = idsOf<TimerWidgetProvider>()
-        if (timerIds.isNotEmpty()) manager.updateAppWidget(timerIds, TimerWidget.views(context, snapshot.timer, now))
+        if (timerIds.isNotEmpty()) {
+            manager.updateAppWidget(
+                timerIds,
+                TimerWidget.views(context, snapshot.timer, now, zones.current()),
+            )
+        }
         val captureIds = idsOf<CaptureWidgetProvider>()
         if (captureIds.isNotEmpty()) manager.updateAppWidget(captureIds, CaptureWidget.views(context))
     }

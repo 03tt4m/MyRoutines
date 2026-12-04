@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import java.util.Properties
 import kotlin.test.Test
@@ -96,7 +97,7 @@ class TemplatesAndFieldsTest {
             SystemZoneProvider,
             dispatchers,
         )
-    private val today = clock.today()
+    private val today = clock.today(TimeZone.currentSystemDefault())
 
     private fun <T> ok(outcome: Outcome<T>): T = assertIs<Outcome.Success<T>>(outcome).value
 

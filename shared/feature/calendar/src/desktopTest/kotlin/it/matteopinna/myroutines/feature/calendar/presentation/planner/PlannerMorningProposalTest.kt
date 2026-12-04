@@ -152,7 +152,7 @@ class PlannerMorningProposalTest {
 
                 override fun observeGoalsNeedingTime(): Flow<List<GoalPush>> = flowOf(emptyList())
             }
-        val viewModel = PlannerViewModel(events, feed, google, source, clock, goals, routines)
+        val viewModel = PlannerViewModel(events, feed, google, source, clock, SystemZoneProvider, goals, routines)
         backgroundScope.launch { viewModel.state.collect {} }
         backgroundScope.launch { viewModel.shouldProposeMorningPlan.collect {} }
         return viewModel
