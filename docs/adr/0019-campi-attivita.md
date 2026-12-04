@@ -50,7 +50,7 @@ Validazione su `TaskDetails`:
 
 ## Sync
 
-`SyncPayloads.VERSION` passa da 8 a 9. Il DTO `TaskSync.TaskPayload` acquisisce i sei campi, tutti opzionali. Il decode di un payload versione < 9 assegna i default (`null` per le date e le stime, `false` per opportunistic, `null` per difficulty); un payload con campi sconosciuti viene ignorato senza errore. Una versione vecchia dell'app ignora le colonne che non conosce; se ricarica la riga nel cloud, la manda senza i campi nuovi. Sui dispositivi già aggiornati i valori locali restano (`SqliteTables.upsert` aggiorna solo le colonne ricevute).
+`TaskSync.PAYLOAD_VERSION` passa da 7 a 8 (`SyncPayloads.VERSION`, oggi 8, riguarda altre tabelle e non cambia). Il DTO `TaskSync.TaskPayload` acquisisce i sei campi, tutti opzionali. Il decode di un payload versione < 8 assegna i default (`null` per le date e le stime, `false` per opportunistic, `null` per difficulty); un payload con campi sconosciuti viene ignorato senza errore. Una versione vecchia dell'app ignora le colonne che non conosce; se ricarica la riga nel cloud, la manda senza i campi nuovi. Sui dispositivi già aggiornati i valori locali restano (`SqliteTables.upsert` aggiorna solo le colonne ricevute).
 
 ## Backup
 
@@ -76,7 +76,7 @@ Filtri liste: "Opportunistiche", "Non ancora iniziate", "Difficoltà N".
 
 ## Conseguenze
 
-- Nuova migrazione (33 → 34) e nuova versione di payload sync (8 → 9)
+- Nuova migrazione (33 → 34) e nuova versione del payload di sync delle attività (7 → 8)
 - Versioni vecchie dell'app ignorano i campi nuovi (da dichiarare nell'ADR)
 - Manuale §4.1 e §4.4; frammento `changelog.d/aggiunto-campi-attivita.md`; QA-manuale
 - Nessuna migrazione dei dati esistenti: i campi sono nulli/default per le attività già create

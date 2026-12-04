@@ -14,8 +14,8 @@ Indice dei documenti. Le regole sono in un unico file: [REGOLE.md](REGOLE.md). `
 |---|---|
 | [REGOLE.md](REGOLE.md) | Regole uniche: procedura, vincoli, controlli, git, documentazione, release |
 | [PIANO.md](PIANO.md) | Prossime cose da fare, in ordine, con istruzioni e spunte |
-| [STATO.md](STATO.md) | Cosa c'è su `main`, lavoro in corso e passaggio di consegne |
-| [REGISTRO_ATTIVITA.md](REGISTRO_ATTIVITA.md) | Cronologia del lavoro concluso, con data, ora, autore ed esiti |
+| [STATO.md](STATO.md) | Situazione di `main`, lavoro in corso, passaggio di consegne e cosa aspetta Matteo |
+| [REGISTRO_ATTIVITA.md](REGISTRO_ATTIVITA.md) | Cronologia del lavoro concluso, con data, ora, autore ed esiti; in fondo le funzioni integrate per step |
 | [Specifica v0.3](requirements/spec_v0.3.md) | Baseline dei requisiti di prodotto; non certifica lo stato implementato |
 | [Mappa di implementazione](requirements/implementation-map-v0.3.md) | Copertura della specifica, lacune, scostamenti e decisioni di Matteo |
 | [ADR](adr/) | Decisioni tecniche. I numeri 0005 sono due: citarli per nome intero. 0016 è riservato a Google Tasks |
@@ -30,4 +30,4 @@ Nella radice: `CHANGELOG.md` (storico delle release, aggiornato a ogni release) 
 
 La specifica v0.2 e gli altri documenti rimossi si ritrovano nella storia di Git (vedi la PR di riordino della documentazione).
 
-Direttive di esecuzione dei punti più grandi del piano: cartella `piano/`, richiamata da [PIANO.md](PIANO.md).
+Direttive di esecuzione delle funzioni ancora da fare: cartella `piano/`, richiamata da [PIANO.md](PIANO.md). Il file di una funzione conclusa si rimuove.

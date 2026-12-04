@@ -1,6 +1,6 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-12-03. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-12-04. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
 Segna una prova solo dopo averla eseguita (`[x]` ok, `[!]` problema) e annota sotto dispositivo, versione e risultato. Le caselle vuote indicano che l'esito non è registrato qui.
 

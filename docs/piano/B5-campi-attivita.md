@@ -1,6 +1,6 @@
 # B5: Campi mancanti delle attività
 
-Direttive per T2 di [PIANO.md](../PIANO.md). Verificato sul codice di `main` il 2026-12-03. Da fare dopo B4.
+Direttive per B5 di [PIANO.md](../PIANO.md). Verificato sul codice di `main` il 2026-12-03. Il passo 0 è fatto (#171): l'[ADR 0019](../adr/0019-campi-attivita.md) aspetta l'approvazione di Matteo.
 
 Percorsi: `DB` = `shared/database/src/commonMain`, `T` = `shared/feature/tasks/src/commonMain/kotlin/it/matteopinna/myroutines/feature/tasks`, `C` = `shared/feature/calendar/src/commonMain/kotlin/it/matteopinna/myroutines/feature/calendar`.
 
@@ -104,3 +104,7 @@ fun hasStartedBy(day: LocalDate): Boolean = startDate?.let { it <= day } ?: true
 ## Documenti
 
 Manuale §4.1 e §4.4, `changelog.d/aggiunto-campi-attivita.md`, QA-manuale, mappa v0.3.
+
+## Criteri ed effetti
+
+La migrazione di un database alla versione 33 conserva i dati; i payload vecchi e nuovi si leggono; un backup vecchio si ripristina; nel piano nessuna attività opportunistica sta sopra una Essenziale; i filtri funzionano. Effetti: cambiano lo schema e il payload di sync, le versioni vecchie dell'app ignorano i campi nuovi. Controlli: comando completo di REGOLE.md §6.1.

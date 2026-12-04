@@ -96,7 +96,7 @@ Per ogni funzione scritta o modificata elenca e prova, per quanto applicabile: v
 
 - **Data e ora.** Ogni voce di stato porta data e ora del fuso di Roma (`TZ=Europe/Rome date '+%Y-%m-%d %H:%M'`), nel formato `AAAA-MM-GG HH:MM`.
 - **`docs/REGISTRO_ATTIVITA.md`.** In testa a "Concluse", una voce per intervento: `AAAA-MM-GG HH:MM, <chi>: cosa è stato fatto, file e componenti, controlli eseguiti con esito, prove manuali ancora da fare, follow-up`. Il campo "chi" indica l'agente o la persona (per esempio "Claude", "Cline", "Matteo").
-- **`docs/STATO.md`.** Si aggiorna nella stessa PR del lavoro: riga "Aggiornato" con data, ora e autore; tabella "Fatto" con le funzioni integrate; sezione "In corso" con chi lavora, su quale branch e il passaggio di consegne. Descrive `main` più la PR in corso, non il piano: le checklist stanno in PIANO.md.
+- **`docs/STATO.md`.** Si aggiorna nella stessa PR del lavoro: riga "Aggiornato" con data, ora e autore; situazione di `main` (commit, database, ultima release, fase); sezione "In corso" con chi lavora, su quale branch e il passaggio di consegne; ciò che aspetta Matteo. Resta breve: niente elenco delle funzioni fatte (sta nel registro e nella mappa di implementazione) e niente cose da fare (stanno solo in PIANO.md).
 - **`docs/PIANO.md`.** Elenco ordinato delle prossime cose da fare, con istruzioni. Un punto fatto si spunta con `[x] (AAAA-MM-GG, <chi>, #PR)`.
 
 ## 8. Git, commit e PR

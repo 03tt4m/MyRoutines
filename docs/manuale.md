@@ -691,7 +691,7 @@ Percorso: Impostazioni > Diagnostica.
 - Google Tasks: nessun collegamento.
 - Intelligenza artificiale: il Planner funziona solo con le sue regole, senza assistente.
 - Campi delle attività: mancano data di inizio, data preferita, stima minima e massima, il contrassegno per le attività da fare solo quando capita e la difficoltà.
-- Inbox: una voce si trasforma solo in attività, non ancora in progetto, evento, routine o obiettivo.
+- Inbox: mancano i tipi idea, nota, link e riferimento.
 - Blocco dell'app con PIN o biometria.
 - Esportazione in ICS, Excel o PDF e ripristino di una sola parte dei dati (ci sono il backup completo e l'esportazione in CSV).
 - Altre lingue oltre all'italiano.
