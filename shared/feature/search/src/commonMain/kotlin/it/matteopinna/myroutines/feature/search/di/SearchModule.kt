@@ -8,6 +8,6 @@ import org.koin.dsl.module
 
 val searchModule =
     module {
-        single<SearchSource> { SqlSearchSource(get(), get()) }
+        single<SearchSource> { SqlSearchSource(get(), get(), get()) }
         viewModelOf(::SearchViewModel)
     }

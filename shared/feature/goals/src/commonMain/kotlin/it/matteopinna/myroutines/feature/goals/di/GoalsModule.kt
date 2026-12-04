@@ -19,7 +19,7 @@ val goalsModule =
     module {
         single { GoalSync(get(), get()) }
         single<GoalRepository> { SqlGoalRepository(get(), get(), get(), get(), get()) }
-        single<GoalSignals> { GoalTaskSignals(get(), get()) }
+        single<GoalSignals> { GoalTaskSignals(get(), get(), get()) }
         single<GoalDashboardStore> { StoreGoalDashboard(get()) }
         viewModelOf(::GoalsViewModel)
         viewModel { (goalId: String) -> GoalDetailViewModel(goalId, get(), get(), get()) }

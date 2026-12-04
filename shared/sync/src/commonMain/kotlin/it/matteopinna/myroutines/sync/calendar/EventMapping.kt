@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.sync.calendar
 
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -108,17 +109,21 @@ internal fun dayStartUtc(date: String): Long? =
     runCatching { LocalDate.parse(date).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds() }.getOrNull()
 
 /** The body of an insert or a patch. Switching between timed and all-day clears the other field. */
-internal fun LocalEventFields.toGoogleBody(): JsonObject =
+internal fun LocalEventFields.toGoogleBody(zones: ZoneProvider): JsonObject =
     buildJsonObject {
         put("summary", title)
         put("description", notes)
         put("location", location)
-        put("start", moment(startDate, startAt))
-        put("end", moment(endDate, endAt))
+        put("start", moment(startDate, startAt, zones))
+        put("end", moment(endDate, endAt, zones))
         appColorToGoogle(color)?.let { put("colorId", it) }
     }
 
-private fun LocalEventFields.moment(date: String?, at: Long): JsonObject =
+private fun LocalEventFields.moment(
+    date: String?,
+    at: Long,
+    zones: ZoneProvider,
+): JsonObject =
     buildJsonObject {
         if (date != null) {
             put("date", date)
@@ -126,7 +131,7 @@ private fun LocalEventFields.moment(date: String?, at: Long): JsonObject =
             put("timeZone", JsonNull)
         } else {
             put("dateTime", Instant.fromEpochMilliseconds(at).toString())
-            put("timeZone", timeZone ?: TimeZone.currentSystemDefault().id)
+            put("timeZone", timeZone ?: zones.current().id)
             put("date", JsonNull)
         }
     }

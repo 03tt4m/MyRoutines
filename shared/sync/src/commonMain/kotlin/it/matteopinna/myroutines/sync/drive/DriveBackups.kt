@@ -2,12 +2,12 @@ package it.matteopinna.myroutines.sync.drive
 
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.sync.config.DeviceDescription
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -34,6 +34,7 @@ class DriveBackups internal constructor(
     private val deviceId: () -> String,
     private val device: DeviceDescription,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) {
     /** False when this build has no Google client for the platform. */
     val available: Boolean get() = tokens.available
@@ -135,7 +136,7 @@ class DriveBackups internal constructor(
     }
 
     private fun fileName(): String {
-        val time = clock.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val time = clock.now().toLocalDateTime(zones.current())
         val stamp =
             "${time.year}-${pad(time.month.ordinal + 1)}-${pad(time.day)}_${pad(time.hour)}-${pad(time.minute)}"
         val deviceName = device.name.filter { it.isLetterOrDigit() || it == '-' }.ifBlank { "dispositivo" }

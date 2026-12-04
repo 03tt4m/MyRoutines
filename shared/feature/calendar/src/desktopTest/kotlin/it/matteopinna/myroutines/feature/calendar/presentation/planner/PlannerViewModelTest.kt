@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
@@ -65,8 +66,20 @@ class PlannerViewModelTest {
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
     private val settings = InMemorySettings()
     private val events =
-        SqlEventRepository(database, outbox, ids, clock, dispatchers, ActivityLedger(database, outbox, ids, clock))
-    private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
+        SqlEventRepository(
+            database,
+            outbox,
+            ids,
+            clock,
+            SystemZoneProvider,
+            dispatchers,
+            ActivityLedger(database, outbox, ids, clock),
+        )
+    private val google =
+        SqlGoogleEventRepository(database, ids, clock, SystemZoneProvider, dispatchers) {
+            "Occupato" to
+                "(senza titolo)"
+        }
     private val feed = SqlCalendarFeed(database, dispatchers, google, clock)
     private val source =
         SqlPlannerSource(

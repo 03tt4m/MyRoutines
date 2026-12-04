@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.error.map
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
@@ -64,6 +65,7 @@ class SqlTemplateRepository(
     private val parts: TemplateParts,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
 ) : TemplateRepository {
     private val templates = database.itemTemplateQueries
@@ -179,7 +181,8 @@ class SqlTemplateRepository(
         val reminders = remindersOf(taskId)
         return database.write(dispatchers) {
             val row = database.taskQueries.selectById(taskId).executeAsOne()
-            val blueprint = blueprintOf(row, clock.today(), reminders.getValue(taskId), milestones = emptyList())
+            val blueprint =
+                blueprintOf(row, clock.today(zones.current()), reminders.getValue(taskId), milestones = emptyList())
             insert(TemplateKind.TASK, name, description, TemplatePayloads.encode(blueprint))
         }
     }
@@ -196,7 +199,7 @@ class SqlTemplateRepository(
         val reminders = remindersOf(*open.map { it.id }.toTypedArray())
         return database.write(dispatchers) {
             val project = database.projectQueries.selectById(projectId).executeAsOne()
-            val anchor = project.start_date?.let(LocalDate::parse) ?: clock.today()
+            val anchor = project.start_date?.let(LocalDate::parse) ?: clock.today(zones.current())
             val milestones = database.projectMilestoneQueries.selectForProject(projectId).executeAsList()
             val milestoneIds = milestones.map { it.id }
             val blueprint =
@@ -258,7 +261,7 @@ class SqlTemplateRepository(
                                 ),
                             )
                     val project = (projectId ?: blueprint.projectId)?.takeIf(::projectExists)
-                    buildTask(blueprint, project, milestoneId = null, anchor = clock.today())
+                    buildTask(blueprint, project, milestoneId = null, anchor = clock.today(zones.current()))
                 }.unwrapValidation()
         return created.afterReminders()
     }
@@ -358,7 +361,7 @@ class SqlTemplateRepository(
                     val row = database.taskQueries.selectById(taskId).executeAsOne()
                     val start = (row.due_date ?: row.planned_date)?.let(LocalDate::parse) ?: anchor
                     val valid = rule.validate(start) == null
-                    if (valid) parts.recurrences.setRule(row, rule, clock.today()) else emptyList()
+                    if (valid) parts.recurrences.setRule(row, rule, clock.today(zones.current())) else emptyList()
                 }.orEmpty()
         val specs = blueprint.reminders.mapNotNull { it.toSpec() }
         return Built(taskId, listOf(taskId to specs).filter { it.second.isNotEmpty() }, occurrences)

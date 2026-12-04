@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.task.DependencyBlocker
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -52,8 +53,20 @@ class CalendarRuleContextProviderTest {
     private val dispatchers = AppDispatchers(Dispatchers.IO, Dispatchers.IO, Dispatchers.IO)
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
     private val events =
-        SqlEventRepository(database, outbox, ids, clock, dispatchers, ActivityLedger(database, outbox, ids, clock))
-    private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
+        SqlEventRepository(
+            database,
+            outbox,
+            ids,
+            clock,
+            SystemZoneProvider,
+            dispatchers,
+            ActivityLedger(database, outbox, ids, clock),
+        )
+    private val google =
+        SqlGoogleEventRepository(database, ids, clock, SystemZoneProvider, dispatchers) {
+            "Occupato" to
+                "(senza titolo)"
+        }
     private val settings = MemorySettings()
     private val planner =
         SqlPlannerSource(
@@ -100,7 +113,8 @@ class CalendarRuleContextProviderTest {
         runBlocking {
             assertIs<Outcome.Success<String>>(events.save(event("Riunione", LocalDate(2026, 11, 5))))
             planner.setSituation(monday, DaySituation(null, setOf(WorkContext.GYM)))
-            val provider = CalendarRuleContextProvider(events, google, settings, clock, dispatchers) { rome }
+            val provider =
+                CalendarRuleContextProvider(events, google, settings, clock, { rome }, dispatchers)
             withTimeout(5_000) {
                 provider.snapshots.first { it.day == monday && LocalDate(2026, 11, 5) in it.eventDays }
             }

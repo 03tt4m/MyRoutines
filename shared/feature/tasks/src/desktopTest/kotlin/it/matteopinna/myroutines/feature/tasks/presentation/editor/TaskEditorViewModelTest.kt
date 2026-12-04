@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -81,12 +82,14 @@ class TaskEditorViewModelTest {
     private val ids = IdGenerator { "id-${++counter}" }
     private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
-    private val recurrences = TaskRecurrences(database, outbox, ids, clock)
-    private val tasks = SqlTaskRepository(database, outbox, ids, clock, dispatchers, recurrences, { _, _ -> })
+    private val recurrences = TaskRecurrences(database, outbox, ids, clock, SystemZoneProvider)
+    private val tasks =
+        SqlTaskRepository(database, outbox, ids, clock, SystemZoneProvider, dispatchers, recurrences, { _, _ -> })
     private val labels = SqlLabelRepository(database, outbox, tasks, ids, clock, dispatchers)
     private val fields = SqlCustomFieldRepository(database, outbox, ids, clock, dispatchers)
     private val dependencies = SqlDependencyRepository(database, outbox, ids, clock, dispatchers)
-    private val recurrence = SqlRecurrenceRepository(database, recurrences, tasks, { _, _ -> }, clock, dispatchers)
+    private val recurrence =
+        SqlRecurrenceRepository(database, recurrences, tasks, { _, _ -> }, clock, SystemZoneProvider, dispatchers)
     private val store = MemoryStore()
     private val projects =
         object : ProjectCatalog {

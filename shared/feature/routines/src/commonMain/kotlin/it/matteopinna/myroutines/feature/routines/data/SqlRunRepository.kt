@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Routine_run
@@ -51,6 +52,7 @@ internal class SqlRunRepository(
     private val templates: SqlRoutineRepository,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
 ) : RunRepository {
     private val runs = database.routineRunQueries
@@ -97,7 +99,7 @@ internal class SqlRunRepository(
                 return@writingOutcome Outcome.Failure(AppError.Conflict("Routine already in progress"))
             }
             val now = clock.now()
-            val day = clock.today()
+            val day = clock.today(zones.current())
             val id = ids.newId()
             runs.insert(
                 id = id,
@@ -252,7 +254,7 @@ internal class SqlRunRepository(
 
     override suspend fun skipToday(routineId: String): Outcome<Unit> =
         writingOutcome {
-            val day = clock.today().toString()
+            val day = clock.today(zones.current()).toString()
             val today = runs.selectSince(day).executeAsList().filter { it.routine_id == routineId && it.day == day }
             if (today.any { RunState.fromStorage(it.state).isActive }) {
                 return@writingOutcome Outcome.Failure(AppError.Conflict("Routine in progress"))

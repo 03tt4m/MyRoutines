@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectEventsBetween
 import it.matteopinna.myroutines.database.SelectGoogleEvent
@@ -49,6 +50,7 @@ internal class SqlGoogleEventRepository(
     private val database: MyRoutinesDatabase,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
     /** "Occupato" and "(senza titolo)": read from the app's strings, replaced in tests (no UI there). */
     private val labels: suspend () -> Pair<String, String> = {
@@ -286,10 +288,10 @@ internal class SqlGoogleEventRepository(
     }
 
     private fun seriesZone(id: String?): TimeZone =
-        id?.let { runCatching { TimeZone.of(it) }.getOrNull() } ?: TimeZone.currentSystemDefault()
+        id?.let { runCatching { TimeZone.of(it) }.getOrNull() } ?: zones.current()
 
     private fun SelectGoogleEvent.toDomain(): GoogleEvent {
-        val zone = TimeZone.currentSystemDefault()
+        val zone = zones.current()
         val (start, end) = span(start_date, end_date, start_at, end_at, zone)
         val allDay = start_date != null
         val masked = privacy != PRIVACY_FULL

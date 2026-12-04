@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.error.map
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.write
@@ -27,6 +28,7 @@ class SqlRecurrenceRepository(
     private val tasks: TaskRepository,
     private val reminders: ReminderCopier,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
 ) : RecurrenceRepository {
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,9 +60,10 @@ class SqlRecurrenceRepository(
                     )
                 }
                 val start =
-                    (task.occurrence_date ?: task.due_date ?: task.planned_date)?.let(LocalDate::parse) ?: clock.today()
+                    (task.occurrence_date ?: task.due_date ?: task.planned_date)?.let(LocalDate::parse)
+                        ?: clock.today(zones.current())
                 rule.validate(start)?.let { throw ValidationException(it) }
-                recurrences.setRule(task, rule, clock.today())
+                recurrences.setRule(task, rule, clock.today(zones.current()))
             }
         return outcome.unwrapValidation().map { created -> created.forEach { reminders.copy(it.templateId, it.id) } }
     }

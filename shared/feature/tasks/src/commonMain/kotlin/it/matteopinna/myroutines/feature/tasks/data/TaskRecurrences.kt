@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.rule.RuleEvaluator
 import it.matteopinna.myroutines.core.rule.RuleNodeCodec
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -20,7 +21,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.daysFromMask
 import it.matteopinna.myroutines.feature.tasks.domain.toMask
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -41,6 +41,7 @@ class TaskRecurrences(
     private val outbox: SyncOutbox,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val signals: RuleContextProvider = EmptyRuleContextProvider,
 ) {
     private val series = database.taskRecurrenceQueries
@@ -233,7 +234,7 @@ class TaskRecurrences(
             if (rule.condition != null) {
                 val context =
                     RuleContext(
-                        now = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).time,
+                        now = clock.now().toLocalDateTime(zones.current()).time,
                         today = next,
                         places = signals.places(),
                         calendarDays = signals.calendarDays(),

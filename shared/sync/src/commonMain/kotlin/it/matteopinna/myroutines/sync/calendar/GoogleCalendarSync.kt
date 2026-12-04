@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.sync.calendar
 
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.database.Google_event
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -50,6 +51,7 @@ internal class GoogleCalendarSync(
     private val api: GoogleCalendarApi,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val copier: GoogleCopier? = null,
     private val importSync: GoogleEventImportSync,
 ) {
@@ -137,7 +139,7 @@ internal class GoogleCalendarSync(
         var row = pendingRow
         when (row.pending) {
             PENDING_CREATE -> {
-                val created = api.insert(row.calendar_google_id, row.fields().toGoogleBody(), notify)
+                val created = api.insert(row.calendar_google_id, row.fields().toGoogleBody(zones), notify)
                 val event = created.toRemoteEvent()
                 queries.markPushed(
                     event?.googleId ?: created.string("id"),
@@ -188,7 +190,13 @@ internal class GoogleCalendarSync(
                         if (series != null) {
                             patchSeries(row, series, notify)
                         } else {
-                            api.patch(row.calendar_google_id, googleId, row.etag, row.fields().toGoogleBody(), notify)
+                            api.patch(
+                                row.calendar_google_id,
+                                googleId,
+                                row.etag,
+                                row.fields().toGoogleBody(zones),
+                                notify,
+                            )
                         }
                     if (patched == null) {
                         // Deleted on Google: the deletion wins, the local version is kept for the user.
@@ -261,7 +269,7 @@ internal class GoogleCalendarSync(
         if (!wantedChanged && shiftDays == 0) return null
         val start = master["start"] as? JsonObject
         val zoneId = start?.string("timeZone") ?: row.time_zone
-        val zone = zoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() } ?: TimeZone.currentSystemDefault()
+        val zone = zoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() } ?: zones.current()
         val movedLines = lines.map { if (shiftDays == 0) it else it.shiftExceptionDates(shiftDays, zone) }
         val finalLines =
             if (wantedChanged) {
@@ -280,7 +288,7 @@ internal class GoogleCalendarSync(
         val masterStart = master["start"] as? JsonObject ?: return null
         val masterEnd = master["end"] as? JsonObject ?: return null
         val zoneId = masterStart.string("timeZone") ?: row.time_zone
-        val zone = zoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() } ?: TimeZone.currentSystemDefault()
+        val zone = zoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() } ?: zones.current()
         if (row.start_date != null) {
             val rowStartDate = row.start_date ?: return null
             val currentDate = current.startDate?.let(LocalDate::parse) ?: return null

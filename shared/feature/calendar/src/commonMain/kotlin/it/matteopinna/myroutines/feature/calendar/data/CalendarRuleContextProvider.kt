@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.data
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.feature.calendar.domain.EventDays
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
@@ -22,7 +23,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -44,8 +44,8 @@ internal class CalendarRuleContextProvider(
     private val google: GoogleEventRepository,
     private val settings: KeyValueStore,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     dispatchers: AppDispatchers,
-    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) : RuleContextProvider {
     data class Snapshot(
         val day: LocalDate? = null,
@@ -82,7 +82,7 @@ internal class CalendarRuleContextProvider(
                     google,
                     day.minus(1, DateTimeUnit.DAY),
                     day.plus(WINDOW_DAYS, DateTimeUnit.DAY),
-                    zone(),
+                    zones.current(),
                 ),
             ) { contexts, eventDays ->
                 Snapshot(day, WorkContext.decodeSet(contexts).mapTo(mutableSetOf()) { it.name }, eventDays)
@@ -95,14 +95,14 @@ internal class CalendarRuleContextProvider(
             var day = start
             while (true) {
                 emit(day)
-                val next = day.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone())
+                val next = day.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zones.current())
                 val wait = next - clock.now()
                 if (wait.isPositive()) delay(wait)
                 day = today()
             }
         }.distinctUntilChanged()
 
-    private fun today(): LocalDate = clock.now().toLocalDateTime(zone()).date
+    private fun today(): LocalDate = clock.now().toLocalDateTime(zones.current()).date
 
     private companion object {
         /** How far ahead an event still counts for a series' horizon. */

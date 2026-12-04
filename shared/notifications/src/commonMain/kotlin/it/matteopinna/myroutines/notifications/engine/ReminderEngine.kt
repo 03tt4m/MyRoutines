@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.notifications.engine
 
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.notifications.data.NewNotification
@@ -61,9 +62,9 @@ class ReminderEngine internal constructor(
     private val quietHours: QuietHoursRepository,
     private val settings: ReminderSettings,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
     private val overdue: OverdueSource? = null,
-    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) {
     private val lock = Mutex()
 
@@ -89,7 +90,7 @@ class ReminderEngine internal constructor(
             }
             val since = maxOf(settings.lastCheck() ?: now, now - LOOKBACK)
             val due = plan(since, now + HORIZON, preferences.defaultMinute)
-            val zone = zone()
+            val zone = zones.current()
             val quietNow = quietHours.observe().first().covers(now.toLocalDateTime(zone))
             val today = now.toLocalDateTime(zone).date
             val fresh =
@@ -206,7 +207,7 @@ class ReminderEngine internal constructor(
     }
 
     private suspend fun plan(from: Instant, to: Instant, defaultMinute: Int): List<DueReminder> {
-        val zone = zone()
+        val zone = zones.current()
         val all = reminders.observeAll().first()
         val firstDay = from.toLocalDateTime(zone).date.minus(1, DateTimeUnit.DAY)
         // A reminder rings up to a week before its anchor: look that far ahead for anchors.

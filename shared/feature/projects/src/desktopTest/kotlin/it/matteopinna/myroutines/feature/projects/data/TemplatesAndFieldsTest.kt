@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
@@ -75,14 +76,16 @@ class TemplatesAndFieldsTest {
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
     private val reminders = MemoryReminders()
     private val copier = RepositoryReminderCopier(reminders)
-    private val recurrences = TaskRecurrences(database, outbox, ids, clock)
-    private val tasks = SqlTaskRepository(database, outbox, ids, clock, dispatchers, recurrences, copier)
+    private val recurrences = TaskRecurrences(database, outbox, ids, clock, SystemZoneProvider)
+    private val tasks =
+        SqlTaskRepository(database, outbox, ids, clock, SystemZoneProvider, dispatchers, recurrences, copier)
     private val events = ProjectEvents(database, outbox, ids)
     private val details = SqlProjectDetailsRepository(database, outbox, tasks, events, ids, clock, dispatchers)
     private val projects = SqlProjectRepository(database, outbox, tasks, details, events, ids, clock, dispatchers)
     private val labels = SqlLabelRepository(database, outbox, tasks, ids, clock, dispatchers)
     private val fields = SqlCustomFieldRepository(database, outbox, ids, clock, dispatchers)
-    private val series = SqlRecurrenceRepository(database, recurrences, tasks, copier, clock, dispatchers)
+    private val series =
+        SqlRecurrenceRepository(database, recurrences, tasks, copier, clock, SystemZoneProvider, dispatchers)
     private val templates =
         SqlTemplateRepository(
             database,
@@ -90,6 +93,7 @@ class TemplatesAndFieldsTest {
             TemplateParts(tasks, projects, projects, labels, fields, recurrences, reminders, copier),
             ids,
             clock,
+            SystemZoneProvider,
             dispatchers,
         )
     private val today = clock.today()

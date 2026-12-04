@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
@@ -37,8 +38,9 @@ class TaskBatchRunnerTest {
             outbox,
             ids,
             Clock.System,
+            SystemZoneProvider,
             dispatchers,
-            TaskRecurrences(database, outbox, ids, Clock.System),
+            TaskRecurrences(database, outbox, ids, Clock.System, SystemZoneProvider),
             { _, _ -> },
         )
 

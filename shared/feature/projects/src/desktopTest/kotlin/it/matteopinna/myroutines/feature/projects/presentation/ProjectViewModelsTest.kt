@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarLink
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.project.ProjectCalendarProject
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.projects.data.ProjectEvents
@@ -99,8 +100,9 @@ class ProjectViewModelsTest {
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
     private val reminders = NoReminders
     private val copier = RepositoryReminderCopier(reminders)
-    private val recurrences = TaskRecurrences(database, outbox, ids, clock)
-    private val tasks = SqlTaskRepository(database, outbox, ids, clock, dispatchers, recurrences, copier)
+    private val recurrences = TaskRecurrences(database, outbox, ids, clock, SystemZoneProvider)
+    private val tasks =
+        SqlTaskRepository(database, outbox, ids, clock, SystemZoneProvider, dispatchers, recurrences, copier)
     private val events = ProjectEvents(database, outbox, ids)
     private val details = SqlProjectDetailsRepository(database, outbox, tasks, events, ids, clock, dispatchers)
     private val projects = SqlProjectRepository(database, outbox, tasks, details, events, ids, clock, dispatchers)
@@ -113,6 +115,7 @@ class ProjectViewModelsTest {
             TemplateParts(tasks, projects, projects, labels, fields, recurrences, reminders, copier),
             ids,
             clock,
+            SystemZoneProvider,
             dispatchers,
         )
     private val calendarLinks = MemoryCalendarLinks()

@@ -42,16 +42,16 @@ val calendarModule =
     module {
         single { PlannerSettingsPage() } bind SettingsPage::class
         single { ConflictConfirmationSettingsPage() } bind SettingsPage::class
-        single { SqlEventRepository(get(), get(), get(), get(), get(), get()) }
+        single { SqlEventRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<EventRepository> { get<SqlEventRepository>() }
         single<GoogleEventImportRepository> { get<SqlEventRepository>() }
         single { ConflictConfirmationSettings(get()) }
-        single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get()) }
+        single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get(), get()) }
         single<ProjectCalendarEventSource> { SqlProjectCalendarEventSource(get(), get()) }
         single { SqlCalendarFeed(get(), get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class
         single<PlannerSource> { SqlPlannerSource(get(), get(), get(), get(), get()) }
-        single<RuleContextProvider> { CalendarRuleContextProvider(get(), get(), get(), get(), get()) }
+        single<RuleContextProvider> { CalendarRuleContextProvider(get(), get(), get(), get(), get(), get()) }
         single<ReviewRepository> { SqlReviewRepository(get(), get(), get(), get(), get(), get()) }
         viewModelOf(::CalendarViewModel)
         viewModelOf(::PlannerViewModel)

@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.routine.asRules
 import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.core.rule.RuleGraph
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.routines.domain.RoutineInsights
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
@@ -32,9 +33,10 @@ internal class PlannerRoutineSignals(
     private val routines: RoutineRepository,
     private val runs: RunRepository,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) : RoutineSignals {
     override fun observePlannedOn(day: LocalDate, context: RuleContext): Flow<List<RoutinePlanCandidate>> {
-        val today = clock.today()
+        val today = clock.today(zones.current())
         return combine(
             routines.observeAll(),
             runs.observeActive(),

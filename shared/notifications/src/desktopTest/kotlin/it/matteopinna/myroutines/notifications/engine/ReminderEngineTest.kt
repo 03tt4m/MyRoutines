@@ -105,9 +105,10 @@ class ReminderEngineTest {
             quiet,
             settings,
             clock,
+            { zone },
             dispatchers,
             overdue = { late },
-        ) { zone }
+        )
     private val target = ReminderTarget(ReminderTargetType.EVENT, "e1")
 
     private fun at(hour: Int, minute: Int = 0): Instant = LocalDateTime(day, LocalTime(hour, minute)).toInstant(zone)

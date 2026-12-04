@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.sync.calendar
 
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.Calendar_event
 import it.matteopinna.myroutines.database.Google_event_import
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -31,6 +32,7 @@ class GoogleEventImportSync(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) {
     private val imports get() = database.googleCalendarQueries
     private val events get() = database.calendarEventQueries
@@ -113,7 +115,7 @@ class GoogleEventImportSync(
     }
 
     private fun GoogleImportedOccurrence.localFields(timeZoneId: String, fallbackTitle: String): ImportedFields {
-        val zone = runCatching { TimeZone.of(timeZoneId) }.getOrElse { TimeZone.currentSystemDefault() }
+        val zone = runCatching { TimeZone.of(timeZoneId) }.getOrElse { zones.current() }
         val startDateText = startDate
         if (startDateText != null) {
             val start = LocalDate.parse(startDateText)
