@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
@@ -51,9 +52,9 @@ import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 /** What happened to the project, newest first, grouped by day (spec §3 Projects "template/history"). */
 @Composable
@@ -62,7 +63,7 @@ internal fun ProjectHistoryPanel(items: List<ProjectHistoryItem>, today: LocalDa
         EmptyState(stringResource(Res.string.history_empty))
         return
     }
-    val zone = TimeZone.currentSystemDefault()
+    val zone = koinInject<ZoneProvider>().current()
     items.groupBy { it.at.toLocalDateTime(zone).date }.forEach { (day, list) ->
         SectionHeader(shortDateLabel(day, today).replaceFirstChar { it.uppercase() })
         list.forEach { item ->

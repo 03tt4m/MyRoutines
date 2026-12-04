@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.sync.ConflictReason
 import it.matteopinna.myroutines.database.sync.ConflictSide
 import it.matteopinna.myroutines.database.sync.SyncConflict
@@ -101,7 +102,6 @@ import it.matteopinna.myroutines.sync.resources.sync_title
 import it.matteopinna.myroutines.sync.resources.sync_untitled
 import it.matteopinna.myroutines.sync.resources.sync_wifi_only
 import it.matteopinna.myroutines.sync.resources.sync_wifi_only_hint
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -326,7 +326,7 @@ private fun StatusLines(status: SyncStatus, pending: Long) {
 
             SyncProblem.QUOTA -> {
                 Problem(
-                    stringResource(Res.string.sync_problem_quota, status.pausedUntil?.let(::dateTime).orEmpty()),
+                    stringResource(Res.string.sync_problem_quota, status.pausedUntil?.let { dateTime(it) }.orEmpty()),
                 )
             }
 
@@ -508,8 +508,9 @@ internal fun Problem(text: String) {
 }
 
 /** "27/11 10:42" in local time: short enough for a status line. */
+@Composable
 internal fun dateTime(epochMillis: Long): String {
-    val local = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(TimeZone.currentSystemDefault())
+    val local = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(koinInject<ZoneProvider>().current())
 
     fun two(value: Int) = value.toString().padStart(2, '0')
     return "${two(local.day)}/${two(local.month.ordinal + 1)} ${two(local.hour)}:${two(local.minute)}"

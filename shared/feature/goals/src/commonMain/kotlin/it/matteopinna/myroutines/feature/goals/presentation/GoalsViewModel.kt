@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.goals.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.goals.domain.GoalEvaluator
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
@@ -14,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 
 internal const val STOP_TIMEOUT_MS = 5_000L
@@ -29,12 +29,13 @@ data class GoalsUiState(
 class GoalsViewModel(
     repository: GoalRepository,
     clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
     val state: StateFlow<GoalsUiState?> =
         repository
-            .observeAll(TimeZone.currentSystemDefault())
+            .observeAll(zones.current())
             .map { all ->
-                val today = clock.today()
+                val today = clock.today(zones.current())
                 // Subgoals show inside their compound goal; one whose parent is gone shows on its own.
                 val compounds = all.filter { it.goal.kind == GoalKind.COMPOUND }.mapTo(mutableSetOf()) { it.goal.id }
                 val statuses =

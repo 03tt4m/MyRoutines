@@ -36,6 +36,6 @@ fun shortDateLabel(date: LocalDate, today: LocalDate): String =
         }
     }
 
-fun Clock.today(timeZone: TimeZone = TimeZone.currentSystemDefault()): LocalDate = now().toLocalDateTime(timeZone).date
+fun Clock.today(timeZone: TimeZone): LocalDate = now().toLocalDateTime(timeZone).date
 
-fun Instant.localDate(timeZone: TimeZone = TimeZone.currentSystemDefault()): LocalDate = toLocalDateTime(timeZone).date
+fun Instant.localDate(timeZone: TimeZone): LocalDate = toLocalDateTime(timeZone).date

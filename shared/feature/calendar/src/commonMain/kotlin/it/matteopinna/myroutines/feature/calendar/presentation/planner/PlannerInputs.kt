@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
@@ -65,10 +66,11 @@ internal class PlannerInputs(
     private val google: GoogleEventRepository,
     private val source: PlannerSource,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     goals: GoalSignals,
     private val routines: RoutineSignals,
 ) {
-    private val zone: TimeZone get() = TimeZone.currentSystemDefault()
+    private val zone: TimeZone get() = zones.current()
 
     val now: Flow<LocalDateTime> =
         flow {

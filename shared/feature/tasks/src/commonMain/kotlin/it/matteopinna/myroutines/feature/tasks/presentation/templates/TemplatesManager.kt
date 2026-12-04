@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
@@ -120,6 +121,7 @@ class TemplatesViewModel(
     private val fields: CustomFieldRepository,
     private val templates: TemplateRepository,
     clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -129,7 +131,7 @@ class TemplatesViewModel(
     val taskTemplates: StateFlow<List<ItemTemplate>> = templates.observe(TemplateKind.TASK).shared()
     val projectTemplates: StateFlow<List<ItemTemplate>> = templates.observe(TemplateKind.PROJECT).shared()
     val linkTargets: StateFlow<List<LinkChoice>> = fields.observeLinkTargets().shared()
-    val today: LocalDate = clock.today()
+    val today: LocalDate = clock.today(zones.current())
 
     /** Closes the dialog through [onSaved] only when the field is valid; otherwise says what is wrong. */
     fun saveField(field: CustomField, onSaved: () -> Unit) {

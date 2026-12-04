@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.timer.domain.Activity
@@ -44,7 +45,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -108,6 +108,7 @@ class TimerViewModel(
     private val settings: KeyValueStore,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
     fun now(): Instant = clock.now()
 
@@ -294,7 +295,7 @@ class TimerViewModel(
     /** Ends a forgotten timer at the last time [time] came round, today or yesterday. */
     fun finishForgottenAt(session: TimerSession, time: LocalTime) =
         viewModelScope.launch {
-            val zone = TimeZone.currentSystemDefault()
+            val zone = zones.current()
             val now = clock.now()
             val today = now.toLocalDateTime(zone).date
             var at = LocalDateTime(today, time).toInstant(zone)

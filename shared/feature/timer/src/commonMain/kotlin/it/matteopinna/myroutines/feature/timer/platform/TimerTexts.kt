@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.feature.timer.resources.notice_target_at
 import it.matteopinna.myroutines.feature.timer.resources.overtime
 import it.matteopinna.myroutines.feature.timer.resources.paused
 import it.matteopinna.myroutines.feature.timer.resources.pomodoro_cycle
+import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Instant
 
@@ -56,13 +57,13 @@ object TimerTexts {
     suspend fun headline(session: TimerSession): String = session.title.ifBlank { kindLabel(session) }
 
     /** A line that stays true without ticking: "Finisce alle 10:25", "In corso dalle 9:40". */
-    suspend fun status(session: TimerSession, now: Instant): String {
+    suspend fun status(session: TimerSession, now: Instant, zone: TimeZone): String {
         val targetAt = session.targetAt()
         return when {
             session.isPaused -> getString(Res.string.paused)
-            targetAt == null -> getString(Res.string.notice_since, timeText(session.startedAt))
-            session.autoEnd -> getString(Res.string.notice_ends_at, timeText(targetAt))
-            targetAt > now -> getString(Res.string.notice_target_at, timeText(targetAt))
+            targetAt == null -> getString(Res.string.notice_since, timeText(session.startedAt, zone))
+            session.autoEnd -> getString(Res.string.notice_ends_at, timeText(targetAt, zone))
+            targetAt > now -> getString(Res.string.notice_target_at, timeText(targetAt, zone))
             else -> getString(Res.string.overtime)
         }
     }

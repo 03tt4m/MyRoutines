@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.projects.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -35,10 +36,11 @@ class ProjectsViewModel(
     labels: LabelRepository,
     private val templates: TemplateRepository,
     clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    val today: LocalDate = clock.today()
+    val today: LocalDate = clock.today(zones.current())
 
     val state: StateFlow<ProjectsUiState?> =
         combine(projects.observeAll(), labels.observeCategories()) { all, categories ->

@@ -158,6 +158,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Centro notifiche: filtri, Rinvia, Apri, Segna come lette, Elimina le lette.
 
 ### 5.2 Impostazioni
+- [ ] R6 (#188): date e orari come prima in Oggi, Calendario, Planner, Timer e Registro, Progetti (calendario, storico, diario), Obiettivi (dettaglio), Cestino, Backup, Sincronizzazione e tema Programmato; su Android notifica del timer e widget Oggi e Timer, su Windows il suggerimento della tray. Poi cambia fuso orario con l'app aperta e riapri le schermate: orari e "oggi" seguono il nuovo fuso (A e W).
 - [ ] R4 (#185): Impostazioni mostra le stesse categorie di prima e nello stesso ordine; ogni categoria si apre; la ricerca trova "etichette", "ritardo", "conflitti", "promemoria"; "Mostra avanzate" funziona; Checklist e Luoghi si aprono e salvano (A e W).
 - [ ] Cerca nelle impostazioni; Mostra avanzate; Ripristina valori predefiniti per sezione.
 - [ ] Tema Sistema/Chiaro/Scuro, AMOLED, densità, Riduci movimento.

@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
@@ -33,9 +33,10 @@ class TodayEventsViewModel(
     events: EventRepository,
     google: GoogleEventRepository,
     clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
-    private val today = clock.today()
-    private val zone = TimeZone.currentSystemDefault()
+    private val today = clock.today(zones.current())
+    private val zone = zones.current()
 
     val items: StateFlow<List<CalendarItem>> =
         combine(events.observeBetween(today, today), google.observeItems(today, today, zone)) { list, external ->

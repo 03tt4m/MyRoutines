@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
@@ -112,7 +113,8 @@ class TimerViewModelTest {
     }
 
     private suspend fun TestScope.viewModel(): TimerViewModel {
-        val viewModel = TimerViewModel(timer, activities, presets, taskOptions, settings, ids, clock)
+        val viewModel =
+            TimerViewModel(timer, activities, presets, taskOptions, settings, ids, clock, SystemZoneProvider)
         viewModel.state.launchIn(backgroundScope)
         viewModel.summary.launchIn(backgroundScope)
         viewModel.await { it.presets.isNotEmpty() }

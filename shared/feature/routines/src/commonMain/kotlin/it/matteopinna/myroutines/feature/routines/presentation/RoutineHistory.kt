@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.EmptyState
@@ -91,8 +92,9 @@ class RoutineHistoryViewModel(
     routines: RoutineRepository,
     runs: RunRepository,
     clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
-    private val today = clock.today()
+    private val today = clock.today(zones.current())
 
     val state: StateFlow<RoutineHistoryState?> =
         combine(routines.observe(routineId), runs.observeHistory(routineId, HISTORY_RUNS)) { routine, history ->

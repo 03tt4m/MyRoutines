@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -46,10 +47,11 @@ class RoutineEditorViewModel(
     private val routines: RoutineRepository,
     private val reminderRepository: ReminderRepository,
     clock: Clock,
+    private val zones: ZoneProvider,
     private val prefill: InboxDraft? = null,
 ) : ViewModel() {
     /** Anchors a new repetition and labels dates in the editor. */
-    val today: LocalDate = clock.today()
+    val today: LocalDate = clock.today(zones.current())
 
     private val queue = MessageQueue()
     val messages = queue.messages

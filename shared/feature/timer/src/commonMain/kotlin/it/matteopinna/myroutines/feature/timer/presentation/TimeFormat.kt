@@ -30,7 +30,7 @@ fun durationText(duration: Duration): String {
 }
 
 /** "09:05" in the device time zone. */
-fun timeText(instant: Instant, timeZone: TimeZone = TimeZone.currentSystemDefault()): String {
+fun timeText(instant: Instant, timeZone: TimeZone): String {
     val time = instant.toLocalDateTime(timeZone).time
     return "${time.hour.toLong().pad()}:${time.minute.toLong().pad()}"
 }

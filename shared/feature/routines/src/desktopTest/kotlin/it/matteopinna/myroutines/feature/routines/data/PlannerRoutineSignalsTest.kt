@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import java.util.Properties
 import kotlin.test.Test
@@ -76,7 +77,7 @@ class PlannerRoutineSignalsTest {
     @Test
     fun exposesAvailableVariantsAndPrefersHabitualDuration() =
         runTest {
-            val today = clock.today()
+            val today = clock.today(TimeZone.currentSystemDefault())
             val nextWeek = today.plus(DatePeriod(days = 7))
             val saved =
                 routines.save(
@@ -137,7 +138,7 @@ class PlannerRoutineSignalsTest {
     @Test
     fun startReturnsRunIdAndMarksActiveAndDoneStates() =
         runTest {
-            val today = clock.today()
+            val today = clock.today(TimeZone.currentSystemDefault())
             val routineId =
                 assertIs<Outcome.Success<String>>(
                     routines.save(
@@ -191,7 +192,7 @@ class PlannerRoutineSignalsTest {
     @Test
     fun triggeredRoutineIsPlannedOnlyWhenTheProfileMatches() =
         runTest {
-            val today = clock.today()
+            val today = clock.today(TimeZone.currentSystemDefault())
             val id =
                 assertIs<Outcome.Success<String>>(
                     routines.save(
@@ -216,7 +217,7 @@ class PlannerRoutineSignalsTest {
     @Test
     fun triggerCycleIsSuppressedEvenWhenADependencyCompleted() =
         runTest {
-            val today = clock.today()
+            val today = clock.today(TimeZone.currentSystemDefault())
 
             val aId =
                 assertIs<Outcome.Success<String>>(

@@ -39,6 +39,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
 import it.matteopinna.myroutines.core.project.ProjectCalendarLink
 import it.matteopinna.myroutines.core.project.ProjectCalendarSource
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
@@ -66,7 +67,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringResource
@@ -110,8 +110,9 @@ internal fun ProjectCalendarPanel(
     val first = LocalDate(shown.year, shown.month, 1)
     val last = first.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
     val eventSource = koinInject<ProjectCalendarEventSource>()
-    val availableEvents by remember(shown) {
-        eventSource.observeBetween(first, last, TimeZone.currentSystemDefault())
+    val zone = koinInject<ZoneProvider>().current()
+    val availableEvents by remember(shown, zone) {
+        eventSource.observeBetween(first, last, zone)
     }.collectAsStateWithLifecycle(emptyList())
     val linkedReferences = eventLinks.map { it.reference }.toSet()
     val linkedEvents = availableEvents.filter { it.reference in linkedReferences }

@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.timer.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -25,7 +26,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -47,8 +47,9 @@ class ActivityLogViewModel(
     private val activities: ActivityRepository,
     taskOptions: TaskOptions,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
-    private val timeZone = TimeZone.currentSystemDefault()
+    private val timeZone = zones.current()
     private val queue = MessageQueue()
     val messages = queue.messages
     private val day = MutableStateFlow(clock.today(timeZone))

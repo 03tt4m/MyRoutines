@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.presentation.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.localDate
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
@@ -44,6 +45,7 @@ class TodayViewModel(
     repository: TaskRepository,
     inbox: InboxRepository,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     dependencies: DependencyRepository,
     private val overdue: OverdueRepository,
     overdueSettings: OverdueSettings,
@@ -62,12 +64,12 @@ class TodayViewModel(
             overdueSettings.observe(),
             proposalDismissed,
         ) { tasks, captures, policy, dismissed ->
-            val today = clock.today()
+            val today = clock.today(zones.current())
             val late = tasks.filter { it.state.isOpen && it.dueDate != null && it.dueDate < today }
             TodayUiState(
                 today = today,
                 agenda = todayAgenda(tasks, today),
-                completedToday = tasks.count { it.isCompleted && it.completedAt?.localDate() == today },
+                completedToday = tasks.count { it.isCompleted && it.completedAt?.localDate(zones.current()) == today },
                 inboxCount = captures.size,
                 overdueProposal = if (policy == OverduePolicy.MARK || dismissed) emptyList() else late,
             )
@@ -84,7 +86,7 @@ class TodayViewModel(
                 .orEmpty()
         if (ids.isEmpty()) return
         viewModelScope.launch {
-            val outcome = overdue.reschedule(ids, clock.today().plus(daysFromToday, DateTimeUnit.DAY))
+            val outcome = overdue.reschedule(ids, clock.today(zones.current()).plus(daysFromToday, DateTimeUnit.DAY))
             if (outcome is Outcome.Success) {
                 queue.send(
                     UserMessage(Res.string.overdue_moved),

@@ -16,6 +16,7 @@ import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Notification
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.TrayState
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.designsystem.theme.Accent
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
@@ -46,6 +47,7 @@ fun ApplicationScope.TimerTray(
     surface: DesktopTimerSurface,
     timer: TimerRepository,
     clock: Clock,
+    zones: ZoneProvider,
     onOpen: () -> Unit,
     onExit: () -> Unit,
     onCapture: (() -> Unit)? = null,
@@ -59,7 +61,7 @@ fun ApplicationScope.TimerTray(
             if (current == null) {
                 idle
             } else {
-                "${TimerTexts.headline(current)} · ${TimerTexts.status(current, clock.now())}"
+                "${TimerTexts.headline(current)} · ${TimerTexts.status(current, clock.now(), zones.current())}"
             }
     }
 

@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.TimeZone
 import java.util.Properties
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -74,7 +75,7 @@ class RunViewModelTest {
             Routine(
                 id = "",
                 title = "Mattina",
-                schedule = RoutineSchedule(days = setOf(clock.today().dayOfWeek)),
+                schedule = RoutineSchedule(days = setOf(clock.today(TimeZone.currentSystemDefault()).dayOfWeek)),
                 steps =
                     listOf(
                         RoutineStep("new-1", "Doccia", minutes = 10),

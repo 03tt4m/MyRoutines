@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.project.ProjectCalendarLink
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -59,6 +60,7 @@ class ProjectEditorViewModel(
     private val tasks: TaskRepository,
     labels: LabelRepository,
     clock: Clock,
+    private val zones: ZoneProvider,
     dependencies: DependencyRepository,
     private val details: ProjectDetailsRepository,
     fields: CustomFieldRepository,
@@ -73,7 +75,7 @@ class ProjectEditorViewModel(
     internal val customValues = CustomValues(fields, projectId, FieldScope.PROJECT, queue, viewModelScope)
     private val mutableDraft = MutableStateFlow<Project?>(null)
     val draft: StateFlow<Project?> = mutableDraft
-    val today: LocalDate = clock.today()
+    val today: LocalDate = clock.today(zones.current())
     val isNew: Boolean get() = projectId.isBlank()
 
     private val streams =
@@ -82,6 +84,7 @@ class ProjectEditorViewModel(
             projects,
             labels,
             clock,
+            zones,
             details,
             calendarLinks,
             mutableDraft,

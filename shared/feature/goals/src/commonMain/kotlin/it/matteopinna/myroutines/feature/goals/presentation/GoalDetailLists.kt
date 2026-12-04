@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.localDate
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -66,6 +67,7 @@ import it.matteopinna.myroutines.feature.goals.resources.section_milestones
 import it.matteopinna.myroutines.feature.goals.resources.section_notes
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 // Lists of the goal page: milestones, links, logged entries, history and notes.
 
@@ -182,6 +184,7 @@ internal fun EntriesSection(
 
 @Composable
 internal fun EventsSection(goal: Goal, events: List<GoalEvent>, today: LocalDate) {
+    val zone = koinInject<ZoneProvider>().current()
     SectionHeader(stringResource(Res.string.section_events))
     if (events.isEmpty()) {
         Hint(stringResource(Res.string.events_empty))
@@ -235,7 +238,7 @@ internal fun EventsSection(goal: Goal, events: List<GoalEvent>, today: LocalDate
             Text(text, style = MaterialTheme.typography.bodyMedium)
             Hint(
                 listOfNotNull(
-                    dateLabel(event.at.localDate(), today),
+                    dateLabel(event.at.localDate(zone), today),
                     event.reason.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.event_reason, it) },
                 ).joinToString(" · "),
             )

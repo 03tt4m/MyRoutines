@@ -138,7 +138,7 @@ class ProjectViewModelsTest {
     private suspend fun <T> StateFlow<T>.await(condition: (T) -> Boolean): T = first(condition)
 
     private fun TestScope.listViewModel(): ProjectsViewModel {
-        val viewModel = ProjectsViewModel(projects, labels, templates, clock)
+        val viewModel = ProjectsViewModel(projects, labels, templates, clock, SystemZoneProvider)
         viewModel.state.launchIn(backgroundScope)
         viewModel.projectTemplates.launchIn(backgroundScope)
         return viewModel
@@ -152,6 +152,7 @@ class ProjectViewModelsTest {
                 tasks,
                 labels,
                 clock,
+                SystemZoneProvider,
                 NoDependencies,
                 details,
                 fields,

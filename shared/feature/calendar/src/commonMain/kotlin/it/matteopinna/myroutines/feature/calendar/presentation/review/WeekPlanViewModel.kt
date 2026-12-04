@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation.review
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -106,12 +107,13 @@ class WeekPlanViewModel(
     private val source: PlannerSource,
     private val reviews: ReviewRepository,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val week = MutableStateFlow(clock.today().weekStart())
+    private val week = MutableStateFlow(clock.today(zones.current()).weekStart())
     private val proposal = MutableStateFlow<Map<String, LocalDate>>(emptyMap())
-    private val zone: TimeZone get() = TimeZone.currentSystemDefault()
+    private val zone: TimeZone get() = zones.current()
 
     private val weekData: Flow<WeekData> =
         week.flatMapLatest { start ->
@@ -225,7 +227,7 @@ class WeekPlanViewModel(
     }
 
     fun goThisWeek() {
-        week.value = clock.today().weekStart()
+        week.value = clock.today(zones.current()).weekStart()
         proposal.value = emptyMap()
     }
 

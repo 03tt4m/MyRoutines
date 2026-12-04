@@ -93,6 +93,7 @@ class GoogleEventEditorViewModelTest {
                 feed,
                 FixedPlanner(),
                 clock,
+                SystemZoneProvider,
                 MemoryProjectLinks(),
                 ConflictConfirmationSettings(store),
                 events,

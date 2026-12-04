@@ -74,7 +74,7 @@ class ConflictFinderTest {
         }
     private val feed = SqlCalendarFeed(database, dispatchers, google, clock)
     private val planner = FixedPlanner()
-    private val finder = ConflictFinder(events, feed, planner)
+    private val finder = ConflictFinder(events, feed, planner, SystemZoneProvider)
 
     private fun event(title: String, from: Int, to: Int, kind: EventKind = EventKind.EVENT) =
         CalendarEvent(
@@ -90,7 +90,7 @@ class ConflictFinderTest {
     private suspend fun save(event: CalendarEvent): String = assertIs<Outcome.Success<String>>(events.save(event)).value
 
     private fun mover(queue: MessageQueue) =
-        EventMover(events, google, feed, planner, queue, CoroutineScope(Dispatchers.Unconfined))
+        EventMover(events, google, feed, planner, SystemZoneProvider, queue, CoroutineScope(Dispatchers.Unconfined))
 
     @Test
     fun aDraftOverAnAppointmentIsSeriousAndGetsFreeTimes() =

@@ -113,6 +113,7 @@ class EventEditorViewModelTest {
                 feed,
                 FixedPlanner(),
                 clock,
+                SystemZoneProvider,
                 NoReminders,
                 ReminderSettings(store),
                 links,

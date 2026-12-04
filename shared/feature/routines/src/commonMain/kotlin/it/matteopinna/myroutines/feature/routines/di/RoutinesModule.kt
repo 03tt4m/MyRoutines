@@ -28,8 +28,8 @@ val routinesModule =
         single<RoutineSignals> { PlannerRoutineSignals(get(), get(), get(), get()) }
         viewModelOf(::RoutinesViewModel)
         viewModel { params ->
-            RoutineEditorViewModel(params.get<String>(), get(), get(), get(), params.getOrNull<InboxDraft>())
+            RoutineEditorViewModel(params.get<String>(), get(), get(), get(), get(), params.getOrNull<InboxDraft>())
         }
         viewModel { (runId: String) -> RunViewModel(runId, get(), get(), get()) }
-        viewModel { (routineId: String) -> RoutineHistoryViewModel(routineId, get(), get(), get()) }
+        viewModel { (routineId: String) -> RoutineHistoryViewModel(routineId, get(), get(), get(), get()) }
     }
