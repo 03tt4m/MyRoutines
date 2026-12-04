@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-04 23:39 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-05 00:20 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -103,7 +103,7 @@ Qui l'obiettivo di ciascuna; istruzioni, criteri di accettazione ed effetti coll
 
 **Stato:** [x] (2026-12-05, Claude, #189), secondo l'[ADR 0019](adr/0019-campi-attivita.md).
 
-Le attività hanno data di inizio, data preferita, stima minima e massima, contrassegno "opportunistica", difficoltà facoltativa. Istruzioni: [piano/B5-campi-attivita.md](piano/B5-campi-attivita.md) (il passo 0, l'ADR, è fatto e accettato).
+Le attività hanno data di inizio, data preferita, stima minima e massima, contrassegno "opportunistica", difficoltà facoltativa. Le istruzioni di esecuzione sono nella storia di Git (file rimosso a lavoro concluso, come da docs/README.md).
 
 #### Sync: colonne nuove e dispositivi aggiornati in ritardo
 

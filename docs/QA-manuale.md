@@ -1,6 +1,6 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-12-04. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-12-05. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
 Segna una prova solo dopo averla eseguita (`[x]` ok, `[!]` problema) e annota sotto dispositivo, versione e risultato. Le caselle vuote indicano che l'esito non è registrato qui.
 
@@ -29,6 +29,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] A: pulsanti Cerca e Annota visibili, spariscono in Focus.
 - [x] W: barra laterale; sotto 1200 px solo icone; Esc indietro; Ctrl+1..9.
 - [ ] Azione di gruppo distruttiva → avviso con Annulla (W anche Ctrl+Z).
+- [ ] R3 (#180-#184): la shell non cambia: stesse sezioni, scorciatoie da tastiera e globali, palette, apertura da notifica e Focus come prima (A e W).
 
 ## 3. Principale
 
@@ -57,6 +58,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Step 22: eventi Google occupano tempo; "libero" e calendari fuori dal Planner non lo tolgono.
 - [ ] Come stai e dove sei: energia e posti cambiano il punteggio solo delle attività con contesto o energia, il Perché mostra Si fa dove sei / Si fa altrove / Adatta alla tua energia / Chiede più energia; un secondo tocco toglie l'energia; il menu Dove sei resta aperto mentre spunti; cambiando giorno le scelte sono di quel giorno; su telefono stretto la riga va a capo senza tagli.
 - [ ] Step 7b varianti routine nel Planner: con una routine in programma (con passi in Breve, Standard e Completa) e giornata in sovraccarico o con Poca energia / profilo Recupero, il Planner propone Breve indicando il motivo e il tempo risparmiato; toccando Usa Breve la durata nella timeline si riduce, il tempo libero cresce e le attività escluse entrano nel piano, senza modificare il modello della routine; con Molta energia o profilo Studio/Allenamento coerente senza sovraccarico propone Completa; nel Planner di oggi Avvia / Riprendi apre l'esecuzione nella variante scelta.
+- [ ] R3 (#180-#184): Planner come prima: proposta, applica, proposta del mattino, ripianificazione, varianti delle routine.
 
 ### 4.2 Settimana
 - [ ] Eventi Google presenti; pianificazione della settimana funziona.
@@ -83,6 +85,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Step 13b: serie contata dal completamento con Crea in anticipo: le occorrenze entrano nella finestra scelta e la finestra avanza ogni giorno; chiudendo in anticipo o in ritardo, le future non modificate si riallineano, quelle ritoccate restano senza date duplicate; dopo la sync, controlla il risultato su un secondo dispositivo.
 - [ ] Step 19 A: tieni premuto → selezione multipla; azioni di gruppo con conteggio e Annulla; swipe (completa/riapri, elimina).
 - [ ] Step 19 W: Ctrl+A, Canc, Esc, Ctrl+Z.
+- [ ] R3 (#180-#184): lista, viste salvate, selezione e azioni di gruppo; scheda di un'attività (checklist, sotto-attività, tag, ripetizione, dipendenze); dialogo Ripetizione (tutte le frequenze, fine, altre opzioni).
 
 ### 4.5 Progetti
 - [ ] Crea, cambia stato, elimina (le attività restano senza progetto).
@@ -96,12 +99,14 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Step 5d, modelli da zero: in Impostazioni > Modelli e campi crea un campo numerico attività, uno a scelta e un campo calcolato basato sul numero; crea un modello di attività senza sorgente con priorità, importanza, urgenza, contesto, energia, stima, scadenza/pianificazione relativa, checklist, sotto-attività e valori per i primi due campi. Da modello crea l'attività e verifica i valori e il calcolo. Crea anche un modello di progetto senza sorgente con obiettivo, note, priorità, campi personalizzati, scadenza dopo 30 giorni, due tappe e due attività iniziali; usalo con un nome e una data di inizio diversi e verifica valori, campo calcolato, scadenza ancorata alla data scelta, tappe e attività. Rinomina i modelli e verifica che gli elementi già creati restino indipendenti.
 - [ ] Step 5d, progetti annidati, tag e storico: Dentro il progetto (niente cicli, messaggio), elenco rientrato, Sottoprogetti nella Panoramica, eliminazione del genitore (i figli salgono); tag sul progetto; Storico con creazione, rinomina, stato, tappe e attività completate.
 - [ ] Step 5d su due dispositivi: campi, valori, modelli, tag dei progetti, storico e sottoprogetti arrivano con la sync.
+- [ ] R3 (#180-#184): Progetti come prima: elenco, nuovo da modello, scheda, collegamenti, tag.
 
 ### 4.6 Obiettivi
 - [ ] Step 9b Giorni di fila: serie regge fino a sera; si interrompe dopo un giorno saltato e lo dice.
 - [ ] Step 9b Risultato misurato in discesa (80 → 75 kg) e in salita (40 → 60 %): progresso = strada fatta.
 - [ ] Step 9b Insieme con 2 sotto-obiettivi, Quanti ne servono 1 poi 2; sotto-obiettivo non nell'elenco principale; un sotto-obiettivo non può contenerne altri.
 - [ ] Step 9b collegamento a un tag: contano attività e tempo con quel tag.
+- [ ] R3 (#180-#184): obiettivi come prima: valutazione e previsione di ogni tipo; editor di un obiettivo, nuovo ed esistente, per tutti i tipi.
 
 ### 4.7 Calendario
 - [ ] Viste Giorno/3 giorni/Settimana/Mese/Agenda; filtri livelli.

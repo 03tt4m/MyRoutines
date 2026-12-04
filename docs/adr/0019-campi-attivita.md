@@ -82,4 +82,4 @@ Filtri liste: "Opportunistiche", "Non ancora iniziate", "Difficoltà N".
 - Manuale §4.1 e §4.4; frammento `changelog.d/aggiunto-campi-attivita.md`; QA-manuale
 - Nessuna migrazione dei dati esistenti: i campi sono nulli/default per le attività già create
 
-Le istruzioni di esecuzione sono in [../piano/B5-campi-attivita.md](../piano/B5-campi-attivita.md).
+Le istruzioni di esecuzione stavano in `docs/piano/B5-campi-attivita.md`, rimosso a lavoro concluso (PR #189): si leggono nella storia di Git.
