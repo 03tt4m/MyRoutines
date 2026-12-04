@@ -217,7 +217,7 @@ Motivo per farla, quando servirà: Dopo `0.2.0-alpha.2` sono arrivati Cestino, b
 
 **Direttive di esecuzione:** [piano/B6-inbox-altri-tipi.md](piano/B6-inbox-altri-tipi.md). Verificato sul codice di `main` il 2026-12-03.
 
-**Stato:** [ ] in corso (core implementato: InboxDraft, markConverted, conversionEvents, InboxScreen menu, DestinationContent onConvert, AppShell pendingDraft, InboxConversionViewModel; mancano: editor precompilati con onDraftSaved, InboxConversionViewModel in AppModule/KoinGraphTest, suggerimenti InboxHints, test, documenti) (2026-12-03, Claude, commit `ac1f3ad`+`a25bcb2`)
+**Stato:** [ ] in corso - CORE FATTO (2026-12-03, Claude, commit `8cbc3b9`); mancano: editor precompilati con `onDraftSaved`, suggerimenti `InboxHints` + test, `InboxViewModelTest`, `SqlInboxRepositoryTest`, `KoinGraphTest` già ok, documenti (manuale §3.2, changelog, QA)
 
 
 **Obiettivo.** Da una voce dell'Inbox, "Trasforma in" offre Attività, Progetto, Evento, Routine, Obiettivo. Ogni tipo apre il proprio editor precompilato col testo, e `inbox_item.converted_type` registra il tipo scelto.
