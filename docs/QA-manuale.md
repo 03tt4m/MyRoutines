@@ -39,7 +39,11 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Step 22: eventi Google visibili nel blocco Eventi.
 
 ### 3.2 Inbox
-- [ ] Annota → voce in Inbox; Trasforma in attività; Elimina + Annulla.
+- [ ] Annota → voce in Inbox; Trasforma in > Attività; Elimina + Annulla.
+- [ ] B6, per Progetto, Evento, Routine e Obiettivo: il modulo si apre con titolo e note; Salva toglie la voce dall'Inbox; Annulla nell'avviso elimina l'elemento e riporta all'Inbox con la voce.
+- [ ] B6, per gli stessi quattro tipi: chiudere senza salvare, premere Indietro e cambiare sezione lasciano la voce nell'Inbox; un nuovo elemento creato dopo parte vuoto.
+- [ ] B6: ruotare il telefono con il modulo aperto da una voce non perde il testo; la voce si converte al salvataggio.
+- [ ] B6: "domani alle 15 dentista" propone un evento e il modulo ha giorno e ora; "toner domani" crea un'attività pianificata domani; il nome di un progetto aperto la collega al progetto.
 
 ## 4. Pianificazione
 

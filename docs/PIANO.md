@@ -20,7 +20,7 @@ Solo i passaggi; i dettagli sono nel punto indicato e nei file di `piano/`. Ogni
 1. B4, PR 1: interfacce `ProjectCatalog`, `MilestoneSource`, `ProjectTemplateStore`, tipi comuni e selettore colore in `feature/tasks` (T1, passi 1 e 2).
 2. B4, PR 2: modulo `shared/feature/projects`, spostamento di file e test, Koin, eccezione nell'ADR 0002 (T1, passi da 3 a 6).
 3. B5: ADR dei campi attività da approvare; poi migrazione, dominio, dati e sync, Planner, interfaccia (T2).
-4. B6: tipi e repository, shell, editor precompilati, suggerimenti locali (T3).
+4. [x] B6: tipi e repository, shell, editor precompilati, suggerimenti locali (T3). (2026-12-04 21:59, Claude)
 5. B2: ADR 0016 da approvare; Tasks API e scope abilitati da Matteo; poi schema, regola senza durata, accesso, sync, Android, impostazioni (T4).
 6. B7: ADR di attribuzione da approvare; poi schema, dati, interfaccia, statistiche, import ed export (T6).
 7. Debito tecnico: test di `TimerViewModel` e `TasksViewModel`, divisione di `TasksViewModel` e `GoalEvaluator` (T7).
@@ -217,7 +217,7 @@ Motivo per farla, quando servirà: Dopo `0.2.0-alpha.2` sono arrivati Cestino, b
 
 **Direttive di esecuzione:** [piano/B6-inbox-altri-tipi.md](piano/B6-inbox-altri-tipi.md). Verificato sul codice di `main` il 2026-12-03.
 
-**Stato:** [ ] in corso - CORE FATTO (2026-12-03, Claude, commit `8cbc3b9`); mancano: editor precompilati con `onDraftSaved`, suggerimenti `InboxHints` + test, `InboxViewModelTest`, `SqlInboxRepositoryTest`, `KoinGraphTest` già ok, documenti (manuale §3.2, changelog, QA)
+**Stato:** [x] (2026-12-04 21:59, Claude, branch `claude/project-thread-77adxw`): editor precompilati, suggerimenti locali, test e documenti; corretti i difetti del core integrato con la #172. Prove manuali in QA-manuale §3.2.
 
 
 **Obiettivo.** Da una voce dell'Inbox, "Trasforma in" offre Attività, Progetto, Evento, Routine, Obiettivo. Ogni tipo apre il proprio editor precompilato col testo, e `inbox_item.converted_type` registra il tipo scelto.

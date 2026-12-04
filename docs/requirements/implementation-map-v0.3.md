@@ -29,7 +29,7 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operativ
 
 Verificate leggendo il codice il 2026-12-03. Sono lavoro da pianificare, non difetti da correggere in silenzio. Il piano è in `docs/PIANO.md`.
 
-- §2 Inbox: la conversione porta solo ad Attività; mancano gli altri tipi e i suggerimenti di classificazione (B6).
+- §2 Inbox: conversione verso attività, progetto, evento, routine e obiettivo, con suggerimenti locali di giorno, ora e progetto (B6). Mancano i tipi idea, nota, link e riferimento, e i suggerimenti di priorità, categoria, tag, contesto e durata.
 - §3 Attività: mancano date di inizio e preferita, stime minima e massima, attività opportunistiche e difficoltà (B5); stati personalizzati sostituiti dai campi personalizzati (decisione S14). Cestino, completamento configurabile del padre e conversione tra sottoattività e attività sono su `main`.
 - §5 Registro: mancano quantità, qualità, energia, attribuzione a più elementi e import CSV/JSON (B7).
 - §7 Planner: stile e pesi del punteggio sono su `main` (A2). La durata appresa e "proponi ogni mattina" si usano dall'interfaccia (#164); l'IA non c'è (B3 parte 2).
