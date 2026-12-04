@@ -14,7 +14,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 2 | R1: test dei ViewModel e confini tra moduli | 3 | [x] (2026-12-04, Claude, #176-#178) |
 | 3 | R2: chiusura di B4 | 1-2 | [x] (2026-12-04, Claude, #179) |
 | 4 | R3: divisione di ViewModel e composable grandi | 4-5 | [x] (2026-12-04, Claude, #180-#184) |
-| 5 | B5: campi mancanti delle attività | 1 o più | [ ] prossimo (ADR 0019 accettato) |
+| 5 | B5: campi mancanti delle attività | 1 o più | [x] (2026-12-05, Claude, PR B5) |
 | 6 | R4: alleggerire `shared/app` | 1 | [x] (2026-12-04, Claude, #185) |
 | 7 | R6: orologio e fuso iniettati | 2 | [x] (2026-12-04, Claude, #187, #188) |
 | 8 | R5: divisione di `feature/tasks`, solo se R2 non basta | 2-3 | [ ] |
@@ -27,8 +27,8 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 ## Fatti da conoscere prima di lavorare
 
-- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/32.sqm` (Cestino, tabella `purged_row`): il database è alla versione 33. Una nuova migrazione si chiama `33.sqm` e porta il database a 34.
-- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 7`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 4`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
+- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/33.sqm` (campi delle attività, ADR 0019): il database è alla versione 34. Una nuova migrazione si chiama `34.sqm` e porta il database a 35.
+- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 8`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 4`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
 - Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
 - Test del grafo DI: `shared/app/src/desktopTest/.../app/di/KoinGraphTest.kt`. Ingresso delle impostazioni: `shared/app/src/commonMain/.../app/settings/SettingsHub.kt`.
@@ -101,9 +101,15 @@ Qui l'obiettivo di ciascuna; istruzioni, criteri di accettazione ed effetti coll
 
 #### B5 Campi mancanti delle attività
 
-**Stato:** [ ] da fare: l'[ADR 0019](adr/0019-campi-attivita.md) è accettato da Matteo (2026-12-04).
+**Stato:** [x] (2026-12-05, Claude, PR B5), secondo l'[ADR 0019](adr/0019-campi-attivita.md).
 
 Le attività hanno data di inizio, data preferita, stima minima e massima, contrassegno "opportunistica", difficoltà facoltativa. Istruzioni: [piano/B5-campi-attivita.md](piano/B5-campi-attivita.md) (il passo 0, l'ADR, è fatto e accettato).
+
+#### Sync: colonne nuove e dispositivi aggiornati in ritardo
+
+**Stato:** [ ] da valutare con Matteo (tocca le regole di merge, ADR 0007).
+
+Visto leggendo il codice durante B5, non riprodotto con un test: dopo un aggiornamento dello schema la sync riparte da zero; se un dispositivo ha ricevuto con la versione vecchia una riga che nel cloud ha colonne nuove, a parità di data e versione può vincere la sua copia, che ha i valori predefiniti, e ricaricarla sopra quella completa. Vale per ogni colonna aggiunta finora. Si evita aggiornando tutti i dispositivi prima di usare i campi nuovi.
 
 #### B2 Google Tasks bidirezionale e attività senza durata
 

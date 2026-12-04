@@ -65,6 +65,10 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Numeri coerenti con la giornata; Sposta tutte a domani; voto e nota; Chiudi / Salta.
 
 ### 4.4 Attività
+- [ ] B5 editor (A e W): Stima Fissa e Intervallo, passaggio tra le due, massima sotto la minima (avviso, non salva); in Avanzate Inizio, Giorno preferito, Opportunistica, Difficoltà (secondo tocco toglie); inizio dopo la scadenza (avviso, non salva); chiudi e riapri, i valori restano; su Windows passando da un'attività all'altra la sezione non resta con lo stato della precedente.
+- [ ] B5 filtri: chip Opportunistiche, Non ancora iniziate, Difficoltà N solo dei valori presenti; combinati con vista e progetto; salvati in una vista e ripristinati; su telefono stretto la riga va a capo.
+- [ ] B5 Planner e Settimana: attività con inizio domani assente oggi e presente domani; giorno preferito nel Perché; opportunistica dopo le facoltative; durata da intervallo.
+- [ ] B5 aggiornamento e sync: aggiorna un database esistente (le attività restano); aggiorna tutti i dispositivi, poi imposta i campi e verifica che arrivino sull'altro.
 - [ ] Durata abituale: registra due sessioni completate sulla stessa attività; nell'editor compare Di solito ci metti N min, Usa compila la stima e la riga sparisce; con una sola sessione non compare.
 - [ ] Step 13: ripetizione: completa → nuova occorrenza; annulla; Salta questa volta; Non ripetere più.
 - [ ] Step 13: completare un'attività bloccata chiede conferma (motivo facoltativo).
