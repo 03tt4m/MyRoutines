@@ -1,6 +1,6 @@
 # ADR 0018: Modulo progetti separato (feature/projects)
 
-Stato: accettato (Matteo, 2026-12-03, alternativa A; riscritto lo stesso giorno dopo il controllo del codice). Si esegue in due PR: prima il taglio dei legami dalle attività verso i progetti, poi il nuovo modulo.
+Stato: accettato (Matteo, 2026-12-03, alternativa A; riscritto lo stesso giorno dopo il controllo del codice). Si esegue in due PR: prima il taglio dei legami dalle attività verso i progetti, poi il nuovo modulo. Eseguito: su `main` con le PR #169 e #170; il seguito è il passo R2 di [PIANO.md](../PIANO.md).
 
 ## Contesto
 
@@ -37,8 +37,8 @@ Se Matteo preferisce non avere eccezioni all'ADR 0002, si sceglie B: stessi pass
 
 ## Conseguenze
 
-- I criteri di T1 in PIANO.md diventano: "`feature/tasks` non dipende da `feature/projects`; nessun'altra feature dipende da un'altra feature".
+- I criteri di B4 diventano: "`feature/tasks` non dipende da `feature/projects`; nessun'altra feature dipende da un'altra feature".
 - Cambiano package e import: chi ha branch aperti avrà conflitti.
 - I composable e le classi usati dai progetti passano da `internal` a pubblici.
 
-Le istruzioni di esecuzione sono in [../piano/B4-progetti.md](../piano/B4-progetti.md).
+Le istruzioni di esecuzione (`docs/piano/B4-progetti.md`) sono state rimosse a lavoro concluso e restano nella storia di Git.

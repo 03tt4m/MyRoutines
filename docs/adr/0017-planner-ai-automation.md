@@ -1,6 +1,6 @@
 # ADR 0017: Automazione del Planner con IA via OpenRouter
 
-Stato: accettato come quadro di regole (2026-12-03). La parte 1 (senza IA) è su `main` ma incompleta: vedi "Stato implementazione". La parte 2 (con IA) non parte prima della verifica del punto 7.
+Stato: accettato come quadro di regole (2026-12-03). La parte 1 (senza IA) è su `main` e completa: vedi "Stato implementazione". La parte 2 (con IA) non parte prima della verifica del punto 7.
 
 ## Contesto
 
@@ -76,10 +76,9 @@ Rimandato a una release successiva, da progettare insieme come deciso da Matteo 
 
 ## Stato implementazione
 
-Aggiornato il 2026-12-03, verificato leggendo il codice su `main` (`6746cba`).
+Aggiornato il 2026-12-04.
 
-- Parte 1, apprendimento delle durate: `TaskDurationLearner` esiste, ma nessuna schermata mostra la stima e nessun test lo copre. Una mediana sotto il minuto restituisce 0.
-- Parte 1, "proponi ogni mattina": esistono `PlannerViewModel.shouldProposeMorningPlan`, le chiavi e i metodi di `SqlPlannerSource`, ma nessun interruttore in Impostazioni e nessun riquadro nel Planner li usa.
+- Parte 1, apprendimento delle durate: l'editor attività mostra la durata suggerita con il pulsante Usa; `TaskDurationLearner` è coperto da test.
+- Parte 1, "proponi ogni mattina": interruttore in Impostazioni > Planner e riquadro nel Planner.
+- Completata il 2026-12-03 (#164). Prove manuali in `docs/QA-manuale.md`.
 - Parte 2 (IA): nessun codice.
-
-Il completamento della parte 1 è il punto T0.6 di `docs/PIANO.md`.
