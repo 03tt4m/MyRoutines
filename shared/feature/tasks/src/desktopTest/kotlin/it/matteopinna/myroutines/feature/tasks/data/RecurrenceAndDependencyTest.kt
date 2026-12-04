@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.rule.RuleNode
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
@@ -65,13 +66,16 @@ class RecurrenceAndDependencyTest {
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
     private val copiedReminders = mutableListOf<Pair<String, String>>()
     private val copier = ReminderCopier { from, to -> copiedReminders += from to to }
-    private val recurrences = TaskRecurrences(database, outbox, ids, clock)
-    private val tasks = SqlTaskRepository(database, outbox, ids, clock, dispatchers, recurrences, copier)
-    private val series = SqlRecurrenceRepository(database, recurrences, tasks, copier, clock, dispatchers)
+    private val recurrences = TaskRecurrences(database, outbox, ids, clock, SystemZoneProvider)
+    private val tasks =
+        SqlTaskRepository(database, outbox, ids, clock, SystemZoneProvider, dispatchers, recurrences, copier)
+    private val series =
+        SqlRecurrenceRepository(database, recurrences, tasks, copier, clock, SystemZoneProvider, dispatchers)
     private val dependencies = SqlDependencyRepository(database, outbox, ids, clock, dispatchers)
     private val overdue = SqlOverdueRepository(database, tasks, clock, dispatchers)
     private val settings = OverdueSettings(MemoryStore())
-    private val maintenance = TaskMaintenance(database, recurrences, tasks, settings, copier, clock, dispatchers)
+    private val maintenance =
+        TaskMaintenance(database, recurrences, tasks, settings, copier, clock, SystemZoneProvider, dispatchers)
 
     private suspend fun create(title: String, due: LocalDate? = MONDAY, hard: Boolean = false): String =
         assertIs<Outcome.Success<String>>(
@@ -79,6 +83,38 @@ class RecurrenceAndDependencyTest {
         ).value
 
     private suspend fun open() = tasks.observeTopLevel().first().filter { it.state.isOpen }
+
+    @Test
+    fun reminderAnchorsFollowTheZoneTheUserIsInNow() =
+        runTest {
+            val id = create("Chiamare")
+            var zone = TimeZone.of("Europe/Rome")
+            val source = TaskReminderSource(database, tasks, { zone }, dispatchers)
+
+            assertEquals(zone, source.occurrences(setOf(id), MONDAY, MONDAY).single().zone)
+            zone = TimeZone.of("America/New_York")
+            assertEquals(zone, source.occurrences(setOf(id), MONDAY, MONDAY).single().zone)
+        }
+
+    @Test
+    fun aTaskBecomesLateAtTheMidnightOfTheUserZone() =
+        runTest {
+            val id = create("Consegnare")
+            settings.set(OverduePolicy.AUTO)
+            // Half past midnight of Tuesday in Rome, still Monday evening in UTC.
+            now = Instant.parse("2026-11-23T23:30:00Z")
+            var zone: TimeZone = TimeZone.UTC
+            val travelling =
+                TaskMaintenance(database, recurrences, tasks, settings, copier, clock, { zone }, dispatchers)
+
+            travelling.run()
+            assertEquals(MONDAY, tasks.observeTask(id).first()?.plannedDate ?: MONDAY)
+            assertEquals(MONDAY, tasks.observeTask(id).first()?.dueDate)
+            zone = TimeZone.of("Europe/Rome")
+            travelling.run()
+
+            assertEquals(LocalDate(2026, 11, 24), tasks.observeTask(id).first()?.dueDate)
+        }
 
     @Test
     fun completingAnOccurrenceCreatesTheNextWithChecklistAndReminders() =
@@ -518,7 +554,8 @@ class RecurrenceAndDependencyTest {
                 )
 
             // No place in the context: the condition never holds, so no new occurrence is generated.
-            val withoutPlace = TaskRecurrences(database, outbox, ids, clock, EmptyRuleContextProvider)
+            val withoutPlace =
+                TaskRecurrences(database, outbox, ids, clock, SystemZoneProvider, EmptyRuleContextProvider)
             withoutPlace.setRule(task, rule, MONDAY)
             assertEquals(1, open().size)
 
@@ -529,6 +566,7 @@ class RecurrenceAndDependencyTest {
                     outbox,
                     ids,
                     clock,
+                    SystemZoneProvider,
                     object : RuleContextProvider {
                         override fun places(): Set<String> = setOf("HOME")
                     },
@@ -558,6 +596,7 @@ class RecurrenceAndDependencyTest {
                     outbox,
                     ids,
                     clock,
+                    SystemZoneProvider,
                     dispatchers,
                     recurrences,
                     copier,

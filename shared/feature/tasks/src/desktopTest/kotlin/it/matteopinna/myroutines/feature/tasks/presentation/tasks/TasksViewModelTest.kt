@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -82,8 +83,9 @@ class TasksViewModelTest {
             outbox,
             ids,
             clock,
+            SystemZoneProvider,
             dispatchers,
-            TaskRecurrences(database, outbox, ids, clock),
+            TaskRecurrences(database, outbox, ids, clock, SystemZoneProvider),
             { _, _ -> },
         )
     private val labels = SqlLabelRepository(database, outbox, tasks, ids, clock, dispatchers)

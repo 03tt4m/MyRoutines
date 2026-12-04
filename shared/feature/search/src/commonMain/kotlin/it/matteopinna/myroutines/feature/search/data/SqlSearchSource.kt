@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.search.data
 
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.search.domain.MIN_QUERY_LENGTH
 import it.matteopinna.myroutines.feature.search.domain.SearchFilter
@@ -11,7 +12,6 @@ import it.matteopinna.myroutines.feature.search.domain.containsPattern
 import it.matteopinna.myroutines.feature.search.domain.prefixPattern
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
@@ -24,7 +24,7 @@ private const val ARCHIVED = "ARCHIVED"
 internal class SqlSearchSource(
     private val database: MyRoutinesDatabase,
     private val dispatchers: AppDispatchers,
-    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val zones: ZoneProvider,
 ) : SearchSource {
     private val queries = database.searchQueries
 
@@ -105,7 +105,7 @@ internal class SqlSearchSource(
                 kind = SearchKind.ACTIVITY,
                 id = it.id,
                 title = it.title,
-                date = Instant.fromEpochMilliseconds(it.started_at).toLocalDateTime(zone()).date,
+                date = Instant.fromEpochMilliseconds(it.started_at).toLocalDateTime(zones.current()).date,
             )
         }
 

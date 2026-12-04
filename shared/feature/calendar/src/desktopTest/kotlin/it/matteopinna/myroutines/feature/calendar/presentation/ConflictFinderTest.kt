@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
@@ -57,8 +58,20 @@ class ConflictFinderTest {
     private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
     private val events =
-        SqlEventRepository(database, outbox, ids, clock, dispatchers, ActivityLedger(database, outbox, ids, clock))
-    private val google = SqlGoogleEventRepository(database, ids, clock, dispatchers) { "Occupato" to "(senza titolo)" }
+        SqlEventRepository(
+            database,
+            outbox,
+            ids,
+            clock,
+            SystemZoneProvider,
+            dispatchers,
+            ActivityLedger(database, outbox, ids, clock),
+        )
+    private val google =
+        SqlGoogleEventRepository(database, ids, clock, SystemZoneProvider, dispatchers) {
+            "Occupato" to
+                "(senza titolo)"
+        }
     private val feed = SqlCalendarFeed(database, dispatchers, google, clock)
     private val planner = FixedPlanner()
     private val finder = ConflictFinder(events, feed, planner)

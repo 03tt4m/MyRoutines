@@ -10,6 +10,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.sync.config.DeviceDescription
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,7 @@ class DriveBackupsTest {
             deviceId = { "phone" },
             device = DeviceDescription("Pixel 9", "Android"),
             clock = clock,
+            SystemZoneProvider,
         )
 
     @Test

@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -58,6 +59,7 @@ class RunViewModelTest {
             routines,
             ids,
             clock,
+            SystemZoneProvider,
             dispatchers,
         )
 

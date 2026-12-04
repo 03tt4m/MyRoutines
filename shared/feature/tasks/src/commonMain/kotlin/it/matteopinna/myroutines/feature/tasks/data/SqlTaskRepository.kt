@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.core.error.map
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.rule.EmptyRuleContextProvider
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
@@ -46,6 +47,7 @@ class SqlTaskRepository(
     private val outbox: SyncOutbox,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
     private val recurrences: TaskRecurrences,
     private val reminders: ReminderCopier,
@@ -314,9 +316,18 @@ class SqlTaskRepository(
                 recordTask(id)
                 val wasOpen = TaskState.fromStorage(current.state).isOpen
                 when {
-                    wasOpen && !state.isOpen -> recurrences.onClosed(current, clock.today(), clock.today())
-                    !wasOpen && state.isOpen -> emptyList<CreatedOccurrence>().also { recurrences.onReopened(current) }
-                    else -> emptyList()
+                    wasOpen && !state.isOpen -> {
+                        val today = clock.today(zones.current())
+                        recurrences.onClosed(current, today, today)
+                    }
+
+                    !wasOpen && state.isOpen -> {
+                        emptyList<CreatedOccurrence>().also { recurrences.onReopened(current) }
+                    }
+
+                    else -> {
+                        emptyList()
+                    }
                 }
             }
         return outcome.map { created -> created.forEach { reminders.copy(it.templateId, it.id) } }
@@ -348,8 +359,14 @@ class SqlTaskRepository(
                 }
                 val wasOpen = TaskState.fromStorage(current.state).isOpen
                 when {
-                    wasOpen -> recurrences.onClosed(current, clock.today(), clock.today())
-                    else -> emptyList()
+                    wasOpen -> {
+                        val today = clock.today(zones.current())
+                        recurrences.onClosed(current, today, today)
+                    }
+
+                    else -> {
+                        emptyList()
+                    }
                 }
             }
         return outcome.map { created -> created.forEach { reminders.copy(it.templateId, it.id) } }
@@ -499,7 +516,7 @@ class SqlTaskRepository(
     /** Moving a deadline that has already passed keeps the first one (spec §3 Overdue). */
     private fun originalDueAfter(current: TaskRow, newDue: LocalDate?): String? {
         val oldDue = current.due_date ?: return current.original_due_date
-        val moved = newDue?.toString() != oldDue && LocalDate.parse(oldDue) < clock.today()
+        val moved = newDue?.toString() != oldDue && LocalDate.parse(oldDue) < clock.today(zones.current())
         return current.original_due_date ?: oldDue.takeIf { moved }
     }
 

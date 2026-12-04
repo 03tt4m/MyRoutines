@@ -11,6 +11,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.sync.config.DeviceDescription
@@ -113,6 +114,7 @@ class GoogleCopierTest {
             settings,
             DeviceDescription("Pixel", "Android 16"),
             clock,
+            SystemZoneProvider,
         )
     private val eventId = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
     private val googleId = "mr0193a1b2c3d47e5f8a9b0c1d2e3f4a5b"

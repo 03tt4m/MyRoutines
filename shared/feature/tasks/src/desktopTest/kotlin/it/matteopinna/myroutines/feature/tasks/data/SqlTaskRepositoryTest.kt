@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
@@ -39,8 +40,9 @@ class SqlTaskRepositoryTest {
             outbox,
             ids,
             Clock.System,
+            SystemZoneProvider,
             dispatchers,
-            TaskRecurrences(database, outbox, ids, Clock.System),
+            TaskRecurrences(database, outbox, ids, Clock.System, SystemZoneProvider),
             { _, _ -> },
         )
     private val inbox = SqlInboxRepository(database, outbox, ids, Clock.System, dispatchers)

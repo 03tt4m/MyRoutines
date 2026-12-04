@@ -65,9 +65,9 @@ val syncModule =
         viewModelOf(::SyncViewModel)
 
         single { GoogleCalendarApi(get(), get()) }
-        single { GoogleCopier(get(), get(), get(), get(), get(), get()) }
-        single { GoogleEventImportSync(get(), get(), get()) }
-        single { GoogleCalendarSync(get(), get(), get(), get(), get(), get()) }
+        single { GoogleCopier(get(), get(), get(), get(), get(), get(), get()) }
+        single { GoogleEventImportSync(get(), get(), get(), get()) }
+        single { GoogleCalendarSync(get(), get(), get(), get(), get(), get(), get()) }
         single {
             CalendarCoordinator(
                 get(),
@@ -89,7 +89,7 @@ val syncModule =
         single {
             val backups = get<BackupService>()
             val identity = get<DeviceIdentity>()
-            DriveBackups(get(), get(), { backups.exportJson() }, get(), { identity.deviceId() }, get(), get())
+            DriveBackups(get(), get(), { backups.exportJson() }, get(), { identity.deviceId() }, get(), get(), get())
         }
         viewModelOf(::DriveBackupViewModel)
     }

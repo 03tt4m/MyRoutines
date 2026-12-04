@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.data.SqlCustomFieldRepository
@@ -46,8 +47,9 @@ class SqlProjectDetailsRepositoryTest {
             outbox,
             ids,
             Clock.System,
+            SystemZoneProvider,
             dispatchers,
-            TaskRecurrences(database, outbox, ids, Clock.System),
+            TaskRecurrences(database, outbox, ids, Clock.System, SystemZoneProvider),
             { _, _ -> },
         )
     private val events = ProjectEvents(database, outbox, ids)

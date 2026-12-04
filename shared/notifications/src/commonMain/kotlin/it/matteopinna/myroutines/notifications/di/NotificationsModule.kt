@@ -43,6 +43,7 @@ val notificationsModule =
                 get(),
                 get(),
                 get(),
+                get(),
                 overdue = getOrNull(),
             )
         }

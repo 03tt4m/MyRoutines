@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.rule.RuleContext
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -66,9 +67,10 @@ class PlannerRoutineSignalsTest {
             routines,
             ids,
             clock,
+            SystemZoneProvider,
             dispatchers,
         )
-    private val signals = PlannerRoutineSignals(routines, runs, clock)
+    private val signals = PlannerRoutineSignals(routines, runs, clock, SystemZoneProvider)
     private val context = RuleContext(now = LocalTime(12, 0))
 
     @Test

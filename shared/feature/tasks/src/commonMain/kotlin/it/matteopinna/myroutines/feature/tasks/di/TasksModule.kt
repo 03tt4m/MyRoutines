@@ -61,11 +61,11 @@ val tasksModule =
         single { LabelsSettingsPage() } bind SettingsPage::class
         single { TemplatesSettingsPage() } bind SettingsPage::class
         single<InboxRepository> { SqlInboxRepository(get(), get(), get(), get(), get()) }
-        single { TaskRecurrences(get(), get(), get(), get(), get()) }
+        single { TaskRecurrences(get(), get(), get(), get(), get(), get()) }
         single<ReminderCopier> { RepositoryReminderCopier(get()) }
         single { TaskFieldValuesProvider(get(), get()) }
-        single { SqlTaskRepository(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-        single<RecurrenceRepository> { SqlRecurrenceRepository(get(), get(), get(), get(), get(), get()) }
+        single { SqlTaskRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        single<RecurrenceRepository> { SqlRecurrenceRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<DependencyRepository> { SqlDependencyRepository(get(), get(), get(), get(), get()) }
         single<DependencyBlocker> { SqlDependencyBlocker(get(), get(), get(), get()) }
         single<OverdueRepository> { SqlOverdueRepository(get(), get(), get(), get()) }
@@ -73,16 +73,16 @@ val tasksModule =
         single { ParentCompletionSettings(get()) }
         single { TaskListSettings(get()) }
         single { SavedViewStore(get()) }
-        single { TaskMaintenance(get(), get(), get(), get(), get(), get(), get()) }
+        single { TaskMaintenance(get(), get(), get(), get(), get(), get(), get(), get()) }
         single<TaskRepository> { get<SqlTaskRepository>() }
-        single { TaskReminderSource(get(), get(), get()) } bind ReminderSource::class
+        single { TaskReminderSource(get(), get(), get(), get()) } bind ReminderSource::class
         single<OverdueSource> { TaskOverdueSource(get(), get()) }
         single { SqlLabelRepository(get(), get(), get(), get(), get(), get()) }
         single<LabelRepository> { get<SqlLabelRepository>() }
         single { SqlCustomFieldRepository(get(), get(), get(), get(), get()) }
         single<CustomFieldRepository> { get<SqlCustomFieldRepository>() }
         single { TemplateParts(get(), get(), get(), get(), get(), get(), get(), get()) }
-        single<TemplateRepository> { SqlTemplateRepository(get(), get(), get(), get(), get(), get()) }
+        single<TemplateRepository> { SqlTemplateRepository(get(), get(), get(), get(), get(), get(), get()) }
         viewModelOf(::QuickCaptureViewModel)
         viewModelOf(::InboxViewModel)
         viewModelOf(::TasksViewModel)

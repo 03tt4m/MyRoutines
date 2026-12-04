@@ -23,9 +23,9 @@ val routinesModule =
     module {
         single { RoutinePayloads(get()) }
         single { SqlRoutineRepository(get(), get(), get(), get(), get()) } bind RoutineRepository::class
-        single<RunRepository> { SqlRunRepository(get(), get(), get(), get(), get(), get(), get(), get()) }
-        single { RoutineReminderSource(get(), get(), get()) } bind ReminderSource::class
-        single<RoutineSignals> { PlannerRoutineSignals(get(), get(), get()) }
+        single<RunRepository> { SqlRunRepository(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        single { RoutineReminderSource(get(), get(), get(), get()) } bind ReminderSource::class
+        single<RoutineSignals> { PlannerRoutineSignals(get(), get(), get(), get()) }
         viewModelOf(::RoutinesViewModel)
         viewModel { params ->
             RoutineEditorViewModel(params.get<String>(), get(), get(), get(), params.getOrNull<InboxDraft>())

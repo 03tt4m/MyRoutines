@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.routines.data
 
 import it.matteopinna.myroutines.core.rule.RuleContext
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
 import it.matteopinna.myroutines.feature.routines.domain.RunRepository
 import it.matteopinna.myroutines.notifications.domain.AnchorOccurrence
@@ -13,7 +14,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -26,13 +26,14 @@ internal class RoutineReminderSource(
     private val routines: RoutineRepository,
     private val runs: RunRepository,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) : ReminderSource {
     override val type = ReminderTargetType.ROUTINE
 
     override fun observeChanges(): Flow<Unit> = merge(routines.observeAll().map { }, runs.observeActive().map { })
 
     override suspend fun occurrences(ids: Set<String>, from: LocalDate, to: LocalDate): List<AnchorOccurrence> {
-        val zone = TimeZone.currentSystemDefault()
+        val zone = zones.current()
         val wanted = routines.observeAll().first().filter { it.id in ids }
         if (wanted.isEmpty()) return emptyList()
         val handled = runs.observeSince(from).first().mapTo(mutableSetOf()) { it.routineId to it.day }

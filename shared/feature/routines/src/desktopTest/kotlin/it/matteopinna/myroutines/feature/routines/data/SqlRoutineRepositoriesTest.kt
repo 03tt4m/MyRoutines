@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import it.matteopinna.myroutines.core.routine.TriggerMode
 import it.matteopinna.myroutines.core.rule.RuleCondition
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
@@ -69,6 +70,7 @@ class SqlRoutineRepositoriesTest {
             routines,
             ids,
             clock,
+            SystemZoneProvider,
             dispatchers,
         )
 
@@ -456,6 +458,7 @@ class SqlRoutineRepositoriesTest {
                     routines,
                     runs,
                     clock,
+                    SystemZoneProvider,
                 ).occurrences(setOf(earlyId, lateId), today, today)
             assertEquals(listOf("Presto"), occurrences.map { it.title })
         }

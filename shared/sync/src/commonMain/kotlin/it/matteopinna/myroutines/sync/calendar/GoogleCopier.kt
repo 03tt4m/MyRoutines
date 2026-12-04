@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.sync.calendar
 import it.matteopinna.myroutines.core.routine.RepeatUnit
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectCopyCandidates
 import it.matteopinna.myroutines.database.SelectRoutineCopyCandidates
@@ -83,6 +84,7 @@ internal class GoogleCopier(
     private val settings: KeyValueStore,
     private val device: DeviceDescription,
     private val clock: Clock,
+    private val zones: ZoneProvider,
 ) {
     private val queries get() = database.googleCopyQueries
 
@@ -319,7 +321,7 @@ internal class GoogleCopier(
         ) {
             return null
         }
-        val zone = TimeZone.currentSystemDefault()
+        val zone = zones.current()
         // Step 4b: a repetition every N weeks or days counts from its anchor, as in the app.
         val anchor = schedule.anchor ?: Instant.fromEpochMilliseconds(created_at).toLocalDateTime(zone).date
         val start =

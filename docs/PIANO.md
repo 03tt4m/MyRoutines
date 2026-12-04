@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-04 23:14 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-04 23:32 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -32,6 +32,7 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
 - Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
 - Test del grafo DI: `shared/app/src/desktopTest/.../app/di/KoinGraphTest.kt`. Ingresso delle impostazioni: `shared/app/src/commonMain/.../app/settings/SettingsHub.kt`.
+- Il fuso dell'utente si chiede a `ZoneProvider` (`shared/core/.../core/time`), senza valori predefiniti nei costruttori: i binding Koin usano `get()` espliciti e un default nasconderebbe l'errore.
 - Git tratta come binario un file di testo salvato in UTF-16: un "Bin" nel diff di un `.md` o `.kt` è un errore di codifica.
 
 ---
@@ -82,7 +83,9 @@ Moduli separati per campi personalizzati e modelli e per l'Inbox, con aggiorname
 
 #### R6 Orologio e fuso iniettati
 
-**Stato:** [ ] da fare
+**Stato:** [ ] in corso: PR 1 di 2 (data e domain) fatta il 2026-12-04, Claude.
+
+Resta la PR 2: `presentation` e composable, default di `Clock.today()`, `Instant.localDate()`, `timeText` e `CalendarEvent.timeZone` da togliere, test di guardia contro gli usi diretti.
 
 `Clock` e fornitore del fuso in `shared/core`; si sostituiscono gli usi diretti di `Clock.System` e `TimeZone.currentSystemDefault` man mano che si toccano i moduli, con test sull'ora legale e sulla mezzanotte.
 

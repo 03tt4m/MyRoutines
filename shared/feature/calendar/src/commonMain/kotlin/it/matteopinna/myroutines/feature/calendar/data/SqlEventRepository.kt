@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.project.ProjectCalendarSource
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.Calendar_event
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
@@ -49,6 +50,7 @@ internal class SqlEventRepository(
     private val outbox: SyncOutbox,
     private val ids: IdGenerator,
     private val clock: Clock,
+    private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
     private val ledger: ActivityLedger,
 ) : EventRepository,
@@ -61,14 +63,14 @@ internal class SqlEventRepository(
             .selectInRange(from = from.toString(), to = to.toString())
             .asFlow()
             .mapToList(dispatchers.io)
-            .map { rows -> rows.map { it.toDomain() } }
+            .map { rows -> rows.map { it.toDomain(zones) } }
 
     override fun observe(id: String): Flow<CalendarEvent?> =
         events
             .selectById(id)
             .asFlow()
             .mapToOneOrNull(dispatchers.io)
-            .map { row -> row?.takeIf { it.deleted_at == null }?.toDomain() }
+            .map { row -> row?.takeIf { it.deleted_at == null }?.toDomain(zones) }
 
     override suspend fun save(event: CalendarEvent): Outcome<String> {
         event.validate()?.let { return Outcome.Failure(it) }
@@ -149,7 +151,7 @@ internal class SqlEventRepository(
         edited.validate()?.let { return Outcome.Failure(it) }
         return database.write(dispatchers) {
             val now = now()
-            val series = events.selectById(seriesId).executeAsOne().toDomain()
+            val series = events.selectById(seriesId).executeAsOne().toDomain(zones)
             when (effectiveScope(series, occurrence, scope)) {
                 EditScope.ALL -> {
                     // The editor shows the occurrence: move the whole series by the same number of days.
@@ -195,7 +197,7 @@ internal class SqlEventRepository(
     override suspend fun delete(id: String, occurrence: LocalDate?, scope: EditScope): Outcome<Unit> =
         database.write(dispatchers) {
             val now = now()
-            val series = events.selectById(id).executeAsOne().toDomain()
+            val series = events.selectById(id).executeAsOne().toDomain(zones)
             when (if (occurrence == null) EditScope.ALL else effectiveScope(series, occurrence, scope)) {
                 EditScope.ALL -> {
                     events.setDeleted(deletedAt = now, updatedAt = now, id = id)
@@ -242,7 +244,7 @@ internal class SqlEventRepository(
 
     override suspend fun logGoalBlock(id: String, occurrence: LocalDate): Outcome<Unit> =
         database.write(dispatchers) {
-            val event = events.selectById(id).executeAsOneOrNull()?.toDomain() ?: error("Event $id not found")
+            val event = events.selectById(id).executeAsOneOrNull()?.toDomain(zones) ?: error("Event $id not found")
             val goalId = event.goalId ?: error("Event $id is not a goal block")
             val startTime = event.startTime ?: error("Event $id has no time")
             val endTime = event.endTime ?: error("Event $id has no time")
@@ -369,7 +371,7 @@ private fun LocalTime.minuteOfDay(): Long = (hour * 60 + minute).toLong()
 
 private fun Long.toTime(): LocalTime = LocalTime((this / 60).toInt().coerceIn(0, 23), (this % 60).toInt())
 
-internal fun Calendar_event.toDomain(): CalendarEvent =
+internal fun Calendar_event.toDomain(zones: ZoneProvider): CalendarEvent =
     CalendarEvent(
         id = id,
         title = title,
@@ -378,7 +380,7 @@ internal fun Calendar_event.toDomain(): CalendarEvent =
         endDate = LocalDate.parse(end_date),
         endTime = end_minute?.toTime(),
         kind = EventKind.fromStorage(kind),
-        timeZone = zoneOrDefault(time_zone),
+        timeZone = zoneOrDefault(time_zone, zones),
         notes = notes,
         location = location,
         color = color.toInt(),
@@ -401,11 +403,14 @@ internal fun Calendar_event.toDomain(): CalendarEvent =
     )
 
 /** A zone id from another device may be unknown here; the event then follows the local zone. */
-private fun zoneOrDefault(id: String): TimeZone =
+private fun zoneOrDefault(
+    id: String,
+    zones: ZoneProvider,
+): TimeZone =
     try {
         TimeZone.of(id)
     } catch (_: IllegalArgumentException) {
-        TimeZone.currentSystemDefault()
+        zones.current()
     }
 
 private fun Calendar_event.toPayload() =

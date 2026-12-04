@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.logging.LogLevel
 import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.sync.engine.FakeTokens
@@ -42,7 +43,8 @@ class CalendarCoordinatorTest {
             ),
         )
     private val ids = IdGenerator { "local-$calls" }
-    private val importSync = GoogleEventImportSync(database, DeviceIdentityFactory.outbox(database, ids, clock), clock)
+    private val importSync =
+        GoogleEventImportSync(database, DeviceIdentityFactory.outbox(database, ids, clock), clock, SystemZoneProvider)
     private val client =
         HttpClient(
             MockEngine { request ->
@@ -76,6 +78,7 @@ class CalendarCoordinatorTest {
                 GoogleCalendarApi(client, tokens),
                 ids,
                 clock,
+                SystemZoneProvider,
                 importSync = importSync,
             ),
             tokens,

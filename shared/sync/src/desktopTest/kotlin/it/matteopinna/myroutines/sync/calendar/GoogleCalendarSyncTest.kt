@@ -10,6 +10,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.sync.engine.TestClock
@@ -229,7 +230,7 @@ class GoogleCalendarSyncTest {
             override fun newId() = "local-${++nextId}"
         }
     private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
-    private val importSync = GoogleEventImportSync(database, outbox, clock)
+    private val importSync = GoogleEventImportSync(database, outbox, clock, SystemZoneProvider)
     private val tokens =
         object : CalendarTokens {
             override val available = true
@@ -246,6 +247,7 @@ class GoogleCalendarSyncTest {
             GoogleCalendarApi(google.client, tokens),
             ids,
             clock,
+            SystemZoneProvider,
             importSync = importSync,
         )
     private val queries = database.googleCalendarQueries

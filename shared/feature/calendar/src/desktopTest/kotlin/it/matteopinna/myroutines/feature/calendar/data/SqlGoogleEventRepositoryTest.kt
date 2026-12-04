@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
@@ -50,7 +51,7 @@ class SqlGoogleEventRepositoryTest {
         }
     private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
     private val repository =
-        SqlGoogleEventRepository(database, ids, clock, dispatchers) {
+        SqlGoogleEventRepository(database, ids, clock, SystemZoneProvider, dispatchers) {
             "Occupato" to
                 "(senza titolo)"
         }
