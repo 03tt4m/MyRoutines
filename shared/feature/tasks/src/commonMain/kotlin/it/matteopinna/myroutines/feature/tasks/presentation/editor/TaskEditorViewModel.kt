@@ -11,7 +11,6 @@ import it.matteopinna.myroutines.database.ledger.TaskDurationLearner
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
-import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
@@ -41,13 +40,8 @@ import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomValues
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
 import it.matteopinna.myroutines.feature.tasks.resources.Res
-import it.matteopinna.myroutines.feature.tasks.resources.deps_cycle
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_error
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_skipped
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_stopped
 import it.matteopinna.myroutines.feature.tasks.resources.template_error_name
 import it.matteopinna.myroutines.feature.tasks.resources.template_saved
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -55,13 +49,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -77,15 +69,15 @@ class TaskEditorViewModel(
     private val repository: TaskRepository,
     clock: Clock,
     projectRepository: ProjectCatalog,
-    private val labels: LabelRepository,
-    private val dependencies: DependencyRepository,
-    private val recurrence: RecurrenceRepository,
+    labels: LabelRepository,
+    dependencies: DependencyRepository,
+    recurrence: RecurrenceRepository,
     projectDetails: MilestoneSource,
     fields: CustomFieldRepository,
     private val templates: TemplateRepository,
-    private val placeRepository: PlaceRepository,
+    placeRepository: PlaceRepository,
     private val parentCompletion: ParentCompletionSettings,
-    private val durationLearner: TaskDurationLearner,
+    durationLearner: TaskDurationLearner,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -94,87 +86,55 @@ class TaskEditorViewModel(
 
     val today: LocalDate = clock.today()
 
-    val task: StateFlow<Task?> =
-        repository
-            .observeTask(taskId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+    private val streams =
+        TaskEditorStreams(
+            taskId,
+            repository,
+            projectRepository,
+            labels,
+            dependencies,
+            recurrence,
+            fields,
+            placeRepository,
+            durationLearner,
+            viewModelScope,
+        )
+    private val recurrenceActions = TaskRecurrenceActions(taskId, recurrence, queue, viewModelScope)
+    private val dependencyActions = TaskDependencyActions(taskId, dependencies, queue, viewModelScope)
+    private val contentActions =
+        TaskContentActions(taskId, repository, labels, streams.task, streams.checklist, queue, viewModelScope)
 
-    val subtasks: StateFlow<List<Task>> =
-        repository
-            .observeSubtasks(taskId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
-
-    val checklist: StateFlow<List<ChecklistItem>> =
-        repository
-            .observeChecklist(taskId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    val task: StateFlow<Task?> = streams.task
+    val subtasks: StateFlow<List<Task>> = streams.subtasks
+    val checklist: StateFlow<List<ChecklistItem>> = streams.checklist
 
     /** Open projects, plus the task's own project even if closed, so the selector can show it. */
-    val projects: StateFlow<List<Project>> =
-        combine(projectRepository.observeAll(), task) { all, current ->
-            all.filter { it.state.isOpen || it.id == current?.projectId }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
-
-    val categories: StateFlow<List<Label>> =
-        labels.observeCategories().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
-
-    val tags: StateFlow<List<Label>> =
-        labels.observeTags().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
-
-    val rule: StateFlow<RecurrenceRule?> =
-        recurrence.observeRule(taskId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
-
-    val links: StateFlow<TaskDependencies> =
-        dependencies
-            .observe(taskId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TaskDependencies())
+    val projects: StateFlow<List<Project>> = streams.projects
+    val categories: StateFlow<List<Label>> = streams.categories
+    val tags: StateFlow<List<Label>> = streams.tags
+    val rule: StateFlow<RecurrenceRule?> = streams.rule
+    val links: StateFlow<TaskDependencies> = streams.links
 
     /** The nested dependency tree, or null when the task uses the flat prerequisites (ADR 0006). */
-    val tree: StateFlow<DependencyNode?> =
-        dependencies
-            .observeTree(taskId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+    val tree: StateFlow<DependencyNode?> = streams.tree
 
     /** Custom fields of tasks, for the "field" trigger condition. */
-    val customFields: StateFlow<List<CustomField>> =
-        fields
-            .observeFields(FieldScope.TASK)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    val customFields: StateFlow<List<CustomField>> = streams.customFields
 
     /** Open tasks this one could wait for: not itself and not those it already waits for. */
-    val prerequisiteCandidates: StateFlow<List<Task>> =
-        combine(repository.observeTopLevel(), links) { all, current ->
-            val linked = current.prerequisites.map { it.taskId }.toSet()
-            all.filter { it.state.isOpen && it.id != taskId && it.id !in linked }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    val prerequisiteCandidates: StateFlow<List<Task>> = streams.prerequisiteCandidates
 
     /** Open top-level tasks this one could be moved under: not itself and not its descendants. */
-    val parentCandidates: StateFlow<List<Task>> =
-        combine(repository.observeTopLevel(), subtasks) { all, children ->
-            val descendants = children.map { it.id }.toSet()
-            all.filter { it.state.isOpen && it.id != taskId && it.id !in descendants }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    val parentCandidates: StateFlow<List<Task>> = streams.parentCandidates
 
     /** Places available for the task location selectors (spec §3 punto 25 Luoghi). */
-    val places: StateFlow<List<Place>> =
-        placeRepository.observeAllPlaces().stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-            emptyList(),
-        )
+    val places: StateFlow<List<Place>> = streams.places
 
     /** State transitions of this task, oldest first, with the optional reason (spec §3 States). */
-    val stateHistory: StateFlow<List<StateHistoryEntry>> =
-        repository
-            .observeStateHistory(taskId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    val stateHistory: StateFlow<List<StateHistoryEntry>> = streams.stateHistory
 
     /** Suggested estimate in minutes, learned from the Activity Ledger (B3 part 1, spec §7). */
-    val suggestedEstimateMinutes: StateFlow<Int?> =
-        combine(task, durationLearner.observeEnabled()) { current, enabled ->
-            current?.takeIf { enabled }?.let { durationLearner.suggestedEstimateMinutes(it.id, it.title) }
-        }.flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+    val suggestedEstimateMinutes: StateFlow<Int?> = streams.suggestedEstimateMinutes
 
     private val _draft = MutableStateFlow<TaskDetails?>(null)
 
@@ -248,69 +208,22 @@ class TaskEditorViewModel(
         viewModelScope.launch { queue.reportFailure(repository.setState(taskId, state)) }
     }
 
-    fun setRule(rule: RecurrenceRule, onSaved: () -> Unit) {
-        viewModelScope.launch {
-            when (val outcome = recurrence.setRule(taskId, rule)) {
-                is Outcome.Success -> onSaved()
-                is Outcome.Failure -> queue.send(UserMessage(Res.string.repeat_error))
-            }
-        }
-    }
+    fun setRule(rule: RecurrenceRule, onSaved: () -> Unit) = recurrenceActions.setRule(rule, onSaved)
 
-    fun stopRepeating() {
-        viewModelScope.launch {
-            val outcome = recurrence.stop(taskId)
-            if (outcome is Outcome.Success) {
-                queue.send(
-                    UserMessage(Res.string.repeat_stopped),
-                )
-            } else {
-                queue.reportFailure(outcome)
-            }
-        }
-    }
+    fun stopRepeating() = recurrenceActions.stopRepeating()
 
-    fun skipOccurrence() {
-        viewModelScope.launch {
-            val outcome = recurrence.skip(taskId)
-            if (outcome is Outcome.Success) {
-                queue.send(
-                    UserMessage(Res.string.repeat_skipped),
-                )
-            } else {
-                queue.reportFailure(outcome)
-            }
-        }
-    }
+    fun skipOccurrence() = recurrenceActions.skipOccurrence()
 
-    fun addPrerequisite(prerequisite: Task) {
-        viewModelScope.launch {
-            val outcome = dependencies.add(taskId, prerequisite.id)
-            val error = (outcome as? Outcome.Failure)?.error
-            if (error is AppError.Validation && error.field == SqlDependencyRepository.FIELD_CYCLE) {
-                queue.send(UserMessage(Res.string.deps_cycle))
-            } else {
-                queue.reportFailure(outcome)
-            }
-        }
-    }
+    fun addPrerequisite(prerequisite: Task) = dependencyActions.addPrerequisite(prerequisite)
 
-    fun setDependencyKind(link: DependencyLink, kind: DependencyKind) {
-        viewModelScope.launch { queue.reportFailure(dependencies.setKind(link.id, kind)) }
-    }
+    fun setDependencyKind(link: DependencyLink, kind: DependencyKind) = dependencyActions.setDependencyKind(link, kind)
 
-    fun setDependencyOperator(operator: DependencyOperator) {
-        viewModelScope.launch { queue.reportFailure(dependencies.setOperator(taskId, operator)) }
-    }
+    fun setDependencyOperator(operator: DependencyOperator) = dependencyActions.setDependencyOperator(operator)
 
     /** Replaces the nested dependency tree; null goes back to the flat prerequisites. */
-    fun setDependencyTree(node: DependencyNode?) {
-        viewModelScope.launch { dependencies.saveTree(taskId, node) }
-    }
+    fun setDependencyTree(node: DependencyNode?) = dependencyActions.setDependencyTree(node)
 
-    fun removeDependency(link: DependencyLink) {
-        viewModelScope.launch { queue.reportFailure(dependencies.remove(link.id)) }
-    }
+    fun removeDependency(link: DependencyLink) = dependencyActions.removeDependency(link)
 
     fun delete(onDeleted: () -> Unit) {
         task.value?.let(actions::delete)
@@ -327,70 +240,24 @@ class TaskEditorViewModel(
         task.value?.let { actions.moveUnder(it, newParentId) }
     }
 
-    fun addChecklistItem(title: String) {
-        viewModelScope.launch { queue.reportFailure(repository.addChecklistItem(taskId, title)) }
-    }
+    fun addChecklistItem(title: String) = contentActions.addChecklistItem(title)
 
-    fun toggleChecklistItem(item: ChecklistItem) {
-        viewModelScope.launch { queue.reportFailure(repository.setChecklistItemDone(item.id, !item.done)) }
-    }
+    fun toggleChecklistItem(item: ChecklistItem) = contentActions.toggleChecklistItem(item)
 
-    fun renameChecklistItem(item: ChecklistItem, title: String) {
-        viewModelScope.launch { queue.reportFailure(repository.renameChecklistItem(item.id, title)) }
-    }
+    fun renameChecklistItem(item: ChecklistItem, title: String) = contentActions.renameChecklistItem(item, title)
 
-    fun deleteChecklistItem(item: ChecklistItem) {
-        viewModelScope.launch { queue.reportFailure(repository.deleteChecklistItem(item.id)) }
-    }
+    fun deleteChecklistItem(item: ChecklistItem) = contentActions.deleteChecklistItem(item)
 
-    fun moveChecklistItem(item: ChecklistItem, offset: Int) {
-        val items = checklist.value.toMutableList()
-        val from = items.indexOfFirst { it.id == item.id }
-        val to = from + offset
-        if (from < 0 || to !in items.indices) return
-        items.add(to, items.removeAt(from))
-        viewModelScope.launch { queue.reportFailure(repository.reorderChecklist(taskId, items.map { it.id })) }
-    }
+    fun moveChecklistItem(item: ChecklistItem, offset: Int) = contentActions.moveChecklistItem(item, offset)
 
-    fun addSubtask(title: String) {
-        if (title.isBlank()) return
-        viewModelScope.launch { queue.reportFailure(repository.create(TaskDetails(title = title), parentId = taskId)) }
-    }
+    fun addSubtask(title: String) = contentActions.addSubtask(title)
 
     fun toggleSubtask(subtask: Task) = actions.toggleCompleted(subtask)
 
-    fun toggleTag(tag: Label) {
-        val current =
-            task.value
-                ?.tags
-                .orEmpty()
-                .map { it.id }
-                .toSet()
-        val wanted = if (tag.id in current) current - tag.id else current + tag.id
-        viewModelScope.launch { queue.reportFailure(labels.setTaskTags(taskId, wanted)) }
-    }
+    fun toggleTag(tag: Label) = contentActions.toggleTag(tag)
 
     /** Links the tag with this name, creating it when it does not exist yet. */
-    fun addTag(name: String) {
-        if (name.isBlank()) return
-        viewModelScope.launch {
-            when (val outcome = labels.tagNamed(name)) {
-                is Outcome.Success -> {
-                    val current =
-                        task.value
-                            ?.tags
-                            .orEmpty()
-                            .map { it.id }
-                            .toSet()
-                    queue.reportFailure(labels.setTaskTags(taskId, current + outcome.value))
-                }
-
-                is Outcome.Failure -> {
-                    queue.reportFailure(outcome)
-                }
-            }
-        }
-    }
+    fun addTag(name: String) = contentActions.addTag(name)
 
     private companion object {
         const val SAVE_DEBOUNCE_MS = 400L
