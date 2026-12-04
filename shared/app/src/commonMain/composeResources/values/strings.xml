@@ -1,4 +1,6 @@
 <resources>
+    <string name="inbox_converted">Convertita</string>
+
     <string name="app_name">MyRoutines</string>
 
     <string name="group_main">Principale</string>

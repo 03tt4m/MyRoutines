@@ -31,6 +31,7 @@ import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
+import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
 import it.matteopinna.myroutines.feature.projects.presentation.ProjectsScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
@@ -61,6 +62,9 @@ internal fun DestinationContent(
     onOpenProjectTasks: (String) -> Unit,
     onPendingProjectHandled: () -> Unit,
     onConvert: (InboxDraft) -> Unit = {},
+    draft: InboxDraft? = null,
+    onDraftHandled: () -> Unit = {},
+    onDraftSaved: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(destination.label)

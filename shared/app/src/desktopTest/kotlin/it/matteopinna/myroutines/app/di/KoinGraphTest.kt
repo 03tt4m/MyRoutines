@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.app.di
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.app.shell.InboxConversionViewModel
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
 import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsViewModel
@@ -113,6 +114,7 @@ class KoinGraphTest {
                 AppViewModel::class,
                 BackupViewModel::class,
                 DiagnosticsViewModel::class,
+                InboxConversionViewModel::class,
                 TodayViewModel::class,
                 InboxViewModel::class,
                 QuickCaptureViewModel::class,

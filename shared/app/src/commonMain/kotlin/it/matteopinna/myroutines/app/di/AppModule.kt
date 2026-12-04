@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
 import it.matteopinna.myroutines.app.settings.HomeSettingsRepository
 import it.matteopinna.myroutines.app.settings.PlaceViewModel
 import it.matteopinna.myroutines.app.settings.SettingKeys
+import it.matteopinna.myroutines.app.shell.InboxConversionViewModel
 import it.matteopinna.myroutines.app.settings.StandaloneChecklistViewModel
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
 import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsViewModel
@@ -44,6 +45,7 @@ private val appModule =
         viewModelOf(::TrashViewModel)
         viewModelOf(::StandaloneChecklistViewModel)
         viewModelOf(::PlaceViewModel)
+        viewModelOf(::InboxConversionViewModel)
     }
 
 /** Shared modules; each platform adds its own (database driver, platform services). */

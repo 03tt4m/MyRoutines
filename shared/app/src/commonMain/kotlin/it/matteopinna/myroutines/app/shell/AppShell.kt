@@ -54,6 +54,8 @@ import it.matteopinna.myroutines.app.settings.AppSettings
 import it.matteopinna.myroutines.app.settings.SettingsActions
 import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
 import it.matteopinna.myroutines.app.windows.ShortcutAction
+import it.matteopinna.myroutines.core.inbox.ConversionType
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.LocalSnackbarHostState
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
@@ -100,6 +102,7 @@ internal fun AppShell(
     var pendingTimerTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRunId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingProjectFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingDraft by rememberSaveable { mutableStateOf<InboxDraft?>(null) }
     var focusRequested by remember { mutableStateOf(false) }
     // Focus hides navigation so only the running session is on screen (spec §6 Focus mode).
     var focusing by remember { mutableStateOf(false) }
@@ -153,13 +156,15 @@ internal fun AppShell(
             },
             onPendingProjectHandled = { pendingProjectFilter = null },
             onConvert = { draft ->
+                pendingDraft = draft
                 when (draft.type) {
-                    it.matteopinna.myroutines.core.inbox.ConversionType.PROJECT -> navigate(Destination.PROJECTS)
-                    it.matteopinna.myroutines.core.inbox.ConversionType.EVENT -> navigate(Destination.CALENDAR)
-                    it.matteopinna.myroutines.core.inbox.ConversionType.ROUTINE -> navigate(Destination.ROUTINES)
-                    it.matteopinna.myroutines.core.inbox.ConversionType.GOAL -> navigate(Destination.GOALS)
+                    ConversionType.PROJECT -> navigate(Destination.PROJECTS)
+                    ConversionType.EVENT -> navigate(Destination.CALENDAR)
+                    ConversionType.ROUTINE -> navigate(Destination.ROUTINES)
+                    ConversionType.GOAL -> navigate(Destination.GOALS)
                 }
             },
+            draft = pendingDraft,
             modifier = modifier,
         )
     }
