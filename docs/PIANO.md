@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-04 22:16 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-04 22:27 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -11,7 +11,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | # | Passo | PR stimate | Stato |
 |---|---|---|---|
 | 1 | R0: riallineare i documenti di stato | 1 | [x] (2026-12-04, Claude, #175) |
-| 2 | R1: test dei ViewModel e confini tra moduli | 3 | [ ] prossimo |
+| 2 | R1: test dei ViewModel e confini tra moduli | 3 | [ ] in corso: PR 1 fatta |
 | 3 | R2: chiusura di B4 | 1-2 | [ ] |
 | 4 | R3: divisione di ViewModel e composable grandi | 4-5 | [ ] |
 | 5 | B5: campi mancanti delle attività | 1 o più | [ ] bloccato: ADR 0019 da approvare |
@@ -40,14 +40,11 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 #### R1 Rete di sicurezza: test dei ViewModel e confini tra moduli
 
-**Stato:** [ ] da fare
+**Stato:** [ ] in corso
 
 **Obiettivo.** Prima di dividere qualcosa, fissare con i test il comportamento di oggi e rendere automatico l'ADR 0002.
 
-**PR 1: `TimerViewModel` e `TasksViewModel`.**
-- `shared/feature/timer/src/desktopTest/.../presentation/TimerViewModelTest.kt`, con database in memoria e repository veri (`data/`), orologio finto, `Dispatchers.setMain`, sul modello di `RunViewModelTest` delle routine. Casi: `start` per cronometro, countdown e Pomodoro; `pause`/`resume`; `finish` scrive una voce; `discard` non la scrive; secondo avvio con conflitto e `stopActiveAndStartConflicting`; `startBreak` e `startNextPomodoro`; `finishForgottenAt` con ora prima dell'inizio e oltre la mezzanotte; `savePreset`, `deletePreset` dell'ultimo preset.
-- La bozza non tracciata nel clone locale di Matteo non passa `spotlessApply` e i test falliscono a runtime (`StateFlow` di un `combine` con `UnconfinedTestDispatcher` non emette come previsto): va riscritta con un approccio diverso, per esempio `advanceUntilIdle` dopo ogni azione.
-- `.../feature/tasks/presentation/tasks/TasksViewModelTest.kt`: `setView`, `setFilter`, `setFit`, `setGrouping`, `setLayout`; `saveCurrentView`, `applySavedView`, `deleteSavedView` con Annulla; `startSelecting`, `selectAll`, `requestBatch`, `confirmBatch`, `dismissPreview`; `shiftTimeline`, `timelineToday`; `add` con titolo vuoto.
+**PR 1: `TimerViewModel` e `TasksViewModel`.** [x] (2026-12-04, Claude, #176): `TimerViewModelTest` (16 test) e `TasksViewModelTest` (11), con database in memoria e repository veri; si aspetta lo stato con `state.first { ... }`.
 
 **PR 2: ViewModel degli editor.** Test di caratterizzazione per `TaskEditorViewModel`, `EventEditorViewModel`, `GoogleEventEditorViewModel`, `GoalEditorViewModel` e `RoutineEditorViewModel`: caricamento, salvataggio, validazioni, elimina e Annulla.
 
@@ -172,6 +169,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 ## Decisioni già prese
 
 - 2026-12-04 (Matteo): approvata la re-ingegnerizzazione incrementale con l'ordine della tabella "Sequenza".
+- 2026-12-04 (Matteo): "procedi in autonomia" sui punti di sistemazione. Per R1, R2 e R3 si va avanti senza aspettare l'ok tra un punto e l'altro e le PR si uniscono con i controlli locali verdi. Restano sue le decisioni vere: ADR 0019, modifiche all'ADR 0018, detekt. Matteo chiede anche proposte di idee tra cui scegliere cosa sviluppare.
 - 2026-12-03: ADR 0018 accettato con la strada A. ADR 0014 (Cestino) e 0015 (backup su Drive) accettati. ADR 0017 accettato come quadro di regole per il Planner con IA; la parte 2 non parte finché non è verificato che OpenRouter sia gratuito senza carta. La pre-release la pubblica solo Matteo.
 - 2026-12-01: decisioni di prodotto S1-S15 nella [mappa di implementazione](requirements/implementation-map-v0.3.md).
 
