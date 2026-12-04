@@ -2,6 +2,8 @@ package it.matteopinna.myroutines.feature.tasks.di
 
 import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.database.PlaceRepository
+import it.matteopinna.myroutines.database.placeRepository
+import it.matteopinna.myroutines.database.standaloneChecklistRepository
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
@@ -33,9 +35,11 @@ import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.checklists.StandaloneChecklistViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditorViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.places.PlaceViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.LabelsSettingsPage
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompletionSettingsViewModel
@@ -87,6 +91,10 @@ val tasksModule =
         viewModelOf(::OverdueSettingsViewModel)
         viewModelOf(::ParentCompletionSettingsViewModel)
         viewModelOf(::TemplatesViewModel)
+        single { standaloneChecklistRepository(get(), get(), get(), get(), get()) }
+        single { placeRepository(get(), get(), get(), get(), get()) }
+        viewModelOf(::StandaloneChecklistViewModel)
+        viewModelOf(::PlaceViewModel)
         viewModel { (taskId: String) ->
             TaskEditorViewModel(
                 taskId,

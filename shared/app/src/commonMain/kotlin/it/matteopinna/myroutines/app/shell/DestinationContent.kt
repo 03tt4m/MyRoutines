@@ -11,11 +11,8 @@ import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.empty_inbox
 import it.matteopinna.myroutines.app.settings.AppSettings
-import it.matteopinna.myroutines.app.settings.PlaceViewModel
-import it.matteopinna.myroutines.app.settings.PlacesScreen
 import it.matteopinna.myroutines.app.settings.SettingsActions
 import it.matteopinna.myroutines.app.settings.SettingsHub
-import it.matteopinna.myroutines.app.settings.StandaloneChecklistScreen
 import it.matteopinna.myroutines.core.inbox.ConversionType
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
@@ -32,8 +29,10 @@ import it.matteopinna.myroutines.feature.goals.presentation.TodayGoals
 import it.matteopinna.myroutines.feature.projects.presentation.ProjectsScreen
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
+import it.matteopinna.myroutines.feature.tasks.presentation.checklists.StandaloneChecklistScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
+import it.matteopinna.myroutines.feature.tasks.presentation.places.PlacesScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
 import it.matteopinna.myroutines.feature.timer.presentation.TimerScreen

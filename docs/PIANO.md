@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-04 22:27 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-04 23:14 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -15,7 +15,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 3 | R2: chiusura di B4 | 1-2 | [x] (2026-12-04, Claude, #179) |
 | 4 | R3: divisione di ViewModel e composable grandi | 4-5 | [x] (2026-12-04, Claude, #180-#184) |
 | 5 | B5: campi mancanti delle attività | 1 o più | [ ] bloccato: ADR 0019 da approvare |
-| 6 | R4: alleggerire `shared/app` | 2 | [ ] |
+| 6 | R4: alleggerire `shared/app` | 1 | [x] (2026-12-04, Claude, #185) |
 | 7 | R6: orologio e fuso iniettati | 2 | [ ] |
 | 8 | R5: divisione di `feature/tasks`, solo se R2 non basta | 2-3 | [ ] |
 | 9 | B2: Google Tasks | 1 o più | [ ] serve l'ADR 0016 |
@@ -72,9 +72,7 @@ I payload delle quattro tabelle scritte solo dai progetti sono in `feature/proje
 
 #### R4 Alleggerire `shared/app`
 
-**Stato:** [ ] da fare
-
-Le sezioni delle Impostazioni si registrano dai moduli (elenco di sezioni via Koin) e `SettingsHub` resta un elenco; Luoghi, Checklist, Cestino e conversione dall'Inbox vanno nel modulo che possiede i dati, dove la dipendenza lo permette. `KoinGraphTest` protegge il cablaggio.
+**Stato:** [x] (2026-12-04, Claude, #185). Le pagine delle Impostazioni si registrano dai moduli e `SettingsHub` le elenca; luoghi e checklist libere sono in `feature/tasks`; Cestino e conversione dall'Inbox restano in `app` perché toccano più feature ([ADR 0002](adr/0002-modules.md)).
 
 #### R5 Divisione di `feature/tasks`
 

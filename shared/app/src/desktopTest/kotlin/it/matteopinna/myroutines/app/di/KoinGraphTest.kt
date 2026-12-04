@@ -25,8 +25,10 @@ import it.matteopinna.myroutines.feature.projects.presentation.ProjectsViewModel
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesViewModel
 import it.matteopinna.myroutines.feature.search.presentation.SearchViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.checklists.StandaloneChecklistViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.places.PlaceViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompletionSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel
@@ -143,6 +145,8 @@ class KoinGraphTest {
                 ProjectsViewModel::class,
                 LabelsViewModel::class,
                 TemplatesViewModel::class,
+                PlaceViewModel::class,
+                StandaloneChecklistViewModel::class,
                 OverdueSettingsViewModel::class,
                 ParentCompletionSettingsViewModel::class,
                 CalendarViewModel::class,

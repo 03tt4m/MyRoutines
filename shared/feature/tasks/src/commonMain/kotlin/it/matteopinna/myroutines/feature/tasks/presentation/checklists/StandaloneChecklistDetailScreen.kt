@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.app.settings
+package it.matteopinna.myroutines.feature.tasks.presentation.checklists
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,16 +33,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import it.matteopinna.myroutines.app.resources.Res
-import it.matteopinna.myroutines.app.resources.cancel
-import it.matteopinna.myroutines.app.resources.checklist_add
-import it.matteopinna.myroutines.app.resources.checklist_back
-import it.matteopinna.myroutines.app.resources.checklist_delete
-import it.matteopinna.myroutines.app.resources.checklist_item_delete_text
-import it.matteopinna.myroutines.app.resources.checklist_item_delete_title
-import it.matteopinna.myroutines.app.resources.checklist_item_new
 import it.matteopinna.myroutines.database.StandaloneChecklist
 import it.matteopinna.myroutines.database.StandaloneChecklistItem
+import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.cancel
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_add
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_back
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_item_delete_text
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_item_delete_title
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_item_new
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 

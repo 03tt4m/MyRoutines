@@ -1,4 +1,4 @@
-package it.matteopinna.myroutines.app.settings
+package it.matteopinna.myroutines.feature.tasks.presentation.places
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

@@ -158,6 +158,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Centro notifiche: filtri, Rinvia, Apri, Segna come lette, Elimina le lette.
 
 ### 5.2 Impostazioni
+- [ ] R4 (#185): Impostazioni mostra le stesse categorie di prima e nello stesso ordine; ogni categoria si apre; la ricerca trova "etichette", "ritardo", "conflitti", "promemoria"; "Mostra avanzate" funziona; Checklist e Luoghi si aprono e salvano (A e W).
 - [ ] Cerca nelle impostazioni; Mostra avanzate; Ripristina valori predefiniti per sezione.
 - [ ] Tema Sistema/Chiaro/Scuro, AMOLED, densità, Riduci movimento.
 - [ ] Tema Programmato: scegli "Chiaro dalle"/"Chiaro fino alle"; il tema è chiaro tra i due orari e scuro fuori; cambia da solo all'orario anche con l'app aperta (prova con orari vicini). Per Sistema non cambia nulla.
