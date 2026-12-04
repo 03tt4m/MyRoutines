@@ -13,7 +13,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 1 | R0: riallineare i documenti di stato | 1 | [x] (2026-12-04, Claude, #175) |
 | 2 | R1: test dei ViewModel e confini tra moduli | 3 | [x] (2026-12-04, Claude, #176-#178) |
 | 3 | R2: chiusura di B4 | 1-2 | [x] (2026-12-04, Claude, #179) |
-| 4 | R3: divisione di ViewModel e composable grandi | 4-5 | [ ] in corso: PR 1-6 fatte (#180-#185) |
+| 4 | R3: divisione di ViewModel e composable grandi | 4-5 | [ ] in corso: PR 1-6 fatte (#180-#185), manca GoalEditor |
 | 5 | B5: campi mancanti delle attività | 1 o più | [ ] bloccato: ADR 0019 da approvare |
 | 6 | R4: alleggerire `shared/app` | 2 | [ ] |
 | 7 | R6: orologio e fuso iniettati | 2 | [ ] |
@@ -60,7 +60,7 @@ I payload delle quattro tabelle scritte solo dai progetti sono in `feature/proje
 
 #### R3 Divisione di ViewModel e composable grandi
 
-**Stato:** [ ] in corso. Fatti `TasksViewModel` (585 righe, ora 201 con `TaskListControls`, `SavedViewEditor`, `TaskSelectionController` e lo stato calcolato in `TasksStateBuilder.kt`) e `GoalEvaluator` (602, ora 342 con `GoalForecast.kt`, `CompoundEvaluator.kt`, `OutcomeEvaluator.kt`): (2026-12-04, Claude, #180). Fatto `PlannerViewModel` (572, con `PlannerInputs`, `PlannerStateBuilder.kt`, `PlannerUiState.kt`): (2026-12-04, Claude, #181). Fatto `ProjectsViewModel` (430, con test nuovi e `ProjectEditorViewModel.kt`, `ProjectEditorStreams`, `ProjectLinkActions`, `ProjectTagActions`): (2026-12-04, Claude, #182). Fatto `TaskEditorViewModel` (398, con `TaskEditorStreams` e tre gruppi di azioni): (2026-12-04, Claude, #183). Fatto `RecurrenceDialog` (`RecurrenceDialog.kt`, `RecurrenceForm.kt`): (2026-12-04, Claude, #184). Fatto `AppShell` (412, con `ShellLayouts.kt`, `ShellPalette.kt`, `ShellRequests.kt`, `DesktopShortcuts.kt`): (2026-12-04, Claude, #185). Resta `GoalEditor`.
+**Stato:** [ ] in corso. Fatti `TasksViewModel` (585 righe, ora 201 con `TaskListControls`, `SavedViewEditor`, `TaskSelectionController` e lo stato calcolato in `TasksStateBuilder.kt`) e `GoalEvaluator` (602, ora 342 con `GoalForecast.kt`, `CompoundEvaluator.kt`, `OutcomeEvaluator.kt`): (2026-12-04, Claude, #180). Fatto `PlannerViewModel` (572, con `PlannerInputs`, `PlannerStateBuilder.kt`, `PlannerUiState.kt`): (2026-12-04, Claude, #181). Fatto `ProjectsViewModel` (430, con test nuovi e `ProjectEditorViewModel.kt`, `ProjectEditorStreams`, `ProjectLinkActions`, `ProjectTagActions`): (2026-12-04, Claude, #182). Fatto `TaskEditorViewModel` (398, con `TaskEditorStreams` e tre gruppi di azioni): (2026-12-04, Claude, #183). Fatto `RecurrenceDialog` (`RecurrenceDialog.kt`, `RecurrenceForm.kt`): (2026-12-04, Claude, #184). Fatto `AppShell` (412, con `ShellLayouts.kt`, `ShellPalette.kt`, `ShellRequests.kt`, `DesktopShortcuts.kt`): (2026-12-04, Claude, #185). `GoalEditor` diviso in `GoalEditorSections.kt`, manca il comando completo.
 
 **Obiettivo.** Estrarre state holder puri senza cambiare la schermata né registrare nuovi ViewModel in Koin. Solo i 6-8 casi più grandi.
 
