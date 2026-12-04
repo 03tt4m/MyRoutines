@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-04 22:27 (Europe/Rome), Claude: R1 PR 1, test di `TimerViewModel` e `TasksViewModel`.
+Aggiornato: 2026-12-04 22:34 (Europe/Rome), Claude: R1 PR 2, test dei ViewModel degli editor.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,7 +13,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** `5fba674`, PR fino alla #175.
+- **`main`:** `ad0d375`, PR fino alla #176.
 - **Database:** versione 33 (ultima migrazione `32.sqm`).
 - **Ultima pre-release:** `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
 - **Fase:** re-ingegnerizzazione incrementale approvata da Matteo, passi R0-R7 in [PIANO.md](PIANO.md). Le funzioni B4 (progetti in modulo) e B6 (Inbox verso altri tipi) sono su `main`; il seguito di B4 è il passo R2.
@@ -21,7 +21,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 ## In corso
 
 - **Chi e dove:** Claude, branch `claude/project-thread-4hfa2p`, passo R1 e poi R2 e R3 in sequenza.
-- **Prossimo punto:** R1 PR 2, test dei ViewModel degli editor.
+- **Prossimo punto:** R1 PR 3, controllo automatico dei confini tra moduli.
 - **Passaggio di consegne:** la vecchia bozza non tracciata del test del timer è stata sostituita dal test vero; è conservata nel clone di Matteo accanto a esso come `TimerViewModelTest.kt.bozza`, non compilata e fuori dal repository. Si può cancellare quando Matteo vuole.
 
 ## In attesa di Matteo

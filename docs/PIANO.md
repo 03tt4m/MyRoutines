@@ -11,7 +11,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | # | Passo | PR stimate | Stato |
 |---|---|---|---|
 | 1 | R0: riallineare i documenti di stato | 1 | [x] (2026-12-04, Claude, #175) |
-| 2 | R1: test dei ViewModel e confini tra moduli | 3 | [ ] in corso: PR 1 fatta |
+| 2 | R1: test dei ViewModel e confini tra moduli | 3 | [ ] in corso: PR 1 e 2 fatte |
 | 3 | R2: chiusura di B4 | 1-2 | [ ] |
 | 4 | R3: divisione di ViewModel e composable grandi | 4-5 | [ ] |
 | 5 | B5: campi mancanti delle attività | 1 o più | [ ] bloccato: ADR 0019 da approvare |
@@ -46,7 +46,7 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 **PR 1: `TimerViewModel` e `TasksViewModel`.** [x] (2026-12-04, Claude, #176): `TimerViewModelTest` (16 test) e `TasksViewModelTest` (11), con database in memoria e repository veri; si aspetta lo stato con `state.first { ... }`.
 
-**PR 2: ViewModel degli editor.** Test di caratterizzazione per `TaskEditorViewModel`, `EventEditorViewModel`, `GoogleEventEditorViewModel`, `GoalEditorViewModel` e `RoutineEditorViewModel`: caricamento, salvataggio, validazioni, elimina e Annulla.
+**PR 2: ViewModel degli editor.** [x] (2026-12-04, Claude, #177): test di caratterizzazione per `TaskEditorViewModel`, `EventEditorViewModel`, `GoogleEventEditorViewModel`, `GoalEditorViewModel` e `RoutineEditorViewModel`. Non coperte le azioni che leggono una risorsa di testo (Duplica di una routine, copia e importazione di un evento Google): nei test dei moduli manca la libreria grafica nativa. Dell'editor Google è coperto solo il nuovo evento.
 
 **PR 3: confini tra moduli.** Un test, sul modello di `RepositoryEncodingTest` e senza nuove dipendenze, che scorre import e `build.gradle.kts` e fallisce se un modulo feature dipende da un altro, con la sola eccezione `projects` verso `tasks`.
 

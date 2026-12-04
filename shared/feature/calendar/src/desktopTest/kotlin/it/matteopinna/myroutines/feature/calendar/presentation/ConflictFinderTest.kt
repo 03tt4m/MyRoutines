@@ -143,7 +143,7 @@ class ConflictFinderTest {
         }
 }
 
-private class FixedPlanner : PlannerSource {
+internal class FixedPlanner : PlannerSource {
     override fun observeCandidates(): Flow<List<Candidate>> = flowOf(emptyList())
 
     override fun observeProfile(day: LocalDate): Flow<DayProfile> = flowOf(DayProfile.NORMAL)

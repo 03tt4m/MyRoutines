@@ -4,7 +4,6 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -21,27 +20,23 @@ import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
-import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TaskView
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
-import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
+import it.matteopinna.myroutines.feature.tasks.presentation.MemoryStore
+import it.matteopinna.myroutines.feature.tasks.presentation.NoTemplates
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.saved_view_deleted
 import it.matteopinna.myroutines.feature.tasks.resources.saved_view_saved
 import it.matteopinna.myroutines.feature.tasks.resources.template_error
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -65,45 +60,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
-
-private class MemoryStore : KeyValueStore {
-    private val values = MutableStateFlow(emptyMap<String, String>())
-
-    override fun observe(key: String): Flow<String?> = values.map { it[key] }
-
-    override suspend fun put(key: String, value: String) {
-        values.value += key to value
-    }
-}
-
-/** The list only observes templates and creates tasks from them: here every template is missing. */
-private object NoTemplates : TemplateRepository {
-    override fun observe(kind: TemplateKind): Flow<List<ItemTemplate>> = flowOf(emptyList())
-
-    override suspend fun createTask(templateId: String, projectId: String?): Outcome<String> =
-        Outcome.Failure(
-            it.matteopinna.myroutines.core.error.AppError
-                .NotFound("template", templateId),
-        )
-
-    override suspend fun createBlank(kind: TemplateKind, name: String, description: String) = error("unused")
-
-    override suspend fun createTaskFromScratch(name: String, description: String, content: TaskTemplateContent) =
-        error("unused")
-
-    override suspend fun createProjectFromScratch(name: String, description: String, content: ProjectTemplateContent) =
-        error("unused")
-
-    override suspend fun saveTask(taskId: String, name: String, description: String) = error("unused")
-
-    override suspend fun saveProject(projectId: String, name: String, description: String) = error("unused")
-
-    override suspend fun rename(id: String, name: String, description: String) = error("unused")
-
-    override suspend fun delete(id: String) = error("unused")
-
-    override suspend fun createProject(templateId: String, name: String, start: LocalDate) = error("unused")
-}
 
 /** Characterization of the list state as it behaves today, before the ViewModel is split (R3). */
 @OptIn(ExperimentalCoroutinesApi::class)
