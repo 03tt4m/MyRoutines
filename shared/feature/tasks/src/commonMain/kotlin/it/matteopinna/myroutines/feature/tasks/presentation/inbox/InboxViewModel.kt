@@ -3,6 +3,8 @@ package it.matteopinna.myroutines.feature.tasks.presentation.inbox
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.inbox.ConversionType
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
@@ -31,6 +33,10 @@ class InboxViewModel(
     private val _openTaskEvents = Channel<String>(Channel.UNLIMITED)
     val openTaskEvents: Flow<String> = _openTaskEvents.receiveAsFlow()
 
+    /** Emits a draft when the user chooses "Trasforma in" for a non-task type. */
+    private val _conversionEvents = Channel<InboxDraft>(Channel.UNLIMITED)
+    val conversionEvents: Flow<InboxDraft> = _conversionEvents.receiveAsFlow()
+
     val items: StateFlow<List<InboxItem>?> =
         inbox
             .observeOpen()
@@ -54,6 +60,13 @@ class InboxViewModel(
                 queue.reportFailure(outcome)
             }
         }
+    }
+
+    /** Asks to convert an Inbox item to a non-task type (Project, Event, Routine, Goal). Empty text: no event. */
+    fun convertTo(item: InboxItem, type: ConversionType) {
+        if (item.rawText.isBlank()) return
+        val draft = InboxDraft.of(item.id, type, item.rawText)
+        _conversionEvents.trySend(draft)
     }
 
     fun delete(item: InboxItem) {

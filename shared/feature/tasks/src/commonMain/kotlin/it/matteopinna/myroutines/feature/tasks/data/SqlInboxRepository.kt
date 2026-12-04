@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.inbox.ConversionType
 import it.matteopinna.myroutines.database.Inbox_item
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
@@ -69,6 +70,19 @@ internal class SqlInboxRepository(
     override suspend fun reopen(id: String): Outcome<Unit> =
         writing {
             queries.reopen(updatedAt = clock.now().toEpochMilliseconds(), id = id)
+            recordChange(id)
+        }
+
+    override suspend fun markConverted(id: String, type: ConversionType, convertedId: String): Outcome<Unit> =
+        writing {
+            val row = queries.selectById(id).executeAsOneOrNull() ?: return@writing
+            if (row.processed_at != null) return@writing
+            queries.markProcessed(
+                processedAt = clock.now().toEpochMilliseconds(),
+                convertedType = type.name,
+                convertedId = convertedId,
+                id = id,
+            )
             recordChange(id)
         }
 
