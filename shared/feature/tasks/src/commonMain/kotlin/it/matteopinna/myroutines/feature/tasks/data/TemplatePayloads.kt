@@ -68,6 +68,13 @@ internal data class TaskBlueprint(
     /** The user's places (spec §3); dropped when the template is used if the place is gone. */
     val placeId: String? = null,
     val nextPlaceId: String? = null,
+    /** Schedule and effort (ADR 0019): dates as days after the anchor, like [dueOffset]. */
+    val startOffset: Int? = null,
+    val preferredOffset: Int? = null,
+    val estimateMinMinutes: Int? = null,
+    val estimateMaxMinutes: Int? = null,
+    val opportunistic: Boolean = false,
+    val difficulty: Int? = null,
 )
 
 @Serializable

@@ -612,4 +612,50 @@ class RecurrenceAndDependencyTest {
             )
             assertTrue(tasksWithFields.observeTask(b).first()!!.isBlocked)
         }
+
+    @Test
+    fun nextOccurrenceMovesStartAndPreferredDayWithTheDeadline() =
+        runTest {
+            val id =
+                assertIs<Outcome.Success<String>>(
+                    tasks.create(
+                        TaskDetails(
+                            title = "Relazione",
+                            dueDate = MONDAY,
+                            startDate = LocalDate(2026, 11, 20),
+                            preferredDate = LocalDate(2026, 11, 22),
+                            estimateMinMinutes = 20,
+                            estimateMaxMinutes = 40,
+                            opportunistic = true,
+                            difficulty = 2,
+                        ),
+                    ),
+                ).value
+            series.setRule(id, RecurrenceRule(RepeatFrequency.WEEKLY))
+
+            tasks.setState(id, TaskState.COMPLETED)
+
+            val next = open().single()
+            assertEquals(LocalDate(2026, 11, 30), next.dueDate)
+            assertEquals(LocalDate(2026, 11, 27), next.startDate)
+            assertEquals(LocalDate(2026, 11, 29), next.preferredDate)
+            assertEquals(20, next.estimateMinMinutes)
+            assertEquals(40, next.estimateMaxMinutes)
+            assertTrue(next.opportunistic)
+            assertEquals(2, next.difficulty)
+        }
+
+    @Test
+    fun aSeriesWithOnlyAFutureStartRepeatsFromThatDay() =
+        runTest {
+            val start = LocalDate(2026, 12, 7)
+            val id =
+                assertIs<Outcome.Success<String>>(tasks.create(TaskDetails(title = "Corso", startDate = start))).value
+
+            series.setRule(id, RecurrenceRule(RepeatFrequency.WEEKLY))
+
+            val first = tasks.observeTask(id).first()!!
+            assertEquals(start, first.dueDate)
+            assertEquals(start, first.startDate)
+        }
 }

@@ -1,0 +1,7 @@
+-- Schedule and effort of a task (ADR 0019): all optional, existing rows keep the defaults.
+ALTER TABLE task ADD COLUMN start_date TEXT;
+ALTER TABLE task ADD COLUMN preferred_date TEXT;
+ALTER TABLE task ADD COLUMN estimate_min_minutes INTEGER;
+ALTER TABLE task ADD COLUMN estimate_max_minutes INTEGER;
+ALTER TABLE task ADD COLUMN opportunistic INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE task ADD COLUMN difficulty INTEGER;

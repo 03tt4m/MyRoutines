@@ -16,6 +16,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
+import it.matteopinna.myroutines.feature.tasks.domain.DIFFICULTY_RANGE
 import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
@@ -345,6 +346,12 @@ class SqlTemplateRepository(
                     milestoneId = milestoneId,
                     placeId = blueprint.placeId,
                     nextPlaceId = blueprint.nextPlaceId,
+                    startDate = TemplateDates.dateAt(blueprint.startOffset, anchor),
+                    preferredDate = TemplateDates.dateAt(blueprint.preferredOffset, anchor),
+                    estimateMinMinutes = blueprint.estimateMinMinutes,
+                    estimateMaxMinutes = blueprint.estimateMaxMinutes,
+                    opportunistic = blueprint.opportunistic,
+                    difficulty = blueprint.difficulty?.takeIf { it in DIFFICULTY_RANGE },
                 ),
                 parentId = null,
             )
@@ -400,6 +407,12 @@ class SqlTemplateRepository(
             categoryId = row.category_id,
             placeId = row.place_id,
             nextPlaceId = row.next_place_id,
+            startOffset = TemplateDates.offset(row.start_date?.let(LocalDate::parse), anchor),
+            preferredOffset = TemplateDates.offset(row.preferred_date?.let(LocalDate::parse), anchor),
+            estimateMinMinutes = row.estimate_min_minutes?.toInt(),
+            estimateMaxMinutes = row.estimate_max_minutes?.toInt(),
+            opportunistic = row.opportunistic != 0L,
+            difficulty = row.difficulty?.toInt(),
             projectId = row.project_id,
             tagIds =
                 database.labelQueries
