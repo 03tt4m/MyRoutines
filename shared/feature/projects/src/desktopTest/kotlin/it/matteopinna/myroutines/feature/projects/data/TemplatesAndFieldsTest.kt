@@ -341,7 +341,7 @@ class TemplatesAndFieldsTest {
                 ),
                 kinds,
             )
-            assertEquals(5, queued(SyncPayloads.PROJECT_EVENT).size)
+            assertEquals(5, queued(ProjectPayloads.PROJECT_EVENT).size)
         }
 
     @Test

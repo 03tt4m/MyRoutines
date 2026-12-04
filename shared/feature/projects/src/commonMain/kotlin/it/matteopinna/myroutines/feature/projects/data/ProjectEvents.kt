@@ -19,11 +19,11 @@ class ProjectEvents(
         events.insert(id, projectId, kind.name, oldValue, newValue, at, at, at)
         val row = events.selectById(id).executeAsOne()
         outbox.record(
-            SyncPayloads.PROJECT_EVENT,
+            ProjectPayloads.PROJECT_EVENT,
             id,
             row.version,
             SyncOperation.UPSERT,
-            SyncPayloads.projectEvent(row),
+            ProjectPayloads.projectEvent(row),
             SyncPayloads.VERSION,
         )
     }

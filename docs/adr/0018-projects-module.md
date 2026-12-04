@@ -41,4 +41,10 @@ Se Matteo preferisce non avere eccezioni all'ADR 0002, si sceglie B: stessi pass
 - Cambiano package e import: chi ha branch aperti avrà conflitti.
 - I composable e le classi usati dai progetti passano da `internal` a pubblici.
 
+## Seguito (R2, 2026-12-04)
+
+I payload di sync delle tabelle che scrivono solo i progetti (`project`, `project_milestone`, `project_link`, `project_event`) sono passati in `ProjectPayloads` di `feature/projects`, con lo stesso testo (fissato da `ProjectPayloadsTest`) e la stessa versione `SyncPayloads.VERSION`.
+
+Il resto resta in `feature/tasks` per le decisioni 3 e 4, che non cambiano: `ProjectCatalog`, `MilestoneSource` e `ProjectTemplateStore`; `Project`, `ProjectState`, `ProjectMilestone`, `MilestoneStatus` e `ProjectLinkKind`; il payload di `project_tag`, scritto dal repository delle etichette; campi personalizzati e modelli, usati anche dalle attività. Spostare il vocabolario in `shared/core` non toglierebbe legami tra i due moduli: non si fa.
+
 Le istruzioni di esecuzione (`docs/piano/B4-progetti.md`) sono state rimosse a lavoro concluso e restano nella storia di Git.
