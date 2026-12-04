@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-04 23:14 (Europe/Rome), Claude: R4 pronto nella #185.
+Aggiornato: 2026-12-04 23:20 (Europe/Rome), Claude: ADR 0019 accettato.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -21,12 +21,11 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 ## In corso
 
 - **Chi e dove:** nessuno.
-- **Prossimo punto:** R6, orologio e fuso iniettati (B5 resta bloccato dall'ADR 0019).
+- **Prossimo punto:** R6, orologio e fuso iniettati (poi B5: ADR 0019 accettato).
 - **Passaggio di consegne:** la vecchia bozza non tracciata del test del timer è stata sostituita dal test vero; è conservata nel clone di Matteo accanto a esso come `TimerViewModelTest.kt.bozza`, non compilata e fuori dal repository. Si può cancellare quando Matteo vuole.
 
 ## In attesa di Matteo
 
-- Approvare o correggere l'[ADR 0019](adr/0019-campi-attivita.md) (campi delle attività): blocca B5.
 - Dire se vuole detekt (R7): è una dipendenza nuova.
 - Prove manuali accumulate in [QA-manuale.md](QA-manuale.md), comprese quelle di B6 in §3.2.
 - Il resto delle cose a suo carico è in fondo a [PIANO.md](PIANO.md).

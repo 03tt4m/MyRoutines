@@ -14,7 +14,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 2 | R1: test dei ViewModel e confini tra moduli | 3 | [x] (2026-12-04, Claude, #176-#178) |
 | 3 | R2: chiusura di B4 | 1-2 | [x] (2026-12-04, Claude, #179) |
 | 4 | R3: divisione di ViewModel e composable grandi | 4-5 | [x] (2026-12-04, Claude, #180-#184) |
-| 5 | B5: campi mancanti delle attività | 1 o più | [ ] bloccato: ADR 0019 da approvare |
+| 5 | B5: campi mancanti delle attività | 1 o più | [ ] dopo R6 (ADR 0019 accettato) |
 | 6 | R4: alleggerire `shared/app` | 1 | [x] (2026-12-04, Claude, #185) |
 | 7 | R6: orologio e fuso iniettati | 2 | [ ] |
 | 8 | R5: divisione di `feature/tasks`, solo se R2 non basta | 2-3 | [ ] |
@@ -100,9 +100,9 @@ Qui l'obiettivo di ciascuna; istruzioni, criteri di accettazione ed effetti coll
 
 #### B5 Campi mancanti delle attività
 
-**Stato:** [ ] bloccato: l'[ADR 0019](adr/0019-campi-attivita.md) è scritto (#171) e aspetta l'approvazione di Matteo.
+**Stato:** [ ] da fare dopo R6: l'[ADR 0019](adr/0019-campi-attivita.md) è accettato da Matteo (2026-12-04).
 
-Le attività hanno data di inizio, data preferita, stima minima e massima, contrassegno "opportunistica", difficoltà facoltativa. Istruzioni: [piano/B5-campi-attivita.md](piano/B5-campi-attivita.md) (il passo 0, l'ADR, è fatto).
+Le attività hanno data di inizio, data preferita, stima minima e massima, contrassegno "opportunistica", difficoltà facoltativa. Istruzioni: [piano/B5-campi-attivita.md](piano/B5-campi-attivita.md) (il passo 0, l'ADR, è fatto e accettato).
 
 #### B2 Google Tasks bidirezionale e attività senza durata
 
@@ -163,14 +163,14 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 ## Decisioni già prese
 
 - 2026-12-04 (Matteo): approvata la re-ingegnerizzazione incrementale con l'ordine della tabella "Sequenza".
-- 2026-12-04 (Matteo): "procedi in autonomia" sui punti di sistemazione. Per R1, R2 e R3 si va avanti senza aspettare l'ok tra un punto e l'altro e le PR si uniscono con i controlli locali verdi. Restano sue le decisioni vere: ADR 0019, modifiche all'ADR 0018, detekt. Matteo chiede anche proposte di idee tra cui scegliere cosa sviluppare.
+- 2026-12-04 (Matteo): "procedi in autonomia" sui punti di sistemazione. Per R1, R2 e R3 si va avanti senza aspettare l'ok tra un punto e l'altro e le PR si uniscono con i controlli locali verdi. Restano sue le decisioni vere: modifiche all'ADR 0018, detekt. Matteo chiede anche proposte di idee tra cui scegliere cosa sviluppare.
 - 2026-12-03: ADR 0018 accettato con la strada A. ADR 0014 (Cestino) e 0015 (backup su Drive) accettati. ADR 0017 accettato come quadro di regole per il Planner con IA; la parte 2 non parte finché non è verificato che OpenRouter sia gratuito senza carta. La pre-release la pubblica solo Matteo.
 - 2026-12-01: decisioni di prodotto S1-S15 nella [mappa di implementazione](requirements/implementation-map-v0.3.md).
 
 ## A carico di Matteo
 
 - Prove manuali su dispositivi e installazioni reali ([QA-manuale.md](QA-manuale.md)): sync su due dispositivi, notifiche, Google Calendar reale, timer multi-dispositivo, widget, funzioni Windows, Drive, Cestino, A1-A9, B6.
-- Approvare gli ADR (0019 per B5, poi 0016, attribuzione del registro, parte IA) e dire se vuole detekt (R7).
+- Approvare gli ADR (0016, attribuzione del registro, parte IA) e dire se vuole detekt (R7).
 - Backup su Drive: abilitare la Drive API e lo scope `drive.file`, se non già fatto ([setup-account.md](setup-account.md) §3).
 - Abilitare la Tasks API e aggiungere lo scope (B2); inserire la chiave OpenRouter (parte IA).
 - Decidere quando lanciare le prossime release.
