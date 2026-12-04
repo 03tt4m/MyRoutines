@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-04 22:50 (Europe/Rome), Claude: R3 PR 4, diviso `TaskEditorViewModel`.
+Aggiornato: 2026-12-04 22:52 (Europe/Rome), Claude: R3 PR 5, diviso il dialogo della ripetizione.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,7 +13,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #182.
+- **`main`:** PR fino alla #183.
 - **Database:** versione 33 (ultima migrazione `32.sqm`).
 - **Ultima pre-release:** `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
 - **Fase:** re-ingegnerizzazione incrementale approvata da Matteo, passi R0-R7 in [PIANO.md](PIANO.md). Le funzioni B4 (progetti in modulo) e B6 (Inbox verso altri tipi) sono su `main`; il seguito di B4 è il passo R2.
@@ -21,7 +21,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 ## In corso
 
 - **Chi e dove:** Claude, branch `claude/project-thread-eo8rvq`, R3.
-- **Prossimo punto:** R3, i composable grandi: `RecurrenceDialog`, `AppShell`, `GoalEditor`.
+- **Prossimo punto:** R3, i composable `AppShell` e `GoalEditor`.
 - **Passaggio di consegne:** la vecchia bozza non tracciata del test del timer è stata sostituita dal test vero; è conservata nel clone di Matteo accanto a esso come `TimerViewModelTest.kt.bozza`, non compilata e fuori dal repository. Si può cancellare quando Matteo vuole.
 
 ## In attesa di Matteo
