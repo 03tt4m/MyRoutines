@@ -55,6 +55,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
+import it.matteopinna.myroutines.feature.tasks.domain.ScheduleFilter
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
@@ -149,6 +150,7 @@ fun TasksScreen(
                 onFilter = viewModel::setFilter,
                 onView = viewModel::setView,
                 onFit = viewModel::setFit,
+                onSchedule = viewModel::setSchedule,
                 onCustomFieldFilters = viewModel::setCustomFieldFilters,
                 onGrouping = viewModel::setGrouping,
                 onCustomFieldGrouping = viewModel::setCustomFieldGrouping,
@@ -240,6 +242,7 @@ private fun TaskList(
     onFilter: (TaskFilter?) -> Unit,
     onView: (TaskView) -> Unit,
     onFit: (FitFilter) -> Unit,
+    onSchedule: (ScheduleFilter) -> Unit,
     onCustomFieldFilters: (CustomFieldFilters) -> Unit,
     onGrouping: (TaskGrouping) -> Unit,
     onCustomFieldGrouping: (String) -> Unit,
@@ -293,6 +296,7 @@ private fun TaskList(
             onFilter = onFilter,
             onView = onView,
             onFit = onFit,
+            onSchedule = onSchedule,
             onCustomFieldFilters = onCustomFieldFilters,
             onGrouping = onGrouping,
             onCustomFieldGrouping = onCustomFieldGrouping,
@@ -336,6 +340,7 @@ private fun TaskListContent(
     onFilter: (TaskFilter?) -> Unit,
     onView: (TaskView) -> Unit,
     onFit: (FitFilter) -> Unit,
+    onSchedule: (ScheduleFilter) -> Unit,
     onCustomFieldFilters: (CustomFieldFilters) -> Unit,
     onGrouping: (TaskGrouping) -> Unit,
     onCustomFieldGrouping: (String) -> Unit,
@@ -359,6 +364,7 @@ private fun TaskListContent(
                 onView,
                 onFilter,
                 onFit,
+                onSchedule,
                 onCustomFieldFilters,
                 onGrouping,
                 onCustomFieldGrouping,
@@ -461,6 +467,7 @@ private class HeaderActions(
     val onView: (TaskView) -> Unit,
     val onFilter: (TaskFilter?) -> Unit,
     val onFit: (FitFilter) -> Unit,
+    val onSchedule: (ScheduleFilter) -> Unit,
     val onCustomFieldFilters: (CustomFieldFilters) -> Unit,
     val onGrouping: (TaskGrouping) -> Unit,
     val onCustomFieldGrouping: (String) -> Unit,
@@ -498,6 +505,7 @@ private fun ListHeader(
         if (state != null && state.hasTasks) ViewRow(state.view, actions.onView)
         if (state != null) FilterRow(state, actions.onFilter)
         if (state != null) FitRow(state, actions.onFit)
+        if (state != null) ScheduleRow(state, actions.onSchedule)
         if (state != null) {
             CustomFieldFilterRow(state.customFieldChoices, state.customFieldFilters, actions.onCustomFieldFilters)
         }

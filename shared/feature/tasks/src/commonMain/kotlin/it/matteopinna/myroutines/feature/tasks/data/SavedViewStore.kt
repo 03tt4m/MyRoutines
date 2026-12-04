@@ -4,9 +4,11 @@ import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
+import it.matteopinna.myroutines.feature.tasks.domain.DIFFICULTY_RANGE
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.ListSetup
 import it.matteopinna.myroutines.feature.tasks.domain.SavedTaskView
+import it.matteopinna.myroutines.feature.tasks.domain.ScheduleFilter
 import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
 import it.matteopinna.myroutines.feature.tasks.domain.TaskView
@@ -66,6 +68,10 @@ internal data class SavedViewDto(
     val grouping: String? = null,
     val customFieldGroupingId: String? = null,
     val layout: String? = null,
+    /** Added with ADR 0019: absent in older views, which then filter nothing. */
+    val opportunisticOnly: Boolean = false,
+    val notStartedOnly: Boolean = false,
+    val difficulty: Int? = null,
 )
 
 private fun SavedTaskView.toDto() =
@@ -81,6 +87,9 @@ private fun SavedTaskView.toDto() =
         grouping = setup.grouping.name,
         customFieldGroupingId = setup.customFieldGroupingId,
         layout = setup.layout.name,
+        opportunisticOnly = setup.schedule.opportunisticOnly,
+        notStartedOnly = setup.schedule.notStartedOnly,
+        difficulty = setup.schedule.difficulty,
     )
 
 private fun SavedViewDto.toDomain() =
@@ -102,5 +111,7 @@ private fun SavedViewDto.toDomain() =
                 grouping = TaskGrouping.fromStorage(grouping),
                 customFieldGroupingId = customFieldGroupingId,
                 layout = TaskLayout.fromStorage(layout),
+                schedule =
+                    ScheduleFilter(opportunisticOnly, notStartedOnly, difficulty?.takeIf { it in DIFFICULTY_RANGE }),
             ),
     )

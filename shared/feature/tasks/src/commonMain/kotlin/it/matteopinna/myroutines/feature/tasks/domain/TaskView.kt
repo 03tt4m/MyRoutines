@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.domain
 
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
+import kotlinx.datetime.LocalDate
 
 /**
  * Views of the Tasks list from spec §3 ("Next Actions", "Waiting", "Blocked").
@@ -52,6 +53,28 @@ data class FitFilter(
         FitFilter(
             context = context?.takeIf { value -> tasks.any { it.context == value } },
             energy = energy?.takeIf { value -> tasks.any { it.energy == value } },
+        )
+}
+
+/** Narrows any view by schedule and effort (ADR 0019); the set filters combine with AND. */
+data class ScheduleFilter(
+    val opportunisticOnly: Boolean = false,
+    val notStartedOnly: Boolean = false,
+    val difficulty: Int? = null,
+) {
+    val isActive: Boolean get() = opportunisticOnly || notStartedOnly || difficulty != null
+
+    fun includes(task: Task, today: LocalDate): Boolean =
+        (!opportunisticOnly || task.opportunistic) &&
+            (!notStartedOnly || task.hasNotStarted(today)) &&
+            (difficulty == null || task.difficulty == difficulty)
+
+    /** Drops a filter no task satisfies any more, as [FitFilter.validFor]. */
+    fun validFor(tasks: List<Task>, today: LocalDate): ScheduleFilter =
+        ScheduleFilter(
+            opportunisticOnly = opportunisticOnly && tasks.any { it.opportunistic },
+            notStartedOnly = notStartedOnly && tasks.any { it.hasNotStarted(today) },
+            difficulty = difficulty?.takeIf { value -> tasks.any { it.difficulty == value } },
         )
 }
 

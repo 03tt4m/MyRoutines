@@ -93,4 +93,19 @@ class SavedTaskViewTest {
             decoded,
         )
     }
+
+    @Test
+    fun scheduleFiltersSurviveStorageAndOldViewsHaveNone() {
+        val views = listOf(SavedTaskView("a", "Extra", ListSetup(schedule = ScheduleFilter(true, true, 3))))
+        assertEquals(views, SavedViewStore.decode(SavedViewStore.encode(views)))
+
+        val old = SavedViewStore.decode("""[{"id":"a","name":"Casa","view":"READY"}]""")
+        assertEquals(ScheduleFilter(), old.single().setup.schedule)
+        val broken = SavedViewStore.decode("""[{"id":"a","name":"Casa","difficulty":9}]""")
+        assertNull(
+            broken
+                .single()
+                .setup.schedule.difficulty,
+        )
+    }
 }

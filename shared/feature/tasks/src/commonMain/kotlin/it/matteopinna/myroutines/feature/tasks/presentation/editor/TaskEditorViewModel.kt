@@ -37,6 +37,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.domain.details
+import it.matteopinna.myroutines.feature.tasks.domain.storableOver
 import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomValues
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
@@ -172,7 +173,10 @@ class TaskEditorViewModel(
             viewModelScope.launch {
                 if (debounce) delay(SAVE_DEBOUNCE_MS)
                 // A blank title is shown while typing but never stored: the last valid title stays.
-                if (details.title.isNotBlank()) queue.reportFailure(repository.updateDetails(taskId, details))
+                if (details.title.isBlank()) return@launch
+                // The same for fields that contradict each other while being changed (see [storableOver]).
+                val storable = task.value?.let(details::storableOver) ?: details
+                queue.reportFailure(repository.updateDetails(taskId, storable))
             }
     }
 

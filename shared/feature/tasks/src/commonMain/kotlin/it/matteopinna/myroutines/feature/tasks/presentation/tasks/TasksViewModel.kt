@@ -22,6 +22,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
 import it.matteopinna.myroutines.feature.tasks.domain.SavedTaskView
+import it.matteopinna.myroutines.feature.tasks.domain.ScheduleFilter
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
@@ -98,6 +99,8 @@ class TasksViewModel(
 
     fun setCustomFieldFilters(value: CustomFieldFilters) = controls.setCustomFieldFilters(value)
 
+    fun setSchedule(value: ScheduleFilter) = controls.setSchedule(value)
+
     fun setGrouping(value: TaskGrouping) = controls.setGrouping(value)
 
     fun setCustomFieldGrouping(fieldId: String) = controls.setCustomFieldGrouping(fieldId)
@@ -138,6 +141,7 @@ class TasksViewModel(
                 current.grouping,
                 current.customFieldGroupingId,
                 current.layout,
+                current.schedule,
             ),
         )
     }
