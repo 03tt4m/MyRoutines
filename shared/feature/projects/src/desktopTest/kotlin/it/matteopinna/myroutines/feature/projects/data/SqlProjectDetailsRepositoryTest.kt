@@ -12,7 +12,6 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlCustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
-import it.matteopinna.myroutines.feature.tasks.data.SyncPayloads
 import it.matteopinna.myroutines.feature.tasks.data.TaskRecurrences
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.Project
@@ -84,7 +83,7 @@ class SqlProjectDetailsRepositoryTest {
             assertEquals(listOf("Bozza", "Consegna"), list.map { it.title })
             assertEquals(Progress(1, 2), list.first().progress)
             assertEquals(Progress.NONE, list.last().progress)
-            assertEquals(setOf(draft, final), queued(SyncPayloads.PROJECT_MILESTONE))
+            assertEquals(setOf(draft, final), queued(ProjectPayloads.PROJECT_MILESTONE))
             assertEquals(draft, tasks.observeTask(first).first()?.milestoneId)
         }
 
@@ -196,7 +195,7 @@ class SqlProjectDetailsRepositoryTest {
 
             ok(details.deleteLink(drive))
             assertEquals(1, details.observeLinks(projectId).first().size)
-            assertTrue(drive in queued(SyncPayloads.PROJECT_LINK))
+            assertTrue(drive in queued(ProjectPayloads.PROJECT_LINK))
         }
 
     @Test
@@ -299,7 +298,7 @@ class SqlProjectDetailsRepositoryTest {
                     .deleted_at,
             )
             assertNotNull(database.googleCalendarQueries.selectGoogleEvent("local-google-event").executeAsOneOrNull())
-            assertTrue(initialLinks.map { it.id }.all { it in queued(SyncPayloads.PROJECT_LINK) })
+            assertTrue(initialLinks.map { it.id }.all { it in queued(ProjectPayloads.PROJECT_LINK) })
         }
 
     @Test

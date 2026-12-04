@@ -415,11 +415,11 @@ internal class SqlProjectDetailsRepository(
         val row = milestones.selectById(id).executeAsOne()
         val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
         outbox.record(
-            SyncPayloads.PROJECT_MILESTONE,
+            ProjectPayloads.PROJECT_MILESTONE,
             id,
             row.version,
             operation,
-            SyncPayloads.milestone(row),
+            ProjectPayloads.milestone(row),
             SyncPayloads.VERSION,
         )
     }
@@ -428,11 +428,11 @@ internal class SqlProjectDetailsRepository(
         val row = links.selectById(id).executeAsOne()
         val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
         outbox.record(
-            SyncPayloads.PROJECT_LINK,
+            ProjectPayloads.PROJECT_LINK,
             id,
             row.version,
             operation,
-            SyncPayloads.link(row),
+            ProjectPayloads.link(row),
             SyncPayloads.VERSION,
         )
     }

@@ -12,8 +12,8 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 |---|---|---|---|
 | 1 | R0: riallineare i documenti di stato | 1 | [x] (2026-12-04, Claude, #175) |
 | 2 | R1: test dei ViewModel e confini tra moduli | 3 | [x] (2026-12-04, Claude, #176-#178) |
-| 3 | R2: chiusura di B4 | 1-2 | [ ] prossimo |
-| 4 | R3: divisione di ViewModel e composable grandi | 4-5 | [ ] |
+| 3 | R2: chiusura di B4 | 1-2 | [x] (2026-12-04, Claude, #179) |
+| 4 | R3: divisione di ViewModel e composable grandi | 4-5 | [ ] prossimo |
 | 5 | B5: campi mancanti delle attività | 1 o più | [ ] bloccato: ADR 0019 da approvare |
 | 6 | R4: alleggerire `shared/app` | 2 | [ ] |
 | 7 | R6: orologio e fuso iniettati | 2 | [ ] |
@@ -28,7 +28,7 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 ## Fatti da conoscere prima di lavorare
 
 - Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/32.sqm` (Cestino, tabella `purged_row`): il database è alla versione 33. Una nuova migrazione si chiama `33.sqm` e porta il database a 34.
-- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 7`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` (`VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 4`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
+- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 7`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 4`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
 - Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
 - Test del grafo DI: `shared/app/src/desktopTest/.../app/di/KoinGraphTest.kt`. Ingresso delle impostazioni: `shared/app/src/commonMain/.../app/settings/SettingsHub.kt`.
@@ -54,13 +54,9 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 #### R2 Chiusura di B4
 
-**Stato:** [ ] da fare
+**Stato:** [x] (2026-12-04, Claude, #179)
 
-**Obiettivo.** `feature/tasks` tiene dei progetti solo ciò che gli serve davvero. Oggi contiene ancora `domain/ProjectContracts.kt`, `domain/Milestones.kt`, `Project` in `domain/Task.kt`, e `data/SyncPayloads.kt` serializza anche tabelle dei progetti, dei campi e dei modelli.
-
-**Prima del codice.** Per l'ADR 0018 (decisioni 3 e 4) le interfacce lette da `tasks` e il vocabolario comune restano in `tasks`: spostarli in `projects` invertirebbe la dipendenza. Fai l'elenco di cosa si può spostare senza invertirla (a partire dai payload usati solo dai repository dei progetti) e aggiorna l'ADR. Se serve cambiare quelle decisioni, per esempio portando tipi in `shared/core`, chiedi l'ok a Matteo.
-
-**Vincoli.** Formato di sync e di backup identico (nomi di tabelle e payload, versioni), nessuna migrazione, stesso numero di test verdi o di più.
+I payload delle quattro tabelle scritte solo dai progetti sono in `feature/projects`. Cosa resta in `feature/tasks` e perché: [ADR 0018](adr/0018-projects-module.md), "Seguito". Nessuna decisione dell'ADR è cambiata.
 
 #### R3 Divisione di ViewModel e composable grandi
 

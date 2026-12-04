@@ -6,9 +6,6 @@ import it.matteopinna.myroutines.database.Custom_field
 import it.matteopinna.myroutines.database.Custom_field_value
 import it.matteopinna.myroutines.database.Inbox_item
 import it.matteopinna.myroutines.database.Item_template
-import it.matteopinna.myroutines.database.Project_event
-import it.matteopinna.myroutines.database.Project_link
-import it.matteopinna.myroutines.database.Project_milestone
 import it.matteopinna.myroutines.database.Project_tag
 import it.matteopinna.myroutines.database.Tag
 import it.matteopinna.myroutines.database.Task_dependency
@@ -17,24 +14,22 @@ import it.matteopinna.myroutines.database.Task_tag
 import it.matteopinna.myroutines.database.task.TaskSync
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import it.matteopinna.myroutines.database.Project as ProjectRow
 import it.matteopinna.myroutines.database.Task as TaskRow
 
-/** Versioned sync DTOs, kept apart from both the domain model and the local schema (spec §15). */
+/**
+ * Versioned sync DTOs, kept apart from both the domain model and the local schema (spec §15). Those of
+ * the tables only the projects write are in feature/projects (ADR 0018); [VERSION] covers both.
+ */
 object SyncPayloads {
     const val TASK = TaskSync.ENTITY
     const val CHECKLIST_ITEM = "checklist_item"
     const val INBOX_ITEM = "inbox_item"
-    const val PROJECT = "project"
     const val CATEGORY = "category"
     const val TAG = "tag"
     const val TASK_TAG = "task_tag"
     const val TASK_RECURRENCE = "task_recurrence"
     const val TASK_DEPENDENCY = "task_dependency"
-    const val PROJECT_MILESTONE = "project_milestone"
-    const val PROJECT_LINK = "project_link"
     const val PROJECT_TAG = "project_tag"
-    const val PROJECT_EVENT = "project_event"
     const val CUSTOM_FIELD = "custom_field"
     const val CUSTOM_FIELD_VALUE = "custom_field_value"
     const val ITEM_TEMPLATE = "item_template"
@@ -50,28 +45,6 @@ object SyncPayloads {
 
     fun task(row: TaskRow): String = TaskSync.payload(row)
 
-    fun project(row: ProjectRow): String =
-        json.encodeToString(
-            ProjectPayload(
-                id = row.id,
-                name = row.name,
-                objective = row.objective,
-                notes = row.notes,
-                state = row.state,
-                priority = row.priority,
-                startDate = row.start_date,
-                dueDate = row.due_date,
-                categoryId = row.category_id,
-                color = row.color,
-                position = row.position,
-                createdAt = row.created_at,
-                updatedAt = row.updated_at,
-                deletedAt = row.deleted_at,
-                version = row.version,
-                parentId = row.parent_id,
-            ),
-        )
-
     fun projectTag(row: Project_tag): String =
         json.encodeToString(
             ProjectTagPayload(
@@ -79,21 +52,6 @@ object SyncPayloads {
                 row.project_id,
                 row.tag_id,
                 row.created_at,
-                row.updated_at,
-                row.deleted_at,
-                row.version,
-            ),
-        )
-
-    fun projectEvent(row: Project_event): String =
-        json.encodeToString(
-            ProjectEventPayload(
-                row.id,
-                row.project_id,
-                row.kind,
-                row.old_value,
-                row.new_value,
-                row.happened_at,
                 row.updated_at,
                 row.deleted_at,
                 row.version,
@@ -137,40 +95,6 @@ object SyncPayloads {
                 row.description,
                 row.payload,
                 row.payload_version,
-                row.updated_at,
-                row.deleted_at,
-                row.version,
-            ),
-        )
-
-    fun milestone(row: Project_milestone): String =
-        json.encodeToString(
-            MilestonePayload(
-                row.id,
-                row.project_id,
-                row.title,
-                row.notes,
-                row.due_date,
-                row.reached_at,
-                row.position,
-                row.created_at,
-                row.updated_at,
-                row.deleted_at,
-                row.version,
-            ),
-        )
-
-    fun link(row: Project_link): String =
-        json.encodeToString(
-            LinkPayload(
-                row.id,
-                row.project_id,
-                row.kind,
-                row.title,
-                row.url,
-                row.target_id,
-                row.position,
-                row.created_at,
                 row.updated_at,
                 row.deleted_at,
                 row.version,
@@ -270,44 +194,11 @@ object SyncPayloads {
 }
 
 @Serializable
-internal data class ProjectPayload(
-    val id: String,
-    val name: String,
-    val objective: String,
-    val notes: String,
-    val state: String,
-    val priority: Long,
-    val startDate: String?,
-    val dueDate: String?,
-    val categoryId: String?,
-    val color: Long,
-    val position: Long,
-    val createdAt: Long,
-    val updatedAt: Long,
-    val deletedAt: Long?,
-    val version: Long,
-    val parentId: String? = null,
-)
-
-@Serializable
 internal data class ProjectTagPayload(
     val id: String,
     val projectId: String,
     val tagId: String,
     val createdAt: Long,
-    val updatedAt: Long,
-    val deletedAt: Long?,
-    val version: Long,
-)
-
-@Serializable
-internal data class ProjectEventPayload(
-    val id: String,
-    val projectId: String,
-    val kind: String,
-    val oldValue: String?,
-    val newValue: String?,
-    val happenedAt: Long,
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
@@ -345,36 +236,6 @@ internal data class TemplatePayload(
     val description: String,
     val payload: String,
     val payloadVersion: Long,
-    val updatedAt: Long,
-    val deletedAt: Long?,
-    val version: Long,
-)
-
-@Serializable
-internal data class MilestonePayload(
-    val id: String,
-    val projectId: String,
-    val title: String,
-    val notes: String,
-    val dueDate: String?,
-    val reachedAt: Long?,
-    val position: Long,
-    val createdAt: Long,
-    val updatedAt: Long,
-    val deletedAt: Long?,
-    val version: Long,
-)
-
-@Serializable
-internal data class LinkPayload(
-    val id: String,
-    val projectId: String,
-    val kind: String,
-    val title: String,
-    val url: String?,
-    val targetId: String?,
-    val position: Long,
-    val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,

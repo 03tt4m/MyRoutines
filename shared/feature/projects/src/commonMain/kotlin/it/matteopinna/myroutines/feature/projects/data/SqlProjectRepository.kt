@@ -212,7 +212,14 @@ internal class SqlProjectRepository(
     private fun record(id: String) {
         val row = projects.selectById(id).executeAsOne()
         val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
-        outbox.record(SyncPayloads.PROJECT, id, row.version, operation, SyncPayloads.project(row), SyncPayloads.VERSION)
+        outbox.record(
+            ProjectPayloads.PROJECT,
+            id,
+            row.version,
+            operation,
+            ProjectPayloads.project(row),
+            SyncPayloads.VERSION,
+        )
     }
 }
 
