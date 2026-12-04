@@ -28,12 +28,6 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.tasks.domain.Progress
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
-import it.matteopinna.myroutines.feature.tasks.domain.Task
-import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.label
-import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import it.matteopinna.myroutines.feature.projects.domain.ProjectTaskGrouping
 import it.matteopinna.myroutines.feature.projects.domain.projectTaskSections
 import it.matteopinna.myroutines.feature.projects.resources.Res
@@ -50,6 +44,12 @@ import it.matteopinna.myroutines.feature.projects.resources.project_tasks_closed
 import it.matteopinna.myroutines.feature.projects.resources.project_tasks_empty
 import it.matteopinna.myroutines.feature.projects.resources.tasks_new
 import it.matteopinna.myroutines.feature.projects.resources.tasks_new_placeholder
+import it.matteopinna.myroutines.feature.tasks.domain.Progress
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
+import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.label
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource

@@ -26,9 +26,6 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEntry
 import it.matteopinna.myroutines.feature.projects.domain.ProjectTime
 import it.matteopinna.myroutines.feature.projects.domain.ProjectWeek
-import it.matteopinna.myroutines.feature.tasks.domain.Task
-import it.matteopinna.myroutines.feature.tasks.domain.TaskState
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.analysis_done
 import it.matteopinna.myroutines.feature.projects.resources.analysis_empty
@@ -39,6 +36,9 @@ import it.matteopinna.myroutines.feature.projects.resources.analysis_week
 import it.matteopinna.myroutines.feature.projects.resources.log_empty
 import it.matteopinna.myroutines.feature.projects.resources.log_entry_on
 import it.matteopinna.myroutines.feature.projects.resources.log_shown_last
+import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime

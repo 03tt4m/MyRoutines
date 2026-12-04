@@ -12,6 +12,10 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
+import it.matteopinna.myroutines.feature.projects.domain.ProjectEventKind
+import it.matteopinna.myroutines.feature.projects.domain.ProjectRepository
+import it.matteopinna.myroutines.feature.projects.domain.ProjectTime
+import it.matteopinna.myroutines.feature.projects.domain.projectChanges
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
 import it.matteopinna.myroutines.feature.tasks.data.SyncPayloads
 import it.matteopinna.myroutines.feature.tasks.data.ValidationException
@@ -24,10 +28,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateStore
 import it.matteopinna.myroutines.feature.tasks.domain.Task
-import it.matteopinna.myroutines.feature.projects.domain.ProjectEventKind
-import it.matteopinna.myroutines.feature.projects.domain.ProjectRepository
-import it.matteopinna.myroutines.feature.projects.domain.ProjectTime
-import it.matteopinna.myroutines.feature.projects.domain.projectChanges
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -44,7 +44,8 @@ internal class SqlProjectRepository(
     private val ids: IdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
-) : ProjectRepository, ProjectTemplateStore {
+) : ProjectRepository,
+    ProjectTemplateStore {
     private val projects = database.projectQueries
 
     private val progress: Flow<Map<String, Progress>> =

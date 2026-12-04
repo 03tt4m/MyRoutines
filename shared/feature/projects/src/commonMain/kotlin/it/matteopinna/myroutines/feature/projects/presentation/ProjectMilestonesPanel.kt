@@ -28,11 +28,6 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.tasks.domain.MilestoneStatus
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
-import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.cancel
 import it.matteopinna.myroutines.feature.projects.resources.delete
@@ -55,6 +50,11 @@ import it.matteopinna.myroutines.feature.projects.resources.milestone_title
 import it.matteopinna.myroutines.feature.projects.resources.milestones_empty
 import it.matteopinna.myroutines.feature.projects.resources.progress_of
 import it.matteopinna.myroutines.feature.projects.resources.save
+import it.matteopinna.myroutines.feature.tasks.domain.MilestoneStatus
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
+import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource

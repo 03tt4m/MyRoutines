@@ -43,8 +43,6 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectLink
 import it.matteopinna.myroutines.feature.projects.domain.RoutineChoice
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.cancel
 import it.matteopinna.myroutines.feature.projects.resources.docs_add_link
@@ -66,6 +64,8 @@ import it.matteopinna.myroutines.feature.projects.resources.docs_routine
 import it.matteopinna.myroutines.feature.projects.resources.docs_routine_deleted
 import it.matteopinna.myroutines.feature.projects.resources.docs_routines_empty
 import it.matteopinna.myroutines.feature.projects.resources.save
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import org.jetbrains.compose.resources.stringResource
 
 /** Callbacks of the documents view; the two link ones return false when the address is not valid. */

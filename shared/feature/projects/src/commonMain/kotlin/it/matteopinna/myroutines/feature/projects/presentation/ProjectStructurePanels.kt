@@ -22,9 +22,6 @@ import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
-import it.matteopinna.myroutines.feature.tasks.domain.Priority
-import it.matteopinna.myroutines.feature.tasks.domain.Project
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEventKind
 import it.matteopinna.myroutines.feature.projects.domain.ProjectHistoryItem
 import it.matteopinna.myroutines.feature.projects.resources.Res
@@ -50,6 +47,9 @@ import it.matteopinna.myroutines.feature.projects.resources.priority_medium
 import it.matteopinna.myroutines.feature.projects.resources.priority_none
 import it.matteopinna.myroutines.feature.projects.resources.progress_of
 import it.matteopinna.myroutines.feature.projects.resources.project_subprojects
+import it.matteopinna.myroutines.feature.tasks.domain.Priority
+import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
