@@ -41,7 +41,8 @@ object Replanner {
             val target =
                 days.firstOrNull { upcoming ->
                     val moved = scored.candidate.copy(dueDate = upcoming.day, plannedDate = upcoming.day)
-                    fits(upcoming, added.getValue(upcoming.day) + moved, availability, weights)
+                    scored.candidate.hasStartedBy(upcoming.day) &&
+                        fits(upcoming, added.getValue(upcoming.day) + moved, availability, weights)
                 }
             target?.let { added.getValue(it.day) += scored.candidate.copy(dueDate = it.day, plannedDate = it.day) }
             ProposedMove(scored.candidate, target?.day)

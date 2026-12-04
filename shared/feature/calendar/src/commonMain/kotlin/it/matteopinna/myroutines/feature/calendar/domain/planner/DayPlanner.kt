@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.domain.planner
 import it.matteopinna.myroutines.core.goals.GoalPush
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
+import it.matteopinna.myroutines.core.work.expectedMinutes
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.daysUntil
@@ -93,7 +94,21 @@ data class Candidate(
     /** Where the task can be done and the energy it takes (spec §3 Context/energy), when set. */
     val context: WorkContext? = null,
     val energy: Energy? = null,
+    /** Schedule and effort (ADR 0019). */
+    val startDate: LocalDate? = null,
+    val preferredDate: LocalDate? = null,
+    val estimateMinMinutes: Int? = null,
+    val estimateMaxMinutes: Int? = null,
+    val opportunistic: Boolean = false,
 ) {
+    /** How long a block for it should be; null when nothing was estimated. */
+    val plannedLength: Int? get() = expectedMinutes(estimateMinutes, estimateMinMinutes, estimateMaxMinutes)
+
+    fun hasStartedBy(day: LocalDate): Boolean = startDate == null || startDate <= day
+
+    /** Only for the time left over: an essential task is never put behind the others. */
+    val fillsLeftoverOnly: Boolean get() = opportunistic && tier != PlanTier.ESSENTIAL
+
     /** A block of time for [goal] itself, not a task (step 9d). */
     val forGoal: Boolean get() = goal != null && id == goalCandidateId(goal.goalId)
 
@@ -127,6 +142,7 @@ enum class Reason {
     DUE_THIS_WEEK,
     PLANNED_TODAY,
     PLANNED_EARLIER,
+    PREFERRED_TODAY,
     ASAP,
     PRIORITY,
     IN_PROGRESS,
@@ -252,6 +268,9 @@ object PlannerScoring {
                 planned < day -> factors += weightedFactor(Reason.PLANNED_EARLIER, 25, weights.deadlines)
             }
         }
+        if (candidate.preferredDate == day) {
+            factors += weightedFactor(Reason.PREFERRED_TODAY, 15, weights.deadlines)
+        }
         // Priority group.
         if (candidate.asap) factors += weightedFactor(Reason.ASAP, 30, weights.priority)
         if (candidate.priority > 0) {
@@ -336,10 +355,7 @@ data class DayPlan(
 
     /** Minutes missing to fit what belongs to today (spec §7 overload). */
     val deficitMinutes: Int get() =
-        left.filter { it.wantedToday }.sumOf {
-            it.candidate.estimateMinutes
-                ?: defaultMinutes
-        }
+        left.filter { it.wantedToday }.sumOf { it.candidate.plannedLength ?: defaultMinutes }
 
     val essentialLeft: List<Scored> get() = left.filter { it.candidate.tier == PlanTier.ESSENTIAL }
 }
@@ -347,8 +363,8 @@ data class DayPlan(
 /**
  * Builds a realistic day: free time is the availability window minus commitments and their buffers;
  * only [Availability.capacityPercent] of it gets planned. Essential tasks go first and may use the
- * reserve, optional ones go last and are the first to stay out. Each task goes in the earliest slot
- * where it fits whole, with a buffer after it.
+ * reserve, optional ones go last and are the first to stay out, and opportunistic ones only take what is
+ * left after those. Each task goes in the earliest slot where it fits whole, with a buffer after it.
  */
 object DayPlanner {
     fun plan(
@@ -365,15 +381,18 @@ object DayPlanner {
         val capacity = free * availability.capacityPercent / 100
         val ordered =
             candidates.sortedWith(
-                compareBy<Scored>({
-                    it.candidate.tier.ordinal
-                }, { -it.score }, { it.candidate.title }),
+                compareBy<Scored>(
+                    { it.candidate.fillsLeftoverOnly },
+                    { it.candidate.tier.ordinal },
+                    { -it.score },
+                    { it.candidate.title },
+                ),
             )
         val blocks = mutableListOf<ProposedBlock>()
         val left = mutableListOf<Scored>()
         var used = 0
         ordered.forEach { scored ->
-            val length = scored.candidate.estimateMinutes ?: availability.defaultTaskMinutes
+            val length = scored.candidate.plannedLength ?: availability.defaultTaskMinutes
             val essential = scored.candidate.tier == PlanTier.ESSENTIAL
             val index = slots.indexOfFirst { it.last - it.first >= length }
             if (index < 0 || (!essential && used + length > capacity)) {

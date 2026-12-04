@@ -331,7 +331,7 @@ private fun LazyListScope.unplanned(
             scored = scored,
             detail =
                 listOfNotNull(
-                    durationText(scored.candidate.estimateMinutes ?: state.defaultMinutes),
+                    durationText(scored.candidate.plannedLength ?: state.defaultMinutes),
                     scored.candidate.dueDate?.longLabel(state.today),
                     stringResource(Res.string.planner_score, scored.score),
                 ).joinToString(" · "),

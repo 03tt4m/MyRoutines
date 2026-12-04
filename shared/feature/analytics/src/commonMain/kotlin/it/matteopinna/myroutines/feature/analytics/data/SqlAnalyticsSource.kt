@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOne
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.work.expectedMinutes
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.analytics.domain.ActivityOutcome
 import it.matteopinna.myroutines.feature.analytics.domain.ActivityRecord
@@ -95,7 +96,12 @@ internal class SqlAnalyticsSource(
                             },
                         plannedDate = row.planned_date?.let(LocalDate::parse),
                         dueDate = row.due_date?.let(LocalDate::parse),
-                        estimateMinutes = row.estimate_minutes?.toInt(),
+                        estimateMinutes =
+                            expectedMinutes(
+                                row.estimate_minutes?.toInt(),
+                                row.estimate_min_minutes?.toInt(),
+                                row.estimate_max_minutes?.toInt(),
+                            ),
                         trackedMs = row.tracked_ms ?: 0L,
                     )
                 }

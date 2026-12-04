@@ -187,7 +187,7 @@ class WeekPlanViewModel(
                         .map {
                             WeekTask(
                                 scored.getValue(it.id),
-                                it.estimateMinutes ?: availability.defaultTaskMinutes,
+                                it.plannedLength ?: availability.defaultTaskMinutes,
                                 it.id in proposed,
                             )
                         }.sortedByDescending { it.scored.score }
@@ -202,6 +202,8 @@ class WeekPlanViewModel(
             candidates
                 .filter {
                     it.id !in proposed &&
+                        // A task that starts after this week has nowhere to go in it.
+                        it.hasStartedBy(end) &&
                         it.plannedDate.let { planned ->
                             planned == null || planned < scoreDay
                         }

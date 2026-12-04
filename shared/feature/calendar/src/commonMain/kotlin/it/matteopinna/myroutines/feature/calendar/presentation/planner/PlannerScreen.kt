@@ -120,6 +120,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.reason_optional
 import it.matteopinna.myroutines.feature.calendar.resources.reason_overdue
 import it.matteopinna.myroutines.feature.calendar.resources.reason_planned_earlier
 import it.matteopinna.myroutines.feature.calendar.resources.reason_planned_today
+import it.matteopinna.myroutines.feature.calendar.resources.reason_preferred_today
 import it.matteopinna.myroutines.feature.calendar.resources.reason_priority
 import it.matteopinna.myroutines.feature.calendar.resources.save
 import kotlinx.datetime.LocalTime
@@ -590,6 +591,7 @@ internal fun Reason.label(): StringResource =
         Reason.DUE_THIS_WEEK -> Res.string.reason_due_this_week
         Reason.PLANNED_TODAY -> Res.string.reason_planned_today
         Reason.PLANNED_EARLIER -> Res.string.reason_planned_earlier
+        Reason.PREFERRED_TODAY -> Res.string.reason_preferred_today
         Reason.ASAP -> Res.string.reason_asap
         Reason.PRIORITY -> Res.string.reason_priority
         Reason.IN_PROGRESS -> Res.string.reason_in_progress
