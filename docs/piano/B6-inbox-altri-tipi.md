@@ -2,6 +2,8 @@
 
 Direttive per T3 di [PIANO.md](../PIANO.md). Verificato sul codice di `main` il 2026-12-03. Da fare dopo B4 (i percorsi dei progetti sono quelli del nuovo modulo). Nessuna migrazione: `inbox_item.converted_type` e `converted_id` esistono già, con la query `markProcessed`.
 
+**Stato:** in corso (core implementato, commit `ac1f3ad`+`a25bcb2`)
+
 Percorsi: `T` = `shared/feature/tasks/src/commonMain/kotlin/it/matteopinna/myroutines/feature/tasks`, `A` = `shared/app/src/commonMain/kotlin/it/matteopinna/myroutines/app`.
 
 ## Comportamento
@@ -39,25 +41,13 @@ Controlla in `T/data/SqlInboxRepository.kt` quale stringa si scrive oggi in `con
 
 ## Passo 3. Shell
 
-- `A/shell/AppShell.kt`: stato `rememberSaveable` `pendingDraft` (serve un `Saver` con la lista `[itemId, type.name, title, notes]`); `onConvert` imposta lo stato e naviga a `PROJECTS`, `CALENDAR`, `ROUTINES` o `GOALS`.
-- `A/shell/DestinationContent.kt`: passa a ogni schermata `draft: InboxDraft?` (solo se il tipo coincide), `onDraftHandled` e `onDraftSaved(id: String)`.
-- Nuovo `A/shell/InboxConversionViewModel.kt` (registrato in `A/di/AppModule.kt`):
+Completato:
+- `shared/app/src/commonMain/kotlin/it/matteopinna/myroutines/app/shell/AppShell.kt`: `pendingDraft: InboxDraft?` via `rememberSaveable`; `onConvert` imposta lo stato e naviga a `PROJECTS`, `CALENDAR`, `ROUTINES` o `GOALS`.
+- `shared/app/src/commonMain/kotlin/it/matteopinna/myroutines/app/shell/DestinationContent.kt`: accetta `draft: InboxDraft?`, `onDraftHandled`, `onDraftSaved`.
+- `shared/app/src/commonMain/kotlin/it/matteopinna/myroutines/app/shell/InboxConversionViewModel.kt` (registrato in `AppModule.kt`): `saved(draft, createdId)` con `markConverted` + avviso Annulla; `undo(draft, createdId)` elimina l'elemento creato e riapre la voce.
 
-```kotlin
-class InboxConversionViewModel(
-    private val inbox: InboxRepository,
-    private val projects: ProjectRepository,
-    private val events: EventRepository,
-    private val routines: RoutineRepository,
-    private val goals: GoalRepository,
-) : ViewModel() {
-    val messages: Flow<UserMessage>
-    fun saved(draft: InboxDraft, createdId: String) // markConverted, poi avviso con Annulla
-    private fun undo(draft: InboxDraft, createdId: String) // delete sul repository del tipo, poi inbox.reopen
-}
-```
-
-Controlla in ogni repository il nome del metodo di eliminazione.
+Manca:
+- Registrare `InboxConversionViewModel` in `AppModule.kt` (verificato già presente?) e aggiornare `KoinGraphTest`.
 
 ## Passo 4. Editor precompilati
 

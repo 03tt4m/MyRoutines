@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.inbox.ConversionType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
@@ -19,6 +20,9 @@ interface InboxRepository {
 
     /** Puts a converted capture back into the Inbox (undo of a conversion). */
     suspend fun reopen(id: String): Outcome<Unit>
+
+    /** Marks an Inbox item as converted to [type] with the given created id. */ 
+    suspend fun markConverted(id: String, type: ConversionType, convertedId: String): Outcome<Unit>
 }
 
 interface TaskRepository {
