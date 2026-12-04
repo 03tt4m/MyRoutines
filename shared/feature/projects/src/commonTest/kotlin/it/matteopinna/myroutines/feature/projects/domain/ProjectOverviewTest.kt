@@ -1,5 +1,10 @@
-package it.matteopinna.myroutines.feature.tasks.domain
+package it.matteopinna.myroutines.feature.projects.domain
 
+import it.matteopinna.myroutines.feature.tasks.domain.Priority
+import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

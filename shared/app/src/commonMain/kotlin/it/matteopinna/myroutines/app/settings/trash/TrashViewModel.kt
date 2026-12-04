@@ -16,8 +16,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.goals.domain.GoalRepository
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
+import it.matteopinna.myroutines.feature.projects.domain.ProjectRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn

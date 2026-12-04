@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
-internal class SqlRecurrenceRepository(
+class SqlRecurrenceRepository(
     private val database: MyRoutinesDatabase,
     private val recurrences: TaskRecurrences,
     private val tasks: TaskRepository,
