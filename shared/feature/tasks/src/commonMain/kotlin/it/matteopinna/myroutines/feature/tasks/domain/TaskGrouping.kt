@@ -144,7 +144,7 @@ fun groupTasksBy(
                 }
 
                 else -> {
-                    GroupKey.ByDuration(DurationBucket.of(task.estimateMinutes))
+                    GroupKey.ByDuration(DurationBucket.of(task.expectedMinutes))
                 }
             }
         }
@@ -200,7 +200,7 @@ fun GroupKey.contains(task: Task): Boolean =
         // Date sections depend on today: never a move target, so never "already there".
         is GroupKey.Date -> false
 
-        is GroupKey.ByDuration -> task.state.isOpen && DurationBucket.of(task.estimateMinutes) == bucket
+        is GroupKey.ByDuration -> task.state.isOpen && DurationBucket.of(task.expectedMinutes) == bucket
 
         is GroupKey.ByPriority -> task.state.isOpen && task.priority == priority
 

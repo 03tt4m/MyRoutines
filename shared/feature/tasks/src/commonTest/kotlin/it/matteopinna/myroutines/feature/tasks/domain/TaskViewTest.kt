@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
@@ -63,5 +64,25 @@ class TaskViewTest {
     @Test
     fun blockedIncludesOpenStrictPrerequisites() {
         assertEquals(listOf("marked-blocked", "needs-prerequisite"), shown(TaskView.BLOCKED))
+    }
+
+    @Test
+    fun scheduleFiltersCombineAndDropWhatNoTaskHas() {
+        val today = LocalDate(2026, 12, 5)
+        val list =
+            listOf(
+                task("extra").copy(opportunistic = true, difficulty = 2),
+                task("later").copy(startDate = LocalDate(2026, 12, 6)),
+                task("starts-today").copy(startDate = today),
+                task("done", state = TaskState.COMPLETED).copy(startDate = LocalDate(2026, 12, 6)),
+            )
+        val ids = { filter: ScheduleFilter -> list.filter { filter.includes(it, today) }.map { it.id } }
+
+        assertEquals(list.map { it.id }, ids(ScheduleFilter()))
+        assertEquals(listOf("later"), ids(ScheduleFilter(notStartedOnly = true)))
+        assertEquals(listOf("extra"), ids(ScheduleFilter(opportunisticOnly = true, difficulty = 2)))
+        assertEquals(emptyList(), ids(ScheduleFilter(opportunisticOnly = true, notStartedOnly = true)))
+        assertEquals(ScheduleFilter(), ScheduleFilter(true, true, 5).validFor(emptyList(), today))
+        assertEquals(ScheduleFilter(true, true), ScheduleFilter(true, true, 5).validFor(list, today))
     }
 }

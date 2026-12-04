@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.data
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
@@ -13,7 +14,10 @@ import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
+import it.matteopinna.myroutines.feature.tasks.domain.asFixedEstimate
+import it.matteopinna.myroutines.feature.tasks.domain.asRangeEstimate
 import it.matteopinna.myroutines.feature.tasks.domain.details
+import it.matteopinna.myroutines.feature.tasks.domain.storableOver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -291,4 +295,107 @@ class SqlTaskRepositoryTest {
             assertEquals(TaskState.CANCELLED, history.last().toState)
             assertEquals("Non serve più", history.last().reason)
         }
+
+    private val schedule =
+        TaskDetails(
+            title = "Tesi",
+            dueDate = LocalDate(2026, 12, 20),
+            startDate = LocalDate(2026, 12, 10),
+            preferredDate = LocalDate(2026, 12, 12),
+            estimateMinMinutes = 30,
+            estimateMaxMinutes = 90,
+            opportunistic = true,
+            difficulty = 4,
+        )
+
+    @Test
+    fun scheduleAndEffortAreSavedReadBackAndCleared() =
+        runTest {
+            val id = assertIs<Outcome.Success<String>>(tasks.create(schedule)).value
+            val created = tasks.observeTopLevel().first().single()
+            assertEquals(schedule, created.details())
+            assertEquals(60, created.expectedMinutes)
+            assertEquals(
+                1,
+                database.taskQueries
+                    .selectById(id)
+                    .executeAsOne()
+                    .version,
+            )
+            assertEquals(1, pendingSync())
+
+            val cleared = TaskDetails(title = "Tesi")
+            assertIs<Outcome.Success<Unit>>(tasks.updateDetails(id, cleared))
+            assertEquals(
+                cleared,
+                tasks
+                    .observeTopLevel()
+                    .first()
+                    .single()
+                    .details(),
+            )
+        }
+
+    @Test
+    fun scheduleRulesAreChecked() =
+        runTest {
+            val reason = { outcome: Outcome<*> -> ((outcome as Outcome.Failure).error as AppError.Validation).reason }
+            val day = LocalDate(2026, 12, 20)
+            val base = TaskDetails(title = "x", dueDate = day)
+            val before = AppError.Validation.Reason.END_BEFORE_START
+            val range = AppError.Validation.Reason.OUT_OF_RANGE
+            assertEquals(before, reason(tasks.create(base.copy(startDate = LocalDate(2026, 12, 21)))))
+            assertEquals(before, reason(tasks.create(base.copy(estimateMinMinutes = 31, estimateMaxMinutes = 30))))
+            assertEquals(range, reason(tasks.create(base.copy(estimateMinMinutes = 0))))
+            assertEquals(range, reason(tasks.create(base.copy(estimateMaxMinutes = -5))))
+            assertEquals(range, reason(tasks.create(base.copy(difficulty = 0))))
+            assertEquals(range, reason(tasks.create(base.copy(difficulty = 6))))
+            // The limits themselves are fine, and so is a start without a deadline.
+            assertIs<Outcome.Success<String>>(
+                tasks.create(
+                    base.copy(startDate = day, estimateMinMinutes = 1, estimateMaxMinutes = 1, difficulty = 1),
+                ),
+            )
+            assertIs<Outcome.Success<String>>(tasks.create(TaskDetails(title = "y", startDate = day, difficulty = 5)))
+        }
+
+    @Test
+    fun aStartAlreadyAfterTheDeadlineDoesNotBlockOtherEdits() =
+        runTest {
+            val id = assertIs<Outcome.Success<String>>(tasks.create(schedule)).value
+            // What an older version on another device can leave behind: it moves the deadline only.
+            driver.execute(null, "UPDATE task SET due_date = '2026-12-01' WHERE id = '$id'", 0)
+            val stored = tasks.observeTask(id).first()!!
+
+            assertIs<Outcome.Success<Unit>>(tasks.updateDetails(id, stored.details().copy(title = "Tesi 2")))
+            assertIs<Outcome.Failure>(
+                tasks.updateDetails(id, stored.details().copy(startDate = LocalDate(2026, 12, 5))),
+            )
+            assertIs<Outcome.Success<Unit>>(tasks.updateDetails(id, stored.details().copy(startDate = null)))
+        }
+
+    @Test
+    fun fieldsThatContradictEachOtherKeepTheStoredValues() =
+        runTest {
+            val id = assertIs<Outcome.Success<String>>(tasks.create(schedule)).value
+            val stored = tasks.observeTask(id).first()!!
+            val typing =
+                stored.details().copy(title = "Nuovo", startDate = LocalDate(2026, 12, 25), estimateMaxMinutes = 9)
+
+            val storable = typing.storableOver(stored)
+
+            assertEquals(stored.details().copy(title = "Nuovo"), storable)
+            assertIs<Outcome.Success<Unit>>(tasks.updateDetails(id, storable))
+        }
+
+    @Test
+    fun theEstimateIsEitherFixedOrARange() {
+        val fixed = TaskDetails(title = "x", estimateMinutes = 40)
+        val range = fixed.asRangeEstimate()
+        assertEquals(TaskDetails(title = "x", estimateMinMinutes = 40), range)
+        assertEquals(fixed, range.asFixedEstimate())
+        assertEquals(46, range.copy(estimateMaxMinutes = 51).asFixedEstimate().estimateMinutes)
+        assertNull(TaskDetails(title = "x").asRangeEstimate().asFixedEstimate().estimateMinutes)
+        assertNull(TaskDetails(title = "x", estimateMinutes = 0).asRangeEstimate().estimateMinMinutes)
+    }
 }

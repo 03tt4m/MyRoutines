@@ -201,6 +201,7 @@
     <string name="reason_due_this_week">Scade questa settimana</string>
     <string name="reason_planned_today">Pianificata per oggi</string>
     <string name="reason_planned_earlier">Era pianificata per un giorno passato</string>
+    <string name="reason_preferred_today">Preferita per oggi</string>
     <string name="reason_asap">Appena possibile</string>
     <string name="reason_priority">Priorità</string>
     <string name="reason_in_progress">Già iniziata</string>

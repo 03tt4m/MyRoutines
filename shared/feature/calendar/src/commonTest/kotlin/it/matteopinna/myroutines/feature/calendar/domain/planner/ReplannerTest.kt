@@ -51,4 +51,13 @@ class ReplannerTest {
         val moves = Replanner.spread(late(task("x", due = LocalDate(2026, 11, 20))), days, window)
         assertEquals(listOf<LocalDate?>(null), moves.map { it.day })
     }
+
+    @Test
+    fun aTaskIsNotMovedBeforeItsStart() {
+        val days =
+            listOf(UpcomingDay(saturday, emptyList(), emptyList()), UpcomingDay(sunday, emptyList(), emptyList()))
+        val waiting = task("x", planned = LocalDate(2026, 11, 20)).copy(startDate = sunday)
+
+        assertEquals(listOf(sunday), Replanner.spread(late(waiting), days, window).map { it.day })
+    }
 }

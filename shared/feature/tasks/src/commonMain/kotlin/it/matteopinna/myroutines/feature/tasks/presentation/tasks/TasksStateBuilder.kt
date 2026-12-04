@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.BatchPreview
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldGrouping
+import it.matteopinna.myroutines.feature.tasks.domain.DIFFICULTY_RANGE
 import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
 import it.matteopinna.myroutines.feature.tasks.domain.FieldValues
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
@@ -16,6 +17,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
 import it.matteopinna.myroutines.feature.tasks.domain.ListSetup
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.SavedTaskView
+import it.matteopinna.myroutines.feature.tasks.domain.ScheduleFilter
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
@@ -55,6 +57,7 @@ internal data class PickedControls(
     val view: TaskView,
     val fit: FitFilter,
     val customFieldFilters: CustomFieldFilters,
+    val schedule: ScheduleFilter,
 )
 
 internal data class Picked(
@@ -83,7 +86,7 @@ internal fun buildTasksState(
     val (fields, storedValues, links) = custom
     val (controls, saved, position) = chosen
     val (picked, pending, grouping, storedCustomFieldGroupingId, layout) = display
-    val (current, shownView, chosenFit, chosenCustomFilters) = controls
+    val (current, shownView, chosenFit, chosenCustomFilters, chosenSchedule) = controls
     val open = all.filter { it.state.isOpen }
     val valuesByTask = withCalculatedValues(fields, storedValues)
     val customFieldChoices = taskCustomFieldChoices(fields, valuesByTask, links)
@@ -129,11 +132,13 @@ internal fun buildTasksState(
             null -> tasks
         }
     val validFit = chosenFit.validFor(tasks)
+    val validSchedule = chosenSchedule.validFor(tasks, today)
     val groups =
         groupTasksBy(
             shown.filter {
                 shownView.includes(it) &&
                     validFit.includes(it) &&
+                    validSchedule.includes(it, today) &&
                     validCustomFilters.includes(valuesByTask[it.id].orEmpty())
             },
             today,
@@ -151,6 +156,7 @@ internal fun buildTasksState(
             effectiveGrouping,
             customFieldGroupingId,
             layout,
+            validSchedule,
         )
     return TasksUiState(
         today = today,
@@ -165,6 +171,10 @@ internal fun buildTasksState(
         fit = validFit,
         contexts = WorkContext.entries.filter { value -> tasks.any { it.context == value } },
         energies = Energy.entries.filter { value -> tasks.any { it.energy == value } },
+        schedule = validSchedule,
+        hasOpportunistic = tasks.any { it.opportunistic },
+        hasNotStarted = tasks.any { it.hasNotStarted(today) },
+        difficulties = DIFFICULTY_RANGE.filter { value -> tasks.any { it.difficulty == value } },
         customFieldChoices = customFieldChoices,
         customFieldFilters = validCustomFilters,
         customFieldGroupingId = customFieldGroupingId,
@@ -191,6 +201,7 @@ internal fun setupOf(
     grouping: TaskGrouping,
     customFieldGroupingId: String?,
     layout: TaskLayout,
+    schedule: ScheduleFilter,
 ) = ListSetup(
     view = view,
     projectId = (filter as? TaskFilter.ByProject)?.id,
@@ -200,6 +211,7 @@ internal fun setupOf(
     grouping = grouping,
     customFieldGroupingId = customFieldGroupingId.takeIf { grouping == TaskGrouping.CUSTOM_FIELD },
     layout = layout,
+    schedule = schedule,
 )
 
 private fun withCalculatedValues(

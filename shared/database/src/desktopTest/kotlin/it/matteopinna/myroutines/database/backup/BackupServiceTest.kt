@@ -495,4 +495,43 @@ class BackupServiceTest {
     ) : Clock {
         override fun now(): Instant = Instant.fromEpochMilliseconds(millis)
     }
+
+    @Test
+    fun restoresATaskFromABackupOfSchema33() =
+        runTest {
+            val service = service(this)
+            val old = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+            old.execute(
+                null,
+                "CREATE TABLE app_setting (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)",
+                0,
+            )
+            MyRoutinesDatabase.Schema.migrate(old, oldVersion = 1, newVersion = 33)
+            val schema = SqliteTables(old).schemaObjects()
+            val columns = listOf("id", "title", "state", "estimate_minutes", "created_at", "updated_at")
+            val backup =
+                BackupSnapshot(
+                    schemaVersion = 33,
+                    createdAt = 1,
+                    reason = BackupReason.MANUAL,
+                    schema = schema,
+                    tables =
+                        listOf(
+                            TableData(
+                                "task",
+                                columns,
+                                listOf(listOf("t1", "Tesi", "TODO", 45L, 1L, 1L).map(::primitive)),
+                            ),
+                        ),
+                )
+
+            val preview = (service.inspect(BackupCodec.encode(backup)) as BackupInspection.Ready).preview
+            assertIs<Outcome.Success<Unit>>(service.restore(preview))
+
+            val row = database.taskQueries.selectById("t1").executeAsOne()
+            assertEquals("Tesi", row.title)
+            assertEquals(45, row.estimate_minutes)
+            assertEquals(null, row.start_date)
+            assertEquals(0, row.opportunistic)
+        }
 }

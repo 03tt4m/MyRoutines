@@ -5,6 +5,8 @@
 -- occurrence. original_due_date: the deadline before the first rescheduling, kept for history (spec §3 Overdue).
 -- context and energy (spec §3 Context/energy): optional, names of WorkContext and Energy in shared/core.
 -- milestone_id (spec §3 Projects): a milestone of the task's project, NULL when none.
+-- start_date, preferred_date, estimate_min/max_minutes, opportunistic, difficulty (ADR 0019): when it can
+-- begin and would best be done, an estimate as a range (used only without estimate_minutes), and effort.
 CREATE TABLE task (
     id TEXT NOT NULL PRIMARY KEY,
     parent_id TEXT REFERENCES task(id),
@@ -35,7 +37,13 @@ CREATE TABLE task (
     milestone_id TEXT,
     place_id TEXT REFERENCES place(id),
     next_place_id TEXT REFERENCES place(id),
-    dependency_tree TEXT NOT NULL DEFAULT ''
+    dependency_tree TEXT NOT NULL DEFAULT '',
+    start_date TEXT,
+    preferred_date TEXT,
+    estimate_min_minutes INTEGER,
+    estimate_max_minutes INTEGER,
+    opportunistic INTEGER NOT NULL DEFAULT 0,
+    difficulty INTEGER
 );
 
 CREATE INDEX task_active ON task(deleted_at, parent_id, state, due_date);
@@ -78,6 +86,13 @@ INSERT INTO task(
 setContextEnergy:
 UPDATE task SET context = :context, energy = :energy WHERE id = :id;
 
+-- Schedule and effort of a row just inserted, in the same transaction: no new version.
+setSchedule:
+UPDATE task SET start_date = :startDate, preferred_date = :preferredDate,
+    estimate_min_minutes = :estimateMin, estimate_max_minutes = :estimateMax,
+    opportunistic = :opportunistic, difficulty = :difficulty
+WHERE id = :id;
+
 -- Milestone of a row just inserted, in the same transaction: no new version.
 setMilestone:
 UPDATE task SET milestone_id = :milestoneId WHERE id = :id;
@@ -96,6 +111,9 @@ UPDATE task SET
     project_id = :projectId, category_id = :categoryId, tier = :tier, original_due_date = :originalDueDate,
     context = :context, energy = :energy, milestone_id = :milestoneId,
     place_id = :placeId, next_place_id = :nextPlaceId,
+    start_date = :startDate, preferred_date = :preferredDate,
+    estimate_min_minutes = :estimateMin, estimate_max_minutes = :estimateMax,
+    opportunistic = :opportunistic, difficulty = :difficulty,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
@@ -140,7 +158,8 @@ WHERE deleted_at IS NULL AND state NOT IN ('CANCELLED', 'ARCHIVED') AND (
 -- Tasks the Planner can schedule: open, actionable, not parents of open subtasks.
 selectPlannable:
 SELECT t.id, t.title, t.state, t.priority, t.asap, t.due_date, t.hard_deadline, t.planned_date,
-    t.estimate_minutes, t.tier, t.project_id, t.created_at, t.context, t.energy
+    t.estimate_minutes, t.tier, t.project_id, t.created_at, t.context, t.energy,
+    t.start_date, t.preferred_date, t.estimate_min_minutes, t.estimate_max_minutes, t.opportunistic
 FROM task t
 WHERE t.deleted_at IS NULL AND t.state IN ('TODO', 'PLANNED', 'IN_PROGRESS')
     AND NOT EXISTS (
@@ -171,6 +190,7 @@ UPDATE task SET parent_id = :parentId, updated_at = :updatedAt, version = versio
 -- that day, with all the time the ledger has for each.
 selectForReview:
 SELECT t.id, t.title, t.state, t.estimate_minutes, t.planned_date, t.due_date, t.completed_at, t.tier,
+    t.estimate_min_minutes, t.estimate_max_minutes,
     (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_entry a WHERE a.task_id = t.id AND a.deleted_at IS NULL)
         AS tracked_ms,
     CASE WHEN EXISTS (

@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.SavedTaskView
+import it.matteopinna.myroutines.feature.tasks.domain.ScheduleFilter
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskGroup
 import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
@@ -49,6 +50,11 @@ data class TasksUiState(
     /** Contexts and energy levels some task has: the only ones worth a chip. */
     val contexts: List<WorkContext> = emptyList(),
     val energies: List<Energy> = emptyList(),
+    val schedule: ScheduleFilter = ScheduleFilter(),
+    /** Which schedule chips have at least one task behind them. */
+    val hasOpportunistic: Boolean = false,
+    val hasNotStarted: Boolean = false,
+    val difficulties: List<Int> = emptyList(),
     val customFieldChoices: List<TaskCustomFieldChoices> = emptyList(),
     val customFieldFilters: CustomFieldFilters = CustomFieldFilters(),
     val customFieldGroupingId: String? = null,

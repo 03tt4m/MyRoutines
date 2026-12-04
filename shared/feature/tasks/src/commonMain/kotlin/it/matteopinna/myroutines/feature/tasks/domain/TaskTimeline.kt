@@ -139,6 +139,9 @@ fun Task.shiftedDates(days: Int): TaskDetails? {
     return details().copy(
         plannedDate = plannedDate?.plus(DatePeriod(days = days)),
         dueDate = dueDate?.plus(DatePeriod(days = days)),
+        // The start and the preferred day travel with the task, or a bar moved back would end before it starts.
+        startDate = startDate?.plus(DatePeriod(days = days)),
+        preferredDate = preferredDate?.plus(DatePeriod(days = days)),
     )
 }
 

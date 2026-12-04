@@ -47,10 +47,15 @@ class TaskSync(
         /**
          * 3: tier added. 4: recurrenceId, occurrenceDate, originalDueDate; series and dependencies added.
          * 5: context and energy. 6: milestoneId. 7: unchanged task, new project and template payloads.
+         * 8: startDate, preferredDate, estimate range, opportunistic and difficulty (ADR 0019).
          */
-        const val PAYLOAD_VERSION = 7L
+        const val PAYLOAD_VERSION = 8L
 
-        private val json = Json { encodeDefaults = true }
+        private val json =
+            Json {
+                encodeDefaults = true
+                ignoreUnknownKeys = true
+            }
 
         fun payload(row: Task): String =
             json.encodeToString(
@@ -82,6 +87,12 @@ class TaskSync(
                     context = row.context,
                     energy = row.energy,
                     milestoneId = row.milestone_id,
+                    startDate = row.start_date,
+                    preferredDate = row.preferred_date,
+                    estimateMinMinutes = row.estimate_min_minutes,
+                    estimateMaxMinutes = row.estimate_max_minutes,
+                    opportunistic = row.opportunistic != 0L,
+                    difficulty = row.difficulty,
                 ),
             )
     }
@@ -116,4 +127,10 @@ internal data class TaskPayload(
     val context: String? = null,
     val energy: String? = null,
     val milestoneId: String? = null,
+    val startDate: String? = null,
+    val preferredDate: String? = null,
+    val estimateMinMinutes: Long? = null,
+    val estimateMaxMinutes: Long? = null,
+    val opportunistic: Boolean = false,
+    val difficulty: Long? = null,
 )

@@ -25,7 +25,8 @@ data class WeekProposal(
 
 /**
  * Weekly planning (spec §7): spreads unplanned tasks over the days that are left, so the load stays even.
- * Essential tasks go first and may overload a day; tasks with a deadline go no later than it.
+ * Essential tasks go first and may overload a day; tasks with a deadline go no later than it, and none
+ * goes before its start. Opportunistic tasks take what is left.
  */
 object WeekPlanner {
     fun distribute(
@@ -40,6 +41,7 @@ object WeekPlanner {
         val ordered =
             tasks.sortedWith(
                 compareBy<Scored>(
+                    { it.candidate.fillsLeftoverOnly },
                     { it.candidate.tier.ordinal },
                     { it.candidate.dueDate ?: LAST_DAY },
                     { -it.score },
@@ -47,8 +49,8 @@ object WeekPlanner {
                 ),
             )
         ordered.forEach { scored ->
-            val length = scored.candidate.estimateMinutes ?: defaultMinutes
-            val open = current.values.filter { it.day >= from }
+            val length = scored.candidate.plannedLength ?: defaultMinutes
+            val open = current.values.filter { it.day >= from && scored.candidate.hasStartedBy(it.day) }
             val due = scored.candidate.dueDate
             // A deadline already passed leaves only the first open day.
             val eligible =

@@ -21,6 +21,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.daysFromMask
 import it.matteopinna.myroutines.feature.tasks.domain.toMask
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -336,12 +337,41 @@ class TaskRecurrences(
         tasks.setContextEnergy(context = template.context, energy = template.energy, id = id)
         template.milestone_id?.let { tasks.setMilestone(milestoneId = it, id = id) }
         tasks.setPlaces(placeId = template.place_id, nextPlaceId = template.next_place_id, id = id)
+        copySchedule(template, id, day, usesPlanned)
         database.taskStateChangeQueries.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
         record(id)
         copyTags(template.id, id, now)
         copyChecklist(template.id, id, now)
         copyDependencies(template.id, id, now)
         return id
+    }
+
+    /**
+     * Start and preferred day keep their distance from the day the series moves: the first deadline of the
+     * template (a postponed one does not stretch the distance), or its planned day.
+     */
+    private fun copySchedule(template: TaskRow, id: String, day: LocalDate, usesPlanned: Boolean) {
+        val anchor =
+            if (usesPlanned) {
+                template.occurrence_date ?: template.planned_date
+            } else {
+                template.original_due_date ?: template.due_date ?: template.occurrence_date
+            }
+        val shift = anchor?.let { LocalDate.parse(it).daysUntil(day) }
+        val moved = { date: String? ->
+            date?.let { value -> shift?.let { LocalDate.parse(value).plus(it, DateTimeUnit.DAY) } }
+        }
+        val start = moved(template.start_date)
+        tasks.setSchedule(
+            // Never after the new deadline, even when the template's own dates were edited apart.
+            startDate = (if (!usesPlanned && start != null && start > day) day else start)?.toString(),
+            preferredDate = moved(template.preferred_date)?.toString(),
+            estimateMin = template.estimate_min_minutes,
+            estimateMax = template.estimate_max_minutes,
+            opportunistic = template.opportunistic,
+            difficulty = template.difficulty,
+            id = id,
+        )
     }
 
     /** Every occurrence inherits the series template's prerequisites and their AND/OR operator. */
@@ -422,8 +452,11 @@ class TaskRecurrences(
             ?.occurrence_date
             ?.let(LocalDate::parse)
 
+    /** The day a new series repeats from. Without dates it is today, or the start when that is later. */
     private fun anchorDay(task: TaskRow, today: LocalDate): LocalDate =
-        (task.due_date ?: task.planned_date)?.let(LocalDate::parse) ?: today
+        (task.due_date ?: task.planned_date)?.let(LocalDate::parse)
+            ?: task.start_date?.let(LocalDate::parse)?.let { maxOf(it, today) }
+            ?: today
 
     /** Series counted from completion wait for the first one to be closed. */
     private fun firstNext(rule: RecurrenceRule, from: LocalDate): LocalDate? =

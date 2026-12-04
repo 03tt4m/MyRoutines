@@ -101,4 +101,25 @@ class WeekPlannerTest {
         val day = proposal.assignments.getValue("x")
         assertEquals(45, proposal.loads.single { it.day == day }.plannedMinutes)
     }
+
+    @Test
+    fun noTaskGoesBeforeItsStart() {
+        val late = task("late")
+        val never = task("never")
+        val thursday = week[3]
+
+        val proposal =
+            WeekPlanner.distribute(
+                loads(),
+                listOf(
+                    late.copy(candidate = late.candidate.copy(startDate = thursday)),
+                    never.copy(candidate = never.candidate.copy(startDate = monday.plus(30, DateTimeUnit.DAY))),
+                ),
+                monday,
+                30,
+            )
+
+        assertTrue(proposal.assignments.getValue("late") >= thursday)
+        assertEquals(listOf("never"), proposal.left.map { it.candidate.id })
+    }
 }

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -41,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,7 +63,6 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_asap
 import it.matteopinna.myroutines.feature.tasks.resources.editor_asap_hint
 import it.matteopinna.myroutines.feature.tasks.resources.editor_delete
 import it.matteopinna.myroutines.feature.tasks.resources.editor_due
-import it.matteopinna.myroutines.feature.tasks.resources.editor_estimate
 import it.matteopinna.myroutines.feature.tasks.resources.editor_hard_deadline
 import it.matteopinna.myroutines.feature.tasks.resources.editor_milestone
 import it.matteopinna.myroutines.feature.tasks.resources.editor_no_milestone
@@ -248,6 +245,7 @@ fun TaskEditor(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (current.startsAfterDue) StartAfterDueText()
             if (current.dueDate != null) {
                 SwitchRow(
                     title = stringResource(Res.string.editor_hard_deadline),
@@ -262,21 +260,8 @@ fun TaskEditor(
                 today = viewModel.today,
                 onDateChange = { update(current.copy(plannedDate = it)) },
             )
-            OutlinedTextField(
-                value = current.estimateMinutes?.toString().orEmpty(),
-                onValueChange = { text ->
-                    val digits = text.filter(Char::isDigit).take(4)
-                    viewModel.update(current.copy(estimateMinutes = digits.toIntOrNull()), debounce = true)
-                },
-                label = { Text(stringResource(Res.string.editor_estimate)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
-            )
             val suggested by viewModel.suggestedEstimateMinutes.collectAsStateWithLifecycle()
-            suggested?.takeIf { it != current.estimateMinutes }?.let { minutes ->
-                SuggestedEstimate(minutes, onUse = { update(current.copy(estimateMinutes = minutes)) })
-            }
+            EstimateBlock(taskId, current, suggested, onChange = viewModel::update)
             LiveRemindersField(
                 target = ReminderTarget(ReminderTargetType.TASK, viewModel.taskId),
                 anchors =
@@ -288,6 +273,8 @@ fun TaskEditor(
                 timed = { false },
             )
         }
+
+        AdvancedSection(taskId, current, viewModel.today, update)
 
         RepeatSection(
             rule = rule,

@@ -58,6 +58,11 @@ internal class SqlPlannerSource(
                     inProgress = it.state == "IN_PROGRESS",
                     context = WorkContext.fromStorage(it.context),
                     energy = Energy.fromStorage(it.energy),
+                    startDate = it.start_date?.let(LocalDate::parse),
+                    preferredDate = it.preferred_date?.let(LocalDate::parse),
+                    estimateMinMinutes = it.estimate_min_minutes?.toInt(),
+                    estimateMaxMinutes = it.estimate_max_minutes?.toInt(),
+                    opportunistic = it.opportunistic != 0L,
                 )
             }
         }

@@ -108,7 +108,7 @@ internal fun ProjectAnalysisPanel(weeks: List<ProjectWeek>, tasks: List<Task>, t
         stringResource(Res.string.analysis_totals, weeks.size, minutesText(minutes), completed),
         style = MaterialTheme.typography.bodyMedium,
     )
-    val doneEstimate = tasks.filter { it.state == TaskState.COMPLETED }.sumOf { it.estimateMinutes ?: 0 }
+    val doneEstimate = tasks.filter { it.state == TaskState.COMPLETED }.sumOf { it.expectedMinutes ?: 0 }
     if (doneEstimate > 0) {
         Text(
             stringResource(Res.string.analysis_estimate, minutesText(doneEstimate), minutesText(time.totalMinutes)),

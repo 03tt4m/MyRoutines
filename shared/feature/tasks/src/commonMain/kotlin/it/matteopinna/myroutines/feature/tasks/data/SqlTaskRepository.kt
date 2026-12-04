@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
+import it.matteopinna.myroutines.feature.tasks.domain.DIFFICULTY_RANGE
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyEvaluator
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
@@ -240,7 +241,8 @@ class SqlTaskRepository(
     }
 
     override suspend fun updateDetails(id: String, details: TaskDetails): Outcome<Unit> {
-        validate(details)?.let { return it }
+        val stored = tasks.selectById(id).executeAsOneOrNull()
+        validate(details, stored)?.let { return it }
         return writing {
             val current = tasks.selectById(id).executeAsOneOrNull() ?: return@writing
             tasks.updateDetails(
@@ -261,6 +263,12 @@ class SqlTaskRepository(
                 milestoneId = milestoneOf(details),
                 placeId = livePlace(details.placeId),
                 nextPlaceId = livePlace(details.nextPlaceId),
+                startDate = details.startDate?.toString(),
+                preferredDate = details.preferredDate?.toString(),
+                estimateMin = details.estimateMinMinutes?.toLong(),
+                estimateMax = details.estimateMaxMinutes?.toLong(),
+                opportunistic = details.opportunistic.toLong(),
+                difficulty = details.difficulty?.toLong(),
                 updatedAt = now(),
                 id = id,
             )
@@ -472,6 +480,15 @@ class SqlTaskRepository(
             tasks.setContextEnergy(context = details.context?.name, energy = details.energy?.name, id = id)
         }
         milestoneOf(details)?.let { tasks.setMilestone(milestoneId = it, id = id) }
+        tasks.setSchedule(
+            startDate = details.startDate?.toString(),
+            preferredDate = details.preferredDate?.toString(),
+            estimateMin = details.estimateMinMinutes?.toLong(),
+            estimateMax = details.estimateMaxMinutes?.toLong(),
+            opportunistic = details.opportunistic.toLong(),
+            difficulty = details.difficulty?.toLong(),
+            id = id,
+        )
         history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
         recordTask(id)
         return id
@@ -520,28 +537,53 @@ class SqlTaskRepository(
         return current.original_due_date ?: oldDue.takeIf { moved }
     }
 
-    private fun validate(details: TaskDetails): Outcome.Failure? =
-        when {
+    /**
+     * [stored] is the row being edited: a schedule rule it already breaks (an older version of the app can
+     * move a deadline before the start) does not block the edit of other fields.
+     */
+    private fun validate(details: TaskDetails, stored: TaskRow? = null): Outcome.Failure? {
+        val startMoved =
+            stored == null ||
+                stored.start_date != details.startDate?.toString() ||
+                stored.due_date != details.dueDate?.toString()
+        val rangeChanged =
+            stored == null ||
+                stored.estimate_min_minutes?.toInt() != details.estimateMinMinutes ||
+                stored.estimate_max_minutes?.toInt() != details.estimateMaxMinutes
+        val difficultyChanged = stored == null || stored.difficulty?.toInt() != details.difficulty
+        return when {
             details.title.isBlank() -> {
-                Outcome.Failure(
-                    AppError.Validation("title", "Title is required", AppError.Validation.Reason.MISSING_TEXT),
-                )
+                invalid("title", "Title is required", AppError.Validation.Reason.MISSING_TEXT)
             }
 
             (details.estimateMinutes ?: 0) < 0 -> {
-                Outcome.Failure(
-                    AppError.Validation(
-                        "estimateMinutes",
-                        "Negative estimate",
-                        AppError.Validation.Reason.OUT_OF_RANGE,
-                    ),
-                )
+                invalid("estimateMinutes", "Negative estimate", AppError.Validation.Reason.OUT_OF_RANGE)
+            }
+
+            startMoved && details.startsAfterDue -> {
+                invalid("startDate", "Start after the deadline", AppError.Validation.Reason.END_BEFORE_START)
+            }
+
+            rangeChanged && listOfNotNull(details.estimateMinMinutes, details.estimateMaxMinutes).any { it <= 0 } -> {
+                invalid("estimateRange", "Estimate must be positive", AppError.Validation.Reason.OUT_OF_RANGE)
+            }
+
+            rangeChanged && details.hasInvertedEstimate -> {
+                invalid("estimateRange", "Minimum above maximum", AppError.Validation.Reason.END_BEFORE_START)
+            }
+
+            difficultyChanged && details.difficulty != null && details.difficulty !in DIFFICULTY_RANGE -> {
+                invalid("difficulty", "Difficulty out of range", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
             else -> {
                 null
             }
         }
+    }
+
+    private fun invalid(field: String, message: String, reason: AppError.Validation.Reason): Outcome.Failure =
+        Outcome.Failure(AppError.Validation(field, message, reason))
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
 
@@ -589,4 +631,10 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
         milestoneId = milestone_id,
         placeId = place_id,
         nextPlaceId = next_place_id,
+        startDate = start_date?.let(LocalDate::parse),
+        preferredDate = preferred_date?.let(LocalDate::parse),
+        estimateMinMinutes = estimate_min_minutes?.toInt(),
+        estimateMaxMinutes = estimate_max_minutes?.toInt(),
+        opportunistic = opportunistic != 0L,
+        difficulty = difficulty?.toInt(),
     )

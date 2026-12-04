@@ -247,4 +247,34 @@ class MigrationTest {
         assertEquals(columns(fresh), columns(migrated))
         assertTrue("trigger_mode" in columns(migrated) && "trigger_conditions" in columns(migrated))
     }
+
+    @Test
+    fun aTaskFromVersion33KeepsItsDataAndGetsTheScheduleDefaults() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        driver.execute(
+            null,
+            "CREATE TABLE app_setting (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)",
+            0,
+        )
+        MyRoutinesDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 33)
+        driver.execute(
+            null,
+            "INSERT INTO task(id, title, state, due_date, estimate_minutes, created_at, updated_at) " +
+                "VALUES ('t1', 'Tesi', 'TODO', '2026-12-10', 45, 1, 1)",
+            0,
+        )
+
+        MyRoutinesDatabase.Schema.migrate(driver, oldVersion = 33, newVersion = MyRoutinesDatabase.Schema.version)
+
+        val row = MyRoutinesDatabase(driver).taskQueries.selectById("t1").executeAsOne()
+        assertEquals("Tesi", row.title)
+        assertEquals("2026-12-10", row.due_date)
+        assertEquals(45, row.estimate_minutes)
+        assertEquals(null, row.start_date)
+        assertEquals(null, row.preferred_date)
+        assertEquals(null, row.estimate_min_minutes)
+        assertEquals(null, row.estimate_max_minutes)
+        assertEquals(0, row.opportunistic)
+        assertEquals(null, row.difficulty)
+    }
 }

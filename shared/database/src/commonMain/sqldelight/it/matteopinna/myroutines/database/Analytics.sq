@@ -25,6 +25,7 @@ WHERE s.deleted_at IS NULL AND i.started_at >= :from AND i.started_at < :to;
 -- Tasks finished in the range, or planned or due inside it, with all the ledger time they have.
 tasksInRange:
 SELECT t.id, t.title, t.state, t.estimate_minutes, t.planned_date, t.due_date, t.completed_at,
+    t.estimate_min_minutes, t.estimate_max_minutes,
     (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_entry a WHERE a.task_id = t.id AND a.deleted_at IS NULL)
         AS tracked_ms
 FROM task t

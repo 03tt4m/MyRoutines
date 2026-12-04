@@ -30,12 +30,16 @@ import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
 import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
 import it.matteopinna.myroutines.feature.tasks.domain.FieldValues
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
+import it.matteopinna.myroutines.feature.tasks.domain.ScheduleFilter
 import it.matteopinna.myroutines.feature.tasks.domain.TaskView
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.custom_field_filter_all
 import it.matteopinna.myroutines.feature.tasks.resources.custom_field_filter_no
 import it.matteopinna.myroutines.feature.tasks.resources.custom_field_filter_yes
 import it.matteopinna.myroutines.feature.tasks.resources.filter_all
+import it.matteopinna.myroutines.feature.tasks.resources.filter_difficulty
+import it.matteopinna.myroutines.feature.tasks.resources.filter_not_started
+import it.matteopinna.myroutines.feature.tasks.resources.filter_opportunistic
 import org.jetbrains.compose.resources.stringResource
 
 // Rows above the task list: view, filters, context and energy, custom fields.
@@ -115,6 +119,41 @@ internal fun FitRow(state: TasksUiState, onFit: (FitFilter) -> Unit) {
                 selected = fit.energy == energy,
                 onClick = { onFit(fit.copy(energy = energy.takeIf { fit.energy != it })) },
                 label = { Text(energy.label()) },
+            )
+        }
+    }
+}
+
+/** Schedule and effort chips (ADR 0019), only for what some task has. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ScheduleRow(state: TasksUiState, onSchedule: (ScheduleFilter) -> Unit) {
+    if (!state.hasOpportunistic && !state.hasNotStarted && state.difficulties.isEmpty()) return
+    val schedule = state.schedule
+    FlowRow(
+        modifier = Modifier.padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+    ) {
+        if (state.hasOpportunistic) {
+            FilterChip(
+                selected = schedule.opportunisticOnly,
+                onClick = { onSchedule(schedule.copy(opportunisticOnly = !schedule.opportunisticOnly)) },
+                label = { Text(stringResource(Res.string.filter_opportunistic)) },
+            )
+        }
+        if (state.hasNotStarted) {
+            FilterChip(
+                selected = schedule.notStartedOnly,
+                onClick = { onSchedule(schedule.copy(notStartedOnly = !schedule.notStartedOnly)) },
+                label = { Text(stringResource(Res.string.filter_not_started)) },
+            )
+        }
+        state.difficulties.forEach { difficulty ->
+            FilterChip(
+                selected = schedule.difficulty == difficulty,
+                onClick = { onSchedule(schedule.copy(difficulty = difficulty.takeIf { schedule.difficulty != it })) },
+                label = { Text(stringResource(Res.string.filter_difficulty, difficulty)) },
             )
         }
     }

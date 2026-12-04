@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.work.expectedMinutes
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Plan_review
 import it.matteopinna.myroutines.database.SyncOperation
@@ -112,7 +113,12 @@ internal class SqlReviewRepository(
                         completedOnDay = row.state == "COMPLETED" && completedAt in from until to,
                         plannedDate = row.planned_date?.let(LocalDate::parse),
                         dueDate = row.due_date?.let(LocalDate::parse),
-                        estimateMinutes = row.estimate_minutes?.toInt(),
+                        estimateMinutes =
+                            expectedMinutes(
+                                row.estimate_minutes?.toInt(),
+                                row.estimate_min_minutes?.toInt(),
+                                row.estimate_max_minutes?.toInt(),
+                            ),
                         trackedMinutes = ((row.tracked_ms ?: 0L) / MINUTE_MS).toInt(),
                         tier = PlanTier.fromStorage(row.tier),
                         hasPlannerBlock = row.has_block != 0L,

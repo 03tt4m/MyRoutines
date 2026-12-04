@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.feature.tasks.data.TaskListSettings
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.ListSetup
+import it.matteopinna.myroutines.feature.tasks.domain.ScheduleFilter
 import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
 import it.matteopinna.myroutines.feature.tasks.domain.TaskView
@@ -24,8 +25,9 @@ internal class TaskListControls(
     private val view = MutableStateFlow(TaskView.ALL)
     private val fit = MutableStateFlow(FitFilter())
     private val customFieldFilters = MutableStateFlow(CustomFieldFilters())
+    private val schedule = MutableStateFlow(ScheduleFilter())
 
-    val picked: Flow<PickedControls> = combine(filter, view, fit, customFieldFilters, ::PickedControls)
+    val picked: Flow<PickedControls> = combine(filter, view, fit, customFieldFilters, schedule, ::PickedControls)
     val timeline = MutableStateFlow(TimelinePosition())
 
     fun setFilter(value: TaskFilter?) {
@@ -42,6 +44,10 @@ internal class TaskListControls(
 
     fun setCustomFieldFilters(value: CustomFieldFilters) {
         customFieldFilters.value = value
+    }
+
+    fun setSchedule(value: ScheduleFilter) {
+        schedule.value = value
     }
 
     fun setGrouping(value: TaskGrouping) {
@@ -80,6 +86,7 @@ internal class TaskListControls(
         view.value = setup.view
         fit.value = setup.fit
         customFieldFilters.value = setup.customFieldFilters
+        schedule.value = setup.schedule
         scope.launch {
             listSettings.setCustomFieldGroupingId(setup.customFieldGroupingId)
             listSettings.setGrouping(setup.grouping)

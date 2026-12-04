@@ -136,4 +136,54 @@ class DayPlannerTest {
         assertNull(Availability.decode("600,540,70,10,30"))
         assertNull(Availability.decode("garbage"))
     }
+
+    @Test
+    fun aTaskHasStartedFromItsStartDayOn() {
+        assertTrue(task("a").hasStartedBy(day))
+        assertTrue(task("a").copy(startDate = day).hasStartedBy(day))
+        assertFalse(task("a").copy(startDate = LocalDate(2026, 11, 27)).hasStartedBy(day))
+    }
+
+    @Test
+    fun thePreferredDayAddsFifteenPointsOnlyThatDay() {
+        val today = PlannerScoring.score(task("a").copy(preferredDate = day), day)
+        assertEquals(listOf(Reason.PREFERRED_TODAY to 15), today.factors.map { it.reason to it.points })
+        assertFalse(today.wantedToday)
+        val other = PlannerScoring.score(task("a").copy(preferredDate = LocalDate(2026, 11, 27)), day)
+        assertTrue(other.factors.isEmpty())
+    }
+
+    @Test
+    fun opportunisticTasksComeAfterTheOptionalOnesButNeverAfterWhenEssential() {
+        val tasks =
+            scored(
+                task("extra", priority = 3).copy(opportunistic = true),
+                task("optional", tier = PlanTier.OPTIONAL),
+                task("must", tier = PlanTier.ESSENTIAL).copy(opportunistic = true),
+            )
+
+        val plan = DayPlanner.plan(window, 0, emptyList(), tasks)
+
+        assertEquals(listOf("must", "optional", "extra"), plan.blocks.map { it.scored.candidate.id })
+    }
+
+    @Test
+    fun theLengthComesFromTheRangeWhenThereIsNoFixedEstimate() {
+        val ranged = task("a", minutes = null)
+        assertEquals(45, ranged.copy(estimateMinMinutes = 30, estimateMaxMinutes = 60).plannedLength)
+        assertEquals(30, ranged.copy(estimateMinMinutes = 30).plannedLength)
+        assertEquals(60, ranged.copy(estimateMaxMinutes = 60).plannedLength)
+        assertEquals(1, ranged.copy(estimateMinMinutes = 1, estimateMaxMinutes = 1).plannedLength)
+        assertNull(ranged.plannedLength)
+        assertEquals(20, task("a", minutes = 20).copy(estimateMinMinutes = 90).plannedLength)
+
+        val plan =
+            DayPlanner.plan(
+                window,
+                0,
+                emptyList(),
+                scored(ranged.copy(estimateMinMinutes = 40, estimateMaxMinutes = 50)),
+            )
+        assertEquals(45, plan.plannedMinutes)
+    }
 }

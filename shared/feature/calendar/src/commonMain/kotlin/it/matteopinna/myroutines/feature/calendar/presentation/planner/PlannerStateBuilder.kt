@@ -61,7 +61,7 @@ internal fun buildPlannerState(
     val busy = busyOn(day, eventItems + adjustedOthers)
     val scored =
         candidates
-            .filter { it.id !in scheduledTasks && it.id !in excludedIds }
+            .filter { it.hasStartedBy(day) && it.id !in scheduledTasks && it.id !in excludedIds }
             .map { PlannerScoring.score(it, day, data.situation, weights) }
     val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored)
     val hasOverride =
@@ -157,7 +157,8 @@ private fun replanning(
     if (day < today || late.isEmpty()) return emptyList()
     val days =
         data.upcomingBusy.map { (date, busy) ->
-            UpcomingDay(date, busy, candidates.filter { it.plannedDate == date || it.dueDate == date })
+            val own = candidates.filter { (it.plannedDate == date || it.dueDate == date) && it.hasStartedBy(date) }
+            UpcomingDay(date, busy, own)
         }
     return Replanner.spread(late, days.sortedBy { it.day }, data.availability, weights)
 }

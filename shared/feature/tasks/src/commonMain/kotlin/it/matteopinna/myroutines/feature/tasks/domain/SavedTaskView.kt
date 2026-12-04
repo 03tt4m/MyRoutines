@@ -1,7 +1,8 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
 /**
- * What the Tasks list is showing: view, project or tag filter, context and energy, grouping and layout.
+ * What the Tasks list is showing: view, project or tag filter, context and energy, schedule and
+ * effort, grouping and layout.
  * A saved view (spec §3 "Custom saved views") is a [ListSetup] with a name.
  */
 data class ListSetup(
@@ -13,6 +14,7 @@ data class ListSetup(
     val grouping: TaskGrouping = TaskGrouping.DATE,
     val customFieldGroupingId: String? = null,
     val layout: TaskLayout = TaskLayout.LIST,
+    val schedule: ScheduleFilter = ScheduleFilter(),
 )
 
 data class SavedTaskView(
