@@ -1,0 +1,2 @@
+- Dall'Inbox, Trasforma in porta una voce anche in un progetto, un evento, una routine o un obiettivo, con il modulo già compilato e Annulla dopo il salvataggio.
+- Sotto le voci dell'Inbox compare una proposta quando il testo contiene un giorno, un'ora o il nome di un progetto; si applica con un tocco.

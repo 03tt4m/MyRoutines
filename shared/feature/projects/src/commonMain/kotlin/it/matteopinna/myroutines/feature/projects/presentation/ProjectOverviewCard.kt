@@ -18,8 +18,6 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.tasks.domain.Task
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import it.matteopinna.myroutines.feature.projects.domain.HealthReason
 import it.matteopinna.myroutines.feature.projects.domain.ProjectHealth
 import it.matteopinna.myroutines.feature.projects.domain.ProjectOverview
@@ -53,6 +51,8 @@ import it.matteopinna.myroutines.feature.projects.resources.project_stat_stalled
 import it.matteopinna.myroutines.feature.projects.resources.project_time_logged
 import it.matteopinna.myroutines.feature.projects.resources.project_time_remaining
 import it.matteopinna.myroutines.feature.projects.resources.project_time_remaining_partial
+import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource

@@ -16,6 +16,9 @@ import it.matteopinna.myroutines.app.settings.PlacesScreen
 import it.matteopinna.myroutines.app.settings.SettingsActions
 import it.matteopinna.myroutines.app.settings.SettingsHub
 import it.matteopinna.myroutines.app.settings.StandaloneChecklistScreen
+import it.matteopinna.myroutines.core.inbox.ConversionType
+import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.analytics.presentation.StatisticsScreen
@@ -26,13 +29,11 @@ import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewS
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanScreen
 import it.matteopinna.myroutines.feature.goals.presentation.GoalsScreen
 import it.matteopinna.myroutines.feature.goals.presentation.TodayGoals
+import it.matteopinna.myroutines.feature.projects.presentation.ProjectsScreen
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
-import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
-import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
-import it.matteopinna.myroutines.feature.projects.presentation.ProjectsScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
 import it.matteopinna.myroutines.feature.timer.presentation.TimerScreen
@@ -62,9 +63,7 @@ internal fun DestinationContent(
     onOpenProjectTasks: (String) -> Unit,
     onPendingProjectHandled: () -> Unit,
     onConvert: (InboxDraft) -> Unit = {},
-    draft: InboxDraft? = null,
-    onDraftHandled: () -> Unit = {},
-    onDraftSaved: (String) -> Unit = {},
+    conversion: InboxConversion = InboxConversion(),
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(destination.label)
@@ -90,10 +89,7 @@ internal fun DestinationContent(
                 title = title,
                 emptyText = stringResource(Res.string.empty_inbox),
                 onOpenTask = onOpenTask,
-                onConvert = { draft ->
-                    // Navigation to the target editor is handled by the shell via pendingDraft.
-                    onConvert(draft)
-                },
+                onConvert = onConvert,
                 modifier = modifier,
             )
         }
@@ -118,11 +114,12 @@ internal fun DestinationContent(
                 onOpenInTasks = onOpenProjectTasks,
                 onOpenRoutines = { onNavigate(Destination.ROUTINES) },
                 onOpenGoals = { onNavigate(Destination.GOALS) },
+                conversion = conversion.only(ConversionType.PROJECT),
             )
         }
 
         Destination.GOALS -> {
-            GoalsScreen(title = title, modifier = modifier)
+            GoalsScreen(title = title, modifier = modifier, conversion = conversion.only(ConversionType.GOAL))
         }
 
         Destination.STATISTICS -> {
@@ -159,6 +156,7 @@ internal fun DestinationContent(
                 onOpenTask = onOpenTask,
                 onOpenRoutines = { onNavigate(Destination.ROUTINES) },
                 onOpenActivity = { onNavigate(Destination.TIMER) },
+                conversion = conversion.only(ConversionType.EVENT),
                 modifier = modifier,
             )
         }
@@ -185,6 +183,7 @@ internal fun DestinationContent(
                 title = title,
                 openRunId = pendingRunId,
                 onOpenRunHandled = onPendingRunHandled,
+                conversion = conversion.only(ConversionType.ROUTINE),
                 modifier = modifier,
             )
         }

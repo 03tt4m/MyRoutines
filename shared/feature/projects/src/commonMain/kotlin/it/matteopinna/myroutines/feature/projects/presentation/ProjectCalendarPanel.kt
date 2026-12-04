@@ -43,9 +43,6 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
-import it.matteopinna.myroutines.feature.tasks.domain.Task
-import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import it.matteopinna.myroutines.feature.projects.domain.ProjectDay
 import it.matteopinna.myroutines.feature.projects.domain.projectMonth
 import it.matteopinna.myroutines.feature.projects.resources.Res
@@ -64,6 +61,9 @@ import it.matteopinna.myroutines.feature.projects.resources.calendar_previous_mo
 import it.matteopinna.myroutines.feature.projects.resources.calendar_source_google
 import it.matteopinna.myroutines.feature.projects.resources.calendar_this_month
 import it.matteopinna.myroutines.feature.projects.resources.close
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
+import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskRow
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone

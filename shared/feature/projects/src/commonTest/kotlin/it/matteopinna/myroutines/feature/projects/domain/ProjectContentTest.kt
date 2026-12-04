@@ -2,13 +2,13 @@ package it.matteopinna.myroutines.feature.projects.domain
 
 import it.matteopinna.myroutines.core.project.ProjectCalendarEvent
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.feature.tasks.domain.MilestoneStatus
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
-import it.matteopinna.myroutines.feature.tasks.domain.MilestoneStatus
 import it.matteopinna.myroutines.feature.tasks.domain.nextOpen
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime

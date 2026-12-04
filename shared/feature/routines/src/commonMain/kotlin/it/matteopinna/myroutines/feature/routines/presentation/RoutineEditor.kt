@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
@@ -98,9 +99,12 @@ internal fun RoutineEditor(
     onSaved: (String) -> Unit,
     onHistory: (String) -> Unit,
     onDuplicated: (String) -> Unit,
+    prefill: InboxDraft? = null,
 ) {
     val viewModel =
-        koinViewModel<RoutineEditorViewModel>(key = "routine-editor-$routineId") { parametersOf(routineId) }
+        koinViewModel<RoutineEditorViewModel>(key = "routine-editor-$routineId-${prefill?.requestId.orEmpty()}") {
+            parametersOf(*listOfNotNull(routineId, prefill).toTypedArray())
+        }
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var confirmDelete by remember { mutableStateOf(false) }

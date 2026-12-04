@@ -111,7 +111,10 @@ Percorso: Principale > Inbox.
 
 L'Inbox raccoglie tutto quello che annoti al volo. Serve a non perdere un'idea senza dover decidere subito dove metterla.
 
-- Per ogni voce: Trasforma in attività (la sposta tra le Attività e apre subito l'editor per completarla: data, durata, progetto…) oppure Elimina.
+- Per ogni voce: il pulsante Trasforma in (Attività, Progetto, Evento, Routine, Obiettivo) oppure Elimina.
+- Attività: la voce si sposta subito tra le Attività e si apre l'editor per completarla (data, durata, progetto…).
+- Progetto, Evento, Routine e Obiettivo: si apre il modulo nuovo di quella sezione, con la prima riga come titolo (nome, per i progetti) e il resto nelle note. La voce lascia l'Inbox solo quando premi Salva; se chiudi o cambi sezione senza salvare resta dov'era. Dopo il salvataggio compare un avviso con Annulla, che elimina l'elemento creato e riporta la voce nell'Inbox. Un evento nato dall'Inbox resta nel calendario interno: la scelta di un calendario Google non compare.
+- Quando nel testo c'è un giorno ("oggi", "domani", "dopodomani", "venerdì", "tra 2 settimane", "15/12") o il nome di un progetto aperto, sotto la voce compare una proposta, per esempio "Proposta: Evento domani alle 15:00". Con un giorno e un'ora ("alle 15", "alle 9.45") propone un evento, altrimenti un'attività con giorno pianificato e progetto. Non succede niente finché non la tocchi; il testo della voce non cambia.
 - Dopo un'eliminazione compare un avviso con Annulla.
 - Dopo la trasformazione in attività, l'editor si apre automaticamente nella sezione Attività. Il pulsante Indietro riporta alla sezione precedente.
 - Si riempie con Annota al volo (vedi [sezione 6](#6-annotare-cercare-comandi)), con il widget e i riquadri Android, con la condivisione da altre app e con la mini finestra su Windows.

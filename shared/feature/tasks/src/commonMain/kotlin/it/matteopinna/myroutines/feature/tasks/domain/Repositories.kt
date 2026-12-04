@@ -21,7 +21,7 @@ interface InboxRepository {
     /** Puts a converted capture back into the Inbox (undo of a conversion). */
     suspend fun reopen(id: String): Outcome<Unit>
 
-    /** Marks an Inbox item as converted to [type] with the given created id. */ 
+    /** Marks an Inbox item as converted to [type] with the given created id. */
     suspend fun markConverted(id: String, type: ConversionType, convertedId: String): Outcome<Unit>
 }
 

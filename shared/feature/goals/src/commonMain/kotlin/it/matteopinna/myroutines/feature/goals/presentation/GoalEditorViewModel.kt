@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -74,6 +75,7 @@ class GoalEditorViewModel(
     private val goalId: String,
     private val repository: GoalRepository,
     clock: Clock,
+    private val prefill: InboxDraft? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -97,7 +99,13 @@ class GoalEditorViewModel(
         viewModelScope.launch {
             mutableForm.value =
                 if (isNew) {
-                    GoalForm(title = "", kind = GoalKind.TIME, period = GoalPeriod.WEEK, startDate = today)
+                    GoalForm(
+                        title = prefill?.title.orEmpty(),
+                        kind = GoalKind.TIME,
+                        period = GoalPeriod.WEEK,
+                        startDate = today,
+                        notes = prefill?.notes.orEmpty(),
+                    )
                 } else {
                     val goal =
                         repository

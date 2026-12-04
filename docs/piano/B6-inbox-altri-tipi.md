@@ -2,7 +2,7 @@
 
 Direttive per T3 di [PIANO.md](../PIANO.md). Verificato sul codice di `main` il 2026-12-03. Da fare dopo B4 (i percorsi dei progetti sono quelli del nuovo modulo). Nessuna migrazione: `inbox_item.converted_type` e `converted_id` esistono già, con la query `markProcessed`.
 
-**Stato:** in corso (core implementato, commit `ac1f3ad`+`a25bcb2`)
+**Stato:** completato (2026-12-04 21:59, Claude, branch `claude/project-thread-77adxw`). La bozza passa alle sezioni con `InboxConversion` (design system) invece dei parametri separati descritti nel passo 4; le note restano nelle note anche per progetti e obiettivi.
 
 Percorsi: `T` = `shared/feature/tasks/src/commonMain/kotlin/it/matteopinna/myroutines/feature/tasks`, `A` = `shared/app/src/commonMain/kotlin/it/matteopinna/myroutines/app`.
 

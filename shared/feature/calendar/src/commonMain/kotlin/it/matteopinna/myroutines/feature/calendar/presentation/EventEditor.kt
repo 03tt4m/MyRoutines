@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.component.LabelColorPicker
@@ -128,13 +129,15 @@ internal fun EventEditor(
     onOpenTask: (String) -> Unit,
     onSwitchCalendar: (calendarId: String?, start: LocalDateTime) -> Unit,
     modifier: Modifier = Modifier,
+    prefill: InboxDraft? = null,
+    onSaved: (String) -> Unit = {},
 ) {
     val googleCalendars by koinInject<GoogleEventRepository>()
         .observeWritableCalendars()
         .collectAsStateWithLifecycle(emptyList())
     val viewModel =
-        koinViewModel<EventEditorViewModel>(key = "event-editor-${target.encode()}") {
-            parametersOf(target.eventId, target.occurrence, target.newStart)
+        koinViewModel<EventEditorViewModel>(key = "event-editor-${target.encode()}-${prefill?.requestId.orEmpty()}") {
+            parametersOf(*listOfNotNull(target.eventId, target.occurrence, target.newStart, prefill).toTypedArray())
         }
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
@@ -145,8 +148,14 @@ internal fun EventEditor(
     ShowMessages(viewModel.messages)
     var pending by remember { mutableStateOf<PendingAction?>(null) }
     var confirming by remember { mutableStateOf(false) }
+    val save = { scope: EditScope ->
+        viewModel.save(scope) { id ->
+            onSaved(id)
+            onClose()
+        }
+    }
     val saveOrAskScope = {
-        if (viewModel.isRecurring) pending = PendingAction.SAVE else viewModel.save(EditScope.ALL, onClose)
+        if (viewModel.isRecurring) pending = PendingAction.SAVE else save(EditScope.ALL)
     }
     val current = draft
     val spacing = AppTheme.spacing
@@ -190,7 +199,8 @@ internal fun EventEditor(
             ) { Text(stringResource(Res.string.save)) }
         }
         if (current != null) {
-            if (viewModel.isNew) {
+            // A draft from the Inbox stays an internal event: the conversion can only be undone for those.
+            if (viewModel.isNew && prefill == null) {
                 CalendarChoice(googleCalendars, selected = null) { onSwitchCalendar(it, current.startDateTime()) }
             }
             TwoColumnForm(
@@ -225,7 +235,7 @@ internal fun EventEditor(
             onDismiss = { pending = null },
             onScope = { scope ->
                 pending = null
-                if (action == PendingAction.SAVE) viewModel.save(scope, onClose) else viewModel.delete(scope, onClose)
+                if (action == PendingAction.SAVE) save(scope) else viewModel.delete(scope, onClose)
             },
         )
     }

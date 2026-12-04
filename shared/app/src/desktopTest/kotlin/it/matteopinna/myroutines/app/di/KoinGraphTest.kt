@@ -2,10 +2,10 @@ package it.matteopinna.myroutines.app.di
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import it.matteopinna.myroutines.app.shell.InboxConversionViewModel
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
 import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsViewModel
+import it.matteopinna.myroutines.app.shell.InboxConversionViewModel
 import it.matteopinna.myroutines.core.logging.DiagnosticLog
 import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
@@ -19,12 +19,12 @@ import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanVi
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsViewModel
 import it.matteopinna.myroutines.feature.goals.presentation.GoalsViewModel
+import it.matteopinna.myroutines.feature.projects.presentation.ProjectsViewModel
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesViewModel
 import it.matteopinna.myroutines.feature.search.presentation.SearchViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsViewModel
-import it.matteopinna.myroutines.feature.projects.presentation.ProjectsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompletionSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel

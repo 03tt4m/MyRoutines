@@ -8,7 +8,21 @@
     <string name="cancel">Annulla</string>
     <string name="close">Chiudi</string>
 
-    <string name="inbox_to_task">Trasforma in attività</string>
+    <string name="inbox_convert">Trasforma in</string>
+    <string name="inbox_type_task">Attività</string>
+    <string name="inbox_type_project">Progetto</string>
+    <string name="inbox_type_event">Evento</string>
+    <string name="inbox_type_routine">Routine</string>
+    <string name="inbox_type_goal">Obiettivo</string>
+    <string name="inbox_hint_task">Proposta: Attività</string>
+    <string name="inbox_hint_event">Proposta: Evento</string>
+    <string name="inbox_hint_today">oggi</string>
+    <string name="inbox_hint_tomorrow">domani</string>
+    <string name="inbox_hint_after_tomorrow">dopodomani</string>
+    <string name="inbox_hint_on_date">il %1$s</string>
+    <string name="inbox_hint_for">per %1$s</string>
+    <string name="inbox_hint_at">alle %1$s</string>
+    <string name="inbox_hint_project">nel progetto %1$s</string>
     <string name="inbox_delete">Elimina</string>
     <string name="inbox_deleted">Voce eliminata</string>
     <string name="inbox_converted">Spostata nelle attività</string>

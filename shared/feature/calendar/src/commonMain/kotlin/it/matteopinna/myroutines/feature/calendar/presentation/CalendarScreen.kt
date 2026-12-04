@@ -37,8 +37,10 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
@@ -70,13 +72,16 @@ fun CalendarScreen(
     onOpenRoutines: () -> Unit,
     onOpenActivity: () -> Unit,
     modifier: Modifier = Modifier,
+    conversion: InboxConversion = InboxConversion(),
 ) {
     val viewModel = koinViewModel<CalendarViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var inboxDraft by rememberInboxDraft(conversion) { editing = EditorTarget("", "", "").encode() }
 
     val openItem: (CalendarItem) -> Unit = { item ->
+        inboxDraft = null
         when (val ref = item.ref) {
             is ItemRef.Event -> editing = EditorTarget(ref.id, ref.occurrence.toString(), "").encode()
             is ItemRef.Task -> onOpenTask(ref.id)
@@ -90,6 +95,7 @@ fun CalendarScreen(
         val s = state
         val isPast = start != null && s != null && start.date == s.today && start.time < s.now.time
         if (!isPast) {
+            inboxDraft = null
             editing =
                 EditorTarget("", "", start?.toString().orEmpty()).encode()
         }
@@ -113,8 +119,16 @@ fun CalendarScreen(
             if (shown.isGoogle) {
                 GoogleEventEditor(shown, onClose = close, onSwitchCalendar = switchCalendar, modifier = editorModifier)
             } else {
+                val prefill = inboxDraft.takeIf { shown.eventId.isEmpty() }
                 EventEditor(
                     shown,
+                    prefill = prefill,
+                    onSaved = { id ->
+                        if (prefill != null) {
+                            inboxDraft = null
+                            conversion.onSaved(prefill, id)
+                        }
+                    },
                     onClose = close,
                     onOpenTask = onOpenTask,
                     onSwitchCalendar = switchCalendar,

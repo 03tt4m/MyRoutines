@@ -5,10 +5,15 @@ import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.ConversionType
 import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.tasks.domain.InboxHint
+import it.matteopinna.myroutines.feature.tasks.domain.InboxHints
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
+import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -18,13 +23,18 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
 
 class InboxViewModel(
     private val inbox: InboxRepository,
     private val tasks: TaskRepository,
+    private val projects: ProjectCatalog,
+    private val clock: Clock,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -42,6 +52,19 @@ class InboxViewModel(
             .observeOpen()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
+    /** What the local rules propose for each open capture. Nothing is applied without a tap. */
+    val suggestions: StateFlow<Map<String, InboxSuggestion>> =
+        combine(inbox.observeOpen(), projects.observeAll()) { open, all -> suggest(open, all, clock.today()) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
+
+    private fun suggest(open: List<InboxItem>, all: List<Project>, today: LocalDate): Map<String, InboxSuggestion> =
+        open
+            .mapNotNull { item ->
+                val hint = InboxHints.suggest(item.rawText, all, today) ?: return@mapNotNull null
+                val projectName = all.firstOrNull { it.id == hint.projectId }?.name
+                item.id to InboxSuggestion(hint, projectName, today)
+            }.toMap()
+
     fun capture(text: String) {
         viewModelScope.launch { queue.reportFailure(inbox.capture(text)) }
     }
@@ -50,9 +73,15 @@ class InboxViewModel(
         viewModelScope.launch { queue.reportFailure(inbox.updateText(item.id, text)) }
     }
 
-    fun convertToTask(item: InboxItem) {
+    /** Applies a proposal the user tapped: creates the task, or opens the editor of the proposed type. */
+    fun apply(item: InboxItem, hint: InboxHint) {
+        if (hint.type == null) convertToTask(item, hint) else convertTo(item, hint.type, hint)
+    }
+
+    fun convertToTask(item: InboxItem, hint: InboxHint? = null) {
         viewModelScope.launch {
-            val outcome = tasks.createFromInbox(item.id, TaskDetails(title = item.rawText))
+            val details = TaskDetails(title = item.rawText, plannedDate = hint?.date, projectId = hint?.projectId)
+            val outcome = tasks.createFromInbox(item.id, details)
             if (outcome is Outcome.Success) {
                 queue.send(UserMessage(Res.string.inbox_converted, undo = { undoConversion(item.id, outcome.value) }))
                 _openTaskEvents.trySend(outcome.value)
@@ -62,11 +91,11 @@ class InboxViewModel(
         }
     }
 
-    /** Asks to convert an Inbox item to a non-task type (Project, Event, Routine, Goal). Empty text: no event. */
-    fun convertTo(item: InboxItem, type: ConversionType) {
+    /** Asks for the editor of a non-task type; the capture is converted only when that element is saved. */
+    fun convertTo(item: InboxItem, type: ConversionType, hint: InboxHint? = null) {
         if (item.rawText.isBlank()) return
         val draft = InboxDraft.of(item.id, type, item.rawText)
-        _conversionEvents.trySend(draft)
+        _conversionEvents.trySend(draft.copy(date = hint?.date, time = hint?.time, projectId = hint?.projectId))
     }
 
     fun delete(item: InboxItem) {
@@ -93,3 +122,10 @@ class InboxViewModel(
 }
 
 const val STOP_TIMEOUT_MS = 5_000L
+
+/** A proposal with what its label needs; [today] is the day the proposal was computed on. */
+data class InboxSuggestion(
+    val hint: InboxHint,
+    val projectName: String?,
+    val today: LocalDate,
+)

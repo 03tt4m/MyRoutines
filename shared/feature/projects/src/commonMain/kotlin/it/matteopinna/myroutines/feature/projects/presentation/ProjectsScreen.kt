@@ -40,16 +40,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
-import it.matteopinna.myroutines.feature.tasks.domain.Project
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import it.matteopinna.myroutines.feature.projects.domain.nested
-import it.matteopinna.myroutines.feature.tasks.presentation.templates.ProjectFromTemplateDialog
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.progress_of
 import it.matteopinna.myroutines.feature.projects.resources.project_new
@@ -62,6 +61,9 @@ import it.matteopinna.myroutines.feature.projects.resources.state_project_cancel
 import it.matteopinna.myroutines.feature.projects.resources.state_project_completed
 import it.matteopinna.myroutines.feature.projects.resources.state_project_on_hold
 import it.matteopinna.myroutines.feature.projects.resources.template_from
+import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.ProjectFromTemplateDialog
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -91,6 +93,7 @@ fun ProjectsScreen(
     onOpenInTasks: (projectId: String) -> Unit = {},
     onOpenRoutines: () -> Unit = {},
     onOpenGoals: () -> Unit = {},
+    conversion: InboxConversion = InboxConversion(),
 ) {
     val viewModel = koinViewModel<ProjectsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -98,6 +101,7 @@ fun ProjectsScreen(
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var fromTemplate by rememberSaveable { mutableStateOf(false) }
     ShowMessages(viewModel.messages)
+    var inboxDraft by rememberInboxDraft(conversion) { selected = NEW }
     if (fromTemplate && templates.isNotEmpty()) {
         ProjectFromTemplateDialog(
             templates = templates,
@@ -117,7 +121,10 @@ fun ProjectsScreen(
                 title = title,
                 state = state,
                 selectedId = selected.takeIf { wide },
-                onNew = { selected = NEW },
+                onNew = {
+                    inboxDraft = null
+                    selected = NEW
+                },
                 onFromTemplate = if (templates.isEmpty()) null else ({ fromTemplate = true }),
                 onOpen = { selected = it.id },
                 modifier = listModifier,
@@ -126,10 +133,18 @@ fun ProjectsScreen(
         val listWidth = minOf(maxWidth * 0.46f, LayoutWidths.listMax)
         val current = selected
         val detail: @Composable (String) -> Unit = { id ->
+            val prefill = inboxDraft.takeIf { id == NEW }
             ProjectEditor(
                 projectId = id,
+                prefill = prefill,
                 onClose = { selected = null },
-                onSaved = { selected = it },
+                onSaved = {
+                    if (prefill != null) {
+                        inboxDraft = null
+                        conversion.onSaved(prefill, it)
+                    }
+                    selected = it
+                },
                 onOpenProject = { selected = it },
                 onOpenTask = onOpenTask,
                 links = ProjectLinks(onOpenInTasks, onOpenRoutines, onOpenGoals),

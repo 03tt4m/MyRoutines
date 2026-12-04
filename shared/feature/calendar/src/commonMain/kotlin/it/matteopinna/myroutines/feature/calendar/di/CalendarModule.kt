@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.di
 
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.feature.calendar.data.CalendarRuleContextProvider
@@ -54,11 +55,12 @@ val calendarModule =
         viewModelOf(::TodayEventsViewModel)
         viewModelOf(::ConflictConfirmationSettingsViewModel)
         viewModelOf(::PlannerSettingsViewModel)
-        viewModel { (eventId: String, occurrence: String, newStart: String) ->
+        viewModel { params ->
             EventEditorViewModel(
-                eventId = eventId,
-                occurrence = occurrence,
-                newStart = newStart,
+                eventId = params[0],
+                occurrence = params[1],
+                newStart = params[2],
+                prefill = params.getOrNull<InboxDraft>(),
                 events = get(),
                 targets = get(),
                 feed = get(),

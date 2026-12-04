@@ -10,7 +10,7 @@ kotlin {
             implementation(projects.shared.database)
             implementation(projects.shared.designsystem)
             implementation(projects.shared.feature.tasks)
-        implementation(projects.shared.notifications)
+            implementation(projects.shared.notifications)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.koin.core)
             implementation(libs.koin.compose.viewmodel)

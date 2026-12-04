@@ -15,12 +15,6 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
-import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
-import it.matteopinna.myroutines.feature.tasks.data.SyncPayloads
-import it.matteopinna.myroutines.feature.tasks.domain.Progress
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateStore
 import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEntry
@@ -29,6 +23,12 @@ import it.matteopinna.myroutines.feature.projects.domain.ProjectHistoryItem
 import it.matteopinna.myroutines.feature.projects.domain.ProjectLink
 import it.matteopinna.myroutines.feature.projects.domain.RoutineChoice
 import it.matteopinna.myroutines.feature.projects.domain.projectHistory
+import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
+import it.matteopinna.myroutines.feature.tasks.data.SyncPayloads
+import it.matteopinna.myroutines.feature.tasks.domain.Progress
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map

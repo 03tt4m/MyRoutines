@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.LabelColorPicker
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
@@ -95,8 +96,12 @@ fun GoalEditor(
     goalId: String,
     onClose: () -> Unit,
     onSaved: (String) -> Unit,
+    prefill: InboxDraft? = null,
 ) {
-    val viewModel = koinViewModel<GoalEditorViewModel>(key = "goal-editor-$goalId") { parametersOf(goalId) }
+    val viewModel =
+        koinViewModel<GoalEditorViewModel>(key = "goal-editor-$goalId-${prefill?.requestId.orEmpty()}") {
+            parametersOf(*listOfNotNull(goalId, prefill).toTypedArray())
+        }
     val loaded by viewModel.form.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     val form = loaded ?: return

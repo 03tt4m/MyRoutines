@@ -38,27 +38,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.LabelColorPicker
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.tasks.domain.Label
-import it.matteopinna.myroutines.feature.tasks.domain.Project
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
-import it.matteopinna.myroutines.feature.tasks.domain.nextOpen
-import it.matteopinna.myroutines.feature.tasks.presentation.common.ColorPicker
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.LinkPicker
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.MoreMenu
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.PrioritySelector
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.TagsEditor
-import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
-import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
-import it.matteopinna.myroutines.feature.tasks.presentation.tasks.ParentCompletionDialog
-import it.matteopinna.myroutines.feature.tasks.presentation.tasks.StateReasonDialog
-import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.cancel
 import it.matteopinna.myroutines.feature.projects.resources.close
@@ -81,6 +65,23 @@ import it.matteopinna.myroutines.feature.projects.resources.project_sections_aft
 import it.matteopinna.myroutines.feature.projects.resources.project_start
 import it.matteopinna.myroutines.feature.projects.resources.template_save
 import it.matteopinna.myroutines.feature.projects.resources.template_save_project_hint
+import it.matteopinna.myroutines.feature.tasks.domain.Label
+import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.domain.nextOpen
+import it.matteopinna.myroutines.feature.tasks.presentation.common.ColorPicker
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.LinkPicker
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.MoreMenu
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.PrioritySelector
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.TagsEditor
+import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.ParentCompletionDialog
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.StateReasonDialog
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -97,8 +98,12 @@ internal fun ProjectEditor(
     onOpenProject: (String) -> Unit,
     onOpenTask: (String) -> Unit,
     links: ProjectLinks,
+    prefill: InboxDraft? = null,
 ) {
-    val viewModel = koinViewModel<ProjectEditorViewModel>(key = "project-$projectId") { parametersOf(projectId) }
+    val viewModel =
+        koinViewModel<ProjectEditorViewModel>(key = "project-$projectId-${prefill?.requestId.orEmpty()}") {
+            parametersOf(*listOfNotNull(projectId, prefill).toTypedArray())
+        }
     val loaded by viewModel.draft.collectAsStateWithLifecycle()
     val stored by viewModel.stored.collectAsStateWithLifecycle()
     val tasks by viewModel.projectTasks.collectAsStateWithLifecycle()
