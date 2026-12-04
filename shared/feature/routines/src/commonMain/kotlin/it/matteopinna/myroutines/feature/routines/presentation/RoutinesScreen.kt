@@ -19,8 +19,10 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.select_hint
@@ -43,12 +45,14 @@ fun RoutinesScreen(
     modifier: Modifier = Modifier,
     openRunId: String? = null,
     onOpenRunHandled: () -> Unit = {},
+    conversion: InboxConversion = InboxConversion(),
 ) {
     val viewModel = koinViewModel<RoutinesViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     // "edit:<id>" (blank id = new routine) or "run:<id>": a String survives configuration changes.
     var selection by rememberSaveable { mutableStateOf<String?>(null) }
+    var inboxDraft by rememberInboxDraft(conversion) { selection = EDIT }
     LaunchedEffect(openRunId) {
         if (openRunId != null) {
             selection = RUN + openRunId
@@ -73,10 +77,18 @@ fun RoutinesScreen(
             }
 
             else -> {
+                val prefill = inboxDraft.takeIf { current == EDIT }
                 RoutineEditor(
                     routineId = current.removePrefix(EDIT),
+                    prefill = prefill,
                     onClose = close,
-                    onSaved = { selection = EDIT + it },
+                    onSaved = {
+                        if (prefill != null) {
+                            inboxDraft = null
+                            conversion.onSaved(prefill, it)
+                        }
+                        selection = EDIT + it
+                    },
                     onHistory = { selection = HISTORY + it },
                     onDuplicated = { selection = EDIT + it },
                 )
@@ -88,7 +100,10 @@ fun RoutinesScreen(
             title = title,
             state = state,
             selectedId = selection?.takeIf { wide && it.startsWith(EDIT) }?.removePrefix(EDIT),
-            onNew = { selection = EDIT },
+            onNew = {
+                inboxDraft = null
+                selection = EDIT
+            },
             onOpen = { selection = EDIT + it.id },
             onStart = { routine, variant -> viewModel.start(routine, variant) { runId -> selection = RUN + runId } },
             onResume = { selection = RUN + it.id },

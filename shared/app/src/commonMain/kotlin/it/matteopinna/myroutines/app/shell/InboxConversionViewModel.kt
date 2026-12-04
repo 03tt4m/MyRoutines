@@ -14,10 +14,12 @@ import it.matteopinna.myroutines.feature.goals.domain.GoalRepository
 import it.matteopinna.myroutines.feature.projects.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
+/** Closes a conversion once the section's editor has saved the new element (the Inbox only prepares the draft). */
 class InboxConversionViewModel(
     private val inbox: InboxRepository,
     private val projects: ProjectRepository,
@@ -28,33 +30,37 @@ class InboxConversionViewModel(
     private val queue = MessageQueue()
     val messages = queue.messages
 
-    /** Segna la voce inbox come convertita e mostra avviso con Annulla. */
+    private val mutableUndone = Channel<Unit>(Channel.UNLIMITED)
+
+    /** A conversion was undone: the capture is back in the Inbox. */
+    val undone: Flow<Unit> = mutableUndone.receiveAsFlow()
+
+    /** Marks the capture as converted and offers Annulla. */
     fun saved(draft: InboxDraft, createdId: String) {
         viewModelScope.launch {
             val outcome = inbox.markConverted(draft.itemId, draft.type, createdId)
             if (outcome is Outcome.Success) {
-                queue.send(
-                    UserMessage(
-                        text = Res.string.inbox_converted,
-                        undo = { undo(draft, createdId) },
-                    ),
-                )
+                queue.send(UserMessage(Res.string.inbox_converted, undo = { undo(draft, createdId) }))
             } else {
                 queue.reportFailure(outcome)
             }
         }
     }
 
-    /** Annulla la conversione: elimina l'elemento creato e riapre la voce in Inbox. */
+    /** Deletes the new element and reopens the capture; if the element stays, so does the conversion. */
     private fun undo(draft: InboxDraft, createdId: String) {
         viewModelScope.launch {
-            when (draft.type) {
-                ConversionType.PROJECT -> projects.delete(createdId)
-                ConversionType.EVENT -> events.delete(createdId)
-                ConversionType.ROUTINE -> routines.delete(createdId)
-                ConversionType.GOAL -> goals.delete(createdId)
-            }
-            inbox.reopen(draft.itemId)
+            val deleted =
+                when (draft.type) {
+                    ConversionType.PROJECT -> projects.delete(createdId)
+                    ConversionType.EVENT -> events.delete(createdId)
+                    ConversionType.ROUTINE -> routines.delete(createdId)
+                    ConversionType.GOAL -> goals.delete(createdId)
+                }
+            if (deleted is Outcome.Failure) return@launch queue.reportFailure(deleted)
+            val reopened = inbox.reopen(draft.itemId)
+            if (reopened is Outcome.Failure) return@launch queue.reportFailure(reopened)
+            mutableUndone.send(Unit)
         }
     }
 }

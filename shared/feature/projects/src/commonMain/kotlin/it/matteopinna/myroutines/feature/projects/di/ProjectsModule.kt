@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.projects.di
 
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.feature.projects.data.ProjectEvents
 import it.matteopinna.myroutines.feature.projects.data.SqlProjectDetailsRepository
@@ -9,8 +10,8 @@ import it.matteopinna.myroutines.feature.projects.domain.ProjectRepository
 import it.matteopinna.myroutines.feature.projects.presentation.ProjectEditorViewModel
 import it.matteopinna.myroutines.feature.projects.presentation.ProjectsViewModel
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
 import it.matteopinna.myroutines.feature.tasks.domain.MilestoneSource
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateStore
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
 import org.koin.core.module.dsl.viewModel
@@ -30,9 +31,9 @@ val projectsModule =
         single { SqlProjectRepository(get(), get(), get(), get(), get(), get(), get(), get()) }
         single<ProjectRepository> { get<SqlProjectRepository>() }
         viewModelOf(::ProjectsViewModel)
-        viewModel<ProjectEditorViewModel> { (projectId: String) ->
+        viewModel<ProjectEditorViewModel> { params ->
             ProjectEditorViewModel(
-                projectId,
+                params.get<String>(),
                 get(),
                 get(),
                 get(),
@@ -43,6 +44,7 @@ val projectsModule =
                 get(),
                 get(),
                 get(),
+                params.getOrNull<InboxDraft>(),
             )
         }
     }

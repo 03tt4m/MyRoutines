@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.goals.di
 
 import it.matteopinna.myroutines.core.goals.GoalSignals
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.feature.goals.data.GoalSync
 import it.matteopinna.myroutines.feature.goals.data.GoalTaskSignals
 import it.matteopinna.myroutines.feature.goals.data.SqlGoalRepository
@@ -22,5 +23,7 @@ val goalsModule =
         single<GoalDashboardStore> { StoreGoalDashboard(get()) }
         viewModelOf(::GoalsViewModel)
         viewModel { (goalId: String) -> GoalDetailViewModel(goalId, get(), get(), get()) }
-        viewModel { (goalId: String) -> GoalEditorViewModel(goalId, get(), get()) }
+        viewModel { params ->
+            GoalEditorViewModel(params.get<String>(), get(), get(), params.getOrNull<InboxDraft>())
+        }
     }

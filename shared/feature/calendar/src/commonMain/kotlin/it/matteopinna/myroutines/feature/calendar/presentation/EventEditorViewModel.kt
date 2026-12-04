@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.project.ProjectCalendarProject
@@ -68,6 +69,7 @@ import kotlin.time.Duration.Companion.hours
 
 private const val STOP_TIMEOUT_MS = 5_000L
 private const val CONFLICT_DEBOUNCE_MS = 150L
+private const val DEFAULT_START_HOUR = 9
 
 /**
  * One event. A new event starts at [newStart] (ISO date-time); an existing one opens on the occurrence
@@ -87,6 +89,7 @@ class EventEditorViewModel(
     reminderSettings: ReminderSettings,
     private val projectLinks: ProjectCalendarLinkRepository,
     conflictConfirmationSettings: ConflictConfirmationSettings,
+    private val prefill: InboxDraft? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     private val finder = ConflictFinder(events, feed, planner)
@@ -119,7 +122,7 @@ class EventEditorViewModel(
             SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
             emptyList(),
         )
-    private val mutableProjectId = MutableStateFlow<String?>(null)
+    private val mutableProjectId = MutableStateFlow(prefill?.projectId)
     val projectId: StateFlow<String?> = mutableProjectId
 
     val tasks: StateFlow<List<TaskTarget>> =
@@ -153,7 +156,7 @@ class EventEditorViewModel(
             }
             mutableDraft.value =
                 if (isNew) {
-                    newEvent(newStart.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse))
+                    newEvent(newStart.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse) ?: prefill?.start())
                 } else {
                     stored?.atOccurrence(occurrenceDay)
                 }
@@ -175,17 +178,24 @@ class EventEditorViewModel(
 
     private fun newEvent(start: LocalDateTime?): CalendarEvent {
         val zone = TimeZone.currentSystemDefault()
-        val begin = start ?: LocalDateTime(today, LocalTime(9, 0))
+        val begin = start ?: LocalDateTime(today, LocalTime(DEFAULT_START_HOUR, 0))
         val end = begin.toInstant(zone).plus(1.hours).toLocalDateTime(zone)
         return CalendarEvent(
             id = "",
-            title = "",
+            title = prefill?.title.orEmpty(),
+            notes = prefill?.notes.orEmpty(),
             startDate = begin.date,
             startTime = begin.time,
             endDate = end.date,
             endTime = end.time,
             timeZone = zone,
         )
+    }
+
+    /** The recognised day and time of a suggestion; a missing half takes the default of a new event. */
+    private fun InboxDraft.start(): LocalDateTime? {
+        if (date == null && time == null) return null
+        return LocalDateTime(date ?: today, time ?: LocalTime(DEFAULT_START_HOUR, 0))
     }
 
     /** Shows a series at the tapped occurrence, keeping its length. */
@@ -235,7 +245,7 @@ class EventEditorViewModel(
     ) = update { it.copy(taskId = task?.id, title = it.title.ifBlank { task?.title.orEmpty() }) }
 
     /** [scope] matters only for an occurrence of a series. */
-    fun save(scope: EditScope, onSaved: () -> Unit) {
+    fun save(scope: EditScope, onSaved: (String) -> Unit) {
         val current = mutableDraft.value ?: return
         viewModelScope.launch {
             val outcome =
@@ -278,7 +288,7 @@ class EventEditorViewModel(
                             queue.reportFailure(
                                 reminderRepository.replace(target, reminders.value.map { it.fitTo(timed) }),
                             )
-                            onSaved()
+                            onSaved(outcome.value)
                         }
                     }
                 }

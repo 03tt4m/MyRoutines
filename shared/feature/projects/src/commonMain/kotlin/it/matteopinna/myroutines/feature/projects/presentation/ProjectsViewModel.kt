@@ -4,27 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.project.ProjectCalendarLink
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
-import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
-import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
-import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
-import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
-import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
-import it.matteopinna.myroutines.feature.tasks.domain.Label
-import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
-import it.matteopinna.myroutines.feature.tasks.domain.Project
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
-import it.matteopinna.myroutines.feature.tasks.domain.Task
-import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
-import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
-import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
-import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEntry
@@ -41,9 +27,6 @@ import it.matteopinna.myroutines.feature.projects.domain.parentCandidates
 import it.matteopinna.myroutines.feature.projects.domain.projectOverview
 import it.matteopinna.myroutines.feature.projects.domain.projectWeeks
 import it.matteopinna.myroutines.feature.projects.domain.titleFromUrl
-import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomValues
-import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
-import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.docs_error_url
 import it.matteopinna.myroutines.feature.projects.resources.docs_open_error
@@ -54,6 +37,24 @@ import it.matteopinna.myroutines.feature.projects.resources.project_error_parent
 import it.matteopinna.myroutines.feature.projects.resources.template_error
 import it.matteopinna.myroutines.feature.projects.resources.template_error_name
 import it.matteopinna.myroutines.feature.projects.resources.template_saved
+import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
+import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
+import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
+import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
+import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
+import it.matteopinna.myroutines.feature.tasks.domain.Label
+import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
+import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
+import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
+import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
+import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
+import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
+import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomValues
+import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -129,6 +130,7 @@ class ProjectEditorViewModel(
     private val templates: TemplateRepository,
     private val calendarLinks: ProjectCalendarLinkRepository,
     private val parentCompletion: ParentCompletionSettings,
+    private val prefill: InboxDraft? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -209,7 +211,12 @@ class ProjectEditorViewModel(
 
     init {
         viewModelScope.launch {
-            mutableDraft.value = if (isNew) Project(id = "", name = "") else projects.observe(projectId).first()
+            mutableDraft.value =
+                if (isNew) {
+                    Project(id = "", name = prefill?.title.orEmpty(), notes = prefill?.notes.orEmpty())
+                } else {
+                    projects.observe(projectId).first()
+                }
         }
     }
 

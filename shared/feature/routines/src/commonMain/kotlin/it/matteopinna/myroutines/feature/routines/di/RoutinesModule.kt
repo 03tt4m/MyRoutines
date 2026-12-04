@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.routines.di
 
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.feature.routines.data.PlannerRoutineSignals
 import it.matteopinna.myroutines.feature.routines.data.RoutinePayloads
@@ -26,7 +27,9 @@ val routinesModule =
         single { RoutineReminderSource(get(), get(), get()) } bind ReminderSource::class
         single<RoutineSignals> { PlannerRoutineSignals(get(), get(), get()) }
         viewModelOf(::RoutinesViewModel)
-        viewModel { (routineId: String) -> RoutineEditorViewModel(routineId, get(), get(), get()) }
+        viewModel { params ->
+            RoutineEditorViewModel(params.get<String>(), get(), get(), get(), params.getOrNull<InboxDraft>())
+        }
         viewModel { (runId: String) -> RunViewModel(runId, get(), get(), get()) }
         viewModel { (routineId: String) -> RoutineHistoryViewModel(routineId, get(), get(), get()) }
     }

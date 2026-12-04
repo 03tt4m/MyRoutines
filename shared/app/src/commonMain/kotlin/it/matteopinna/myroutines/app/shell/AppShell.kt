@@ -56,7 +56,10 @@ import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
 import it.matteopinna.myroutines.app.windows.ShortcutAction
 import it.matteopinna.myroutines.core.inbox.ConversionType
 import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.designsystem.component.InboxConversion
+import it.matteopinna.myroutines.designsystem.component.InboxDraftSaver
 import it.matteopinna.myroutines.designsystem.component.LocalSnackbarHostState
+import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.feature.search.domain.SearchKind
@@ -102,13 +105,15 @@ internal fun AppShell(
     var pendingTimerTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRunId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingProjectFilter by rememberSaveable { mutableStateOf<String?>(null) }
-    var pendingDraft by rememberSaveable { mutableStateOf<InboxDraft?>(null) }
+    var pendingDraft by rememberSaveable(stateSaver = InboxDraftSaver) { mutableStateOf<InboxDraft?>(null) }
     var focusRequested by remember { mutableStateOf(false) }
     // Focus hides navigation so only the running session is on screen (spec §6 Focus mode).
     var focusing by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val syncViewModel = koinViewModel<SyncViewModel>()
     val syncStatus by syncViewModel.status.collectAsStateWithLifecycle()
+    val conversions = koinViewModel<InboxConversionViewModel>()
+    LaunchedEffect(conversions) { conversions.undone.collect { navigate(Destination.INBOX) } }
 
     NotificationLinksHandler(
         onOpenTask = { id ->
@@ -164,7 +169,12 @@ internal fun AppShell(
                     ConversionType.GOAL -> navigate(Destination.GOALS)
                 }
             },
-            draft = pendingDraft,
+            conversion =
+                InboxConversion(
+                    pending = pendingDraft,
+                    onTaken = { pendingDraft = null },
+                    onSaved = conversions::saved,
+                ),
             modifier = modifier,
         )
     }
@@ -207,6 +217,7 @@ internal fun AppShell(
             SessionExpiredBanner()
         }
         QuickCaptureMessages()
+        ShowMessages(conversions.messages)
         if (capturing) QuickCaptureDialog(onDismiss = { capturing = false })
         if (showingShortcuts) ShortcutsDialog(onDismiss = { showingShortcuts = false })
         if (searching) {

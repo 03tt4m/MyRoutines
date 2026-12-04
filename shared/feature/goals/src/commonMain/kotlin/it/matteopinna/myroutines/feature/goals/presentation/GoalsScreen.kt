@@ -38,9 +38,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
@@ -64,11 +66,17 @@ private const val NEW = ""
 fun GoalsScreen(
     title: String,
     modifier: Modifier = Modifier,
+    conversion: InboxConversion = InboxConversion(),
 ) {
     val viewModel = koinViewModel<GoalsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf(false) }
+    var inboxDraft by
+        rememberInboxDraft(conversion) {
+            selected = NEW
+            editing = true
+        }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= LayoutWidths.wideFrom
@@ -80,6 +88,7 @@ fun GoalsScreen(
                 state = state,
                 selectedId = current.takeIf { wide },
                 onNew = {
+                    inboxDraft = null
                     selected = NEW
                     editing = true
                 },
@@ -92,13 +101,19 @@ fun GoalsScreen(
         }
         val detail: @Composable (String) -> Unit = { id ->
             if (editing || id == NEW) {
+                val prefill = inboxDraft.takeIf { id == NEW }
                 GoalEditor(
                     goalId = id,
+                    prefill = prefill,
                     onClose = {
                         editing = false
                         if (id == NEW) selected = null
                     },
                     onSaved = {
+                        if (prefill != null) {
+                            inboxDraft = null
+                            conversion.onSaved(prefill, it)
+                        }
                         selected = it
                         editing = false
                     },
