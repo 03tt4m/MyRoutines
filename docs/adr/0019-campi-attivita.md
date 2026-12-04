@@ -1,6 +1,6 @@
 # ADR 0019: Campi mancanti delle attività
 
-Stato: proposto (da approvare da Matteo)
+Stato: accettato da Matteo il 2026-12-04, con due precisazioni (stime e compatibilità, qui sotto). "Data più anticipata" (earliest) e stime effettiva e rimanente restano fuori e vanno in un ADR successivo.
 
 ## Contesto
 
@@ -45,6 +45,7 @@ val difficulty: Int? = null,
 Validazione su `TaskDetails`:
 - `startDate <= dueDate` (motivo `END_BEFORE_START`)
 - `estimateMinMinutes <= estimateMaxMinutes` quando entrambi presenti
+- regola delle stime: `estimateMinutes` (stima fissa) ha la precedenza; minimo e massimo valgono solo quando `estimateMinutes` è vuoto, e il Planner usa la loro media. L'editor presenta un solo blocco "Stima" con due modalità, fissa o intervallo, così i tre campi non convivono valorizzati insieme
 - stime maggiori di zero
 - `difficulty` in 1..5 quando presente
 
@@ -77,7 +78,7 @@ Filtri liste: "Opportunistiche", "Non ancora iniziate", "Difficoltà N".
 ## Conseguenze
 
 - Nuova migrazione (33 → 34) e nuova versione del payload di sync delle attività (7 → 8)
-- Versioni vecchie dell'app ignorano i campi nuovi (da dichiarare nell'ADR)
+- Compatibilità dichiarata: le versioni vecchie dell'app ignorano i campi nuovi e, se ricaricano la riga nel cloud, la mandano senza; una nuova installazione che scarica quella riga non li avrà. Prima di usare i campi si aggiornano tutti i dispositivi. In B5 si verifica che il pull dei payload v<8 assegni i default e che `ignoreUnknownKeys` sia attivo dove si decodifica
 - Manuale §4.1 e §4.4; frammento `changelog.d/aggiunto-campi-attivita.md`; QA-manuale
 - Nessuna migrazione dei dati esistenti: i campi sono nulli/default per le attività già create
 

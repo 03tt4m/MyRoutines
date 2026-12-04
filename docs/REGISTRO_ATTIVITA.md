@@ -4,6 +4,8 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-04 23:20 (Europe/Rome), Claude:** ADR 0019 (campi delle attività) accettato da Matteo con due precisazioni: regola delle stime (fissa o intervallo) e compatibilità con le versioni vecchie. Aggiornati ADR 0019, PIANO.md (B5 sbloccato, dopo R6) e STATO.md. Solo documenti: `git diff --check`. Nessuna prova manuale. Follow-up: B5 dopo R6.
+
 - **2026-12-04 23:14 (Europe/Rome), Claude:** R4, `shared/app` alleggerito, branch `r4-shared-app`, #185. Le pagine delle Impostazioni si registrano dai moduli (`SettingsPage` in `shared/designsystem`; tasks, calendar, notifications e sync in Koin) e `SettingsHub` passa da 832 a 181 righe. Luoghi e checklist libere (schermate, ViewModel, testi, binding) spostati in `feature/tasks` con 2 test nuovi; Cestino e conversione dall'Inbox restano in `app` perché toccano più feature (ADR 0002 aggiornato). Nessuna modifica a schema, sync o backup. `./gradlew spotlessApply desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable --max-workers=2`: verde, 851 test, 0 falliti. Da provare a mano: QA-manuale §5.2 (voce R4) e §4.12.
 
 - **2026-12-04 23:01 (Europe/Rome), Claude:** R3 concluso. I blocchi `RecurrenceDialog`, `AppShell` e `GoalEditor` (qui sotto chiamati PR 5-7) escono insieme nella #184, su richiesta di unire in una volta sola. Solo documenti rispetto al codice già verificato: `git diff --check`.
