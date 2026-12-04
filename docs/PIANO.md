@@ -14,7 +14,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 2 | R1: test dei ViewModel e confini tra moduli | 3 | [x] (2026-12-04, Claude, #176-#178) |
 | 3 | R2: chiusura di B4 | 1-2 | [x] (2026-12-04, Claude, #179) |
 | 4 | R3: divisione di ViewModel e composable grandi | 4-5 | [x] (2026-12-04, Claude, #180-#184) |
-| 5 | B5: campi mancanti delle attività | 1 o più | [x] (2026-12-05, Claude, PR B5) |
+| 5 | B5: campi mancanti delle attività | 1 o più | [x] (2026-12-05, Claude, #189) |
 | 6 | R4: alleggerire `shared/app` | 1 | [x] (2026-12-04, Claude, #185) |
 | 7 | R6: orologio e fuso iniettati | 2 | [x] (2026-12-04, Claude, #187, #188) |
 | 8 | R5: divisione di `feature/tasks`, solo se R2 non basta | 2-3 | [ ] |
@@ -101,7 +101,7 @@ Qui l'obiettivo di ciascuna; istruzioni, criteri di accettazione ed effetti coll
 
 #### B5 Campi mancanti delle attività
 
-**Stato:** [x] (2026-12-05, Claude, PR B5), secondo l'[ADR 0019](adr/0019-campi-attivita.md).
+**Stato:** [x] (2026-12-05, Claude, #189), secondo l'[ADR 0019](adr/0019-campi-attivita.md).
 
 Le attività hanno data di inizio, data preferita, stima minima e massima, contrassegno "opportunistica", difficoltà facoltativa. Istruzioni: [piano/B5-campi-attivita.md](piano/B5-campi-attivita.md) (il passo 0, l'ADR, è fatto e accettato).
 
