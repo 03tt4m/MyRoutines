@@ -152,6 +152,14 @@ internal fun AppShell(
                 navigate(Destination.TASKS)
             },
             onPendingProjectHandled = { pendingProjectFilter = null },
+            onConvert = { draft ->
+                when (draft.type) {
+                    it.matteopinna.myroutines.core.inbox.ConversionType.PROJECT -> navigate(Destination.PROJECTS)
+                    it.matteopinna.myroutines.core.inbox.ConversionType.EVENT -> navigate(Destination.CALENDAR)
+                    it.matteopinna.myroutines.core.inbox.ConversionType.ROUTINE -> navigate(Destination.ROUTINES)
+                    it.matteopinna.myroutines.core.inbox.ConversionType.GOAL -> navigate(Destination.GOALS)
+                }
+            },
             modifier = modifier,
         )
     }

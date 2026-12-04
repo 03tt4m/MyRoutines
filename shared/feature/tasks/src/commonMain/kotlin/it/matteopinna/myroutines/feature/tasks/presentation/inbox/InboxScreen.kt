@@ -14,8 +14,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,11 +26,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.inbox.ConversionType
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
@@ -49,6 +57,7 @@ fun InboxScreen(
     title: String,
     emptyText: String,
     onOpenTask: (String) -> Unit,
+    onConvert: (InboxDraft) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel = koinViewModel<InboxViewModel>()
@@ -60,6 +69,9 @@ fun InboxScreen(
     LaunchedEffect(viewModel) {
         viewModel.openTaskEvents.collect { taskId ->
             onOpenTask(taskId)
+        }
+        viewModel.conversionEvents.collect { draft ->
+            onConvert(draft)
         }
     }
 
@@ -94,7 +106,7 @@ fun InboxScreen(
                 items(current, key = { it.id }) { item ->
                     InboxRow(
                         item = item,
-                        onConvert = { viewModel.convertToTask(item) },
+                        onConvert = onConvert,
                         onDelete = { viewModel.delete(item) },
                         modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
                     )
@@ -105,7 +117,14 @@ fun InboxScreen(
 }
 
 @Composable
-private fun InboxRow(item: InboxItem, onConvert: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+private fun InboxRow(
+    item: InboxItem,
+    onConvert: (InboxDraft) -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+
     Row(
         modifier =
             modifier
@@ -120,15 +139,32 @@ private fun InboxRow(item: InboxItem, onConvert: () -> Unit, onDelete: () -> Uni
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f).padding(vertical = 8.dp),
         )
-        IconButton(onClick = onConvert) {
+        IconButton(onClick = { menuOpen = true }) {
             Icon(
-                Icons.Rounded.CheckCircle,
+                Icons.Filled.Add,
                 contentDescription = stringResource(Res.string.inbox_to_task),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
         IconButton(onClick = onDelete) {
             Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.inbox_delete))
+        }
+
+        DropdownMenu(
+            expanded = menuOpen,
+            onDismissRequest = { menuOpen = false },
+        ) {
+            ConversionType.values().forEach { type ->
+                DropdownMenuItem(
+                    onClick = {
+                        menuOpen = false
+                        onConvert(InboxDraft.of(item.id, type, item.rawText))
+                    },
+                    text = {
+                        Text(text = type.name.lowercase().capitalize())
+                    },
+                )
+            }
         }
     }
 }

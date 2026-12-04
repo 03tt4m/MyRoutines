@@ -29,6 +29,7 @@ import it.matteopinna.myroutines.feature.goals.presentation.TodayGoals
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
 import it.matteopinna.myroutines.feature.projects.presentation.ProjectsScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
@@ -59,6 +60,7 @@ internal fun DestinationContent(
     pendingProjectFilter: String?,
     onOpenProjectTasks: (String) -> Unit,
     onPendingProjectHandled: () -> Unit,
+    onConvert: (InboxDraft) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(destination.label)
@@ -84,6 +86,10 @@ internal fun DestinationContent(
                 title = title,
                 emptyText = stringResource(Res.string.empty_inbox),
                 onOpenTask = onOpenTask,
+                onConvert = { draft ->
+                    // Navigation to the target editor is handled by the shell via pendingDraft.
+                    onConvert(draft)
+                },
                 modifier = modifier,
             )
         }
