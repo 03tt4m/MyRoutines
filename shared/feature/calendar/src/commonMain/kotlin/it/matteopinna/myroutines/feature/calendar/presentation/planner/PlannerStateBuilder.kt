@@ -23,12 +23,10 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.UpcomingDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.minuteOfDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
-import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
-import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
