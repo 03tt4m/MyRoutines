@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-04 22:56 (Europe/Rome), Claude: R3 PR 7, diviso `GoalEditor`; manca il comando completo.
+Aggiornato: 2026-12-04 22:56 (Europe/Rome), Claude: R3 PR 7, diviso `GoalEditor`.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -21,7 +21,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 ## In corso
 
 - **Chi e dove:** Claude, branch `claude/project-thread-eo8rvq`, R3.
-- **Prossimo punto:** R3, comando completo per `GoalEditor` e chiusura del passo.
+- **Prossimo punto:** R3, chiusura del passo dopo il merge dell'ultima PR.
 - **Passaggio di consegne:** la vecchia bozza non tracciata del test del timer è stata sostituita dal test vero; è conservata nel clone di Matteo accanto a esso come `TimerViewModelTest.kt.bozza`, non compilata e fuori dal repository. Si può cancellare quando Matteo vuole.
 
 ## In attesa di Matteo
