@@ -73,5 +73,7 @@
     <!-- System notifications -->
     <string name="channel_reminders">Promemoria</string>
     <string name="channel_reminders_quiet">Promemoria senza suono</string>
+    <string name="settings_reminders_keywords">promemoria notifiche avvisi ore di silenzio non disturbare rinvio sveglia allarme</string>
+    <string name="settings_group_reminders">Promemoria, suoni e ore di silenzio.</string>
 </resources>
 

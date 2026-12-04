@@ -617,5 +617,14 @@
     <string name="state_history_title">Storico degli stati</string>
     <string name="state_history_change">%1$s → %2$s</string>
     <string name="state_history_reason">Motivo: %1$s</string>
+    <string name="settings_overdue">Attività in ritardo</string>
+    <string name="settings_overdue_keywords">ritardo scadenza scadute in ritardo spostare riprogrammare rimandare attività</string>
+    <string name="settings_group_tasks">Attività in ritardo e come gestirle.</string>
+    <string name="settings_labels">Categorie e tag</string>
+    <string name="settings_labels_keywords">etichette categorie tag colori</string>
+    <string name="settings_group_labels">Categorie e tag per organizzare.</string>
+    <string name="settings_templates">Modelli e campi</string>
+    <string name="settings_templates_keywords">modelli template campi personalizzati formula calcolato scelta voto attività progetti</string>
+    <string name="settings_group_templates">Modelli di attività e progetti, campi su misura.</string>
 </resources>
 

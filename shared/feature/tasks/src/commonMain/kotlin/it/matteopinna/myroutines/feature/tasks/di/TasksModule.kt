@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.di
 
 import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.database.PlaceRepository
+import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.data.ReminderCopier
@@ -35,8 +36,11 @@ import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCapture
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditorViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.settings.LabelsSettingsPage
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompletionSettingsViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.settings.TaskBehaviourSettingsPage
+import it.matteopinna.myroutines.feature.tasks.presentation.settings.TemplatesSettingsPage
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplatesViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayViewModel
@@ -49,6 +53,9 @@ import org.koin.dsl.module
 
 val tasksModule =
     module {
+        single { TaskBehaviourSettingsPage() } bind SettingsPage::class
+        single { LabelsSettingsPage() } bind SettingsPage::class
+        single { TemplatesSettingsPage() } bind SettingsPage::class
         single<InboxRepository> { SqlInboxRepository(get(), get(), get(), get(), get()) }
         single { TaskRecurrences(get(), get(), get(), get(), get()) }
         single<ReminderCopier> { RepositoryReminderCopier(get()) }

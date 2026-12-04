@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.sync.di
 
 import it.matteopinna.myroutines.database.DeviceIdentity
 import it.matteopinna.myroutines.database.backup.BackupService
+import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.sync.auth.FirebaseAuth
 import it.matteopinna.myroutines.sync.auth.SessionTokens
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
@@ -17,6 +18,7 @@ import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncEngine
 import it.matteopinna.myroutines.sync.presentation.CalendarAccountViewModel
 import it.matteopinna.myroutines.sync.presentation.DriveBackupViewModel
+import it.matteopinna.myroutines.sync.presentation.GoogleCalendarSettingsPage
 import it.matteopinna.myroutines.sync.presentation.GoogleCopyViewModel
 import it.matteopinna.myroutines.sync.presentation.SyncViewModel
 import it.matteopinna.myroutines.sync.remote.CloudStore
@@ -40,6 +42,7 @@ import org.koin.dsl.module
  */
 val syncModule =
     module {
+        single { GoogleCalendarSettingsPage() } bind SettingsPage::class
         single { SyncConfig.fromBuild() }
         single { createHttpClient() }
         single(named(REALTIME_HTTP)) { createRealtimeHttpClient() }

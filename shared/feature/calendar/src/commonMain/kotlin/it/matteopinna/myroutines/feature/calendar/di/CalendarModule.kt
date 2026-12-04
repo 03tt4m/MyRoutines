@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.di
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
+import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.feature.calendar.data.CalendarRuleContextProvider
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.data.EventReminderSource
@@ -26,7 +27,9 @@ import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewMo
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsPage
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsPage
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsViewModel
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
 import org.koin.core.module.dsl.viewModel
@@ -37,6 +40,8 @@ import org.koin.dsl.module
 
 val calendarModule =
     module {
+        single { PlannerSettingsPage() } bind SettingsPage::class
+        single { ConflictConfirmationSettingsPage() } bind SettingsPage::class
         single { SqlEventRepository(get(), get(), get(), get(), get(), get()) }
         single<EventRepository> { get<SqlEventRepository>() }
         single<GoogleEventImportRepository> { get<SqlEventRepository>() }
