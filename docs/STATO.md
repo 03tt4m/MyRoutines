@@ -1,14 +1,14 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-04 22:03 (Europe/Rome), Claude: B6, conversione dall'Inbox verso gli altri tipi (branch `claude/project-thread-77adxw`). Codice incluso: `main` a `6be2a30`, PR fino alla #172, più questa PR. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
+Aggiornato: 2026-12-04 22:07 (Europe/Rome), Claude: B6 integrato (#173) e stato di T7 corretto. Codice incluso: `main` a `1a78228`, PR fino alla #173. Ultima pre-release pubblicata: `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Database: versione 33 (ultima migrazione `32.sqm`). Vedi `docs/release.md`.
 
 Questo file descrive il prodotto e le verifiche su `main` più il lavoro in corso, e si aggiorna nella stessa PR di ogni lavoro (REGOLE.md §7). Le attività concluse, con autore, data e ora, sono in `docs/REGISTRO_ATTIVITA.md`; le prossime cose da fare in `docs/PIANO.md`.
 
 ## In corso
 
-- **Chi e dove:** Claude su `claude/project-thread-77adxw`, B6 (T3), completo con test; PR in attesa del merge di Matteo.
-- **Prossimo punto:** da scegliere con Matteo (B5 richiede prima l'approvazione dell'ADR 0019).
-- **Passaggio di consegne:** le prove manuali di B6 sono in QA-manuale §3.2. Nel clone locale restano, fuori da questa PR, un commit non pubblicato su `claude/project-thread-vtnxah` (`a443ca5`, stato di T7 in PIANO.md) e la bozza non tracciata `TimerViewModelTest.kt`, che non supera `spotlessApply`.
+- **Chi e dove:** nessun lavoro sul codice in corso.
+- **Prossimo punto:** riallineamento dei documenti, in un thread nuovo.
+- **Passaggio di consegne:** le prove manuali di B6 sono in QA-manuale §3.2. T7 è parziale (PIANO.md): la bozza `TimerViewModelTest.kt` è solo nel clone locale, non tracciata, e finché resta lì fa fallire `spotlessApply` e `spotlessCheck`.
 
 ## Fatto (su main)
 
@@ -85,7 +85,7 @@ Questo file descrive il prodotto e le verifiche su `main` più il lavoro in cors
 | - | Cestino (ADR 0014): vista in Impostazioni, Ripristina, Elimina definitivamente e Svuota cestino, conservazione 30 giorni, marcatore sincronizzato `purged_row` | #146 | 33 |
 | - | Backup su Google Drive (ADR 0015): scope `drive.file` per dispositivo, Salva ora, copia automatica, ultime 10 copie, ripristino da Drive | #147 | 33 |
 | - | Attività, rifiniture (A1-A5): dall'Inbox si apre l'attività da completare, stile del punteggio del Planner, conversione tra sottoattività e attività, completamento del padre configurabile, motivo del cambio stato | #149-#153 | 33 |
-| - | Inbox, Trasforma in (B6, spec §2): attività, progetto, evento, routine e obiettivo con il modulo precompilato, conversione solo al salvataggio con Annulla, suggerimenti locali di giorno, ora e progetto. Nessuna migrazione | #172 e la PR di B6 | 33 |
+| - | Inbox, Trasforma in (B6, spec §2): attività, progetto, evento, routine e obiettivo con il modulo precompilato, conversione solo al salvataggio con Annulla, suggerimenti locali di giorno, ora e progetto. Nessuna migrazione | #172, #173 | 33 |
 | - | Android e sync (A6-A7): riquadri Sincronizza e Attività, sync in background solo Wi-Fi | #154, #155 | 33 |
 | - | Tema programmato (A8) e correzione dei test del calendario (A9) | #156, #157 | 33 |
 | - | B3 parte 1: durata abituale suggerita nell'editor (`TaskDurationLearner`) e "Proponi il piano ogni mattina" in Impostazioni > Planner, con test (T0.6). ADR 0018 accettato | #158, #159, #164 | 33 |

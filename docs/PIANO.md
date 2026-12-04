@@ -217,7 +217,7 @@ Motivo per farla, quando servirà: Dopo `0.2.0-alpha.2` sono arrivati Cestino, b
 
 **Direttive di esecuzione:** [piano/B6-inbox-altri-tipi.md](piano/B6-inbox-altri-tipi.md). Verificato sul codice di `main` il 2026-12-03.
 
-**Stato:** [x] (2026-12-04 21:59, Claude, branch `claude/project-thread-77adxw`): editor precompilati, suggerimenti locali, test e documenti; corretti i difetti del core integrato con la #172. Prove manuali in QA-manuale §3.2.
+**Stato:** [x] (2026-12-04 21:59, Claude, #173): editor precompilati, suggerimenti locali, test e documenti; corretti i difetti del core integrato con la #172. Prove manuali in QA-manuale §3.2.
 
 
 **Obiettivo.** Da una voce dell'Inbox, "Trasforma in" offre Attività, Progetto, Evento, Routine, Obiettivo. Ogni tipo apre il proprio editor precompilato col testo, e `inbox_item.converted_type` registra il tipo scelto.
@@ -321,16 +321,16 @@ Fermati per l'approvazione. Matteo deve abilitare la Tasks API nel progetto Goog
 
 **Direttive di esecuzione:** seconda parte di [piano/B7-registro-e-debito.md](piano/B7-registro-e-debito.md).
 
-**Stato:** [ ] da fare
+**Stato:** [ ] parzialmente fatto (2026-12-04 22:07, Claude): restano i passi 1-4
 
 
 **Obiettivo.** Test e struttura per i ViewModel più grandi, senza cambiare comportamento.
 
 **Passi.**
-1. Test di `TimerViewModel` (`shared/feature/timer/.../presentation/TimerViewModel.kt`) con i fake dei repository, sul modello di `RunViewModelTest` nelle routine: avvio, pausa, ripresa, fine, timer dimenticato.
-2. Test di `TasksViewModel` per i casi principali (filtri, selezione, azioni in blocco, viste salvate).
-3. Dividi `TasksViewModel.kt` (585 righe) in tre classi con responsabilità separate: filtri e viste, selezione, azioni in blocco (esistono già `TaskBatchRunner.kt` e `TaskSelectionBar.kt`: riusa). Non cambiare i comportamenti: i test del punto 2 devono restare verdi prima e dopo.
-4. `GoalEvaluator.kt` (602 righe): estrai un file per tipo di obiettivo solo se i test esistenti restano verdi e non servono nuove astrazioni.
+1. Test di `TimerViewModel` (`shared/feature/timer/.../presentation/TimerViewModel.kt`): **da fare**. Esiste una bozza `TimerViewModelTest.kt` solo nel clone locale di Matteo, non tracciata e non nel repository, con fake dei repository sul modello di `RunViewModelTest`: non supera `spotlessApply` e i test non passano a runtime (`StateFlow.combine` con `UnconfinedTestDispatcher` non emette correttamente). Va riscritto con un approccio diverso (es. `advanceUntilIdle` dopo ogni azione).
+2. Test di `TasksViewModel` per i casi principali (filtri, selezione, azioni in blocco, viste salvate): **non scritto**.
+3. Dividi `TasksViewModel.kt` (585 righe) in tre classi con responsabilità separate: filtri e viste, selezione, azioni in blocco (esistono già `TaskBatchRunner.kt` e `TaskSelectionBar.kt`: riusa). Non cambiare i comportamenti: i test del punto 2 devono restare verdi prima e dopo. **Non fatto**.
+4. `GoalEvaluator.kt` (602 righe): i test esistono (`shared/feature/goals/src/commonTest/.../domain/GoalEvaluatorTest.kt`) e passano; la divisione per tipo di obiettivo **non è fatta**.
 5. Aggiorna la sezione "Debito tecnico" di questo piano togliendo le voci chiuse.
 
 **Verifiche.** `desktopTest` di tasks, timer e goals, `KoinGraphTest`, spotless.
@@ -351,7 +351,7 @@ PIN o biometria (S11, poi Privacy Center e cifratura con ADR), Duplica con nuove
 Voci note, da trattare in T7 o quando si tocca il codice interessato:
 
 - `TasksViewModel.kt` (585 righe): filtri, selezione e azioni in blocco insieme; senza test.
-- `TimerViewModel.kt` (388 righe): senza test.
+- `TimerViewModel.kt` (388 righe): senza test (la bozza locale non passa).
 - `GoalEvaluator.kt` (602 righe): oltre il limite pratico di 600.
 - Due ADR con numero 0005 (non rinumerati, si citano per nome intero).
 
