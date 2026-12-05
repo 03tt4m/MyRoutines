@@ -1,19 +1,5 @@
 package it.matteopinna.myroutines.feature.timer.presentation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -25,20 +11,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
-import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.timer.resources.Res
-import it.matteopinna.myroutines.feature.timer.resources.cancel
-import it.matteopinna.myroutines.feature.timer.resources.conflict_stop_and_start
-import it.matteopinna.myroutines.feature.timer.resources.conflict_text
-import it.matteopinna.myroutines.feature.timer.resources.conflict_title
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-
-private val TWO_PANES_FROM = 1000.dp
 
 /**
  * Timer and Activity Ledger. Wide windows show them side by side; narrow ones stack them.
@@ -85,7 +60,6 @@ fun TimerScreen(
 
     val running = timerState?.active?.isPaused == false
     val now = rememberNow(ticking = running, now = timerViewModel::now)
-    val spacing = AppTheme.spacing
 
     // Focus stays on across Pomodoro phases and closes when no timer is left.
     val noTimer = timerState != null && timerState?.active == null
@@ -136,86 +110,10 @@ fun TimerScreen(
         }
     }
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val twoPanes = maxWidth >= TWO_PANES_FROM
-        if (twoPanes) {
-            Column(Modifier.fillMaxSize().padding(horizontal = spacing.pageHorizontal)) {
-                PageHeader(title = title)
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.sectionGap)) {
-                    Column(
-                        Modifier.weight(1f).widthIn(max = 620.dp).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
-                    ) {
-                        timerPane()
-                        Spacer(Modifier.height(32.dp))
-                    }
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        logPane()
-                        Spacer(Modifier.height(32.dp))
-                    }
-                }
-            }
-        } else {
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = spacing.pageHorizontal),
-                verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
-            ) {
-                PageHeader(title = title)
-                timerPane()
-                logPane()
-                Spacer(Modifier.height(96.dp))
-            }
-        }
-    }
+    TimerLayout(title, timerPane, logPane, modifier)
 
     TimerDialogs(timerState, summary, presetEditing, timerViewModel, onPresetDone = { presetEditing = null })
 
-    val conflict = timerState?.conflict
-    val active = timerState?.active
-    if (conflict != null && active != null) {
-        AlertDialog(
-            onDismissRequest = timerViewModel::dismissConflict,
-            title = { Text(stringResource(Res.string.conflict_title)) },
-            text = { Text(stringResource(Res.string.conflict_text, active.title.ifBlank { conflict.title })) },
-            confirmButton = {
-                TextButton(onClick = { timerViewModel.stopActiveAndStartConflicting() }) {
-                    Text(stringResource(Res.string.conflict_stop_and_start))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = timerViewModel::dismissConflict) { Text(stringResource(Res.string.cancel)) }
-            },
-        )
-    }
-
-    val currentEditing = editing
-    val log = logState
-    if (currentEditing != null && log != null) {
-        ActivityDialog(
-            initial = currentEditing.activity,
-            day = log.day,
-            isToday = log.day == log.today,
-            tasks = log.tasks,
-            now = timerViewModel.now(),
-            onDismiss = { editing = null },
-            onSave = { draft, reason ->
-                val existing = currentEditing.activity
-                if (existing == null) {
-                    logViewModel.add(draft) { editing = null }
-                } else {
-                    logViewModel.correct(existing.id, draft, reason) { editing = null }
-                }
-            },
-            onDelete =
-                currentEditing.activity?.let { existing ->
-                    {
-                        editing = null
-                        logViewModel.delete(existing.id)
-                    }
-                },
-        )
-    }
+    TimerConflictDialog(timerState, timerViewModel)
+    ActivityEditingDialog(editing, logState, timerViewModel, logViewModel) { editing = null }
 }
