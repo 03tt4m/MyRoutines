@@ -21,7 +21,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 7 | R6: orologio e fuso iniettati | 2 | [x] (2026-12-04, Claude, #187, #188) |
 | 8 | R5: divisione di `feature/tasks`, solo se R2 non basta | 2-3 | [ ] |
 | 9 | B2: Google Tasks | 1 | [x] (2026-12-05, Claude, #207) |
-| 10 | B7: registro attività più ricco | 1 | [x] (2026-12-05, Claude, branch `claude/project-thread-qzpdo0`) |
+| 10 | B7: registro attività più ricco | 1 | [x] (2026-12-05, Claude, #208) |
 | 11 | B3 parte 2: Planner con IA | da pianificare | [ ] |
 | - | R7: detekt | 1 | [ ] in attesa dell'ok di Matteo |
 
