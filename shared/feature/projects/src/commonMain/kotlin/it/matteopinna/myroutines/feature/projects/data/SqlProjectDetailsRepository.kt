@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarLink
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.project.ProjectCalendarProject
 import it.matteopinna.myroutines.core.project.ProjectCalendarSource
+import it.matteopinna.myroutines.core.time.MS_PER_MINUTE
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -443,5 +444,3 @@ internal class SqlProjectDetailsRepository(
         const val CALENDAR_EVENT_LINK_TITLE = "Evento del calendario"
     }
 }
-
-private const val MS_PER_MINUTE = 60_000L
