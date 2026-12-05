@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
@@ -41,7 +42,6 @@ import it.matteopinna.myroutines.notifications.data.OverdueNotificationMode
 import it.matteopinna.myroutines.notifications.data.ReminderPreferences
 import it.matteopinna.myroutines.notifications.domain.QuietPeriod
 import it.matteopinna.myroutines.notifications.domain.ReminderLabels
-import it.matteopinna.myroutines.notifications.domain.minuteOfDay
 import it.matteopinna.myroutines.notifications.domain.timeOfDay
 import it.matteopinna.myroutines.notifications.resources.Res
 import it.matteopinna.myroutines.notifications.resources.cancel

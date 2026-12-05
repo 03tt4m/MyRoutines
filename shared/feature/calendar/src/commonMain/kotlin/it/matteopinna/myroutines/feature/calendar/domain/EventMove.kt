@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
+import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -53,5 +54,3 @@ fun CalendarEvent.movedBy(days: Int, minutes: Int): CalendarEvent {
 // Pure wall-clock arithmetic: UTC has no daylight saving gaps to trip over.
 private fun LocalDateTime.shifted(minutes: Int): LocalDateTime =
     (toInstant(TimeZone.UTC) + minutes.minutes).toLocalDateTime(TimeZone.UTC)
-
-private const val MINUTES_PER_DAY = 24 * 60

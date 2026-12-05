@@ -1,6 +1,7 @@
 # Stato del progetto
 
 Aggiornato: 2026-12-05 01:02 (Europe/Rome), Cline: P1.2 del piano di pulizia (`Boolean.toLong()` in `shared/database`), branch `refactor/p1-2-boolean-tolong`, controlli verdi, commit/push in preparazione.
+Aggiornato: 2026-12-05 00:52 (Europe/Rome), Cline: P1.1 del piano di pulizia (costanti di tempo in `shared/core/time`), branch `refactor/p1-1-costanti-tempo`, controlli verdi, commit/push in preparazione.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 

@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.MS_PER_MINUTE
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -222,8 +223,6 @@ internal class SqlProjectRepository(
         )
     }
 }
-
-private const val MS_PER_MINUTE = 60_000L
 
 internal const val FIELD_PARENT = "parent"
 

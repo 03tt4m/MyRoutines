@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.projects.domain
 
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.project.ProjectCalendarEvent
+import it.matteopinna.myroutines.core.time.MS_PER_MINUTE
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
@@ -129,7 +130,6 @@ fun projectWeeks(
 
 const val ANALYSIS_WEEKS = 8
 private const val DAYS_PER_WEEK = 7
-private const val MS_PER_MINUTE = 60_000L
 
 /** What a day of the project calendar holds: tasks planned or due that day, milestones due that day. */
 data class ProjectDay(
