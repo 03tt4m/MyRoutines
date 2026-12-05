@@ -55,7 +55,6 @@
     <ID>LongMethod:GoogleCopySection.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun GoogleCopySection</ID>
     <ID>LongMethod:InsightsSection.kt:@Composable internal fun InsightsSection</ID>
     <ID>LongMethod:NotificationCenterScreen.kt:@Composable fun NotificationCenterScreen</ID>
-    <ID>LongMethod:PlannerScreen.kt:@Composable fun PlannerScreen</ID>
     <ID>LongMethod:ProjectDocsPanel.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ProjectDocsPanel</ID>
     <ID>LongMethod:RoutinePlannerRow.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun RoutinePlannerRow</ID>
     <ID>LongMethod:RoutinesScreen.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable fun RoutinesScreen</ID>
