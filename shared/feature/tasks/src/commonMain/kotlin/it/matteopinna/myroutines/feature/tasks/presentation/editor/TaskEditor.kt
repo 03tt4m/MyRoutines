@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -87,37 +86,11 @@ fun TaskEditor(
         SchedulingCard(viewModel, loadedTask, current, update)
         AdvancedSection(taskId, current, viewModel.today, update)
 
-        RepeatSection(
-            rule = rule,
-            isSubtask = loadedTask.parentId != null,
-            isOpen = loadedTask.state.isOpen,
-            today = viewModel.today,
-            start = current.dueDate ?: current.plannedDate ?: viewModel.today,
-            onSave = viewModel::setRule,
-            onSkip = viewModel::skipOccurrence,
-            onStop = viewModel::stopRepeating,
-        )
+        TaskRepeatBlock(viewModel, rule, loadedTask, current)
 
-        ChecklistSection(
-            items = checklist,
-            onAdd = viewModel::addChecklistItem,
-            onToggle = viewModel::toggleChecklistItem,
-            onMove = viewModel::moveChecklistItem,
-            onDelete = viewModel::deleteChecklistItem,
-        )
+        TaskChecklistBlock(viewModel, checklist)
 
-        DependenciesSection(
-            links = links,
-            candidates = candidates,
-            tree = tree,
-            fieldNames = customFields.associate { it.id to it.name },
-            onAdd = viewModel::addPrerequisite,
-            onKindChange = viewModel::setDependencyKind,
-            onOperatorChange = viewModel::setDependencyOperator,
-            onRemove = viewModel::removeDependency,
-            onTreeChange = viewModel::setDependencyTree,
-            onOpenTask = onOpenSubtask,
-        )
+        TaskDependenciesBlock(viewModel, links, candidates, tree, customFields, onOpenSubtask)
 
         OrganisationCard(viewModel, loadedTask, current, update)
 

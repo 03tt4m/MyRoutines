@@ -2,40 +2,27 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
-import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.close
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
 import it.matteopinna.myroutines.feature.calendar.resources.delete
-import it.matteopinna.myroutines.feature.calendar.resources.google_series_mixed
 import it.matteopinna.myroutines.feature.calendar.resources.save
-import it.matteopinna.myroutines.feature.calendar.resources.scope_edit_title
 import kotlinx.datetime.LocalDateTime
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -63,22 +50,19 @@ internal fun GoogleEventEditor(
     ShowMessages(viewModel.messages)
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
     val conflictConfirmationPolicy by viewModel.conflictConfirmationPolicy.collectAsStateWithLifecycle()
-    var asking by remember { mutableStateOf<GuestAction?>(null) }
-    var confirming by remember { mutableStateOf(false) }
-    var choosing by remember { mutableStateOf<List<EditScope>?>(null) }
-    var scope by remember { mutableStateOf(EditScope.THIS) }
+    val questions = remember { GoogleEditorQuestions() }
     val current = draft
     val event = stored
     val editable = viewModel.isNew || event?.editable == true
     val guests = event?.guests ?: 0
     val saveOrAskGuests = { chosen: EditScope ->
-        scope = chosen
-        if (guests > 0) asking = GuestAction.SAVE else viewModel.save(chosen, onClose)
+        questions.scope = chosen
+        if (guests > 0) questions.asking = GuestAction.SAVE else viewModel.save(chosen, onClose)
     }
     // As on Google Calendar: edits first, then on save the question of which events they go to.
     val askScopeOrSave = {
         val scopes = viewModel.seriesScopes()
-        if (scopes == null) saveOrAskGuests(EditScope.THIS) else choosing = scopes
+        if (scopes == null) saveOrAskGuests(EditScope.THIS) else questions.choosing = scopes
     }
     val spacing = AppTheme.spacing
 
@@ -90,88 +74,65 @@ internal fun GoogleEventEditor(
             .widthIn(max = 640.dp),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
-            }
-            Row(Modifier.weight(1f)) {}
-            if (editable && !viewModel.isNew) {
-                IconButton(onClick = {
-                    if (guests > 0) asking = GuestAction.DELETE else viewModel.delete(onClose)
-                }) {
-                    Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
-                }
-            }
-            if (editable) {
-                Button(
-                    onClick = {
-                        if (conflictConfirmationPolicy.requiresConfirmation(conflicts)) {
-                            confirming = true
-                        } else {
-                            askScopeOrSave()
-                        }
-                    },
-                    enabled = current != null,
-                ) { Text(stringResource(Res.string.save)) }
+        val delete = { if (guests > 0) questions.asking = GuestAction.DELETE else viewModel.delete(onClose) }
+        val save = {
+            if (conflictConfirmationPolicy.requiresConfirmation(
+                    conflicts,
+                )
+            ) {
+                questions.confirming = true
+            } else {
+                askScopeOrSave()
             }
         }
+        GoogleEditorHeader(
+            onClose = onClose,
+            onDelete = delete.takeIf { editable && !viewModel.isNew },
+            onSave = save.takeIf { editable },
+            saveEnabled = current != null,
+        )
 
-        if (viewModel.isNew && current != null) {
-            CalendarChoice(
-                calendars = calendars,
-                selected = target.googleNewCalendar,
-                onSelect = { onSwitchCalendar(it, current.startDateTime()) },
-            )
-        } else if (event != null && editable && !event.occurrence && calendars.size > 1 &&
-            calendars.any { it.id == event.calendar.id }
-        ) {
-            MoveChoice(calendars, targetCalendar ?: event.calendar.id, viewModel::setTargetCalendar)
-        } else if (event != null) {
-            SourceLine(event.calendar)
-        }
+        EventCalendarLine(
+            newEvent = current.takeIf { viewModel.isNew },
+            selectedNewCalendar = target.googleNewCalendar,
+            onSwitchCalendar = onSwitchCalendar,
+            event = event,
+            editable = editable,
+            calendars = calendars,
+            targetCalendar = targetCalendar,
+            onMove = viewModel::setTargetCalendar,
+        )
 
         if (event?.projectReference != null) {
             ProjectSelector(projects, projectId, viewModel::setProject)
         }
 
-        when {
-            current == null -> {
-                Unit
-            }
-
-            editable -> {
-                GoogleFields(current, event, conflicts, viewModel)
-            }
-
-            event != null -> {
-                ReadOnlyCard(event, current, viewModel.today, viewModel)
-            }
-        }
+        GoogleEventDetails(current, event, editable, conflicts, viewModel)
     }
 
-    if (confirming) {
-        ConflictConfirmDialog(conflicts, conflictConfirmationPolicy, onDismiss = { confirming = false }) {
-            confirming = false
-            askScopeOrSave()
-        }
-    }
+    GoogleEditorDialogs(
+        questions = questions,
+        conflicts = conflicts,
+        policy = conflictConfirmationPolicy,
+        guests = guests,
+        onConflictsAccepted = { askScopeOrSave() },
+        onScope = { saveOrAskGuests(it) },
+        onSave = { viewModel.save(it, onClose) },
+        onDelete = { viewModel.delete(onClose) },
+    )
+}
 
-    choosing?.let { scopes ->
-        ScopeDialog(
-            title = stringResource(Res.string.scope_edit_title),
-            onDismiss = { choosing = null },
-            scopes = scopes,
-            noChoice = stringResource(Res.string.google_series_mixed),
-        ) { chosen ->
-            choosing = null
-            saveOrAskGuests(chosen)
-        }
-    }
-
-    asking?.let { action ->
-        GuestsDialog(action, guests, onDismiss = { asking = null }) {
-            asking = null
-            if (action == GuestAction.SAVE) viewModel.save(scope, onClose) else viewModel.delete(onClose)
-        }
+@Composable
+private fun GoogleEventDetails(
+    current: CalendarEvent?,
+    event: GoogleEvent?,
+    editable: Boolean,
+    conflicts: ConflictCheck,
+    viewModel: GoogleEventEditorViewModel,
+) {
+    when {
+        current == null -> Unit
+        editable -> GoogleFields(current, event, conflicts, viewModel)
+        event != null -> ReadOnlyCard(event, current, viewModel.today, viewModel)
     }
 }

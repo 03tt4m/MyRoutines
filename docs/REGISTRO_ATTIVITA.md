@@ -4,6 +4,8 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-05 23:40 (Europe/Rome), Claude:** su richiesta di Matteo, chiuse P3.6, P3.11, P3.14, P3.15, P3.16, P5.4 e P5.6, branch `claude/project-thread-xh9zwk`. Divisi `RoutineEditor`, `ActivityDialog`, `GoogleEventEditor`, `DestinationContent`, `AppShell`, i due dialog dei modelli, `TaskEditor`, `TaskRow`, `LinkPicker`, `DependenciesSection`, `buildTasksState` e `PlannerScreen`, senza cambi di comportamento voluti. Baseline detekt da 289 a 269 rilievi, nessuno aggiunto. Controlli: `spotlessCheck detekt desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable` passati (979 test, 0 falliti). Non eseguite prove a mano: voce in QA-manuale §16. Follow-up: smaltire la baseline detekt.
+
 - **2026-12-05 23:13 (Europe/Rome), Claude:** P3.2 completata su richiesta di Matteo: i due selettori orario di `NotificationSettingsSection.kt` stanno in `NotificationDialogs`. La bozza di Cline non è stata riusata (12 parametri, non passava `spotlessCheck`). Comportamento invariato. Controlli: vedi la PR. Prove manuali: QA-manuale §5.1.
 
 - **2026-12-05 23:20 (Europe/Rome), Claude:** su richiesta di Matteo, chiuse senza modifiche le nove task di P3 già sotto la soglia (3.2, 3.4, 3.5, 3.7-3.10, 3.12, 3.13) ed eseguita P3.3: `AddReminderDialog` sotto le 80 righe, con `ReminderFormFields.kt` (nuovo) e il selettore di unità separato in `CustomOffsetFields.kt`; tolto il rilievo dalla baseline di detekt. Comportamento invariato, nessun effetto per l'utente. Controlli: vedi la PR. Prove manuali: QA-manuale §5.1.

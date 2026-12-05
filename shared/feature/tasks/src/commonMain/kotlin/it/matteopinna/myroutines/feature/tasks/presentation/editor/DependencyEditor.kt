@@ -1,19 +1,9 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,10 +14,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import it.matteopinna.myroutines.designsystem.component.Hint
-import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
@@ -36,18 +22,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDependencies
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.deps_add
-import it.matteopinna.myroutines.feature.tasks.resources.deps_done
-import it.matteopinna.myroutines.feature.tasks.resources.deps_empty
-import it.matteopinna.myroutines.feature.tasks.resources.deps_kind_hint
-import it.matteopinna.myroutines.feature.tasks.resources.deps_needed_by
-import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_and
-import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_hint_or
-import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_or
-import it.matteopinna.myroutines.feature.tasks.resources.deps_operator_title
-import it.matteopinna.myroutines.feature.tasks.resources.deps_remove
 import it.matteopinna.myroutines.feature.tasks.resources.deps_title
-import it.matteopinna.myroutines.feature.tasks.resources.deps_use_groups
-import it.matteopinna.myroutines.feature.tasks.resources.deps_waits_for
 import org.jetbrains.compose.resources.stringResource
 
 /** What this task waits for (editable) and what waits for it (read only, tap to open). */
@@ -87,64 +62,7 @@ internal fun DependenciesSection(
                 onOpenTask = onOpenTask,
             )
         } else {
-            if (links.prerequisites.isEmpty() && links.dependents.isEmpty()) {
-                Hint(stringResource(Res.string.deps_empty))
-            }
-            if (links.prerequisites.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
-                    Text(stringResource(Res.string.deps_waits_for), style = MaterialTheme.typography.labelLarge)
-                    if (links.prerequisites.any { it.kind == DependencyKind.STRICT }) {
-                        Text(
-                            stringResource(Res.string.deps_operator_title),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                            FilterChip(
-                                selected = links.operator == DependencyOperator.AND,
-                                onClick = { onOperatorChange(DependencyOperator.AND) },
-                                label = { Text(stringResource(Res.string.deps_operator_and)) },
-                            )
-                            FilterChip(
-                                selected = links.operator == DependencyOperator.OR,
-                                onClick = { onOperatorChange(DependencyOperator.OR) },
-                                label = { Text(stringResource(Res.string.deps_operator_or)) },
-                            )
-                        }
-                    }
-                    links.prerequisites.forEach { link ->
-                        LinkRow(link, onOpen = { onOpenTask(link.taskId) }) {
-                            KindMenu(link.kind) { onKindChange(link, it) }
-                            IconButton(onClick = { onRemove(link) }) {
-                                Icon(
-                                    Icons.Rounded.Close,
-                                    contentDescription = stringResource(Res.string.deps_remove, link.title),
-                                )
-                            }
-                        }
-                    }
-                    if (links.operator == DependencyOperator.OR) Hint(stringResource(Res.string.deps_operator_hint_or))
-                    Hint(stringResource(Res.string.deps_kind_hint))
-                }
-            }
-            if (links.dependents.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
-                    Text(stringResource(Res.string.deps_needed_by), style = MaterialTheme.typography.labelLarge)
-                    links.dependents.forEach { link ->
-                        LinkRow(link, onOpen = { onOpenTask(link.taskId) }) {
-                            Text(
-                                stringResource(KIND_LABELS.getValue(link.kind)),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-            if (links.prerequisites.isNotEmpty()) {
-                TextButton(onClick = { onTreeChange(DependencyNode.of(links.prerequisites, links.operator)) }) {
-                    Text(stringResource(Res.string.deps_use_groups))
-                }
-            }
+            FlatDependencies(links, onKindChange, onOperatorChange, onRemove, onTreeChange, onOpenTask)
         }
     }
     if (picking) {
@@ -156,37 +74,5 @@ internal fun DependenciesSection(
                 onAdd(it)
             },
         )
-    }
-}
-
-@Composable
-private fun LinkRow(link: DependencyLink, onOpen: () -> Unit, trailing: @Composable () -> Unit) {
-    val open = link.state.isOpen
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-    ) {
-        Icon(
-            if (open) Icons.Rounded.Lock else Icons.Rounded.CheckCircle,
-            contentDescription = if (open) null else stringResource(Res.string.deps_done),
-            tint =
-                if (open &&
-                    link.kind == DependencyKind.STRICT
-                ) {
-                    AppTheme.semanticColors.warning
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-        )
-        Text(
-            link.title,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (open) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        trailing()
     }
 }
