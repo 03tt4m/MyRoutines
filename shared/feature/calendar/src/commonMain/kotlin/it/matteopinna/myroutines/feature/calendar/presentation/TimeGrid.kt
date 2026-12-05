@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -159,27 +158,6 @@ private fun AllDayCell(
             )
         }
     }
-}
-
-/** A one-line item, used for all-day items and in month cells. */
-@Composable
-internal fun ItemChip(item: CalendarItem, onClick: (CalendarItem) -> Unit, modifier: Modifier = Modifier) {
-    val colors = item.colors()
-    Text(
-        item.title,
-        style = MaterialTheme.typography.labelSmall,
-        color = colors.content,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        textDecoration = if (item.struckThrough) TextDecoration.LineThrough else null,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.extraSmall)
-                .background(colors.container)
-                .clickable { onClick(item) }
-                .padding(horizontal = 4.dp, vertical = 1.dp),
-    )
 }
 
 @Composable
