@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.localDate
+import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.Goal

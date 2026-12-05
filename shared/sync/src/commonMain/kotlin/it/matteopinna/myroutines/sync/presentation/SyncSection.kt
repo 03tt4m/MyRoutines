@@ -44,6 +44,7 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.sync.ConflictReason
 import it.matteopinna.myroutines.database.sync.ConflictSide
 import it.matteopinna.myroutines.database.sync.SyncConflict
+import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -486,11 +487,6 @@ internal fun Card(content: @Composable () -> Unit) {
             .padding(spacing.cardPadding),
         verticalArrangement = Arrangement.spacedBy(spacing.sectionGap),
     ) { content() }
-}
-
-@Composable
-internal fun Hint(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
