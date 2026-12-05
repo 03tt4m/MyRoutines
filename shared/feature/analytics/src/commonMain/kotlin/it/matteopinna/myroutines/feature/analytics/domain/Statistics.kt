@@ -189,7 +189,11 @@ object Statistics {
             plannedTasks = planned.size,
             plannedTasksDone = planned.count { it.done },
             missedTasks = missed,
-            lateTasks = doneInPeriod.count { task -> task.dueDate != null && task.completedOn!! > task.dueDate },
+            lateTasks =
+                doneInPeriod.count { task ->
+                    task.dueDate != null && task.completedOn != null &&
+                        task.completedOn > task.dueDate
+                },
             estimatedTasks = estimated.size,
             estimateMedianPercent = if (ratios.isEmpty()) null else median(ratios).toInt(),
             overruns =

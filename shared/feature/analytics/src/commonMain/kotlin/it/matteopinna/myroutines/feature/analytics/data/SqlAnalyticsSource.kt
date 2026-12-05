@@ -144,12 +144,14 @@ internal class SqlAnalyticsSource(
             }
         val milestones =
             queries.milestonesReachedInRange(from, to).asFlow().mapToList(dispatchers.io).map { rows ->
-                rows.map {
-                    MilestoneRecord(
-                        it.title,
-                        it.goal_title,
-                        Instant.fromEpochMilliseconds(it.reached_at!!).toLocalDateTime(zone).date,
-                    )
+                rows.mapNotNull {
+                    it.reached_at?.let { reachedAt ->
+                        MilestoneRecord(
+                            it.title,
+                            it.goal_title,
+                            Instant.fromEpochMilliseconds(reachedAt).toLocalDateTime(zone).date,
+                        )
+                    }
                 }
             }
         val activeGoals =

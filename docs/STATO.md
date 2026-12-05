@@ -1,5 +1,6 @@
 # Stato del progetto
 
+Aggiornato: 2026-12-05 02:24 (Europe/Rome), Cline: P1.6 del piano di pulizia (rimozione `!!` produzione), branch `refactor/p1-6-double-bang`, controlli verdi, commit/push in preparazione.
 Aggiornato: 2026-12-05 02:09 (Europe/Rome), Cline: P1.5 del piano di pulizia (stringhe italiane in `TaskLinks.kt`), branch `refactor/p1-5-strings-tasklinks`, controlli verdi, commit/push in preparazione.
 Aggiornato: 2026-12-05 01:44 (Europe/Rome), Cline: P1.4 del piano di pulizia (`SectionCard` in `designsystem.component`), branch `refactor/p1-4-sectioncard`, controlli verdi, commit/push in preparazione.
 Aggiornato: 2026-12-05 01:21 (Europe/Rome), Cline: P1.3 del piano di pulizia (`Hint` in `designsystem.component`), branch `refactor/p1-3-hint`, controlli verdi, commit/push in preparazione.
