@@ -496,3 +496,36 @@ Per aggiornare il piano dopo qualche settimana, con i comandi usati qui:
 - `!!`: `grep -rn '!!' shared --include=*.kt`
 - ViewModel senza test: per ogni `class *ViewModel` cerca il nome nelle cartelle `*Test`.
 - Duplicati: `grep -rhoE '^\s*(private |internal )?fun [A-Za-z.<>]+' shared --include=*.kt | sort | uniq -c | sort -rn`
+
+---
+
+## 9. File ancora oltre le 200 righe
+
+Richiesta di Matteo del 2026-12-05: nessun file oltre le 200 righe, divisione per responsabilità senza cambiare comportamento. Restano questi.
+
+| Righe | File |
+|---|---|
+| 548 | `shared/feature/timer/src/commonMain/kotlin/it/matteopinna/myroutines/feature/timer/data/SqlTimerRepository.kt` |
+| 525 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/calendar/GoogleCalendarSync.kt` |
+| 472 | `shared/database/src/commonMain/kotlin/it/matteopinna/myroutines/database/sync/SyncRows.kt` |
+| 350 | `shared/feature/timer/src/commonMain/kotlin/it/matteopinna/myroutines/feature/timer/presentation/TimerViewModel.kt` |
+| 332 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/calendar/GoogleCopier.kt` |
+| 305 | `shared/feature/calendar/src/commonMain/kotlin/it/matteopinna/myroutines/feature/calendar/presentation/GoogleEventEditorViewModel.kt` |
+| 273 | `shared/feature/projects/src/commonMain/kotlin/it/matteopinna/myroutines/feature/projects/presentation/ProjectEditorViewModel.kt` |
+| 271 | `shared/feature/tasks/src/commonMain/kotlin/it/matteopinna/myroutines/feature/tasks/presentation/editor/TaskEditorViewModel.kt` |
+| 267 | `shared/feature/calendar/src/commonMain/kotlin/it/matteopinna/myroutines/feature/calendar/presentation/review/WeekPlanViewModel.kt` |
+| 260 | `shared/feature/projects/src/commonMain/kotlin/it/matteopinna/myroutines/feature/projects/presentation/ProjectEditor.kt` |
+| 252 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/presentation/SyncSection.kt` |
+| 251 | `apps/desktop/src/main/kotlin/it/matteopinna/myroutines/desktop/Main.kt` |
+| 248 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/engine/SyncCoordinator.kt` |
+| 243 | `shared/feature/calendar/src/commonMain/kotlin/it/matteopinna/myroutines/feature/calendar/presentation/planner/PlannerViewModel.kt` |
+| 234 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/presentation/GoogleCopyViewModel.kt` |
+| 226 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/remote/FirestoreCloudStore.kt` |
+| 224 | `shared/feature/tasks/src/commonMain/kotlin/it/matteopinna/myroutines/feature/tasks/presentation/templates/TaskTemplateDialog.kt` |
+| 223 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/calendar/CalendarCoordinator.kt` |
+| 221 | `shared/feature/timer/src/commonMain/kotlin/it/matteopinna/myroutines/feature/timer/presentation/TimerScreen.kt` |
+| 213 | `shared/feature/timer/src/commonMain/kotlin/it/matteopinna/myroutines/feature/timer/presentation/FocusView.kt` |
+| 211 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/calendar/GoogleCalendarApi.kt` |
+| 209 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/calendar/GoogleEventImportSync.kt` |
+| 208 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/presentation/CalendarSection.kt` |
+| 207 | `shared/feature/tasks/src/commonMain/kotlin/it/matteopinna/myroutines/feature/tasks/presentation/tasks/TasksViewModel.kt` |

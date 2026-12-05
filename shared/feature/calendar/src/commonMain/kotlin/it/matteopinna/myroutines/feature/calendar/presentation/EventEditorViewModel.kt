@@ -2,7 +2,6 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
@@ -18,23 +17,13 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictConfirmationPolicy
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
-import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
-import it.matteopinna.myroutines.feature.calendar.domain.Presence
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
-import it.matteopinna.myroutines.feature.calendar.domain.withAllDay
-import it.matteopinna.myroutines.feature.calendar.domain.withStart
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.error_days
-import it.matteopinna.myroutines.feature.calendar.resources.error_end
-import it.matteopinna.myroutines.feature.calendar.resources.error_interval
-import it.matteopinna.myroutines.feature.calendar.resources.error_title
-import it.matteopinna.myroutines.feature.calendar.resources.error_until
-import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
 import it.matteopinna.myroutines.feature.calendar.resources.event_goal_logged
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
@@ -42,40 +31,23 @@ import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
-import it.matteopinna.myroutines.notifications.domain.fitTo
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
-import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.hours
 
 private const val STOP_TIMEOUT_MS = 5_000L
-private const val CONFLICT_DEBOUNCE_MS = 150L
-private const val DEFAULT_START_HOUR = 9
 
 /**
  * One event. A new event starts at [newStart] (ISO date-time); an existing one opens on the occurrence
  * that was tapped ([occurrence], ISO date), so a series is edited where the user sees it.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 class EventEditorViewModel(
     private val eventId: String,
     occurrence: String,
@@ -90,12 +62,14 @@ class EventEditorViewModel(
     reminderSettings: ReminderSettings,
     private val projectLinks: ProjectCalendarLinkRepository,
     conflictConfirmationSettings: ConflictConfirmationSettings,
-    private val prefill: InboxDraft? = null,
+    prefill: InboxDraft? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     private val finder = ConflictFinder(events, feed, planner, zones)
     val messages = queue.messages
+    private val writes = EventEditorWrites(events, projectLinks, reminderRepository, queue)
     val today: LocalDate = clock.today(zones.current())
+    private val drafts = EventDrafts(today, zones, prefill)
     val isNew: Boolean = eventId.isBlank()
     val conflictConfirmationPolicy: StateFlow<ConflictConfirmationPolicy> =
         conflictConfirmationSettings
@@ -134,14 +108,9 @@ class EventEditorViewModel(
      * to move it to (spec §8 conflicts). Other occurrences of the same series do not count; all-day drafts
      * never clash.
      */
-    @OptIn(FlowPreview::class)
     val conflicts: StateFlow<ConflictCheck> =
-        mutableDraft
-            .filterNotNull()
-            .map { it.copy(title = "x", recurrence = it.recurrence.copy(frequency = Frequency.NONE)) }
-            .distinctUntilChanged()
-            .debounce(CONFLICT_DEBOUNCE_MS)
-            .flatMapLatest { probe -> finder.observe(probe, eventRef(eventId)) }
+        finder
+            .follow(mutableDraft, eventId)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
 
     /** Moves the draft to a proposed free time, keeping everything else. */
@@ -156,11 +125,7 @@ class EventEditorViewModel(
                     projectLinks.observeProjectId(ProjectCalendarEventReference.internal(eventId)).first()
             }
             mutableDraft.value =
-                if (isNew) {
-                    newEvent(newStart.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse) ?: prefill?.start())
-                } else {
-                    stored?.atOccurrence(occurrenceDay)
-                }
+                if (isNew) drafts.new(newStart) else stored?.let { with(drafts) { it.atOccurrence(occurrenceDay) } }
             mutableReminders.value =
                 if (isNew) {
                     reminderSettings
@@ -177,34 +142,6 @@ class EventEditorViewModel(
         }
     }
 
-    private fun newEvent(start: LocalDateTime?): CalendarEvent {
-        val zone = zones.current()
-        val begin = start ?: LocalDateTime(today, LocalTime(DEFAULT_START_HOUR, 0))
-        val end = begin.toInstant(zone).plus(1.hours).toLocalDateTime(zone)
-        return CalendarEvent(
-            id = "",
-            title = prefill?.title.orEmpty(),
-            notes = prefill?.notes.orEmpty(),
-            startDate = begin.date,
-            startTime = begin.time,
-            endDate = end.date,
-            endTime = end.time,
-            timeZone = zone,
-        )
-    }
-
-    /** The recognised day and time of a suggestion; a missing half takes the default of a new event. */
-    private fun InboxDraft.start(): LocalDateTime? {
-        if (date == null && time == null) return null
-        return LocalDateTime(date ?: today, time ?: LocalTime(DEFAULT_START_HOUR, 0))
-    }
-
-    /** Shows a series at the tapped occurrence, keeping its length. */
-    private fun CalendarEvent.atOccurrence(day: LocalDate?): CalendarEvent {
-        if (day == null || day == startDate) return this
-        return copy(startDate = day, endDate = day.plus(spanDays, DateTimeUnit.DAY))
-    }
-
     fun update(transform: (CalendarEvent) -> CalendarEvent) = mutableDraft.update { it?.let(transform) }
 
     fun setReminders(specs: List<ReminderSpec>) {
@@ -215,87 +152,23 @@ class EventEditorViewModel(
         mutableProjectId.value = id
     }
 
-    fun setAllDay(allDay: Boolean) = update { it.withAllDay(allDay) }
-
-    /** Moving the start keeps the length, as in every calendar. */
-    fun setStart(date: LocalDate, time: LocalTime?) = update { it.withStart(date, time) }
-
-    fun setEnd(date: LocalDate, time: LocalTime?) = update { it.copy(endDate = date, endTime = time ?: it.endTime) }
-
-    fun setKind(kind: EventKind) =
-        update {
-            it.copy(
-                kind = kind,
-                taskId =
-                    if (kind ==
-                        EventKind.BLOCK
-                    ) {
-                        it.taskId
-                    } else {
-                        null
-                    },
-                goalId = if (kind == EventKind.BLOCK) it.goalId else null,
-            )
-        }
-
-    fun setPresence(presence: Presence) = update { it.copy(presence = presence) }
-
-    /** A block takes the task's title when it has none yet. */
-    fun setTask(
-        task: TaskTarget?,
-    ) = update { it.copy(taskId = task?.id, title = it.title.ifBlank { task?.title.orEmpty() }) }
-
     /** [scope] matters only for an occurrence of a series. */
     fun save(scope: EditScope, onSaved: (String) -> Unit) {
         val current = mutableDraft.value ?: return
         viewModelScope.launch {
-            val outcome =
-                when {
-                    isNew -> {
-                        events.save(current)
-                    }
-
-                    isRecurring && occurrenceDay != null -> {
-                        events.saveOccurrence(
-                            eventId,
-                            occurrenceDay,
-                            current,
-                            scope,
-                        )
-                    }
-
-                    else -> {
-                        events.save(current.copy(id = eventId))
-                    }
-                }
+            val outcome = writes.persist(current, eventId, isRecurring, occurrenceDay, scope)
             when (outcome) {
                 is Outcome.Success -> {
+                    // The id now holding the edit: a detached occurrence or a split series gets the reminders.
                     val referenceId = if (isNew) outcome.value else eventId
-                    when (
-                        val linkOutcome =
-                            projectLinks.setProject(
-                                ProjectCalendarEventReference.internal(referenceId),
-                                mutableProjectId.value,
-                            )
-                    ) {
-                        is Outcome.Failure -> {
-                            queue.reportFailure(linkOutcome)
-                        }
-
-                        is Outcome.Success -> {
-                            // The id now holding the edit: a detached occurrence or a split series gets the reminders.
-                            val timed = !current.allDay
-                            val target = ReminderTarget(ReminderTargetType.EVENT, outcome.value)
-                            queue.reportFailure(
-                                reminderRepository.replace(target, reminders.value.map { it.fitTo(timed) }),
-                            )
-                            onSaved(outcome.value)
-                        }
+                    val project = mutableProjectId.value
+                    if (writes.attach(referenceId, outcome.value, project, reminders.value, !current.allDay)) {
+                        onSaved(outcome.value)
                     }
                 }
 
                 is Outcome.Failure -> {
-                    report(outcome)
+                    writes.report(outcome)
                 }
             }
         }
@@ -307,15 +180,7 @@ class EventEditorViewModel(
         viewModelScope.launch {
             val outcome = events.delete(eventId, occurrenceDay, scope)
             if (outcome is Outcome.Failure) return@launch queue.reportFailure(outcome)
-            queue.send(
-                UserMessage(Res.string.event_deleted) {
-                    // Back as it was: undeleted, with its previous dates and exceptions.
-                    viewModelScope.launch {
-                        val restored = events.restore(eventId)
-                        queue.reportFailure(if (restored is Outcome.Success) events.save(before) else restored)
-                    }
-                },
-            )
+            writes.announceDeleted(eventId, before, viewModelScope)
             onDeleted()
         }
     }
@@ -329,18 +194,5 @@ class EventEditorViewModel(
             if (outcome is Outcome.Failure) return@launch queue.reportFailure(outcome)
             queue.send(UserMessage(Res.string.event_goal_logged))
         }
-    }
-
-    private fun report(outcome: Outcome.Failure) {
-        val error = outcome.error as? AppError.Validation ?: return queue.reportFailure(outcome)
-        val text =
-            when (error.field) {
-                "title" -> Res.string.error_title
-                "days" -> Res.string.error_days
-                "until" -> Res.string.error_until
-                "interval" -> Res.string.error_interval
-                else -> Res.string.error_end
-            }
-        queue.send(UserMessage(text))
     }
 }
