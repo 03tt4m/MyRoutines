@@ -24,13 +24,14 @@ internal fun CoroutineScope.launchCalendarTriggers(
     database: MyRoutinesDatabase,
     auth: SessionTokens,
     realtime: RealtimeSyncSignal,
+    deviceId: () -> String,
     request: () -> Unit,
 ) {
     // When another device changes the calendar, this one catches up at once.
     launch {
         auth.account.collectLatest { account ->
             if (account != null && realtime.enabled) {
-                realtime.observe(account.uid).collect { request() }
+                realtime.observe(account.uid).collect { sender -> if (sender != deviceId()) request() }
             }
         }
     }

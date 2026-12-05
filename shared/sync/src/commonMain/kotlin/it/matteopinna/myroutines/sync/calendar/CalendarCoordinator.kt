@@ -38,6 +38,7 @@ class CalendarCoordinator internal constructor(
     private val clock: Clock,
     private val logger: Logger,
     private val auth: SessionTokens,
+    private val deviceId: () -> String,
     private val realtime: RealtimeSyncSignal = DisabledRealtimeSyncSignal,
 ) {
     private val requests = Channel<Unit>(Channel.CONFLATED)
@@ -57,7 +58,7 @@ class CalendarCoordinator internal constructor(
             _status.update { it.copy(email = email) }
             for (request in requests) runOnce()
         }
-        scope.launchCalendarTriggers(database, auth, realtime, ::request)
+        scope.launchCalendarTriggers(database, auth, realtime, deviceId, ::request)
     }
 
     fun request() {
@@ -141,7 +142,7 @@ class CalendarCoordinator internal constructor(
     private suspend fun signalOtherDevices() {
         val uid = auth.account.value?.uid ?: return
         try {
-            realtime.publish(uid, uid)
+            realtime.publish(uid, deviceId())
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
