@@ -1,14 +1,7 @@
 package it.matteopinna.myroutines.database.backup
 
-import app.cash.sqldelight.db.QueryResult
-import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
-import app.cash.sqldelight.db.SqlPreparedStatement
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.longOrNull
-import kotlin.io.encoding.Base64
 
 /**
  * Reads and writes any table through the raw driver, without generated queries. This is what lets
@@ -17,7 +10,7 @@ import kotlin.io.encoding.Base64
 internal class SqliteTables(
     private val driver: SqlDriver,
 ) {
-    fun userVersion(): Long = query("PRAGMA user_version") { it.getLong(0) ?: 0 }.single()
+    fun userVersion(): Long = driver.queryRows("PRAGMA user_version") { it.getLong(0) ?: 0 }.single()
 
     fun setUserVersion(version: Long) {
         driver.execute(null, "PRAGMA user_version = $version", 0)
@@ -25,7 +18,7 @@ internal class SqliteTables(
 
     /** Every table, index and trigger, in creation order, without SQLite and Android internals. */
     fun schemaObjects(): List<SchemaObject> =
-        query(
+        driver.queryRows(
             "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL " +
                 "AND name NOT LIKE 'sqlite_%' AND name <> 'android_metadata' ORDER BY rowid",
         ) { SchemaObject(it.getString(0)!!, it.getString(1)!!, it.getString(2)!!) }
@@ -36,21 +29,26 @@ internal class SqliteTables(
 
     /** Column name to declared type, in table order. */
     fun columns(table: String): Map<String, String> =
-        query("SELECT name, type FROM pragma_table_info(?)", 1, { bindString(0, table) }) {
-            it.getString(0)!! to it.getString(1).orEmpty().uppercase()
-        }.toMap()
+        driver
+            .queryRows("SELECT name, type FROM pragma_table_info(?)", 1, { bindString(0, table) }) {
+                it.getString(0)!! to it.getString(1).orEmpty().uppercase()
+            }.toMap()
 
     fun read(table: String): TableData {
         val columns = columns(table).keys.toList()
         val selection = columns.joinToString { "typeof(${quote(it)}), ${quote(it)}" }
         val rows =
-            query("SELECT $selection FROM ${quote(table)} ORDER BY rowid") { cursor ->
+            driver.queryRows("SELECT $selection FROM ${quote(table)} ORDER BY rowid") { cursor ->
                 columns.indices.map { readValue(cursor, it * 2) }
             }
         return TableData(table, columns, rows)
     }
 
-    fun count(table: String): Long = query("SELECT count(*) FROM ${quote(table)}") { it.getLong(0) ?: 0 }.single()
+    fun count(table: String): Long =
+        driver
+            .queryRows("SELECT count(*) FROM ${quote(table)}") {
+                it.getLong(0) ?: 0
+            }.single()
 
     fun execute(sql: String) {
         driver.execute(null, sql, 0)
@@ -83,24 +81,30 @@ internal class SqliteTables(
 
     /** Rows pointing at a missing parent, as "child -> parent" with how many rows are affected. */
     fun foreignKeyViolations(): Map<String, Int> =
-        query("PRAGMA foreign_key_check") { "${it.getString(0)} -> ${it.getString(2)}" }
+        driver
+            .queryRows("PRAGMA foreign_key_check") { "${it.getString(0)} -> ${it.getString(2)}" }
             .groupingBy { it }
             .eachCount()
 
     /** The single primary-key column of [table], or null for composite or missing keys. */
     fun primaryKey(table: String): String? =
-        query("SELECT name FROM pragma_table_info(?) WHERE pk > 0", 1, { bindString(0, table) }) { it.getString(0)!! }
+        driver
+            .queryRows("SELECT name FROM pragma_table_info(?) WHERE pk > 0", 1, {
+                bindString(0, table)
+            }) { it.getString(0)!! }
             .singleOrNull()
 
     /** One row as column to value, or null when absent. */
     fun readRow(table: String, key: String, id: String): Map<String, JsonPrimitive>? {
         val columns = columns(table).keys.toList()
         val selection = columns.joinToString { "typeof(${quote(it)}), ${quote(it)}" }
-        return query(
-            "SELECT $selection FROM ${quote(table)} WHERE ${quote(key)} = ?",
-            1,
-            { bindString(0, id) },
-        ) { cursor -> columns.indices.associate { columns[it] to readValue(cursor, it * 2) } }.singleOrNull()
+        return driver
+            .queryRows(
+                "SELECT $selection FROM ${quote(table)} WHERE ${quote(key)} = ?",
+                1,
+                { bindString(0, id) },
+            ) { cursor -> columns.indices.associate { columns[it] to readValue(cursor, it * 2) } }
+            .singleOrNull()
     }
 
     /** Inserts or updates one row by [key]; columns unknown to this schema are ignored. */
@@ -133,10 +137,19 @@ internal class SqliteTables(
     /** The foreign keys declared by [table]: its column, the parent table and whether the column is NOT NULL. */
     fun foreignKeys(table: String): List<ForeignKey> {
         val required =
-            query("SELECT name FROM pragma_table_info(?) WHERE \"notnull\" = 1", 1, { bindString(0, table) }) {
-                it.getString(0)!!
-            }.toSet()
-        return query("SELECT \"from\", \"table\" FROM pragma_foreign_key_list(?)", 1, { bindString(0, table) }) {
+            driver
+                .queryRows(
+                    "SELECT name FROM pragma_table_info(?) WHERE \"notnull\" = 1",
+                    1,
+                    { bindString(0, table) },
+                ) {
+                    it.getString(0)!!
+                }.toSet()
+        return driver.queryRows(
+            "SELECT \"from\", \"table\" FROM pragma_foreign_key_list(?)",
+            1,
+            { bindString(0, table) },
+        ) {
             val column = it.getString(0)!!
             ForeignKey(table, column, it.getString(1)!!, column in required)
         }
@@ -144,7 +157,11 @@ internal class SqliteTables(
 
     /** Values of [key] for the rows of [table] whose [column] equals [value]. */
     fun keysWhere(table: String, key: String, column: String, value: String): List<String> =
-        query("SELECT ${quote(key)} FROM ${quote(table)} WHERE ${quote(column)} = ?", 1, { bindString(0, value) }) {
+        driver.queryRows(
+            "SELECT ${quote(key)} FROM ${quote(table)} WHERE ${quote(column)} = ?",
+            1,
+            { bindString(0, value) },
+        ) {
             it.getString(0)!!
         }
 
@@ -161,53 +178,13 @@ internal class SqliteTables(
 
     /** Child rows whose parent is missing, as table to primary-key values. */
     fun orphans(): List<Pair<String, Long>> =
-        query("PRAGMA foreign_key_check") { it.getString(0)!! to (it.getLong(1) ?: -1L) }
+        driver.queryRows("PRAGMA foreign_key_check") { it.getString(0)!! to (it.getLong(1) ?: -1L) }
 
     fun keyOfRowid(table: String, key: String, rowid: Long): String? =
-        query("SELECT ${quote(key)} FROM ${quote(table)} WHERE rowid = ?", 1, { bindLong(0, rowid) }) {
-            it.getString(0)
-        }.singleOrNull()
-
-    private fun readValue(cursor: SqlCursor, typeIndex: Int): JsonPrimitive {
-        val valueIndex = typeIndex + 1
-        return when (cursor.getString(typeIndex)) {
-            "integer" -> JsonPrimitive(cursor.getLong(valueIndex))
-            "real" -> JsonPrimitive(cursor.getDouble(valueIndex))
-            "text" -> JsonPrimitive(cursor.getString(valueIndex))
-            "blob" -> JsonPrimitive(cursor.getBytes(valueIndex)?.let { Base64.encode(it) })
-            else -> JsonNull
-        }
-    }
-
-    private fun SqlPreparedStatement.bindValue(index: Int, value: JsonPrimitive, declaredType: String) {
-        when {
-            value is JsonNull -> bindString(index, null)
-            value.isString && "BLOB" in declaredType -> bindBytes(index, Base64.decode(value.content))
-            value.isString -> bindString(index, value.content)
-            value.longOrNull != null -> bindLong(index, value.longOrNull)
-            value.doubleOrNull != null -> bindDouble(index, value.doubleOrNull)
-            else -> bindString(index, value.content)
-        }
-    }
-
-    private fun <T> query(
-        sql: String,
-        parameters: Int = 0,
-        binders: (SqlPreparedStatement.() -> Unit)? = null,
-        map: (SqlCursor) -> T,
-    ): List<T> =
         driver
-            .executeQuery(
-                identifier = null,
-                sql = sql,
-                mapper = { cursor ->
-                    val rows = mutableListOf<T>()
-                    while (cursor.next().value) rows += map(cursor)
-                    QueryResult.Value(rows)
-                },
-                parameters = parameters,
-                binders = binders,
-            ).value
+            .queryRows("SELECT ${quote(key)} FROM ${quote(table)} WHERE rowid = ?", 1, { bindLong(0, rowid) }) {
+                it.getString(0)
+            }.singleOrNull()
 
     companion object {
         /**
