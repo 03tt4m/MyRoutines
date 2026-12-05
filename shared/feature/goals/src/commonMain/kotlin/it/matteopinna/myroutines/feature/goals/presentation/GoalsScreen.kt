@@ -1,16 +1,12 @@
 package it.matteopinna.myroutines.feature.goals.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,22 +17,17 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
@@ -44,16 +35,12 @@ import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.designsystem.theme.labelColor
-import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
 import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.goals_closed
 import it.matteopinna.myroutines.feature.goals.resources.goals_empty
 import it.matteopinna.myroutines.feature.goals.resources.goals_new
 import it.matteopinna.myroutines.feature.goals.resources.goals_open
 import it.matteopinna.myroutines.feature.goals.resources.goals_select_hint
-import it.matteopinna.myroutines.feature.goals.resources.value_of
-import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -191,47 +178,5 @@ private fun GoalList(
                 GoalRow(status, status.goal.id == selectedId, state.today) { onOpen(status.goal.id) }
             }
         }
-    }
-}
-
-@Composable
-internal fun GoalRow(status: GoalStatus, selected: Boolean, today: LocalDate, onOpen: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val goal = status.goal
-    val riskColor = status.risk.level.color()
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(if (selected) colors.secondaryContainer else colors.surfaceContainerLow)
-            .clickable(onClick = onOpen)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ColorDot(labelColor(goal.color))
-            Text(
-                goal.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Badge(stringResource(status.badge()), riskColor)
-        }
-        Text(
-            listOf(
-                stringResource(
-                    Res.string.value_of,
-                    formatAmount(goal.kind, goal.unit, status.value),
-                    formatAmount(goal.kind, goal.unit, status.levels.target),
-                ),
-                stringResource(goal.period.label()),
-                windowLabel(status.window, goal.period, today),
-            ).joinToString(" · "),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
-        )
-        if (goal.state.isOpen) LevelsBar(status.levels, status.value, riskColor)
     }
 }

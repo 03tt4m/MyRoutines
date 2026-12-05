@@ -32,43 +32,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlin.math.roundToInt
 import kotlin.time.Clock
-
-private const val MINUTES_PER_HOUR = 60.0
-
-/** The editor's fields. Levels stay text while typing; time goals are typed in hours, stored in minutes. */
-data class GoalForm(
-    val title: String,
-    val kind: GoalKind,
-    val period: GoalPeriod,
-    val startDate: LocalDate,
-    val dueDate: LocalDate? = null,
-    val unit: String = "",
-    val minimum: String = "",
-    val target: String = "",
-    val ideal: String = "",
-    val color: Int = 0,
-    val notes: String = "",
-    val reason: String = "",
-    /** Where an outcome starts from, as typed. */
-    val startValue: String = "",
-    val parentId: String? = null,
-) {
-    /** Outcome and compound goals have only a target. */
-    val hasRange: Boolean get() = kind != GoalKind.OUTCOME && kind != GoalKind.COMPOUND
-
-    fun levels(): Levels? {
-        val target = parseLevel(target) ?: return null
-        return if (hasRange) Levels(parseLevel(minimum), target, parseLevel(ideal)) else Levels(null, target, null)
-    }
-
-    fun start(): Double? = if (kind == GoalKind.OUTCOME) parseNumber(startValue) else null
-
-    /** Time levels are typed in hours and kept in whole minutes, so editing never drifts by rounding. */
-    private fun parseLevel(text: String): Double? =
-        parseNumber(text)?.let { if (kind == GoalKind.TIME) (it * MINUTES_PER_HOUR).roundToInt().toDouble() else it }
-}
 
 /** Creates a goal (blank id) or edits one. Kind and period are fixed after creation, so history stays comparable. */
 class GoalEditorViewModel(
@@ -212,24 +176,4 @@ class GoalEditorViewModel(
             }
         if (message != null) queue.send(UserMessage(message)) else queue.reportFailure(Outcome.Failure(error))
     }
-}
-
-private fun Goal.toForm(): GoalForm {
-    fun text(value: Double?): String =
-        value?.let { formatNumber(if (kind == GoalKind.TIME) it / MINUTES_PER_HOUR else it, decimals = 2) }.orEmpty()
-    return GoalForm(
-        title = title,
-        kind = kind,
-        period = period,
-        startDate = startDate,
-        dueDate = dueDate,
-        unit = unit,
-        minimum = text(levels.minimum),
-        target = text(levels.target),
-        ideal = text(levels.ideal),
-        color = color,
-        notes = notes,
-        startValue = startValue?.let { formatNumber(it, decimals = 2) }.orEmpty(),
-        parentId = parentId,
-    )
 }
