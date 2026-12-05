@@ -23,7 +23,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
-import it.matteopinna.myroutines.feature.calendar.domain.asSeriesEdit
 import it.matteopinna.myroutines.feature.calendar.domain.seriesEditScopes
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
@@ -168,19 +167,10 @@ class GoogleEventEditorViewModel(
         if (current == original) return onSaved()
         viewModelScope.launch {
             val outcome =
-                when {
-                    isNew -> {
-                        repository.create(newCalendarId, current)
-                    }
-
-                    original != null && scope == EditScope.ALL -> {
-                        repository.updateSeries(eventId, current.asSeriesEdit(original))
-                    }
-
-                    else -> {
-                        val single = current.copy(recurrence = Recurrence.NONE)
-                        repository.update(eventId, single, mutableTargetCalendar.value)
-                    }
+                if (isNew) {
+                    repository.create(newCalendarId, current)
+                } else {
+                    repository.saveChange(eventId, current, original, scope, mutableTargetCalendar.value)
                 }
             when (outcome) {
                 is Outcome.Success -> onSaved()

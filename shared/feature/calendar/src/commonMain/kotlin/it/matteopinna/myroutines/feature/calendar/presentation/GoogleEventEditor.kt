@@ -12,12 +12,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,22 +29,15 @@ import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.cancel
 import it.matteopinna.myroutines.feature.calendar.resources.close
 import it.matteopinna.myroutines.feature.calendar.resources.delete
-import it.matteopinna.myroutines.feature.calendar.resources.google_guests_delete
-import it.matteopinna.myroutines.feature.calendar.resources.google_guests_save
-import it.matteopinna.myroutines.feature.calendar.resources.google_guests_title
 import it.matteopinna.myroutines.feature.calendar.resources.google_series_mixed
 import it.matteopinna.myroutines.feature.calendar.resources.save
 import it.matteopinna.myroutines.feature.calendar.resources.scope_edit_title
 import kotlinx.datetime.LocalDateTime
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-private enum class GuestAction { SAVE, DELETE }
 
 /**
  * Editor of a Google Calendar event (spec §8). Events the app may not change (read-only calendar, invited by
@@ -178,29 +169,9 @@ internal fun GoogleEventEditor(
     }
 
     asking?.let { action ->
-        AlertDialog(
-            onDismissRequest = { asking = null },
-            title = { Text(pluralStringResource(Res.plurals.google_guests_title, guests, guests)) },
-            text = {
-                Text(
-                    stringResource(
-                        if (action ==
-                            GuestAction.SAVE
-                        ) {
-                            Res.string.google_guests_save
-                        } else {
-                            Res.string.google_guests_delete
-                        },
-                    ),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    asking = null
-                    if (action == GuestAction.SAVE) viewModel.save(scope, onClose) else viewModel.delete(onClose)
-                }) { Text(stringResource(if (action == GuestAction.SAVE) Res.string.save else Res.string.delete)) }
-            },
-            dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(Res.string.cancel)) } },
-        )
+        GuestsDialog(action, guests, onDismiss = { asking = null }) {
+            asking = null
+            if (action == GuestAction.SAVE) viewModel.save(scope, onClose) else viewModel.delete(onClose)
+        }
     }
 }
