@@ -142,6 +142,8 @@ class CalendarCoordinator internal constructor(
         val uid = auth.account.value?.uid ?: return
         try {
             realtime.publish(uid, uid)
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             logger.warn(TAG, "Realtime calendar signal failed: ${error.message}")
         }
