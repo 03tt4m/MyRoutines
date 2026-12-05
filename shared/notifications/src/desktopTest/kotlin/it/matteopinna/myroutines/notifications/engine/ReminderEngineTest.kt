@@ -1,73 +1,22 @@
 package it.matteopinna.myroutines.notifications.engine
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
-import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.database.DeviceIdentityFactory
-import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.notifications.data.NotificationCenter
-import it.matteopinna.myroutines.notifications.data.NotificationPayloads
-import it.matteopinna.myroutines.notifications.data.ReminderSettings
-import it.matteopinna.myroutines.notifications.data.SqlQuietHoursRepository
-import it.matteopinna.myroutines.notifications.data.SqlReminderRepository
 import it.matteopinna.myroutines.notifications.domain.LinkTarget
 import it.matteopinna.myroutines.notifications.domain.OverdueTask
 import it.matteopinna.myroutines.notifications.domain.QuietPeriod
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
-import it.matteopinna.myroutines.notifications.domain.ReminderTarget
-import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
-import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 
-class ReminderEngineTest {
-    private val zone = TimeZone.of("Europe/Rome")
-    private val day = LocalDate(2026, 11, 27)
-    private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), MyRoutinesDatabase.Schema)
-    private val database = MyRoutinesDatabase(driver)
-    private var counter = 0
-    private val ids = IdGenerator { "id-${++counter}" }
-    private val clock = FakeClock(at(8, 0))
-    private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
-    private val payloads = NotificationPayloads(DeviceIdentityFactory.outbox(database, ids, clock))
-    private val reminders = SqlReminderRepository(database, payloads, ids, clock, dispatchers)
-    private val quiet = SqlQuietHoursRepository(database, payloads, ids, clock, dispatchers)
-    private val center = NotificationCenter(database, ids, clock, dispatchers)
-    private val settings = ReminderSettings(MemoryStore())
-    private val events = FakeEvents(zone, day)
-    private var late = listOf<OverdueTask>()
-    private val engine =
-        ReminderEngine(
-            database,
-            reminders,
-            listOf(events),
-            center,
-            quiet,
-            settings,
-            clock,
-            { zone },
-            dispatchers,
-            overdue = { late },
-        )
-    private val target = ReminderTarget(ReminderTargetType.EVENT, "e1")
-
-    private fun at(hour: Int, minute: Int = 0): Instant = LocalDateTime(day, LocalTime(hour, minute)).toInstant(zone)
-
+class ReminderEngineTest : ReminderEngineFixture() {
     @Test
     fun deliversOnceWhenDueAndPointsToTheNextOne() =
         runTest {
