@@ -15,6 +15,9 @@ import it.matteopinna.myroutines.sync.drive.DriveConsent
 import it.matteopinna.myroutines.sync.drive.DriveTokens
 import it.matteopinna.myroutines.sync.remote.CloudException
 import it.matteopinna.myroutines.sync.remote.jsonCall
+import it.matteopinna.myroutines.sync.tasks.TASKS_SCOPES
+import it.matteopinna.myroutines.sync.tasks.TasksConsent
+import it.matteopinna.myroutines.sync.tasks.TasksTokens
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
@@ -23,7 +26,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Clock
 
 /**
- * Google access on Windows for one set of [scopes] (Calendar, ADR 0008; Drive, ADR 0015): the loopback flow
+ * Google access on Windows for one set of [scopes] (Calendar, ADR 0008; Drive, ADR 0015; Tasks, ADR 0016): the loopback flow
  * with offline access gives a refresh token, kept in a DPAPI file ([store]); access tokens are refreshed from
  * it and live in memory only. One instance per scope set, each with its own file.
  */
@@ -36,7 +39,9 @@ internal open class DesktopGoogleTokens(
 ) : CalendarTokens,
     CalendarConsent,
     DriveTokens,
-    DriveConsent {
+    DriveConsent,
+    TasksTokens,
+    TasksConsent {
     private val mutex = Mutex()
     private var cached: Pair<String, Long>? = null
 
@@ -126,3 +131,11 @@ internal class DesktopDriveTokens(
     store: SessionStore,
     clock: Clock,
 ) : DesktopGoogleTokens(http, config, store, clock, DRIVE_SCOPES)
+
+/** Google Tasks access (ADR 0016): its own grant and refresh token too. */
+internal class DesktopTasksTokens(
+    http: HttpClient,
+    config: SyncConfig,
+    store: SessionStore,
+    clock: Clock,
+) : DesktopGoogleTokens(http, config, store, clock, TASKS_SCOPES)

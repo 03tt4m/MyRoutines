@@ -278,6 +278,8 @@ Selezione multipla:
 
 Scorrimento rapido (Android): trascina una riga per completarla o riaprirla, nell'altro verso per eliminarla.
 
+Con [Google Tasks](#google-tasks) collegato, le attività aperte senza durata delle liste scelte si trovano anche su Google.
+
 ### 4.5 Progetti
 
 Percorso: Pianificazione > Progetti.
@@ -486,7 +488,7 @@ Le impostazioni dei promemoria sono in Impostazioni > Promemoria e notifiche (ve
 
 Percorso: Strumenti > Impostazioni.
 
-Le impostazioni sono raccolte in categorie: all'ingresso vedi un elenco di schede (Account e sincronizzazione, Google Calendar, Aspetto, Home, Attività in ritardo, Planner, Promemoria e notifiche, Windows, Categorie e tag, Modelli e campi, Backup e esportazione, Cestino, Diagnostica, Info). Tocca una categoria per aprire le sue opzioni; in alto "Tutte le impostazioni" ti riporta all'elenco. In cima il campo Cerca nelle impostazioni trova qualunque voce per nome o parola chiave; in fondo all'elenco l'interruttore Mostra le impostazioni avanzate accende le opzioni in più. Ogni categoria ha un pulsante per Ripristinare i valori predefiniti. Accanto al titolo di una categoria è indicato se vale solo per questo dispositivo o se è uguale su tutti i dispositivi.
+Le impostazioni sono raccolte in categorie: all'ingresso vedi un elenco di schede (Account e sincronizzazione, Google Calendar, Google Tasks, Aspetto, Home, Attività in ritardo, Planner, Promemoria e notifiche, Windows, Categorie e tag, Modelli e campi, Backup e esportazione, Cestino, Diagnostica, Info). Tocca una categoria per aprire le sue opzioni; in alto "Tutte le impostazioni" ti riporta all'elenco. In cima il campo Cerca nelle impostazioni trova qualunque voce per nome o parola chiave; in fondo all'elenco l'interruttore Mostra le impostazioni avanzate accende le opzioni in più. Ogni categoria ha un pulsante per Ripristinare i valori predefiniti. Accanto al titolo di una categoria è indicato se vale solo per questo dispositivo o se è uguale su tutti i dispositivi.
 
 Le categorie, nell'ordine in cui compaiono:
 
@@ -657,6 +659,22 @@ Percorso: Impostazioni > Google Calendar.
 - Finché il progetto Google dell'app è in modalità di prova, Google fa scadere il permesso dopo sette giorni e bisogna ricollegare. Su Android serve l'APK delle release, come per l'accesso.
 - Se il collegamento non riesce, l'app dice perché quando lo riconosce: nella pagina di Google hai tolto la spunta all'accesso al calendario (riprova e lasciale spuntate), Google non riconosce questa installazione (su Android succede con gli APK di prova, serve quello delle release), la Google Calendar API non è attiva nel progetto Google dell'app, oppure manca la connessione. Lo stesso vale per Accedi con Google in Account e sincronizzazione. Se togli l'accesso al calendario dopo il collegamento, Impostazioni > Google Calendar chiede di collegarlo di nuovo invece di riprovare all'infinito.
 
+### Google Tasks
+
+Percorso: Impostazioni > Google Tasks.
+
+- Facoltativo. Collega Google Tasks chiede a Google il permesso di vedere e modificare le tue attività; non serve l'accesso di Account e sincronizzazione.
+- Scambia le attività un dispositivo alla volta: il primo che colleghi. Gli altri vedono i risultati con la sincronizzazione; se colleghi anche loro, Fallo da questo dispositivo sposta il compito. Se quel dispositivo è spento, Google si aggiorna quando torna.
+- Liste: accendi quelle da usare, legale se vuoi a un progetto o a una categoria e scegline una Predefinita. Finché non accendi una lista niente parte.
+- Vanno su Google le attività aperte senza durata (nessuna stima), con titolo, note e scadenza (solo il giorno): nella lista del loro progetto, poi della categoria, poi in quella predefinita. Le sotto-attività seguono l'attività principale, un solo livello. Nell'app restano attività di giornata, senza orario.
+- Dare una durata a un'attività la toglie da Google Tasks: diventa un blocco o un evento. Togliendo la durata torna su Google.
+- Le modifiche passano nei due versi, anche il completamento (le attività ricorrenti vanno avanti come se le completassi nell'app; su Google non c'è la ripetizione). Annullata e archiviata risultano completate su Google.
+- Eliminata nell'app: sparisce da Google. Eliminata su Google: va nel Cestino dell'app, da cui puoi ripristinarla (se è una ricorrente, la serie si ferma finché non la ripristini).
+- Importazione: i task aperti di Google compaiono in Da confermare, dove scegli la priorità e premi Accetta, oppure Scarta. Con Chiedi conferma per le attività importate spento entrano subito. Se nell'app c'è già la stessa attività (titolo, note e scadenza uguali), vengono collegate invece di raddoppiare. I task già completati non si importano.
+- Se lo stesso campo cambia nell'app e su Google, vale la modifica più recente e l'altra resta in Valori messi da parte: Usa questi o Lascia com'è.
+- Quando: all'apertura, pochi secondi dopo una modifica, ogni 10 minuti ad app aperta, con Aggiorna ora e, su Android, ogni mezz'ora circa ad app chiusa (rispetta solo Wi-Fi). La Tasks API è gratuita.
+- Scollega toglie l'accesso: attività e scelte restano nell'app, e su Google non cambia niente. I limiti del permesso in modalità di prova sono gli stessi di Google Calendar.
+
 ### Backup
 
 Percorso: Impostazioni > Backup e esportazione.
@@ -692,7 +710,7 @@ Percorso: Impostazioni > Diagnostica.
 
 ## 11. Funzioni non ancora disponibili
 
-- Google Tasks: nessun collegamento.
+- Google Tasks: cambiare il padre di un'attività già su Google o spostarla di lista non si riporta su Google.
 - Intelligenza artificiale: il Planner funziona solo con le sue regole, senza assistente.
 - Campi delle attività: mancano la data più anticipata e le stime effettiva e rimanente.
 - Inbox: mancano i tipi idea, nota, link e riferimento.

@@ -314,6 +314,22 @@ Per dispositivo; prova su **A firmato** e su **W**.
 - [ ] Gli eventi Google non finiscono in backup né sync (ripristina un backup: si riscaricano).
 - [ ] Ad app chiusa non si aggiorna (atteso).
 
+### Google Tasks (ADR 0016)
+
+Prima: abilita la Tasks API e aggiungi lo scope (setup-account §3).
+
+- [ ] Collega su Android (APK di release) e su Windows: consenso, liste che compaiono.
+- [ ] Senza liste accese non parte niente; con una predefinita le attività senza durata compaiono su Google, con scadenza nel giorno giusto.
+- [ ] Legame lista-progetto e lista-categoria; sotto-attività sotto la principale.
+- [ ] Dare una durata la toglie da Google; toglierla la riporta.
+- [ ] Modifica e completamento nei due versi, anche di un'attività ricorrente e dopo "Elimina completati" su Google.
+- [ ] Eliminata su Google va nel Cestino; ripristinata torna su Google.
+- [ ] Importazione: Accetta e Scarta; con conferma spenta entrano subito; nessun doppione.
+- [ ] Stesso campo cambiato nei due posti: Valori messi da parte.
+- [ ] Due dispositivi con sync: lavora uno solo, nessun doppione; Fallo da questo dispositivo.
+- [ ] Ad app chiusa su Android si aggiorna; con solo Wi-Fi aspetta il Wi-Fi.
+- [ ] Scollegare Tasks non scollega Calendar né Drive, in particolare su Windows.
+
 ## 12. Android: widget, riquadri, condivisione (step 17)
 
 - [ ] Widget Oggi: spunta attività; numero di righe al ridimensionamento.

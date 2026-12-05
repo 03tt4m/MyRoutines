@@ -1,0 +1,46 @@
+-- Google Tasks (ADR 0016): new tables only, nothing existing changes.
+-- google_task_list and google_task_pending: cache of the account's lists and tasks waiting to be accepted, on the
+-- device that talks to Google. Out of sync and backups.
+-- google_task_binding: which lists are used and what they are bound to; id is Google's list id.
+-- google_task_link: id is the task id. base is the last version of the shared fields both sides agreed on, conflict
+-- the values that lost a merge. No foreign keys: a link outlives its task until Google is told.
+CREATE TABLE google_task_list (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    updated_min TEXT
+);
+
+CREATE TABLE google_task_pending (
+    id TEXT NOT NULL PRIMARY KEY,
+    list_id TEXT NOT NULL,
+    parent_google_id TEXT,
+    title TEXT NOT NULL,
+    notes TEXT NOT NULL,
+    due_date TEXT,
+    remote_updated INTEGER NOT NULL,
+    dismissed INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE google_task_binding (
+    id TEXT NOT NULL PRIMARY KEY,
+    enabled INTEGER NOT NULL DEFAULT 0,
+    project_id TEXT,
+    category_id TEXT,
+    is_default INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE google_task_link (
+    id TEXT NOT NULL PRIMARY KEY,
+    list_id TEXT NOT NULL,
+    google_id TEXT NOT NULL,
+    base TEXT NOT NULL,
+    conflict TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);

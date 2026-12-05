@@ -1,6 +1,6 @@
 # ADR 0013: Google Tasks rimandato dopo la QA manuale
 
-Stato: accettato (2026-11-29)
+Stato: sostituito da 0016 (2026-12-05); accettato il 2026-11-29
 
 ## Contesto
 

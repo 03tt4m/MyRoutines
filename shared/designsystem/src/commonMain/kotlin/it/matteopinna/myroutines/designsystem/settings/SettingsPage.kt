@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 enum class SettingsSection {
     SYNC,
     CALENDAR,
+    GOOGLE_TASKS,
     APPEARANCE,
     HOME,
     TASKS,

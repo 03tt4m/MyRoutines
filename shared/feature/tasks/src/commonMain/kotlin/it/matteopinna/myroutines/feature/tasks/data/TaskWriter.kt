@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.task.ExternalTaskChange
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -25,8 +26,13 @@ internal class TaskWriter(
     private val history = database.taskStateChangeQueries
 
     /** Creates a task inside the caller's transaction; templates build on it. */
-    fun insert(details: TaskDetails, parentId: String?, sourceInboxId: String?): String {
-        val id = ids.newId()
+    fun insert(
+        details: TaskDetails,
+        parentId: String?,
+        sourceInboxId: String?,
+        fixedId: String? = null,
+    ): String {
+        val id = fixedId ?: ids.newId()
         val now = now()
         tasks.insert(
             id = id,
@@ -93,6 +99,20 @@ internal class TaskWriter(
             estimateMax = details.estimateMaxMinutes?.toLong(),
             opportunistic = details.opportunistic.toLong(),
             difficulty = details.difficulty?.toLong(),
+            updatedAt = now(),
+            id = current.id,
+        )
+        record(current.id)
+    }
+
+    /** Writes the fields changed outside the app (ADR 0016), keeping the rest of the task. */
+    fun applyExternal(current: TaskRow, change: ExternalTaskChange) {
+        val due = if (change.dueChanged) change.dueDate else current.due_date
+        tasks.applyExternal(
+            title = change.title?.trim()?.ifEmpty { null } ?: current.title,
+            notes = change.notes ?: current.notes,
+            dueDate = due,
+            originalDueDate = originalDueAfter(current, due?.let(LocalDate::parse)),
             updatedAt = now(),
             id = current.id,
         )

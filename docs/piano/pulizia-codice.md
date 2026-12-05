@@ -380,48 +380,7 @@ Per queste Matteo ha deciso solo "più avanti" o "release successiva"; senza un 
 
 ### P7.1 Google Tasks bidirezionale (B2)
 
-**Stato delle decisioni.** Parziali. Il dettaglio tecnico è già in [B2-google-tasks.md](B2-google-tasks.md): da lì le task prendono schema, API e test. Serve prima l'ADR 0016.
-
-**Già deciso (fonte: mappa v0.3, S2 e S3, decisioni di Matteo del 2026-12-01).**
-- Google Tasks va reintegrato, bidirezionale: import e classificazione dei task, invio delle attività come task, gestione delle diverse liste. L'ADR 0013 ("rimandato") viene sostituito dal nuovo.
-- Un'attività senza durata va in calendario come elemento di giornata, senza orario, e a Google Tasks; con una durata diventa un evento come oggi (con la copia su Google Calendar se è attiva). Vale anche per la conversione dall'Inbox (che apre l'editor).
-- Nessun costo: la Tasks API è gratuita; le quote vanno verificate sulla documentazione ufficiale e riportate nell'ADR.
-
-**Da decidere: la tabella dell'ADR 0016 (proposta in B2, risposta consigliata = quella scritta).** Se Matteo approva "tutto come proposto", l'ADR si scrive così:
-
-| # | Tema | Risposta consigliata | Alternativa scartata |
-|---|---|---|---|
-| 1 | Quali attività vanno a Google | aperte, senza stima, in una lista abilitata; le sotto-attività seguono il padre | tutte le attività: gonfia la quota e duplica i blocchi di calendario |
-| 2 | L'attività ottiene una durata | smette di essere inviata; su Google il task viene eliminato, il legame resta marcato | lasciare il task su Google: due copie in disaccordo |
-| 3 | Quale lista | prima quella legata al progetto, poi quella legata alla categoria, poi la predefinita | una sola lista fissa: perde la classificazione |
-| 4 | Doppioni tra dispositivi | un solo dispositivo crea i task nuovi (stessa regola di Google Calendar: "Chi copia"); i legami sono sincronizzati | tutti i dispositivi creano: Google non accetta id scelti dal client, nascerebbero doppioni |
-| 5 | Conflitti | vince la modifica più recente; la versione persa resta nel legame finché non è applicata o scartata | sempre Google: perde modifiche locali |
-| 6 | Eliminazioni | eliminata nell'app: delete su Google; eliminata su Google: l'attività va nel Cestino (ADR 0014) | cancellazione definitiva: perde dati |
-| 7 | Campi sincronizzati | titolo, note, scadenza (solo data), completata, padre; il resto resta nell'app e Google non lo azzera mai | tutti: Google non ha ricorrenze né orari |
-| 8 | Task importati da Google | restano "da confermare" in Impostazioni > Google Tasks finché l'utente non li accetta (progetto, categoria, priorità modificabili) | creazione automatica: riempie l'app di attività non volute |
-| 9 | Aggiornamento | ogni 10 minuti in primo piano; in background solo Android, con la stessa regola "solo Wi-Fi" di Calendar | tempo reale: non esiste per questa API |
-
-**Cose che solo Matteo può fare.** Abilitare la Tasks API nel progetto Google e aggiungere lo scope `https://www.googleapis.com/auth/tasks` alla schermata di consenso (`docs/setup-account.md` §3). Dopo il rilascio: nuovo consenso su ogni dispositivo e prova con un account reale.
-
-**Task.** Ogni task = una PR. "Capace" = non per il modello debole.
-
-| Task | Contenuto | Livello | Note |
-|---|---|---|---|
-| P7.1.0 | ADR 0016 con la tabella sopra, verifica delle regole dell'API sul sito Google (quota giornaliera, `due` solo data, limiti di lunghezza, un solo livello di sottotask, parametri `updatedMin`, `showDeleted`, `showHidden`, `showCompleted`), ADR 0013 segnato "sostituito" | capace | si ferma: aspetta l'approvazione di Matteo |
-| P7.1.1 | Schema (B2 passo 1): migrazione, `GoogleTasks.sq` con tre tabelle, `selectForGoogleTasks`, `LOCAL_ONLY_TABLES`, `TableLabels`, test di migrazione e di backup | semplice | copia lo schema da B2, non cambiarlo |
-| P7.1.2 | Regola S2 come funzione pura `googleTaskAction` e test dell'intera tabella di verità (B2 passo 2) | semplice | 7 casi scritti in B2: ognuno un test |
-| P7.1.3 | Accesso ai token Android e Windows, consenso (B2 passo 3), modulo Koin | semplice | modello: `DriveTokens`, `AndroidGoogleTokens`, `DesktopDriveTokens` |
-| P7.1.4 | `GoogleTasksApi` e `TaskMapping` con `MockEngine`: paginazione, 404, 412, 403 e 429 (B2 passo 4, prima metà) | media | modello: `GoogleCalendarApi` e il suo test |
-| P7.1.5 | `GoogleTasksSync`: solo import (scarica, applica, nuova attività "da confermare", eliminata su Google = Cestino) | capace | tocca le scritture sulle attività e il Cestino |
-| P7.1.6 | `GoogleTasksSync`: invio (INSERT, PATCH, DELETE), conflitti, regola "chi copia" | capace | rischio di doppioni tra dispositivi |
-| P7.1.7 | `TasksCoordinator` e `GoogleTasksSettingsStore` | media | modello: quelli di Calendar |
-| P7.1.8 | Android in background: `TasksScheduler`, `TasksWorker`, sostituzione del lavoro in coda al cambio di "solo Wi-Fi" (B2 passo 5) | media | modello: i due di Calendar |
-| P7.1.9 | Impostazioni > Google Tasks: collega, liste con interruttore, legame lista-progetto/categoria, lista predefinita, Aggiorna ora, Scollega, elenco "da confermare" con Accetta e Scarta (B2 passo 6) | media | una voce nuova di `SettingsSection` |
-| P7.1.10 | Documenti: manuale (§4.4 e §10), `setup-account.md`, changelog, QA, mappa | semplice | |
-
-**Criterio finale.** Un'attività senza durata compare in Google Tasks e come elemento di giornata; con una durata diventa un blocco; le modifiche passano nei due versi; conflitti ed eliminazioni si comportano come dice l'ADR; nessuna chiamata oltre le quote gratuite. **Effetti:** una migrazione, un nuovo scope OAuth.
-
----
+Chiuso: [ADR 0016](../adr/0016-google-tasks.md) e PIANO.md.
 
 ### P7.2 Registro attività più ricco (B7)
 

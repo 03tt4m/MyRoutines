@@ -117,6 +117,20 @@ UPDATE task SET
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
+-- Fields changed on Google Tasks (ADR 0016). A start day after the new deadline is dropped.
+applyExternal:
+UPDATE task SET title = :title, notes = :notes, due_date = :dueDate, original_due_date = :originalDueDate,
+    start_date = CASE WHEN start_date > :dueDate THEN NULL ELSE start_date END,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+-- Open tasks without any estimate, which belong on Google Tasks (ADR 0016); parents first.
+selectWithoutDuration:
+SELECT * FROM task
+WHERE deleted_at IS NULL AND state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+    AND estimate_minutes IS NULL AND estimate_min_minutes IS NULL AND estimate_max_minutes IS NULL
+ORDER BY parent_id IS NOT NULL, position, created_at;
+
 updateState:
 UPDATE task SET state = :state, completed_at = :completedAt, updated_at = :updatedAt, version = version + 1
 WHERE id = :id;

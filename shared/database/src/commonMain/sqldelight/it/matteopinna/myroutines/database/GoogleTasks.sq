@@ -1,0 +1,133 @@
+-- Google Tasks (ADR 0016).
+-- google_task_list and google_task_pending: cache of the account's lists and tasks waiting to be accepted, on the
+-- device that talks to Google. Out of sync and backups.
+-- google_task_binding: which lists are used and what they are bound to; id is Google's list id.
+-- google_task_link: id is the task id. base is the last version of the shared fields both sides agreed on, conflict
+-- the values that lost a merge. No foreign keys: a link outlives its task until Google is told.
+CREATE TABLE google_task_list (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    updated_min TEXT
+);
+
+CREATE TABLE google_task_pending (
+    id TEXT NOT NULL PRIMARY KEY,
+    list_id TEXT NOT NULL,
+    parent_google_id TEXT,
+    title TEXT NOT NULL,
+    notes TEXT NOT NULL,
+    due_date TEXT,
+    remote_updated INTEGER NOT NULL,
+    dismissed INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE google_task_binding (
+    id TEXT NOT NULL PRIMARY KEY,
+    enabled INTEGER NOT NULL DEFAULT 0,
+    project_id TEXT,
+    category_id TEXT,
+    is_default INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE google_task_link (
+    id TEXT NOT NULL PRIMARY KEY,
+    list_id TEXT NOT NULL,
+    google_id TEXT NOT NULL,
+    base TEXT NOT NULL,
+    conflict TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+selectLists:
+SELECT * FROM google_task_list ORDER BY title, id;
+
+selectList:
+SELECT * FROM google_task_list WHERE id = ?;
+
+insertList:
+INSERT INTO google_task_list(id, title, updated_min) VALUES (?, ?, NULL);
+
+renameList:
+UPDATE google_task_list SET title = :title WHERE id = :id;
+
+setListUpdatedMin:
+UPDATE google_task_list SET updated_min = :updatedMin WHERE id = :id;
+
+deleteList:
+DELETE FROM google_task_list WHERE id = ?;
+
+deleteAllLists:
+DELETE FROM google_task_list;
+
+-- Waiting tasks of the lists in use, parents before their subtasks.
+selectWaiting:
+SELECT p.* FROM google_task_pending p
+JOIN google_task_binding b ON b.id = p.list_id AND b.enabled = 1 AND b.deleted_at IS NULL
+WHERE p.dismissed = 0 ORDER BY p.parent_google_id IS NOT NULL, p.title, p.id;
+
+selectPending:
+SELECT * FROM google_task_pending WHERE id = ?;
+
+insertPending:
+INSERT OR REPLACE INTO google_task_pending(id, list_id, parent_google_id, title, notes, due_date, remote_updated, dismissed)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+dismissPending:
+UPDATE google_task_pending SET dismissed = 1 WHERE id = ?;
+
+deletePending:
+DELETE FROM google_task_pending WHERE id = ?;
+
+deleteAllPending:
+DELETE FROM google_task_pending;
+
+selectBindings:
+SELECT * FROM google_task_binding WHERE deleted_at IS NULL;
+
+selectBinding:
+SELECT * FROM google_task_binding WHERE id = ?;
+
+insertBinding:
+INSERT INTO google_task_binding(id, enabled, project_id, category_id, is_default, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateBinding:
+UPDATE google_task_binding SET enabled = :enabled, project_id = :projectId, category_id = :categoryId,
+    is_default = :isDefault, updated_at = :updatedAt, deleted_at = NULL, version = version + 1
+WHERE id = :id;
+
+selectLinks:
+SELECT * FROM google_task_link WHERE deleted_at IS NULL;
+
+selectLink:
+SELECT * FROM google_task_link WHERE id = ?;
+
+-- Removed links too: a task deleted from Google by this app must not come back as new.
+selectLinkByGoogleId:
+SELECT * FROM google_task_link WHERE google_id = ? ORDER BY deleted_at IS NOT NULL LIMIT 1;
+
+selectConflicts:
+SELECT l.*, t.title AS task_title FROM google_task_link l
+JOIN task t ON t.id = l.id AND t.deleted_at IS NULL
+WHERE l.deleted_at IS NULL AND l.conflict IS NOT NULL ORDER BY l.updated_at DESC;
+
+insertLink:
+INSERT INTO google_task_link(id, list_id, google_id, base, conflict, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateLink:
+UPDATE google_task_link SET list_id = :listId, google_id = :googleId, base = :base, conflict = :conflict,
+    updated_at = :updatedAt, deleted_at = :deletedAt, version = version + 1
+WHERE id = :id;
+
+-- Changes that ask for a pass.
+lastChange:
+SELECT (SELECT coalesce(max(updated_at), 0) FROM task) AS tasks,
+    (SELECT coalesce(max(updated_at), 0) FROM google_task_binding) AS bindings;

@@ -23,7 +23,7 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operativ
 | Layout e aspetto | Implementati su main | PR #123: spaziature che seguono la densità, larghezze condivise, Oggi e editor eventi a due colonne su finestre larghe e scelta del colore principale. Prove manuali ancora da fare (vedi `docs/QA-manuale.md`). |
 | Quick Settings, widget, scorciatoie, tray Windows, accessibilità | Implementati in parte su main | Step 17–19 e prove manuali elencate in `docs/QA-manuale.md`; i gate v0.3 richiedono evidenze sulle piattaforme, non solo il codice. |
 | Google Calendar | Implementato su main (#47, #50, #52, #54, #56, #65, #66, #69, #71, #83, #84, #85), da provare manualmente | Step 22, ADR 0008, DB 20: serie intera per titolo e note (22d), orari (22f), ripetizione (22g), data (22h); lettura incrementale, scrittura per calendari abilitati, privacy, Planner e conflitti. PR #83 aggiunge COUNT e alcune regole mensili ordinali/BYSETPOS, copia manuale di un'occorrenza Google come evento locale indipendente e copia facoltativa delle routine in serie settimanali. PR #84 e #85 aggiungono collegamenti agli eventi dei progetti, regole di copia per categoria/progetto, importazione aggiornabile di un'occorrenza e conferme configurabili dei conflitti. Default prudente come da E2-E3: nessun calendario modificabile finché l'utente non lo abilita. Prove con account reale pendenti. Aggiornamento ad app chiusa su Android (22i, #71). |
-| Integrazioni esterne, automazioni avanzate, viste personalizzate | Parziali o differiti | Backup su Google Drive implementato (ADR 0015, #147). Google Tasks da reintegrare in modo bidirezionale: serve l'ADR 0016 che sostituisce lo 0013 (`docs/PIANO.md`). Automazione del Planner con IA: ADR 0017 accettato come quadro, parte 1 (senza IA) su main (#164), parte 2 non iniziata. Motore generico Trigger→Condizioni→Azioni per le notifiche (spec §13) non presente, rimandato. |
+| Integrazioni esterne, automazioni avanzate, viste personalizzate | Parziali o differiti | Backup su Google Drive implementato (ADR 0015, #147). Google Tasks bidirezionale con più liste (ADR 0016, B2): liste legate a progetti o categorie, importazione con conferma, fusione per campo; non provato con un account reale. Automazione del Planner con IA: ADR 0017 accettato come quadro, parte 1 (senza IA) su main (#164), parte 2 non iniziata. Motore generico Trigger→Condizioni→Azioni per le notifiche (spec §13) non presente, rimandato. |
 
 ## Lacune note rispetto alla v0.3
 
@@ -34,7 +34,6 @@ Verificate leggendo il codice il 2026-12-03. Sono lavoro da pianificare, non dif
 - §5 Registro: mancano quantità, qualità, energia, attribuzione a più elementi e import CSV/JSON (B7).
 - §7 Planner: stile e pesi del punteggio sono su `main` (A2). La durata appresa e "proponi ogni mattina" si usano dall'interfaccia (#164); l'IA non c'è (B3 parte 2).
 - §12 Impostazioni: solo italiano; mancano feature flag, export della configurazione, precedenze per modulo/categoria/progetto, controlli della sync per rete.
-- §14 Integrazioni: Google Tasks (B2).
 - §19 Sicurezza: mancano blocco app con PIN o biometria e Privacy Center.
 - §10 e §20: mancano export Excel, PDF e ICS e il ripristino selettivo.
 - §6 Timer: mancano timer a intervalli e progressivi e i profili audio.
@@ -60,9 +59,9 @@ S1 (sync per riga intera LWW invece di merge per campo, §17) resta com'è: ADR 
 
 | # | Scostamento | Decisione | Seguito |
 |---|---|---|---|
-| S2 | Inbox entità separata invece degli stati Inbox e Unorganized (§3) | L'Inbox resta un'entità separata. Convertire una voce in attività apre l'editor dell'attività da compilare. Un'attività senza durata va in calendario come un elemento di Google Tasks (in giornata, senza orario); con una durata va in calendario come evento | Task di codice; la parte "come Google Tasks" dipende da S3 |
+| S2 | Inbox entità separata invece degli stati Inbox e Unorganized (§3) | L'Inbox resta un'entità separata. Convertire una voce in attività apre l'editor dell'attività da compilare. Un'attività senza durata va in calendario come un elemento di Google Tasks (in giornata, senza orario); con una durata va in calendario come evento | Fatto (conversione con editor e B2, ADR 0016) |
 | S4 | Moduli diversi da quelli suggeriti (§16) | Moduli separati e fatti bene nel codice (progetti distinti dalle attività); nella UI le attività di progetto e quelle libere restano insieme come oggi | Fatto (ADR 0018, #169 e #170); il seguito è il passo R2 del piano |
-| S3 | Google Tasks rimandato (§14, MVP+) | Google Tasks va reintegrato, bidirezionale: import e classificazione dei task, attività inviate come task, gestione delle diverse liste | Nuovo ADR che sostituisce lo 0013, poi task di codice |
+| S3 | Google Tasks rimandato (§14, MVP+) | Google Tasks va reintegrato, bidirezionale: import e classificazione dei task, attività inviate come task, gestione delle diverse liste | Fatto (ADR 0016, B2); prova con account reale da fare |
 | S5 | Revoca dei dispositivi come rimozione dalla lista (§17) | "Rimuovi dalla lista" e data dell'ultima sincronizzazione di ogni dispositivo | Già presenti in `SyncSection.kt`: nessuna task |
 | S6 | Modelli di attività e progetto come copie indipendenti (§3, §4) | Priorità bassa. Utile Duplica con nuove date e parametri; i modelli restano | Task di codice, più avanti |
 | S7 | Lingue italiano, inglese, spagnolo (§12) contro solo italiano | Altre lingue in una release successiva | Spec: lingue dopo l'italiano |

@@ -1,0 +1,115 @@
+package it.matteopinna.myroutines.sync.tasks
+
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+class GoogleTasksImportTest : GoogleTasksFixture() {
+    private fun waiting() = database.googleTasksQueries.selectWaiting().executeAsList()
+
+    @Test
+    fun unknownTasksWaitToBeAccepted() =
+        runTest {
+            ready()
+            database.labelQueries.insertCategory("c1", "Casa", 0, 0, clock.millis, clock.millis)
+            use("inbox", category = "c1", isDefault = true)
+            val id = google.add("inbox", "comprare il pane", extra = mapOf("due" to "2026-12-11T00:00:00.000Z"))
+            google.add("inbox", "fatta", extra = mapOf("status" to "completed"))
+            google.add("inbox", "")
+
+            pass()
+            assertTrue(allTasks().isEmpty())
+            assertEquals(listOf(id), waiting().map { it.id })
+
+            imports.create(id, priority = 2)
+            pass()
+
+            val task = allTasks().single()
+            assertEquals("comprare il pane", task.title)
+            assertEquals("2026-12-11", task.due_date)
+            assertEquals("c1", task.category_id)
+            assertEquals(3, google.tasks.size)
+            assertTrue(waiting().isEmpty())
+        }
+
+    @Test
+    fun aDismissedTaskStaysAwayAlsoAfterAChange() =
+        runTest {
+            ready()
+            val id = google.add("inbox", "no")
+            pass()
+
+            imports.dismiss(id)
+            clock.millis += MINUTE
+            google.edit(id, "title" to "ancora no")
+            pass()
+
+            assertTrue(waiting().isEmpty())
+            assertTrue(allTasks().isEmpty())
+        }
+
+    @Test
+    fun withoutConfirmationSubtasksArriveUnderTheirParent() =
+        runTest {
+            ready()
+            settings.setConfirmImports(false)
+            google.add("inbox", "figlia", id = "child", extra = mapOf("parent" to "root"))
+            google.add("inbox", "madre", id = "root")
+            google.pageSize = 1
+
+            pass()
+            pass()
+
+            val parent = allTasks().single()
+            val child =
+                database.taskQueries
+                    .selectChildren(parent.id)
+                    .executeAsList()
+                    .single()
+            assertEquals("figlia", child.title)
+            assertEquals(2, google.tasks.size)
+        }
+
+    @Test
+    fun theSameTaskOnBothSidesIsLinkedAndNotDoubled() =
+        runTest {
+            ready()
+            task("a", title = "uguale")
+            val id = google.add("inbox", "uguale")
+
+            pass()
+
+            assertEquals(id, assertNotNull(store.link("a")).google_id)
+            assertEquals(1, google.tasks.size)
+            assertEquals(1, allTasks().size)
+        }
+
+    @Test
+    fun aSubtaskElsewhereIsNotTakenForTheSameTask() =
+        runTest {
+            ready()
+            task("parent", estimate = 30)
+            task("a", title = "uguale", parent = "parent")
+            val id = google.add("inbox", "uguale")
+
+            pass()
+            pass()
+
+            assertEquals(listOf(id), waiting().map { it.id })
+            assertTrue(!google.isDeleted(id))
+        }
+
+    @Test
+    fun takingTheRoleAndLeavingIt() =
+        runTest {
+            settings.claimIfFree()
+            assertTrue(settings.isActive())
+            assertEquals("Telefono", settings.deviceName())
+
+            settings.release()
+            assertEquals(null, settings.otherDevice.first())
+        }
+}

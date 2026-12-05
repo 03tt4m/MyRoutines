@@ -31,6 +31,7 @@ import it.matteopinna.myroutines.notifications.engine.OpenRequest
 import it.matteopinna.myroutines.notifications.platform.AndroidNotificationPoster
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
+import it.matteopinna.myroutines.sync.tasks.TasksCoordinator
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
@@ -54,6 +55,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         KoinPlatform.getKoin().get<SyncCoordinator>().request()
         KoinPlatform.getKoin().get<CalendarCoordinator>().request()
+        KoinPlatform.getKoin().get<TasksCoordinator>().request()
     }
 
     override fun onNewIntent(intent: Intent) {

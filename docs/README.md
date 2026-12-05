@@ -18,7 +18,7 @@ Indice dei documenti. Le regole sono in un unico file: [REGOLE.md](REGOLE.md). `
 | [REGISTRO_ATTIVITA.md](REGISTRO_ATTIVITA.md) | Cronologia del lavoro concluso, con data, ora, autore ed esiti; in fondo le funzioni integrate per step |
 | [Specifica v0.3](requirements/spec_v0.3.md) | Baseline dei requisiti di prodotto; non certifica lo stato implementato |
 | [Mappa di implementazione](requirements/implementation-map-v0.3.md) | Copertura della specifica, lacune, scostamenti e decisioni di Matteo |
-| [ADR](adr/) | Decisioni tecniche. I numeri 0005 sono due: citarli per nome intero. 0016 è riservato a Google Tasks |
+| [ADR](adr/) | Decisioni tecniche. I numeri 0005 sono due: citarli per nome intero. 0016 è Google Tasks |
 | [Stile UI](design/linee-guida-stile.md) | Convenzioni visive e di testo |
 | [Manuale d'uso](manuale.md) | Per chi usa l'app; descrive le funzioni presenti su `main` |
 | [QA manuale](QA-manuale.md) | Prove manuali; segna un esito solo dopo aver eseguito la prova |
