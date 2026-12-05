@@ -384,40 +384,7 @@ Chiuso: [ADR 0016](../adr/0016-google-tasks.md) e PIANO.md.
 
 ### P7.2 Registro attività più ricco (B7)
 
-**Stato delle decisioni.** Il dettaglio tecnico è in [B7-registro.md](B7-registro.md); l'ADR 0020 non esiste ancora.
-
-**Già deciso (fonte: spec v0.3 §5, riportata nella mappa v0.3).** Voci con quantità, qualità ed energia; attribuzione di una voce a più elementi senza doppi conteggi; import CSV e JSON.
-
-**Da decidere: contenuto dell'ADR 0020 (risposte consigliate = quelle di B7 passo 0).**
-
-| # | Tema | Risposta consigliata | Alternativa scartata |
-|---|---|---|---|
-| 1 | Quantità e unità | numero decimale facoltativo con unità libera (testo breve) | unità da un elenco fisso: troppo rigido |
-| 2 | Qualità ed energia | qualità da 1 a 5, energia da 1 a 3, facoltative | scale diverse: incoerenti con il Planner (energia 1-3) |
-| 3 | Attribuzione | a uno o più elementi (attività, progetto, routine, obiettivo) con peso in percentuale, somma 100 | pesi liberi: difficili da spiegare |
-| 4 | Senza righe di attribuzione | valgono `task_id`, `routine_id`, `goal_id` come oggi | migrare i vecchi dati: rischio inutile |
-| 5 | Totali | il totale di un periodo somma le voci, non le attribuzioni; nelle suddivisioni ogni elemento riceve `durata * peso / 100`, il resto dell'arrotondamento va al primo | altro: doppi conteggi |
-| 6 | Import | un doppione è la stessa terna inizio, fine, titolo; l'import ripetuto non crea nulla la seconda volta; anteprima e conferma | import diretto senza anteprima: errori irreversibili |
-| 7 | Compatibilità | una versione vecchia ignora i campi nuovi e le attribuzioni (stessa nota di B5) | |
-
-**Task.**
-
-| Task | Contenuto | Livello | Note |
-|---|---|---|---|
-| P7.2.0 | ADR 0020 con la tabella sopra | capace | si ferma: aspetta l'approvazione |
-| P7.2.1 | Schema (B7 passo 1): migrazione, colonne, tabella `activity_attribution`, query, Cestino (`Purger`), `TableLabels`; test di migrazione e di backup | semplice | copia dallo schema di B7 |
-| P7.2.2 | `splitDuration(durationMs, weights)` e `validAttributions`, funzioni pure con test: pesi 0, 100, somma 99, ripetuti, resti, somma sempre uguale alla durata | semplice | |
-| P7.2.3 | Dati (B7 passo 2): `Attribution`, `setAttributions`, campi in `LedgerEntry` e `ActivityPayload` (`PAYLOAD_VERSION = 5`), test di sync con riga vecchia | media | modello: B5 passo 3 |
-| P7.2.4 | Dominio e repository del timer: `Activity`, `ActivityDraft`, `SqlActivityRepository`, `correct` | media | |
-| P7.2.5 | Interfaccia: `ActivityDetailsFields.kt` (Dettagli e Conta per), usata da `ActivityDialog` | media | se P3.11 non è fatta, falla prima: il dialog è già grande |
-| P7.2.6 | Statistiche con le quote (B7 passo 4: `Share`, `Breakdown.kt`) | capace | tocca anche progetti, obiettivi, ricerca, Planner e durata appresa: nessun doppio conteggio |
-| P7.2.7 | Esportazione CSV e JSON del registro | media | |
-| P7.2.8 | Importazione con anteprima, doppioni e resoconto; parser CSV (virgolette, ritorni a capo, BOM, prefisso anti formula) | capace | |
-| P7.2.9 | Documenti: manuale, changelog, QA, mappa | semplice | |
-
-**Criterio finale.** Nessun doppio conteggio; l'import rilanciato non crea doppioni; esportazione e importazione di seguito restituiscono gli stessi dati. **Effetti:** una migrazione e una nuova versione del payload del registro.
-
----
+Chiuso: [ADR 0020](../adr/0020-registro-attribuzione.md) e PIANO.md.
 
 ### P7.3 Planner con IA via OpenRouter (B3 parte 2)
 

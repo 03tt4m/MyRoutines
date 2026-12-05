@@ -15,6 +15,18 @@ LEFT JOIN category c ON c.id = coalesce(t.category_id, p.category_id) AND c.dele
 WHERE a.deleted_at IS NULL AND a.started_at >= :from AND a.started_at < :to
 ORDER BY a.started_at;
 
+-- Shares of the entries with attributions in a range (ADR 0020), with what each counts for.
+sharesInRange:
+SELECT s.activity_id, s.task_id, s.duration_ms, t.title AS task_title,
+    p.id AS project_id, p.name AS project_name, p.color AS project_color,
+    c.id AS category_id, c.name AS category_name, c.color AS category_color
+FROM activity_share s
+LEFT JOIN task t ON t.id = s.task_id
+LEFT JOIN project p ON p.id = coalesce(s.project_id, t.project_id) AND p.deleted_at IS NULL
+LEFT JOIN category c ON c.id = coalesce(t.category_id, p.category_id) AND c.deleted_at IS NULL
+WHERE s.share_key != '' AND s.started_at >= :from AND s.started_at < :to
+ORDER BY s.activity_id, s.share_key;
+
 -- Interruptions of timer sessions started in a range. ended_at is NULL while the pause is still open.
 interruptionsInRange:
 SELECT i.category, i.started_at, i.ended_at
@@ -26,7 +38,7 @@ WHERE s.deleted_at IS NULL AND i.started_at >= :from AND i.started_at < :to;
 tasksInRange:
 SELECT t.id, t.title, t.state, t.estimate_minutes, t.planned_date, t.due_date, t.completed_at,
     t.estimate_min_minutes, t.estimate_max_minutes,
-    (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_entry a WHERE a.task_id = t.id AND a.deleted_at IS NULL)
+    (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_share a WHERE a.task_id = t.id)
         AS tracked_ms
 FROM task t
 WHERE t.deleted_at IS NULL AND t.state NOT IN ('CANCELLED', 'ARCHIVED') AND (

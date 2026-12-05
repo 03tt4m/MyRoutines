@@ -3,11 +3,13 @@ package it.matteopinna.myroutines.feature.timer.di
 import it.matteopinna.myroutines.database.sync.SyncReconciler
 import it.matteopinna.myroutines.feature.timer.data.LedgerWriter
 import it.matteopinna.myroutines.feature.timer.data.SqlActivityRepository
+import it.matteopinna.myroutines.feature.timer.data.SqlAttributionOptions
 import it.matteopinna.myroutines.feature.timer.data.SqlPresetRepository
 import it.matteopinna.myroutines.feature.timer.data.SqlTaskOptions
 import it.matteopinna.myroutines.feature.timer.data.SqlTimerRepository
 import it.matteopinna.myroutines.feature.timer.data.TimerReconciler
 import it.matteopinna.myroutines.feature.timer.domain.ActivityRepository
+import it.matteopinna.myroutines.feature.timer.domain.AttributionOptions
 import it.matteopinna.myroutines.feature.timer.domain.PresetRepository
 import it.matteopinna.myroutines.feature.timer.domain.TaskOptions
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
@@ -28,6 +30,7 @@ val timerModule =
         single { TimerReconciler(get(), get()) } bind SyncReconciler::class
         single<ActivityRepository> { SqlActivityRepository(get(), get(), get(), get(), get(), get()) }
         single<TaskOptions> { SqlTaskOptions(get(), get()) }
+        single<AttributionOptions> { SqlAttributionOptions(get(), get()) }
         single { TimerSupervisor(get(), get(), get(), get()) }
         viewModelOf(::TimerViewModel)
         viewModelOf(::ActivityLogViewModel)

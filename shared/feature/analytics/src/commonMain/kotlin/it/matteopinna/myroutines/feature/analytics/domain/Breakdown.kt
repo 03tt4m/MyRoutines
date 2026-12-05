@@ -61,7 +61,7 @@ object Breakdown {
 
     fun slices(activities: List<ActivityRecord>, path: DrillPath): List<Slice> {
         val selected =
-            activities.filter { activity ->
+            activities.flatMap { it.parts() }.filter { activity ->
                 (path.category == null || (activity.category?.id ?: "") == path.category.key) &&
                     (path.project == null || (activity.project?.id ?: "") == path.project.key) &&
                     (path.item == null || activity.itemKey() == path.item.key)
@@ -71,7 +71,10 @@ object Breakdown {
         fun share(ms: Long) = if (total > 0) (ms * 100 / total).toInt() else 0
 
         if (path.level == Level.SESSION) {
+            // Two shares of one entry under the same item are one session.
             return selected
+                .groupBy { it.id }
+                .map { (_, parts) -> parts.first().copy(durationMs = parts.sumOf { it.durationMs }) }
                 .sortedByDescending { it.start }
                 .map { Slice(it.id, it.title, null, it.durationMs, 1, share(it.durationMs), activity = it) }
         }
@@ -92,7 +95,7 @@ object Breakdown {
                     }
                 val name = if (path.level == Level.ITEM) first.taskTitle ?: first.title else group?.name
                 val ms = list.sumOf { it.durationMs }
-                Slice(key, name, group?.color, ms, list.size, share(ms))
+                Slice(key, name, group?.color, ms, list.distinctBy { it.id }.size, share(ms))
             }.sortedByDescending { it.durationMs }
     }
 }

@@ -385,6 +385,8 @@ Su più dispositivi. Il timer avviato sul telefono si vede e si comanda dal PC, 
 
 Registro. Sotto il timer c'è il Registro del giorno, con le sessioni e il totale. Puoi sfogliare i giorni, aggiungere una sessione a mano (Aggiungi sessione), modificarla o eliminarla. Una sessione ha inizio, fine, pausa, esito (Completata, Parziale, Interrotta, Abbandonata) e note. Le sessioni corrette a mano sono segnate come tali, e puoi lasciare il motivo della correzione.
 
+Dettagli di una sessione. In Dettagli puoi aggiungere, se vuoi, quantità con unità (per esempio 20 pagine), qualità da 1 a 5, energia da 1 a 3 e Conta per: una o più attività, progetti, routine o obiettivi, ognuno con la sua percentuale (Dividi in parti uguali le calcola; devono fare 100). Senza scelte il tempo va all'attività collegata; con delle scelte conta solo per quelle, in parti, nelle suddivisioni delle statistiche e nel tempo di attività, progetti e obiettivi. I totali contano sempre la sessione una volta sola.
+
 Avvisi. Alla fine del lavoro o della pausa arriva una notifica (Obiettivo raggiunto, Pausa finita, Tempo scaduto). Il prossimo Pomodoro parte quando vuoi tu, a meno che tu non abbia attivato Ripresa automatica.
 
 Android: il timer in corso ha una notifica con i comandi. Windows: il timer continua anche con la finestra chiusa, se il pulsante di chiusura è impostato su Resta nel tray (vedi [sezione 8](#8-windows-tray-scorciatoie-e-mini-finestra)).
@@ -688,6 +690,13 @@ Percorso: Impostazioni > Backup e esportazione.
 - Google Drive: Collega Google Drive chiede il permesso a Google su questo dispositivo (ogni dispositivo si collega da sé, anche senza account di sincronizzazione). L'app vede solo i file che crea lei, nella cartella MyRoutines del tuo Drive. Salva ora su Drive carica subito una copia completa; con Copia automatica ogni giorno l'app ne carica una all'avvio, al massimo una al giorno. Su Drive restano le ultime 10 copie di ogni dispositivo. Backup su Drive mostra le copie di tutti i dispositivi: Ripristina passa dalla stessa anteprima e conferma di un file. Scollega toglie il permesso e lascia i file su Drive. I file non sono cifrati dall'app: li protegge il tuo account Google.
 
 Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su file.
+
+### Esportare e importare il registro
+
+Percorso: Impostazioni > Backup e esportazione > Registro delle attività.
+
+- Esporta CSV o Esporta JSON salva le voci con inizio, fine (ora universale), titolo, durata e pausa in millisecondi, esito, note, quantità, unità, qualità ed energia. Conta per e il legame con le attività non vengono esportati.
+- Importa registro legge un CSV (virgola o punto e virgola) o un JSON con quei nomi di colonna. Bastano inizio, fine e titolo. Prima di scrivere vedi quante voci si aggiungono, quante ci sono già (stessi inizio, fine e titolo) e le righe scartate con il motivo. Le voci importate sono sessioni aggiunte a mano; subito dopo puoi annullare l'importazione.
 
 ### Cestino
 

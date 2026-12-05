@@ -140,5 +140,24 @@
     <string name="other_timer_stop_last">Fermalo all'ultima azione</string>
     <string name="other_timer_stop_now">Fermalo adesso</string>
     <string name="other_timer_discard">Scartalo</string>
+    <string name="details_show">Dettagli</string>
+    <string name="details_hide">Nascondi dettagli</string>
+    <string name="details_quantity">Quantità</string>
+    <string name="details_unit">Unità</string>
+    <string name="details_quality">Qualità (1-5)</string>
+    <string name="details_energy">Energia (1-3)</string>
+    <string name="counts_title">Conta per</string>
+    <string name="counts_hint">Senza scelte il tempo va all'attività collegata. Aggiungendo voci, conta solo per quelle.</string>
+    <string name="counts_add">Aggiungi</string>
+    <string name="counts_split">Dividi in parti uguali</string>
+    <string name="counts_remove">Togli</string>
+    <string name="counts_missing">Elemento non più disponibile</string>
+    <string name="counts_total">Le parti devono fare 100 (ora %1$d), con almeno 1 ciascuna</string>
+    <string name="counts_task">Attività: %1$s</string>
+    <string name="counts_project">Progetto: %1$s</string>
+    <string name="counts_routine">Routine: %1$s</string>
+    <string name="counts_goal">Obiettivo: %1$s</string>
+    <string name="error_details">La quantità deve essere un numero da zero in su</string>
+    <string name="error_weights">Le parti di Conta per devono fare 100</string>
 </resources>
 

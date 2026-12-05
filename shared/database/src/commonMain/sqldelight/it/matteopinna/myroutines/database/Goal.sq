@@ -71,28 +71,32 @@ UPDATE goal SET deleted_at = NULL, updated_at = :updatedAt, version = version + 
 maxPosition:
 SELECT coalesce(max(position), -1) FROM goal;
 
--- Ledger entries that count for each goal through its links: the task (or its parent), the task's project,
--- the category of the task or of its project, the routine. One row per goal and entry even if more links match.
--- Activity of linked items, plus activity logged straight for the goal (goal blocks, step 9d).
+-- Ledger shares that count for each goal through its links: the task (or its parent), the project, the category
+-- of the task or of the project, the routine; or logged or attributed straight to the goal (step 9d, ADR 0020).
+-- One row per goal and entry even if more links match the same share.
 selectLinkedActivity:
-SELECT coalesce(a.goal_id, '') AS goal_id, a.id, a.started_at, a.duration_ms
-FROM activity_entry a
-WHERE a.goal_id IS NOT NULL AND a.deleted_at IS NULL AND a.started_at >= :from
-UNION
-SELECT l.goal_id, a.id, a.started_at, a.duration_ms
-FROM goal_link l
-JOIN activity_entry a ON a.deleted_at IS NULL AND a.started_at >= :from
-LEFT JOIN task t ON t.id = a.task_id
-LEFT JOIN project p ON p.id = t.project_id
-WHERE l.deleted_at IS NULL AND (
-    (l.target_type = 'TASK' AND (l.target_id = a.task_id OR l.target_id = t.parent_id)) OR
-    (l.target_type = 'PROJECT' AND l.target_id = t.project_id) OR
-    (l.target_type = 'CATEGORY' AND (l.target_id = t.category_id OR l.target_id = p.category_id)) OR
-    (l.target_type = 'ROUTINE' AND l.target_id = a.routine_id) OR
-    (l.target_type = 'TAG' AND EXISTS (
-        SELECT 1 FROM task_tag g WHERE g.tag_id = l.target_id AND g.deleted_at IS NULL AND g.task_id IN (t.id, t.parent_id)
-    ))
-);
+SELECT goal_id, activity_id AS id, started_at, sum(duration_ms) AS duration_ms
+FROM (
+    SELECT coalesce(a.goal_id, '') AS goal_id, a.activity_id, a.share_key, a.started_at, a.duration_ms
+    FROM activity_share a
+    WHERE a.goal_id IS NOT NULL AND a.started_at >= :from
+    UNION
+    SELECT l.goal_id, a.activity_id, a.share_key, a.started_at, a.duration_ms
+    FROM goal_link l
+    JOIN activity_share a ON a.started_at >= :from
+    LEFT JOIN task t ON t.id = a.task_id
+    LEFT JOIN project p ON p.id = coalesce(a.project_id, t.project_id)
+    WHERE l.deleted_at IS NULL AND (
+        (l.target_type = 'TASK' AND (l.target_id = a.task_id OR l.target_id = t.parent_id)) OR
+        (l.target_type = 'PROJECT' AND l.target_id = p.id) OR
+        (l.target_type = 'CATEGORY' AND (l.target_id = t.category_id OR l.target_id = p.category_id)) OR
+        (l.target_type = 'ROUTINE' AND l.target_id = a.routine_id) OR
+        (l.target_type = 'TAG' AND EXISTS (
+            SELECT 1 FROM task_tag g WHERE g.tag_id = l.target_id AND g.deleted_at IS NULL AND g.task_id IN (t.id, t.parent_id)
+        ))
+    )
+)
+GROUP BY goal_id, activity_id;
 
 -- Tasks that count for each goal through its links, cancelled ones excluded.
 selectLinkedTasks:

@@ -39,6 +39,30 @@ data class ActivityRecord(
     val project: Group? = null,
     val category: Group? = null,
     val routineId: String? = null,
+    /** What the entry counts for when it has attributions (ADR 0020); empty means the fields above. */
+    val shares: List<Share> = emptyList(),
+) {
+    /** The entry as the breakdown sees it: one part per share, each with its slice of the duration. */
+    fun parts(): List<ActivityRecord> =
+        shares.ifEmpty { return listOf(this) }.map {
+            copy(
+                taskId = it.taskId,
+                taskTitle = it.taskTitle,
+                project = it.project,
+                category = it.category,
+                durationMs = it.durationMs,
+                shares = emptyList(),
+            )
+        }
+}
+
+/** The part of an entry's time that counts for one item. */
+data class Share(
+    val durationMs: Long,
+    val taskId: String? = null,
+    val taskTitle: String? = null,
+    val project: Group? = null,
+    val category: Group? = null,
 )
 
 /** One explained pause of a timer. [durationMs] is null while the pause is still open. */

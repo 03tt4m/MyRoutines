@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-05 19:24 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-05 19:38 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -21,7 +21,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 7 | R6: orologio e fuso iniettati | 2 | [x] (2026-12-04, Claude, #187, #188) |
 | 8 | R5: divisione di `feature/tasks`, solo se R2 non basta | 2-3 | [ ] |
 | 9 | B2: Google Tasks | 1 | [x] (2026-12-05, Claude, #207) |
-| 10 | B7: registro attività più ricco | 1 o più | [ ] serve l'ADR di attribuzione |
+| 10 | B7: registro attività più ricco | 1 | [x] (2026-12-05, Claude, #208) |
 | 11 | B3 parte 2: Planner con IA | da pianificare | [ ] |
 | - | R7: detekt | 1 | [ ] in attesa dell'ok di Matteo |
 
@@ -29,8 +29,8 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 ## Fatti da conoscere prima di lavorare
 
-- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/34.sqm` (Google Tasks, ADR 0016): il database è alla versione 35. Una nuova migrazione si chiama `35.sqm` e porta il database a 36.
-- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 8`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 4`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
+- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/35.sqm` (registro, ADR 0020): il database è alla versione 36. Una nuova migrazione si chiama `36.sqm` e porta il database a 37.
+- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 8`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
 - Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
 - Test del grafo DI: `shared/app/src/desktopTest/.../app/di/KoinGraphTest.kt`. Ingresso delle impostazioni: `shared/app/src/commonMain/.../app/settings/SettingsHub.kt`.
@@ -113,12 +113,6 @@ Le attività hanno data di inizio, data preferita, stima minima e massima, contr
 
 Visto leggendo il codice durante B5, non riprodotto con un test: dopo un aggiornamento dello schema la sync riparte da zero; se un dispositivo ha ricevuto con la versione vecchia una riga che nel cloud ha colonne nuove, a parità di data e versione può vincere la sua copia, che ha i valori predefiniti, e ricaricarla sopra quella completa. Vale per ogni colonna aggiunta finora. Si evita aggiornando tutti i dispositivi prima di usare i campi nuovi.
 
-#### B7 Registro attività più ricco
-
-**Stato:** [ ] da fare; prima l'ADR di attribuzione.
-
-Quantità, qualità, energia, attribuzione di una voce a più elementi senza doppi conteggi, import CSV e JSON. Istruzioni: [piano/B7-registro.md](piano/B7-registro.md).
-
 #### B3 parte 2: Planner con IA via OpenRouter
 
 **Stato:** [ ] da fare
@@ -192,3 +186,4 @@ Le istruzioni dei punti chiusi sono nella storia di Git; esiti e controlli in [R
 | B6 (T3) Inbox verso gli altri tipi | [x] (2026-12-04, core in #172, completato da Claude in #173) |
 | T7 Debito tecnico | assorbito in R1 (test) e R3 (divisioni); nessuna parte è su `main` |
 | B2 Google Tasks bidirezionale e attività senza durata (ADR 0016) | [x] (2026-12-05, Claude, #207) |
+| B7 Registro attività più ricco (ADR 0020) | [x] (2026-12-05, Claude, #208) |

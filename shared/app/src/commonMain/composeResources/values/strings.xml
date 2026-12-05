@@ -191,4 +191,27 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="trash_kind_routine">Routine</string>
     <string name="trash_kind_goal">Obiettivo</string>
     <string name="trash_kind_inbox">Inbox</string>
+    <string name="ledger_exchange">Registro delle attività</string>
+    <string name="ledger_exchange_hint">Esporta il registro in CSV o JSON, oppure importalo da un file con le stesse colonne. Prima di scrivere vedi cosa verrà aggiunto.</string>
+    <string name="ledger_export_csv">Esporta CSV</string>
+    <string name="ledger_export_json">Esporta JSON</string>
+    <string name="ledger_import">Importa registro</string>
+    <string name="ledger_exported">Registro esportato</string>
+    <string name="ledger_failed">Operazione sul registro non riuscita</string>
+    <string name="ledger_unreadable">Il file non è un CSV o un JSON leggibile</string>
+    <string name="ledger_preview_title">Importare il registro?</string>
+    <string name="ledger_preview_new">Voci da aggiungere: %1$d</string>
+    <string name="ledger_preview_duplicates">Già presenti, saltate: %1$d</string>
+    <string name="ledger_preview_rejected">Righe scartate: %1$d</string>
+    <string name="ledger_row">Riga %1$d: %2$s</string>
+    <string name="ledger_apply">Importa</string>
+    <string name="ledger_close">Annulla</string>
+    <string name="ledger_imported">Voci importate: %1$d</string>
+    <string name="ledger_problem_unreadable">non si legge</string>
+    <string name="ledger_problem_title">manca il titolo</string>
+    <string name="ledger_problem_time">orario mancante o non valido</string>
+    <string name="ledger_problem_order">la fine non è dopo l'inizio</string>
+    <string name="ledger_problem_duration">durata o pausa non valide</string>
+    <string name="ledger_problem_outcome">esito sconosciuto</string>
+    <string name="ledger_problem_details">quantità, qualità o energia non valide</string>
 </resources>

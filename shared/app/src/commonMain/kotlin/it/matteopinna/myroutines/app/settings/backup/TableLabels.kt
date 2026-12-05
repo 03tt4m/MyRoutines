@@ -29,6 +29,7 @@ internal object TableLabels {
             "timer_preset" to "Preset del timer",
             "activity_entry" to "Registro delle attività",
             "activity_correction" to "Correzioni del registro",
+            "activity_attribution" to "Ripartizioni del registro",
             "routine" to "Routine",
             "routine_step" to "Passi delle routine",
             "routine_run" to "Esecuzioni delle routine",

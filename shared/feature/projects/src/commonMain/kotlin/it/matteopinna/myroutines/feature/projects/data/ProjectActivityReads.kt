@@ -41,7 +41,8 @@ internal class ProjectActivityReads(
                     ProjectEntry(
                         id = it.id,
                         title = it.title,
-                        taskTitle = it.task_title,
+                        // An entry attributed straight to the project has no task: the row shows the time alone.
+                        taskTitle = it.task_title ?: it.title,
                         startedAt = Instant.fromEpochMilliseconds(it.started_at),
                         minutes = (it.duration_ms / MS_PER_MINUTE).toInt(),
                     )

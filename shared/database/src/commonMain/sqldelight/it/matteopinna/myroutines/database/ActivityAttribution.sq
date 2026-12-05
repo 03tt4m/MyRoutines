@@ -1,0 +1,68 @@
+-- What an Activity Ledger entry counts for, with a weight in percent (ADR 0020).
+-- id is "<activity_id>:<target_type>:<target_id>": the same on every device. No foreign key on the target.
+CREATE TABLE activity_attribution (
+    id TEXT NOT NULL PRIMARY KEY,
+    activity_id TEXT NOT NULL REFERENCES activity_entry(id),
+    target_type TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    weight INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX activity_attribution_entry ON activity_attribution(activity_id, deleted_at);
+
+-- Who each entry's time counts for. Without attributions: the entry's own links and its whole duration
+-- (share_key ''). With attributions only those count: duration * weight / sum of weights, rounded down, the rest
+-- to the first row by id, so the shares of an entry always add up to its duration.
+CREATE VIEW activity_share AS
+SELECT a.id AS activity_id, '' AS share_key, a.task_id AS task_id, NULL AS project_id, a.routine_id AS routine_id,
+    a.goal_id AS goal_id, a.duration_ms AS duration_ms, a.started_at AS started_at
+FROM activity_entry a
+WHERE a.deleted_at IS NULL
+    AND NOT EXISTS (SELECT 1 FROM activity_attribution x WHERE x.activity_id = a.id AND x.deleted_at IS NULL)
+UNION ALL
+SELECT a.id, x.id,
+    CASE x.target_type WHEN 'TASK' THEN x.target_id END,
+    CASE x.target_type WHEN 'PROJECT' THEN x.target_id END,
+    CASE x.target_type WHEN 'ROUTINE' THEN x.target_id END,
+    CASE x.target_type WHEN 'GOAL' THEN x.target_id END,
+    CAST(CASE WHEN x.id = (SELECT min(f.id) FROM activity_attribution f WHERE f.activity_id = a.id AND f.deleted_at IS NULL)
+        THEN a.duration_ms - (
+            SELECT coalesce(sum(a.duration_ms * o.weight / (
+                SELECT sum(w.weight) FROM activity_attribution w WHERE w.activity_id = a.id AND w.deleted_at IS NULL
+            )), 0)
+            FROM activity_attribution o WHERE o.activity_id = a.id AND o.deleted_at IS NULL AND o.id != x.id
+        )
+        ELSE a.duration_ms * x.weight / (
+            SELECT sum(w.weight) FROM activity_attribution w WHERE w.activity_id = a.id AND w.deleted_at IS NULL
+        )
+    END AS INTEGER),
+    a.started_at
+FROM activity_entry a
+JOIN activity_attribution x ON x.activity_id = a.id AND x.deleted_at IS NULL
+WHERE a.deleted_at IS NULL;
+
+selectForActivity:
+SELECT * FROM activity_attribution WHERE activity_id = ? AND deleted_at IS NULL ORDER BY id;
+
+-- Live rows of the entries that started in a range.
+selectBetween:
+SELECT x.* FROM activity_attribution x
+JOIN activity_entry a ON a.id = x.activity_id AND a.deleted_at IS NULL
+WHERE x.deleted_at IS NULL AND a.started_at >= :from AND a.started_at < :to
+ORDER BY x.id;
+
+selectById:
+SELECT * FROM activity_attribution WHERE id = ?;
+
+insert:
+INSERT INTO activity_attribution(id, activity_id, target_type, target_id, weight, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE activity_attribution SET weight = :weight, updated_at = :updatedAt, deleted_at = :deletedAt,
+    version = version + 1
+WHERE id = :id;

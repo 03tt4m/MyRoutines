@@ -5,13 +5,16 @@ import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.work.expectedMinutes
 import it.matteopinna.myroutines.database.AnalyticsQueries
+import it.matteopinna.myroutines.database.SharesInRange
 import it.matteopinna.myroutines.feature.analytics.domain.ActivityOutcome
 import it.matteopinna.myroutines.feature.analytics.domain.ActivityRecord
 import it.matteopinna.myroutines.feature.analytics.domain.Group
 import it.matteopinna.myroutines.feature.analytics.domain.InterruptionCause
 import it.matteopinna.myroutines.feature.analytics.domain.InterruptionRecord
+import it.matteopinna.myroutines.feature.analytics.domain.Share
 import it.matteopinna.myroutines.feature.analytics.domain.TaskRecord
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -24,7 +27,11 @@ internal class AnalyticsWorkStreams(
     private val dispatchers: AppDispatchers,
 ) {
     fun activities(from: Long, to: Long, zone: TimeZone): Flow<List<ActivityRecord>> =
-        queries.activityInRange(from, to).asFlow().mapToList(dispatchers.io).map { rows ->
+        combine(
+            queries.activityInRange(from, to).asFlow().mapToList(dispatchers.io),
+            queries.sharesInRange(from, to).asFlow().mapToList(dispatchers.io),
+        ) { rows, shares ->
+            val byEntry = shares.groupBy { it.activity_id }
             rows.map { row ->
                 ActivityRecord(
                     id = row.id,
@@ -39,9 +46,19 @@ internal class AnalyticsWorkStreams(
                     project = group(row.project_id, row.project_name, row.project_color),
                     category = group(row.category_id, row.category_name, row.category_color),
                     routineId = row.routine_id,
+                    shares = byEntry[row.id].orEmpty().map { it.toShare() },
                 )
             }
         }
+
+    private fun SharesInRange.toShare() =
+        Share(
+            durationMs = duration_ms ?: 0,
+            taskId = task_id,
+            taskTitle = task_title,
+            project = group(project_id, project_name, project_color),
+            category = group(category_id, category_name, category_color),
+        )
 
     fun interruptions(from: Long, to: Long, zone: TimeZone): Flow<List<InterruptionRecord>> =
         queries.interruptionsInRange(from, to).asFlow().mapToList(dispatchers.io).map { rows ->
