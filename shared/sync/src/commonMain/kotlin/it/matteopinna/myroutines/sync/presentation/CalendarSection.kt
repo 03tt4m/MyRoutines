@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.calendar.CalendarConflict
@@ -119,7 +120,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         Title(stringResource(Res.string.calendar_title))
-        Card {
+        SectionCard {
             val email = status.email
             when {
                 !status.available -> {
@@ -161,7 +162,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
 
         if (status.email != null) {
             Title(stringResource(Res.string.calendar_list))
-            Card {
+            SectionCard {
                 if (calendars.isEmpty()) Hint(stringResource(Res.string.calendar_list_empty))
                 calendars.forEach { calendar -> CalendarRow(calendar, viewModel) }
             }
@@ -170,7 +171,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
 
         if (conflicts.isNotEmpty()) {
             Title(stringResource(Res.string.calendar_conflicts))
-            Card {
+            SectionCard {
                 Hint(stringResource(Res.string.calendar_conflicts_hint))
                 conflicts.forEach { conflict ->
                     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
@@ -193,7 +194,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
 
                         if (importedConflicts.isNotEmpty()) {
                             Title(stringResource(Res.string.calendar_import_conflicts))
-                            Card {
+                            SectionCard {
                                 Hint(stringResource(Res.string.calendar_import_conflicts_hint))
                                 importedConflicts.forEach { conflict ->
                                     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {

@@ -37,6 +37,7 @@ import it.matteopinna.myroutines.app.resources.settings_theme_scheduled
 import it.matteopinna.myroutines.app.resources.settings_theme_system
 import it.matteopinna.myroutines.core.storage.SettingScope
 import it.matteopinna.myroutines.designsystem.component.AccentPicker
+import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.settings.SettingsHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsItem
@@ -83,7 +84,7 @@ internal class AppearanceSettingsPage(
     @Composable
     override fun Content(visibleIds: Set<String>) {
         SectionTitle(Res.string.settings_appearance, SettingScope.DEVICE)
-        SettingsCard {
+        SectionCard {
             if ("theme" in
                 visibleIds
             ) {

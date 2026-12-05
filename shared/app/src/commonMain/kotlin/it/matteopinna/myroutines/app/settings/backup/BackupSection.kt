@@ -54,6 +54,7 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.backup.BackupReason
 import it.matteopinna.myroutines.database.backup.RejectReason
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -79,7 +80,7 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         SectionHeader(stringResource(Res.string.backup_title))
-        Card {
+        SectionCard {
             Text(
                 stringResource(Res.string.backup_auto_hint),
                 style = MaterialTheme.typography.bodySmall,
@@ -118,7 +119,7 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
         DriveBackupSection(onRestore = viewModel::restoreFrom)
 
         SectionHeader(stringResource(Res.string.backup_csv))
-        Card {
+        SectionCard {
             Text(
                 stringResource(Res.string.backup_csv_hint),
                 style = MaterialTheme.typography.bodySmall,
@@ -188,19 +189,6 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
             confirmButton = { TextButton(onClick = viewModel::dismiss) { Text(stringResource(Res.string.ok)) } },
         )
     }
-}
-
-@Composable
-private fun Card(content: @Composable () -> Unit) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sectionGap),
-    ) { content() }
 }
 
 @Composable
