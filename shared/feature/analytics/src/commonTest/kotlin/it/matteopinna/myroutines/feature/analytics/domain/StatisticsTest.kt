@@ -5,37 +5,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
-class StatisticsTest {
-    private val week = Period.of(PeriodKind.WEEK, LocalDate(2026, 11, 26)) // 23 - 29 Nov
-    private val today = LocalDate(2026, 11, 26)
-    private val minute = 60_000L
-
-    private fun activity(
-        day: Int,
-        hour: Int,
-        minutes: Int,
-        focus: Boolean = true,
-        interruptions: Int = 0,
-        taskId: String? = null,
-        category: Group? = null,
-        project: Group? = null,
-        outcome: ActivityOutcome = ActivityOutcome.COMPLETED,
-    ) = ActivityRecord(
-        id = "a-$day-$hour",
-        title = "Studio",
-        start = LocalDateTime(2026, 11, day, hour, 0),
-        durationMs = minutes * minute,
-        focus = focus,
-        interruptions = interruptions,
-        outcome = outcome,
-        taskId = taskId,
-        taskTitle = taskId?.let { "Task $it" },
-        project = project,
-        category = category,
-    )
-
+class StatisticsTest : StatisticsFixture() {
     @Test
     fun totalsSplitFocusFromOtherTimeAndCountActiveDays() {
         val data =
@@ -209,84 +180,5 @@ class StatisticsTest {
                     ),
             )
         assertEquals(1, Statistics.plan(week, data, today).lateTasks)
-    }
-
-    @Test
-    fun routinesCountFinishedRunsOnly() {
-        val runs =
-            listOf(
-                RoutineRunRecord("r", "Mattina", LocalDate(2026, 11, 23), RunState.COMPLETED),
-                RoutineRunRecord("r", "Mattina", LocalDate(2026, 11, 24), RunState.PARTIAL),
-                RoutineRunRecord("r", "Mattina", LocalDate(2026, 11, 25), RunState.SKIPPED),
-                RoutineRunRecord("r", "Mattina", LocalDate(2026, 11, 26), RunState.RUNNING),
-            )
-        val stats = Statistics.routines(runs).single()
-        assertEquals(3, stats.runs)
-        assertEquals(1, stats.completed)
-        assertEquals(1, stats.partial)
-        assertEquals(1, stats.missed)
-        assertEquals(33, stats.completionPercent)
-    }
-
-    @Test
-    fun reviewsAverageTheRatings() {
-        val stats =
-            Statistics.reviews(
-                listOf(
-                    DayReviewRecord(LocalDate(2026, 11, 23), true, 4),
-                    DayReviewRecord(LocalDate(2026, 11, 24), true, 3),
-                    DayReviewRecord(LocalDate(2026, 11, 25), false, null),
-                ),
-            )
-        assertEquals(2, stats.closedDays)
-        assertEquals(1, stats.skippedDays)
-        assertEquals(35, stats.averageRatingTenths)
-    }
-
-    @Test
-    fun medianOfAnEvenListIsALowerValueThatHappened() {
-        assertEquals(2L, Statistics.median(listOf(4, 1, 2, 9)))
-        assertEquals(0L, Statistics.median(emptyList()))
-    }
-
-    @Test
-    fun reportIsEmptyWithoutData() {
-        val report = Statistics.report(week, AnalyticsData(), AnalyticsData(), today)
-        assertTrue(report.isEmpty)
-        assertTrue(report.insights.isEmpty())
-    }
-
-    private fun task(
-        id: String,
-        done: Boolean,
-        completedOn: LocalDate? = null,
-        plannedDate: LocalDate? = null,
-        dueDate: LocalDate? = null,
-        estimate: Int? = null,
-        trackedMin: Int = 0,
-    ) = TaskRecord(id, "Task $id", done, completedOn, plannedDate, dueDate, estimate, trackedMin * minute)
-
-    @Test
-    fun goalsCountWhatHappenedInThePeriodOnly() {
-        val inside = LocalDate(2026, 11, 24)
-        val outside = LocalDate(2026, 10, 1)
-        val data =
-            AnalyticsData(
-                goalEvents =
-                    listOf(
-                        GoalEventRecord("a", "Studiare", GoalEventType.COMPLETED, inside),
-                        GoalEventRecord("b", "Correre", GoalEventType.ABANDONED, inside),
-                        GoalEventRecord("b", "Correre", GoalEventType.RESIZED, inside),
-                        GoalEventRecord("c", "Leggere", GoalEventType.COMPLETED, outside),
-                    ),
-                milestones = listOf(MilestoneRecord("Prima parte", "Studiare", inside)),
-                activeGoals = 2,
-            )
-        val stats = Statistics.goals(Period.of(PeriodKind.WEEK, inside), data)
-        assertEquals(listOf("Studiare"), stats.completed)
-        assertEquals(1, stats.abandoned)
-        assertEquals(1, stats.resized)
-        assertEquals(2, stats.active)
-        assertEquals(1, stats.milestones.size)
     }
 }
