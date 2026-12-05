@@ -24,10 +24,6 @@
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun PostThreadMessageW: Boolean</ID>
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun RegisterHotKey: Boolean</ID>
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun UnregisterHotKey: Boolean</ID>
-    <ID>LongMethod:GoalDetailDialogs.kt:@Composable internal fun GoalDetailDialog</ID>
-    <ID>LongMethod:GoogleCopySection.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun GoogleCopySection</ID>
-    <ID>LongMethod:InsightsSection.kt:@Composable internal fun InsightsSection</ID>
-    <ID>LongMethod:NotificationCenterScreen.kt:@Composable fun NotificationCenterScreen</ID>
     <ID>LongMethod:ProjectDocsPanel.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ProjectDocsPanel</ID>
     <ID>LongMethod:RoutinePlannerRow.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun RoutinePlannerRow</ID>
     <ID>LongMethod:RoutinesScreen.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable fun RoutinesScreen</ID>
