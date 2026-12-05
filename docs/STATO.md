@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-05 22:15 (Europe/Rome), Cline: P3.1 completato (BackupSection diviso), branch `refactor/p3.1-backup-section`.
+Aggiornato: 2026-12-05 22:45 (Europe/Rome), Cline: P3.1 completato + suddivisione file >200 righe (regola REGOLE.md §3), branch `refactor/p3.1-backup-section`.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
