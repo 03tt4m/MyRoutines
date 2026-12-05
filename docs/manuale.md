@@ -643,6 +643,7 @@ Percorso: Impostazioni > Account e sincronizzazione.
 - I dati nel cloud sono protetti dall'accesso Google: ogni account vede solo i suoi. Non sono cifrati end-to-end.
 - Android: l'accesso funziona con l'APK delle release. Gli APK di prova costruiti dalla CI hanno una firma diversa e Google li rifiuta.
 - Dopo un ripristino da backup, alla sincronizzazione successiva i dati ripristinati vengono inviati di nuovo; dove il cloud ha una versione più recente vince quella.
+- Dispositivi con versioni diverse: i campi che una versione non conosce vengono conservati e rimandati insieme al resto. La protezione vale da questa versione in poi: aggiorna tutti i dispositivi e, dopo il primo aggiornamento, sincronizza prima di modificare.
 
 ### Google Calendar
 

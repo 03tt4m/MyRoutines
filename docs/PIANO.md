@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-06 00:40 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-06 00:55 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -11,7 +11,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | # | Lavoro | Stato |
 |---|---|---|
 | M1 | Serie Google: "Questo e i successivi" (ADR 0008) | [x] (2026-12-06, Claude, #216) |
-| M2 | Sync: un dispositivo con versione vecchia non deve sovrascrivere i campi nuovi (ADR 0007); le scelte importanti su dati o architettura si propongono prima | [ ] proposta in [ADR 0021](adr/0021-sync-versioni-diverse.md), in attesa di Matteo |
+| M2 | Sync: un dispositivo con versione vecchia non deve sovrascrivere i campi nuovi (ADR 0007); le scelte importanti su dati o architettura si propongono prima | [x] (2026-12-06, Claude, branch `claude/project-thread-9cyjir`, [ADR 0021](adr/0021-sync-versioni-diverse.md) strada B), in attesa del merge |
 | M3 | Completare widget, riquadri rapidi, tray, scorciatoie e accessibilità secondo spec v0.3 e manuale | [ ] |
 | M4 | I 26 rilievi detekt rimasti: smaltirli in modo sensato o documentare la scelta | [ ] |
 
@@ -122,9 +122,9 @@ Le attività hanno data di inizio, data preferita, stima minima e massima, contr
 
 #### Sync: colonne nuove e dispositivi aggiornati in ritardo
 
-**Stato:** [ ] riprodotto e proposto in [ADR 0021](adr/0021-sync-versioni-diverse.md) (M2), in attesa di Matteo.
+**Stato:** [x] (2026-12-06, Claude, M2) secondo l'[ADR 0021](adr/0021-sync-versioni-diverse.md); resta il limite delle versioni già installate.
 
-Visto leggendo il codice durante B5: dopo un aggiornamento dello schema la sync riparte da zero; se un dispositivo ha ricevuto con la versione vecchia una riga che nel cloud ha colonne nuove, a parità di data e versione può vincere la sua copia, che ha i valori predefiniti, e ricaricarla sopra quella completa. Vale per ogni colonna aggiunta finora. Si evita aggiornando tutti i dispositivi prima di usare i campi nuovi.
+Visto leggendo il codice durante B5: dopo un aggiornamento dello schema la sync riparte da zero; se un dispositivo ha ricevuto con la versione vecchia una riga che nel cloud ha colonne nuove, a parità di data e versione può vincere la sua copia, che ha i valori predefiniti, e ricaricarla sopra quella completa. Vale per ogni colonna aggiunta finora. Per le versioni precedenti si evita aggiornando tutti i dispositivi prima di usare i campi nuovi.
 
 #### B3 parte 2: Planner con IA via OpenRouter
 
