@@ -9,15 +9,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,13 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -43,9 +29,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.feature.search.domain.SearchResult
 import it.matteopinna.myroutines.feature.search.resources.Res
-import it.matteopinna.myroutines.feature.search.resources.palette_clear
 import it.matteopinna.myroutines.feature.search.resources.palette_hint_desktop
-import it.matteopinna.myroutines.feature.search.resources.palette_placeholder
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -113,45 +97,13 @@ fun CommandPalette(
                 verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.cardGap),
                 modifier = Modifier.padding(AppTheme.spacing.cardGap).heightIn(max = PALETTE_MAX_HEIGHT),
             ) {
-                OutlinedTextField(
-                    value = state.query,
-                    onValueChange = viewModel::setQuery,
-                    placeholder = { Text(stringResource(Res.string.palette_placeholder)) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (state.query.isNotEmpty()) {
-                            IconButton(onClick = { viewModel.setQuery("") }) {
-                                Icon(Icons.Rounded.Clear, contentDescription = stringResource(Res.string.palette_clear))
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { entries.getOrNull(selected)?.let(activate) }),
-                    modifier =
-                        Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { event ->
-                            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                            when (event.key) {
-                                Key.DirectionDown -> {
-                                    selected = (selected + 1).coerceAtMost(entries.lastIndex.coerceAtLeast(0))
-                                    true
-                                }
-
-                                Key.DirectionUp -> {
-                                    selected = (selected - 1).coerceAtLeast(0)
-                                    true
-                                }
-
-                                Key.Enter, Key.NumPadEnter -> {
-                                    entries.getOrNull(selected)?.let(activate)
-                                    true
-                                }
-
-                                else -> {
-                                    false
-                                }
-                            }
-                        },
+                PaletteSearchField(
+                    query = state.query,
+                    onQuery = viewModel::setQuery,
+                    focus = focus,
+                    onDown = { selected = (selected + 1).coerceAtMost(entries.lastIndex.coerceAtLeast(0)) },
+                    onUp = { selected = (selected - 1).coerceAtLeast(0) },
+                    onActivate = { entries.getOrNull(selected)?.let(activate) },
                 )
                 if (state.searching) {
                     FilterRow(

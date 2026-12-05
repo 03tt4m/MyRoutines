@@ -89,36 +89,21 @@ internal fun EventEditor(
             .widthIn(max = LayoutWidths.contentMax + LayoutWidths.sideMax + spacing.sectionGap),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
-            }
-            Row(Modifier.weight(1f)) {}
-            if (!viewModel.isNew) {
-                IconButton(onClick = {
-                    if (viewModel.isRecurring) {
-                        pending = PendingAction.DELETE
-                    } else {
-                        viewModel.delete(
-                            EditScope.ALL,
-                            onClose,
-                        )
-                    }
-                }) {
-                    Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
-                }
-            }
-            Button(
-                onClick = {
-                    if (conflictConfirmationPolicy.requiresConfirmation(conflicts)) {
-                        confirming = true
-                    } else {
-                        saveOrAskScope()
-                    }
-                },
-                enabled = current != null,
-            ) { Text(stringResource(Res.string.save)) }
+        val delete = {
+            if (viewModel.isRecurring) pending = PendingAction.DELETE else viewModel.delete(EditScope.ALL, onClose)
         }
+        EventEditorHeader(
+            onClose = onClose,
+            onDelete = delete.takeIf { !viewModel.isNew },
+            saveEnabled = current != null,
+            onSave = {
+                if (conflictConfirmationPolicy.requiresConfirmation(conflicts)) {
+                    confirming = true
+                } else {
+                    saveOrAskScope()
+                }
+            },
+        )
         if (current != null) {
             // A draft from the Inbox stays an internal event: the conversion can only be undone for those.
             if (viewModel.isNew && prefill == null) {
@@ -142,22 +127,37 @@ internal fun EventEditor(
     }
 
     pending?.let { action ->
-        ScopeDialog(
-            title =
-                stringResource(
-                    if (action ==
-                        PendingAction.SAVE
-                    ) {
-                        Res.string.scope_edit_title
-                    } else {
-                        Res.string.scope_delete_title
-                    },
-                ),
-            onDismiss = { pending = null },
-            onScope = { scope ->
-                pending = null
-                if (action == PendingAction.SAVE) save(scope) else viewModel.delete(scope, onClose)
-            },
-        )
+        SeriesScopeDialog(action, onDismiss = { pending = null }) { scope ->
+            pending = null
+            if (action == PendingAction.SAVE) save(scope) else viewModel.delete(scope, onClose)
+        }
     }
+}
+
+@Composable
+private fun EventEditorHeader(
+    onClose: () -> Unit,
+    onDelete: (() -> Unit)?,
+    saveEnabled: Boolean,
+    onSave: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onClose) {
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
+        }
+        Row(Modifier.weight(1f)) {}
+        if (onDelete != null) {
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
+            }
+        }
+        Button(onClick = onSave, enabled = saveEnabled) { Text(stringResource(Res.string.save)) }
+    }
+}
+
+/** Which events of a series a save or a delete applies to. */
+@Composable
+private fun SeriesScopeDialog(action: PendingAction, onDismiss: () -> Unit, onScope: (EditScope) -> Unit) {
+    val title = if (action == PendingAction.SAVE) Res.string.scope_edit_title else Res.string.scope_delete_title
+    ScopeDialog(title = stringResource(title), onDismiss = onDismiss, onScope = onScope)
 }

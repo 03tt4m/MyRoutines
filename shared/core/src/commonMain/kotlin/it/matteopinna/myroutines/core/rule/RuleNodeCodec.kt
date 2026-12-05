@@ -95,16 +95,13 @@ object RuleNodeCodec {
         var index = s.indexOf('(', start) + 1
         val children = mutableListOf<RuleNode>()
         if (s[index] != ')') {
-            while (true) {
-                val (child, next) = parseNode(s, index)
-                children += child
-                index = next
-                if (s[index] == ';') {
-                    index++
-                    continue
-                }
-                break
+            var parsed = parseNode(s, index)
+            children += parsed.first
+            while (s[parsed.second] == ';') {
+                parsed = parseNode(s, parsed.second + 1)
+                children += parsed.first
             }
+            index = parsed.second
         }
         require(s[index] == ')')
         return RuleNode.Group(operator, children) to index + 1
@@ -116,70 +113,36 @@ object RuleNodeCodec {
         // The argument ends at the next separator: `;`/`,` close a group, `#` introduces a leaf tag.
         val end = s.indexOfAny(charArrayOf(';', ')', '#'), argStart).let { if (it < 0) s.length else it }
         val argument = s.substring(argStart, end)
-        val condition =
-            when (type) {
-                'S' -> {
-                    argument.split(':', limit = 2).let { RuleCondition.StateIs(it[0], it[1]) }
-                }
-
-                'F' -> {
-                    argument.split(':', limit = 3).let {
-                        RuleCondition.FieldIs(
-                            it[0],
-                            it[1],
-                            it[2]
-                                .split(',')
-                                .map(String::trim)
-                                .filter(String::isNotEmpty)
-                                .toSet(),
-                        )
-                    }
-                }
-
-                'P' -> {
-                    RuleCondition.ProfileIs(
-                        argument
-                            .split(',')
-                            .map(String::trim)
-                            .filter(String::isNotEmpty)
-                            .toSet(),
-                    )
-                }
-
-                'E' -> {
-                    RuleCondition.EnergyIs(Energy.fromStorage(argument) ?: error("bad energy"))
-                }
-
-                'T' -> {
-                    RuleCondition.AfterTime(LocalTime.parse(argument))
-                }
-
-                'C' -> {
-                    RuleCondition.Completed(argument)
-                }
-
-                'H' -> {
-                    RuleCondition.PlaceIs(
-                        argument
-                            .split(',')
-                            .map(String::trim)
-                            .filter(String::isNotEmpty)
-                            .toSet(),
-                    )
-                }
-
-                'D' -> {
-                    RuleCondition.CalendarEventOn(LocalDate.parse(argument))
-                }
-
-                'X' -> {
-                    RuleCondition.IsClosed(argument)
-                }
-
-                else -> {
-                    error("bad condition")
-                }
-            }
-        return condition to end
+        return condition(type, argument) to end
     }
+
+    private fun condition(type: Char, argument: String): RuleCondition =
+        listCondition(type, argument) ?: singleCondition(type, argument)
+
+    /** The conditions whose argument holds several values. */
+    private fun listCondition(type: Char, argument: String): RuleCondition? =
+        when (type) {
+            'S' -> argument.split(':', limit = 2).let { RuleCondition.StateIs(it[0], it[1]) }
+            'F' -> argument.split(':', limit = 3).let { RuleCondition.FieldIs(it[0], it[1], values(it[2])) }
+            'P' -> RuleCondition.ProfileIs(values(argument))
+            'H' -> RuleCondition.PlaceIs(values(argument))
+            else -> null
+        }
+
+    private fun singleCondition(type: Char, argument: String): RuleCondition =
+        when (type) {
+            'E' -> RuleCondition.EnergyIs(Energy.fromStorage(argument) ?: error("bad energy"))
+            'T' -> RuleCondition.AfterTime(LocalTime.parse(argument))
+            'C' -> RuleCondition.Completed(argument)
+            'D' -> RuleCondition.CalendarEventOn(LocalDate.parse(argument))
+            'X' -> RuleCondition.IsClosed(argument)
+            else -> error("bad condition")
+        }
+
+    private fun values(argument: String): Set<String> =
+        argument
+            .split(',')
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .toSet()
 }

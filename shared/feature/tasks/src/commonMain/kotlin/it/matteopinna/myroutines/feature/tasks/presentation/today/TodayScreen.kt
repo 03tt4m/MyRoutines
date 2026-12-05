@@ -53,7 +53,6 @@ fun TodayScreen(
     BypassDialog(viewModel.actions)
     ParentCompletionDialog(viewModel.actions)
     StateReasonDialog(viewModel.actions)
-    val spacing = AppTheme.spacing
     val current = state
 
     // Other areas (calendar, routines) are passed in by the shell: feature modules do not depend on each other.
@@ -83,36 +82,52 @@ fun TodayScreen(
                 }
 
                 TodaySection.AGENDA -> {
-                    if (current.overdueProposal.isNotEmpty()) {
-                        item(key = "overdue") {
-                            OverdueCard(
-                                count = current.overdueProposal.size,
-                                onMoveToday = { viewModel.moveOverdue(0) },
-                                onMoveTomorrow = { viewModel.moveOverdue(1) },
-                                onLater = viewModel::dismissOverdue,
-                                modifier = Modifier.widthIn(max = LayoutWidths.contentMax),
-                            )
-                        }
-                    }
-                    if (current.agenda.isEmpty()) {
-                        item(key = "empty") { EmptyState(stringResource(Res.string.today_empty)) }
-                    } else {
-                        item(key = "agenda") { SectionHeader(stringResource(Res.string.today_agenda)) }
-                        items(current.agenda, key = { it.id }) { task ->
-                            TaskRow(
-                                task = task,
-                                today = current.today,
-                                onToggle = { viewModel.toggleCompleted(task) },
-                                onOpen = { onOpenTask(task.id) },
-                                modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
-                            )
-                        }
-                    }
+                    agendaItems(current, viewModel, onOpenTask)
                 }
             }
         }
     }
 
+    TodayLayout(title, sections, sectionItems, modifier)
+}
+
+/** The overdue proposal and the tasks of the day. */
+private fun LazyListScope.agendaItems(current: TodayUiState, viewModel: TodayViewModel, onOpenTask: (String) -> Unit) {
+    if (current.overdueProposal.isNotEmpty()) {
+        item(key = "overdue") {
+            OverdueCard(
+                count = current.overdueProposal.size,
+                onMoveToday = { viewModel.moveOverdue(0) },
+                onMoveTomorrow = { viewModel.moveOverdue(1) },
+                onLater = viewModel::dismissOverdue,
+                modifier = Modifier.widthIn(max = LayoutWidths.contentMax),
+            )
+        }
+    }
+    if (current.agenda.isEmpty()) {
+        item(key = "empty") { EmptyState(stringResource(Res.string.today_empty)) }
+    } else {
+        item(key = "agenda") { SectionHeader(stringResource(Res.string.today_agenda)) }
+        items(current.agenda, key = { it.id }) { task ->
+            TaskRow(
+                task = task,
+                today = current.today,
+                onToggle = { viewModel.toggleCompleted(task) },
+                onOpen = { onOpenTask(task.id) },
+                modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TodayLayout(
+    title: String,
+    sections: List<TodaySection>,
+    sectionItems: LazyListScope.(TodaySection) -> Unit,
+    modifier: Modifier,
+) {
+    val spacing = AppTheme.spacing
     BoxWithConstraints(modifier.fillMaxSize()) {
         if (LayoutWidths.isWide(maxWidth)) {
             // Wide window (style guide): the tasks of the day on the left, calendar, routines and goals beside them.

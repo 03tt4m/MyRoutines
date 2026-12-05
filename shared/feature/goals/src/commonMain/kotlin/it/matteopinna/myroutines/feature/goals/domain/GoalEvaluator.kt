@@ -66,49 +66,29 @@ object GoalEvaluator {
     /** What each day adds, in the goal's measure. Completion counts percent points of the linked tasks. */
     private fun dailyAmounts(data: GoalData): Map<LocalDate, Double> {
         val result = mutableMapOf<LocalDate, Double>()
-
-        fun add(day: LocalDate, amount: Double) {
+        (automaticAmounts(data) + data.entries.map { it.day to it.amount }).forEach { (day, amount) ->
             result[day] = (result[day] ?: 0.0) + amount
         }
-        val facts = data.facts
-        when (data.goal.kind) {
-            GoalKind.TIME -> {
-                facts.activity.forEach { add(it.day, it.minutes) }
-            }
-
-            GoalKind.FREQUENCY -> {
-                (facts.activity.map { it.day } + facts.tasks.mapNotNull { it.completedOn }).toSet().forEach {
-                    add(
-                        it,
-                        1.0,
-                    )
-                }
-            }
-
-            GoalKind.QUANTITY -> {
-                facts.tasks.forEach { task -> task.completedOn?.let { add(it, 1.0) } }
-            }
-
-            GoalKind.COMPLETION -> {
-                val total = facts.tasks.size
-                if (total > 0) {
-                    facts.tasks.forEach { task -> task.completedOn?.let { add(it, Goal.PERCENT / total) } }
-                }
-            }
-
-            GoalKind.CONSISTENCY -> {
-                // Like frequency: a day counts once, whatever happened in it.
-                (facts.activity.map { it.day } + facts.tasks.mapNotNull { it.completedOn }).toSet().forEach {
-                    add(it, 1.0)
-                }
-            }
-
-            GoalKind.OUTCOME, GoalKind.COMPOUND -> {
-                Unit
-            }
-        }
-        data.entries.forEach { add(it.day, it.amount) }
         return result
+    }
+
+    /** What the linked items add on each day, before the entries written by hand. */
+    private fun automaticAmounts(data: GoalData): List<Pair<LocalDate, Double>> {
+        val facts = data.facts
+
+        fun completions(amount: Double) = facts.tasks.mapNotNull { task -> task.completedOn?.let { it to amount } }
+
+        /** A day counts once, whatever happened in it. */
+        fun activeDays() =
+            (facts.activity.map { it.day } + facts.tasks.mapNotNull { it.completedOn }).toSet().map { it to 1.0 }
+
+        return when (data.goal.kind) {
+            GoalKind.TIME -> facts.activity.map { it.day to it.minutes }
+            GoalKind.FREQUENCY, GoalKind.CONSISTENCY -> activeDays()
+            GoalKind.QUANTITY -> completions(1.0)
+            GoalKind.COMPLETION -> completions(Goal.PERCENT / facts.tasks.size)
+            GoalKind.OUTCOME, GoalKind.COMPOUND -> emptyList()
+        }
     }
 
     private fun valueIn(data: GoalData, daily: Map<LocalDate, Double>, window: GoalWindow, upTo: LocalDate): Double {

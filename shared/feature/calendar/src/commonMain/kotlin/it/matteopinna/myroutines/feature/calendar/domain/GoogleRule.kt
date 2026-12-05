@@ -25,55 +25,27 @@ object GoogleRule {
      * [rule] holds the series' RRULE lines; [occurrence] is the day of the occurrence being edited (a monthly or
      * yearly rule on a fixed day must fall on it) and [zone] the series' zone, for an UNTIL in UTC.
      */
-    fun parse(rule: String?, occurrence: LocalDate, zone: TimeZone): Recurrence? {
+    fun parse(
+        rule: String?,
+        occurrence: LocalDate,
+        zone: TimeZone,
+    ): Recurrence? {
         val values = ruleValues(rule) ?: return null
+        val shape = parseShape(values)?.takeIf { it.isSupported(values) } ?: return null
+        if (!fixedDayMatches(values, shape.frequency, occurrence) || !shape.fits(occurrence)) return null
+        val until = values["UNTIL"]?.let { parseUntil(it, zone) ?: return null }
+        return shape.toRecurrence(until, occurrence)
+    }
+
+    /** Null when a part cannot be read at all. */
+    private fun parseShape(values: Map<String, String>): RuleShape? {
         val frequency = FREQUENCIES[values["FREQ"]] ?: return null
         val interval = values["INTERVAL"]?.let { it.toIntOrNull() ?: return null } ?: 1
         if (interval !in 1..Recurrence.MAX_INTERVAL) return null
         val byDay = values["BYDAY"]?.let { parseDays(it) ?: return null }
-        val days = byDay?.days
-        val ordinal = byDay?.ordinal
-        if (days != null && frequency != Frequency.WEEKLY && frequency != Frequency.MONTHLY) return null
-        if (ordinal != null && (frequency != Frequency.MONTHLY || days?.size != 1)) return null
         val bySetPosition = values["BYSETPOS"]?.let { it.toIntOrNull() ?: return null }
-        if (frequency == Frequency.MONTHLY && values["BYMONTHDAY"] != null && byDay != null) return null
-        if (frequency == Frequency.MONTHLY && days != null && ordinal == null && bySetPosition == null) return null
-        if (bySetPosition != null &&
-            (
-                frequency != Frequency.MONTHLY ||
-                    days.isNullOrEmpty() ||
-                    bySetPosition !in -5..5 ||
-                    bySetPosition == 0 ||
-                    ordinal != null
-            )
-        ) {
-            return null
-        }
         val count = values["COUNT"]?.let { it.toIntOrNull() ?: return null }
-        if (count != null && (count !in 1..Recurrence.MAX_COUNT || values["UNTIL"] != null)) return null
-        if (values["WKST"]?.let { it != "MO" } == true) return null
-        if (!fixedDayMatches(values, frequency, occurrence)) return null
-        if (ordinal != null &&
-            (byDay?.days?.singleOrNull() != occurrence.dayOfWeek || !isOrdinalWeekday(occurrence, ordinal))
-        ) {
-            return null
-        }
-        if (bySetPosition != null && !isSetPositionDay(occurrence, days.orEmpty(), bySetPosition)) return null
-        val until = values["UNTIL"]?.let { parseUntil(it, zone) ?: return null }
-        return Recurrence(
-            frequency = frequency,
-            interval = interval,
-            days =
-                when (frequency) {
-                    Frequency.WEEKLY -> days ?: setOf(occurrence.dayOfWeek)
-                    Frequency.MONTHLY -> days.orEmpty()
-                    else -> emptySet()
-                },
-            until = until,
-            count = count,
-            weekdayOrdinal = ordinal,
-            bySetPosition = bySetPosition,
-        )
+        return RuleShape(frequency, interval, byDay, bySetPosition, count)
     }
 
     /** The parts of the single RRULE line as key to value, or null when the editor cannot read them. */
@@ -97,11 +69,6 @@ object GoogleRule {
         return values
     }
 
-    private data class ByDay(
-        val days: Set<DayOfWeek>,
-        val ordinal: Int?,
-    )
-
     private fun parseDays(value: String): ByDay? {
         val tokens = value.split(',')
         if (tokens.isEmpty()) return null
@@ -111,7 +78,7 @@ object GoogleRule {
                 val day = DAYS[code] ?: return null
                 val ordinalText = token.dropLast(2)
                 val ordinal = ordinalText.takeIf { it.isNotEmpty() }?.toIntOrNull()
-                if (ordinalText.isNotEmpty() && (ordinal == null || ordinal !in -5..5 || ordinal == 0)) return null
+                if (ordinalText.isNotEmpty() && ordinal?.isMonthlyPosition() != true) return null
                 day to ordinal
             }
         if (parsed.map { it.second }.distinct().size > 1) return null

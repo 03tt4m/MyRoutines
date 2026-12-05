@@ -49,49 +49,7 @@ internal fun EventsSection(goal: Goal, events: List<GoalEvent>, today: LocalDate
     }
     events.forEach { event ->
         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            val text =
-                when (event.kind) {
-                    GoalEventKind.RESIZED -> {
-                        stringResource(
-                            Res.string.event_resized,
-                            event.oldLevels?.let { levelsText(goal.kind, goal.unit, it) }.orEmpty(),
-                            event.newLevels?.let { levelsText(goal.kind, goal.unit, it) }.orEmpty(),
-                        )
-                    }
-
-                    GoalEventKind.RESCHEDULED -> {
-                        val none = stringResource(Res.string.no_deadline)
-                        stringResource(
-                            Res.string.event_rescheduled,
-                            event.oldDueDate?.let { dateLabel(it, today) } ?: none,
-                            event.newDueDate?.let { dateLabel(it, today) } ?: none,
-                        )
-                    }
-
-                    GoalEventKind.PAUSED -> {
-                        stringResource(Res.string.event_paused)
-                    }
-
-                    GoalEventKind.RESUMED -> {
-                        stringResource(Res.string.event_resumed)
-                    }
-
-                    GoalEventKind.COMPLETED -> {
-                        stringResource(Res.string.event_completed)
-                    }
-
-                    GoalEventKind.ABANDONED -> {
-                        stringResource(Res.string.event_abandoned)
-                    }
-
-                    GoalEventKind.ARCHIVED -> {
-                        stringResource(Res.string.event_archived)
-                    }
-
-                    GoalEventKind.REACTIVATED -> {
-                        stringResource(Res.string.event_reactivated)
-                    }
-                }
+            val text = eventText(goal, event, today)
             Text(text, style = MaterialTheme.typography.bodyMedium)
             Hint(
                 listOfNotNull(
@@ -121,4 +79,41 @@ internal fun NotesSection(goal: Goal) {
         SectionHeader(stringResource(Res.string.section_notes))
         Text(goal.notes, style = MaterialTheme.typography.bodyMedium)
     }
+}
+
+@Composable
+private fun eventText(goal: Goal, event: GoalEvent, today: LocalDate): String =
+    when (event.kind) {
+        GoalEventKind.RESIZED -> resizedText(goal, event)
+        GoalEventKind.RESCHEDULED -> rescheduledText(event, today)
+        else -> stringResource(PLAIN_EVENTS.getValue(event.kind))
+    }
+
+/** The events described by a fixed sentence. */
+private val PLAIN_EVENTS =
+    mapOf(
+        GoalEventKind.PAUSED to Res.string.event_paused,
+        GoalEventKind.RESUMED to Res.string.event_resumed,
+        GoalEventKind.COMPLETED to Res.string.event_completed,
+        GoalEventKind.ABANDONED to Res.string.event_abandoned,
+        GoalEventKind.ARCHIVED to Res.string.event_archived,
+        GoalEventKind.REACTIVATED to Res.string.event_reactivated,
+    )
+
+@Composable
+private fun resizedText(goal: Goal, event: GoalEvent): String =
+    stringResource(
+        Res.string.event_resized,
+        event.oldLevels?.let { levelsText(goal.kind, goal.unit, it) }.orEmpty(),
+        event.newLevels?.let { levelsText(goal.kind, goal.unit, it) }.orEmpty(),
+    )
+
+@Composable
+private fun rescheduledText(event: GoalEvent, today: LocalDate): String {
+    val none = stringResource(Res.string.no_deadline)
+    return stringResource(
+        Res.string.event_rescheduled,
+        event.oldDueDate?.let { dateLabel(it, today) } ?: none,
+        event.newDueDate?.let { dateLabel(it, today) } ?: none,
+    )
 }

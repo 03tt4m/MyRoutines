@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
@@ -32,6 +33,8 @@ import org.koin.compose.viewmodel.koinViewModel
 private const val EDIT = "edit:"
 private const val RUN = "run:"
 private const val HISTORY = "history:"
+
+private const val LIST_SHARE = 0.46f
 
 /**
  * Routines: list on the left, editor or run on the right on wide windows. On phones the editor or
@@ -60,40 +63,16 @@ fun RoutinesScreen(
         }
     }
 
-    val close = { selection = null }
     val detail: @Composable (String) -> Unit = { current ->
-        when {
-            current.startsWith(RUN) -> {
-                RunView(runId = current.removePrefix(RUN), onClose = close)
-            }
-
-            current.startsWith(HISTORY) -> {
-                val routineId = current.removePrefix(HISTORY)
-                RoutineHistory(
-                    routineId = routineId,
-                    onClose = { selection = EDIT + routineId },
-                    onOpenRun = { selection = RUN + it },
-                )
-            }
-
-            else -> {
-                val prefill = inboxDraft.takeIf { current == EDIT }
-                RoutineEditor(
-                    routineId = current.removePrefix(EDIT),
-                    prefill = prefill,
-                    onClose = close,
-                    onSaved = {
-                        if (prefill != null) {
-                            inboxDraft = null
-                            conversion.onSaved(prefill, it)
-                        }
-                        selection = EDIT + it
-                    },
-                    onHistory = { selection = HISTORY + it },
-                    onDuplicated = { selection = EDIT + it },
-                )
-            }
-        }
+        RoutineDetail(
+            current = current,
+            inboxDraft = inboxDraft,
+            onSelect = { selection = it },
+            onPrefillSaved = { prefill, id ->
+                inboxDraft = null
+                conversion.onSaved(prefill, id)
+            },
+        )
     }
     val list: @Composable (Modifier, Boolean) -> Unit = { listModifier, wide ->
         RoutineList(
@@ -112,10 +91,62 @@ fun RoutinesScreen(
         )
     }
 
+    RoutinePanes(modifier, selection, list, detail, onBack = { selection = null })
+}
+
+/** What the selection points at: a run, the history of a routine or its editor. */
+@Composable
+private fun RoutineDetail(
+    current: String,
+    inboxDraft: InboxDraft?,
+    onSelect: (String?) -> Unit,
+    onPrefillSaved: (InboxDraft, String) -> Unit,
+) {
+    val close = { onSelect(null) }
+    when {
+        current.startsWith(RUN) -> {
+            RunView(runId = current.removePrefix(RUN), onClose = close)
+        }
+
+        current.startsWith(HISTORY) -> {
+            val routineId = current.removePrefix(HISTORY)
+            RoutineHistory(
+                routineId = routineId,
+                onClose = { onSelect(EDIT + routineId) },
+                onOpenRun = { onSelect(RUN + it) },
+            )
+        }
+
+        else -> {
+            val prefill = inboxDraft.takeIf { current == EDIT }
+            RoutineEditor(
+                routineId = current.removePrefix(EDIT),
+                prefill = prefill,
+                onClose = close,
+                onSaved = {
+                    if (prefill != null) onPrefillSaved(prefill, it)
+                    onSelect(EDIT + it)
+                },
+                onHistory = { onSelect(HISTORY + it) },
+                onDuplicated = { onSelect(EDIT + it) },
+            )
+        }
+    }
+}
+
+/** List and detail side by side when wide; otherwise one at a time, with back returning to the list. */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun RoutinePanes(
+    modifier: Modifier,
+    current: String?,
+    list: @Composable (Modifier, Boolean) -> Unit,
+    detail: @Composable (String) -> Unit,
+    onBack: () -> Unit,
+) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= LayoutWidths.wideFrom
-        val listWidth = minOf(maxWidth * 0.46f, LayoutWidths.listMax)
-        val current = selection
+        val listWidth = minOf(maxWidth * LIST_SHARE, LayoutWidths.listMax)
         if (wide) {
             Row(Modifier.fillMaxSize()) {
                 list(Modifier.width(listWidth).fillMaxHeight(), true)
@@ -130,7 +161,7 @@ fun RoutinesScreen(
         } else if (current == null) {
             list(Modifier.fillMaxSize(), false)
         } else {
-            BackHandler { selection = null }
+            BackHandler { onBack() }
             detail(current)
         }
     }

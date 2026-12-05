@@ -37,48 +37,86 @@ internal class SeriesGenerator(
     }
 
     private fun generate(row: Task_recurrence, rule: RecurrenceRule, today: LocalDate): List<CreatedOccurrence> {
-        val recurrenceId = row.id
         val start = LocalDate.parse(row.start_date)
         val schedule = rule.anchor == RepeatAnchor.SCHEDULE
-        val completionHorizon = !schedule && rule.horizonDays > 0
-        val existingDates = if (completionHorizon) occurrenceDates(recurrenceId) else mutableSetOf()
         var next = row.next_date?.let(LocalDate::parse)
-        var generated = row.generated
-        val created = mutableListOf<CreatedOccurrence>()
         if (schedule && rule.missed == MissedOccurrences.SKIP) next = latestDue(rule, next, start, today)
-        val horizon = today.plus(rule.horizonDays, DateTimeUnit.DAY)
-        while (next != null && created.size < MAX_PER_RUN) {
-            if (rule.maxCount != null && generated >= rule.maxCount) {
-                next = null
-                break
-            }
-            if (completionHorizon && next.toString() in existingDates) {
-                next = rule.nextFromCompletion(next)
-                continue
-            }
-            val noneOpen = store.openOccurrences(recurrenceId).isEmpty()
-            val due = noneOpen || ((schedule || completionHorizon) && next <= horizon)
-            if (!due) break
-            if (!conditionHolds(rule, next)) {
-                next = following(rule, next, start)
-                continue
-            }
-            val template = tasks.selectLatestOccurrence(recurrenceId).executeAsOneOrNull() ?: break
-            created += CreatedOccurrence(factory.create(template, recurrenceId, next), template.id)
-            if (completionHorizon) existingDates += next.toString()
-            generated++
-            next = following(rule, next, start)
-        }
-        if (next?.toString() != row.next_date || generated != row.generated) {
-            series.advance(
-                nextDate = next?.toString(),
-                generated = generated,
-                updatedAt = store.now(),
-                id = recurrenceId,
+        val completionHorizon = !schedule && rule.horizonDays > 0
+        val run =
+            SeriesRun(
+                recurrenceId = row.id,
+                rule = rule,
+                start = start,
+                horizon = today.plus(rule.horizonDays, DateTimeUnit.DAY),
+                existingDates = if (completionHorizon) occurrenceDates(row.id) else mutableSetOf(),
+                next = next,
+                generated = row.generated,
             )
-            store.recordSeries(recurrenceId)
+        while (run.next != null && run.created.size < MAX_PER_RUN) {
+            if (!step(run)) break
         }
-        return created
+        saveProgress(row, run)
+        return run.created
+    }
+
+    /** Handles the next date of the series; false when nothing more can be created now. */
+    private fun step(run: SeriesRun): Boolean {
+        val day = run.next ?: return false
+        val rule = run.rule
+        if (rule.maxCount != null && run.generated >= rule.maxCount) {
+            run.next = null
+            return false
+        }
+        if (run.completionHorizon && day.toString() in run.existingDates) {
+            run.next = rule.nextFromCompletion(day)
+            return true
+        }
+        if (!isDue(run, day)) return false
+        if (!conditionHolds(rule, day)) {
+            run.next = following(rule, day, run.start)
+            return true
+        }
+        return create(run, day)
+    }
+
+    private fun isDue(run: SeriesRun, day: LocalDate): Boolean {
+        if (store.openOccurrences(run.recurrenceId).isEmpty()) return true
+        val ahead = run.rule.anchor == RepeatAnchor.SCHEDULE || run.completionHorizon
+        return ahead && day <= run.horizon
+    }
+
+    private fun create(run: SeriesRun, day: LocalDate): Boolean {
+        val template = tasks.selectLatestOccurrence(run.recurrenceId).executeAsOneOrNull() ?: return false
+        run.created += CreatedOccurrence(factory.create(template, run.recurrenceId, day), template.id)
+        if (run.completionHorizon) run.existingDates += day.toString()
+        run.generated++
+        run.next = following(run.rule, day, run.start)
+        return true
+    }
+
+    private fun saveProgress(row: Task_recurrence, run: SeriesRun) {
+        if (run.next?.toString() == row.next_date && run.generated == row.generated) return
+        series.advance(
+            nextDate = run.next?.toString(),
+            generated = run.generated,
+            updatedAt = store.now(),
+            id = row.id,
+        )
+        store.recordSeries(row.id)
+    }
+
+    /** Where one pass of generation over a series stands. */
+    private class SeriesRun(
+        val recurrenceId: String,
+        val rule: RecurrenceRule,
+        val start: LocalDate,
+        val horizon: LocalDate,
+        val existingDates: MutableSet<String>,
+        var next: LocalDate?,
+        var generated: Long,
+    ) {
+        val completionHorizon = rule.anchor != RepeatAnchor.SCHEDULE && rule.horizonDays > 0
+        val created = mutableListOf<CreatedOccurrence>()
     }
 
     private fun occurrenceDates(recurrenceId: String): MutableSet<String> =
@@ -92,9 +130,7 @@ internal class SeriesGenerator(
     private fun latestDue(rule: RecurrenceRule, from: LocalDate?, start: LocalDate, today: LocalDate): LocalDate? {
         var next = from
         while (next != null && next < today) {
-            val after = rule.nextAfter(next, start) ?: break
-            if (after > today) break
-            next = after
+            next = rule.nextAfter(next, start)?.takeIf { it <= today } ?: break
         }
         return next
     }

@@ -1,11 +1,15 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.pointerInput
 import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 
@@ -75,3 +79,37 @@ internal class TimelineLaneDrag {
         val bounds: Rect,
     )
 }
+
+/** Horizontal drag of a bar over the days, to move the task's dates. */
+internal fun Modifier.dateDrag(
+    key: String,
+    dayPx: Float,
+    onDrag: (Float) -> Unit,
+    onEnd: () -> Unit,
+    onCancel: () -> Unit,
+): Modifier =
+    pointerInput(key, dayPx) {
+        detectHorizontalDragGestures(onDragEnd = onEnd, onDragCancel = onCancel) { change, amount ->
+            change.consume()
+            onDrag(amount)
+        }
+    }
+
+/** Long-press drag of a bar to another lane; [origin] is where the bar is when the drag starts. */
+internal fun Modifier.laneDrag(
+    key: String,
+    targets: List<GroupKey>,
+    drag: TimelineLaneDrag,
+    origin: () -> Offset,
+    onMove: (GroupKey) -> Unit,
+): Modifier =
+    pointerInput(key, targets) {
+        detectDragGesturesAfterLongPress(
+            onDragStart = { offset -> drag.start(origin() + offset, targets) },
+            onDragEnd = { drag.end()?.let(onMove) },
+            onDragCancel = { drag.end() },
+        ) { change, amount ->
+            change.consume()
+            drag.moveBy(amount)
+        }
+    }

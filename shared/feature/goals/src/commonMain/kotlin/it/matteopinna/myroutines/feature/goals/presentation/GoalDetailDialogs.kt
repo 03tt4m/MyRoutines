@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.goals.presentation
 
 import androidx.compose.runtime.Composable
 import it.matteopinna.myroutines.feature.goals.domain.GoalDashboard
+import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.domain.GoalLink
 import it.matteopinna.myroutines.feature.goals.domain.GoalState
 import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
@@ -28,17 +29,7 @@ internal fun GoalDetailDialog(
     val today = viewModel.today
     when (open) {
         is DetailDialog.StateReason -> {
-            ReasonDialog(
-                title =
-                    stringResource(
-                        if (open.state == GoalState.ABANDONED) Res.string.action_abandon else Res.string.action_archive,
-                    ),
-                onDismiss = onDismiss,
-                onConfirm = { reason ->
-                    onDismiss()
-                    viewModel.setState(open.state, reason)
-                },
-            )
+            StateReasonDetail(open.state, viewModel, onDismiss)
         }
 
         is DetailDialog.Lower -> {
@@ -71,17 +62,7 @@ internal fun GoalDetailDialog(
         }
 
         DetailDialog.AddLink -> {
-            LinkDialog(
-                options =
-                    options.filter { option ->
-                        links.none { it.type == option.type && it.targetId == option.id }
-                    },
-                onDismiss = onDismiss,
-                onPick = { option ->
-                    onDismiss()
-                    viewModel.addLink(option.type, option.id)
-                },
-            )
+            AddLinkDetail(links, options, viewModel, onDismiss)
         }
 
         DetailDialog.AddMilestone -> {
@@ -97,15 +78,7 @@ internal fun GoalDetailDialog(
         }
 
         DetailDialog.Customize -> {
-            DashboardDialog(
-                dashboard = dashboard,
-                kind = goal.kind,
-                isOverride = isOverride,
-                onChange = viewModel::setDashboard,
-                onApplyToAll = { viewModel.applyDashboardToAll(dashboard) },
-                onReset = viewModel::resetDashboard,
-                onDismiss = onDismiss,
-            )
+            CustomizeDetail(dashboard, goal.kind, isOverride, viewModel, onDismiss)
         }
 
         DetailDialog.AddEntry -> {
@@ -117,4 +90,54 @@ internal fun GoalDetailDialog(
             )
         }
     }
+}
+
+@Composable
+private fun StateReasonDetail(state: GoalState, viewModel: GoalDetailViewModel, onDismiss: () -> Unit) {
+    val title = if (state == GoalState.ABANDONED) Res.string.action_abandon else Res.string.action_archive
+    ReasonDialog(
+        title = stringResource(title),
+        onDismiss = onDismiss,
+        onConfirm = { reason ->
+            onDismiss()
+            viewModel.setState(state, reason)
+        },
+    )
+}
+
+/** Offers only what is not linked yet. */
+@Composable
+private fun AddLinkDetail(
+    links: List<GoalLink>,
+    options: List<LinkOption>,
+    viewModel: GoalDetailViewModel,
+    onDismiss: () -> Unit,
+) {
+    LinkDialog(
+        options = options.filter { option -> links.none { it.type == option.type && it.targetId == option.id } },
+        onDismiss = onDismiss,
+        onPick = { option ->
+            onDismiss()
+            viewModel.addLink(option.type, option.id)
+        },
+    )
+}
+
+@Composable
+private fun CustomizeDetail(
+    dashboard: GoalDashboard,
+    kind: GoalKind,
+    isOverride: Boolean,
+    viewModel: GoalDetailViewModel,
+    onDismiss: () -> Unit,
+) {
+    DashboardDialog(
+        dashboard = dashboard,
+        kind = kind,
+        isOverride = isOverride,
+        onChange = viewModel::setDashboard,
+        onApplyToAll = { viewModel.applyDashboardToAll(dashboard) },
+        onReset = viewModel::resetDashboard,
+        onDismiss = onDismiss,
+    )
 }

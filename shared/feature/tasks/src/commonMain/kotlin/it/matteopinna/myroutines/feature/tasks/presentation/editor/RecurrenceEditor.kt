@@ -105,57 +105,9 @@ internal fun RepeatSection(
 @Composable
 internal fun recurrenceSummary(rule: RecurrenceRule?, start: LocalDate, today: LocalDate): String {
     if (rule == null) return stringResource(Res.string.repeat_none)
-    val n = rule.interval
-    val base =
-        when (rule.frequency) {
-            RepeatFrequency.DAILY -> {
-                if (n ==
-                    1
-                ) {
-                    stringResource(Res.string.repeat_summary_daily)
-                } else {
-                    stringResource(Res.string.repeat_summary_days, n)
-                }
-            }
-
-            RepeatFrequency.WEEKLY -> {
-                if (n ==
-                    1
-                ) {
-                    stringResource(Res.string.repeat_summary_weekly)
-                } else {
-                    stringResource(Res.string.repeat_summary_weeks, n)
-                }
-            }
-
-            RepeatFrequency.MONTHLY -> {
-                if (n ==
-                    1
-                ) {
-                    stringResource(Res.string.repeat_summary_monthly)
-                } else {
-                    stringResource(Res.string.repeat_summary_months, n)
-                }
-            }
-
-            RepeatFrequency.YEARLY -> {
-                if (n ==
-                    1
-                ) {
-                    stringResource(Res.string.repeat_summary_yearly)
-                } else {
-                    stringResource(Res.string.repeat_summary_years, n)
-                }
-            }
-        }
+    val base = frequencyText(rule.frequency, rule.interval)
     val parts = mutableListOf(base)
-    if (rule.frequency == RepeatFrequency.WEEKLY && rule.anchor == RepeatAnchor.SCHEDULE && rule.days.isNotEmpty()) {
-        parts +=
-            rule.days
-                .sortedBy { it.isoDayNumber }
-                .map { stringResource(WEEKDAY_NAMES.getValue(it)) }
-                .joinToString(", ")
-    }
+    weekdaysText(rule)?.let { parts += it }
     if (rule.frequency == RepeatFrequency.MONTHLY && rule.monthlyBy != MonthlyBy.DAY) {
         parts += monthlyLabel(rule.monthlyBy, start).replaceFirstChar(Char::lowercase)
     }
@@ -163,4 +115,28 @@ internal fun recurrenceSummary(rule: RecurrenceRule?, start: LocalDate, today: L
     rule.until?.let { parts += stringResource(Res.string.repeat_summary_until, shortDateLabel(it, today)) }
     rule.maxCount?.let { parts += stringResource(Res.string.repeat_summary_count, it) }
     return parts.joinToString(", ")
+}
+
+/** "Every week" for an interval of one, otherwise "every N weeks". */
+@Composable
+private fun frequencyText(frequency: RepeatFrequency, interval: Int): String {
+    val (single, many) =
+        when (frequency) {
+            RepeatFrequency.DAILY -> Res.string.repeat_summary_daily to Res.string.repeat_summary_days
+            RepeatFrequency.WEEKLY -> Res.string.repeat_summary_weekly to Res.string.repeat_summary_weeks
+            RepeatFrequency.MONTHLY -> Res.string.repeat_summary_monthly to Res.string.repeat_summary_months
+            RepeatFrequency.YEARLY -> Res.string.repeat_summary_yearly to Res.string.repeat_summary_years
+        }
+    return if (interval == 1) stringResource(single) else stringResource(many, interval)
+}
+
+/** The chosen days of a weekly series that follows the calendar. */
+@Composable
+private fun weekdaysText(rule: RecurrenceRule): String? {
+    val weekly = rule.frequency == RepeatFrequency.WEEKLY && rule.anchor == RepeatAnchor.SCHEDULE
+    if (!weekly || rule.days.isEmpty()) return null
+    return rule.days
+        .sortedBy { it.isoDayNumber }
+        .map { stringResource(WEEKDAY_NAMES.getValue(it)) }
+        .joinToString(", ")
 }

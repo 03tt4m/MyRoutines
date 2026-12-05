@@ -53,28 +53,13 @@ private const val HIDDEN_TYPE = "workingLocation"
 /** Null for what the calendar does not show (working location) or cannot place (no start). */
 internal fun JsonObject.toRemoteEvent(): RemoteEvent? {
     val id = string("id") ?: return null
-    val cancelled = string("status") == "cancelled"
-    // Copies of the app's own events are already shown as internal events.
-    if (cancelled || EventCopies.isCopy(id)) return cancelledEvent(id)
     val type = string("eventType") ?: "default"
-    if (type == HIDDEN_TYPE) return cancelledEvent(id)
+    // Copies of the app's own events are already shown as internal events.
+    if (string("status") == "cancelled" || EventCopies.isCopy(id) || type == HIDDEN_TYPE) return cancelledEvent(id)
     val start = this["start"] as? JsonObject ?: return null
     val end = this["end"] as? JsonObject ?: start
     val startDate = start.string("date")
-    val endDate = end.string("date")
     val startAt = start.instant() ?: return null
-    val endAt = end.instant() ?: startAt
-    val attendees = (this["attendees"] as? JsonArray).orEmpty()
-    val guests =
-        attendees.count {
-            val person = it.jsonObject
-            person.string("self") != "true" && person.string("resource") != "true"
-        }
-    val organizerIsMe = (this["organizer"] as? JsonObject)?.string("self") == "true"
-    val canEdit =
-        type in EDITABLE_TYPES &&
-            string("locked") != "true" &&
-            (organizerIsMe || string("guestsCanModify") == "true" || this["organizer"] == null)
     return RemoteEvent(
         googleId = id,
         etag = string("etag"),
@@ -83,17 +68,32 @@ internal fun JsonObject.toRemoteEvent(): RemoteEvent? {
         notes = string("description").orEmpty(),
         location = string("location").orEmpty(),
         startAt = startAt,
-        endAt = endAt,
+        endAt = end.instant() ?: startAt,
         startDate = startDate,
-        endDate = endDate ?: startDate,
+        endDate = end.string("date") ?: startDate,
         timeZone = start.string("timeZone"),
         busy = string("transparency") != "transparent",
         recurringId = string("recurringEventId"),
-        guests = guests,
-        canEdit = canEdit,
+        guests = guestCount(),
+        canEdit = canEdit(type),
         link = string("htmlLink"),
         color = googleColorToApp(string("colorId")),
     )
+}
+
+/** The other people invited: neither the user nor a room. */
+private fun JsonObject.guestCount(): Int =
+    (this["attendees"] as? JsonArray).orEmpty().count {
+        val person = it.jsonObject
+        person.string("self") != "true" && person.string("resource") != "true"
+    }
+
+private fun JsonObject.canEdit(type: String): Boolean {
+    val organizer = this["organizer"]
+    val organizerIsMe = (organizer as? JsonObject)?.string("self") == "true"
+    return type in EDITABLE_TYPES &&
+        string("locked") != "true" &&
+        (organizerIsMe || string("guestsCanModify") == "true" || organizer == null)
 }
 
 private fun cancelledEvent(id: String) =

@@ -48,6 +48,7 @@ import it.matteopinna.myroutines.notifications.resources.reminders_disabled
 import it.matteopinna.myroutines.notifications.resources.upcoming
 import it.matteopinna.myroutines.notifications.resources.upcoming_at
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -66,54 +67,14 @@ fun NotificationCenterScreen(title: String, modifier: Modifier = Modifier) {
         contentPadding = PaddingValues(horizontal = AppTheme.spacing.pageHorizontal, vertical = 0.dp),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
     ) {
-        item {
-            PageHeader(title = title) {
-                IconButton(onClick = viewModel::markAllRead, enabled = state.entries.any { it.isUnread }) {
-                    Icon(Icons.Rounded.Done, contentDescription = stringResource(Res.string.mark_all_read))
-                }
-                val anyRead = state.entries.any { it.readAt != null && !it.isSnoozed }
-                IconButton(onClick = viewModel::deleteRead, enabled = anyRead) {
-                    Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete_read))
-                }
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                val labels =
-                    mapOf(
-                        CenterFilter.ALL to stringResource(Res.string.filter_all),
-                        CenterFilter.UNREAD to stringResource(Res.string.filter_unread),
-                        CenterFilter.SNOOZED to stringResource(Res.string.filter_snoozed),
-                    )
-                CenterFilter.entries.forEach { filter ->
-                    FilterChip(
-                        selected = state.filter == filter,
-                        onClick = { viewModel.setFilter(filter) },
-                        label = { Text(labels.getValue(filter)) },
-                    )
-                }
-            }
-        }
+        item { CenterHeader(title, state, viewModel::markAllRead, viewModel::deleteRead) }
+        item { CenterFilterRow(state.filter, viewModel::setFilter) }
         if (!state.preferences.enabled) {
             item { Muted(stringResource(Res.string.reminders_disabled), Modifier.padding(top = 8.dp)) }
         }
         if (state.filter == CenterFilter.ALL && state.upcoming.isNotEmpty()) {
             item { SectionHeader(stringResource(Res.string.upcoming)) }
-            items(state.upcoming) { next ->
-                val at = next.at.toLocalDateTime(zone)
-                Row(Modifier.widthIn(max = LayoutWidths.contentMax), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        if (next.important) Icons.Rounded.Warning else Icons.Rounded.Notifications,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Text(next.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    val day = shortDateLabel(at.date, today)
-                    Muted(stringResource(Res.string.upcoming_at, day, ReminderLabels.clock(at.time)))
-                }
-            }
+            items(state.upcoming) { next -> UpcomingRow(next, zone, today) }
         }
         val visible = state.visible
         if (state.loaded && visible.isEmpty()) {
@@ -144,6 +105,55 @@ fun NotificationCenterScreen(title: String, modifier: Modifier = Modifier) {
             }
         }
         item { Spacer(Modifier.padding(bottom = AppTheme.spacing.sectionGap)) }
+    }
+}
+
+@Composable
+private fun CenterHeader(title: String, state: CenterState, onMarkAllRead: () -> Unit, onDeleteRead: () -> Unit) {
+    PageHeader(title = title) {
+        IconButton(onClick = onMarkAllRead, enabled = state.entries.any { it.isUnread }) {
+            Icon(Icons.Rounded.Done, contentDescription = stringResource(Res.string.mark_all_read))
+        }
+        val anyRead = state.entries.any { it.readAt != null && !it.isSnoozed }
+        IconButton(onClick = onDeleteRead, enabled = anyRead) {
+            Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete_read))
+        }
+    }
+}
+
+@Composable
+private fun CenterFilterRow(selected: CenterFilter, onSelected: (CenterFilter) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        val labels =
+            mapOf(
+                CenterFilter.ALL to stringResource(Res.string.filter_all),
+                CenterFilter.UNREAD to stringResource(Res.string.filter_unread),
+                CenterFilter.SNOOZED to stringResource(Res.string.filter_snoozed),
+            )
+        CenterFilter.entries.forEach { filter ->
+            FilterChip(
+                selected = selected == filter,
+                onClick = { onSelected(filter) },
+                label = { Text(labels.getValue(filter)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun UpcomingRow(next: UpcomingReminder, zone: TimeZone, today: LocalDate) {
+    val at = next.at.toLocalDateTime(zone)
+    Row(Modifier.widthIn(max = LayoutWidths.contentMax), verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            if (next.important) Icons.Rounded.Warning else Icons.Rounded.Notifications,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(next.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        val day = shortDateLabel(at.date, today)
+        Muted(stringResource(Res.string.upcoming_at, day, ReminderLabels.clock(at.time)))
     }
 }
 
