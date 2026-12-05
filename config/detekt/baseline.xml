@@ -55,7 +55,6 @@
     <ID>LongMethod:AddReminderDialog.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun AddReminderDialog</ID>
     <ID>LongMethod:AdvancedFields.kt:@Composable internal fun EstimateBlock</ID>
     <ID>LongMethod:AppShell.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable internal fun AppShell</ID>
-    <ID>LongMethod:BackupSection.kt:@Composable internal fun BackupSection</ID>
     <ID>LongMethod:CommandPalette.kt:@Composable fun CommandPalette</ID>
     <ID>LongMethod:DependencyEditor.kt:@Composable internal fun DependenciesSection</ID>
     <ID>LongMethod:DestinationContent.kt:@Composable internal fun DestinationContent</ID>

@@ -34,24 +34,24 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
     ) {
         SectionHeader(stringResource(Res.string.backup_title))
         BackupMainCard(
-            state = state,
+            stored = state.stored,
+            busy = state.busy,
             onSaveBackup = { viewModel.saveBackup(transfer) },
             onSaveInApp = viewModel::saveInApp,
             onChooseFile = { viewModel.chooseFile(transfer) },
             onChooseStored = viewModel::chooseStored,
-            onRestoreFrom = viewModel::restoreFrom,
-            busy = state.busy,
         )
         DriveBackupSection(onRestore = viewModel::restoreFrom)
         LedgerExchangeSection()
 
         SectionHeader(stringResource(Res.string.backup_csv))
         BackupCsvCard(
-            state = state,
+            tables = state.tables,
+            selectedTables = state.selectedTables,
+            busy = state.busy,
             onToggleAllTables = viewModel::toggleAllTables,
             onToggleTable = viewModel::toggleTable,
             onExportCsv = { viewModel.exportCsv(transfer) },
-            busy = state.busy,
         )
     }
 

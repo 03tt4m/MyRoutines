@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-05 19:47 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-05 22:58 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -97,7 +97,7 @@ Moduli separati per campi personalizzati e modelli e per l'Inbox, con aggiorname
 
 **Stato:** [ ] da fare
 
-289 rilievi registrati in `config/detekt/baseline.xml`: 147 numeri non nominati, 35 funzioni oltre le 80 righe (le stesse di P5.4 e P5.6), 23 funzioni troppo complesse, 23 nomi di file, 61 minori. Si riducono a blocchi insieme alla pulizia; la baseline si rigenera con `./gradlew detektBaseline` solo dopo aver corretto, mai per accettare rilievi nuovi. Quando detekt 2.0 esce stabile, passare a quella versione.
+288 rilievi registrati in `config/detekt/baseline.xml`: 147 numeri non nominati, 34 funzioni oltre le 80 righe (le stesse di P5.4 e P5.6), 23 funzioni troppo complesse, 23 nomi di file, 61 minori. Si riducono a blocchi insieme alla pulizia; la baseline si rigenera con `./gradlew detektBaseline` solo dopo aver corretto, mai per accettare rilievi nuovi. Quando detekt 2.0 esce stabile, passare a quella versione.
 
 ---
 

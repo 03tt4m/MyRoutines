@@ -33,7 +33,10 @@ internal fun BackupRestorePreviewDialog(
             Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 Text(stringResource(Res.string.backup_restore_totals, preview.totalRows, preview.tables.size))
                 preview.tables.forEach { tableCount ->
-                    Text("${tableCount.table}: ${tableCount.rows}", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "${TableLabels.of(tableCount.table)}: ${tableCount.rows}",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
                 if (preview.fromOtherDevice) Text(stringResource(Res.string.backup_restore_other_device))
                 Text(stringResource(Res.string.backup_restore_safety), color = MaterialTheme.colorScheme.error)

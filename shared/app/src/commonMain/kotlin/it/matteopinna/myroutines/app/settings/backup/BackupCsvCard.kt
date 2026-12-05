@@ -22,11 +22,12 @@ import org.jetbrains.compose.resources.stringResource
 /** Card for CSV export operations. */
 @Composable
 internal fun BackupCsvCard(
-    state: BackupUiState,
+    tables: List<ExportableTable>,
+    selectedTables: Set<String>,
+    busy: Boolean,
     onToggleAllTables: () -> Unit,
     onToggleTable: (String) -> Unit,
     onExportCsv: () -> Unit,
-    busy: Boolean,
 ) {
     SectionCard {
         Text(
@@ -35,10 +36,10 @@ internal fun BackupCsvCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextButton(onClick = onToggleAllTables) { Text(stringResource(Res.string.backup_csv_all)) }
-        state.tables.forEach { table ->
+        tables.forEach { table ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(
-                    checked = table.name in state.selectedTables,
+                    checked = table.name in selectedTables,
                     onCheckedChange = { onToggleTable(table.name) },
                 )
                 Text(TableLabels.of(table.name), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -51,7 +52,7 @@ internal fun BackupCsvCard(
         }
         Button(
             onClick = onExportCsv,
-            enabled = state.selectedTables.isNotEmpty() && !busy,
+            enabled = selectedTables.isNotEmpty() && !busy,
         ) { Text(stringResource(Res.string.backup_csv_export)) }
     }
 }

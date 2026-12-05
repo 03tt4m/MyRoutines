@@ -28,13 +28,12 @@ import org.jetbrains.compose.resources.stringResource
 /** Main card for JSON backup operations. */
 @Composable
 internal fun BackupMainCard(
-    state: BackupUiState,
+    stored: List<StoredBackup>,
+    busy: Boolean,
     onSaveBackup: () -> Unit,
     onSaveInApp: () -> Unit,
     onChooseFile: () -> Unit,
     onChooseStored: (String) -> Unit,
-    onRestoreFrom: (ByteArray) -> Unit,
-    busy: Boolean,
 ) {
     SectionCard {
         Text(
@@ -53,9 +52,9 @@ internal fun BackupMainCard(
         OutlinedButton(onClick = onChooseFile, enabled = !busy) {
             Text(stringResource(Res.string.backup_choose_file))
         }
-        if (state.stored.isNotEmpty()) {
+        if (stored.isNotEmpty()) {
             Text(stringResource(Res.string.backup_restore_from_app), style = MaterialTheme.typography.labelMedium)
-            state.stored.forEach { backup ->
+            stored.forEach { backup ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(dateTimeLabel(backup.createdAt), style = MaterialTheme.typography.bodyMedium)
