@@ -46,8 +46,12 @@ import it.matteopinna.myroutines.app.resources.backup_save_file
 import it.matteopinna.myroutines.app.resources.backup_title
 import it.matteopinna.myroutines.app.resources.cancel
 import it.matteopinna.myroutines.app.resources.ok
+import it.matteopinna.myroutines.database.backup.BackupPreview
 import it.matteopinna.myroutines.database.backup.BackupReason
 import it.matteopinna.myroutines.database.backup.RejectReason
+import it.matteopinna.myroutines.database.backup.StoredBackup
+import it.matteopinna.myroutines.database.backup.TableCount
+import it.matteopinna.myroutines.database.export.ExportableTable
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
@@ -71,116 +75,176 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         SectionHeader(stringResource(Res.string.backup_title))
-        SectionCard {
-            Text(
-                stringResource(Res.string.backup_auto_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                Button(onClick = { viewModel.saveBackup(transfer) }, enabled = !state.busy) {
-                    Text(stringResource(Res.string.backup_save_file))
-                }
-                OutlinedButton(onClick = viewModel::saveInApp, enabled = !state.busy) {
-                    Text(stringResource(Res.string.backup_in_app))
-                }
-            }
-            OutlinedButton(onClick = { viewModel.chooseFile(transfer) }, enabled = !state.busy) {
-                Text(stringResource(Res.string.backup_choose_file))
-            }
-            if (state.stored.isNotEmpty()) {
-                Text(stringResource(Res.string.backup_restore_from_app), style = MaterialTheme.typography.labelMedium)
-                state.stored.forEach { backup ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(dateTimeLabel(backup.createdAt), style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                kindLabel(backup.reason),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        TextButton(onClick = { viewModel.chooseStored(backup.name) }, enabled = !state.busy) {
-                            Text(stringResource(Res.string.backup_restore))
-                        }
-                    }
-                }
-            }
-        }
+        BackupMainCard(
+            state = state,
+            onSaveBackup = { viewModel.saveBackup(transfer) },
+            onSaveInApp = viewModel::saveInApp,
+            onChooseFile = { viewModel.chooseFile(transfer) },
+            onChooseStored = viewModel::chooseStored,
+            onRestoreFrom = viewModel::restoreFrom,
+            busy = state.busy,
+        )
         DriveBackupSection(onRestore = viewModel::restoreFrom)
         LedgerExchangeSection()
 
         SectionHeader(stringResource(Res.string.backup_csv))
-        SectionCard {
-            Text(
-                stringResource(Res.string.backup_csv_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TextButton(onClick = viewModel::toggleAllTables) { Text(stringResource(Res.string.backup_csv_all)) }
-            state.tables.forEach { table ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = table.name in state.selectedTables,
-                        onCheckedChange = { viewModel.toggleTable(table.name) },
-                    )
-                    Text(TableLabels.of(table.name), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        table.rows.toString(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Button(
-                onClick = { viewModel.exportCsv(transfer) },
-                enabled = state.selectedTables.isNotEmpty() && !state.busy,
-            ) { Text(stringResource(Res.string.backup_csv_export)) }
-        }
+        BackupCsvCard(
+            state = state,
+            onToggleAllTables = viewModel::toggleAllTables,
+            onToggleTable = viewModel::toggleTable,
+            onExportCsv = { viewModel.exportCsv(transfer) },
+            busy = state.busy,
+        )
     }
 
     state.preview?.let { preview ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismiss,
-            title = { Text(stringResource(Res.string.backup_restore_title, dateTimeLabel(preview.createdAt))) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                    Text(stringResource(Res.string.backup_restore_totals, preview.totalRows, preview.tables.size))
-                    preview.tables.forEach {
-                        Text("${TableLabels.of(it.table)}: ${it.rows}", style = MaterialTheme.typography.bodySmall)
-                    }
-                    if (preview.fromOtherDevice) Text(stringResource(Res.string.backup_restore_other_device))
-                    Text(stringResource(Res.string.backup_restore_safety), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = viewModel::confirmRestore,
-                ) { Text(stringResource(Res.string.backup_restore_confirm)) }
-            },
-            dismissButton = { TextButton(onClick = viewModel::dismiss) { Text(stringResource(Res.string.cancel)) } },
+        BackupRestorePreviewDialog(
+            preview = preview,
+            onDismiss = viewModel::dismiss,
+            onConfirmRestore = viewModel::confirmRestore,
         )
     }
 
     state.rejection?.let { reason ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismiss,
-            title = { Text(stringResource(Res.string.backup_reject_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        when (reason) {
-                            RejectReason.NOT_A_BACKUP -> Res.string.backup_reject_not_a_backup
-                            RejectReason.DAMAGED -> Res.string.backup_reject_damaged
-                            RejectReason.NEWER_APP -> Res.string.backup_reject_newer
-                            RejectReason.INCONSISTENT -> Res.string.backup_reject_inconsistent
-                        },
-                    ),
-                )
-            },
-            confirmButton = { TextButton(onClick = viewModel::dismiss) { Text(stringResource(Res.string.ok)) } },
+        BackupRejectionDialog(
+            reason = reason,
+            onDismiss = viewModel::dismiss,
         )
     }
+}
+
+@Composable
+private fun BackupMainCard(
+    state: BackupUiState,
+    onSaveBackup: () -> Unit,
+    onSaveInApp: () -> Unit,
+    onChooseFile: () -> Unit,
+    onChooseStored: (String) -> Unit,
+    onRestoreFrom: (ByteArray) -> Unit,
+    busy: Boolean,
+) {
+    SectionCard {
+        Text(
+            stringResource(Res.string.backup_auto_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+            Button(onClick = onSaveBackup, enabled = !busy) {
+                Text(stringResource(Res.string.backup_save_file))
+            }
+            OutlinedButton(onClick = onSaveInApp, enabled = !busy) {
+                Text(stringResource(Res.string.backup_in_app))
+            }
+        }
+        OutlinedButton(onClick = onChooseFile, enabled = !busy) {
+            Text(stringResource(Res.string.backup_choose_file))
+        }
+        if (state.stored.isNotEmpty()) {
+            Text(stringResource(Res.string.backup_restore_from_app), style = MaterialTheme.typography.labelMedium)
+            state.stored.forEach { backup ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(dateTimeLabel(backup.createdAt), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            kindLabel(backup.reason),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(onClick = { onChooseStored(backup.name) }, enabled = !busy) {
+                        Text(stringResource(Res.string.backup_restore))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackupCsvCard(
+    state: BackupUiState,
+    onToggleAllTables: () -> Unit,
+    onToggleTable: (String) -> Unit,
+    onExportCsv: () -> Unit,
+    busy: Boolean,
+) {
+    SectionCard {
+        Text(
+            stringResource(Res.string.backup_csv_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onToggleAllTables) { Text(stringResource(Res.string.backup_csv_all)) }
+        state.tables.forEach { table ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = table.name in state.selectedTables,
+                    onCheckedChange = { onToggleTable(table.name) },
+                )
+                Text(TableLabels.of(table.name), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    table.rows.toString(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Button(
+            onClick = onExportCsv,
+            enabled = state.selectedTables.isNotEmpty() && !busy,
+        ) { Text(stringResource(Res.string.backup_csv_export)) }
+    }
+}
+
+@Composable
+private fun BackupRestorePreviewDialog(
+    preview: BackupPreview,
+    onDismiss: () -> Unit,
+    onConfirmRestore: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.backup_restore_title, dateTimeLabel(preview.createdAt))) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+                Text(stringResource(Res.string.backup_restore_totals, preview.totalRows, preview.tables.size))
+                preview.tables.forEach { tableCount ->
+                    Text("${tableCount.table}: ${tableCount.rows}", style = MaterialTheme.typography.bodySmall)
+                }
+                if (preview.fromOtherDevice) Text(stringResource(Res.string.backup_restore_other_device))
+                Text(stringResource(Res.string.backup_restore_safety), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirmRestore) { Text(stringResource(Res.string.backup_restore_confirm)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun BackupRejectionDialog(
+    reason: RejectReason,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.backup_reject_title)) },
+        text = {
+            Text(
+                stringResource(
+                    when (reason) {
+                        RejectReason.NOT_A_BACKUP -> Res.string.backup_reject_not_a_backup
+                        RejectReason.DAMAGED -> Res.string.backup_reject_damaged
+                        RejectReason.NEWER_APP -> Res.string.backup_reject_newer
+                        RejectReason.INCONSISTENT -> Res.string.backup_reject_inconsistent
+                    },
+                ),
+            )
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.ok)) } },
+    )
 }
 
 @Composable

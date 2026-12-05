@@ -261,7 +261,7 @@ Ordine: dal più semplice al più delicato.
 
 | Task | Funzione e file | Righe | Come tagliare |
 |---|---|---|---|
-| P3.1 | `BackupSection`, `shared/app/.../settings/backup/BackupSection.kt` (~70) | 122 | due `SectionHeader`+`SectionCard` (backup JSON, CSV) in due composable; i due `AlertDialog` (~150, ~173) in due composable di dialog |
+| P3.1 | `BackupSection`, `shared/app/.../settings/backup/BackupSection.kt` (~70) | 122 | due `SectionHeader`+`SectionCard` (backup JSON, CSV) in due composable; i due `AlertDialog` (~150, ~173) in due composable di dialog | [x] (2026-12-05, Cline)
 | P3.2 | `NotificationSettingsSection`, `shared/notifications/.../NotificationSettingsSection.kt` (~82) | 175 | le due `Card` (~101 e ~188) in `DefaultRemindersCard` e `QuietHoursCard`; i due `TimePickDialog` (~218, ~229) in un composable `NotificationDialogs` |
 | P3.3 | `AddReminderDialog`, `shared/notifications/.../AddReminderDialog.kt` (~63) | 143 | corpo del dialog (~89) in `ReminderFormBody`; selettore di unità e di anchor in composable propri; `TimePickDialog` (~194) resta |
 | P3.4 | `SyncSection`, `shared/sync/.../presentation/SyncSection.kt` (~116) | 182 | blocchi: account, dispositivi, solo Wi-Fi, conflitti, dialog (`confirmSignOut`, `deviceToRemove`, `linkCalendar`): un composable per blocco |

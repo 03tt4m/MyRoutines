@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-05 19:47 (Europe/Rome), Claude: detekt (R7), branch `claude/project-thread-qzpdo0`.
+Aggiornato: 2026-12-05 22:15 (Europe/Rome), Cline: P3.1 completato (BackupSection diviso), branch `refactor/p3.1-backup-section`.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -16,11 +16,11 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 - **`main`:** PR fino alla #208 (registro più ricco, B7).
 - **Database:** versione 36 (ultima migrazione `35.sqm`).
 - **Ultima pre-release:** `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
-- **Fase:** sistemazione del codice: detekt (R7), poi pulizia (P3, P5.4, P5.6, R8).
+- **Fase:** sistemazione del codice: P3.1 fatto, proseguo con P3.2.
 
 ## In corso
 
-- **Chi e dove:** Claude, branch `claude/project-thread-qzpdo0`: detekt, in attesa del merge.
+- **Chi e dove:** Cline, branch `refactor/p3.1-backup-section`: P3.1 completato, pronto per PR.
 - **Passaggio di consegne:** il lavoro non committato trovato nel clone (bozze P2.1-P2.3) è conservato nel branch locale `wip/cline-p2-20261205`, non compilabile e non pubblicato. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
