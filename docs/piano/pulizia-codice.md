@@ -245,6 +245,8 @@ Esito: `SqlTaskOptions` sta in `feature/timer`, il suo test è lì. `SqlDependen
 
 **Stato al 2026-12-05:** la divisione dei file lunghi (§9) ha spezzato molti composable, ma l'obiettivo di questa parte (funzioni sotto le 80 righe) non è raggiunto: un conteggio con script trova 52 funzioni di produzione oltre 80 righe. Le task restano aperte; ricontrolla nomi dei file e righe prima di farne una.
 
+**Verifica del 2026-12-05 (Claude, con detekt, soglia 80 righe).** Le funzioni di P3.2, P3.4, P3.5, P3.7, P3.8 (`GoalDetail`), P3.9, P3.10, P3.12 e P3.13 non risultano più oltre la soglia, per effetto della divisione dei file: prima di chiuderle Matteo decide se serve comunque il taglio descritto. Oltre la soglia restano P3.3, P3.6, P3.11, P3.14, P3.15, P3.16 e altre funzioni non elencate qui (`config/detekt/baseline.xml`, rilievi `LongMethod`).
+
 **Ricetta unica per tutte le task di questa parte.** Una task = una funzione `@Composable`.
 
 1. Leggi il file. Individua i blocchi: ogni `Card { ... }`, `AlertDialog(...)`, `if (xxxDialog) { ... }`, riga di editing o intestazione è un candidato. Elenca nel messaggio di commit i blocchi estratti.
@@ -261,7 +263,7 @@ Ordine: dal più semplice al più delicato.
 
 | Task | Funzione e file | Righe | Come tagliare |
 |---|---|---|---|
-| P3.1 | `BackupSection`, `shared/app/.../settings/backup/BackupSection.kt` (~70) | 122 | due `SectionHeader`+`SectionCard` (backup JSON, CSV) in due composable; i due `AlertDialog` (~150, ~173) in due composable di dialog |
+| P3.1 [x] (2026-12-05, Cline, corretta da Claude) | `BackupSection`, `shared/app/.../settings/backup/BackupSection.kt` (~70) | 122 | due `SectionHeader`+`SectionCard` (backup JSON, CSV) in due composable; i due `AlertDialog` (~150, ~173) in due composable di dialog |
 | P3.2 | `NotificationSettingsSection`, `shared/notifications/.../NotificationSettingsSection.kt` (~82) | 175 | le due `Card` (~101 e ~188) in `DefaultRemindersCard` e `QuietHoursCard`; i due `TimePickDialog` (~218, ~229) in un composable `NotificationDialogs` |
 | P3.3 | `AddReminderDialog`, `shared/notifications/.../AddReminderDialog.kt` (~63) | 143 | corpo del dialog (~89) in `ReminderFormBody`; selettore di unità e di anchor in composable propri; `TimePickDialog` (~194) resta |
 | P3.4 | `SyncSection`, `shared/sync/.../presentation/SyncSection.kt` (~116) | 182 | blocchi: account, dispositivi, solo Wi-Fi, conflitti, dialog (`confirmSignOut`, `deviceToRemove`, `linkCalendar`): un composable per blocco |

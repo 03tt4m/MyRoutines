@@ -39,6 +39,7 @@ Per le task piccole i passi restano gli stessi, ma ognuno può essere breve.
 - **UI.** Segui [design/linee-guida-stile.md](design/linee-guida-stile.md): icone Material Rounded, niente emoji, testi in italiano parlato nelle risorse `strings.xml` del modulo.
 - **Codifica dei file.** Tutti i file di testo sono UTF-8 senza BOM, con fine riga LF. Non salvare file con PowerShell (`Out-File`, `>`, `Set-Content` senza codifica esplicita): producono UTF-16 o doppia codifica e Git li tratta come binari. Prima del commit controlla `git diff --stat`: un file di testo mostrato come "Bin" è un errore. Il test `RepositoryEncodingTest` (`shared/app/src/desktopTest`) fa fallire `desktopTest` se un file di testo del repository ha BOM, UTF-16, byte non validi in UTF-8 o doppia codifica. Nei documenti i caratteri della doppia codifica si citano con il code point (per esempio U+252C), non scritti per esteso.
 - **Segreti.** Mai nel repository chiavi, password, token, `local.properties` con credenziali. Restano nell'ambiente locale.
+- **File lunghi.** Se un file modificato supera le 200 righe dopo la modifica, va suddiviso in più file rispettando i principi Clean Code e SOLID (Single Responsibility, separazione delle responsabilità). La divisione avviene nello stesso commit, senza cambiare il comportamento.
 
 ## 4. Documentazione da aggiornare
 
