@@ -12,8 +12,6 @@ import it.matteopinna.myroutines.database.toLong
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
-import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
-import it.matteopinna.myroutines.feature.routines.domain.Variant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlin.time.Clock
@@ -27,6 +25,7 @@ internal class SqlRoutineRepository(
 ) : RoutineRepository {
     private val routines = database.routineQueries
     private val steps = database.routineStepQueries
+    private val stepWriter = RoutineStepWriter(database, payloads, ids)
 
     override fun observeAll(): Flow<List<Routine>> =
         combine(
@@ -133,56 +132,8 @@ internal class SqlRoutineRepository(
             )
         }
         payloads.record(routines.selectById(id).executeAsOne())
-        saveSteps(id, routine.steps, now)
+        stepWriter.save(id, routine.steps, now)
         return id
-    }
-
-    /** Updates only the steps that changed, so sync sends no more than needed. */
-    private fun saveSteps(routineId: String, wanted: List<RoutineStep>, now: Long) {
-        val current = steps.selectForRoutine(routineId).executeAsList().associateBy { it.id }
-        val keptIds = mutableSetOf<String>()
-        wanted.forEachIndexed { index, step ->
-            val row = current[step.id]
-            val stepId: String
-            if (row == null) {
-                stepId = if (step.id.isBlank() || step.id.startsWith(NEW_STEP_PREFIX)) ids.newId() else step.id
-                steps.insert(
-                    id = stepId,
-                    routine_id = routineId,
-                    title = step.title.trim(),
-                    is_phase = step.isPhase.toLong(),
-                    requirement = step.requirement.name,
-                    minutes = step.minutes?.toLong(),
-                    variants = Variant.toBits(step.variants).toLong(),
-                    position = index.toLong(),
-                    created_at = now,
-                    updated_at = now,
-                )
-            } else {
-                stepId = row.id
-                keptIds += stepId
-                if (row.toDomain() == step.copy(title = step.title.trim()) &&
-                    row.position == index.toLong()
-                ) {
-                    return@forEachIndexed
-                }
-                steps.update(
-                    title = step.title.trim(),
-                    isPhase = step.isPhase.toLong(),
-                    requirement = step.requirement.name,
-                    minutes = step.minutes?.toLong(),
-                    variants = Variant.toBits(step.variants).toLong(),
-                    position = index.toLong(),
-                    updatedAt = now,
-                    id = stepId,
-                )
-            }
-            payloads.record(steps.selectById(stepId).executeAsOne())
-        }
-        current.values.filter { it.id !in keptIds }.forEach { removed ->
-            steps.setDeleted(deletedAt = now, updatedAt = now, id = removed.id)
-            payloads.record(steps.selectById(removed.id).executeAsOne())
-        }
     }
 
     override suspend fun delete(id: String): Outcome<Unit> =
