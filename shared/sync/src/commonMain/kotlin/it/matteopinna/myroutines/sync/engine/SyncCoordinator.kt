@@ -10,28 +10,19 @@ import it.matteopinna.myroutines.sync.remote.CloudDevice
 import it.matteopinna.myroutines.sync.remote.CloudException
 import it.matteopinna.myroutines.sync.remote.DisabledRealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /**
@@ -57,55 +48,26 @@ class SyncCoordinator(
 
     val status: StateFlow<SyncStatus> = _status.asStateFlow()
 
-    @OptIn(FlowPreview::class)
     fun start() {
         if (started || !config.isComplete) return
         started = true
         // Se c'è una sessione memorizzata, verifica subito che il token sia ancora valido:
         // così la scadenza è segnalata all'apertura, non solo al primo tentativo di sync.
-        val initialAccount = auth.account.value
-        if (initialAccount != null) {
-            scope.launch {
-                runCatching { auth.idToken() }.onFailure { error ->
-                    if (error is CloudException.SignedOut) {
-                        auth.signOut()
-                        _status.update {
-                            SyncStatus(
-                                configured = config.isComplete,
-                                account = null,
-                                problem = SyncProblem.SIGNED_OUT,
-                            )
-                        }
-                    }
-                }
+        scope.verifyStoredSession(auth) {
+            _status.update {
+                SyncStatus(
+                    configured = config.isComplete,
+                    account = null,
+                    problem = SyncProblem.SIGNED_OUT,
+                )
             }
         }
         scope.launch {
             _status.update { it.copy(lastSuccessAt = rows.state()?.lastSuccessAt) }
             for (manual in requests) runOnce(manual)
         }
-        scope.launch {
-            rows
-                .observePendingCount()
-                .filter { it > 0 }
-                .debounce(CHANGE_DEBOUNCE_MS)
-                .collect { request() }
-        }
-        scope.launch {
-            while (true) {
-                request()
-                delay(PERIOD_MS)
-            }
-        }
-        scope.launch {
-            auth.account.collectLatest { account ->
-                _status.update { it.copy(account = account) }
-                if (account != null && realtime.enabled) {
-                    realtime.observe(account.uid).collect { sender ->
-                        if (sender != rows.deviceId()) request()
-                    }
-                }
-            }
+        scope.launchSyncTriggers(rows, auth, realtime, ::request) { account ->
+            _status.update { it.copy(account = account) }
         }
     }
 
@@ -125,27 +87,25 @@ class SyncCoordinator(
     /** Ends the session here. Local data stays; the next sign-in merges it with the cloud. */
     suspend fun signOut(): Boolean =
         mutex.withLock {
-            val deviceRemoved =
-                if (auth.account.value == null) {
-                    true
-                } else {
-                    try {
-                        withTimeoutOrNull(DEVICE_DIRECTORY_CLEANUP_TIMEOUT_MS) {
-                            engine.removeDevice(rows.deviceId())
-                            true
-                        } == true
-                    } catch (error: kotlinx.coroutines.CancellationException) {
-                        throw error
-                    } catch (error: Exception) {
-                        logger.warn(TAG, "Could not remove this device from the cloud list: ${error.message}")
-                        false
-                    }
-                }
+            val deviceRemoved = auth.account.value == null || removeThisDevice()
             if (!deviceRemoved) logger.warn(TAG, "Device directory cleanup did not finish before sign out")
             auth.signOut()
             rows.forget()
             _status.update { SyncStatus(configured = config.isComplete) }
             deviceRemoved
+        }
+
+    private suspend fun removeThisDevice(): Boolean =
+        try {
+            withTimeoutOrNull(DEVICE_DIRECTORY_CLEANUP_TIMEOUT_MS) {
+                engine.removeDevice(rows.deviceId())
+                true
+            } == true
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            logger.warn(TAG, "Could not remove this device from the cloud list: ${error.message}")
+            false
         }
 
     suspend fun devices(): List<CloudDevice> = engine.devices()
@@ -173,7 +133,7 @@ class SyncCoordinator(
                     if (uid != null) {
                         try {
                             realtime.publish(uid, rows.deviceId())
-                        } catch (error: kotlinx.coroutines.CancellationException) {
+                        } catch (error: CancellationException) {
                             throw error
                         } catch (error: Exception) {
                             logger.warn(TAG, "Realtime sync signal failed: ${error.message}")
@@ -195,7 +155,7 @@ class SyncCoordinator(
             } catch (error: CloudException) {
                 logger.warn(TAG, "Sync failed: ${error.message}")
                 fail(error)
-            } catch (error: kotlinx.coroutines.CancellationException) {
+            } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 logger.error(TAG, "Sync failed", error)
@@ -204,20 +164,24 @@ class SyncCoordinator(
         }
     }
 
+    private suspend fun signalOtherDevices() {
+        val uid = auth.account.value?.uid ?: return
+        try {
+            realtime.publish(uid, rows.deviceId())
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            logger.warn(TAG, "Realtime sync signal failed: ${error.message}")
+        }
+    }
+
     private fun fail(error: Exception): SyncProblem {
-        val problem =
-            when (error) {
-                is CloudException.Offline -> SyncProblem.OFFLINE
-                is CloudException.QuotaExceeded -> SyncProblem.QUOTA
-                is CloudException.SignedOut -> SyncProblem.SIGNED_OUT
-                is CloudException.Server -> SyncProblem.SERVER
-                else -> SyncProblem.LOCAL
-            }
-        val pausedUntil = if (problem == SyncProblem.QUOTA) nextQuotaReset() else null
+        val problem = syncProblemOf(error)
+        val pausedUntil = if (problem == SyncProblem.QUOTA) nextQuotaReset(clock) else null
         _status.update { it.copy(running = false, problem = problem, pausedUntil = pausedUntil) }
         if (problem == SyncProblem.QUOTA || problem == SyncProblem.SIGNED_OUT) return problem
         failures++
-        val wait = (BASE_RETRY_MS shl (failures - 1).coerceAtMost(MAX_SHIFT)).coerceAtMost(MAX_RETRY_MS)
+        val wait = retryDelayMs(failures)
         retryJob?.cancel()
         retryJob =
             scope.launch {
@@ -227,22 +191,10 @@ class SyncCoordinator(
         return problem
     }
 
-    /** Firestore free quotas reset at midnight Pacific time. */
-    private fun nextQuotaReset(): Long {
-        val zone = TimeZone.of("America/Los_Angeles")
-        val today = clock.now().toLocalDateTime(zone).date
-        return today.plus(DatePeriod(days = 1)).atStartOfDayIn(zone).toEpochMilliseconds()
-    }
-
     private fun now(): Long = clock.now().toEpochMilliseconds()
 
     private companion object {
         const val TAG = "Sync"
-        const val CHANGE_DEBOUNCE_MS = 5_000L
-        const val PERIOD_MS = 10 * 60 * 1000L
-        const val BASE_RETRY_MS = 60_000L
-        const val MAX_RETRY_MS = 30 * 60 * 1000L
-        const val MAX_SHIFT = 5
         const val DEVICE_DIRECTORY_CLEANUP_TIMEOUT_MS = 5_000L
     }
 }
