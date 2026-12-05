@@ -42,12 +42,6 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** What one pass delivered, and when the next one is due. */
-data class Tick(
-    val delivered: List<NotificationEntry>,
-    val nextAt: Instant?,
-)
-
 /**
  * Turns reminders into notifications. Each pass delivers what fell due since the previous one (up to a
  * day back, for a phone that was off) and says when the next one is due. Passes can come from the
@@ -230,10 +224,3 @@ class ReminderEngine internal constructor(
         val RETENTION = 60.days
     }
 }
-
-fun ReminderTargetType.link(): LinkTarget =
-    when (this) {
-        ReminderTargetType.TASK -> LinkTarget.TASK
-        ReminderTargetType.EVENT -> LinkTarget.EVENT
-        ReminderTargetType.ROUTINE -> LinkTarget.ROUTINE
-    }

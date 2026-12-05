@@ -4,7 +4,6 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
@@ -12,18 +11,14 @@ import it.matteopinna.myroutines.notifications.data.NotificationPayloads
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
 import it.matteopinna.myroutines.notifications.data.SqlQuietHoursRepository
 import it.matteopinna.myroutines.notifications.data.SqlReminderRepository
-import it.matteopinna.myroutines.notifications.domain.AnchorOccurrence
 import it.matteopinna.myroutines.notifications.domain.LinkTarget
 import it.matteopinna.myroutines.notifications.domain.OverdueTask
 import it.matteopinna.myroutines.notifications.domain.QuietPeriod
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
-import it.matteopinna.myroutines.notifications.domain.ReminderSource
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
@@ -37,48 +32,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlin.time.Clock
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-
-private class FakeClock(
-    var current: Instant,
-) : Clock {
-    override fun now(): Instant = current
-
-    fun advance(by: Duration) {
-        current += by
-    }
-}
-
-private class MemoryStore : KeyValueStore {
-    private val values = MutableStateFlow<Map<String, String>>(emptyMap())
-
-    override fun observe(key: String): Flow<String?> = values.map { it[key] }
-
-    override suspend fun put(key: String, value: String) {
-        values.value += key to value
-    }
-}
-
-/** One event at 10:00 on the test day; completing it is not supported, as for real events. */
-private class FakeEvents(
-    private val zone: TimeZone,
-    private val day: LocalDate,
-) : ReminderSource {
-    override val type = ReminderTargetType.EVENT
-    var exists = true
-
-    override fun observeChanges(): Flow<Unit> = MutableStateFlow(Unit)
-
-    override suspend fun occurrences(ids: Set<String>, from: LocalDate, to: LocalDate): List<AnchorOccurrence> =
-        if (exists && "e1" in ids && day in from..to) {
-            listOf(AnchorOccurrence("e1", ReminderAnchor.START, day, LocalTime(10, 0), zone, "Dentista"))
-        } else {
-            emptyList()
-        }
-}
 
 class ReminderEngineTest {
     private val zone = TimeZone.of("Europe/Rome")
