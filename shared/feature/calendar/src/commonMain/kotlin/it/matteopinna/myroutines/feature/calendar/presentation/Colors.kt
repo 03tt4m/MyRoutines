@@ -16,55 +16,43 @@ internal fun CalendarItem.colors(): ItemColors {
     val semantic = AppTheme.semanticColors
     val base =
         when (type) {
-            ItemType.EVENT -> {
-                val color = labelColor(color ?: 0)
-                ItemColors(color, if (color.luminance() > 0.5f) Color.Black else Color.White)
-            }
+            ItemType.EVENT -> solid(labelColor(color ?: 0))
 
-            ItemType.BLOCK -> {
-                ItemColors(scheme.primaryContainer, scheme.onPrimaryContainer)
-            }
+            ItemType.BLOCK -> ItemColors(scheme.primaryContainer, scheme.onPrimaryContainer)
 
-            ItemType.BUFFER, ItemType.TRAVEL -> {
-                ItemColors(scheme.surfaceContainerHighest, scheme.onSurfaceVariant)
-            }
+            ItemType.BUFFER, ItemType.TRAVEL -> ItemColors(scheme.surfaceContainerHighest, scheme.onSurfaceVariant)
 
-            ItemType.DEADLINE -> {
-                val tone = if (hardDeadline) semantic.negative else semantic.warning
-                ItemColors(tone.copy(alpha = 0.2f), scheme.onSurface)
-            }
+            ItemType.DEADLINE -> deadlineColors(hardDeadline)
 
-            ItemType.PLANNED_TASK -> {
-                ItemColors(scheme.secondaryContainer, scheme.onSecondaryContainer)
-            }
+            ItemType.PLANNED_TASK -> ItemColors(scheme.secondaryContainer, scheme.onSecondaryContainer)
 
-            ItemType.ROUTINE -> {
-                ItemColors(scheme.tertiaryContainer, scheme.onTertiaryContainer)
-            }
+            ItemType.ROUTINE -> ItemColors(scheme.tertiaryContainer, scheme.onTertiaryContainer)
 
-            ItemType.ACTIVITY -> {
-                ItemColors(semantic.positive.copy(alpha = 0.22f), scheme.onSurface)
-            }
+            ItemType.ACTIVITY -> ItemColors(semantic.positive.copy(alpha = 0.22f), scheme.onSurface)
 
-            ItemType.GOOGLE -> {
-                val color = googleColor()
-                ItemColors(color, if (color.luminance() > 0.5f) Color.Black else Color.White)
-            }
+            ItemType.GOOGLE -> solid(googleColor())
 
-            ItemType.GOOGLE_FREE -> {
-                // Free time stays readable but light: it does not take time away from anything.
-                ItemColors(googleColor().copy(alpha = 0.25f), scheme.onSurface)
-            }
+            // Free time stays readable but light: it does not take time away from anything.
+            ItemType.GOOGLE_FREE -> ItemColors(googleColor().copy(alpha = 0.25f), scheme.onSurface)
         }
-    return if (done && type != ItemType.ACTIVITY) {
-        base.copy(
-            container = base.container.copy(alpha = base.container.alpha * 0.5f),
-            content = base.content.copy(alpha = 0.7f),
-        )
-    } else {
-        base
-    }
+    return if (done && type != ItemType.ACTIVITY) base.faded() else base
 }
+
+private const val LIGHT_FILL = 0.5f
+private const val DONE_FILL = 0.5f
+private const val DONE_TEXT = 0.7f
+
+/** A filled item, with black or white text depending on how light the fill is. */
+private fun solid(color: Color) = ItemColors(color, if (color.luminance() > LIGHT_FILL) Color.Black else Color.White)
+
+@Composable
+private fun deadlineColors(hard: Boolean): ItemColors {
+    val tone = if (hard) AppTheme.semanticColors.negative else AppTheme.semanticColors.warning
+    return ItemColors(tone.copy(alpha = 0.2f), MaterialTheme.colorScheme.onSurface)
+}
+
+private fun ItemColors.faded() =
+    copy(container = container.copy(alpha = container.alpha * DONE_FILL), content = content.copy(alpha = DONE_TEXT))
 
 /** The colour that marks the item in lists and month cells. */
 @Composable

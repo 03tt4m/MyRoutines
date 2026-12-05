@@ -2,8 +2,6 @@ package it.matteopinna.myroutines.feature.calendar.domain
 
 import it.matteopinna.myroutines.core.error.AppError
 
-private const val MAX_MONTHLY_POSITION = 5
-
 internal fun CalendarEvent.problem(): AppError.Validation? =
     whenProblem() ?: repetitionProblem() ?: weekdayOrdinalProblem() ?: setPositionProblem()
 
@@ -74,9 +72,6 @@ private fun CalendarEvent.setPositionProblem(): AppError.Validation? {
     if (monthly && position.isMonthlyPosition() && recurrence.weekdayOrdinal == null) return null
     return invalid("bySetPosition", "Unsupported monthly position", AppError.Validation.Reason.INVALID)
 }
-
-/** Which occurrence in a month, counted from the start (1 to 5) or from the end (-1 to -5). */
-private fun Int.isMonthlyPosition(): Boolean = this != 0 && this in -MAX_MONTHLY_POSITION..MAX_MONTHLY_POSITION
 
 private fun invalid(
     field: String,

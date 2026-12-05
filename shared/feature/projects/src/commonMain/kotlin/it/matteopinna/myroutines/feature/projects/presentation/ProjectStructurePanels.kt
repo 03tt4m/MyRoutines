@@ -74,59 +74,39 @@ private fun historyText(item: ProjectHistoryItem, today: LocalDate): String {
     val old = item.oldValue
     val new = item.newValue
     return when (item.kind) {
-        ProjectEventKind.CREATED -> {
-            if (new.isNullOrBlank()) {
-                stringResource(Res.string.history_created)
-            } else {
-                stringResource(Res.string.history_created_from, new)
-            }
-        }
-
-        ProjectEventKind.RENAMED -> {
-            stringResource(Res.string.history_renamed, old.orEmpty(), new.orEmpty())
-        }
-
-        ProjectEventKind.STATE -> {
-            stringResource(Res.string.history_state, stateText(old), stateText(new))
-        }
-
-        ProjectEventKind.PRIORITY -> {
-            stringResource(Res.string.history_priority, priorityText(old), priorityText(new))
-        }
-
-        ProjectEventKind.START -> {
-            stringResource(Res.string.history_start, dayText(old, today), dayText(new, today))
-        }
-
-        ProjectEventKind.DUE -> {
-            stringResource(Res.string.history_due, dayText(old, today), dayText(new, today))
-        }
-
-        ProjectEventKind.PARENT -> {
-            val none = stringResource(Res.string.history_top_level)
-            stringResource(Res.string.history_parent, old ?: none, new ?: none)
-        }
-
-        ProjectEventKind.MILESTONE_ADDED -> {
-            stringResource(Res.string.history_milestone_added, new.orEmpty())
-        }
-
-        ProjectEventKind.MILESTONE_REACHED -> {
-            stringResource(Res.string.history_milestone_reached, new.orEmpty())
-        }
-
-        ProjectEventKind.MILESTONE_REOPENED -> {
-            stringResource(Res.string.history_milestone_reopened, new.orEmpty())
-        }
-
-        ProjectEventKind.MILESTONE_REMOVED -> {
-            stringResource(Res.string.history_milestone_removed, new.orEmpty())
-        }
-
-        ProjectEventKind.TASK_COMPLETED -> {
-            stringResource(Res.string.history_task_completed, new.orEmpty())
-        }
+        ProjectEventKind.CREATED -> createdText(new)
+        ProjectEventKind.RENAMED -> stringResource(Res.string.history_renamed, old.orEmpty(), new.orEmpty())
+        ProjectEventKind.STATE -> stringResource(Res.string.history_state, stateText(old), stateText(new))
+        ProjectEventKind.PRIORITY -> stringResource(Res.string.history_priority, priorityText(old), priorityText(new))
+        ProjectEventKind.START -> stringResource(Res.string.history_start, dayText(old, today), dayText(new, today))
+        ProjectEventKind.DUE -> stringResource(Res.string.history_due, dayText(old, today), dayText(new, today))
+        ProjectEventKind.PARENT -> parentText(old, new)
+        else -> stringResource(NAMED_EVENTS.getValue(item.kind), new.orEmpty())
     }
+}
+
+/** The events whose sentence only names the milestone or task. */
+private val NAMED_EVENTS =
+    mapOf(
+        ProjectEventKind.MILESTONE_ADDED to Res.string.history_milestone_added,
+        ProjectEventKind.MILESTONE_REACHED to Res.string.history_milestone_reached,
+        ProjectEventKind.MILESTONE_REOPENED to Res.string.history_milestone_reopened,
+        ProjectEventKind.MILESTONE_REMOVED to Res.string.history_milestone_removed,
+        ProjectEventKind.TASK_COMPLETED to Res.string.history_task_completed,
+    )
+
+@Composable
+private fun createdText(from: String?): String =
+    if (from.isNullOrBlank()) {
+        stringResource(Res.string.history_created)
+    } else {
+        stringResource(Res.string.history_created_from, from)
+    }
+
+@Composable
+private fun parentText(old: String?, new: String?): String {
+    val none = stringResource(Res.string.history_top_level)
+    return stringResource(Res.string.history_parent, old ?: none, new ?: none)
 }
 
 @Composable

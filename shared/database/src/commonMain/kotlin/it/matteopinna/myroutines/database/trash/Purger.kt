@@ -47,37 +47,49 @@ internal class Purger(
     fun detach(table: String, row: JsonObject): JsonObject? {
         var result = row
         for (key in parents.getOrPut(table) { tables.foreignKeys(table) }) {
-            val value = (row[key.column] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content ?: continue
-            if (!isPurged(key.parent, value)) continue
+            if (!pointsToPurged(row, key)) continue
             if (key.required) return null
             result = JsonObject(result + (key.column to JsonNull))
         }
         return result
     }
 
+    private fun pointsToPurged(row: JsonObject, key: ForeignKey): Boolean {
+        val value = (row[key.column] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content ?: return false
+        return isPurged(key.parent, value)
+    }
+
     private fun remove(table: String, id: String, removed: MutableList<String>) {
         val key = keyOf(table) ?: return
         if (tables.readRow(table, key, id) == null) return
         removed += marker(table, id)
-        for (link in children[table].orEmpty()) {
-            val childKey = keyOf(link.child)
-            if (childKey == null) {
-                if (link.required) {
-                    tables.deleteWhere(link.child, link.column, id)
-                } else {
-                    tables.clearWhere(link.child, link.column, id)
-                }
-                continue
-            }
-            for (childId in tables.keysWhere(link.child, childKey, link.column, id)) {
-                if (link.child == table && childId == id) continue
-                val child = tables.readRow(link.child, childKey, childId) ?: continue
-                val inTrash = child[DELETED_AT]?.let { it !is JsonNull } == true
-                if (link.required || inTrash) remove(link.child, childId, removed)
-            }
-            if (!link.required) tables.clearWhere(link.child, link.column, id)
-        }
+        children[table].orEmpty().forEach { release(it, table, id, removed) }
         tables.delete(table, key, id)
+    }
+
+    /** What happens to the rows of one child table when the row [id] of [parent] goes away. */
+    private fun release(link: ForeignKey, parent: String, id: String, removed: MutableList<String>) {
+        val childKey = keyOf(link.child)
+        if (childKey == null) {
+            if (link.required) {
+                tables.deleteWhere(link.child, link.column, id)
+            } else {
+                tables.clearWhere(link.child, link.column, id)
+            }
+            return
+        }
+        tables
+            .keysWhere(link.child, childKey, link.column, id)
+            .filterNot { link.child == parent && it == id }
+            .forEach { removeIfItFollows(link, childKey, it, removed) }
+        if (!link.required) tables.clearWhere(link.child, link.column, id)
+    }
+
+    /** A child goes with its parent when it cannot exist without it or is already in the trash. */
+    private fun removeIfItFollows(link: ForeignKey, childKey: String, childId: String, removed: MutableList<String>) {
+        val child = tables.readRow(link.child, childKey, childId) ?: return
+        val inTrash = child[DELETED_AT]?.let { it !is JsonNull } == true
+        if (link.required || inTrash) remove(link.child, childId, removed)
     }
 
     /** The single text primary key of [table], or null when it has none (such rows are not synced). */

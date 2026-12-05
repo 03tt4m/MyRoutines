@@ -5,24 +5,12 @@
     <ID>ComplexCondition:CopySources.kt:!schedule.isScheduled || chosen_step_count == 0L || missing_estimates &gt; 0L || duration_minutes &lt;= 0L</ID>
     <ID>ComplexCondition:CsvExporter.kt:CsvExporter.Companion$text.any { it == SEPARATOR || it == '"' || it == '\n' || it == '\r' }</ID>
     <ID>ComplexCondition:ExchangeFields.kt:text.any { it == ',' || it == ';' || it == '"' || it == '\n' || it == '\r' }</ID>
-    <ID>ComplexCondition:GoogleRule.kt:GoogleRule$bySetPosition != null &amp;&amp; ( frequency != Frequency.MONTHLY || days.isNullOrEmpty() || bySetPosition !in -5..5 || bySetPosition == 0 || ordinal != null )</ID>
-    <ID>ComplexCondition:GoogleRule.kt:GoogleRule$frequency == Frequency.MONTHLY &amp;&amp; days != null &amp;&amp; ordinal == null &amp;&amp; bySetPosition == null</ID>
-    <ID>ComplexCondition:GoogleRule.kt:GoogleRule$ordinalText.isNotEmpty() &amp;&amp; (ordinal == null || ordinal !in -5..5 || ordinal == 0)</ID>
     <ID>ComplexCondition:ProjectOverview.kt:due != null &amp;&amp; start != null &amp;&amp; due &gt; start &amp;&amp; today in start..due &amp;&amp; total &gt; 0</ID>
     <ID>ComplexCondition:RoutineInsights.kt:RoutineInsights$routine.isPlannedOn(day) &amp;&amp; state != RunState.SKIPPED &amp;&amp; (day &lt; today || counts)</ID>
     <ID>ComplexCondition:TasksImport.kt:TasksImport$remote.deleted || fields.completed || (fields.title.isBlank() &amp;&amp; fields.notes.isBlank())</ID>
     <ID>CyclomaticComplexMethod:ActiveTimerCard.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ActiveTimerCard</ID>
-    <ID>CyclomaticComplexMethod:Colors.kt:@Composable internal fun CalendarItem.colors: ItemColors</ID>
-    <ID>CyclomaticComplexMethod:EventMapping.kt:internal fun JsonObject.toRemoteEvent: RemoteEvent?</ID>
     <ID>CyclomaticComplexMethod:EventsSection.kt:@Composable internal fun EventsSection</ID>
-    <ID>CyclomaticComplexMethod:GoalEvaluator.kt:GoalEvaluator$private fun dailyAmounts: Map&lt;LocalDate, Double&gt;</ID>
-    <ID>CyclomaticComplexMethod:GoogleRule.kt:GoogleRule$fun parse: Recurrence?</ID>
-    <ID>CyclomaticComplexMethod:ProjectStructurePanels.kt:@Composable private fun historyText: String</ID>
-    <ID>CyclomaticComplexMethod:Purger.kt:Purger$private fun remove</ID>
-    <ID>CyclomaticComplexMethod:RecurrenceEditor.kt:@Composable internal fun recurrenceSummary: String</ID>
     <ID>CyclomaticComplexMethod:RoutinePlannerRow.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun RoutinePlannerRow</ID>
-    <ID>CyclomaticComplexMethod:RuleNodeCodec.kt:RuleNodeCodec$private fun parseCondition: Pair&lt;RuleCondition, Int&gt;</ID>
-    <ID>CyclomaticComplexMethod:SeriesGenerator.kt:SeriesGenerator$private fun generate: List&lt;CreatedOccurrence&gt;</ID>
     <ID>CyclomaticComplexMethod:SettingsHub.kt:@Composable internal fun SettingsHub</ID>
     <ID>ForEachOnRange:Charts.kt:0 until Heatmap.HOURS step HOUR_LABEL_STEP</ID>
     <ID>ForEachOnRange:Feeling.kt:PlanReview.MIN_RATING..PlanReview.MAX_RATING</ID>
@@ -59,9 +47,6 @@
     <ID>LongMethod:TimedItem.kt:@Composable internal fun TimedItem</ID>
     <ID>LongMethod:TimelineBarRow.kt:@Composable internal fun BarRow</ID>
     <ID>LongMethod:TodayScreen.kt:@Composable fun TodayScreen</ID>
-    <ID>LoopWithTooManyJumpStatements:Purger.kt:Purger$for</ID>
-    <ID>LoopWithTooManyJumpStatements:RuleNodeCodec.kt:RuleNodeCodec$while</ID>
-    <ID>LoopWithTooManyJumpStatements:SeriesGenerator.kt:SeriesGenerator$while</ID>
     <ID>LoopWithTooManyJumpStatements:SyncConflictWriter.kt:SyncConflictWriter$for</ID>
     <ID>LoopWithTooManyJumpStatements:SyncMerger.kt:SyncMerger$for</ID>
     <ID>MagicNumber:Accent.kt:Accent.AMBER$0xFFB4762B</ID>
