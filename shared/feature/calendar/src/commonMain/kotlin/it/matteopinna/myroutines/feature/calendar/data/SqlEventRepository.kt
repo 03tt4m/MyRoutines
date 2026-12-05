@@ -4,52 +4,63 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
-import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
-import it.matteopinna.myroutines.core.project.ProjectCalendarSource
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
-import it.matteopinna.myroutines.database.ledger.LedgerEntry
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
-import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventImportRepository
-import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
-import it.matteopinna.myroutines.feature.calendar.domain.toBits
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.atTime
-import kotlinx.datetime.daysUntil
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
-import kotlinx.serialization.json.Json
 import kotlin.time.Clock
-import kotlin.time.Duration
 
-internal class SqlEventRepository(
+internal class SqlEventRepository private constructor(
     private val database: MyRoutinesDatabase,
-    private val outbox: SyncOutbox,
-    private val ids: IdGenerator,
+    private val rows: EventRows,
     private val clock: Clock,
     private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
-    private val ledger: ActivityLedger,
+    private val goalBlocks: GoalBlockLogger,
+    imports: GoogleEventImportRepository,
 ) : EventRepository,
-    GoogleEventImportRepository {
-    private val events = database.calendarEventQueries
-    private val google = database.googleCalendarQueries
+    GoogleEventImportRepository by imports {
+    constructor(
+        database: MyRoutinesDatabase,
+        outbox: SyncOutbox,
+        ids: IdGenerator,
+        clock: Clock,
+        zones: ZoneProvider,
+        dispatchers: AppDispatchers,
+        ledger: ActivityLedger,
+    ) : this(database, EventRows(database, outbox, ids), ids, clock, zones, dispatchers, ledger)
+
+    private constructor(
+        database: MyRoutinesDatabase,
+        rows: EventRows,
+        ids: IdGenerator,
+        clock: Clock,
+        zones: ZoneProvider,
+        dispatchers: AppDispatchers,
+        ledger: ActivityLedger,
+    ) : this(
+        database,
+        rows,
+        clock,
+        zones,
+        dispatchers,
+        GoalBlockLogger(database, ledger, zones),
+        SqlGoogleEventImports(database, rows, ids, clock, dispatchers),
+    )
+
+    private val events = rows.events
+    private val seriesEdits = EventSeriesEdits(database, rows, zones)
 
     override fun observeBetween(from: LocalDate, to: LocalDate): Flow<List<CalendarEvent>> =
         events
@@ -67,72 +78,7 @@ internal class SqlEventRepository(
 
     override suspend fun save(event: CalendarEvent): Outcome<String> {
         event.validate()?.let { return Outcome.Failure(it) }
-        return database.write(dispatchers) { put(event, now()) }
-    }
-
-    override fun observeTracked(reference: ProjectCalendarEventReference): Flow<Boolean> {
-        val calendarId = reference.calendarId
-        if (reference.source != ProjectCalendarSource.GOOGLE || calendarId.isNullOrBlank()) return flowOf(false)
-        return google
-            .selectGoogleEventImportBySource(calendarId, reference.eventId)
-            .asFlow()
-            .mapToOneOrNull(dispatchers.io)
-            .map { imported ->
-                imported?.let { link ->
-                    val event = events.selectById(link.calendar_event_id).executeAsOneOrNull()
-                    event != null && event.deleted_at == null
-                } == true
-            }
-    }
-
-    override suspend fun importAndTrack(
-        event: CalendarEvent,
-        reference: ProjectCalendarEventReference,
-    ): Outcome<String> {
-        event.validate()?.let { return Outcome.Failure(it) }
-        val calendarId = reference.calendarId
-        if (reference.source != ProjectCalendarSource.GOOGLE || calendarId.isNullOrBlank()) {
-            return Outcome.Failure(
-                AppError.Validation("source", "Not a Google event", AppError.Validation.Reason.INVALID),
-            )
-        }
-        return database.write(dispatchers) {
-            val existing = google.selectGoogleEventImportBySource(calendarId, reference.eventId).executeAsOneOrNull()
-            if (existing != null) {
-                val importedEvent = events.selectById(existing.calendar_event_id).executeAsOneOrNull()
-                if (importedEvent != null && importedEvent.deleted_at == null) return@write existing.calendar_event_id
-                google.deleteGoogleEventImport(existing.id)
-            }
-            val id =
-                put(
-                    event.copy(
-                        id = "",
-                        recurrence = Recurrence.NONE,
-                        excludedDates = emptySet(),
-                        origin = EventOrigin.USER,
-                    ),
-                    now(),
-                )
-            val row = events.selectById(id).executeAsOne()
-            val timestamp = now()
-            google.insertGoogleEventImport(
-                id = ids.newId(),
-                calendar_event_id = id,
-                google_calendar_id = calendarId,
-                google_event_id = reference.eventId,
-                source_title = row.title,
-                source_notes = row.notes,
-                source_location = row.location,
-                source_start_date = row.start_date,
-                source_start_minute = row.start_minute,
-                source_end_date = row.end_date,
-                source_end_minute = row.end_minute,
-                source_time_zone = row.time_zone,
-                created_at = timestamp,
-                updated_at = timestamp,
-            )
-            id
-        }
+        return database.write(dispatchers) { rows.put(event, now()) }
     }
 
     override suspend fun saveOccurrence(
@@ -142,77 +88,16 @@ internal class SqlEventRepository(
         scope: EditScope,
     ): Outcome<String> {
         edited.validate()?.let { return Outcome.Failure(it) }
-        return database.write(dispatchers) {
-            val now = now()
-            val series = events.selectById(seriesId).executeAsOne().toDomain(zones)
-            when (effectiveScope(series, occurrence, scope)) {
-                EditScope.ALL -> {
-                    // The editor shows the occurrence: move the whole series by the same number of days.
-                    val shift = occurrence.daysUntil(edited.startDate)
-                    val start = series.startDate.plus(shift, DateTimeUnit.DAY)
-                    put(
-                        edited.copy(
-                            id = seriesId,
-                            startDate = start,
-                            endDate = start.plus(edited.spanDays, DateTimeUnit.DAY),
-                            excludedDates =
-                                series.excludedDates.mapTo(
-                                    mutableSetOf(),
-                                ) { it.plus(shift, DateTimeUnit.DAY) },
-                        ),
-                        now,
-                    )
-                }
-
-                EditScope.THIS -> {
-                    put(series.copy(excludedDates = series.excludedDates + occurrence), now)
-                    put(edited.copy(id = "", recurrence = Recurrence.NONE, excludedDates = emptySet()), now)
-                }
-
-                EditScope.FOLLOWING -> {
-                    put(series.endingBefore(occurrence), now)
-                    put(
-                        edited.copy(
-                            id = "",
-                            excludedDates =
-                                series.excludedDates.filterTo(mutableSetOf()) {
-                                    it >
-                                        occurrence
-                                },
-                        ),
-                        now,
-                    )
-                }
-            }
-        }
+        return database.write(dispatchers) { seriesEdits.save(seriesId, occurrence, edited, scope, now()) }
     }
 
     override suspend fun delete(id: String, occurrence: LocalDate?, scope: EditScope): Outcome<Unit> =
-        database.write(dispatchers) {
-            val now = now()
-            val series = events.selectById(id).executeAsOne().toDomain(zones)
-            when (if (occurrence == null) EditScope.ALL else effectiveScope(series, occurrence, scope)) {
-                EditScope.ALL -> {
-                    events.setDeleted(deletedAt = now, updatedAt = now, id = id)
-                    google.deleteGoogleEventImportByEvent(id)
-                    record(id)
-                }
-
-                EditScope.THIS -> {
-                    put(series.copy(excludedDates = series.excludedDates + requireNotNull(occurrence)), now)
-                }
-
-                EditScope.FOLLOWING -> {
-                    put(series.endingBefore(requireNotNull(occurrence)), now)
-                }
-            }
-            Unit
-        }
+        database.write(dispatchers) { seriesEdits.delete(id, occurrence, scope, now()) }
 
     override suspend fun restore(id: String): Outcome<Unit> =
         database.write(dispatchers) {
             events.restore(updatedAt = now(), id = id)
-            record(id)
+            rows.record(id)
         }
 
     override suspend fun replacePlannerBlocks(
@@ -229,133 +114,14 @@ internal class SqlEventRepository(
                 .filter { (it.start_minute ?: 0L) >= fromMinute }
                 .forEach { old ->
                     events.setDeleted(deletedAt = now, updatedAt = now, id = old.id)
-                    record(old.id)
+                    rows.record(old.id)
                 }
-            blocks.forEach { put(it.copy(id = "", origin = EventOrigin.PLANNER), now) }
+            blocks.forEach { rows.put(it.copy(id = "", origin = EventOrigin.PLANNER), now) }
         }
     }
 
     override suspend fun logGoalBlock(id: String, occurrence: LocalDate): Outcome<Unit> =
-        database.write(dispatchers) {
-            val event = events.selectById(id).executeAsOneOrNull()?.toDomain(zones) ?: error("Event $id not found")
-            val goalId = event.goalId ?: error("Event $id is not a goal block")
-            val startTime = event.startTime ?: error("Event $id has no time")
-            val endTime = event.endTime ?: error("Event $id has no time")
-            val start = occurrence.atTime(startTime).toInstant(event.timeZone)
-            val end = occurrence.plus(event.spanDays, DateTimeUnit.DAY).atTime(endTime).toInstant(event.timeZone)
-            if (end <= start) return@write
-            if (database.activityEntryQueries.countForGoalAt(goalId, start.toEpochMilliseconds()).executeAsOne() > 0) {
-                return@write
-            }
-            ledger.insert(
-                LedgerEntry(
-                    source = "MANUAL",
-                    title = event.title,
-                    startedAt = start,
-                    endedAt = end,
-                    duration = end - start,
-                    pause = Duration.ZERO,
-                    outcome = "COMPLETED",
-                    goalId = goalId,
-                ),
-            )
-        }
-
-    /** A single event, or the first occurrence of a series, has no "this one only" or "from here on". */
-    private fun effectiveScope(series: CalendarEvent, occurrence: LocalDate, scope: EditScope): EditScope =
-        when {
-            !series.recurrence.repeats -> EditScope.ALL
-            scope == EditScope.FOLLOWING && occurrence <= series.startDate -> EditScope.ALL
-            else -> scope
-        }
-
-    private fun CalendarEvent.endingBefore(occurrence: LocalDate): CalendarEvent =
-        copy(
-            recurrence = recurrence.copy(until = occurrence.minus(1, DateTimeUnit.DAY)),
-            excludedDates = excludedDates.filterTo(mutableSetOf()) { it < occurrence },
-        )
-
-    /** Inserts (blank id) or updates, and queues the change for sync. Returns the id. */
-    private fun put(event: CalendarEvent, now: Long): String {
-        val existing = event.id.takeIf { it.isNotBlank() }?.let { events.selectById(it).executeAsOneOrNull() }
-        val id = existing?.id ?: ids.newId()
-        val title = event.title.trim()
-        val recurrence = event.recurrence
-        val days = if (recurrence.frequency == Frequency.WEEKLY) recurrence.days.toBits().toLong() else 0L
-        val excluded = event.excludedDates.sorted().joinToString(",")
-        if (existing == null) {
-            events.insert(
-                id = id,
-                title = title,
-                notes = event.notes,
-                location = event.location.trim(),
-                kind = event.kind.name,
-                start_date = event.startDate.toString(),
-                start_minute = event.startTime?.minuteOfDay(),
-                end_date = event.endDate.toString(),
-                end_minute = event.endTime?.minuteOfDay(),
-                time_zone = event.timeZone.id,
-                color = event.color.toLong(),
-                task_id = event.taskId,
-                recurrence = recurrence.frequency.name,
-                repeat_interval = recurrence.interval.toLong(),
-                repeat_days = days,
-                repeat_until = recurrence.until?.toString(),
-                excluded_dates = excluded,
-                created_at = now,
-                updated_at = now,
-                origin = event.origin.name,
-                goal_id = event.goalId,
-                presence = event.presence.name,
-            )
-        } else {
-            events.update(
-                title = title,
-                notes = event.notes,
-                location = event.location.trim(),
-                kind = event.kind.name,
-                startDate = event.startDate.toString(),
-                startMinute = event.startTime?.minuteOfDay(),
-                endDate = event.endDate.toString(),
-                endMinute = event.endTime?.minuteOfDay(),
-                timeZone = event.timeZone.id,
-                color = event.color.toLong(),
-                taskId = event.taskId,
-                recurrence = recurrence.frequency.name,
-                repeatInterval = recurrence.interval.toLong(),
-                repeatDays = days,
-                repeatUntil = recurrence.until?.toString(),
-                excludedDates = excluded,
-                origin = event.origin.name,
-                goalId = event.goalId,
-                presence = event.presence.name,
-                updatedAt = now,
-                id = id,
-            )
-        }
-        record(id)
-        return id
-    }
-
-    private fun record(id: String) {
-        val row = events.selectById(id).executeAsOne()
-        outbox.record(
-            ENTITY,
-            row.id,
-            row.version,
-            SyncOperation.UPSERT,
-            json.encodeToString(row.toPayload()),
-            PAYLOAD_VERSION,
-        )
-    }
+        database.write(dispatchers) { goalBlocks.log(id, occurrence) }
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
-
-    private companion object {
-        const val ENTITY = "calendar_event"
-
-        /** 4 adds presence. */
-        const val PAYLOAD_VERSION = 4L
-        val json = Json { encodeDefaults = true }
-    }
 }
