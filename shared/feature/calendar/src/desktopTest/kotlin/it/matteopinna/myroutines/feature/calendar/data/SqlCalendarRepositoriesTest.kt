@@ -6,7 +6,6 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.routine.RoutineVariant
-import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -28,8 +27,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewKind
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
@@ -870,14 +867,5 @@ class SqlCalendarRepositoriesTest {
 }
 
 private const val MINUTE_MS = 60_000L
+
 private const val HOUR_MS = 60 * MINUTE_MS
-
-private class FakeSettings : KeyValueStore {
-    private val values = MutableStateFlow<Map<String, String>>(emptyMap())
-
-    override fun observe(key: String): Flow<String?> = values.map { it[key] }
-
-    override suspend fun put(key: String, value: String) {
-        values.value = values.value + (key to value)
-    }
-}

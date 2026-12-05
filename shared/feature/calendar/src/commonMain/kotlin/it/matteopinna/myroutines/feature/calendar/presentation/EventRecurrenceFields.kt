@@ -1,7 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -11,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,12 +29,10 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
-import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.withFrequency
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.cancel
 import it.matteopinna.myroutines.feature.calendar.resources.event_interval_less
 import it.matteopinna.myroutines.feature.calendar.resources.event_interval_more
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat
@@ -46,25 +42,11 @@ import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_count_h
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_forever
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_last_weekday
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_1
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_2
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_3
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_4
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_5
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal_last
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_position
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_set_position
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_until
-import it.matteopinna.myroutines.feature.calendar.resources.interval_days
-import it.matteopinna.myroutines.feature.calendar.resources.interval_months
-import it.matteopinna.myroutines.feature.calendar.resources.interval_weeks
-import it.matteopinna.myroutines.feature.calendar.resources.interval_years
-import it.matteopinna.myroutines.feature.calendar.resources.scope_all
-import it.matteopinna.myroutines.feature.calendar.resources.scope_following
-import it.matteopinna.myroutines.feature.calendar.resources.scope_this
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 // Repetition fields of the event editor and the dialog that asks which occurrences change.
@@ -244,46 +226,7 @@ internal fun RecurrenceFields(
     }
 }
 
-private val MONTHLY_ORDINALS =
-    listOf(
-        1 to Res.string.event_repeat_ordinal_1,
-        2 to Res.string.event_repeat_ordinal_2,
-        3 to Res.string.event_repeat_ordinal_3,
-        4 to Res.string.event_repeat_ordinal_4,
-        5 to Res.string.event_repeat_ordinal_5,
-        -1 to Res.string.event_repeat_ordinal_last,
-    )
 private val MONTHLY_POSITIONS = listOf(1, 2, 3, 4, 5, -1, -2, -3, -4, -5)
+
 private val WEEKDAYS =
     setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
-
-@Composable
-private fun intervalText(recurrence: Recurrence): String {
-    val plural =
-        when (recurrence.frequency) {
-            Frequency.WEEKLY -> Res.plurals.interval_weeks
-            Frequency.MONTHLY -> Res.plurals.interval_months
-            Frequency.YEARLY -> Res.plurals.interval_years
-            else -> Res.plurals.interval_days
-        }
-    return pluralStringResource(plural, recurrence.interval, recurrence.interval)
-}
-
-@Composable
-internal fun ScopeDialog(title: String, onDismiss: () -> Unit, onScope: (EditScope) -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column {
-                TextButton(onClick = { onScope(EditScope.THIS) }) { Text(stringResource(Res.string.scope_this)) }
-                TextButton(
-                    onClick = { onScope(EditScope.FOLLOWING) },
-                ) { Text(stringResource(Res.string.scope_following)) }
-                TextButton(onClick = { onScope(EditScope.ALL) }) { Text(stringResource(Res.string.scope_all)) }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
-    )
-}

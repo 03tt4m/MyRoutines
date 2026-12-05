@@ -10,7 +10,6 @@ import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.rule.RuleContext
-import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -27,11 +26,9 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantR
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -241,14 +238,4 @@ class PlannerViewModelTest {
 
             collector.cancel()
         }
-}
-
-private class InMemorySettings : KeyValueStore {
-    private val data = MutableStateFlow<Map<String, String>>(emptyMap())
-
-    override fun observe(key: String): Flow<String?> = data.map { it[key] }
-
-    override suspend fun put(key: String, value: String) {
-        data.value = data.value + (key to value)
-    }
 }

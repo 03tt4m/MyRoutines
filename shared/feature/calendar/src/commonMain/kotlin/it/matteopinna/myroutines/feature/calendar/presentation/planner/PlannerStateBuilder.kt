@@ -8,12 +8,10 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
-import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.PLAN_BUSY_TYPES
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerScoring
-import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Replanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantAdvisor
@@ -21,17 +19,16 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.UpcomingDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.minuteOfDay
-import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 
 internal const val ROUND_MINUTES = 5
+
 private const val MINUTES_PER_DAY = 24 * 60
 
 internal fun buildPlannerState(
@@ -183,38 +180,3 @@ private fun CalendarEvent.blockKey(): Triple<String, Int, Int>? {
     val end = endTime ?: return null
     return Triple(task, start.minuteOfDay(), end.minuteOfDay())
 }
-
-private fun ProposedBlock.toItem(day: LocalDate) =
-    CalendarItem(
-        key = "proposal-${scored.candidate.id}",
-        // A goal block has no task to open: tapping it opens the calendar.
-        ref = if (scored.candidate.forGoal) ItemRef.Event("", day) else ItemRef.Task(scored.candidate.id),
-        type = ItemType.BLOCK,
-        title = scored.candidate.title,
-        start = day.atTime(startMinute.toTime()),
-        end = day.atTime(endMinute.toTime()),
-        allDay = false,
-    )
-
-/** The proposal as the calendar blocks that get stored. */
-internal fun PlannerUiState.toPlannerEvents(zone: TimeZone): List<CalendarEvent> =
-    plan.blocks.map {
-        CalendarEvent(
-            id = "",
-            title = it.scored.candidate.title,
-            startDate = day,
-            startTime = it.startMinute.toTime(),
-            endTime = it.endMinute.toTime(),
-            kind = EventKind.BLOCK,
-            timeZone = zone,
-            taskId = if (it.scored.candidate.forGoal) null else it.scored.candidate.id,
-            goalId =
-                if (it.scored.candidate.forGoal) {
-                    it.scored.candidate.goal
-                        ?.goalId
-                } else {
-                    null
-                },
-            origin = EventOrigin.PLANNER,
-        )
-    }

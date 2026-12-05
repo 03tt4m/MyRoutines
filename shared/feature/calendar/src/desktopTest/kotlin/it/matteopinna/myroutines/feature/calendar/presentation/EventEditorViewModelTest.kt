@@ -22,16 +22,10 @@ import it.matteopinna.myroutines.feature.calendar.resources.error_end
 import it.matteopinna.myroutines.feature.calendar.resources.error_title
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
-import it.matteopinna.myroutines.notifications.domain.Reminder
-import it.matteopinna.myroutines.notifications.domain.ReminderRepository
-import it.matteopinna.myroutines.notifications.domain.ReminderSpec
-import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -49,15 +43,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.time.Clock
 import kotlin.time.Instant
-
-private object NoReminders : ReminderRepository {
-    override fun observeAll(): Flow<List<Reminder>> = flowOf(emptyList())
-
-    override fun observe(target: ReminderTarget): Flow<List<ReminderSpec>> = flowOf(emptyList())
-
-    override suspend fun replace(target: ReminderTarget, specs: List<ReminderSpec>): Outcome<Unit> =
-        Outcome.Success(Unit)
-}
 
 /** Characterization of the editor of the app's own events as it behaves today. */
 @OptIn(ExperimentalCoroutinesApi::class)

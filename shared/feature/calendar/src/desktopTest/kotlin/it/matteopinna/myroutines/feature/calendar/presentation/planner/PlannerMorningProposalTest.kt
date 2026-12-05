@@ -10,7 +10,6 @@ import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.rule.RuleContext
-import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -23,7 +22,6 @@ import it.matteopinna.myroutines.feature.calendar.data.SqlPlannerSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -54,6 +52,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 private const val ENABLED = "planner.propose_every_morning"
+
 private const val ANSWERED_ON = "planner.last_propose_date"
 
 /** "Proponi il piano ogni mattina" (spec §7): when the offer shows and what answering it does. */
@@ -242,14 +241,4 @@ class PlannerMorningProposalTest {
             viewModel.goToday()
             viewModel.shouldProposeMorningPlan.first { it }
         }
-}
-
-private class MorningSettings : KeyValueStore {
-    private val data = MutableStateFlow<Map<String, String>>(emptyMap())
-
-    override fun observe(key: String): Flow<String?> = data.map { it[key] }
-
-    override suspend fun put(key: String, value: String) {
-        data.value = data.value + (key to value)
-    }
 }
