@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.Timer_preset
+import it.matteopinna.myroutines.database.toLong
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.timer.domain.FocusMode
 import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
@@ -142,8 +143,6 @@ internal class SqlPresetRepository(
         )
     }
 }
-
-private fun Boolean.toLong(): Long = if (this) 1L else 0L
 
 private fun Timer_preset.toDomain() =
     TimerPreset(

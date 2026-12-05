@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectGoogleConflicts
+import it.matteopinna.myroutines.database.toLong
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -147,6 +148,4 @@ class GoogleCalendarSettingsStore(
     private fun JsonObject.text(name: String): String? = (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
     private fun JsonObject.number(name: String): Long? = this[name]?.jsonPrimitive?.longOrNull
-
-    private fun Boolean.toLong(): Long = if (this) 1L else 0L
 }

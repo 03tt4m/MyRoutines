@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Routine_step
+import it.matteopinna.myroutines.database.toLong
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.routines.domain.CompletionRule
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
@@ -211,8 +212,6 @@ internal class SqlRoutineRepository(
         const val NEW_STEP_PREFIX = "new-"
     }
 }
-
-private fun Boolean.toLong(): Long = if (this) 1L else 0L
 
 private fun LocalTime.minuteOfDay(): Long = (hour * 60 + minute).toLong()
 
