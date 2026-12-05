@@ -4,178 +4,58 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
-import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
-import it.matteopinna.myroutines.feature.tasks.domain.ParentCompletion
 import it.matteopinna.myroutines.feature.tasks.domain.Task
-import it.matteopinna.myroutines.feature.tasks.domain.TaskMove
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
-import it.matteopinna.myroutines.feature.tasks.domain.details
-import it.matteopinna.myroutines.feature.tasks.domain.needsBypass
-import it.matteopinna.myroutines.feature.tasks.domain.planMove
-import it.matteopinna.myroutines.feature.tasks.domain.shiftedDates
 import it.matteopinna.myroutines.feature.tasks.resources.Res
-import it.matteopinna.myroutines.feature.tasks.resources.tasks_completed
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_deleted
-import it.matteopinna.myroutines.feature.tasks.resources.tasks_moved
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_parent_changed
-import it.matteopinna.myroutines.feature.tasks.resources.tasks_rescheduled
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
 
 /** Completion and deletion with undo, shared by Tasks, Today, projects and the editor. */
 class TaskActions(
     private val repository: TaskRepository,
-    private val dependencies: DependencyRepository,
-    private val parentCompletion: ParentCompletionSettings,
+    dependencies: DependencyRepository,
+    parentCompletion: ParentCompletionSettings,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
 ) {
-    private val _bypass = MutableStateFlow<BypassRequest?>(null)
-    val bypass: StateFlow<BypassRequest?> = _bypass.asStateFlow()
+    private val completion = TaskCompletionFlow(repository, dependencies, parentCompletion, queue, scope)
+    private val moves = TaskMoveFlow(repository, queue, scope, completion::complete)
 
-    private val _parentCompletionRequest = MutableStateFlow<ParentCompletionRequest?>(null)
-    val parentCompletionRequest: StateFlow<ParentCompletionRequest?> = _parentCompletionRequest.asStateFlow()
-
-    private val _stateReasonRequest = MutableStateFlow<StateReasonRequest?>(null)
-    val stateReasonRequest: StateFlow<StateReasonRequest?> = _stateReasonRequest.asStateFlow()
+    val bypass: StateFlow<BypassRequest?> = completion.bypass
+    val parentCompletionRequest: StateFlow<ParentCompletionRequest?> = completion.parentCompletionRequest
+    val stateReasonRequest: StateFlow<StateReasonRequest?> = moves.stateReasonRequest
 
     fun toggleCompleted(task: Task) {
-        if (task.isCompleted) setState(task.id, TaskState.TODO) else complete(task)
+        if (task.isCompleted) completion.setState(task.id, TaskState.TODO) else complete(task)
     }
 
     /** Completes the task, asking first when it still waits for strict or recommended prerequisites. */
-    fun complete(task: Task) {
-        if (!task.needsBypass()) return completeWithSetting(task, reason = null)
-        scope.launch {
-            val waiting =
-                dependencies
-                    .observe(task.id)
-                    .first()
-                    .prerequisites
-                    .filter { it.state.isOpen && it.kind != DependencyKind.OPTIONAL }
-                    .map { it.title }
-            _bypass.value = BypassRequest(task, strict = task.openStrict > 0, waitingFor = waiting)
-        }
-    }
+    fun complete(task: Task) = completion.complete(task)
 
-    fun confirmBypass(reason: String) {
-        val request = _bypass.value ?: return
-        _bypass.value = null
-        val note = reason.trim()
-        completeWithSetting(request.task, if (note.isEmpty()) REASON_BYPASS else "$REASON_BYPASS: $note")
-    }
+    fun confirmBypass(reason: String) = completion.confirmBypass(reason)
 
-    fun dismissBypass() {
-        _bypass.value = null
-    }
+    fun dismissBypass() = completion.dismissBypass()
 
-    /** Reads the parent-completion setting: complete subtasks, leave them, or ask with a dialog. */
-    private fun completeWithSetting(task: Task, reason: String?) {
-        scope.launch {
-            when (parentCompletion.current()) {
-                ParentCompletion.COMPLETE -> {
-                    completeWithChildren(task, reason)
-                }
+    fun confirmParentCompletion(completeChildren: Boolean) = completion.confirmParentCompletion(completeChildren)
 
-                ParentCompletion.LEAVE -> {
-                    completeNow(task, reason)
-                }
-
-                ParentCompletion.ASK -> {
-                    val hasOpenChildren = repository.observeSubtasks(task.id).first().any { it.state.isOpen }
-                    if (hasOpenChildren) {
-                        _parentCompletionRequest.value = ParentCompletionRequest(task, reason)
-                    } else {
-                        completeNow(task, reason)
-                    }
-                }
-            }
-        }
-    }
-
-    fun confirmParentCompletion(completeChildren: Boolean) {
-        val request = _parentCompletionRequest.value ?: return
-        _parentCompletionRequest.value = null
-        if (completeChildren) {
-            completeWithChildren(request.task, request.reason)
-        } else {
-            completeNow(request.task, request.reason)
-        }
-    }
-
-    fun dismissParentCompletion() {
-        _parentCompletionRequest.value = null
-    }
+    fun dismissParentCompletion() = completion.dismissParentCompletion()
 
     /** Board and Timeline: change the field represented by the target group, with undo. */
-    fun move(task: Task, target: GroupKey) {
-        when (val move = planMove(task, target)) {
-            null -> {
-                Unit
-            }
-
-            TaskMove.Complete -> {
-                complete(task)
-            }
-
-            is TaskMove.ToState -> {
-                if (move.state in REASON_STATES) {
-                    _stateReasonRequest.value = StateReasonRequest(task, move.state)
-                } else {
-                    moveWithUndo(task) { repository.setState(task.id, move.state) }
-                }
-            }
-
-            is TaskMove.ToFields -> {
-                moveWithUndo(task) {
-                    val updated = repository.updateDetails(task.id, move.details)
-                    if (updated is Outcome.Success &&
-                        move.reopen
-                    ) {
-                        repository.setState(task.id, TaskState.TODO)
-                    } else {
-                        updated
-                    }
-                }
-            }
-        }
-    }
+    fun move(task: Task, target: GroupKey) = moves.move(task, target)
 
     /** Timeline drag: moves the planned and due days together by [days], with undo. */
-    fun shiftDates(task: Task, days: Int) {
-        val details = task.shiftedDates(days) ?: return
-        moveWithUndo(task, Res.string.tasks_rescheduled) { repository.updateDetails(task.id, details) }
-    }
+    fun shiftDates(task: Task, days: Int) = moves.shiftDates(task, days)
 
-    private fun moveWithUndo(
-        task: Task,
-        message: StringResource = Res.string.tasks_moved,
-        write: suspend () -> Outcome<Unit>,
-    ) {
-        scope.launch {
-            val outcome = write()
-            if (outcome is Outcome.Success) {
-                queue.send(UserMessage(message, undo = { putBack(task) }))
-            } else {
-                queue.reportFailure(outcome)
-            }
-        }
-    }
+    /** Saves the state change with the optional reason, or without it when the user skipped. */
+    fun confirmStateReason(reason: String) = moves.confirmStateReason(reason)
 
-    private fun putBack(task: Task) {
-        scope.launch {
-            val restored = repository.updateDetails(task.id, task.details())
-            queue.reportFailure(if (restored is Outcome.Success) repository.setState(task.id, task.state) else restored)
-        }
-    }
+    fun dismissStateReason() = moves.dismissStateReason()
 
     fun delete(task: Task) {
         scope.launch {
@@ -189,28 +69,15 @@ class TaskActions(
     }
 
     /** Makes a subtask a top-level task; undo puts it back under its old parent. */
-    fun makeIndependent(task: Task) {
-        val previous = task.parentId
-        scope.launch {
-            val outcome = repository.setParent(task.id, null)
-            if (outcome is Outcome.Success) {
-                queue.send(
-                    UserMessage(
-                        Res.string.tasks_parent_changed,
-                        undo = { scope.launch { queue.reportFailure(repository.setParent(task.id, previous)) } },
-                    ),
-                )
-            } else {
-                queue.reportFailure(outcome)
-            }
-        }
-    }
+    fun makeIndependent(task: Task) = reparent(task, null)
 
     /** Moves a task under [newParentId]; undo puts it back under its old parent. */
-    fun moveUnder(task: Task, newParentId: String) {
+    fun moveUnder(task: Task, newParentId: String) = reparent(task, newParentId)
+
+    private fun reparent(task: Task, parentId: String?) {
         val previous = task.parentId
         scope.launch {
-            val outcome = repository.setParent(task.id, newParentId)
+            val outcome = repository.setParent(task.id, parentId)
             if (outcome is Outcome.Success) {
                 queue.send(
                     UserMessage(
@@ -222,60 +89,6 @@ class TaskActions(
                 queue.reportFailure(outcome)
             }
         }
-    }
-
-    private fun completeNow(task: Task, reason: String?) {
-        val previous = task.state
-        scope.launch {
-            val outcome = repository.setState(task.id, TaskState.COMPLETED, reason)
-            if (outcome is Outcome.Success) {
-                queue.send(UserMessage(Res.string.tasks_completed, undo = { setState(task.id, previous) }))
-            } else {
-                queue.reportFailure(outcome)
-            }
-        }
-    }
-
-    /** Completes the task and its open subtasks; undo reopens the parent and the completed children. */
-    private fun completeWithChildren(task: Task, reason: String?) {
-        val previous = task.state
-        scope.launch {
-            val children = repository.observeSubtasks(task.id).first().filter { it.state.isOpen }
-            val outcome = repository.completeWithChildren(task.id)
-            if (outcome is Outcome.Success) {
-                queue.send(
-                    UserMessage(
-                        Res.string.tasks_completed,
-                        undo = {
-                            scope.launch {
-                                queue.reportFailure(repository.setState(task.id, previous))
-                                children.forEach { child ->
-                                    queue.reportFailure(repository.setState(child.id, child.state))
-                                }
-                            }
-                        },
-                    ),
-                )
-            } else {
-                queue.reportFailure(outcome)
-            }
-        }
-    }
-
-    private fun setState(id: String, state: TaskState) {
-        scope.launch { queue.reportFailure(repository.setState(id, state)) }
-    }
-
-    /** Saves the state change with the optional reason, or without it when the user skipped. */
-    fun confirmStateReason(reason: String) {
-        val request = _stateReasonRequest.value ?: return
-        _stateReasonRequest.value = null
-        val note = reason.trim()
-        moveWithUndo(request.task) { repository.setState(request.task.id, request.state, note.ifEmpty { null }) }
-    }
-
-    fun dismissStateReason() {
-        _stateReasonRequest.value = null
     }
 
     private fun restore(id: String) {

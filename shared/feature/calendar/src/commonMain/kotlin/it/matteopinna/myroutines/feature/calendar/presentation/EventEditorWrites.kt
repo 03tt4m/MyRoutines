@@ -1,0 +1,93 @@
+package it.matteopinna.myroutines.feature.calendar.presentation
+
+import it.matteopinna.myroutines.core.error.AppError
+import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
+import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
+import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.EditScope
+import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.error_days
+import it.matteopinna.myroutines.feature.calendar.resources.error_end
+import it.matteopinna.myroutines.feature.calendar.resources.error_interval
+import it.matteopinna.myroutines.feature.calendar.resources.error_title
+import it.matteopinna.myroutines.feature.calendar.resources.error_until
+import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
+import it.matteopinna.myroutines.notifications.domain.ReminderRepository
+import it.matteopinna.myroutines.notifications.domain.ReminderSpec
+import it.matteopinna.myroutines.notifications.domain.ReminderTarget
+import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
+import it.matteopinna.myroutines.notifications.domain.fitTo
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+
+/** Saves and deletes the edited event, with its project and reminders, and says what went wrong. */
+internal class EventEditorWrites(
+    private val events: EventRepository,
+    private val projectLinks: ProjectCalendarLinkRepository,
+    private val reminders: ReminderRepository,
+    private val queue: MessageQueue,
+) {
+    /** Saves [draft] as a new event, as one occurrence of a series or over the stored one. */
+    suspend fun persist(
+        draft: CalendarEvent,
+        eventId: String,
+        recurring: Boolean,
+        occurrence: LocalDate?,
+        scope: EditScope,
+    ): Outcome<String> =
+        when {
+            eventId.isBlank() -> events.save(draft)
+            recurring && occurrence != null -> events.saveOccurrence(eventId, occurrence, draft, scope)
+            else -> events.save(draft.copy(id = eventId))
+        }
+
+    /** Links the saved event [referenceId] to its project, then stores the reminders on [savedId]. */
+    suspend fun attach(
+        referenceId: String,
+        savedId: String,
+        projectId: String?,
+        specs: List<ReminderSpec>,
+        timed: Boolean,
+    ): Boolean {
+        val linked = projectLinks.setProject(ProjectCalendarEventReference.internal(referenceId), projectId)
+        if (linked is Outcome.Failure) {
+            queue.reportFailure(linked)
+            return false
+        }
+        val target = ReminderTarget(ReminderTargetType.EVENT, savedId)
+        queue.reportFailure(reminders.replace(target, specs.map { it.fitTo(timed) }))
+        return true
+    }
+
+    /** Offers to undo the deletion of [before]. */
+    fun announceDeleted(eventId: String, before: CalendarEvent, scope: CoroutineScope) {
+        queue.send(
+            UserMessage(Res.string.event_deleted) {
+                // Back as it was: undeleted, with its previous dates and exceptions.
+                scope.launch {
+                    val restored = events.restore(eventId)
+                    queue.reportFailure(if (restored is Outcome.Success) events.save(before) else restored)
+                }
+            },
+        )
+    }
+
+    fun report(outcome: Outcome.Failure) {
+        val error = outcome.error as? AppError.Validation ?: return queue.reportFailure(outcome)
+        val text =
+            when (error.field) {
+                "title" -> Res.string.error_title
+                "days" -> Res.string.error_days
+                "until" -> Res.string.error_until
+                "interval" -> Res.string.error_interval
+                else -> Res.string.error_end
+            }
+        queue.send(UserMessage(text))
+    }
+}
