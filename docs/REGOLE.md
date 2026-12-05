@@ -70,6 +70,7 @@ Su Windows usa Git Bash e il wrapper `./gradlew`; non serve un Gradle installato
 | Controllo | Comando |
 |---|---|
 | Formattazione | `./gradlew spotlessApply` poi `./gradlew spotlessCheck` |
+| Analisi statica (detekt) | `./gradlew detekt` (soglie in `config/detekt/detekt.yml`; i rilievi già presenti sono in `baseline.xml` e non si aggiungono rilievi nuovi alla baseline per far passare una PR) |
 | Test di un modulo | `./gradlew :shared:feature:tasks:desktopTest` (sostituisci il modulo) |
 | Tutti i test condivisi | `./gradlew desktopTest` |
 | Grafo DI | `./gradlew :shared:app:desktopTest --tests '*KoinGraphTest*'` |
@@ -77,7 +78,7 @@ Su Windows usa Git Bash e il wrapper `./gradlew`; non serve un Gradle installato
 | App desktop | `./gradlew :apps:desktop:run` |
 | Pacchetti Windows | `./gradlew :apps:desktop:createDistributable`, `:apps:desktop:packageMsi` |
 
-Comando completo prima del merge di una PR di codice: `./gradlew spotlessApply desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable --max-workers=2`.
+Comando completo prima del merge di una PR di codice: `./gradlew spotlessApply detekt desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable --max-workers=2`.
 
 Scegli i controlli in base ai file e al rischio. Tocchi la DI: `KoinGraphTest`. Tocchi schema o sync: test di migrazione, di sync e di backup. Tocchi solo documenti: `git diff --check`. Se un controllo non è stato eseguito, dichiaralo e dì perché. Una build non prova da sola un comportamento di prodotto o di piattaforma.
 

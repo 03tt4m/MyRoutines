@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-05 19:38 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-05 19:47 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -23,7 +23,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 9 | B2: Google Tasks | 1 | [x] (2026-12-05, Claude, #207) |
 | 10 | B7: registro attività più ricco | 1 | [x] (2026-12-05, Claude, #208) |
 | 11 | B3 parte 2: Planner con IA | da pianificare | [ ] |
-| - | R7: detekt | 1 | [ ] in attesa dell'ok di Matteo |
+| - | R7: detekt | 1 | [x] (2026-12-05, Claude, #209) |
 
 R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (REL) si fa solo se Matteo la chiede.
 
@@ -79,7 +79,7 @@ I payload delle quattro tabelle scritte solo dai progetti sono in `feature/proje
 
 #### R5 Divisione di `feature/tasks`
 
-**Stato:** [ ] da fare, solo se R2 non basta
+**Stato:** [ ] non necessario per ora (valutato il 2026-12-05, Claude, su richiesta di Matteo): i confini tra package sono già verificati dal test di R1, i file stanno sotto le 200 righe e dividere il modulo costerebbe 2-3 PR senza effetti per chi usa l'app. Si riapre se `feature/tasks` rallenta il lavoro o la build.
 
 Moduli separati per campi personalizzati e modelli e per l'Inbox, con aggiornamento dell'ADR 0002 (le dipendenze tra moduli si decidono nell'ADR prima del codice). Finché non si fa, basta una regola sui package verificata dal test di R1.
 
@@ -91,9 +91,13 @@ Moduli separati per campi personalizzati e modelli e per l'Inbox, con aggiorname
 
 #### R7 Detekt
 
-**Stato:** [ ] in attesa dell'ok di Matteo (dipendenza nuova, REGOLE.md §3)
+**Stato:** [x] (2026-12-05, Claude, #209), approvato da Matteo. detekt 2.0.0-alpha.7 (pre-release: la serie 1.x non legge Kotlin 2.4) analizza tutto il repository senza risoluzione dei tipi.
 
-Detekt con soglie realistiche accanto a ktlint.
+#### R8 Ridurre la baseline di detekt
+
+**Stato:** [ ] da fare
+
+289 rilievi registrati in `config/detekt/baseline.xml`: 147 numeri non nominati, 35 funzioni oltre le 80 righe (le stesse di P5.4 e P5.6), 23 funzioni troppo complesse, 23 nomi di file, 61 minori. Si riducono a blocchi insieme alla pulizia; la baseline si rigenera con `./gradlew detektBaseline` solo dopo aver corretto, mai per accettare rilievi nuovi. Quando detekt 2.0 esce stabile, passare a quella versione.
 
 ---
 
@@ -167,7 +171,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 ## A carico di Matteo
 
 - Prove manuali su dispositivi e installazioni reali ([QA-manuale.md](QA-manuale.md)): sync su due dispositivi, notifiche, Google Calendar reale, timer multi-dispositivo, widget, funzioni Windows, Drive, Cestino, A1-A9, B6.
-- Rivedere le tre scelte sui dati dell'ADR 0016, approvare la parte IA e dire se vuole detekt (R7).
+- Rivedere le tre scelte sui dati dell'ADR 0016, approvare la parte IA.
 - Backup su Drive: abilitare la Drive API e lo scope `drive.file`, se non già fatto ([setup-account.md](setup-account.md) §3).
 - Abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3); inserire la chiave OpenRouter (parte IA).
 - Decidere quando lanciare le prossime release.

@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.sqldelight) apply false
     alias(libs.plugins.spotless)
+    alias(libs.plugins.detekt)
 }
 
 spotless {
@@ -21,6 +22,22 @@ spotless {
         targetExclude("**/build/**")
         ktlint("1.8.0")
     }
+}
+
+// One analysis for the whole repository, without type resolution: ./gradlew detekt (config/detekt).
+detekt {
+    source.setFrom("apps", "shared", "build-logic/convention/src")
+    config.setFrom("config/detekt/detekt.yml")
+    baseline = file("config/detekt/baseline.xml")
+    buildUponDefaultConfig = true
+    parallel = true
+    basePath.set(rootDir)
+}
+
+// The analysis and the baseline must see the same files: generated code stays out of both.
+tasks.withType<SourceTask>().matching { it.name.startsWith("detekt") }.configureEach {
+    include("**/*.kt")
+    exclude("**/build/**")
 }
 
 tasks.register("printVersion") {
