@@ -3,7 +3,6 @@ package it.matteopinna.myroutines.feature.routines.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -12,12 +11,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,14 +33,8 @@ import it.matteopinna.myroutines.feature.routines.domain.RunState
 import it.matteopinna.myroutines.feature.routines.domain.Variant
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.abandon
-import it.matteopinna.myroutines.feature.routines.resources.abandon_text
-import it.matteopinna.myroutines.feature.routines.resources.abandon_title
-import it.matteopinna.myroutines.feature.routines.resources.close
 import it.matteopinna.myroutines.feature.routines.resources.finish
 import it.matteopinna.myroutines.feature.routines.resources.run_ended
-import it.matteopinna.myroutines.feature.routines.resources.run_save_template
-import it.matteopinna.myroutines.feature.routines.resources.run_save_template_text
-import it.matteopinna.myroutines.feature.routines.resources.run_save_template_title
 import it.matteopinna.myroutines.feature.routines.resources.run_variant_change
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -76,24 +66,7 @@ internal fun RunView(runId: String, onClose: () -> Unit) {
             .widthIn(max = 760.dp),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
-            }
-            Column(Modifier.weight(1f)) {
-                Text(run.title, style = MaterialTheme.typography.titleLarge)
-                if (run.state.isActive && state.routine != null) {
-                    VariantMenu(run.variant, onSelected = viewModel::changeVariant)
-                } else {
-                    Text(
-                        stringResource(run.variant.label()) + " · " + stringResource(run.state.label()),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Text(clockText(run.activeTimeAt(now)), style = MaterialTheme.typography.headlineSmall)
-        }
+        RunHeader(state, now, onClose, viewModel::changeVariant)
 
         if (state.templateChanged) {
             TemplateChangedBanner(onApply = viewModel::applyTemplate, onKeep = viewModel::keepVersion)
@@ -130,33 +103,21 @@ internal fun RunView(runId: String, onClose: () -> Unit) {
         )
     }
     if (abandoning) {
-        ConfirmDialog(
-            title = stringResource(Res.string.abandon_title),
-            text = stringResource(Res.string.abandon_text),
-            confirm = stringResource(Res.string.abandon),
-            onDismiss = { abandoning = false },
-            onConfirm = {
-                abandoning = false
-                viewModel.abandon(onClose)
-            },
-        )
+        AbandonRunDialog(onDismiss = { abandoning = false }) {
+            abandoning = false
+            viewModel.abandon(onClose)
+        }
     }
     if (savingTemplate) {
-        ConfirmDialog(
-            title = stringResource(Res.string.run_save_template_title),
-            text = stringResource(Res.string.run_save_template_text),
-            confirm = stringResource(Res.string.run_save_template),
-            onDismiss = { savingTemplate = false },
-            onConfirm = {
-                savingTemplate = false
-                viewModel.saveToTemplate()
-            },
-        )
+        SaveTemplateDialog(onDismiss = { savingTemplate = false }) {
+            savingTemplate = false
+            viewModel.saveToTemplate()
+        }
     }
 }
 
 @Composable
-private fun VariantMenu(variant: Variant, onSelected: (Variant) -> Unit) {
+internal fun VariantMenu(variant: Variant, onSelected: (Variant) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { open = true }) {

@@ -8,7 +8,6 @@
     <ID>ComplexCondition:ProjectOverview.kt:due != null &amp;&amp; start != null &amp;&amp; due &gt; start &amp;&amp; today in start..due &amp;&amp; total &gt; 0</ID>
     <ID>ComplexCondition:RoutineInsights.kt:RoutineInsights$routine.isPlannedOn(day) &amp;&amp; state != RunState.SKIPPED &amp;&amp; (day &lt; today || counts)</ID>
     <ID>ComplexCondition:TasksImport.kt:TasksImport$remote.deleted || fields.completed || (fields.title.isBlank() &amp;&amp; fields.notes.isBlank())</ID>
-    <ID>CyclomaticComplexMethod:RoutinePlannerRow.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun RoutinePlannerRow</ID>
     <ID>ForEachOnRange:Charts.kt:0 until Heatmap.HOURS step HOUR_LABEL_STEP</ID>
     <ID>ForEachOnRange:Feeling.kt:PlanReview.MIN_RATING..PlanReview.MAX_RATING</ID>
     <ID>ForEachOnRange:RatingField.kt:1..FieldValues.MAX_RATING</ID>
@@ -24,10 +23,6 @@
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun PostThreadMessageW: Boolean</ID>
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun RegisterHotKey: Boolean</ID>
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun UnregisterHotKey: Boolean</ID>
-    <ID>LongMethod:ProjectDocsPanel.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ProjectDocsPanel</ID>
-    <ID>LongMethod:RoutinePlannerRow.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun RoutinePlannerRow</ID>
-    <ID>LongMethod:RoutinesScreen.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable fun RoutinesScreen</ID>
-    <ID>LongMethod:RunView.kt:@Composable internal fun RunView</ID>
     <ID>LongMethod:StandaloneChecklistDetailScreen.kt:@Composable fun StandaloneChecklistDetailScreen</ID>
     <ID>LongMethod:StandaloneChecklistScreen.kt:@Composable fun StandaloneChecklistScreen</ID>
     <ID>LongMethod:TimedItem.kt:@Composable internal fun TimedItem</ID>

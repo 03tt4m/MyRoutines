@@ -56,7 +56,6 @@ internal class DocsActions(
 )
 
 /** Pages, Drive files and folders, routines, and the goals that count the project (spec §3 Notes/files). */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ProjectDocsPanel(
     links: List<ProjectLink>,
@@ -66,44 +65,11 @@ internal fun ProjectDocsPanel(
 ) {
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<ProjectLink?>(null) }
-    var pickingRoutine by remember { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val open = { url: String -> runCatching { uriHandler.openUri(url) }.onFailure { actions.onOpenFailed() } }
 
     SectionHeader(stringResource(Res.string.docs_links))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        OutlinedButton(onClick = { adding = true }) {
-            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Text(stringResource(Res.string.docs_add_link), Modifier.padding(start = ButtonDefaults.IconSpacing))
-        }
-        Box {
-            val linked = links.mapNotNullTo(mutableSetOf()) { it.targetId }
-            val available = routines.filterNot { it.id in linked }
-            OutlinedButton(onClick = { pickingRoutine = true }) {
-                Icon(
-                    Icons.Rounded.Refresh,
-                    contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.IconSize),
-                )
-                Text(stringResource(Res.string.docs_add_routine), Modifier.padding(start = ButtonDefaults.IconSpacing))
-            }
-            DropdownMenu(expanded = pickingRoutine, onDismissRequest = { pickingRoutine = false }) {
-                if (available.isEmpty()) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.docs_routines_empty)) },
-                        enabled = false,
-                        onClick = {},
-                    )
-                }
-                available.forEach { routine ->
-                    DropdownMenuItem(text = { Text(routine.title) }, onClick = {
-                        pickingRoutine = false
-                        actions.onLinkRoutine(routine)
-                    })
-                }
-            }
-        }
-    }
+    AddLinkButtons(links, routines, onAddLink = { adding = true }, onLinkRoutine = actions.onLinkRoutine)
     val documentLinks = links.filter { it.kind != ProjectLinkKind.CALENDAR_EVENT }
     if (documentLinks.isEmpty()) EmptyState(stringResource(Res.string.docs_empty))
     documentLinks.forEach { link ->
@@ -121,6 +87,71 @@ internal fun ProjectDocsPanel(
         )
     }
 
+    ProjectGoals(goals, actions.onOpenGoals)
+
+    if (adding) {
+        LinkDialog(title = "", address = "", onDismiss = { adding = false }) { title, address ->
+            if (actions.onAddLink(title, address)) adding = false
+        }
+    }
+    editing?.let { link ->
+        LinkDialog(
+            title = link.title,
+            address = if (link.kind == ProjectLinkKind.URL) link.url.orEmpty() else null,
+            onDismiss = { editing = null },
+        ) { title, address ->
+            if (actions.onUpdateLink(link, title, address)) editing = null
+        }
+    }
+}
+
+/** Adds an address, or links one of the routines not linked yet. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AddLinkButtons(
+    links: List<ProjectLink>,
+    routines: List<RoutineChoice>,
+    onAddLink: () -> Unit,
+    onLinkRoutine: (RoutineChoice) -> Unit,
+) {
+    var picking by remember { mutableStateOf(false) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        OutlinedButton(onClick = onAddLink) {
+            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Text(stringResource(Res.string.docs_add_link), Modifier.padding(start = ButtonDefaults.IconSpacing))
+        }
+        Box {
+            val linked = links.mapNotNullTo(mutableSetOf()) { it.targetId }
+            val available = routines.filterNot { it.id in linked }
+            OutlinedButton(onClick = { picking = true }) {
+                Icon(
+                    Icons.Rounded.Refresh,
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                )
+                Text(stringResource(Res.string.docs_add_routine), Modifier.padding(start = ButtonDefaults.IconSpacing))
+            }
+            DropdownMenu(expanded = picking, onDismissRequest = { picking = false }) {
+                if (available.isEmpty()) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.docs_routines_empty)) },
+                        enabled = false,
+                        onClick = {},
+                    )
+                }
+                available.forEach { routine ->
+                    DropdownMenuItem(text = { Text(routine.title) }, onClick = {
+                        picking = false
+                        onLinkRoutine(routine)
+                    })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProjectGoals(goals: List<LinkedGoal>, onOpenGoals: () -> Unit) {
     SectionHeader(stringResource(Res.string.docs_goals))
     if (goals.isEmpty()) {
         Text(
@@ -138,20 +169,5 @@ internal fun ProjectDocsPanel(
             Text(goal.title, style = MaterialTheme.typography.bodyLarge)
         }
     }
-    TextButton(onClick = actions.onOpenGoals) { Text(stringResource(Res.string.docs_open_goals)) }
-
-    if (adding) {
-        LinkDialog(title = "", address = "", onDismiss = { adding = false }) { title, address ->
-            if (actions.onAddLink(title, address)) adding = false
-        }
-    }
-    editing?.let { link ->
-        LinkDialog(
-            title = link.title,
-            address = if (link.kind == ProjectLinkKind.URL) link.url.orEmpty() else null,
-            onDismiss = { editing = null },
-        ) { title, address ->
-            if (actions.onUpdateLink(link, title, address)) editing = null
-        }
-    }
+    TextButton(onClick = onOpenGoals) { Text(stringResource(Res.string.docs_open_goals)) }
 }
