@@ -1,122 +1,19 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import it.matteopinna.myroutines.core.coroutines.AppDispatchers
-import it.matteopinna.myroutines.core.error.Outcome
-import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.core.time.SystemZoneProvider
-import it.matteopinna.myroutines.database.DeviceIdentityFactory
-import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.ledger.TaskDurationLearner
-import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
-import it.matteopinna.myroutines.feature.tasks.data.SqlCustomFieldRepository
-import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
-import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
-import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
-import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
-import it.matteopinna.myroutines.feature.tasks.data.TaskRecurrences
-import it.matteopinna.myroutines.feature.tasks.domain.MilestoneSource
-import it.matteopinna.myroutines.feature.tasks.domain.Project
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
-import it.matteopinna.myroutines.feature.tasks.domain.Task
-import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
-import it.matteopinna.myroutines.feature.tasks.presentation.MemoryStore
-import it.matteopinna.myroutines.feature.tasks.presentation.NoTemplates
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.deps_cycle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import java.util.Properties
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
-import kotlin.time.Instant
 
-/** Characterization of the task editor as it behaves today. */
 @OptIn(ExperimentalCoroutinesApi::class)
-class TaskEditorViewModelTest {
-    private val clock =
-        object : Clock {
-            override fun now(): Instant = Instant.fromEpochMilliseconds(1_800_000_000_000)
-        }
-    private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), MyRoutinesDatabase.Schema)
-    private val database = MyRoutinesDatabase(driver)
-    private var counter = 0
-    private val ids = IdGenerator { "id-${++counter}" }
-    private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
-    private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
-    private val recurrences = TaskRecurrences(database, outbox, ids, clock, SystemZoneProvider)
-    private val tasks =
-        SqlTaskRepository(database, outbox, ids, clock, SystemZoneProvider, dispatchers, recurrences, { _, _ -> })
-    private val labels = SqlLabelRepository(database, outbox, tasks, ids, clock, dispatchers)
-    private val fields = SqlCustomFieldRepository(database, outbox, ids, clock, dispatchers)
-    private val dependencies = SqlDependencyRepository(database, outbox, ids, clock, dispatchers)
-    private val recurrence =
-        SqlRecurrenceRepository(database, recurrences, tasks, { _, _ -> }, clock, SystemZoneProvider, dispatchers)
-    private val store = MemoryStore()
-    private val projects =
-        object : ProjectCatalog {
-            override fun observeAll() = flowOf(emptyList<Project>())
-        }
-    private val milestones =
-        object : MilestoneSource {
-            override fun observeMilestones(projectId: String) = flowOf(emptyList<ProjectMilestone>())
-        }
-
-    @BeforeTest
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-        driver.close()
-    }
-
-    private suspend fun create(title: String): String =
-        (tasks.create(TaskDetails(title = title)) as Outcome.Success<String>).value
-
-    private suspend fun TestScope.editor(id: String): TaskEditorViewModel {
-        val viewModel =
-            TaskEditorViewModel(
-                id,
-                tasks,
-                clock,
-                SystemZoneProvider,
-                projects,
-                labels,
-                dependencies,
-                recurrence,
-                milestones,
-                fields,
-                NoTemplates,
-                NoPlaces,
-                ParentCompletionSettings(store),
-                TaskDurationLearner(database, store),
-            )
-        viewModel.task.launchIn(backgroundScope)
-        viewModel.checklist.launchIn(backgroundScope)
-        viewModel.subtasks.launchIn(backgroundScope)
-        viewModel.draft.first { it != null }
-        return viewModel
-    }
-
-    private suspend fun stored(id: String): Task = tasks.observeTask(id).first()!!
-
+class TaskEditorViewModelTest : TaskEditorViewModelFixture() {
     @Test
     fun theDraftStartsFromTheStoredTask() =
         runTest {
