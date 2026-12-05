@@ -1,5 +1,9 @@
 package it.matteopinna.myroutines.buildlogic
 
+private const val MAX_MINOR_AND_STAGE = 100
+private const val MAX_PATCH = 64
+private const val MAX_MAJOR = 213
+
 /**
  * App version parsed from `myroutines.version` (SemVer with optional `-alpha.N`, `-beta.N`, `-rc.N`).
  *
@@ -55,10 +59,13 @@ data class AppVersion(
                     stage = stageOf(stageLabel),
                     stageNumber = stageNumber.ifEmpty { "0" }.toInt(),
                 )
-            require(version.minor < 100 && version.patch < 64 && version.stageNumber < 100) {
+            require(
+                version.minor < MAX_MINOR_AND_STAGE && version.patch < MAX_PATCH &&
+                    version.stageNumber < MAX_MINOR_AND_STAGE,
+            ) {
                 "Version '$value' exceeds the ranges supported by versionCode/MSI (minor<100, patch<64, N<100)"
             }
-            require(version.major <= 213) { "Major version too large for Android versionCode" }
+            require(version.major <= MAX_MAJOR) { "Major version too large for Android versionCode" }
             return version
         }
 

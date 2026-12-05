@@ -50,7 +50,8 @@ data class Availability(
     val defaultTaskMinutes: Int = 30,
 ) {
     fun isValid(): Boolean =
-        end > start && capacityPercent in 5..100 && bufferMinutes in 0..60 && defaultTaskMinutes in 5..480
+        end > start && capacityPercent in MIN_CAPACITY..MAX_CAPACITY && bufferMinutes in 0..MAX_BUFFER &&
+            defaultTaskMinutes in MIN_TASK_MINUTES..MAX_TASK_MINUTES
 
     fun encode(): String =
         listOf(
@@ -64,13 +65,13 @@ data class Availability(
     companion object {
         fun decode(value: String?): Availability? {
             val parts = value?.split(',')?.mapNotNull { it.toIntOrNull() } ?: return null
-            if (parts.size != 5) return null
+            if (parts.size != AVAILABILITY_PARTS) return null
             return Availability(
                 parts[0].toTime(),
                 parts[1].toTime(),
                 parts[2],
-                parts[3],
-                parts[4],
+                parts[BUFFER_PART],
+                parts[TASK_PART],
             ).takeIf { it.isValid() }
         }
     }

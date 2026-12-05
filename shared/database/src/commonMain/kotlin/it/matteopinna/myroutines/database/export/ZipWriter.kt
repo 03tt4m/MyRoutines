@@ -2,6 +2,14 @@ package it.matteopinna.myroutines.database.export
 
 import it.matteopinna.myroutines.database.backup.crc32
 
+private const val LOCAL_HEADER_SIGNATURE = 0x04034b50
+private const val CENTRAL_HEADER_SIGNATURE = 0x02014b50
+private const val END_RECORD_SIGNATURE = 0x06054b50
+private const val ZIP_VERSION = 20
+private const val SHORT_BYTES = 2
+private const val INT_BYTES = 4
+private const val BITS_PER_BYTE = 8
+
 /** Minimal ZIP (entries stored, not compressed): enough to bundle a few CSVs without platform code. */
 internal object ZipWriter {
     // Fixed DOS date (2000-01-01) keeps the output reproducible; the real time is in the file name.
@@ -17,8 +25,8 @@ internal object ZipWriter {
             val crc = crc32(data)
             val offset = out.size
             out
-                .int(0x04034b50)
-                .short(20)
+                .int(LOCAL_HEADER_SIGNATURE)
+                .short(ZIP_VERSION)
                 .short(UTF8_FLAG)
                 .short(0)
                 .short(DOS_TIME)
@@ -32,9 +40,9 @@ internal object ZipWriter {
             out.bytes(nameBytes).bytes(data)
 
             central
-                .int(0x02014b50)
-                .short(20)
-                .short(20)
+                .int(CENTRAL_HEADER_SIGNATURE)
+                .short(ZIP_VERSION)
+                .short(ZIP_VERSION)
                 .short(UTF8_FLAG)
                 .short(0)
                 .short(DOS_TIME)
@@ -56,7 +64,7 @@ internal object ZipWriter {
         val centralOffset = out.size
         out.bytes(central.toByteArray())
         out
-            .int(0x06054b50)
+            .int(END_RECORD_SIGNATURE)
             .short(0)
             .short(0)
             .short(files.size)
@@ -69,9 +77,9 @@ internal object ZipWriter {
         private val buffer = ArrayList<Byte>()
         val size: Int get() = buffer.size
 
-        fun short(value: Int) = apply { repeat(2) { buffer += (value shr (8 * it)).toByte() } }
+        fun short(value: Int) = apply { repeat(SHORT_BYTES) { buffer += (value shr (BITS_PER_BYTE * it)).toByte() } }
 
-        fun int(value: Int) = apply { repeat(4) { buffer += (value shr (8 * it)).toByte() } }
+        fun int(value: Int) = apply { repeat(INT_BYTES) { buffer += (value shr (BITS_PER_BYTE * it)).toByte() } }
 
         fun int(value: Long) = int(value.toInt())
 

@@ -32,6 +32,8 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 
+private const val TENTHS = 10
+
 private const val MINUTE_MS = 60_000L
 
 private const val MINUTES_IN_HOUR = 60
@@ -71,7 +73,7 @@ internal fun durationText(ms: Long): String {
 }
 
 /** A value kept in tenths, Italian style: 15 becomes "1,5". */
-internal fun tenthsText(tenths: Int): String = "${tenths / 10},${tenths % 10}"
+internal fun tenthsText(tenths: Int): String = "${tenths / TENTHS},${tenths % TENTHS}"
 
 internal fun LocalDate.shortLabel(withYear: Boolean = false): String =
     "$day ${SHORT_MONTHS[month.ordinal]}" + if (withYear) " $year" else ""

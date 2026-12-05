@@ -6,6 +6,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlin.math.abs
 import kotlin.math.floor
 
+private const val MAX_PERCENTAGE = 100.0
+
 /** What a custom field belongs to (spec §3 Templates/custom fields). */
 enum class FieldScope {
     TASK,
@@ -135,7 +137,7 @@ object FieldValues {
             FieldKind.SELECT -> field.options.firstOrNull { it.trim() == text }?.trim()
             FieldKind.RATING -> text.toIntOrNull()?.takeIf { it in 1..MAX_RATING }?.toString()
             FieldKind.DURATION -> text.toIntOrNull()?.takeIf { it >= 0 }?.toString()
-            FieldKind.PERCENTAGE -> number(text)?.takeIf { it in 0.0..100.0 }?.let(::plain)
+            FieldKind.PERCENTAGE -> number(text)?.takeIf { it in 0.0..MAX_PERCENTAGE }?.let(::plain)
             FieldKind.CALCULATED -> null
             FieldKind.LINK -> text
         }

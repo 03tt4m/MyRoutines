@@ -167,7 +167,7 @@ internal fun plannerStartMinute(day: LocalDate, now: LocalDateTime): Int =
     when {
         day < now.date -> MINUTES_PER_DAY
         day > now.date -> 0
-        else -> (now.hour * 60 + now.minute + ROUND_MINUTES - 1) / ROUND_MINUTES * ROUND_MINUTES
+        else -> (now.time.minuteOfDay() + ROUND_MINUTES - 1) / ROUND_MINUTES * ROUND_MINUTES
     }
 
 /** The candidate a block was made for: its task, or its goal (step 9d). */

@@ -7,6 +7,8 @@ import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
+private const val ACCENT_FIELD = 4
+
 data class AppearanceSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val amoled: Boolean = false,
@@ -44,7 +46,7 @@ class AppearanceSettingsRepository(
                 amoled = values[1].toBoolean(),
                 density = Density.entries.firstOrNull { it.name == values[2] } ?: Density.STANDARD,
                 reducedMotion = values[3].toBoolean(),
-                accent = Accent.fromStorage(values[4]),
+                accent = Accent.fromStorage(values[ACCENT_FIELD]),
                 lightFrom = values[5]?.toIntOrNull() ?: AppearanceSettings.DEFAULT_LIGHT_FROM,
                 lightTo = values[6]?.toIntOrNull() ?: AppearanceSettings.DEFAULT_LIGHT_TO,
             )

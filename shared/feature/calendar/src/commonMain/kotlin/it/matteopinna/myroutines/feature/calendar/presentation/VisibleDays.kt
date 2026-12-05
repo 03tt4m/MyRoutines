@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
+import it.matteopinna.myroutines.core.time.DAYS_PER_WEEK
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
@@ -9,6 +10,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+
+private const val THREE_DAYS = 3
 
 internal const val AGENDA_DAYS = 30
 
@@ -44,11 +47,11 @@ internal fun visibleDays(view: CalendarView, anchor: LocalDate): List<LocalDate>
             }
 
             CalendarView.THREE_DAYS -> {
-                anchor to 3
+                anchor to THREE_DAYS
             }
 
             CalendarView.WEEK -> {
-                anchor.minus(anchor.dayOfWeek.ordinal, DateTimeUnit.DAY) to 7
+                anchor.minus(anchor.dayOfWeek.ordinal, DateTimeUnit.DAY) to DAYS_PER_WEEK
             }
 
             CalendarView.MONTH -> {

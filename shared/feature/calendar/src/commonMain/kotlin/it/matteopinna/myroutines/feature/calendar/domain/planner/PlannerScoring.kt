@@ -21,8 +21,9 @@ data class ScoreWeights(
     companion object {
         fun decode(value: String?): ScoreWeights? {
             val parts = value?.split(',')?.mapNotNull { it.toIntOrNull() } ?: return null
-            if (parts.size != 4) return null
-            return ScoreWeights(parts[0], parts[1], parts[2], parts[3])
+            if (parts.size != WEIGHT_PARTS) return null
+            val (deadlines, priority, goals, fit) = parts
+            return ScoreWeights(deadlines, priority, goals, fit)
         }
     }
 }
@@ -60,48 +61,63 @@ object PlannerScoring {
         // Deadlines group.
         candidate.dueDate?.let { due ->
             val days = day.daysUntil(due)
-            when {
-                days < 0 -> factors += weightedFactor(Reason.OVERDUE, minOf(100, 60 + 5 * -days), weights.deadlines)
-                days == 0 -> factors += weightedFactor(Reason.DUE_TODAY, 50, weights.deadlines)
-                days <= 3 -> factors += weightedFactor(Reason.DUE_SOON, 30 - 5 * (days - 1), weights.deadlines)
-                days <= 7 -> factors += weightedFactor(Reason.DUE_THIS_WEEK, 10, weights.deadlines)
-            }
-            if (candidate.hardDeadline && days <= 3) {
-                factors += weightedFactor(Reason.HARD_DEADLINE, 20, weights.deadlines)
+            dueFactor(days, weights)?.let { factors += it }
+            if (candidate.hardDeadline && days <= SOON_DAYS) {
+                factors += weightedFactor(Reason.HARD_DEADLINE, HARD_DEADLINE_POINTS, weights.deadlines)
             }
         }
         candidate.plannedDate?.let { planned ->
             when {
-                planned == day -> factors += weightedFactor(Reason.PLANNED_TODAY, 35, weights.deadlines)
-                planned < day -> factors += weightedFactor(Reason.PLANNED_EARLIER, 25, weights.deadlines)
+                planned == day -> {
+                    factors +=
+                        weightedFactor(Reason.PLANNED_TODAY, PLANNED_TODAY_POINTS, weights.deadlines)
+                }
+
+                planned < day -> {
+                    factors +=
+                        weightedFactor(Reason.PLANNED_EARLIER, PLANNED_EARLIER_POINTS, weights.deadlines)
+                }
             }
         }
         if (candidate.preferredDate == day) {
-            factors += weightedFactor(Reason.PREFERRED_TODAY, 15, weights.deadlines)
+            factors += weightedFactor(Reason.PREFERRED_TODAY, PREFERRED_TODAY_POINTS, weights.deadlines)
         }
         // Priority group.
-        if (candidate.asap) factors += weightedFactor(Reason.ASAP, 30, weights.priority)
+        if (candidate.asap) factors += weightedFactor(Reason.ASAP, ASAP_POINTS, weights.priority)
         if (candidate.priority > 0) {
-            factors += weightedFactor(Reason.PRIORITY, candidate.priority * 10, weights.priority)
+            factors += weightedFactor(Reason.PRIORITY, candidate.priority * POINTS_PER_PRIORITY, weights.priority)
         }
-        if (candidate.inProgress) factors += weightedFactor(Reason.IN_PROGRESS, 10, weights.priority)
+        if (candidate.inProgress) factors += weightedFactor(Reason.IN_PROGRESS, IN_PROGRESS_POINTS, weights.priority)
         // Goals group.
         candidate.goal?.let { goal ->
             factors +=
                 if (goal.offTrack) {
-                    weightedFactor(Reason.GOAL_OFF_TRACK, 25, weights.goals, goal.title)
+                    weightedFactor(Reason.GOAL_OFF_TRACK, GOAL_OFF_TRACK_POINTS, weights.goals, goal.title)
                 } else {
-                    weightedFactor(Reason.GOAL_AT_RISK, 15, weights.goals, goal.title)
+                    weightedFactor(Reason.GOAL_AT_RISK, GOAL_AT_RISK_POINTS, weights.goals, goal.title)
                 }
         }
         when (candidate.tier) {
-            PlanTier.ESSENTIAL -> factors += weightedFactor(Reason.ESSENTIAL, 40, weights.priority)
-            PlanTier.OPTIONAL -> factors += weightedFactor(Reason.OPTIONAL, -20, weights.priority)
+            PlanTier.ESSENTIAL -> factors += weightedFactor(Reason.ESSENTIAL, ESSENTIAL_POINTS, weights.priority)
+            PlanTier.OPTIONAL -> factors += weightedFactor(Reason.OPTIONAL, OPTIONAL_PENALTY, weights.priority)
             PlanTier.TARGET -> Unit
         }
         // Fit group (context and energy).
         factors += fit(candidate, situation, weights.fit)
         return Scored(candidate, factors)
+    }
+
+    /** How close the deadline is; null when it is more than a week away. */
+    private fun dueFactor(days: Int, weights: ScoreWeights): Factor? {
+        val (reason, points) =
+            when {
+                days < 0 -> Reason.OVERDUE to minOf(OVERDUE_MAX, OVERDUE_BASE + OVERDUE_PER_DAY * -days)
+                days == 0 -> Reason.DUE_TODAY to DUE_TODAY_POINTS
+                days <= SOON_DAYS -> Reason.DUE_SOON to SOON_POINTS - SOON_STEP * (days - 1)
+                days <= WEEK_DAYS -> Reason.DUE_THIS_WEEK to WEEK_POINTS
+                else -> return null
+            }
+        return weightedFactor(reason, points, weights.deadlines)
     }
 
     /** A factor whose base points are scaled by [weightPercent] and rounded to the nearest integer. */

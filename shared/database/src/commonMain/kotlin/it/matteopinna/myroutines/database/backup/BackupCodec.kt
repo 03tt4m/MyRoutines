@@ -3,6 +3,13 @@ package it.matteopinna.myroutines.database.backup
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
+private const val HEX_RADIX = 16
+private const val CRC_HEX_DIGITS = 8
+private const val BYTE_MASK = 0xFFL
+private const val BITS_PER_BYTE = 8
+private const val CRC_POLYNOMIAL = 0xEDB88320L
+private const val CRC_FINAL_MASK = 0xFFFFFFFFL
+
 /** JSON encoding with an integrity checksum. Decoding fails on anything that is not an intact backup. */
 internal object BackupCodec {
     private val json =
@@ -45,8 +52,8 @@ internal object BackupCodec {
 
     private fun checksumOf(unsigned: BackupSnapshot): String =
         crc32(json.encodeToString(BackupSnapshot.serializer(), unsigned).encodeToByteArray())
-            .toString(16)
-            .padStart(8, '0')
+            .toString(HEX_RADIX)
+            .padStart(CRC_HEX_DIGITS, '0')
 
     sealed interface DecodeResult {
         data class Valid(
@@ -65,8 +72,8 @@ internal object BackupCodec {
 internal fun crc32(bytes: ByteArray): Long {
     var crc = 0xFFFFFFFFL
     for (byte in bytes) {
-        crc = crc xor (byte.toLong() and 0xFF)
-        repeat(8) { crc = if (crc and 1L != 0L) (crc ushr 1) xor 0xEDB88320L else crc ushr 1 }
+        crc = crc xor (byte.toLong() and BYTE_MASK)
+        repeat(BITS_PER_BYTE) { crc = if (crc and 1L != 0L) (crc ushr 1) xor CRC_POLYNOMIAL else crc ushr 1 }
     }
-    return crc xor 0xFFFFFFFFL
+    return crc xor CRC_FINAL_MASK
 }

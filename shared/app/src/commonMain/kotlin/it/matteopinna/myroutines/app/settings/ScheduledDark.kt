@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.designsystem.theme.isDarkAt
 import it.matteopinna.myroutines.designsystem.theme.minutesUntilBoundary
 import kotlinx.coroutines.delay
@@ -20,7 +21,7 @@ private fun currentMinuteOfDay(
     zones: ZoneProvider,
 ): Int {
     val local = clock.now().toLocalDateTime(zones.current())
-    return local.hour * 60 + local.minute
+    return local.time.minuteOfDay()
 }
 
 /**

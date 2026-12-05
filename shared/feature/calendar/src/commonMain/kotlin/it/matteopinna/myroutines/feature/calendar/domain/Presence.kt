@@ -3,7 +3,9 @@ package it.matteopinna.myroutines.feature.calendar.domain
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
-internal fun LocalDate.monthIndex(): Int = year * 12 + month.ordinal
+private const val MONTHS_PER_YEAR = 12
+
+internal fun LocalDate.monthIndex(): Int = year * MONTHS_PER_YEAR + month.ordinal
 
 internal fun dateOrNull(year: Int, month: Int, day: Int): LocalDate? =
     try {

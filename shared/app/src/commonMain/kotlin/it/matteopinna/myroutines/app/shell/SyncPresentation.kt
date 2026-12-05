@@ -39,6 +39,11 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val STATUS_OK = 0xFF7BE0B0
+private const val STATUS_WAITING = 0xFFFFD36B
+private const val STATUS_ACTION = 0xFFFFAA6B
+private const val STATUS_ERROR = 0xFFFFB4AB
+
 /** Icon, label and colour of the quick sync button for each state. */
 internal fun syncPresentation(status: SyncQuickStatus): Triple<ImageVector, StringResource, Color?> =
     when (status) {
@@ -51,27 +56,27 @@ internal fun syncPresentation(status: SyncQuickStatus): Triple<ImageVector, Stri
         }
 
         SyncQuickStatus.DONE -> {
-            Triple(Icons.Rounded.CheckCircle, Res.string.sync_quick_done, Color(0xFF7BE0B0))
+            Triple(Icons.Rounded.CheckCircle, Res.string.sync_quick_done, Color(STATUS_OK))
         }
 
         SyncQuickStatus.OFFLINE -> {
-            Triple(Icons.Rounded.Warning, Res.string.sync_quick_offline, Color(0xFFFFD36B))
+            Triple(Icons.Rounded.Warning, Res.string.sync_quick_offline, Color(STATUS_WAITING))
         }
 
         SyncQuickStatus.QUOTA -> {
-            Triple(Icons.Rounded.Warning, Res.string.sync_quick_quota, Color(0xFFFFD36B))
+            Triple(Icons.Rounded.Warning, Res.string.sync_quick_quota, Color(STATUS_WAITING))
         }
 
         SyncQuickStatus.SIGNED_OUT -> {
-            Triple(Icons.Rounded.Warning, Res.string.sync_quick_signed_out, Color(0xFFFFAA6B))
+            Triple(Icons.Rounded.Warning, Res.string.sync_quick_signed_out, Color(STATUS_ACTION))
         }
 
         SyncQuickStatus.SERVER -> {
-            Triple(Icons.Rounded.Warning, Res.string.sync_quick_server, Color(0xFFFFAA6B))
+            Triple(Icons.Rounded.Warning, Res.string.sync_quick_server, Color(STATUS_ACTION))
         }
 
         SyncQuickStatus.LOCAL -> {
-            Triple(Icons.Rounded.Warning, Res.string.sync_quick_local, Color(0xFFFFB4AB))
+            Triple(Icons.Rounded.Warning, Res.string.sync_quick_local, Color(STATUS_ERROR))
         }
     }
 

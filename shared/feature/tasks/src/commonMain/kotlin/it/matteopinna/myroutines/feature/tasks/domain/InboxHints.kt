@@ -8,6 +8,9 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
 
+private const val LAST_HOUR = 23
+private const val LAST_MINUTE = 59
+
 /** What an Inbox capture could become; [type] null means a task. */
 data class InboxHint(
     val type: ConversionType?,
@@ -92,7 +95,7 @@ object InboxHints {
         timePattern.findAll(text).firstNotNullOfOrNull { match ->
             val hour = match.groupValues[1].toInt()
             val minute = match.groupValues[2].ifEmpty { "0" }.toInt()
-            if (hour in 0..23 && minute in 0..59) LocalTime(hour, minute) else null
+            if (hour in 0..LAST_HOUR && minute in 0..LAST_MINUTE) LocalTime(hour, minute) else null
         }
 
     /** The open project named in [text]; with more than one, the longest name is the most specific. */

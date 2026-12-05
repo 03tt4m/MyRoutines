@@ -61,8 +61,7 @@ internal object SingleInstance {
 }
 
 /** The Win32 calls of the single instance (the hotkey backend declares the ones it needs). */
-@Suppress("FunctionNaming", "FunctionName", "VariableNaming") // Names fixed by the Win32 API.
-@Suppress("ktlint:standard:function-naming")
+@Suppress("ktlint:standard:function-naming", "FunctionNaming") // Names fixed by the Win32 API.
 internal interface InstanceUser32 : Library {
     fun AddAtomW(name: String): Int
 
@@ -79,8 +78,7 @@ internal interface InstanceUser32 : Library {
 }
 
 /** `MSG`, with the fields the single instance reads. */
-@Suppress("FunctionNaming", "FunctionName", "VariableNaming") // Names fixed by the Win32 API.
-@Suppress("ktlint:standard:property-naming")
+@Suppress("ktlint:standard:property-naming", "VariableNaming") // Names fixed by the Win32 API.
 @Structure.FieldOrder("hwnd", "message", "wParam", "lParam", "time", "pt_x", "pt_y")
 internal class InstanceMsg : Structure() {
     @JvmField var hwnd: Pointer? = null

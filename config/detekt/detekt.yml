@@ -32,6 +32,8 @@ style:
     ignoreAnnotated:
       - 'Composable'
     excludes: *tests
+    # In an enum entry the number is already named by the entry.
+    ignoreEnums: true
   ReturnCount:
     max: 3
     excludeGuardClauses: true

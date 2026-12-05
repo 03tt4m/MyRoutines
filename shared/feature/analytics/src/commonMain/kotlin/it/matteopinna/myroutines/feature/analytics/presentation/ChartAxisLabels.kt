@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.analytics.presentation
 
 import androidx.compose.foundation.layout.size
+import it.matteopinna.myroutines.core.time.DAYS_PER_WEEK
 import it.matteopinna.myroutines.feature.analytics.domain.Granularity
 import it.matteopinna.myroutines.feature.analytics.domain.Timeline
 
@@ -19,7 +20,7 @@ internal fun axisLabels(timeline: Timeline): List<String?> {
 
             Granularity.DAY -> {
                 when {
-                    buckets.size <= 7 -> bucket.start.dayOfWeek.shortName()
+                    buckets.size <= DAYS_PER_WEEK -> bucket.start.dayOfWeek.shortName()
                     index % step == 0 -> bucket.start.day.toString()
                     else -> null
                 }

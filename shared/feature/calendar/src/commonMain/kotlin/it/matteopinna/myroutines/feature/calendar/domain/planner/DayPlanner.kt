@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.domain.planner
 
+import it.matteopinna.myroutines.core.time.HOURS_PER_DAY
+import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import it.matteopinna.myroutines.core.time.minuteOfDay
 import kotlinx.datetime.LocalTime
 
@@ -72,4 +74,8 @@ object DayPlanner {
     }
 }
 
-internal fun Int.toTime(): LocalTime = LocalTime((this / 60).coerceIn(0, 23), this % 60)
+internal fun Int.toTime(): LocalTime =
+    LocalTime(
+        (this / MINUTES_PER_HOUR).coerceIn(0, HOURS_PER_DAY - 1),
+        this % MINUTES_PER_HOUR,
+    )

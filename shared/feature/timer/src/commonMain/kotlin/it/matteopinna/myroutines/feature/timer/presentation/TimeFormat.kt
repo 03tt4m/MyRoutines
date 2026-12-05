@@ -5,6 +5,8 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration
 import kotlin.time.Instant
 
+private const val SECONDS_PER_MINUTE = 60
+
 /** "4:05", "25:00", "1:02:03". Seconds are whole: remaining time rounds up, so a countdown never shows 0:00 early. */
 fun clockText(duration: Duration, roundUp: Boolean = false): String {
     val millis = duration.inWholeMilliseconds.coerceAtLeast(0)
@@ -18,7 +20,7 @@ fun clockText(duration: Duration, roundUp: Boolean = false): String {
 /** "45 s", "25 min", "1 h", "1 h 5 min". */
 fun durationText(duration: Duration): String {
     val totalSeconds = duration.inWholeSeconds.coerceAtLeast(0)
-    if (totalSeconds < 60) return "$totalSeconds s"
+    if (totalSeconds < SECONDS_PER_MINUTE) return "$totalSeconds s"
     val totalMinutes = totalSeconds / 60
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60

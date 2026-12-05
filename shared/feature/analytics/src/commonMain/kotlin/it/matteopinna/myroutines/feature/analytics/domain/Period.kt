@@ -8,6 +8,9 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
 
+private const val LAST_MONTH = 12
+private const val LAST_DAY_OF_DECEMBER = 31
+
 enum class PeriodKind {
     DAY,
     WEEK,
@@ -95,7 +98,7 @@ data class Period(
                 }
 
                 PeriodKind.YEAR -> {
-                    Period(kind, LocalDate(day.year, 1, 1), LocalDate(day.year, 12, 31))
+                    Period(kind, LocalDate(day.year, 1, 1), LocalDate(day.year, LAST_MONTH, LAST_DAY_OF_DECEMBER))
                 }
 
                 PeriodKind.CUSTOM -> {

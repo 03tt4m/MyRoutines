@@ -17,6 +17,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
+private const val RANK_FINE = 3
+private const val RANK_DONE = 4
+private const val RANK_INACTIVE = 5
+
 internal const val STOP_TIMEOUT_MS = 5_000L
 
 data class GoalsUiState(
@@ -56,8 +60,8 @@ class GoalsViewModel(
             RiskLevel.OFF_TRACK -> 0
             RiskLevel.AT_RISK -> 1
             RiskLevel.NO_DATA -> 2
-            RiskLevel.TOO_EARLY, RiskLevel.ON_TRACK, RiskLevel.OPEN_ENDED -> 3
-            RiskLevel.DONE -> 4
-            RiskLevel.INACTIVE -> 5
+            RiskLevel.TOO_EARLY, RiskLevel.ON_TRACK, RiskLevel.OPEN_ENDED -> RANK_FINE
+            RiskLevel.DONE -> RANK_DONE
+            RiskLevel.INACTIVE -> RANK_INACTIVE
         }
 }

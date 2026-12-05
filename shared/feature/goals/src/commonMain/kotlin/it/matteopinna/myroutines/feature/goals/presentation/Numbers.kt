@@ -3,10 +3,12 @@ package it.matteopinna.myroutines.feature.goals.presentation
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
+private const val DECIMAL_BASE = 10
+
 /** "12", "12,5", "0,25": at most [decimals] decimals, Italian comma, no trailing zeros. */
 fun formatNumber(value: Double, decimals: Int = 1): String {
     var factor = 1L
-    repeat(decimals) { factor *= 10 }
+    repeat(decimals) { factor *= DECIMAL_BASE }
     val scaled = (abs(value) * factor).roundToLong()
     val whole = scaled / factor
     val fraction = (scaled % factor).toString().padStart(decimals, '0').trimEnd('0')

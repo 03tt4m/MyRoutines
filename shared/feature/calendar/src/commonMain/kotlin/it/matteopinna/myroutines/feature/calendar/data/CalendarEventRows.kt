@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.data
 
+import it.matteopinna.myroutines.core.time.HOURS_PER_DAY
+import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.Calendar_event
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
@@ -13,7 +15,11 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 
-private fun Long.toTime(): LocalTime = LocalTime((this / 60).toInt().coerceIn(0, 23), (this % 60).toInt())
+private fun Long.toTime(): LocalTime =
+    LocalTime(
+        (this / MINUTES_PER_HOUR).toInt().coerceIn(0, HOURS_PER_DAY - 1),
+        (this % MINUTES_PER_HOUR).toInt(),
+    )
 
 internal fun Calendar_event.toDomain(zones: ZoneProvider): CalendarEvent =
     CalendarEvent(
