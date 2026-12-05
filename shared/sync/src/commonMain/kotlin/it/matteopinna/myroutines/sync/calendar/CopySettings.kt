@@ -1,0 +1,53 @@
+package it.matteopinna.myroutines.sync.calendar
+
+import kotlinx.datetime.plus
+
+/** A device that may copy, as the election sees it. */
+internal data class CopyDevice(
+    val id: String,
+    val ready: Boolean,
+    val seenAt: Long,
+    val createdAt: Long,
+)
+
+/** Who copies (ADR 0008, step 22e): one device at a time, the primary first and the others in cascade. */
+internal object CopyElection {
+    /**
+     * The first device of [order] that is ready and was seen within [timeoutMs]; devices missing from the order
+     * come after it, oldest first. Null when none qualifies.
+     */
+    fun copier(order: List<String>, devices: List<CopyDevice>, now: Long, timeoutMs: Long): String? {
+        val byId = devices.associateBy { it.id }
+        val ranked = order.mapNotNull { byId[it] } + devices.filter { it.id !in order }.sortedBy { it.createdAt }
+        return ranked.firstOrNull { it.ready && now - it.seenAt <= timeoutMs }?.id
+    }
+}
+
+/** Settings of the copy, shared by every device of the account. */
+object CopySettings {
+    /** Google id of the destination calendar; empty = copy off. */
+    const val CALENDAR = "google_calendar.copy_calendar"
+    const val BLOCKS = "google_calendar.copy_blocks"
+    const val ROUTINES = "google_calendar.copy_routines"
+    const val RULES = "google_calendar.copy_rules"
+
+    /** Device ids, comma separated: the first is the primary. */
+    const val ORDER = "google_calendar.copy_order"
+    const val TIMEOUT_HOURS = "google_calendar.copy_timeout_hours"
+
+    /** "1" while the copies are being removed from Google after the user asked to. */
+    const val CLEANUP = "google_calendar.copy_cleanup"
+
+    const val DEFAULT_TIMEOUT_HOURS = 24
+    val keys = setOf(CALENDAR, BLOCKS, ROUTINES, RULES, ORDER, TIMEOUT_HOURS, CLEANUP)
+}
+
+/** What one copy pass did. */
+internal data class CopyReport(
+    val copied: Int = 0,
+    val removed: Int = 0,
+    val refused: Int = 0,
+)
+
+internal operator fun CopyReport.plus(other: CopyReport) =
+    CopyReport(copied + other.copied, removed + other.removed, refused + other.refused)

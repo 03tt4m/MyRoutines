@@ -34,19 +34,6 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-enum class SyncProblem { OFFLINE, QUOTA, SIGNED_OUT, SERVER, LOCAL }
-
-data class SyncStatus(
-    val configured: Boolean,
-    val account: Account? = null,
-    val running: Boolean = false,
-    val lastSuccessAt: Long? = null,
-    val problem: SyncProblem? = null,
-    /** Set while the free quota is used up: no automatic attempts before this time. */
-    val pausedUntil: Long? = null,
-    val lastReport: SyncReport? = null,
-)
-
 /**
  * When to sync (spec §17): at start, a few seconds after local changes, every few minutes, and on demand.
  * Failures back off; an exhausted quota pauses the cloud until the daily reset, the local data stays usable.

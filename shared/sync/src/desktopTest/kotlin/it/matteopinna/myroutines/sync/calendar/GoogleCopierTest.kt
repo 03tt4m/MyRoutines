@@ -1,89 +1,21 @@
 package it.matteopinna.myroutines.sync.calendar
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.client.engine.mock.toByteArray
-import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpMethod
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.headersOf
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.sync.config.DeviceDescription
 import it.matteopinna.myroutines.sync.engine.TestClock
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
-
-private class MemoryStore : KeyValueStore {
-    val values = MutableStateFlow(emptyMap<String, String>())
-
-    override fun observe(key: String): Flow<String?> = values.map { it[key] }
-
-    override suspend fun put(key: String, value: String) {
-        values.value += key to value
-    }
-}
-
-/** Google events by (calendar, id); a second insert with the same id answers 409, as Google does. */
-private class CopyGoogle {
-    val events = mutableMapOf<Pair<String, String>, JsonObject>()
-    var calls = 0
-
-    val client =
-        HttpClient(
-            MockEngine { request ->
-                calls++
-                val parts = request.url.encodedPath.split('/')
-                val calendar = parts[parts.indexOf("calendars") + 1]
-                val body = request.body.toByteArray().decodeToString()
-                val status =
-                    when (request.method) {
-                        HttpMethod.Post -> {
-                            val event = Json.parseToJsonElement(body).jsonObject
-                            val key = calendar to event["id"]!!.jsonPrimitive.content
-                            if (key in events) {
-                                409
-                            } else {
-                                events[key] = event
-                                200
-                            }
-                        }
-
-                        HttpMethod.Put -> {
-                            events[calendar to parts.last()] = Json.parseToJsonElement(body).jsonObject
-                            200
-                        }
-
-                        HttpMethod.Delete -> {
-                            if (events.remove(calendar to parts.last()) == null) 404 else 204
-                        }
-
-                        else -> {
-                            400
-                        }
-                    }
-                respond("{}", HttpStatusCode.fromValue(status), headersOf(HttpHeaders.ContentType, "application/json"))
-            },
-        ) { expectSuccess = false }
-}
 
 class GoogleCopierTest {
     private val clock = TestClock(millis = 1_795_000_000_000)
@@ -485,133 +417,4 @@ class GoogleCopierTest {
             assertEquals(1, copier.run().removed)
             assertTrue(google.events.isEmpty())
         }
-}
-
-class EventCopiesTest {
-    private val source =
-        CopySource(
-            id = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
-            title = "Corsa",
-            notes = "",
-            location = "",
-            kind = "EVENT",
-            startDate = "2026-11-29",
-            startMinute = null,
-            endDate = "2026-11-29",
-            endMinute = null,
-            timeZone = "Europe/Rome",
-            recurrence = "WEEKLY",
-            interval = 2,
-            days = 1 or 16,
-            until = null,
-            excludedDates = "",
-        )
-
-    @Test
-    fun weeklySeriesStartsOnAChosenDayAndAllDayEndsTheNextDay() {
-        // 29 November 2026 is a Sunday, not among Monday and Friday: Google would count it, so the copy starts Monday.
-        val copy = EventCopies.copyOf(source, "calendar-owner@example.com", includeBlocks = false)!!
-        assertEquals(
-            "2026-11-30",
-            copy.body["start"]!!
-                .jsonObject["date"]!!
-                .jsonPrimitive.content,
-        )
-        assertEquals(
-            "2026-12-01",
-            copy.body["end"]!!
-                .jsonObject["date"]!!
-                .jsonPrimitive.content,
-        )
-        assertEquals(
-            "RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR;WKST=MO",
-            copy.body["recurrence"]!!
-                .jsonArray
-                .single()
-                .jsonPrimitive.content,
-        )
-    }
-
-    @Test
-    fun onlyEventsAndChosenBlocksAreCopied() {
-        assertNull(EventCopies.copyOf(source.copy(kind = "BUFFER"), "c", includeBlocks = true))
-        assertNull(EventCopies.copyOf(source.copy(kind = "BLOCK"), "c", includeBlocks = false))
-        assertTrue(EventCopies.copyOf(source.copy(kind = "BLOCK"), "c", includeBlocks = true) != null)
-    }
-
-    @Test
-    fun copiesAreRecognisedWithTheirOccurrences() {
-        val id = EventCopies.googleId(source.id)
-        assertTrue(EventCopies.isCopy(id))
-        assertTrue(EventCopies.isCopy("${id}_20261130"))
-        assertTrue(!EventCopies.isCopy("abc123def456ghi789jkl012mn"))
-    }
-
-    @Test
-    fun theHashChangesWithTheContentAndTheCalendar() {
-        val a = EventCopies.copyOf(source, "c1", false)!!.hash
-        assertEquals(a, EventCopies.copyOf(source, "c1", false)!!.hash)
-        assertTrue(a != EventCopies.copyOf(source, "c2", false)!!.hash)
-        assertTrue(a != EventCopies.copyOf(source.copy(title = "Nuoto"), "c1", false)!!.hash)
-    }
-
-    @Test
-    fun copyRulesUseProjectThenCategoryThenGlobalFallback() {
-        val classified = source.copy(projectIds = setOf("project"), categoryIds = setOf("task", "project-category"))
-        val categoryRules = mapOf("task" to true, "project-category" to false)
-
-        assertTrue(CopyRulePreferences().shouldCopy(classified))
-        assertTrue(
-            CopyRulePreferences(
-                categories = categoryRules,
-                projects = mapOf("project" to true),
-            ).shouldCopy(classified),
-        )
-        assertFalse(CopyRulePreferences(categories = categoryRules).shouldCopy(classified))
-        assertFalse(
-            CopyRulePreferences(projects = mapOf("included-project" to true, "excluded-project" to false))
-                .shouldCopy(classified.copy(projectIds = setOf("included-project", "excluded-project"))),
-        )
-        assertFalse(
-            CopyRulePreferences(
-                categories = mapOf("task" to true),
-                projects = mapOf("project" to false),
-            ).shouldCopy(classified),
-        )
-        assertFalse(CopyRulePreferences().shouldCopy(classified.copy(projectIds = emptySet()), fallback = false))
-        assertEquals(
-            categoryRules,
-            CopyRulePreferences.decode(CopyRulePreferences(categories = categoryRules).encode()).categories,
-        )
-    }
-}
-
-class CopyElectionTest {
-    private fun device(id: String, ready: Boolean = true, seenAt: Long = 1_000, createdAt: Long = 0) =
-        CopyDevice(id, ready, seenAt, createdAt)
-
-    @Test
-    fun primaryFirstThenTheSparesInOrder() {
-        val devices = listOf(device("a"), device("b"), device("c", createdAt = 5), device("d", createdAt = 1))
-        assertEquals("b", CopyElection.copier(listOf("b", "a"), devices, 1_000, 100))
-        assertEquals(
-            "a",
-            CopyElection.copier(
-                listOf("b", "a"),
-                devices.map {
-                    if (it.id ==
-                        "b"
-                    ) {
-                        it.copy(seenAt = 0)
-                    } else {
-                        it
-                    }
-                },
-                1_000,
-                100,
-            ),
-        )
-        assertEquals("d", CopyElection.copier(emptyList(), devices.filter { it.id in setOf("c", "d") }, 1_000, 100))
-        assertNull(CopyElection.copier(listOf("a"), listOf(device("a", ready = false)), 1_000, 100))
-    }
 }
