@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.close
 import it.matteopinna.myroutines.feature.calendar.resources.delete
+import it.matteopinna.myroutines.feature.calendar.resources.google_following_note
 import it.matteopinna.myroutines.feature.calendar.resources.google_series_mixed
 import it.matteopinna.myroutines.feature.calendar.resources.save
 import it.matteopinna.myroutines.feature.calendar.resources.scope_edit_title
@@ -119,6 +120,7 @@ internal fun GoogleEditorDialogs(
             onDismiss = { questions.choosing = null },
             scopes = scopes,
             noChoice = stringResource(Res.string.google_series_mixed),
+            followingNote = stringResource(Res.string.google_following_note),
         ) { chosen ->
             questions.choosing = null
             onScope(chosen)

@@ -1,6 +1,8 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-12-05. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-12-06. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+
+**Posticipate** (Matteo, 2026-12-06): le prove manuali si fanno alla fine dello sviluppo. Le PR non le aspettano.
 
 Segna una prova solo dopo averla eseguita (`[x]` ok, `[!]` problema) e annota sotto dispositivo, versione e risultato. Le caselle vuote indicano che l'esito non è registrato qui.
 
@@ -308,6 +310,8 @@ Per dispositivo; prova su **A firmato** e su **W**.
 - [ ] 22f: cambia gli orari e salva per Tutti; le occorrenze mantengono il proprio giorno, incluse quelle modificate a parte. Cambiando "tutto il giorno" è offerto solo Solo questo.
 - [ ] 22g: cambia la ripetizione di una serie settimanale aggiungendo un giorno e impostando Fino a una data; Google conserva le date escluse. Le regole create con "Dopo N volte" restano modificabili da Google Calendar.
 - [ ] 22h: da un'occorrenza sposta la data di un giorno e salva per Tutti; controlla che si spostino anche il primo giorno, i giorni settimanali, Fino a e le date escluse/incluse della stessa quantità. Prova anche una serie tutto il giorno e una regola non riconosciuta, che resta da modificare da Google Calendar.
+
+- [ ] Questo e i successivi (calendario di prova): da un'occorrenza in mezzo cambia titolo e orario; su Google la vecchia serie finisce prima e la nuova parte da lì, una volta eliminata più avanti resta eliminata. Ripeti con una serie "Dopo N volte" (il totale resta N), una di tutto il giorno, la prima occorrenza (come Tutti) e una con un invitato di prova.
 
 ### Copia su Google (22e)
 - [ ] Scegli calendario in Copia su Google; evento settimanale con un giorno tolto → su Google ripetizione e giorno escluso corretti, niente promemoria Google, nessun doppione nell'app.

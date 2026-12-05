@@ -136,9 +136,9 @@ internal class SqlGoogleEventRepository(
         }
     }
 
-    override suspend fun updateSeries(id: String, event: CalendarEvent): Outcome<Unit> {
+    override suspend fun updateSeries(id: String, event: CalendarEvent, following: Boolean): Outcome<Unit> {
         event.validate()?.let { return Outcome.Failure(it) }
-        return database.write(dispatchers) { series.update(id, event) }
+        return database.write(dispatchers) { series.update(id, event, following) }
     }
 
     override suspend fun delete(id: String): Outcome<Unit> =

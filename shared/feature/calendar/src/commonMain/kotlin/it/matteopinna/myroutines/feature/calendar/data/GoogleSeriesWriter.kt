@@ -16,7 +16,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** Step 22g: changes to a whole Google series, shown at once on the cached occurrences (ADR 0008). */
+/** Step 22g: changes to a Google series, whole or from one occurrence on, shown at once on the cache (ADR 0008). */
 internal class GoogleSeriesWriter(
     private val database: MyRoutinesDatabase,
     private val rules: GoogleSeriesRules,
@@ -24,13 +24,29 @@ internal class GoogleSeriesWriter(
 ) {
     private val queries get() = database.googleCalendarQueries
 
-    /** Writes [event] on the series of the occurrence [id], inside the caller's transaction. */
-    fun update(id: String, event: CalendarEvent) {
+    /**
+     * Writes [event] on the series of the occurrence [id], inside the caller's transaction; with [following] only
+     * on that occurrence and the later ones.
+     */
+    fun update(id: String, event: CalendarEvent, following: Boolean) {
         val row = queries.selectGoogleEvent(id).executeAsOneOrNull() ?: throw missingGoogleEvent(id)
         val series = row.recurring_id ?: throw missingGoogleEvent(id)
         val now = clock.now().toEpochMilliseconds()
-        queries.updateSeriesLocal(event.title, event.notes, event.location, id, now, row.calendar_id, series)
-        updateRule(row, event)
+        if (following) {
+            queries.updateFollowingLocal(
+                event.title,
+                event.notes,
+                event.location,
+                id,
+                now,
+                row.calendar_id,
+                series,
+                row.start_at,
+            )
+        } else {
+            queries.updateSeriesLocal(event.title, event.notes, event.location, id, now, row.calendar_id, series)
+        }
+        updateRule(row, event, following)
         val fields = event.toGoogleFields(row.time_zone ?: event.timeZone.id)
         val duration = fields.endAt - fields.startAt
         if (!moved(row, fields)) return
@@ -50,7 +66,12 @@ internal class GoogleSeriesWriter(
             } else {
                 null
             }
-        queries.selectSeriesOccurrences(row.calendar_id, series, id).executeAsList().forEach { occurrence ->
+        val others =
+            queries
+                .selectSeriesOccurrences(row.calendar_id, series, id)
+                .executeAsList()
+                .filter { !following || it.start_at > row.start_at }
+        others.forEach { occurrence ->
             val startDate = occurrence.start_date
             if (startDate != null) {
                 shiftAllDay(occurrence.id, startDate, occurrence.end_date, shiftDays)
@@ -103,16 +124,17 @@ internal class GoogleSeriesWriter(
     }
 
     /**
-     * Step 22g: a new rule for the whole series travels with this occurrence, the other cached occurrences show it
-     * at once. A rule the app cannot show stays as Google has it.
+     * Step 22g: a new rule for the series travels with this occurrence; for the whole series the other cached
+     * occurrences show it at once, after a split the next download brings it. A rule the app cannot show stays as
+     * Google has it.
      */
-    private fun updateRule(row: SelectGoogleEvent, event: CalendarEvent) {
+    private fun updateRule(row: SelectGoogleEvent, event: CalendarEvent, following: Boolean) {
         val series = row.recurring_id ?: return
         val stored =
             rules.read(series, row.pending_rule ?: row.series_rule, row.start_date, row.start_at, row.time_zone)
         if (stored == null || !event.recurrence.repeats || event.recurrence == stored) return
         val rule = GoogleRule.format(event.recurrence, allDay = row.start_date != null, rules.zone(row.time_zone))
         queries.setPendingRule(rule, row.id)
-        queries.showSeriesRuleLocal(rule, row.calendar_id, series)
+        if (!following) queries.showSeriesRuleLocal(rule, row.calendar_id, series)
     }
 }

@@ -14,6 +14,7 @@ internal class GooglePush(
     private val zones: ZoneProvider,
     private val cache: GoogleEventCache,
     private val series: GoogleSeriesPush,
+    private val split: GoogleSeriesSplit,
 ) {
     private val queries get() = database.googleCalendarQueries
 
@@ -105,10 +106,12 @@ internal class GooglePush(
 
     private suspend fun patch(row: SelectGooglePending, googleId: String): PushResult {
         val notify = row.guests > 0
-        val seriesId = row.recurring_id?.takeIf { row.series == 1L }
+        val seriesId = row.recurring_id?.takeIf { row.series != 0L }
         return try {
             val patched =
-                if (seriesId != null) {
+                if (seriesId != null && row.series == SERIES_FOLLOWING) {
+                    split.patch(row, seriesId, notify)
+                } else if (seriesId != null) {
                     series.patch(row, seriesId, notify)
                 } else {
                     api.patch(
@@ -149,5 +152,8 @@ internal class GooglePush(
 
     private companion object {
         val PUSH_ROLES = setOf("owner", "writer")
+
+        /** google_event.series: 1 the whole series, 2 this occurrence and the following ones. */
+        const val SERIES_FOLLOWING = 2L
     }
 }

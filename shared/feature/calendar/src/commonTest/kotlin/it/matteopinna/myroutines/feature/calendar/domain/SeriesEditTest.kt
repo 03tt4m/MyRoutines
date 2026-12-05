@@ -24,17 +24,17 @@ class SeriesEditTest {
         seriesEditScopes(original, edited, ruleKnown)
 
     @Test
-    fun aNewTitleOrTimeMayGoToThisEventOrToAll() {
+    fun aNewTitleOrTimeMayGoToAnyScope() {
         val edited = original.copy(title = "Altro", startTime = LocalTime(8, 0))
 
-        assertEquals(listOf(EditScope.THIS, EditScope.ALL), scopes(edited))
+        assertEquals(listOf(EditScope.THIS, EditScope.FOLLOWING, EditScope.ALL), scopes(edited))
     }
 
     @Test
-    fun aNewRuleGoesToAllOnly() {
+    fun aNewRuleCannotGoToOneEventOnly() {
         val edited = original.copy(recurrence = Recurrence(Frequency.DAILY))
 
-        assertEquals(listOf(EditScope.ALL), scopes(edited))
+        assertEquals(listOf(EditScope.FOLLOWING, EditScope.ALL), scopes(edited))
     }
 
     @Test
@@ -45,7 +45,7 @@ class SeriesEditTest {
     }
 
     @Test
-    fun aNewRuleTogetherWithAllDayFitsNeitherChoice() {
+    fun aNewRuleTogetherWithAllDayFitsNoChoice() {
         val edited = original.withAllDay(true).copy(recurrence = Recurrence(Frequency.DAILY))
 
         assertEquals(emptyList(), scopes(edited))

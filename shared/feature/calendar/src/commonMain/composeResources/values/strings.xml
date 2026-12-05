@@ -40,6 +40,7 @@
     <string name="google_masked">I dettagli sono nascosti dalle impostazioni di questo calendario.</string>
     <string name="google_series_save_hint">Al salvataggio scegli se cambiare solo questo evento o tutti. Una nuova ripetizione vale per tutti; cambiare "tutto il giorno" vale solo per questo.</string>
     <string name="google_series_mixed">Ripetizione e "tutto il giorno" (o il giorno di una serie con una regola che l'app non riconosce) non si possono cambiare insieme. Annulla una delle due modifiche.</string>
+    <string name="google_following_note">Con Questo e i successivi, le modifiche fatte a singole volte successive si perdono. Le volte eliminate restano eliminate.</string>
     <string name="google_series_rule_google">Questa ripetizione usa una regola che l'app non riesce a rappresentare. Cambiala da Google Calendar.</string>
     <string name="google_open">Apri in Google Calendar</string>
     <string name="google_copy_to_app">Copia in MyRoutines</string>
