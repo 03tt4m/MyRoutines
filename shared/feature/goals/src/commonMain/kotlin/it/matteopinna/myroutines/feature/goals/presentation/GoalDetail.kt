@@ -23,11 +23,8 @@ import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.GoalState
-import it.matteopinna.myroutines.feature.goals.domain.GoalWidget
 import it.matteopinna.myroutines.feature.goals.domain.Proposal
 import it.matteopinna.myroutines.feature.goals.resources.Res
-import it.matteopinna.myroutines.feature.goals.resources.action_abandon
-import it.matteopinna.myroutines.feature.goals.resources.action_archive
 import it.matteopinna.myroutines.feature.goals.resources.event_reason
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -91,151 +88,12 @@ fun GoalDetail(
             }
         })
         dashboard.visibleFor(goal.kind).forEach { widget ->
-            when (widget) {
-                GoalWidget.SUBGOALS -> {
-                    SubgoalsSection(status, today, onOpenGoal)
-                }
-
-                GoalWidget.FORECAST -> {
-                    ForecastSection(status, today)
-                }
-
-                GoalWidget.TREND -> {
-                    TrendSection(status)
-                }
-
-                GoalWidget.PERIODS -> {
-                    PeriodsSection(status, today)
-                }
-
-                GoalWidget.MILESTONES -> {
-                    MilestonesSection(
-                        status = status,
-                        today = today,
-                        onAdd = { dialog = DetailDialog.AddMilestone },
-                        onToggle = { viewModel.toggleMilestone(it.milestone) },
-                        onDelete = { viewModel.deleteMilestone(it.milestone) },
-                    )
-                }
-
-                GoalWidget.LINKS -> {
-                    LinksSection(links, onAdd = { dialog = DetailDialog.AddLink }, onRemove = viewModel::removeLink)
-                }
-
-                GoalWidget.ENTRIES -> {
-                    EntriesSection(
-                        status,
-                        today,
-                        onAdd = { dialog = DetailDialog.AddEntry },
-                        onDelete = viewModel::deleteEntry,
-                    )
-                }
-
-                GoalWidget.EVENTS -> {
-                    EventsSection(goal, history, today)
-                }
-
-                GoalWidget.NOTES -> {
-                    NotesSection(goal)
-                }
-            }
+            GoalWidgetSection(widget, status, links, history, viewModel, onOpenGoal, onDialog = { dialog = it })
         }
         Spacer(Modifier.height(48.dp))
     }
 
-    when (val open = dialog) {
-        null -> {
-            Unit
-        }
-
-        is DetailDialog.StateReason -> {
-            ReasonDialog(
-                title =
-                    stringResource(
-                        if (open.state == GoalState.ABANDONED) Res.string.action_abandon else Res.string.action_archive,
-                    ),
-                onDismiss = { dialog = null },
-                onConfirm = { reason ->
-                    dialog = null
-                    viewModel.setState(open.state, reason)
-                },
-            )
-        }
-
-        is DetailDialog.Lower -> {
-            ProposalDialog(
-                lower = formatAmount(goal.kind, goal.unit, open.to),
-                onDismiss = { dialog = null },
-                onConfirm = { reason ->
-                    dialog = null
-                    viewModel.lowerTarget(open.to, reason)
-                },
-            )
-        }
-
-        is DetailDialog.Move -> {
-            ProposalDialog(
-                move = dateLabel(open.to, today),
-                onDismiss = { dialog = null },
-                onConfirm = { reason ->
-                    dialog = null
-                    viewModel.moveDeadline(open.to, reason)
-                },
-            )
-        }
-
-        DetailDialog.Delete -> {
-            DeleteDialog(onDismiss = { dialog = null }, onConfirm = {
-                dialog = null
-                viewModel.delete(onClose)
-            })
-        }
-
-        DetailDialog.AddLink -> {
-            LinkDialog(
-                options =
-                    options.filter { option ->
-                        links.none { it.type == option.type && it.targetId == option.id }
-                    },
-                onDismiss = { dialog = null },
-                onPick = { option ->
-                    dialog = null
-                    viewModel.addLink(option.type, option.id)
-                },
-            )
-        }
-
-        DetailDialog.AddMilestone -> {
-            MilestoneDialog(
-                goal = goal,
-                today = today,
-                onDismiss = { dialog = null },
-                onConfirm = { title, threshold, due ->
-                    dialog = null
-                    viewModel.addMilestone(title, threshold, due)
-                },
-            )
-        }
-
-        DetailDialog.Customize -> {
-            DashboardDialog(
-                dashboard = dashboard,
-                kind = goal.kind,
-                isOverride = isOverride,
-                onChange = viewModel::setDashboard,
-                onApplyToAll = { viewModel.applyDashboardToAll(dashboard) },
-                onReset = viewModel::resetDashboard,
-                onDismiss = { dialog = null },
-            )
-        }
-
-        DetailDialog.AddEntry -> {
-            EntryDialog(
-                goal = goal,
-                today = today,
-                onDismiss = { dialog = null },
-                onConfirm = { day, amount, note -> if (viewModel.addEntry(day, amount, note)) dialog = null },
-            )
-        }
+    dialog?.let { open ->
+        GoalDetailDialog(open, status, links, options, dashboard, isOverride, viewModel, onClose) { dialog = null }
     }
 }

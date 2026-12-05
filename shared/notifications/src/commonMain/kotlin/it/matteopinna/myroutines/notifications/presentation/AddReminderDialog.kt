@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -27,8 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
 import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
@@ -40,22 +36,16 @@ import it.matteopinna.myroutines.notifications.domain.timeOfDay
 import it.matteopinna.myroutines.notifications.resources.Res
 import it.matteopinna.myroutines.notifications.resources.add
 import it.matteopinna.myroutines.notifications.resources.cancel
-import it.matteopinna.myroutines.notifications.resources.reminder_amount
 import it.matteopinna.myroutines.notifications.resources.reminder_at
 import it.matteopinna.myroutines.notifications.resources.reminder_custom
-import it.matteopinna.myroutines.notifications.resources.reminder_days_before
 import it.matteopinna.myroutines.notifications.resources.reminder_dialog_title
 import it.matteopinna.myroutines.notifications.resources.reminder_important
 import it.matteopinna.myroutines.notifications.resources.reminder_important_hint
 import it.matteopinna.myroutines.notifications.resources.reminder_time
-import it.matteopinna.myroutines.notifications.resources.reminder_unit_days
-import it.matteopinna.myroutines.notifications.resources.reminder_unit_hours
-import it.matteopinna.myroutines.notifications.resources.reminder_unit_minutes
 import org.jetbrains.compose.resources.stringResource
 
 private val TIMED_PRESETS = listOf(0, 5, 10, 15, 30, 60, 120, MINUTES_PER_DAY)
 private val DAY_PRESETS = listOf(0, 1, 2, 7)
-private val UNITS = listOf(1, 60, MINUTES_PER_DAY)
 private const val CUSTOM = -1
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -127,39 +117,14 @@ internal fun AddReminderDialog(
                     )
                 }
                 if (preset == CUSTOM) {
-                    OutlinedTextField(
-                        value = amount,
-                        onValueChange = { text -> amount = text.filter(Char::isDigit).take(4) },
-                        label = {
-                            Text(
-                                stringResource(
-                                    if (isTimed) Res.string.reminder_amount else Res.string.reminder_days_before,
-                                ),
-                            )
-                        },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        isError = amount.isNotEmpty() && offset == null,
-                        modifier = Modifier.fillMaxWidth(),
+                    CustomOffsetFields(
+                        isTimed = isTimed,
+                        amount = amount,
+                        onAmount = { amount = it },
+                        unit = unit,
+                        onUnit = { unit = it },
+                        invalid = amount.isNotEmpty() && offset == null,
                     )
-                    if (isTimed) {
-                        val labels =
-                            listOf(
-                                stringResource(Res.string.reminder_unit_minutes),
-                                stringResource(Res.string.reminder_unit_hours),
-                                stringResource(Res.string.reminder_unit_days),
-                            )
-                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                            UNITS.forEachIndexed { index, value ->
-                                SegmentedButton(
-                                    selected = unit == value,
-                                    onClick = { unit = value },
-                                    shape = SegmentedButtonDefaults.itemShape(index, UNITS.size),
-                                    label = { Text(labels[index]) },
-                                )
-                            }
-                        }
-                    }
                 }
                 if (!isTimed) {
                     TextButton(onClick = { pickingTime = true }) {

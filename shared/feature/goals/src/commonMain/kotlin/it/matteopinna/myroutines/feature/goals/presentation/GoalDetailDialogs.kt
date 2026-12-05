@@ -1,0 +1,120 @@
+package it.matteopinna.myroutines.feature.goals.presentation
+
+import androidx.compose.runtime.Composable
+import it.matteopinna.myroutines.feature.goals.domain.GoalDashboard
+import it.matteopinna.myroutines.feature.goals.domain.GoalLink
+import it.matteopinna.myroutines.feature.goals.domain.GoalState
+import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
+import it.matteopinna.myroutines.feature.goals.domain.LinkOption
+import it.matteopinna.myroutines.feature.goals.resources.Res
+import it.matteopinna.myroutines.feature.goals.resources.action_abandon
+import it.matteopinna.myroutines.feature.goals.resources.action_archive
+import org.jetbrains.compose.resources.stringResource
+
+/** The dialog the goal page is showing. */
+@Composable
+internal fun GoalDetailDialog(
+    open: DetailDialog,
+    status: GoalStatus,
+    links: List<GoalLink>,
+    options: List<LinkOption>,
+    dashboard: GoalDashboard,
+    isOverride: Boolean,
+    viewModel: GoalDetailViewModel,
+    onClose: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val goal = status.goal
+    val today = viewModel.today
+    when (open) {
+        is DetailDialog.StateReason -> {
+            ReasonDialog(
+                title =
+                    stringResource(
+                        if (open.state == GoalState.ABANDONED) Res.string.action_abandon else Res.string.action_archive,
+                    ),
+                onDismiss = onDismiss,
+                onConfirm = { reason ->
+                    onDismiss()
+                    viewModel.setState(open.state, reason)
+                },
+            )
+        }
+
+        is DetailDialog.Lower -> {
+            ProposalDialog(
+                lower = formatAmount(goal.kind, goal.unit, open.to),
+                onDismiss = onDismiss,
+                onConfirm = { reason ->
+                    onDismiss()
+                    viewModel.lowerTarget(open.to, reason)
+                },
+            )
+        }
+
+        is DetailDialog.Move -> {
+            ProposalDialog(
+                move = dateLabel(open.to, today),
+                onDismiss = onDismiss,
+                onConfirm = { reason ->
+                    onDismiss()
+                    viewModel.moveDeadline(open.to, reason)
+                },
+            )
+        }
+
+        DetailDialog.Delete -> {
+            DeleteDialog(onDismiss = onDismiss, onConfirm = {
+                onDismiss()
+                viewModel.delete(onClose)
+            })
+        }
+
+        DetailDialog.AddLink -> {
+            LinkDialog(
+                options =
+                    options.filter { option ->
+                        links.none { it.type == option.type && it.targetId == option.id }
+                    },
+                onDismiss = onDismiss,
+                onPick = { option ->
+                    onDismiss()
+                    viewModel.addLink(option.type, option.id)
+                },
+            )
+        }
+
+        DetailDialog.AddMilestone -> {
+            MilestoneDialog(
+                goal = goal,
+                today = today,
+                onDismiss = onDismiss,
+                onConfirm = { title, threshold, due ->
+                    onDismiss()
+                    viewModel.addMilestone(title, threshold, due)
+                },
+            )
+        }
+
+        DetailDialog.Customize -> {
+            DashboardDialog(
+                dashboard = dashboard,
+                kind = goal.kind,
+                isOverride = isOverride,
+                onChange = viewModel::setDashboard,
+                onApplyToAll = { viewModel.applyDashboardToAll(dashboard) },
+                onReset = viewModel::resetDashboard,
+                onDismiss = onDismiss,
+            )
+        }
+
+        DetailDialog.AddEntry -> {
+            EntryDialog(
+                goal = goal,
+                today = today,
+                onDismiss = onDismiss,
+                onConfirm = { day, amount, note -> if (viewModel.addEntry(day, amount, note)) onDismiss() },
+            )
+        }
+    }
+}

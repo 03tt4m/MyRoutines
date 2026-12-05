@@ -6,7 +6,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
-import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
@@ -15,27 +14,19 @@ import kotlinx.datetime.toLocalDateTime
  * COUNT, monthly ordinal weekdays and one monthly BYSETPOS. Unsupported combinations remain read only.
  */
 object GoogleRule {
+    /** The RRULE line for [recurrence]. A timed series ends with the last second of its UNTIL day in [zone]. */
+    fun format(
+        recurrence: Recurrence,
+        allDay: Boolean,
+        zone: TimeZone,
+    ): String = formatGoogleRule(recurrence, allDay, zone)
+
     /**
      * [rule] holds the series' RRULE lines; [occurrence] is the day of the occurrence being edited (a monthly or
      * yearly rule on a fixed day must fall on it) and [zone] the series' zone, for an UNTIL in UTC.
      */
     fun parse(rule: String?, occurrence: LocalDate, zone: TimeZone): Recurrence? {
-        val line =
-            rule
-                ?.lines()
-                ?.filter { it.isNotBlank() }
-                ?.singleOrNull()
-                ?.trim() ?: return null
-        if (!line.startsWith(PREFIX, ignoreCase = true)) return null
-        val parts =
-            line
-                .substring(PREFIX.length)
-                .split(';')
-                .filter { it.isNotBlank() }
-                .map { it.split('=', limit = 2) }
-        if (parts.any { it.size != 2 }) return null
-        val values = parts.associate { (key, value) -> key.uppercase() to value.uppercase() }
-        if (values.size != parts.size || values.keys.any { it !in KNOWN }) return null
+        val values = ruleValues(rule) ?: return null
         val frequency = FREQUENCIES[values["FREQ"]] ?: return null
         val interval = values["INTERVAL"]?.let { it.toIntOrNull() ?: return null } ?: 1
         if (interval !in 1..Recurrence.MAX_INTERVAL) return null
@@ -85,33 +76,26 @@ object GoogleRule {
         )
     }
 
-    /** The RRULE line for [recurrence]. A timed series ends with the last second of its UNTIL day in [zone]. */
-    fun format(recurrence: Recurrence, allDay: Boolean, zone: TimeZone): String =
-        buildString {
-            append(PREFIX).append("FREQ=").append(recurrence.frequency.name)
-            if (recurrence.interval > 1) append(";INTERVAL=").append(recurrence.interval)
-            if (recurrence.frequency == Frequency.WEEKLY && recurrence.days.isNotEmpty()) {
-                append(";BYDAY=")
-                append(recurrence.days.sortedBy { it.ordinal }.joinToString(",") { CODES.getValue(it) })
-            }
-            if (recurrence.frequency == Frequency.MONTHLY && recurrence.weekdayOrdinal != null) {
-                append(";BYDAY=").append(recurrence.weekdayOrdinal).append(CODES.getValue(recurrence.days.single()))
-            } else if (recurrence.frequency == Frequency.MONTHLY && recurrence.bySetPosition != null) {
-                append(";BYDAY=")
-                append(recurrence.days.sortedBy { it.ordinal }.joinToString(",") { CODES.getValue(it) })
-                append(";BYSETPOS=").append(recurrence.bySetPosition)
-            }
-            recurrence.count?.let { append(";COUNT=").append(it) }
-            recurrence.until?.takeIf { recurrence.count == null }?.let { until ->
-                append(";UNTIL=")
-                if (allDay) {
-                    append(until.compact())
-                } else {
-                    val utc = LocalDateTime(until, LAST_SECOND).toInstant(zone).toLocalDateTime(TimeZone.UTC)
-                    append(utc.date.compact()).append('T').append(utc.time.compact()).append('Z')
-                }
-            }
-        }
+    /** The parts of the single RRULE line as key to value, or null when the editor cannot read them. */
+    private fun ruleValues(rule: String?): Map<String, String>? {
+        val line =
+            rule
+                ?.lines()
+                ?.filter { it.isNotBlank() }
+                ?.singleOrNull()
+                ?.trim() ?: return null
+        if (!line.startsWith(PREFIX, ignoreCase = true)) return null
+        val parts =
+            line
+                .substring(PREFIX.length)
+                .split(';')
+                .filter { it.isNotBlank() }
+                .map { it.split('=', limit = 2) }
+        if (parts.any { it.size != 2 }) return null
+        val values = parts.associate { (key, value) -> key.uppercase() to value.uppercase() }
+        if (values.size != parts.size || values.keys.any { it !in KNOWN }) return null
+        return values
+    }
 
     private data class ByDay(
         val days: Set<DayOfWeek>,
@@ -135,33 +119,6 @@ object GoogleRule {
         if (ordinal != null && parsed.size != 1) return null
         val days = parsed.map { it.first }.toSet().takeIf { it.isNotEmpty() } ?: return null
         return ByDay(days, ordinal)
-    }
-
-    private fun isOrdinalWeekday(day: LocalDate, ordinal: Int): Boolean {
-        val week = (day.day - 1) / 7 + 1
-        if (ordinal > 0) return week == ordinal
-        val first = LocalDate(day.year, day.month, 1)
-        val nextMonth = first.plus(1, kotlinx.datetime.DateTimeUnit.MONTH)
-        val weekdaysInMonth =
-            generateSequence(first) { it.plus(1, kotlinx.datetime.DateTimeUnit.DAY) }
-                .takeWhile { it < nextMonth }
-                .filter { it.dayOfWeek == day.dayOfWeek }
-                .toList()
-        val expected = weekdaysInMonth.size + ordinal + 1
-        return weekdaysInMonth.getOrNull(expected - 1) == day
-    }
-
-    private fun isSetPositionDay(day: LocalDate, days: Set<DayOfWeek>, position: Int): Boolean {
-        if (day.dayOfWeek !in days) return false
-        val first = LocalDate(day.year, day.month, 1)
-        val nextMonth = first.plus(1, kotlinx.datetime.DateTimeUnit.MONTH)
-        val matches =
-            generateSequence(first) { it.plus(1, kotlinx.datetime.DateTimeUnit.DAY) }
-                .takeWhile { it < nextMonth }
-                .filter { it.dayOfWeek in days }
-                .toList()
-        val index = if (position > 0) position - 1 else matches.lastIndex + position + 1
-        return matches.getOrNull(index) == day
     }
 
     /** A monthly or yearly rule on a fixed day is the same as one on the series' own day, if that is the day. */
@@ -203,15 +160,6 @@ object GoogleRule {
         }.getOrNull()
     }
 
-    private fun LocalDate.compact(): String = toString().replace("-", "")
-
-    private fun LocalTime.compact(): String =
-        listOf(hour, minute, second).joinToString("") { it.toString().padStart(2, '0') }
-
-    private const val PREFIX = "RRULE:"
-    private const val DATE_LENGTH = 8
-    private const val TIME_LENGTH = 6
-    private val LAST_SECOND = LocalTime(23, 59, 59)
     private val KNOWN =
         setOf("FREQ", "INTERVAL", "BYDAY", "UNTIL", "COUNT", "BYSETPOS", "BYMONTHDAY", "BYMONTH", "WKST")
     private val FREQUENCIES =
@@ -221,7 +169,7 @@ object GoogleRule {
             "MONTHLY" to Frequency.MONTHLY,
             "YEARLY" to Frequency.YEARLY,
         )
-    private val CODES =
+    internal val CODES =
         mapOf(
             DayOfWeek.MONDAY to "MO",
             DayOfWeek.TUESDAY to "TU",
@@ -232,4 +180,8 @@ object GoogleRule {
             DayOfWeek.SUNDAY to "SU",
         )
     private val DAYS = CODES.entries.associate { (day, code) -> code to day }
+
+    internal const val PREFIX = "RRULE:"
+    private const val DATE_LENGTH = 8
+    private const val TIME_LENGTH = 6
 }
