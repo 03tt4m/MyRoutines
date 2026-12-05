@@ -1,0 +1,39 @@
+package it.matteopinna.myroutines.sync.tasks
+
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.Task
+
+/** Sends to Google the open tasks without duration that are not there yet (ADR 0016), parents first. */
+internal class TasksUpload(
+    private val database: MyRoutinesDatabase,
+    private val api: GoogleTasksApi,
+    private val store: GoogleTaskStore,
+) {
+    suspend fun run(present: Set<String>, tally: TasksTally) {
+        val bindings = store.bindings()
+        database.taskQueries.selectWithoutDuration().executeAsList().forEach { task ->
+            if (store.link(task.id) != null) return@forEach
+            val place = placeOf(task, bindings, present) ?: return@forEach
+            val fields = task.snapshot()
+            val created = api.insert(place.listId, fields, place.parentGoogleId)
+            store.saveLink(task.id, place.listId, created.id, fields)
+            tally.sent++
+        }
+    }
+
+    private data class Place(
+        val listId: String,
+        val parentGoogleId: String?,
+    )
+
+    private fun placeOf(task: Task, bindings: List<ListBinding>, present: Set<String>): Place? {
+        val parentId =
+            task.parent_id
+                ?: return chooseList(bindings, present, task.project_id, task.category_id)?.let { Place(it, null) }
+        val parent = database.taskQueries.selectById(parentId).executeAsOneOrNull() ?: return null
+        if (parent.parent_id != null || parent.deleted_at != null || parent.hasDuration()) return null
+        val link = store.link(parentId) ?: return null
+        val usable = bindings.any { it.listId == link.list_id && it.enabled } && link.list_id in present
+        return if (usable) Place(link.list_id, link.google_id) else null
+    }
+}

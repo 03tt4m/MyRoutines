@@ -189,6 +189,8 @@ internal class SqliteTables(
                 "google_calendar",
                 "google_event",
                 "google_event_import",
+                "google_task_list",
+                "google_task_pending",
             )
 
         fun quote(identifier: String): String = "\"" + identifier.replace("\"", "\"\"") + "\""

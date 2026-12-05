@@ -48,6 +48,8 @@ import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.presentation.CalendarAccountViewModel
 import it.matteopinna.myroutines.sync.presentation.GoogleCopyViewModel
 import it.matteopinna.myroutines.sync.presentation.SyncViewModel
+import it.matteopinna.myroutines.sync.presentation.TasksAccountViewModel
+import it.matteopinna.myroutines.sync.tasks.TasksCoordinator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -118,6 +120,7 @@ class KoinGraphTest {
             listOf(
                 SettingsSection.CALENDAR to 0,
                 SettingsSection.CALENDAR to 1,
+                SettingsSection.GOOGLE_TASKS to 0,
                 SettingsSection.TASKS to 0,
                 SettingsSection.PLANNER to 0,
                 SettingsSection.REMINDERS to 0,
@@ -167,6 +170,8 @@ class KoinGraphTest {
                 SyncViewModel::class,
                 CalendarAccountViewModel::class,
                 GoogleCopyViewModel::class,
+                TasksCoordinator::class,
+                TasksAccountViewModel::class,
             )
     }
 }

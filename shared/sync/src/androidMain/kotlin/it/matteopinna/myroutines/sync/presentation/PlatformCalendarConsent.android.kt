@@ -21,6 +21,8 @@ import it.matteopinna.myroutines.sync.calendar.authorize
 import it.matteopinna.myroutines.sync.drive.DRIVE_SCOPES
 import it.matteopinna.myroutines.sync.drive.DriveConsent
 import it.matteopinna.myroutines.sync.remote.CloudException
+import it.matteopinna.myroutines.sync.tasks.TASKS_SCOPES
+import it.matteopinna.myroutines.sync.tasks.TasksConsent
 import kotlinx.coroutines.CompletableDeferred
 
 @Composable
@@ -33,6 +35,12 @@ internal actual fun rememberCalendarConsent(): CalendarConsent {
 actual fun rememberDriveConsent(): DriveConsent {
     val grant = rememberGoogleConsent(DRIVE_SCOPES)
     return remember(grant) { DriveConsent { grant() } }
+}
+
+@Composable
+internal actual fun rememberTasksConsent(): TasksConsent {
+    val grant = rememberGoogleConsent(TASKS_SCOPES)
+    return remember(grant) { TasksConsent { grant() } }
 }
 
 /** Play services consent for [scopes]: nothing is shown when they are already granted. */

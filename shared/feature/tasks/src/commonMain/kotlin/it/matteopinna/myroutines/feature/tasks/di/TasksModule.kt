@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.di
 
 import it.matteopinna.myroutines.core.task.DependencyBlocker
+import it.matteopinna.myroutines.core.task.ExternalTaskWriter
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.database.placeRepository
 import it.matteopinna.myroutines.database.standaloneChecklistRepository
@@ -13,6 +14,7 @@ import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.feature.tasks.data.SqlCustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyBlocker
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlExternalTaskWriter
 import it.matteopinna.myroutines.feature.tasks.data.SqlInboxRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlOverdueRepository
@@ -65,6 +67,7 @@ val tasksModule =
         single<ReminderCopier> { RepositoryReminderCopier(get()) }
         single { TaskFieldValuesProvider(get(), get()) }
         single { SqlTaskRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        single<ExternalTaskWriter> { SqlExternalTaskWriter(get(), get(), get(), get(), get(), get(), get()) }
         single<RecurrenceRepository> { SqlRecurrenceRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<DependencyRepository> { SqlDependencyRepository(get(), get(), get(), get(), get()) }
         single<DependencyBlocker> { SqlDependencyBlocker(get(), get(), get(), get()) }

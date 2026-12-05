@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.notifications.platform.desktopNotificationsModu
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.di.desktopSyncModule
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
+import it.matteopinna.myroutines.sync.tasks.TasksCoordinator
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
 
@@ -29,5 +30,6 @@ internal fun startServices(): Koin {
     koin.get<ReminderSupervisor>().start()
     koin.get<SyncCoordinator>().start()
     koin.get<CalendarCoordinator>().start()
+    koin.get<TasksCoordinator>().start()
     return koin
 }

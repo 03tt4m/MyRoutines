@@ -15,9 +15,11 @@ import it.matteopinna.myroutines.notifications.platform.AndroidNotificationsConf
 import it.matteopinna.myroutines.notifications.platform.androidNotificationsModule
 import it.matteopinna.myroutines.sync.background.CalendarScheduler
 import it.matteopinna.myroutines.sync.background.SyncScheduler
+import it.matteopinna.myroutines.sync.background.TasksScheduler
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.di.androidSyncModule
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
+import it.matteopinna.myroutines.sync.tasks.TasksCoordinator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -48,9 +50,11 @@ class MyRoutinesApplication : Application() {
         // Cloud sync runs while the process lives; local data never waits for it (ADR 0007).
         koin.get<SyncCoordinator>().start()
         koin.get<CalendarCoordinator>().start()
+        koin.get<TasksCoordinator>().start()
         // With the app closed WorkManager takes over: periodic pass and pending changes (ADR 0007, 0008).
         koin.get<SyncScheduler>().follow(appScope)
         koin.get<CalendarScheduler>().follow(appScope)
+        koin.get<TasksScheduler>().follow(appScope)
         // Widgets and dynamic shortcuts follow the database for as long as the process lives.
         koin.get<WidgetRefresher>().follow()
         koin.get<FocusShortcuts>().follow(appScope)

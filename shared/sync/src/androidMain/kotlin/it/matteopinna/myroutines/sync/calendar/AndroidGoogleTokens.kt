@@ -14,20 +14,22 @@ import com.google.android.gms.tasks.Task
 import it.matteopinna.myroutines.sync.auth.AppNotRegistered
 import it.matteopinna.myroutines.sync.drive.DriveTokens
 import it.matteopinna.myroutines.sync.remote.CloudException
+import it.matteopinna.myroutines.sync.tasks.TasksTokens
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
  * Google access on Android through Google Identity Services, for one set of [scopes] (Calendar, ADR 0008;
- * Drive, ADR 0015): once the user granted them, Play services hands out fresh access tokens without UI. No
+ * Drive, ADR 0015; Tasks, ADR 0016): once the user granted them, Play services hands out fresh access tokens without UI. No
  * refresh token is stored on the device.
  */
 internal class AndroidGoogleTokens(
     context: Context,
     private val scopes: List<String> = CALENDAR_SCOPES,
 ) : CalendarTokens,
-    DriveTokens {
+    DriveTokens,
+    TasksTokens {
     private val client: AuthorizationClient = Identity.getAuthorizationClient(context.applicationContext)
 
     override val available: Boolean = true

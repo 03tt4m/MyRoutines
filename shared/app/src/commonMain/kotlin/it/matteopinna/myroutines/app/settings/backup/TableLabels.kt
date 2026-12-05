@@ -37,6 +37,8 @@ internal object TableLabels {
             "quiet_period" to "Ore di silenzio",
             "notification_entry" to "Storico delle notifiche",
             "app_setting" to "Impostazioni",
+            "google_task_binding" to "Liste di Google Tasks",
+            "google_task_link" to "Collegamenti con Google Tasks",
             "purged_row" to "Elementi eliminati definitivamente",
         )
 

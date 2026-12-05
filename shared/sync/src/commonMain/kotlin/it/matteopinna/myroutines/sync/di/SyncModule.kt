@@ -43,6 +43,7 @@ import org.koin.dsl.module
  */
 val syncModule =
     module {
+        includes(tasksSyncModule)
         single { GoogleCalendarSettingsPage() } bind SettingsPage::class
         single { SyncConfig.fromBuild() }
         single { createHttpClient() }

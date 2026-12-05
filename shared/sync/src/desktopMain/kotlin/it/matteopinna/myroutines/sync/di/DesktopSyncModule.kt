@@ -6,9 +6,12 @@ import it.matteopinna.myroutines.sync.calendar.CalendarConsent
 import it.matteopinna.myroutines.sync.calendar.CalendarTokens
 import it.matteopinna.myroutines.sync.calendar.DesktopDriveTokens
 import it.matteopinna.myroutines.sync.calendar.DesktopGoogleTokens
+import it.matteopinna.myroutines.sync.calendar.DesktopTasksTokens
 import it.matteopinna.myroutines.sync.config.DeviceDescription
 import it.matteopinna.myroutines.sync.drive.DriveConsent
 import it.matteopinna.myroutines.sync.drive.DriveTokens
+import it.matteopinna.myroutines.sync.tasks.TasksConsent
+import it.matteopinna.myroutines.sync.tasks.TasksTokens
 import org.koin.dsl.binds
 import org.koin.dsl.module
 import java.io.File
@@ -23,6 +26,9 @@ fun desktopSyncModule(dataDirectory: File) =
         single {
             DesktopDriveTokens(get(), get(), DpapiSessionStore(File(dataDirectory, "drive.bin")), get())
         } binds arrayOf(DriveTokens::class, DriveConsent::class)
+        single {
+            DesktopTasksTokens(get(), get(), DpapiSessionStore(File(dataDirectory, "tasks.bin")), get())
+        } binds arrayOf(TasksTokens::class, TasksConsent::class)
         single {
             val name =
                 System.getenv("COMPUTERNAME")

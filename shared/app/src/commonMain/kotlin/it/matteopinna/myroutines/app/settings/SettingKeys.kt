@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.feature.goals.data.StoreGoalDashboard
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.sync.calendar.CopySettings
 import it.matteopinna.myroutines.sync.presentation.SyncKeys
+import it.matteopinna.myroutines.sync.tasks.TasksSettings
 
 /**
  * Every key the app writes to the settings store, with its scope. Sync will push only [shared];
@@ -59,6 +60,9 @@ internal object SettingKeys {
     /** Copy of internal events to Google Calendar (ADR 0008): one choice for every device of the account. */
     val googleCopy = CopySettings.keys.map { SettingDefinition(it, SettingScope.SHARED) }
 
+    /** Google Tasks (ADR 0016): one device talks to Google, chosen for the whole account. */
+    val googleTasks = TasksSettings.sharedKeys.map { SettingDefinition(it, SettingScope.SHARED) }
+
     val all =
         listOf(
             themeMode,
@@ -89,6 +93,6 @@ internal object SettingKeys {
             statisticsHidden,
             taskSavedViews,
             calendarConflictConfirmation,
-        ) + googleCopy
+        ) + googleCopy + googleTasks
     val shared = all.filter { it.scope == SettingScope.SHARED }
 }

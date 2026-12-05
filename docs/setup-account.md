@@ -165,7 +165,7 @@ Stesso progetto Google Cloud del punto 2. Console: console.cloud.google.com, sel
 
 ### 3.1 Abilitare l'API
 
-API e servizi, Libreria, "Google Calendar API", Abilita. Per il backup su Drive (ADR 0015) abilita allo stesso modo "Google Drive API".
+API e servizi, Libreria, "Google Calendar API", Abilita. Per il backup su Drive (ADR 0015) abilita allo stesso modo "Google Drive API", e per Google Tasks (ADR 0016) "Google Tasks API".
 
 ### 3.2 Schermata di consenso (Google Auth Platform)
 
@@ -180,6 +180,7 @@ Menu, Google Auth Platform (etichette da confermare: Branding, Audience, Data Ac
 | `https://www.googleapis.com/auth/calendar.calendarlist.readonly` | elenco dei calendari da scegliere (spec §8) |
 | `https://www.googleapis.com/auth/calendar.events` | leggere e scrivere eventi |
 | `openid`, `email`, `profile` | accesso all'account |
+| `https://www.googleapis.com/auth/tasks` | Google Tasks bidirezionale (ADR 0016) |
 | `https://www.googleapis.com/auth/drive.file` | backup su Google Drive: solo i file creati dall'app (ADR 0015); non è uno scope "sensitive" |
 
 Se in impostazioni scegli per un calendario solo lettura, l'app non scrive: lo scope resta quello. Una versione solo lettura (`calendar.events.readonly`) si può aggiungere dopo se vuoi un'app con permessi ridotti. L'app non chiede `calendar` (accesso totale). La console segna quali scope sono "sensitive": è normale per quelli di Calendar.
