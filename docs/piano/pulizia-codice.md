@@ -89,7 +89,7 @@ Fai le parti in ordine. Dentro una parte l'ordine è quello scritto.
 
 ## P1. Duplicazioni e piccole pulizie
 
-#### P1.1 Costanti di tempo e `minuteOfDay` in `core`
+#### P1.1 Costanti di tempo e `minuteOfDay` in `core` [x] (2026-12-05, Cline, #191)
 
 - **Obiettivo.** Una sola definizione di `MS_PER_MINUTE`, `MINUTES_PER_DAY` e di `LocalTime.minuteOfDay(): Int`.
 - **File.** Nuovo `shared/core/src/commonMain/kotlin/it/matteopinna/myroutines/core/time/TimeUnits.kt`. Modifiche in:
@@ -108,7 +108,7 @@ Fai le parti in ordine. Dentro una parte l'ordine è quello scritto.
 - **Fatto quando.** `grep -rn "fun LocalTime.minuteOfDay" shared --include=*.kt` mostra solo le copie lasciate di proposito (routines, calendar `SqlEventRepository`, `DayPlanner`, `ScheduledTheme` se presente) e quella di `core`; i test dei quattro moduli passano.
 - **Rischio.** Basso. Tipo `Int` e formula sono identici.
 
-#### P1.2 `Boolean.toLong()` in `shared/database`
+#### P1.2 `Boolean.toLong()` in `shared/database` [x] (2026-12-05, Cline, #192)
 
 - **Obiettivo.** Una sola funzione `Boolean.toLong()` al posto di quattro copie private.
 - **File.** Nuovo `shared/database/src/commonMain/kotlin/it/matteopinna/myroutines/database/SqlValues.kt` con `fun Boolean.toLong(): Long = if (this) 1L else 0L`. Da cui togliere la copia privata: `shared/sync/.../calendar/GoogleCalendarSync.kt` (~540), `GoogleCalendarSettingsStore.kt` (~151, è dentro la classe), `shared/feature/timer/.../data/SqlPresetRepository.kt` (~146), `shared/feature/routines/.../data/SqlRoutineRepository.kt` (~215).
@@ -118,7 +118,7 @@ Fai le parti in ordine. Dentro una parte l'ordine è quello scritto.
 - **Fatto quando.** `grep -rn "fun Boolean.toLong" shared --include=*.kt` mostra due risultati (database e `SqlTaskRepository`).
 - **Rischio.** Basso. Se un modulo non vede `shared/database` il compilatore lo dice subito: in quel caso fermati e chiedi (non aggiungere dipendenze).
 
-#### P1.3 `Hint` nel design system
+#### P1.3 `Hint` nel design system [x] (2026-12-05, Cline, #193, import corretto dopo)
 
 - **Obiettivo.** Un solo composable per il testo di aiuto.
 - **File.** Nuovo `shared/designsystem/src/commonMain/kotlin/it/matteopinna/myroutines/designsystem/component/Hint.kt`:
@@ -135,7 +135,7 @@ Fai le parti in ordine. Dentro una parte l'ordine è quello scritto.
 - **Fatto quando.** Il comando `grep -rn "fun Hint(" shared --include=*.kt` mostra: `designsystem`, `DependencyEditor`, `TemplatesManager`.
 - **Rischio.** Basso. Nessuna prova manuale richiesta oltre a un'occhiata a una schermata per modulo, se Matteo vuole.
 
-#### P1.4 `SectionCard` nel design system (solo le tre uguali)
+#### P1.4 `SectionCard` nel design system (solo le tre uguali) [x] (2026-12-05, Cline, #194)
 
 - **Obiettivo.** Una sola `Card` per le schermate di impostazioni, che hanno già codice identico.
 - **File.** Nuovo `.../designsystem/component/SectionCard.kt`:
@@ -158,14 +158,14 @@ Fai le parti in ordine. Dentro una parte l'ordine è quello scritto.
 - **Rischio.** Basso. Aspetto identico per costruzione.
 - **Prova manuale (la fa Matteo).** Aprire Impostazioni > Notifiche, Sincronizzazione, Backup e controllare che i riquadri siano uguali a prima.
 
-#### P1.5 Stringhe italiane fuori da `strings.xml`
+#### P1.5 Stringhe italiane fuori da `strings.xml` [x] (2026-12-05, Cline, #195)
 
 - **Obiettivo.** Nessun testo per l'utente scritto nel codice.
 - **File.** `shared/feature/tasks/src/commonMain/kotlin/.../presentation/editor/TaskLinks.kt` righe ~102 (`"Nuova categoria…"`) e ~118 (`"Nuova categoria"`), e `shared/feature/tasks/src/commonMain/composeResources/values/strings.xml`.
 - **Passi.** La risorsa `label_new_category` ("Nuova categoria", riga ~210 di `strings.xml`) esiste già: usala per il titolo del dialog. Per la voce del menu aggiungi `label_new_category_action` = `Nuova categoria…` accanto a quella. Nel codice: `Text(stringResource(Res.string.label_new_category))` ecc., con gli import `org.jetbrains.compose.resources.stringResource` e `it.matteopinna.myroutines.feature.tasks.resources.*` come negli altri file del package.
 - **Nota.** `TaskLinks.kt` sta in `editor/`, che B5 ha toccato. B5 è unita (#189): rileggi il file e fai la task normalmente; è anche P5.1, non farla due volte.
 
-#### P1.6 Togliere i `!!` della produzione
+#### P1.6 Togliere i `!!` della produzione [x] (2026-12-05, Cline, #196)
 
 - **Obiettivo.** Nessun `!!` fuori da `SqliteTables.kt` e dalla zona B5.
 - **File e righe (verifica con `grep -rn '!!' shared --include=*.kt`).**
@@ -186,21 +186,21 @@ Fai le parti in ordine. Dentro una parte l'ordine è quello scritto.
 
 Solo file di test nuovi: non toccare la produzione. Se per scrivere il test servirebbe modificare la produzione, fermati e chiedi. Modello da copiare per l'impostazione: `shared/feature/timer/src/desktopTest/kotlin/.../presentation/TimerViewModelTest.kt` (database JDBC in memoria, repository veri, `UnconfinedTestDispatcher`, stato atteso con `state.first { ... }`, `Dispatchers.setMain/resetMain` in `@BeforeTest/@AfterTest`). Nei test dei moduli la libreria grafica nativa manca: non chiamare codice che legge una risorsa di testo (`getString`); si controlla l'invio del messaggio, non il testo.
 
-#### P2.1 `WindowsSettingsViewModelTest`
+#### P2.1 `WindowsSettingsViewModelTest` [x] (2026-12-05, Claude)
 
 - **Dove.** `shared/app/src/desktopTest/kotlin/it/matteopinna/myroutines/app/windows/WindowsSettingsViewModelTest.kt`. Il ViewModel (54 righe) dipende solo da `WindowsSettingsRepository`: scrivi un finto in memoria nel file di test.
 - **Casi.** Stato iniziale `null` poi i valori; `onShortcutRecorded` valido; `onShortcutRecorded` rifiutato (`rejected` valorizzato) e poi `onRecordingStarted` lo azzera; `onShortcutRecorded` prima che le impostazioni siano caricate (nessun effetto, nessuna eccezione); `onShortcutsReset`, `onReset` azzerano `rejected`; `onStartupSelected`, `onCloseBehaviorSelected`, `onMiniWindowChanged` arrivano al repository.
 - **Verifica.** V1 su `:shared:app`.
 - **Rischio.** Nullo.
 
-#### P2.2 `DriveBackupViewModelTest`
+#### P2.2 `DriveBackupViewModelTest` [x] (2026-12-05, Claude)
 
 - **Dove.** `shared/sync/src/desktopTest/kotlin/it/matteopinna/myroutines/sync/drive/` (cartella già esistente) o `.../presentation/`. Il ViewModel dipende da `DriveBackups` (guarda se è interfaccia o classe; se è classe chiusa, usa i test di `drive/` come modello di costruzione).
 - **Casi.** `connect` ok e con consenso annullato (`SignInCancelled`: nessun messaggio di errore); `disconnect` azzera `files`; `uploadNow` aggiorna `files` solo se già mostrati; `showFiles`; `restore` consegna i byte; `busy` è vero durante l'operazione e una seconda chiamata nello stesso momento viene ignorata; un errore generico produce un messaggio e riporta `busy` a falso; la cancellazione della coroutine non produce messaggio.
 - **Verifica.** V1 su `:shared:sync`.
 - **Rischio.** Nullo.
 
-#### P2.3 `RoutineHistoryViewModelTest`
+#### P2.3 `RoutineHistoryViewModelTest` [x] (2026-12-05, Claude)
 
 - **Dove.** `shared/feature/routines/src/desktopTest/kotlin/.../presentation/`. Il ViewModel sta in `RoutineHistory.kt` (235 righe, insieme a composable): leggi prima il file, poi scrivi i test sullo stato che espone (filtri, periodi, aggregati), con repository finto o database in memoria come nei test esistenti di `feature/routines`.
 - **Casi.** Nessuna esecuzione; una sola; esecuzioni a cavallo della mezzanotte; esecuzioni senza fine (`endedAt` nullo); filtro che non trova nulla.
