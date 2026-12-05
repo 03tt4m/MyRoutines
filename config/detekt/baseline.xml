@@ -5,7 +5,6 @@
     <ID>ComplexCondition:CopySources.kt:!schedule.isScheduled || chosen_step_count == 0L || missing_estimates &gt; 0L || duration_minutes &lt;= 0L</ID>
     <ID>ComplexCondition:CsvExporter.kt:CsvExporter.Companion$text.any { it == SEPARATOR || it == '"' || it == '\n' || it == '\r' }</ID>
     <ID>ComplexCondition:ExchangeFields.kt:text.any { it == ',' || it == ';' || it == '"' || it == '\n' || it == '\r' }</ID>
-    <ID>ComplexCondition:GoogleEventEditor.kt:event != null &amp;&amp; editable &amp;&amp; !event.occurrence &amp;&amp; calendars.size &gt; 1 &amp;&amp; calendars.any { it.id == event.calendar.id }</ID>
     <ID>ComplexCondition:GoogleRule.kt:GoogleRule$bySetPosition != null &amp;&amp; ( frequency != Frequency.MONTHLY || days.isNullOrEmpty() || bySetPosition !in -5..5 || bySetPosition == 0 || ordinal != null )</ID>
     <ID>ComplexCondition:GoogleRule.kt:GoogleRule$frequency == Frequency.MONTHLY &amp;&amp; days != null &amp;&amp; ordinal == null &amp;&amp; bySetPosition == null</ID>
     <ID>ComplexCondition:GoogleRule.kt:GoogleRule$ordinalText.isNotEmpty() &amp;&amp; (ordinal == null || ordinal !in -5..5 || ordinal == 0)</ID>
@@ -13,7 +12,6 @@
     <ID>ComplexCondition:RoutineInsights.kt:RoutineInsights$routine.isPlannedOn(day) &amp;&amp; state != RunState.SKIPPED &amp;&amp; (day &lt; today || counts)</ID>
     <ID>ComplexCondition:TasksImport.kt:TasksImport$remote.deleted || fields.completed || (fields.title.isBlank() &amp;&amp; fields.notes.isBlank())</ID>
     <ID>CyclomaticComplexMethod:ActiveTimerCard.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ActiveTimerCard</ID>
-    <ID>CyclomaticComplexMethod:ActivityDialog.kt:@Composable internal fun ActivityDialog</ID>
     <ID>CyclomaticComplexMethod:Breakdown.kt:Breakdown$fun slices: List&lt;Slice&gt;</ID>
     <ID>CyclomaticComplexMethod:CalendarEventValidation.kt:internal fun CalendarEvent.problem: AppError.Validation?</ID>
     <ID>CyclomaticComplexMethod:Colors.kt:@Composable internal fun CalendarItem.colors: ItemColors</ID>
@@ -23,7 +21,6 @@
     <ID>CyclomaticComplexMethod:Goal.kt:Goal$fun validate: AppError.Validation?</ID>
     <ID>CyclomaticComplexMethod:GoalEvaluator.kt:GoalEvaluator$private fun dailyAmounts: Map&lt;LocalDate, Double&gt;</ID>
     <ID>CyclomaticComplexMethod:GoalForecast.kt:internal fun risk: Risk</ID>
-    <ID>CyclomaticComplexMethod:GoogleEventEditor.kt:@Composable internal fun GoogleEventEditor</ID>
     <ID>CyclomaticComplexMethod:GoogleRule.kt:GoogleRule$fun parse: Recurrence?</ID>
     <ID>CyclomaticComplexMethod:ProjectStructurePanels.kt:@Composable private fun historyText: String</ID>
     <ID>CyclomaticComplexMethod:Purger.kt:Purger$private fun remove</ID>
@@ -51,7 +48,6 @@
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun RegisterHotKey: Boolean</ID>
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun UnregisterHotKey: Boolean</ID>
     <ID>LongMethod:ActiveTimerCard.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ActiveTimerCard</ID>
-    <ID>LongMethod:ActivityDialog.kt:@Composable internal fun ActivityDialog</ID>
     <ID>LongMethod:AdvancedFields.kt:@Composable internal fun EstimateBlock</ID>
     <ID>LongMethod:AppShell.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable internal fun AppShell</ID>
     <ID>LongMethod:CommandPalette.kt:@Composable fun CommandPalette</ID>
@@ -62,13 +58,11 @@
     <ID>LongMethod:FieldDialog.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun FieldDialog</ID>
     <ID>LongMethod:GoalDetailDialogs.kt:@Composable internal fun GoalDetailDialog</ID>
     <ID>LongMethod:GoogleCopySection.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun GoogleCopySection</ID>
-    <ID>LongMethod:GoogleEventEditor.kt:@Composable internal fun GoogleEventEditor</ID>
     <ID>LongMethod:InsightsSection.kt:@Composable internal fun InsightsSection</ID>
     <ID>LongMethod:NotificationCenterScreen.kt:@Composable fun NotificationCenterScreen</ID>
     <ID>LongMethod:PlannerScreen.kt:@Composable fun PlannerScreen</ID>
     <ID>LongMethod:ProjectDocsPanel.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ProjectDocsPanel</ID>
     <ID>LongMethod:ProjectTemplateDialog.kt:@Composable internal fun ProjectTemplateDialog</ID>
-    <ID>LongMethod:RoutineEditor.kt:@Composable internal fun RoutineEditor</ID>
     <ID>LongMethod:RoutinePlannerRow.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun RoutinePlannerRow</ID>
     <ID>LongMethod:RoutinesScreen.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable fun RoutinesScreen</ID>
     <ID>LongMethod:RunView.kt:@Composable internal fun RunView</ID>
