@@ -1,33 +1,23 @@
 package it.matteopinna.myroutines.feature.routines.data
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
-import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.rule.RuleCondition
-import it.matteopinna.myroutines.core.rule.RuleContext
-import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.core.time.today
-import it.matteopinna.myroutines.database.DeviceIdentityFactory
-import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.ledger.ActivityLedger
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineKind
 import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
 import it.matteopinna.myroutines.feature.routines.domain.RunState
 import it.matteopinna.myroutines.feature.routines.domain.StepState
 import it.matteopinna.myroutines.feature.routines.domain.Variant
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
-import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -35,33 +25,8 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 
-class PlannerRoutineSignalsTest {
-    private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), MyRoutinesDatabase.Schema)
-    private val database = MyRoutinesDatabase(driver)
-    private var counter = 0
-    private val ids = IdGenerator { "id-${++counter}" }
-    private val clock = SignalsFakeClock(Instant.fromEpochMilliseconds(1_800_000_000_000))
-    private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
-    private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
-    private val payloads = RoutinePayloads(outbox)
-    private val routines = SqlRoutineRepository(database, payloads, ids, clock, dispatchers)
-    private val runs =
-        SqlRunRepository(
-            database,
-            outbox,
-            payloads,
-            ActivityLedger(database, outbox, ids, clock),
-            routines,
-            ids,
-            clock,
-            SystemZoneProvider,
-            dispatchers,
-        )
-    private val signals = PlannerRoutineSignals(routines, runs, clock, SystemZoneProvider)
-    private val context = RuleContext(now = LocalTime(12, 0))
-
+class PlannerRoutineSignalsTest : PlannerRoutineSignalsFixture() {
     @Test
     fun exposesAvailableVariantsAndPrefersHabitualDuration() =
         runTest {
@@ -200,56 +165,5 @@ class PlannerRoutineSignalsTest {
             assertTrue(signals.observePlannedOn(today, context.copy(profile = "NORMAL")).first().isEmpty())
             val planned = signals.observePlannedOn(today, context.copy(profile = "RECOVERY")).first().single()
             assertEquals(id, planned.routineId)
-        }
-
-    @Test
-    fun triggerCycleIsSuppressedEvenWhenADependencyCompleted() =
-        runTest {
-            val today = clock.today(TimeZone.currentSystemDefault())
-
-            val aId =
-                assertIs<Outcome.Success<String>>(
-                    routines.save(
-                        Routine(
-                            id = "",
-                            title = "A",
-                            steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
-                        ),
-                    ),
-                ).value
-            val bId =
-                assertIs<Outcome.Success<String>>(
-                    routines.save(
-                        Routine(
-                            id = "",
-                            title = "B",
-                            steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
-                        ),
-                    ),
-                ).value
-            // A triggers on B and B triggers on A: a cycle that must not fire.
-            routines.save(
-                Routine(
-                    id = aId,
-                    title = "A",
-                    trigger = RoutineTrigger(conditions = listOf(RuleCondition.Completed(bId))),
-                    steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
-                ),
-            )
-            routines.save(
-                Routine(
-                    id = bId,
-                    title = "B",
-                    trigger = RoutineTrigger(conditions = listOf(RuleCondition.Completed(aId))),
-                    steps = listOf(RoutineStep("new-1", "Passo", minutes = 10)),
-                ),
-            )
-
-            // Complete B today: without the cycle guard A would fire, but the cycle suppresses both.
-            val runId = assertIs<Outcome.Success<String>>(runs.start(bId, Variant.STANDARD)).value
-            clock.advance(5.minutes)
-            assertIs<Outcome.Success<*>>(runs.finish(runId, ""))
-
-            assertTrue(signals.observePlannedOn(today, context).first().isEmpty())
         }
 }
