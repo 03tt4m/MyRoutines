@@ -1,11 +1,8 @@
 package it.matteopinna.myroutines.feature.analytics.presentation
 
-import androidx.compose.runtime.Composable
 import it.matteopinna.myroutines.feature.analytics.domain.ActivityOutcome
 import it.matteopinna.myroutines.feature.analytics.domain.Confidence
-import it.matteopinna.myroutines.feature.analytics.domain.Insight
 import it.matteopinna.myroutines.feature.analytics.domain.InsightNature
-import it.matteopinna.myroutines.feature.analytics.domain.InsightType
 import it.matteopinna.myroutines.feature.analytics.domain.InterruptionCause
 import it.matteopinna.myroutines.feature.analytics.domain.Period
 import it.matteopinna.myroutines.feature.analytics.domain.PeriodKind
@@ -18,14 +15,6 @@ import it.matteopinna.myroutines.feature.analytics.resources.cause_phone
 import it.matteopinna.myroutines.feature.analytics.resources.confidence_high
 import it.matteopinna.myroutines.feature.analytics.resources.confidence_low
 import it.matteopinna.myroutines.feature.analytics.resources.confidence_medium
-import it.matteopinna.myroutines.feature.analytics.resources.insight_best_hours
-import it.matteopinna.myroutines.feature.analytics.resources.insight_estimates_high
-import it.matteopinna.myroutines.feature.analytics.resources.insight_estimates_low
-import it.matteopinna.myroutines.feature.analytics.resources.insight_interruption_cause
-import it.matteopinna.myroutines.feature.analytics.resources.insight_plan_too_full
-import it.matteopinna.myroutines.feature.analytics.resources.insight_routine_slipping
-import it.matteopinna.myroutines.feature.analytics.resources.insight_time_down
-import it.matteopinna.myroutines.feature.analytics.resources.insight_time_up
 import it.matteopinna.myroutines.feature.analytics.resources.nature_fact
 import it.matteopinna.myroutines.feature.analytics.resources.nature_hypothesis
 import it.matteopinna.myroutines.feature.analytics.resources.nature_suggestion
@@ -39,18 +28,12 @@ import it.matteopinna.myroutines.feature.analytics.resources.period_month
 import it.matteopinna.myroutines.feature.analytics.resources.period_quarter
 import it.matteopinna.myroutines.feature.analytics.resources.period_week
 import it.matteopinna.myroutines.feature.analytics.resources.period_year
-import it.matteopinna.myroutines.feature.analytics.resources.why_best_hours
-import it.matteopinna.myroutines.feature.analytics.resources.why_estimates
-import it.matteopinna.myroutines.feature.analytics.resources.why_interruption_cause
-import it.matteopinna.myroutines.feature.analytics.resources.why_plan_too_full
-import it.matteopinna.myroutines.feature.analytics.resources.why_routine_slipping
-import it.matteopinna.myroutines.feature.analytics.resources.why_time
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 
 private const val MINUTE_MS = 60_000L
+
 private const val MINUTES_IN_HOUR = 60
 
 private val MONTHS =
@@ -68,8 +51,11 @@ private val MONTHS =
         "novembre",
         "dicembre",
     )
+
 internal val SHORT_MONTHS = listOf("gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic")
+
 private val WEEKDAYS = listOf("lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica")
+
 internal val SHORT_WEEKDAYS = listOf("lun", "mar", "mer", "gio", "ven", "sab", "dom")
 
 /** "2 h 15 min", "45 min", "0 min". */
@@ -162,56 +148,4 @@ internal fun Confidence.label(): StringResource =
         Confidence.LOW -> Res.string.confidence_low
         Confidence.MEDIUM -> Res.string.confidence_medium
         Confidence.HIGH -> Res.string.confidence_high
-    }
-
-/** The sentence of an insight, filled with its numbers. */
-@Composable
-internal fun Insight.text(): String {
-    val v = values
-    return when (type) {
-        InsightType.TIME_UP -> {
-            stringResource(Res.string.insight_time_up, v[0])
-        }
-
-        InsightType.TIME_DOWN -> {
-            stringResource(Res.string.insight_time_down, v[0])
-        }
-
-        InsightType.BEST_HOURS -> {
-            stringResource(Res.string.insight_best_hours, v[0], v[1], v[2])
-        }
-
-        InsightType.ESTIMATES_LOW -> {
-            stringResource(Res.string.insight_estimates_low, v[0])
-        }
-
-        InsightType.ESTIMATES_HIGH -> {
-            stringResource(Res.string.insight_estimates_high, v[0])
-        }
-
-        InsightType.INTERRUPTION_CAUSE -> {
-            val cause = InterruptionCause.fromStorage(subject.orEmpty())
-            stringResource(Res.string.insight_interruption_cause, stringResource(cause.label()).lowercase(), v[1], v[2])
-        }
-
-        InsightType.PLAN_TOO_FULL -> {
-            stringResource(Res.string.insight_plan_too_full, v[0])
-        }
-
-        InsightType.ROUTINE_SLIPPING -> {
-            stringResource(Res.string.insight_routine_slipping, subject.orEmpty(), v[0], v[1])
-        }
-    }
-}
-
-/** How the insight was worked out (spec §10: insights are explainable). */
-@Composable
-internal fun Insight.explanation(): String =
-    when (type) {
-        InsightType.TIME_UP, InsightType.TIME_DOWN -> stringResource(Res.string.why_time)
-        InsightType.BEST_HOURS -> stringResource(Res.string.why_best_hours, sample)
-        InsightType.ESTIMATES_LOW, InsightType.ESTIMATES_HIGH -> stringResource(Res.string.why_estimates, sample)
-        InsightType.INTERRUPTION_CAUSE -> stringResource(Res.string.why_interruption_cause, sample)
-        InsightType.PLAN_TOO_FULL -> stringResource(Res.string.why_plan_too_full, sample)
-        InsightType.ROUTINE_SLIPPING -> stringResource(Res.string.why_routine_slipping, sample)
     }
