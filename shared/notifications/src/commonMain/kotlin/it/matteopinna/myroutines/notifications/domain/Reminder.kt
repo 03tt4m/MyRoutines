@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.notifications.domain
 
 import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
+import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -82,8 +83,8 @@ data class AnchorOccurrence(
 
 fun timeOfDay(minute: Int): LocalTime =
     LocalTime(
-        minute.coerceIn(0, MINUTES_PER_DAY - 1) / 60,
-        minute.coerceIn(0, MINUTES_PER_DAY - 1) % 60,
+        minute.coerceIn(0, MINUTES_PER_DAY - 1) / MINUTES_PER_HOUR,
+        minute.coerceIn(0, MINUTES_PER_DAY - 1) % MINUTES_PER_HOUR,
     )
 
 /**

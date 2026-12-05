@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.time.DAYS_PER_WEEK
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
@@ -36,6 +37,8 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+
+private const val THREE_DAY_STEP = 3
 
 private const val STOP_TIMEOUT_MS = 5_000L
 
@@ -154,8 +157,8 @@ class CalendarViewModel(
         anchor.value =
             when (current) {
                 CalendarView.DAY -> anchor.value.plus(direction, DateTimeUnit.DAY)
-                CalendarView.THREE_DAYS -> anchor.value.plus(3 * direction, DateTimeUnit.DAY)
-                CalendarView.WEEK -> anchor.value.plus(7 * direction, DateTimeUnit.DAY)
+                CalendarView.THREE_DAYS -> anchor.value.plus(THREE_DAY_STEP * direction, DateTimeUnit.DAY)
+                CalendarView.WEEK -> anchor.value.plus(DAYS_PER_WEEK * direction, DateTimeUnit.DAY)
                 CalendarView.MONTH -> anchor.value.plus(direction, DateTimeUnit.MONTH)
                 CalendarView.AGENDA -> anchor.value.plus(AGENDA_DAYS * direction, DateTimeUnit.DAY)
             }

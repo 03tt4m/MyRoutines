@@ -80,6 +80,7 @@ class SqlTaskRepository(
         }
     }
 
+    @Suppress("ReturnCount") // Each way a move is refused or ignored.
     override suspend fun setParent(id: String, parentId: String?): Outcome<Unit> {
         // A task cannot be its own parent, and there is only one level of subtasks.
         if (parentId == id) return cycleFailure()

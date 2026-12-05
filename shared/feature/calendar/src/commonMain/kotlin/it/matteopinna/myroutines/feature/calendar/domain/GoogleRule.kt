@@ -116,14 +116,22 @@ object GoogleRule {
     private fun String.toCompactDate(): LocalDate? {
         if (length != DATE_LENGTH || any { !it.isDigit() }) return null
         return runCatching {
-            LocalDate(substring(0, 4).toInt(), substring(4, 6).toInt(), substring(6, 8).toInt())
+            LocalDate(
+                substring(0, YEAR_END).toInt(),
+                substring(YEAR_END, MONTH_END).toInt(),
+                substring(MONTH_END, DATE_LENGTH).toInt(),
+            )
         }.getOrNull()
     }
 
     private fun String.toCompactTime(): LocalTime? {
         if (length != TIME_LENGTH || any { !it.isDigit() }) return null
         return runCatching {
-            LocalTime(substring(0, 2).toInt(), substring(2, 4).toInt(), substring(4, 6).toInt())
+            LocalTime(
+                substring(0, 2).toInt(),
+                substring(2, MINUTE_END).toInt(),
+                substring(MINUTE_END, TIME_LENGTH).toInt(),
+            )
         }.getOrNull()
     }
 
@@ -150,5 +158,8 @@ object GoogleRule {
 
     internal const val PREFIX = "RRULE:"
     private const val DATE_LENGTH = 8
+    private const val YEAR_END = 4
+    private const val MONTH_END = 6
+    private const val MINUTE_END = 4
     private const val TIME_LENGTH = 6
 }

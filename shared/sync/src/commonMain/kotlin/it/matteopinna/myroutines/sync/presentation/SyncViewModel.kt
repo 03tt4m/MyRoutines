@@ -92,7 +92,9 @@ class SyncViewModel(
                 throw error
             } catch (_: SignInCancelled) {
                 // The user closed the account picker: nothing to say.
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 messages.send(googleFailure(error, Res.string.sync_sign_in_failed))
             } finally {
                 _signingIn.value = false

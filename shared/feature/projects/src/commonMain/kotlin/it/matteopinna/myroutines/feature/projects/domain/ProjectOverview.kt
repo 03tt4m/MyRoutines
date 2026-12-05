@@ -118,7 +118,8 @@ private fun healthReasons(
         if (overdue > 0) add(HealthReason.TASKS_OVERDUE)
         if (due != null && open.any { it.dueDate?.let { d -> d > due } == true }) add(HealthReason.TASK_AFTER_DEADLINE)
         val start = project.startDate
-        if (due != null && start != null && due > start && today in start..due && total > 0) {
+        val running = due != null && start != null && due > start && today in start..due
+        if (running && total > 0) {
             val elapsed = start.daysUntil(today).toFloat() / start.daysUntil(due)
             if (done.toFloat() / total + BEHIND_MARGIN < elapsed) add(HealthReason.BEHIND_SCHEDULE)
         }

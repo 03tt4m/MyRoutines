@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
+import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
 import kotlinx.datetime.DateTimeUnit
@@ -7,6 +8,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
+
+private const val LAST_HOUR = 23
+private const val LAST_MINUTE = 59
 
 /**
  * How much a clash matters (spec §8 conflicts): SERIOUS when it takes real time from an appointment, a Google
@@ -139,7 +143,16 @@ object TimeConflicts {
 
     /** Minutes past midnight; the end of the day (24:00) becomes 23:59, the last time a [LocalTime] holds. */
     private fun Int.toTime(): LocalTime =
-        if (this >= CalendarItem.MINUTES_PER_DAY) LocalTime(23, 59) else LocalTime(this / 60, this % 60)
+        if (this >=
+            CalendarItem.MINUTES_PER_DAY
+        ) {
+            LocalTime(LAST_HOUR, LAST_MINUTE)
+        } else {
+            LocalTime(
+                this / MINUTES_PER_HOUR,
+                this % MINUTES_PER_HOUR,
+            )
+        }
 
     private fun minutesBetween(from: LocalDateTime, to: LocalDateTime): Int {
         val days = (to.date.toEpochDays() - from.date.toEpochDays()).toInt()

@@ -25,10 +25,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Clock
 
-/**
- * When to sync (spec §17): at start, a few seconds after local changes, every few minutes, and on demand.
- * Failures back off; an exhausted quota pauses the cloud until the daily reset, the local data stays usable.
- */
+/** When to sync (spec §17): at start, after local changes, periodically and on demand, backing off on failures. */
+@Suppress("TooGenericExceptionCaught") // Boundary of the sync: any failure becomes a status.
 class SyncCoordinator(
     private val engine: SyncEngine,
     private val auth: FirebaseAuth,

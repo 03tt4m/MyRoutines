@@ -131,7 +131,9 @@ class CalendarCoordinator internal constructor(
             } catch (error: CloudException) {
                 logger.warn(TAG, "Calendar sync failed: ${error.message}")
                 fail(error)
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 logger.error(TAG, "Calendar sync failed", error)
                 fail(error)
             }
@@ -145,7 +147,9 @@ class CalendarCoordinator internal constructor(
             realtime.publish(uid, deviceId())
         } catch (error: CancellationException) {
             throw error
-        } catch (error: Exception) {
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
             logger.warn(TAG, "Realtime calendar signal failed: ${error.message}")
         }
     }

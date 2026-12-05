@@ -105,7 +105,9 @@ class BackupService internal constructor(
             )
         } catch (cancellation: CancellationException) {
             throw cancellation
-        } catch (error: Exception) {
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
             BackupInspection.Rejected(RejectReason.INCONSISTENT, error.message)
         }
     }
@@ -151,7 +153,9 @@ class BackupService internal constructor(
                 Outcome.Success(block())
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 Outcome.Failure(AppError.Storage(error.message ?: "Backup failed", error))
             }
         }

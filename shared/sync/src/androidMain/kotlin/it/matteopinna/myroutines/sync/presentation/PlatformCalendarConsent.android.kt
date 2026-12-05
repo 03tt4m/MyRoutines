@@ -45,6 +45,7 @@ internal actual fun rememberTasksConsent(): TasksConsent {
 
 /** Play services consent for [scopes]: nothing is shown when they are already granted. */
 @Composable
+@Suppress("ThrowsCount") // Each failure of the provider becomes its own error.
 private fun rememberGoogleConsent(scopes: List<String>): suspend () -> Unit {
     val context = LocalContext.current
     val waiting = remember { arrayOfNulls<CompletableDeferred<ActivityResult>>(1) }

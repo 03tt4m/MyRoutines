@@ -111,7 +111,7 @@ private fun plain(text: String): String =
     if (text.startsWith('\'') && text.getOrNull(1) in formulaStarters) text.drop(1) else text
 
 private fun quoted(text: String): String =
-    if (text.any { it == ',' || it == ';' || it == '"' || it == '\n' || it == '\r' }) {
+    if (text.any { it in ",;\"\n\r" }) {
         "\"" + text.replace("\"", "\"\"") + "\""
     } else {
         text

@@ -19,6 +19,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlin.time.Clock
 
+private const val HTTP_OK = 200
+
 /**
  * Firebase Authentication through its REST API (no Firebase SDK, ADR 0007): a Google ID token becomes a
  * Firebase session; the short-lived ID token is refreshed from the stored refresh token when needed.
@@ -35,10 +37,11 @@ class FirebaseAuth(
 
     override val account: StateFlow<Account?> = _account.asStateFlow()
 
+    @Suppress("ThrowsCount") // Each failure of the provider becomes its own error.
     suspend fun signIn(googleIdToken: String): Account {
         if (config.webClientId.isBlank()) {
             throw CloudException.Server(
-                200,
+                HTTP_OK,
                 "Questa build non ha la sincronizzazione cloud configurata (Web client ID mancante). " +
                     "Installa l'APK firmato della release o compila con MYROUTINES_GOOGLE_WEB_CLIENT_ID impostato.",
             )
@@ -60,7 +63,7 @@ class FirebaseAuth(
             result.stringOrNull("localId")
                 ?: if (result.booleanOrNull("needConfirmation") == true) {
                     throw CloudException.Server(
-                        200,
+                        HTTP_OK,
                         "L'account Google esiste già in Firebase con un altro metodo di accesso. " +
                             "Accedi con quel metodo e collega Google al profilo esistente.",
                     )
@@ -68,7 +71,7 @@ class FirebaseAuth(
                     val reason = result.stringOrNull("errorMessage")?.takeIf { it.isNotBlank() }
                     if (reason == "ADMIN_ONLY_OPERATION") {
                         throw CloudException.Server(
-                            200,
+                            HTTP_OK,
                             "In Firebase la creazione di nuovi account è disattivata e questo account Google " +
                                 "non esiste ancora. Crea l'account in Authentication > Users (stessa email) " +
                                 "oppure abilita temporaneamente le nuove registrazioni in Authentication > Settings.",
@@ -79,7 +82,7 @@ class FirebaseAuth(
                             .sorted()
                             .joinToString()
                     throw CloudException.Server(
-                        200,
+                        HTTP_OK,
                         buildString {
                             append("Firebase ha risposto senza localId")
                             reason?.let { append(" (motivo: $it)") }
@@ -157,4 +160,4 @@ private fun JsonElement.booleanOrNull(name: String): Boolean? =
     jsonObject[name]?.jsonPrimitive?.content?.toBooleanStrictOrNull()
 
 private fun JsonElement.string(name: String): String =
-    stringOrNull(name) ?: throw CloudException.Server(200, "Missing $name")
+    stringOrNull(name) ?: throw CloudException.Server(HTTP_OK, "Missing $name")

@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlin.time.Instant
 
+private const val OVERDUE_MODE_FIELD = 5
+
 /** How the daily overdue reminder is presented. */
 enum class OverdueNotificationMode {
     SUMMARY,
@@ -56,7 +58,7 @@ class ReminderSettings(
                 snoozeMinutes = values[2]?.toIntOrNull() ?: ReminderPreferences.DEFAULT_SNOOZE,
                 eventDefaultMinutes = values[3]?.toIntOrNull(),
                 overdueMinute = values[4]?.toIntOrNull(),
-                overdueMode = OverdueNotificationMode.fromStorage(values[5]),
+                overdueMode = OverdueNotificationMode.fromStorage(values[OVERDUE_MODE_FIELD]),
             )
         }
 

@@ -23,6 +23,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.MIN_VISIBLE_MINUTES
 import it.matteopinna.myroutines.feature.calendar.domain.isMovable
@@ -105,4 +106,4 @@ internal fun DayColumn(
     }
 }
 
-private fun minutesToDp(minutes: Int): Dp = HOUR_HEIGHT * (minutes / 60f)
+private fun minutesToDp(minutes: Int): Dp = HOUR_HEIGHT * (minutes / MINUTES_PER_HOUR.toFloat())

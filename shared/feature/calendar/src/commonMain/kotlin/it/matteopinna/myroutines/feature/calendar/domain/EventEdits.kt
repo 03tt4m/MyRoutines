@@ -10,12 +10,19 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
+private const val DEFAULT_START_HOUR = 9
+private const val DEFAULT_END_HOUR = 10
+
 /** All-day drops the times; timed gets 9:00-10:00 on the start day. Shared by the internal and Google editors. */
 fun CalendarEvent.withAllDay(allDay: Boolean): CalendarEvent =
     if (allDay) {
         copy(startTime = null, endTime = null)
     } else {
-        copy(startTime = LocalTime(9, 0), endTime = LocalTime(10, 0), endDate = startDate)
+        copy(
+            startTime = LocalTime(DEFAULT_START_HOUR, 0),
+            endTime = LocalTime(DEFAULT_END_HOUR, 0),
+            endDate = startDate,
+        )
     }
 
 /** Moving the start keeps the length, as in every calendar. */

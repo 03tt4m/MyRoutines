@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
+import it.matteopinna.myroutines.core.time.DAYS_PER_WEEK
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -62,8 +63,8 @@ private fun CalendarEvent.weeklyStarts(first: LocalDate, last: LocalDate): Seque
     val firstMonday = startDate.minus(startDate.dayOfWeek.ordinal, DateTimeUnit.DAY)
     val skippedWeeks = firstMonday.daysUntil(first) / 7 / step * step
     val days = recurrence.days.sortedBy { it.ordinal }
-    return generateSequence(firstMonday.plus(skippedWeeks * 7, DateTimeUnit.DAY)) {
-        it.plus(step * 7, DateTimeUnit.DAY)
+    return generateSequence(firstMonday.plus(skippedWeeks * DAYS_PER_WEEK, DateTimeUnit.DAY)) {
+        it.plus(step * DAYS_PER_WEEK, DateTimeUnit.DAY)
     }.takeWhile { it <= last }
         .flatMap { monday -> days.asSequence().map { monday.plus(it.ordinal, DateTimeUnit.DAY) } }
         .takeWhile { it <= last }
@@ -96,10 +97,10 @@ private fun CalendarEvent.monthlyStarts(first: LocalDate, last: LocalDate): Sequ
 
 private fun ordinalWeekday(year: Int, month: Int, day: DayOfWeek, ordinal: Int): LocalDate? {
     val first = LocalDate(year, month, 1)
-    val firstMatch = first.plus((day.ordinal - first.dayOfWeek.ordinal).mod(7), DateTimeUnit.DAY)
+    val firstMatch = first.plus((day.ordinal - first.dayOfWeek.ordinal).mod(DAYS_PER_WEEK), DateTimeUnit.DAY)
     if (ordinal == -1) {
         val lastDay = first.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
-        return lastDay.minus((lastDay.dayOfWeek.ordinal - day.ordinal).mod(7), DateTimeUnit.DAY)
+        return lastDay.minus((lastDay.dayOfWeek.ordinal - day.ordinal).mod(DAYS_PER_WEEK), DateTimeUnit.DAY)
     }
     val candidate = firstMatch.plus((ordinal - 1) * 7, DateTimeUnit.DAY)
     return candidate.takeIf { it.month == first.month }

@@ -66,6 +66,7 @@ internal class FakeGoogleTasks(
 
     private fun stamp() = Instant.fromEpochMilliseconds(now()).toString()
 
+    @Suppress("ReturnCount") // A fake router: one exit per route.
     private suspend fun MockRequestHandleScope.handle(request: HttpRequestData): HttpResponseData {
         val path = request.url.encodedPath.removePrefix("/tasks/v1/")
         calls += "${request.method.value} $path"

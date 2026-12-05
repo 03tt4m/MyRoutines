@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.sync.calendar
 
+import it.matteopinna.myroutines.core.time.HOURS_PER_DAY
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -14,6 +15,10 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+
+private const val BYTE_MASK = 0xffL
+private const val FNV_PRIME = 0x100000001b3L
+private const val HEX_RADIX = 16
 
 /**
  * Builds Google copies of internal events. One way, MyRoutines to Google; the Google id is derived from the
@@ -131,7 +136,7 @@ internal object EventCopies {
 
     private fun minuteTime(minute: Long?): LocalTime {
         val value = (minute ?: 0L).toInt()
-        return LocalTime(value / MINUTES_PER_HOUR % 24, value % MINUTES_PER_HOUR)
+        return LocalTime(value / MINUTES_PER_HOUR % HOURS_PER_DAY, value % MINUTES_PER_HOUR)
     }
 
     private fun weekDays(bits: Long): Set<DayOfWeek> =
@@ -146,9 +151,9 @@ internal object EventCopies {
     private fun hash(text: String): String {
         var value = -0x340d631b7bdddcdbL
         text.encodeToByteArray().forEach { byte ->
-            value = value xor (byte.toLong() and 0xff)
-            value *= 0x100000001b3L
+            value = value xor (byte.toLong() and BYTE_MASK)
+            value *= FNV_PRIME
         }
-        return value.toULong().toString(16)
+        return value.toULong().toString(HEX_RADIX)
     }
 }

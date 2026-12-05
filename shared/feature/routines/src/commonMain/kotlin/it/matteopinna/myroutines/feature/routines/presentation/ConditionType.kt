@@ -35,6 +35,9 @@ import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val DEFAULT_START_HOUR = 9
+private const val SAMPLE_YEAR = 2026
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RoutinePicker(selectedId: String, others: List<Routine>, onSelect: (String) -> Unit) {
@@ -118,9 +121,9 @@ internal enum class ConditionType {
             PROFILE -> RuleCondition.ProfileIs(setOf("RECOVERY"))
             ENERGY -> RuleCondition.EnergyIs(Energy.LOW)
             ROUTINE -> RuleCondition.Completed(others.firstOrNull()?.id.orEmpty())
-            TIME -> RuleCondition.AfterTime(LocalTime(9, 0))
+            TIME -> RuleCondition.AfterTime(LocalTime(DEFAULT_START_HOUR, 0))
             PLACE -> RuleCondition.PlaceIs(setOf("HOME"))
-            CALENDAR -> RuleCondition.CalendarEventOn(LocalDate(2026, 1, 1))
+            CALENDAR -> RuleCondition.CalendarEventOn(LocalDate(SAMPLE_YEAR, 1, 1))
         }
 
     fun label(): StringResource =

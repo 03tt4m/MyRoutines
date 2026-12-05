@@ -13,7 +13,9 @@ suspend fun <T> MyRoutinesDatabase.write(dispatchers: AppDispatchers, block: () 
             Outcome.Success(transactionWithResult { block() })
         } catch (cancellation: CancellationException) {
             throw cancellation
-        } catch (error: Exception) {
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
             Outcome.Failure(AppError.Storage(error.message ?: "Database write failed", error))
         }
     }

@@ -6,6 +6,9 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
 
+private const val LOW_BYTE = 0xFF
+private const val BITS_PER_BYTE = 8
+
 /**
  * A short two-note chime, synthesized so the app ships no audio file. Silent if the PC has no
  * audio output: a missing sound must never break a timer or a reminder.
@@ -35,8 +38,8 @@ object Chime {
                 val t = i / SAMPLE_RATE
                 val envelope = exp(-4.0 * t / seconds) * minOf(1.0, i / 200.0)
                 val value = (sin(2 * PI * frequency * t) * envelope * 0.35 * Short.MAX_VALUE).toInt()
-                out += (value and 0xFF).toByte()
-                out += (value shr 8 and 0xFF).toByte()
+                out += (value and LOW_BYTE).toByte()
+                out += (value shr BITS_PER_BYTE and LOW_BYTE).toByte()
             }
         }
         return out.toByteArray()

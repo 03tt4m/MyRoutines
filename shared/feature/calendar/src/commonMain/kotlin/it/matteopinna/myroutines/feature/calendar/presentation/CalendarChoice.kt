@@ -50,6 +50,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 
+private const val DEFAULT_START_HOUR = 9
+
 @Composable
 internal fun ReadOnlyCard(
     event: GoogleEvent,
@@ -170,7 +172,11 @@ private fun ColorDot(color: Int) {
     )
 }
 
-internal fun CalendarEvent.startDateTime(): LocalDateTime = LocalDateTime(startDate, startTime ?: LocalTime(9, 0))
+internal fun CalendarEvent.startDateTime(): LocalDateTime =
+    LocalDateTime(
+        startDate,
+        startTime ?: LocalTime(DEFAULT_START_HOUR, 0),
+    )
 
 @Composable
 private fun whenText(event: CalendarEvent, today: LocalDate): String {

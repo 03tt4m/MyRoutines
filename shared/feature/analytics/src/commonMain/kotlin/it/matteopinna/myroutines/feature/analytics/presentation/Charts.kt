@@ -150,7 +150,7 @@ internal fun HeatmapChart(heatmap: Heatmap, modifier: Modifier = Modifier) {
                     )
                 }
             }
-            (0 until Heatmap.HOURS step HOUR_LABEL_STEP).forEach { hour ->
+            for (hour in 0 until Heatmap.HOURS step HOUR_LABEL_STEP) {
                 val layout = measurer.measure(hour.toString(), labelStyle)
                 drawText(
                     layout,

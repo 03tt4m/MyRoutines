@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.app.windows
 
+private const val LAST_FUNCTION_KEY = 12
+
 private const val MOD_ALT = 0x0001
 private const val MOD_CONTROL = 0x0002
 private const val MOD_SHIFT = 0x0004
@@ -40,7 +42,7 @@ fun KeyChord.windowsVirtualKey(): Int? =
             key
                 .drop(1)
                 .toIntOrNull()
-                ?.takeIf { it in 1..12 }
+                ?.takeIf { it in 1..LAST_FUNCTION_KEY }
                 ?.let { VK_F1 + it - 1 }
         }
 

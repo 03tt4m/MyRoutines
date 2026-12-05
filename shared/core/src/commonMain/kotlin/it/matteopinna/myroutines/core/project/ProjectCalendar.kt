@@ -6,6 +6,10 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 
+private const val INTERNAL_PARTS = 3
+private const val GOOGLE_PARTS = 4
+private const val EVENT_PART = 3
+
 enum class ProjectCalendarSource {
     INTERNAL,
     GOOGLE,
@@ -34,16 +38,19 @@ data class ProjectCalendarEventReference(
         fun decode(value: String): ProjectCalendarEventReference? {
             val parts = value.split('|')
             return when {
-                parts.size == 3 && parts[0] == VERSION && parts[1] == "internal" && parts[2].isNotBlank() -> {
+                parts.size == INTERNAL_PARTS &&
+                    parts[0] == VERSION &&
+                    parts[1] == "internal" &&
+                    parts[2].isNotBlank() -> {
                     internal(parts[2])
                 }
 
-                parts.size == 4 &&
+                parts.size == GOOGLE_PARTS &&
                     parts[0] == VERSION &&
                     parts[1] == "google" &&
                     parts[2].isNotBlank() &&
-                    parts[3].isNotBlank() -> {
-                    google(parts[2], parts[3])
+                    parts[EVENT_PART].isNotBlank() -> {
+                    google(parts[2], parts[EVENT_PART])
                 }
 
                 else -> {

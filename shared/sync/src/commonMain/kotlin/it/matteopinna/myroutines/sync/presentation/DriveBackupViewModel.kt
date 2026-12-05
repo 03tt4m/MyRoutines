@@ -83,7 +83,9 @@ class DriveBackupViewModel(
                 throw cancel
             } catch (_: SignInCancelled) {
                 // Closed the consent screen: nothing to say.
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 messages.send(
                     googleFailure(error, failure, Res.string.drive_error_scopes, Res.string.drive_error_api_disabled),
                 )

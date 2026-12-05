@@ -88,7 +88,7 @@ class SyncCoordinatorTest {
     @Test
     fun cloudFailuresAreReportedSoTheJobCanRetryOrStop() =
         runTest {
-            val offline = coordinator(this, BrokenCloud(CloudException.Offline(RuntimeException())))
+            val offline = coordinator(this, BrokenCloud(CloudException.Offline(RuntimeException("offline"))))
             assertEquals(SyncProblem.OFFLINE, offline.syncOnce())
             assertEquals(SyncProblem.SERVER, coordinator(this, BrokenCloud(CloudException.Server(500, "x"))).syncOnce())
             assertEquals(
@@ -121,7 +121,7 @@ class SyncCoordinatorTest {
     @Test
     fun signingOutStillCompletesWhenTheDeviceCannotBeRemoved() =
         runTest {
-            val coordinator = coordinator(this, BrokenCloud(CloudException.Offline(RuntimeException())))
+            val coordinator = coordinator(this, BrokenCloud(CloudException.Offline(RuntimeException("offline"))))
 
             assertFalse(coordinator.signOut())
 

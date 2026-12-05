@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.notifications.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
@@ -111,8 +112,8 @@ class NotificationCenterViewModel(
                     tomorrow.year,
                     tomorrow.month,
                     tomorrow.day,
-                    minute / 60,
-                    minute % 60,
+                    minute / MINUTES_PER_HOUR,
+                    minute % MINUTES_PER_HOUR,
                 ).toInstant(zone),
             )
         }

@@ -14,6 +14,8 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Duration.Companion.days
 
+private const val COMPACT_DATE_LENGTH = 8
+
 /** The RRULE lines of a Google series, one per line; empty for an event that does not repeat. */
 internal fun JsonObject.ruleLines(): String =
     (this["recurrence"] as? JsonArray)
@@ -39,13 +41,13 @@ internal fun String.shiftExceptionDates(days: Int, zone: TimeZone): String {
 
 private fun String.shiftRecurrenceDate(days: Int, zone: TimeZone): String {
     val compact = take(8)
-    if (compact.length != 8 || compact.any { !it.isDigit() }) return this
+    if (compact.length != COMPACT_DATE_LENGTH || compact.any { !it.isDigit() }) return this
     val date =
         runCatching {
             LocalDate(compact.substring(0, 4).toInt(), compact.substring(4, 6).toInt(), compact.substring(6, 8).toInt())
         }.getOrNull() ?: return this
     val suffix = drop(8)
-    if (suffix.length == 8 && suffix.startsWith('T') && suffix.endsWith('Z')) {
+    if (suffix.length == COMPACT_DATE_LENGTH && suffix.startsWith('T') && suffix.endsWith('Z')) {
         val time = suffix.substring(1, 7)
         val localTime =
             runCatching {

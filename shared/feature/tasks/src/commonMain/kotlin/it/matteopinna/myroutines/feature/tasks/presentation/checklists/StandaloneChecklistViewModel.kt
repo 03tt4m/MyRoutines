@@ -11,17 +11,19 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+private const val STOP_TIMEOUT_MS = 5_000L
+
 /** ViewModel per le checklist standalone (punto 24 spec §3). */
 class StandaloneChecklistViewModel(
     private val repository: StandaloneChecklistRepository,
 ) : ViewModel() {
     val checklists: Flow<List<StandaloneChecklist>> =
-        repository.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+        repository.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     fun observeItems(checklistId: String): Flow<List<StandaloneChecklistItem>> =
         repository
             .observeItems(checklistId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     fun saveChecklist(title: String) {
         viewModelScope.launch {

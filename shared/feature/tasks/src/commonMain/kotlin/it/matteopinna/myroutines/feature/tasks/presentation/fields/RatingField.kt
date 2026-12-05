@@ -28,7 +28,7 @@ internal fun RatingField(field: CustomField, rating: Int, onRate: (String) -> Un
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(field.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-            (1..FieldValues.MAX_RATING).forEach { star ->
+            for (star in 1..FieldValues.MAX_RATING) {
                 val label = stringResource(Res.string.field_rating_of, star)
                 IconButton(
                     onClick = { onRate(if (star == rating) "" else star.toString()) },

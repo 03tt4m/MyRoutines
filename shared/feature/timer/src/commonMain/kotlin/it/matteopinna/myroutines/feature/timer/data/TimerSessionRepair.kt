@@ -28,15 +28,21 @@ internal class TimerSessionRepair(
         val row = sessions.selectById(sessionId).executeAsOneOrNull() ?: return
         val session = with(rows) { row.toDomain() }
         val endAt = TimerMath.endAt(session.events)
-        if (endAt == null) {
-            // Ended, but its END command is still on the way: nothing to undo.
-            if (row.state == STATE_ENDED) return
-            val state = if (session.isPaused) STATE_PAUSED else STATE_RUNNING
-            if (row.state == state) return
-            sessions.updateState(state = state, updatedAt = row.updated_at + 1, id = row.id)
-            rows.recordSession(row.id)
-            return
-        }
+        if (endAt == null) followCommands(row, session) else close(row, session, endAt)
+    }
+
+    /** Without an END the commands decide running or paused. */
+    private fun followCommands(row: Timer_session, session: TimerSession) {
+        // Ended, but its END command is still on the way: nothing to undo.
+        if (row.state == STATE_ENDED) return
+        val state = if (session.isPaused) STATE_PAUSED else STATE_RUNNING
+        if (row.state == state) return
+        sessions.updateState(state = state, updatedAt = row.updated_at + 1, id = row.id)
+        rows.recordSession(row.id)
+    }
+
+    /** Closes the session at [endAt] and brings its ledger entry to the same end. */
+    private fun close(row: Timer_session, session: TimerSession, endAt: Instant) {
         val discarded = row.state == STATE_ENDED && row.outcome == OUTCOME_DISCARDED
         val running = session.elapsedAt(endAt)
         val outcome = phases.outcomeOf(session.target, running, discarded)
