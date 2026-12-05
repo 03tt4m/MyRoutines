@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.designsystem.component.Hint
+import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.copy_blocks
@@ -86,7 +87,7 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Card {
+    SectionCard {
         Hint(stringResource(Res.string.copy_hint))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
@@ -139,7 +140,7 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Card {
+        SectionCard {
             Hint(stringResource(Res.string.copy_devices_hint))
             state.devices.forEachIndexed { index, device ->
                 DeviceRow(

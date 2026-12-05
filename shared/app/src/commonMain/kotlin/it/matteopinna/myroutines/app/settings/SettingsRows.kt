@@ -22,6 +22,7 @@ import it.matteopinna.myroutines.app.resources.settings_reset
 import it.matteopinna.myroutines.app.resources.settings_scope_device
 import it.matteopinna.myroutines.app.resources.settings_scope_shared
 import it.matteopinna.myroutines.core.storage.SettingScope
+import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
@@ -35,22 +36,6 @@ internal fun SectionTitle(title: StringResource, scope: SettingScope) {
             SettingScope.SHARED -> stringResource(Res.string.settings_scope_shared)
         }
     SectionHeader(text = stringResource(title) + " · " + scopeLabel)
-}
-
-@Composable
-internal fun SettingsCard(content: @Composable () -> Unit) {
-    val spacing = AppTheme.spacing
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .padding(spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(spacing.sectionGap),
-    ) {
-        content()
-    }
 }
 
 @Composable
