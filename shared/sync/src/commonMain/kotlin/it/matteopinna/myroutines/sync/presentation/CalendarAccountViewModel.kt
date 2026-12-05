@@ -60,7 +60,9 @@ class CalendarAccountViewModel(
                 throw error
             } catch (_: SignInCancelled) {
                 // Closed the consent screen: nothing to say.
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 messages.send(googleFailure(error, Res.string.calendar_connect_failed))
             } finally {
                 _connecting.value = false

@@ -53,46 +53,39 @@ object RoutineVariantAdvisor {
     ): RoutineVariantAdvice {
         val defaultVariant = routine.defaultVariant
         val defaultMinutes = routine.minutesFor(defaultVariant)
-        if (routine.doneOnDay || routine.activeRunId != null) {
-            return RoutineVariantAdvice(routine, defaultVariant, emptyList(), defaultMinutes, defaultMinutes)
-        }
+        val keep = RoutineVariantAdvice(routine, defaultVariant, emptyList(), defaultMinutes, defaultMinutes)
+        if (routine.doneOnDay || routine.activeRunId != null) return keep
 
         val available = routine.availableVariants
-        val downscaleReasons =
+        val downscale =
             collectDownscaleReasons(routine, profile, situation, overloadMinutes, freeMinutes, defaultMinutes)
-        if (downscaleReasons.isNotEmpty()) {
-            val timeOnly =
-                downscaleReasons.all {
-                    it == RoutineVariantReason.OVERLOAD || it == RoutineVariantReason.LOW_FREE_TIME
+        val upscale = if (downscale.isEmpty()) collectUpscaleReasons(routine, profile, situation) else emptyList()
+        val target =
+            when {
+                downscale.isNotEmpty() -> {
+                    val timeOnly =
+                        downscale.all {
+                            it == RoutineVariantReason.OVERLOAD || it == RoutineVariantReason.LOW_FREE_TIME
+                        }
+                    pickShorterVariant(routine, available, defaultVariant, defaultMinutes, timeOnly)
                 }
-            val candidate = pickShorterVariant(routine, available, defaultVariant, defaultMinutes, timeOnly)
-            if (candidate != null && candidate != defaultVariant) {
-                return RoutineVariantAdvice(
-                    routine = routine,
-                    suggested = candidate,
-                    reasons = downscaleReasons,
-                    defaultMinutes = defaultMinutes,
-                    suggestedMinutes = routine.minutesFor(candidate),
-                )
-            }
-            return RoutineVariantAdvice(routine, defaultVariant, emptyList(), defaultMinutes, defaultMinutes)
-        }
 
-        val upscaleReasons = collectUpscaleReasons(routine, profile, situation)
-        if (upscaleReasons.isNotEmpty()) {
-            val target = pickLongerVariant(routine, available, defaultVariant, defaultMinutes, freeMinutes)
-            if (target != null && target != defaultVariant) {
-                return RoutineVariantAdvice(
-                    routine = routine,
-                    suggested = target,
-                    reasons = upscaleReasons,
-                    defaultMinutes = defaultMinutes,
-                    suggestedMinutes = routine.minutesFor(target),
-                )
-            }
-        }
+                upscale.isNotEmpty() -> {
+                    pickLongerVariant(routine, available, defaultVariant, defaultMinutes, freeMinutes)
+                }
 
-        return RoutineVariantAdvice(routine, defaultVariant, emptyList(), defaultMinutes, defaultMinutes)
+                else -> {
+                    null
+                }
+            }
+        if (target == null || target == defaultVariant) return keep
+        return RoutineVariantAdvice(
+            routine = routine,
+            suggested = target,
+            reasons = downscale.ifEmpty { upscale },
+            defaultMinutes = defaultMinutes,
+            suggestedMinutes = routine.minutesFor(target),
+        )
     }
 
     private fun collectDownscaleReasons(

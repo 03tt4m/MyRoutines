@@ -2,29 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:CopySources.kt:!schedule.isScheduled || chosen_step_count == 0L || missing_estimates &gt; 0L || duration_minutes &lt;= 0L</ID>
-    <ID>ComplexCondition:CsvExporter.kt:CsvExporter.Companion$text.any { it == SEPARATOR || it == '"' || it == '\n' || it == '\r' }</ID>
-    <ID>ComplexCondition:ExchangeFields.kt:text.any { it == ',' || it == ';' || it == '"' || it == '\n' || it == '\r' }</ID>
-    <ID>ComplexCondition:ProjectOverview.kt:due != null &amp;&amp; start != null &amp;&amp; due &gt; start &amp;&amp; today in start..due &amp;&amp; total &gt; 0</ID>
-    <ID>ComplexCondition:RoutineInsights.kt:RoutineInsights$routine.isPlannedOn(day) &amp;&amp; state != RunState.SKIPPED &amp;&amp; (day &lt; today || counts)</ID>
-    <ID>ComplexCondition:TasksImport.kt:TasksImport$remote.deleted || fields.completed || (fields.title.isBlank() &amp;&amp; fields.notes.isBlank())</ID>
-    <ID>ForEachOnRange:Charts.kt:0 until Heatmap.HOURS step HOUR_LABEL_STEP</ID>
-    <ID>ForEachOnRange:Feeling.kt:PlanReview.MIN_RATING..PlanReview.MAX_RATING</ID>
-    <ID>ForEachOnRange:RatingField.kt:1..FieldValues.MAX_RATING</ID>
-    <ID>FunctionNaming:SingleInstance.kt:InstanceUser32$fun AddAtomW: Int</ID>
-    <ID>FunctionNaming:SingleInstance.kt:InstanceUser32$fun FindAtomW: Int</ID>
-    <ID>FunctionNaming:SingleInstance.kt:InstanceUser32$fun FindWindowW: Pointer?</ID>
-    <ID>FunctionNaming:SingleInstance.kt:InstanceUser32$fun GetMessageW: Int</ID>
-    <ID>FunctionNaming:SingleInstance.kt:InstanceUser32$fun PostMessageW: Boolean</ID>
-    <ID>FunctionNaming:SingleInstance.kt:InstanceUser32$fun SetForegroundWindow: Boolean</ID>
-    <ID>FunctionNaming:Win32HotkeyBackend.kt:Kernel32$fun GetCurrentThreadId: Int</ID>
-    <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun GetMessageW: Int</ID>
-    <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun PeekMessageW: Boolean</ID>
-    <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun PostThreadMessageW: Boolean</ID>
-    <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun RegisterHotKey: Boolean</ID>
-    <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun UnregisterHotKey: Boolean</ID>
-    <ID>LoopWithTooManyJumpStatements:SyncConflictWriter.kt:SyncConflictWriter$for</ID>
-    <ID>LoopWithTooManyJumpStatements:SyncMerger.kt:SyncMerger$for</ID>
     <ID>MagicNumber:Accent.kt:Accent.AMBER$0xFFB4762B</ID>
     <ID>MagicNumber:Accent.kt:Accent.BLUE$0xFF3F5BA9</ID>
     <ID>MagicNumber:Accent.kt:Accent.BROWN$0xFF7A5A3A</ID>
@@ -193,36 +170,8 @@
     <ID>MatchingDeclarationName:TaskPanes.kt:SelectedTask</ID>
     <ID>MatchingDeclarationName:TaskSections.kt:TaskSection</ID>
     <ID>MatchingDeclarationName:TodayEvents.kt:TodayEventsViewModel : ViewModel</ID>
-    <ID>ReturnCount:FakeGoogleTasks.kt:FakeGoogleTasks$private suspend fun MockRequestHandleScope.handle: HttpResponseData</ID>
-    <ID>ReturnCount:Formula.kt:Formula$private fun tokenize: List&lt;Token&gt;?</ID>
-    <ID>ReturnCount:ImportRows.kt:internal fun parseRow: ParsedRow</ID>
-    <ID>ReturnCount:RoutineVariantAdvisor.kt:RoutineVariantAdvisor$fun advise: RoutineVariantAdvice</ID>
-    <ID>ReturnCount:SqlTaskRepository.kt:SqlTaskRepository$override suspend fun setParent: Outcome&lt;Unit&gt;</ID>
-    <ID>ReturnCount:TimerSessionRepair.kt:TimerSessionRepair$fun reconcile</ID>
-    <ID>ThrowingExceptionsWithoutMessageOrCause:SyncCoordinatorTest.kt:SyncCoordinatorTest$RuntimeException()</ID>
-    <ID>ThrowsCount:AndroidGoogleSignIn.kt:AndroidGoogleSignIn$override suspend fun idToken: String</ID>
-    <ID>ThrowsCount:DesktopGoogleSignIn.kt:LoopbackAuthorization$suspend fun authorize: JsonElement</ID>
-    <ID>ThrowsCount:FirebaseAuth.kt:FirebaseAuth$suspend fun signIn: Account</ID>
-    <ID>ThrowsCount:JsonHttp.kt:internal suspend fun HttpClient.textCall: String</ID>
-    <ID>ThrowsCount:PlatformCalendarConsent.android.kt:@Composable private fun rememberGoogleConsent: suspend () -&gt; Unit</ID>
-    <ID>TooGenericExceptionCaught:AutomaticBackups.kt:AutomaticBackups$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:AutomaticBackups.kt:AutomaticBackups.Companion$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:BackupService.kt:BackupService$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:CalendarAccountViewModel.kt:CalendarAccountViewModel$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:CalendarCoordinator.kt:CalendarCoordinator$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:CsvExporter.kt:CsvExporter$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:DatabaseWrites.kt:error: Exception</ID>
-    <ID>TooGenericExceptionCaught:DriveBackupViewModel.kt:DriveBackupViewModel$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:JsonHttp.kt:error: Exception</ID>
-    <ID>TooGenericExceptionCaught:SyncCoordinator.kt:SyncCoordinator$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:SyncMerger.kt:SyncMerger$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:SyncViewModel.kt:SyncViewModel$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:TasksAccountViewModel.kt:TasksAccountViewModel$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:TasksCoordinator.kt:TasksCoordinator$error: Exception</ID>
     <ID>TooManyFunctions:SqlTaskRepository.kt:SqlTaskRepository : TaskRepository</ID>
     <ID>TooManyFunctions:SqliteTables.kt:SqliteTables</ID>
     <ID>TooManyFunctions:TimerViewModel.kt:TimerViewModel : ViewModel</ID>
-    <ID>VariableNaming:SingleInstance.kt:InstanceMsg$@JvmField var pt_x: Int = 0</ID>
-    <ID>VariableNaming:SingleInstance.kt:InstanceMsg$@JvmField var pt_y: Int = 0</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -60,7 +60,9 @@ class CsvExporter internal constructor(
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 Outcome.Failure(AppError.Storage(error.message ?: "Export failed", error))
             }
         }
@@ -97,7 +99,7 @@ class CsvExporter internal constructor(
         private val FORMULA_STARTERS = setOf('=', '+', '-', '@', '\t', '\r')
 
         private fun escape(text: String): String =
-            if (text.any { it == SEPARATOR || it == '"' || it == '\n' || it == '\r' }) {
+            if (text.any { it in charArrayOf(SEPARATOR, '"', '\n', '\r') }) {
                 "\"" + text.replace("\"", "\"\"") + "\""
             } else {
                 text

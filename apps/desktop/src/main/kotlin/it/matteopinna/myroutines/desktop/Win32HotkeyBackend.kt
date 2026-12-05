@@ -14,6 +14,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
+@Suppress("FunctionNaming", "FunctionName", "VariableNaming") // Names fixed by the Win32 API.
 @Suppress("ktlint:standard:function-naming")
 private interface User32 : Library {
     fun RegisterHotKey(hWnd: Pointer?, id: Int, modifiers: Int, virtualKey: Int): Boolean
@@ -27,6 +28,7 @@ private interface User32 : Library {
     fun PostThreadMessageW(threadId: Int, message: Int, wParam: Pointer?, lParam: Pointer?): Boolean
 }
 
+@Suppress("FunctionNaming", "FunctionName", "VariableNaming") // Names fixed by the Win32 API.
 @Suppress("ktlint:standard:function-naming")
 private interface Kernel32 : Library {
     fun GetCurrentThreadId(): Int

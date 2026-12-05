@@ -65,6 +65,7 @@ internal class LoopbackAuthorization(
     // the user adds to the Web client (docs/setup-account.md §3.4). Null keeps the random port (Desktop).
     private val fixedPort: Int? = null,
 ) {
+    @Suppress("ThrowsCount") // Each failure of the provider becomes its own error.
     suspend fun authorize(scope: String, extra: List<Pair<String, String>> = emptyList()): JsonElement {
         if (clientId.isBlank()) throw SignInFailed("client Google non configurato")
         val verifier = randomToken()

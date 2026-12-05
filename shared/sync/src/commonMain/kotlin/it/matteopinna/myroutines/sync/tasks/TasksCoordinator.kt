@@ -126,7 +126,9 @@ class TasksCoordinator internal constructor(
             } catch (error: CloudException) {
                 logger.warn(TAG, "Google Tasks sync failed: ${error.message}")
                 fail(error)
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 logger.error(TAG, "Google Tasks sync failed", error)
                 fail(error)
             }

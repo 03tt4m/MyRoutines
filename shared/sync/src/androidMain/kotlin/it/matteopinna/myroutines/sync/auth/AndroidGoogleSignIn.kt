@@ -19,6 +19,7 @@ internal class AndroidGoogleSignIn(
     private val activityContext: Context,
     private val config: SyncConfig,
 ) : GoogleSignIn {
+    @Suppress("ThrowsCount") // Each failure of the provider becomes its own error.
     override suspend fun idToken(): String {
         val request =
             GetCredentialRequest

@@ -72,7 +72,9 @@ class TasksAccountViewModel(
                 throw error
             } catch (_: SignInCancelled) {
                 // Closed the consent screen: nothing to say.
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 messages.send(
                     googleFailure(
                         error,
@@ -115,7 +117,9 @@ class TasksAccountViewModel(
                 block()
             } catch (error: CancellationException) {
                 throw error
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 messages.send(googleFailure(error, Res.string.tasks_action_failed))
             }
         }

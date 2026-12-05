@@ -47,9 +47,8 @@ internal fun SelectRoutineCopyCandidates.routineCopy(
 ): EventCopy? {
     val preferred = preferred_minute ?: return null
     val schedule = RoutineSchedule.fromStorage(days, repeat_unit, repeat_interval, anchor_day, excluded_dates)
-    if (!schedule.isScheduled || chosen_step_count == 0L || missing_estimates > 0L ||
-        duration_minutes <= 0L
-    ) {
+    val timed = chosen_step_count > 0L && missing_estimates <= 0L && duration_minutes > 0L
+    if (!schedule.isScheduled || !timed) {
         return null
     }
     val zone = zones.current()

@@ -23,6 +23,7 @@ object Formula {
         return expression.takeIf { parser.atEnd }
     }
 
+    @Suppress("ReturnCount") // Gives up at the first unreadable part.
     private fun tokenize(text: String): List<Token>? {
         val tokens = mutableListOf<Token>()
         var index = 0

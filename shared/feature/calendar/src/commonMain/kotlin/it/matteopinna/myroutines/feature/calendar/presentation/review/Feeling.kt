@@ -68,7 +68,7 @@ internal fun Feeling(saved: PlanReview?, onClose: (Int?, String) -> Unit, onSkip
         SectionHeader(stringResource(Res.string.review_section_feeling))
         Text(stringResource(Res.string.review_rating), style = MaterialTheme.typography.bodyMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-            (PlanReview.MIN_RATING..PlanReview.MAX_RATING).forEach { value ->
+            for (value in PlanReview.MIN_RATING..PlanReview.MAX_RATING) {
                 FilterChip(
                     selected = rating == value,
                     onClick = { rating = if (rating == value) null else value },

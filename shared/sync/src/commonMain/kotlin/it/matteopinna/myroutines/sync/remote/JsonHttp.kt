@@ -30,6 +30,7 @@ internal suspend fun HttpClient.jsonCall(
 ): JsonElement = cloudJson.parseToJsonElement(textCall(method, url, body, contentType, configure).ifBlank { "{}" })
 
 /** Like [jsonCall], but the answer comes back as sent: a downloaded file must keep its exact bytes. */
+@Suppress("ThrowsCount") // Each failure of the provider becomes its own error.
 internal suspend fun HttpClient.textCall(
     method: HttpMethod,
     url: String,
@@ -49,7 +50,9 @@ internal suspend fun HttpClient.textCall(
             }
         } catch (error: CancellationException) {
             throw error
-        } catch (error: Exception) {
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
             // DNS, TLS, timeouts and refused connections all mean the same thing to the sync: try later.
             throw CloudException.Offline(error)
         }

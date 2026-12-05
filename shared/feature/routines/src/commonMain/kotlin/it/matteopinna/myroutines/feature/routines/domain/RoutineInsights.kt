@@ -58,7 +58,8 @@ object RoutineInsights {
             while (day <= today) {
                 val state = outcomes[day]
                 val counts = state == RunState.COMPLETED || state == RunState.PARTIAL
-                if (routine.isPlannedOn(day) && state != RunState.SKIPPED && (day < today || counts)) {
+                val due = day < today || counts
+                if (due && routine.isPlannedOn(day) && state != RunState.SKIPPED) {
                     planned++
                     if (counts) done++
                 }

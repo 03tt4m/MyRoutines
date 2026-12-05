@@ -29,6 +29,7 @@ internal sealed interface ParsedRow {
 }
 
 /** Checks one row and fills what it leaves out. */
+@Suppress("ReturnCount") // One rejection per column that cannot be read.
 internal fun parseRow(source: SourceRow): ParsedRow {
     fun bad(reason: ImportProblem) = ParsedRow.Bad(RejectedRow(source.line, reason))
     val fields = source.fields ?: return bad(ImportProblem.UNREADABLE)

@@ -41,22 +41,18 @@ internal class SyncConflictWriter(
         repeat(MAX_ORPHAN_PASSES) {
             val orphans = tables.orphans().distinct()
             if (orphans.isEmpty()) return removed
-            for ((table, rowid) in orphans) {
-                val column = rows.keyColumns[table] ?: continue
-                val id = tables.keyOfRowid(table, column, rowid) ?: continue
-                val data = tables.readRow(table, column, id) ?: continue
-                save(
-                    table,
-                    id,
-                    ConflictSide.REMOTE,
-                    ConflictReason.MISSING_PARENT,
-                    rows.toSyncRow(table, data),
-                    null,
-                )
-                tables.delete(table, column, id)
-                removed++
-            }
+            removed += orphans.count { (table, rowid) -> setAside(table, rowid) }
         }
         return removed
+    }
+
+    /** Moves an orphan row to the conflicts; false when it can no longer be found. */
+    private fun setAside(table: String, rowid: Long): Boolean {
+        val column = rows.keyColumns[table] ?: return false
+        val id = tables.keyOfRowid(table, column, rowid) ?: return false
+        val data = tables.readRow(table, column, id) ?: return false
+        save(table, id, ConflictSide.REMOTE, ConflictReason.MISSING_PARENT, rows.toSyncRow(table, data), null)
+        tables.delete(table, column, id)
+        return true
     }
 }

@@ -35,6 +35,7 @@ class FirebaseAuth(
 
     override val account: StateFlow<Account?> = _account.asStateFlow()
 
+    @Suppress("ThrowsCount") // Each failure of the provider becomes its own error.
     suspend fun signIn(googleIdToken: String): Account {
         if (config.webClientId.isBlank()) {
             throw CloudException.Server(

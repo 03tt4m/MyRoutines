@@ -18,7 +18,8 @@ class TasksImport internal constructor(
     /** One task of [listId] without a live or removed link. */
     internal suspend fun receive(listId: String, remote: RemoteTask, tally: TasksTally) {
         val fields = remote.fields
-        if (remote.deleted || fields.completed || (fields.title.isBlank() && fields.notes.isBlank())) {
+        val empty = fields.title.isBlank() && fields.notes.isBlank()
+        if (remote.deleted || fields.completed || empty) {
             queries.deletePending(remote.id)
             return
         }

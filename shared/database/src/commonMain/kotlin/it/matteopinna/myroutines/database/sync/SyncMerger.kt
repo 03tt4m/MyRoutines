@@ -54,12 +54,9 @@ internal class SyncMerger(
             tables.execute("PRAGMA defer_foreign_keys = ON")
             for (change in changes) {
                 val remote = change.row
-                if (remote.table !in synced || !rows.isShared(remote.table, remote.id)) {
-                    tally.skipped++
-                    continue
-                }
-                seen?.put(remote.key, remote)
-                val accepted = accept(remote)
+                val known = remote.table in synced && rows.isShared(remote.table, remote.id)
+                if (known) seen?.put(remote.key, remote)
+                val accepted = if (known) accept(remote) else null
                 if (accepted == null) {
                     tally.skipped++
                     continue
@@ -148,7 +145,9 @@ internal class SyncMerger(
         try {
             tables.upsert(remote.table, rows.key(remote.table), remote.row.mapValues { it.value.jsonPrimitive })
             true
-        } catch (error: Exception) {
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
             if (!isConstraint(error)) throw error
             conflicts.save(remote.table, remote.id, ConflictSide.REMOTE, ConflictReason.CONSTRAINT, remote, null)
             false

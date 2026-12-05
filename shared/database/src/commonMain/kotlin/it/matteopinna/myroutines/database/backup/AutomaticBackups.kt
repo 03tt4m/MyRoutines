@@ -31,7 +31,9 @@ class AutomaticBackups internal constructor(
                 rotate(store, logger)
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 logger.error(TAG, "Automatic backup failed", error)
             }
         }
@@ -92,7 +94,9 @@ class AutomaticBackups internal constructor(
                 val name = BackupWriter.write(store, snapshot)
                 logger.info(TAG, "Pre-migration backup: $name")
                 rotate(store, logger)
-            } catch (error: Exception) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
                 logger.error(TAG, "Pre-migration backup failed", error)
             }
         }
