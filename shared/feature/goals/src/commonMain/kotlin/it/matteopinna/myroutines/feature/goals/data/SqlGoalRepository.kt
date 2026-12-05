@@ -13,10 +13,10 @@ import it.matteopinna.myroutines.feature.goals.domain.GoalState
 import it.matteopinna.myroutines.feature.goals.domain.Levels
 import it.matteopinna.myroutines.feature.goals.domain.LinkOption
 import it.matteopinna.myroutines.feature.goals.domain.LinkType
-import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
 
 internal class SqlGoalRepository(
     database: MyRoutinesDatabase,
@@ -65,7 +65,12 @@ internal class SqlGoalRepository(
     override suspend fun removeLink(linkId: String): Outcome<Unit> =
         content.removeLink(linkId)
 
-    override suspend fun addMilestone(goalId: String, title: String, threshold: Double?, dueDate: LocalDate?): Outcome<String> =
+    override suspend fun addMilestone(
+        goalId: String,
+        title: String,
+        threshold: Double?,
+        dueDate: LocalDate?,
+    ): Outcome<String> =
         content.addMilestone(goalId, title, threshold, dueDate)
 
     override suspend fun setMilestoneReached(milestoneId: String, reached: Boolean): Outcome<Unit> =
