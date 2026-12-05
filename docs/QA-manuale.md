@@ -174,6 +174,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Ore di silenzio: senza suono tranne Importante; fascia oltre mezzanotte.
 - [ ] PR #43 ritardi: riepilogo e notifica singola; apertura diretta dell'attività; A Completa dalla notifica; senza attività in ritardo non arriva nulla; ore di silenzio.
 - [ ] Centro notifiche: filtri, Rinvia, Apri, Segna come lette, Elimina le lette.
+- [ ] Impostazioni > Promemoria e notifiche dopo P3.2 (A e W): orario predefinito e orario delle attività in ritardo, con conferma e annulla; il selettore parte dal valore attuale.
 - [ ] Dialog Aggiungi promemoria dopo P3.3 (A e W): scelta della data di riferimento, anticipi pronti, Personalizzato con numero e unità, orario per le voci senza ora, interruttore Importante, Aggiungi e Annulla.
 
 ### 5.2 Impostazioni
