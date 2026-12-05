@@ -158,9 +158,21 @@ fun projectMonth(
     val start = weekStart(firstOfMonth)
     val end = weekStart(lastOfMonth).plus(DAYS_PER_WEEK - 1, DateTimeUnit.DAY)
     val shown = tasks.filter { it.state != TaskState.CANCELLED && it.state != TaskState.ARCHIVED }
-    val planned = shown.filter { it.plannedDate != null && it.plannedDate != it.dueDate }.groupBy { it.plannedDate!! }
-    val due = shown.filter { it.dueDate != null }.groupBy { it.dueDate!! }
-    val steps = milestones.filter { it.dueDate != null }.groupBy { it.dueDate!! }
+    val planned =
+        shown
+            .filter { it.plannedDate != null && it.plannedDate != it.dueDate }
+            .mapNotNull { it.plannedDate?.let { date -> date to it } }
+            .groupBy({ it.first }, { it.second })
+    val due =
+        shown
+            .filter { it.dueDate != null }
+            .mapNotNull { it.dueDate?.let { date -> date to it } }
+            .groupBy({ it.first }, { it.second })
+    val steps =
+        milestones
+            .filter { it.dueDate != null }
+            .mapNotNull { it.dueDate?.let { date -> date to it } }
+            .groupBy({ it.first }, { it.second })
     val events = calendarEvents.groupBy { it.start.date }
     return generateSequence(start) { it.plus(1, DateTimeUnit.DAY) }
         .takeWhile { it <= end }

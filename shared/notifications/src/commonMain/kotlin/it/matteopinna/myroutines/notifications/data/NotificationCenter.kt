@@ -94,7 +94,7 @@ class NotificationCenter internal constructor(
             .selectSnoozed(::Notification_entry)
             .executeAsList()
             .map { it.toDomain() }
-            .filter { it.snoozedUntil!! <= now }
+            .filter { (it.snoozedUntil ?: return@filter false) <= now }
 
     internal fun nextSnoozeWithin(now: Instant): Instant? =
         queries

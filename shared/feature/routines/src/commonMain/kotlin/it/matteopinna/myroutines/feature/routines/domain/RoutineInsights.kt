@@ -37,7 +37,7 @@ object RoutineInsights {
             runs
                 .filter { it.variant == variant && it.state == RunState.COMPLETED && it.endedAt != null }
                 .take(USUAL_RUNS)
-                .map { it.activeTimeAt(it.endedAt!!).inWholeMinutes.toInt() }
+                .mapNotNull { run -> run.endedAt?.let { run.activeTimeAt(it).inWholeMinutes.toInt() } }
                 .filter { it > 0 }
         if (minutes.size < USUAL_MIN_RUNS) return null
         val sorted = minutes.sorted()
@@ -72,7 +72,7 @@ object RoutineInsights {
             }
         val average =
             counted
-                .map { it.activeTimeAt(it.endedAt!!).inWholeMinutes }
+                .mapNotNull { run -> run.endedAt?.let { run.activeTimeAt(it).inWholeMinutes } }
                 .takeIf { it.isNotEmpty() }
                 ?.average()
                 ?.let { kotlin.math.round(it).toInt() }

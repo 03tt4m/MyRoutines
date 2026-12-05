@@ -119,7 +119,7 @@ object TemplateFromRun {
         val dropped = run.removed.mapNotNullTo(mutableSetOf()) { it.stepId }
         val byId = template.associateBy { it.id }
         val inRun = run.steps.filter { it.stepId != null && it.stepId in byId }
-        val inRunIds = inRun.mapTo(mutableSetOf()) { it.stepId!! }
+        val inRunIds = inRun.mapNotNullTo(mutableSetOf()) { it.stepId }
         // Slots the run's template steps occupy, filled in the run's order.
         val queue = ArrayDeque(inRun)
         val result =
@@ -128,7 +128,8 @@ object TemplateFromRun {
                 .map { step ->
                     if (step.id in inRunIds) {
                         val runStep = queue.removeFirst()
-                        byId.getValue(runStep.stepId!!).copy(
+                        val stepId = requireNotNull(runStep.stepId) { "passo senza stepId" }
+                        byId.getValue(stepId).copy(
                             title = runStep.title,
                             requirement = runStep.requirement,
                             minutes = runStep.minutes,
