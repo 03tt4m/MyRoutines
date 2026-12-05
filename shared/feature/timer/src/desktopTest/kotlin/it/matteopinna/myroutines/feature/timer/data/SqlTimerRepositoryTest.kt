@@ -25,21 +25,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-
-private class FakeClock(
-    var current: Instant,
-) : Clock {
-    override fun now(): Instant = current
-
-    fun advance(by: Duration) {
-        current += by
-    }
-}
 
 class SqlTimerRepositoryTest {
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), MyRoutinesDatabase.Schema)

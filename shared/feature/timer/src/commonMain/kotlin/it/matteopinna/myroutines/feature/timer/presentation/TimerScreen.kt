@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -31,31 +30,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.timer.domain.Activity
-import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
-import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.cancel
 import it.matteopinna.myroutines.feature.timer.resources.conflict_stop_and_start
 import it.matteopinna.myroutines.feature.timer.resources.conflict_text
 import it.matteopinna.myroutines.feature.timer.resources.conflict_title
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.Instant
 
 private val TWO_PANES_FROM = 1000.dp
-private const val TICK_MS = 250L
-
-/** Which ledger entry the dialog is editing; null id means a new manual entry. */
-private data class Editing(
-    val activity: Activity?,
-)
-
-/** Which preset the dialog is editing; null preset means a new one. */
-private data class PresetEditing(
-    val preset: TimerPreset?,
-)
 
 /**
  * Timer and Activity Ledger. Wide windows show them side by side; narrow ones stack them.
@@ -234,111 +217,5 @@ fun TimerScreen(
                     }
                 },
         )
-    }
-}
-
-/** Current time for the display only; the timer itself never depends on these ticks. */
-@Composable
-internal fun rememberNow(ticking: Boolean, now: () -> Instant): Instant {
-    var current by remember { mutableStateOf(now()) }
-    LaunchedEffect(ticking) {
-        current = now()
-        while (ticking) {
-            delay(TICK_MS)
-            current = now()
-        }
-    }
-    return current
-}
-
-/** Dialogs shared by the normal and the focus layout. */
-@Composable
-private fun TimerDialogs(
-    state: TimerUiState?,
-    summary: Activity?,
-    presetEditing: PresetEditing?,
-    viewModel: TimerViewModel,
-    onPresetDone: () -> Unit,
-) {
-    if (presetEditing != null && state != null) {
-        PresetDialog(
-            initial = presetEditing.preset,
-            canDelete = presetEditing.preset != null && state.presets.size > 1,
-            onDismiss = onPresetDone,
-            onSave = { viewModel.savePreset(it, onSaved = onPresetDone) },
-            onDelete = { viewModel.deletePreset(it, onDeleted = onPresetDone) },
-        )
-    }
-    if (summary != null) {
-        SummaryDialog(
-            activity = summary,
-            onSave = { outcome, notes, hide -> viewModel.saveSummary(summary, outcome, notes, hide) },
-            onDismiss = viewModel::dismissSummary,
-        )
-    }
-}
-
-@Composable
-private fun TimerPane(
-    state: TimerUiState,
-    now: Instant,
-    viewModel: TimerViewModel,
-    onEditPreset: (TimerPreset?) -> Unit,
-    onFocus: () -> Unit,
-) {
-    val active = state.active
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.cardGap)) {
-        state.others.forEach { other ->
-            OtherTimerCard(
-                session = other,
-                onStopAtLast = { viewModel.finishAtLastCommand(other) },
-                onStopNow = { viewModel.finish(other) },
-                onDiscard = { viewModel.discard(other) },
-            )
-        }
-        if (active != null) {
-            if (active.looksForgotten(now) && !state.forgottenDismissed) {
-                ForgottenTimerCard(
-                    session = active,
-                    now = now,
-                    onEndAt = { viewModel.finishForgottenAt(active, it) },
-                    onFine = { viewModel.dismissForgotten(active) },
-                )
-            }
-            ActiveTimerCard(
-                session = active,
-                now = now,
-                onPause = { viewModel.pause(active) },
-                onResume = { viewModel.resume(active) },
-                onFinish = { viewModel.finish(active) },
-                onStartBreak = { viewModel.startBreak(active) },
-                onDiscard = { viewModel.discard(active) },
-                onInterruption = { viewModel.markInterruption(active, it) },
-                onFocus = onFocus,
-            )
-        } else {
-            state.next?.let { next ->
-                NextPomodoroCard(
-                    next = next,
-                    cycle = state.nextCycle,
-                    pomodoro = state.nextPreset?.settings ?: PomodoroSettings(),
-                    onStart = viewModel::startNextPomodoro,
-                    onEndSeries = viewModel::endSeries,
-                )
-            }
-            SetupCard(
-                setup = state.setup,
-                tasks = state.tasks,
-                presets = state.presets,
-                preset = state.preset,
-                onPresetSelected = viewModel::selectPreset,
-                onEditPreset = onEditPreset,
-                onModeSelected = viewModel::selectMode,
-                onMinutesChange = viewModel::setCountdownMinutes,
-                onTitleChange = viewModel::setTitle,
-                onTaskSelected = viewModel::selectTask,
-                onStart = viewModel::start,
-            )
-        }
     }
 }

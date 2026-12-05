@@ -3,7 +3,6 @@ package it.matteopinna.myroutines.feature.timer.presentation
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -29,7 +28,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -51,32 +49,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
-
-private class MutableClock(
-    var current: Instant,
-) : Clock {
-    override fun now(): Instant = current
-
-    fun advance(by: Duration) {
-        current += by
-    }
-}
-
-private class MemoryStore : KeyValueStore {
-    private val values = MutableStateFlow(emptyMap<String, String>())
-
-    override fun observe(key: String): Flow<String?> = values.map { it[key] }
-
-    override suspend fun put(key: String, value: String) {
-        values.value += key to value
-    }
-}
 
 /** Characterization of the screen state as it behaves today, before the ViewModel is split. */
 @OptIn(ExperimentalCoroutinesApi::class)
