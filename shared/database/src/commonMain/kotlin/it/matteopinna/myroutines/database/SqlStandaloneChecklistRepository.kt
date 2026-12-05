@@ -67,6 +67,7 @@ internal class SqlStandaloneChecklistRepository(
             val now = now()
             items.selectForChecklist(checklistId).executeAsList().forEach { row ->
                 items.setDeleted(deletedAt = now, updatedAt = now, id = row.id)
+                recordItem(row.id)
             }
             checklists.setDeleted(deletedAt = now, updatedAt = now, id = checklistId)
             record(checklistId)
