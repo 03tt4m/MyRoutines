@@ -380,6 +380,7 @@ Mai provato su Windows reale.
 
 ## 16. Chiusura
 
+- [ ] Dopo il primo blocco della baseline detekt (A e W): card del timer attivo e Focus; Impostazioni (categorie, ricerca, avanzate); stima singola e a intervallo nell'editor attività; palette comandi con frecce e Invio; Centro notifiche (rimanda, completa, in arrivo); editor eventi e domanda sulle serie; campi personalizzati nei modelli; dialog dell'obiettivo e cronologia; Copia su Google; suggerimenti delle statistiche; documenti del progetto; riga routine nel Planner; Routine (elenco, esecuzione, cronologia); checklist; Oggi largo e stretto; trascinamento in settimana (mouse, Alt e frecce) e nella Timeline; ripetizione di un'attività e regole delle serie Google.
 - [ ] Dopo la divisione delle schermate (P3 e P5, A e W): editor routine (intestazione, schede, passi, elimina, duplica); dialog nuova e modifica attività del timer; editor di un evento Google (salva, elimina, domande su serie, conflitti e invitati, cambio calendario); navigazione tra tutte le sezioni, apertura da notifica, cattura rapida, ricerca, scorciatoie, conversione dall'Inbox, Focus; dialog nuovo modello di attività e di progetto; editor attività (ripetizione, checklist, dipendenze, categoria nuova); righe dell'elenco attività; raggruppamento e filtri per campo personalizzato; Planner largo e stretto.
 - [ ] Rotazione dello schermo (A) con dialog dei modelli, cattura rapida e ricerca aperti: i valori restano.
 
