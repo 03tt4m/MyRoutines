@@ -59,9 +59,10 @@ interface GoogleEventRepository {
 
     /**
      * Title, place, notes, date, times of day and (step 22g) repeat rule of [id]'s whole series; moving the date
-     * shifts the first day and weekly rule by the same number of days (ADR 0008).
+     * shifts the first day and weekly rule by the same number of days (ADR 0008). With [following] only [id] and
+     * the later occurrences change: the series is split in two on Google.
      */
-    suspend fun updateSeries(id: String, event: CalendarEvent): Outcome<Unit>
+    suspend fun updateSeries(id: String, event: CalendarEvent, following: Boolean = false): Outcome<Unit>
 
     /** Hidden at once, deleted on Google at the next pass. [undoDelete] brings it back before that. */
     suspend fun delete(id: String): Outcome<Unit>

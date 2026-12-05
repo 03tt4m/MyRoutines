@@ -33,6 +33,9 @@ internal class FakeGoogle {
     val moves = mutableListOf<Pair<String, String>>()
     var refuseMoves = false
 
+    /** The status the next patches are answered with, without changing anything. */
+    var failPatches: Int? = null
+
     /** The token lacks the calendar scopes: the user unticked them on Google's consent page. */
     var missingScope = false
 
@@ -84,6 +87,10 @@ internal class FakeGoogle {
                             200 to buildJsonObject { put("items", JsonArray(calendars)) }.toString()
                         }
 
+                        request.method == HttpMethod.Get && path.endsWith("/instances") -> {
+                            instances(path.removeSuffix("/instances").substringAfterLast('/'))
+                        }
+
                         request.method == HttpMethod.Get && path.endsWith("/events") -> {
                             list(request.url.parameters["syncToken"])
                         }
@@ -109,7 +116,17 @@ internal class FakeGoogle {
 
                         request.method == HttpMethod.Post -> {
                             val fields = Json.parseToJsonElement(body).jsonObject
-                            200 to put("g${seq + 1}", fields).toString()
+                            val id = fields["id"]?.jsonPrimitive?.content ?: "g${seq + 1}"
+                            if (id in events) 409 to "{}" else 200 to put(id, fields).toString()
+                        }
+
+                        request.method == HttpMethod.Put -> {
+                            200 to
+                                put(path.substringAfterLast('/'), Json.parseToJsonElement(body).jsonObject).toString()
+                        }
+
+                        request.method == HttpMethod.Patch && failPatches != null -> {
+                            checkNotNull(failPatches) to "{}"
                         }
 
                         request.method == HttpMethod.Patch -> {
@@ -150,6 +167,19 @@ internal class FakeGoogle {
             },
         ) { expectSuccess = false }
 
+    private fun instances(seriesId: String): Pair<Int, String> {
+        val items =
+            events.values.map { it.second }.filter { it["recurringEventId"]?.jsonPrimitive?.content == seriesId }
+        return 200 to buildJsonObject { put("items", JsonArray(items)) }.toString()
+    }
+
+    /** A deleted occurrence of a series, as the instances list shows it. */
+    fun cancelOccurrence(id: String, fields: Map<String, JsonElement>) {
+        put(id, fields)
+        val (at, event) = events.getValue(id)
+        events[id] = at to JsonObject(event + ("status" to JsonPrimitive("cancelled")))
+    }
+
     private fun list(token: String?): Pair<Int, String> {
         if (token != null && expireTokens) return 410 to "{}"
         val since = token?.removePrefix("t")?.toInt() ?: 0
@@ -160,35 +190,4 @@ internal class FakeGoogle {
                 put("nextSyncToken", "t$seq")
             }.toString()
     }
-
-    private fun calendar(id: String, title: String, role: String, primary: Boolean, selected: Boolean) =
-        buildJsonObject {
-            put("id", id)
-            put("summary", title)
-            put("accessRole", role)
-            put("backgroundColor", "#4285f4")
-            put("primary", primary)
-            put("selected", selected)
-        }
 }
-
-internal fun timed(
-    title: String,
-    start: String,
-    end: String,
-    timeZone: String? = null,
-): Map<String, JsonElement> =
-    mapOf(
-        "summary" to JsonPrimitive(title),
-        "start" to
-            buildJsonObject {
-                put("dateTime", start)
-                timeZone?.let { put("timeZone", it) }
-            },
-        "end" to
-            buildJsonObject {
-                put("dateTime", end)
-                timeZone?.let { put("timeZone", it) }
-            },
-        "organizer" to buildJsonObject { put("self", true) },
-    )

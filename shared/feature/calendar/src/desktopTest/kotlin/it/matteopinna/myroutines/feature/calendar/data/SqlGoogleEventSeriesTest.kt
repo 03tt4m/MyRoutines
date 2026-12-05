@@ -43,6 +43,23 @@ class SqlGoogleEventSeriesTest : SqlGoogleEventRepositoryFixture() {
         }
 
     @Test
+    fun aChangeFromOneOccurrenceOnLeavesTheEarlierOnes() =
+        runTest {
+            calendar("work")
+            remote("a", "work", "Corso", at(9), at(10), recurringId = "m")
+            remote("b", "work", "Corso", at(11), at(12), recurringId = "m")
+            remote("c", "work", "Corso", at(14), at(15), recurringId = "m")
+            val selected = repository.observe("b").first()!!
+
+            repository.updateSeries("b", selected.event.copy(title = "Corso avanzato"), following = true)
+
+            val rows = listOf("a", "b", "c").map { queries.selectGoogleEvent(it).executeAsOne() }
+            assertEquals(listOf("Corso", "Corso avanzato", "Corso avanzato"), rows.map { it.title })
+            assertEquals(listOf(null, "UPDATE", null), rows.map { it.pending })
+            assertEquals(listOf(0L, 2L, 0L), rows.map { it.series })
+        }
+
+    @Test
     fun importedGoogleEventsExposeStableProjectReferences() =
         runTest {
             calendar("work")

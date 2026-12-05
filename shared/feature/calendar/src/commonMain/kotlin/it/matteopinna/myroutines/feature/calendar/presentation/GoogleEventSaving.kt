@@ -9,8 +9,9 @@ import it.matteopinna.myroutines.feature.calendar.domain.asSeriesEdit
 import kotlinx.coroutines.flow.update
 
 /**
- * Saves a change to an existing event: to the whole series when [original], the occurrence as it was, is given
- * and [scope] asks for all of it; otherwise to this event alone, moved to [calendarId] if it can move.
+ * Saves a change to an existing event: to its series, whole or from this occurrence on, when [original], the
+ * occurrence as it was, is given and [scope] asks for it; otherwise to this event alone, moved to [calendarId]
+ * if it can move.
  */
 internal suspend fun GoogleEventRepository.saveChange(
     eventId: String,
@@ -19,8 +20,8 @@ internal suspend fun GoogleEventRepository.saveChange(
     scope: EditScope,
     calendarId: String?,
 ): Outcome<*> =
-    if (original != null && scope == EditScope.ALL) {
-        updateSeries(eventId, edited.asSeriesEdit(original))
+    if (original != null && scope != EditScope.THIS) {
+        updateSeries(eventId, edited.asSeriesEdit(original), following = scope == EditScope.FOLLOWING)
     } else {
         update(eventId, edited.copy(recurrence = Recurrence.NONE), calendarId)
     }

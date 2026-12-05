@@ -1,0 +1,1 @@
+- Eventi Google che si ripetono: oltre a Solo questo e Tutti, al salvataggio puoi scegliere Questo e i successivi. La serie si divide su Google; le modifiche fatte a singole volte successive si perdono, quelle eliminate restano eliminate.

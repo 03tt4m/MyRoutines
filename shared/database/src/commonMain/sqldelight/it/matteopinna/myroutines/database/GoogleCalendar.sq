@@ -185,6 +185,17 @@ SET title = :title, notes = :notes, location = :location,
     updated_at = :updated_at
 WHERE calendar_id = :calendar_id AND recurring_id = :recurring_id AND (id = :id OR pending IS NULL);
 
+-- The same change from this occurrence on ("this and following"): series = 2 tells the calendar sync to split
+-- the series on Google at this occurrence. Earlier cached occurrences stay as they are.
+updateFollowingLocal:
+UPDATE google_event
+SET title = :title, notes = :notes, location = :location,
+    pending = CASE WHEN id = :id THEN 'UPDATE' ELSE pending END,
+    series = CASE WHEN id = :id THEN 2 ELSE series END,
+    updated_at = :updated_at
+WHERE calendar_id = :calendar_id AND recurring_id = :recurring_id
+  AND (id = :id OR (pending IS NULL AND start_at > :from));
+
 -- Moves the event to another calendar at once. An event already on Google remembers the calendar it is on
 -- there until the calendar sync moves it; going back to that calendar cancels the move.
 moveLocal:
@@ -209,7 +220,8 @@ WHERE id = ? AND moved_from_calendar_id IS NOT NULL;
 setPending:
 UPDATE google_event
 SET pending = :pending, updated_at = :updated_at,
-    pending_rule = CASE WHEN :pending IS NULL THEN NULL ELSE pending_rule END
+    pending_rule = CASE WHEN :pending IS NULL THEN NULL ELSE pending_rule END,
+    series = CASE WHEN :pending IS NULL THEN 0 ELSE series END
 WHERE id = :id;
 
 -- A change made while the push was on the way stays pending; a create becomes an update of the new event.
@@ -217,12 +229,13 @@ markPushed:
 UPDATE google_event
 SET google_id = :google_id, etag = :etag, link = :link,
     pending = CASE WHEN updated_at = :seen_updated_at THEN NULL WHEN pending = 'CREATE' THEN 'UPDATE' ELSE pending END,
-    pending_rule = CASE WHEN updated_at = :seen_updated_at THEN NULL ELSE pending_rule END
+    pending_rule = CASE WHEN updated_at = :seen_updated_at THEN NULL ELSE pending_rule END,
+    series = CASE WHEN updated_at = :seen_updated_at THEN 0 ELSE series END
 WHERE id = :id;
 
 -- Deleted on Google while a local change waited: the row stays as the user's version, no longer linked.
 detachEvent:
-UPDATE google_event SET google_id = NULL, etag = NULL, pending = NULL, pending_rule = NULL, conflict = ? WHERE id = ?;
+UPDATE google_event SET google_id = NULL, etag = NULL, pending = NULL, pending_rule = NULL, series = 0, conflict = ? WHERE id = ?;
 
 setConflict:
 UPDATE google_event SET conflict = ? WHERE id = ?;

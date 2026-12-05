@@ -89,20 +89,43 @@ internal class GoogleCalendarApi(
         calls.call(HttpMethod.Post, eventsUrl(calendarId) + notify(notifyGuests).asQuery(), body.toString()).jsonObject
 
     /**
-     * Creates or replaces the event with the id in [body] (copies of internal events, ADR 0008): Google answers
-     * 409 to a second insert with the same id, then the whole event is replaced, a cancelled one revived.
+     * Creates or replaces the event with the id in [body] (copies of internal events and split series, ADR 0008):
+     * Google answers 409 to a second insert with the same id, then the whole event is replaced, a cancelled one
+     * revived. Conference and attachments in [body] are kept.
      */
-    suspend fun upsert(calendarId: String, eventId: String, body: JsonObject) {
-        try {
-            calls.call(HttpMethod.Post, eventsUrl(calendarId) + notify(false).asQuery(), body.toString())
+    suspend fun upsert(
+        calendarId: String,
+        eventId: String,
+        body: JsonObject,
+        notifyGuests: Boolean = false,
+    ): JsonObject {
+        val query = (notify(notifyGuests) + keep(body)).asQuery()
+        return try {
+            calls.call(HttpMethod.Post, eventsUrl(calendarId) + query, body.toString())
         } catch (error: CloudException.Server) {
             if (error.status != HTTP_CONFLICT) throw error
-            calls.call(
-                HttpMethod.Put,
-                "${eventsUrl(calendarId)}/${eventId.encodeURLPathPart()}${notify(false).asQuery()}",
-                body.toString(),
-            )
-        }
+            calls.call(HttpMethod.Put, "${eventsUrl(calendarId)}/${eventId.encodeURLPathPart()}$query", body.toString())
+        }.jsonObject
+    }
+
+    /** The occurrences of a series that start before [until], deleted ones included. */
+    suspend fun instances(calendarId: String, seriesId: String, until: Instant): List<JsonObject> {
+        val items = mutableListOf<JsonObject>()
+        var pageToken: String? = null
+        do {
+            val query =
+                listOfNotNull(
+                    "showDeleted" to "true",
+                    "maxResults" to "2500",
+                    "timeMax" to until.toString(),
+                    pageToken?.let { "pageToken" to it },
+                )
+            val url = "${eventsUrl(calendarId)}/${seriesId.encodeURLPathPart()}/instances${query.asQuery()}"
+            val page = calls.call(HttpMethod.Get, url).jsonObject
+            page["items"]?.jsonArray?.forEach { items += it.jsonObject }
+            pageToken = page.string("nextPageToken")
+        } while (pageToken != null)
+        return items
     }
 
     /** [EventChanged] when [etag] is no longer current; null when the event is gone. */
@@ -153,6 +176,12 @@ internal class GoogleCalendarApi(
     private fun eventsUrl(calendarId: String) = "$BASE/calendars/${calendarId.encodeURLPathPart()}/events"
 
     private fun notify(guests: Boolean) = listOf("sendUpdates" to if (guests) "all" else "none")
+
+    private fun keep(body: JsonObject) =
+        listOfNotNull(
+            ("conferenceDataVersion" to "1").takeIf { "conferenceData" in body },
+            ("supportsAttachments" to "true").takeIf { "attachments" in body },
+        )
 
     private fun List<Pair<String, String>>.asQuery(): String =
         if (isEmpty()) "" else "?" + joinToString("&") { (name, value) -> "$name=${value.encodeURLParameter()}" }

@@ -49,13 +49,17 @@ internal fun intervalText(recurrence: Recurrence): String {
     return pluralStringResource(plural, recurrence.interval, recurrence.interval)
 }
 
-/** Which events of a series a change goes to. [scopes] are the choices; with none, [noChoice] explains why. */
+/**
+ * Which events of a series a change goes to. [scopes] are the choices; with none, [noChoice] explains why.
+ * [followingNote] warns what choosing "this and following" costs.
+ */
 @Composable
 internal fun ScopeDialog(
     title: String,
     onDismiss: () -> Unit,
     scopes: List<EditScope> = EditScope.entries,
     noChoice: String? = null,
+    followingNote: String? = null,
     onScope: (EditScope) -> Unit,
 ) {
     AlertDialog(
@@ -67,6 +71,7 @@ internal fun ScopeDialog(
                 scopes.forEach { scope ->
                     TextButton(onClick = { onScope(scope) }) { Text(stringResource(scope.label())) }
                 }
+                if (EditScope.FOLLOWING in scopes && followingNote != null) Text(followingNote)
             }
         },
         confirmButton = {},

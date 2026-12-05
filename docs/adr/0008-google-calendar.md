@@ -110,3 +110,13 @@ Gli eventi di MyRoutines possono comparire anche in un calendario Google scelto.
 - Una regola sul progetto prevale sulle regole di categoria; altrimenti vale la regola di categoria applicabile e, senza corrispondenze, il comportamento precedente. Se più regole dello stesso livello corrispondono, prevale l'esclusione.
 - Le regole filtrano solo gli eventi che superano già il filtro di tipo: i blocchi richiedono anche l'interruttore Copia anche i blocchi; le routine programmate restano indipendenti. Escludere un evento già copiato lo rimuove da Google attraverso la normale passata di copia.
 - La passata viene richiesta quando cambiano eventi, attività, progetti, collegamenti progetto-evento o categorie, oltre che quando cambia la regola. Gli ID delle regole sono sincronizzati come impostazione condivisa; nessun contenuto degli eventi Google viene aggiunto alla sync.
+
+### Questo e i successivi (2026-12-06)
+
+Richiesta di Matteo del 2026-12-05. Si segue la procedura documentata da Google: la serie si taglia sull'occorrenza scelta.
+
+- In locale `google_event.series = 2` (cache del dispositivo, nessuna migrazione, niente sync né backup). L'occorrenza e le successive in cache senza modifiche proprie mostrano subito il cambiamento.
+- All'invio: prima si inserisce la nuova serie, copia della serie madre (invitati, promemoria, colore, conferenza, allegati) con titolo, luogo, note, orari e regola voluti; poi la vecchia riceve `UNTIL` un secondo (per le serie di tutto il giorno, un giorno) prima del taglio. Un conteggio `COUNT` rimasto invariato perde le volte precedenti. Date escluse, aggiunte ed eliminate dal taglio in poi passano alla nuova serie e seguono il nuovo giorno e orario; le eliminate si cercano fino a due anni dopo il taglio.
+- L'id della nuova serie deriva dalla modifica in attesa: un passaggio interrotto si ripete senza crearne una seconda. Se Google rifiuta il taglio (412 o 4xx), la nuova serie viene tolta e la modifica va nei conflitti.
+- Sulla prima occorrenza equivale a "Tutti". "Tutto il giorno" non si può cambiare, e il giorno si sposta solo se l'app riconosce la regola.
+- Limiti: le modifiche fatte a singole occorrenze successive si perdono (l'app lo dice nella domanda); l'eliminazione resta solo per la singola occorrenza. Se la rete cade tra inserimento e taglio e prima del nuovo tentativo l'utente rimodifica quella stessa occorrenza, la serie inserita resta su Google.

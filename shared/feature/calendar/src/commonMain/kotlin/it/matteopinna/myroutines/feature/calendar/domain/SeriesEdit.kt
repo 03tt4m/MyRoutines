@@ -2,18 +2,20 @@ package it.matteopinna.myroutines.feature.calendar.domain
 
 /**
  * Which events a change to one occurrence of a Google series may be saved to, as Google Calendar asks on save.
- * A new rule cannot apply to a single occurrence. The series cannot take a change of "all day" (nor of the
- * length of an all-day event), and its day moves only when the app understands its rule ([ruleKnown]).
- * Empty when the changes made together fit neither choice.
+ * A new rule cannot apply to a single occurrence. The series, whole or from this occurrence on, cannot take a
+ * change of "all day" (nor of the length of an all-day event), and its day moves only when the app understands
+ * its rule ([ruleKnown]). Empty when the changes made together fit no choice.
  */
 fun seriesEditScopes(original: CalendarEvent, edited: CalendarEvent, ruleKnown: Boolean): List<EditScope> {
     val ruleChanged = edited.recurrence != original.recurrence
     val allDayChanged = edited.allDay != original.allDay
     val allDayLengthChanged = edited.allDay && edited.spanDays != original.spanDays
     val dayMoved = edited.startDate != original.startDate
+    val seriesRefused = allDayChanged || allDayLengthChanged || (dayMoved && !ruleKnown)
     return listOfNotNull(
         EditScope.THIS.takeUnless { ruleChanged },
-        EditScope.ALL.takeUnless { allDayChanged || allDayLengthChanged || (dayMoved && !ruleKnown) },
+        EditScope.FOLLOWING.takeUnless { seriesRefused },
+        EditScope.ALL.takeUnless { seriesRefused },
     )
 }
 

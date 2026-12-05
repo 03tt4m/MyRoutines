@@ -1,10 +1,19 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-05 23:13 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-06 00:36 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
 ## Sequenza
+
+**Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
+
+| # | Lavoro | Stato |
+|---|---|---|
+| M1 | Serie Google: "Questo e i successivi" (ADR 0008) | [x] (2026-12-06, Claude, branch `claude/project-thread-9cyjir`), in attesa del merge |
+| M2 | Sync: un dispositivo con versione vecchia non deve sovrascrivere i campi nuovi (ADR 0007); le scelte importanti su dati o architettura si propongono prima | [ ] |
+| M3 | Completare widget, riquadri rapidi, tray, scorciatoie e accessibilità secondo spec v0.3 e manuale | [ ] |
+| M4 | I 26 rilievi detekt rimasti: smaltirli in modo sensato o documentare la scelta | [ ] |
 
 **In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. P3, P5 e lo smaltimento della baseline detekt (R8) sono completi (2026-12-06).
 
@@ -22,7 +31,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 8 | R5: divisione di `feature/tasks`, solo se R2 non basta | 2-3 | [ ] |
 | 9 | B2: Google Tasks | 1 | [x] (2026-12-05, Claude, #207) |
 | 10 | B7: registro attività più ricco | 1 | [x] (2026-12-05, Claude, #208) |
-| 11 | B3 parte 2: Planner con IA | da pianificare | [ ] |
+| 11 | B3 parte 2: Planner con IA | da pianificare | posticipato (Matteo, 2026-12-06) |
 | - | R7: detekt | 1 | [x] (2026-12-05, Claude, #209) |
 
 R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (REL) si fa solo se Matteo la chiede.
@@ -119,7 +128,7 @@ Visto leggendo il codice durante B5, non riprodotto con un test: dopo un aggiorn
 
 #### B3 parte 2: Planner con IA via OpenRouter
 
-**Stato:** [ ] da fare
+**Stato:** [ ] posticipato (Matteo, 2026-12-06): non si lavora finché non lo richiede.
 
 **Prima del codice.** Rileggi `docs/adr/0017-planner-ai-automation.md` e chiedi l'approvazione della parte 2. L'ADR deve dire e verificare: solo modelli gratuiti (lista codificata nell'app, controllata sulla pagina prezzi di OpenRouter al momento della scrittura); un account senza carta (verifica sul sito, non a memoria: se serve la carta, l'IA è esclusa dal progetto e la task si ferma); limite di 200 richieste al giorno contato nell'app (contatore del dispositivo, azzerato a mezzanotte locale); la chiave la inserisce Matteo, custodita in Android Keystore o DPAPI, mai nel repository e mai sincronizzata; dati inviati minimi (titoli e durate, nessuna nota); consenso esplicito e interruttore; l'app funziona del tutto anche senza IA; ogni proposta è spiegata e va confermata (E2 della spec).
 
@@ -159,6 +168,8 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 ## Note tecniche aperte
 
+- Serie Google, "Tutti" con solo un nuovo orario: le righe EXDATE della serie tengono il vecchio orario, quindi una data esclusa così potrebbe ricomparire (visto leggendo `GoogleSeriesPush`, non riprodotto). "Questo e i successivi" le sposta.
+- Serie Google: eliminare vale solo per la singola occorrenza; "Questo e i successivi" e "Tutti" in eliminazione non ci sono.
 - Due ADR con numero 0005 (non rinumerati, si citano per nome intero).
 
 ## Decisioni già prese
@@ -170,7 +181,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 ## A carico di Matteo
 
-- Prove manuali su dispositivi e installazioni reali ([QA-manuale.md](QA-manuale.md)): sync su due dispositivi, notifiche, Google Calendar reale, timer multi-dispositivo, widget, funzioni Windows, Drive, Cestino, A1-A9, B6.
+- Posticipate alla fine dello sviluppo (Matteo, 2026-12-06): prove manuali su dispositivi e installazioni reali ([QA-manuale.md](QA-manuale.md)): sync su due dispositivi, notifiche, Google Calendar reale, timer multi-dispositivo, widget, funzioni Windows, Drive, Cestino, A1-A9, B6.
 - Rivedere le tre scelte sui dati dell'ADR 0016, approvare la parte IA.
 - Backup su Drive: abilitare la Drive API e lo scope `drive.file`, se non già fatto ([setup-account.md](setup-account.md) §3).
 - Abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3); inserire la chiave OpenRouter (parte IA).
