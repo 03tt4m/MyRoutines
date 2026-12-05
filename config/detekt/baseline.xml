@@ -52,7 +52,6 @@
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun UnregisterHotKey: Boolean</ID>
     <ID>LongMethod:ActiveTimerCard.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ActiveTimerCard</ID>
     <ID>LongMethod:ActivityDialog.kt:@Composable internal fun ActivityDialog</ID>
-    <ID>LongMethod:AddReminderDialog.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun AddReminderDialog</ID>
     <ID>LongMethod:AdvancedFields.kt:@Composable internal fun EstimateBlock</ID>
     <ID>LongMethod:AppShell.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable internal fun AppShell</ID>
     <ID>LongMethod:CommandPalette.kt:@Composable fun CommandPalette</ID>
