@@ -6,7 +6,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
-import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
@@ -120,33 +119,6 @@ object GoogleRule {
         if (ordinal != null && parsed.size != 1) return null
         val days = parsed.map { it.first }.toSet().takeIf { it.isNotEmpty() } ?: return null
         return ByDay(days, ordinal)
-    }
-
-    private fun isOrdinalWeekday(day: LocalDate, ordinal: Int): Boolean {
-        val week = (day.day - 1) / 7 + 1
-        if (ordinal > 0) return week == ordinal
-        val first = LocalDate(day.year, day.month, 1)
-        val nextMonth = first.plus(1, kotlinx.datetime.DateTimeUnit.MONTH)
-        val weekdaysInMonth =
-            generateSequence(first) { it.plus(1, kotlinx.datetime.DateTimeUnit.DAY) }
-                .takeWhile { it < nextMonth }
-                .filter { it.dayOfWeek == day.dayOfWeek }
-                .toList()
-        val expected = weekdaysInMonth.size + ordinal + 1
-        return weekdaysInMonth.getOrNull(expected - 1) == day
-    }
-
-    private fun isSetPositionDay(day: LocalDate, days: Set<DayOfWeek>, position: Int): Boolean {
-        if (day.dayOfWeek !in days) return false
-        val first = LocalDate(day.year, day.month, 1)
-        val nextMonth = first.plus(1, kotlinx.datetime.DateTimeUnit.MONTH)
-        val matches =
-            generateSequence(first) { it.plus(1, kotlinx.datetime.DateTimeUnit.DAY) }
-                .takeWhile { it < nextMonth }
-                .filter { it.dayOfWeek in days }
-                .toList()
-        val index = if (position > 0) position - 1 else matches.lastIndex + position + 1
-        return matches.getOrNull(index) == day
     }
 
     /** A monthly or yearly rule on a fixed day is the same as one on the series' own day, if that is the day. */
