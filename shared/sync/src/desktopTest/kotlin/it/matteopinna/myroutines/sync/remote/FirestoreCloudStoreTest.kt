@@ -74,7 +74,7 @@ class FirestoreCloudStoreTest {
     fun pullDecodesRowsAndReturnsTheCursorOfTheLastOne() =
         runTest {
             val syncedAt = buildJsonObject { put("timestampValue", "2026-11-27T09:00:00.000001Z") }
-            val fields = JsonObject(FirestoreCloudStore.encode(row, "dev", 13) + ("syncedAt" to syncedAt))
+            val fields = JsonObject(FirestoreDocuments.encode(row, "dev", 13) + ("syncedAt" to syncedAt))
             val document =
                 buildJsonObject {
                     put("name", "projects/demo/databases/(default)/documents/users/u1/rows/task~t1")
