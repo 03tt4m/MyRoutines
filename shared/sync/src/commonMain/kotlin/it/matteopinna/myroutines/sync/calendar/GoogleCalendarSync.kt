@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.database.Google_event
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectGooglePending
+import it.matteopinna.myroutines.database.toLong
 import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -536,8 +537,6 @@ internal class GoogleCalendarSync(
             }
     }
 }
-
-private fun Boolean.toLong(): Long = if (this) 1L else 0L
 
 /** The RRULE lines of a Google series, one per line; empty for an event that does not repeat. */
 internal fun JsonObject.ruleLines(): String =
