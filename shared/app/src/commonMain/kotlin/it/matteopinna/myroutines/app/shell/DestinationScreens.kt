@@ -1,0 +1,177 @@
+package it.matteopinna.myroutines.app.shell
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.app.navigation.Destination
+import it.matteopinna.myroutines.app.resources.Res
+import it.matteopinna.myroutines.app.resources.empty_inbox
+import it.matteopinna.myroutines.app.settings.AppSettings
+import it.matteopinna.myroutines.core.inbox.ConversionType
+import it.matteopinna.myroutines.designsystem.component.InboxConversion
+import it.matteopinna.myroutines.feature.calendar.presentation.CalendarScreen
+import it.matteopinna.myroutines.feature.calendar.presentation.TodayEvents
+import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerScreen
+import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewScreen
+import it.matteopinna.myroutines.feature.goals.presentation.TodayGoals
+import it.matteopinna.myroutines.feature.projects.presentation.ProjectsScreen
+import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
+import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
+import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
+import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
+import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
+import it.matteopinna.myroutines.feature.timer.presentation.TimerScreen
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun TodayDestination(
+    title: String,
+    settings: AppSettings,
+    shell: ShellState,
+    modifier: Modifier,
+) {
+    val onNavigate = shell.navigate
+    TodayScreen(
+        title = title,
+        onOpenTask = shell::openTask,
+        onOpenInbox = { onNavigate(Destination.INBOX) },
+        modifier = modifier,
+        routines = {
+            TodayRoutines(onOpenRun = shell::openRun, onOpenRoutines = { onNavigate(Destination.ROUTINES) })
+        },
+        goals = { TodayGoals(onOpenGoals = { onNavigate(Destination.GOALS) }) },
+        events = { TodayEvents(onOpenCalendar = { onNavigate(Destination.CALENDAR) }) },
+        sections = settings.home.today.visible,
+    )
+}
+
+@Composable
+internal fun InboxDestination(
+    title: String,
+    shell: ShellState,
+    modifier: Modifier,
+) {
+    InboxScreen(
+        title = title,
+        emptyText = stringResource(Res.string.empty_inbox),
+        onOpenTask = shell::openTask,
+        onConvert = shell::convert,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun TasksDestination(
+    title: String,
+    shell: ShellState,
+    modifier: Modifier,
+) {
+    TasksScreen(
+        title = title,
+        openTaskId = shell.pendingTaskId,
+        onOpenTaskHandled = { shell.pendingTaskId = null },
+        filterProjectId = shell.pendingProjectFilter,
+        onFilterHandled = { shell.pendingProjectFilter = null },
+        onStartTimer = shell::startTimer,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun ProjectsDestination(
+    title: String,
+    shell: ShellState,
+    conversion: InboxConversion,
+    modifier: Modifier,
+) {
+    ProjectsScreen(
+        title = title,
+        onOpenTask = shell::openTask,
+        modifier = modifier,
+        onOpenInTasks = shell::openProjectTasks,
+        onOpenRoutines = { shell.navigate(Destination.ROUTINES) },
+        onOpenGoals = { shell.navigate(Destination.GOALS) },
+        conversion = conversion.only(ConversionType.PROJECT),
+    )
+}
+
+@Composable
+internal fun PlannerDestination(
+    title: String,
+    shell: ShellState,
+    modifier: Modifier,
+) {
+    PlannerScreen(
+        title = title,
+        onOpenTask = shell::openTask,
+        onOpenCalendar = { shell.navigate(Destination.CALENDAR) },
+        onOpenRun = shell::openRun,
+        onOpenRoutines = { shell.navigate(Destination.ROUTINES) },
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun ReviewDestination(
+    title: String,
+    shell: ShellState,
+    modifier: Modifier,
+) {
+    DayReviewScreen(
+        title = title,
+        onOpenTask = shell::openTask,
+        onOpenPlanner = { shell.navigate(Destination.PLANNER) },
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun CalendarDestination(
+    title: String,
+    shell: ShellState,
+    conversion: InboxConversion,
+    modifier: Modifier,
+) {
+    CalendarScreen(
+        title = title,
+        onOpenTask = shell::openTask,
+        onOpenRoutines = { shell.navigate(Destination.ROUTINES) },
+        onOpenActivity = { shell.navigate(Destination.TIMER) },
+        conversion = conversion.only(ConversionType.EVENT),
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun TimerDestination(
+    title: String,
+    shell: ShellState,
+    modifier: Modifier,
+) {
+    TimerScreen(
+        title = title,
+        startForTaskId = shell.pendingTimerTaskId,
+        onStartForTaskHandled = { shell.pendingTimerTaskId = null },
+        onFocusModeChange = { shell.focusing = it },
+        focusRequest = shell.focusRequested,
+        onFocusRequestHandled = { shell.focusRequested = false },
+        taskChecklist = { taskId -> TaskChecklist(taskId) },
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun RoutinesDestination(
+    title: String,
+    shell: ShellState,
+    conversion: InboxConversion,
+    modifier: Modifier,
+) {
+    RoutinesScreen(
+        title = title,
+        openRunId = shell.pendingRunId,
+        onOpenRunHandled = { shell.pendingRunId = null },
+        conversion = conversion.only(ConversionType.ROUTINE),
+        modifier = modifier,
+    )
+}

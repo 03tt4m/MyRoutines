@@ -15,7 +15,6 @@
     <ID>CyclomaticComplexMethod:Breakdown.kt:Breakdown$fun slices: List&lt;Slice&gt;</ID>
     <ID>CyclomaticComplexMethod:CalendarEventValidation.kt:internal fun CalendarEvent.problem: AppError.Validation?</ID>
     <ID>CyclomaticComplexMethod:Colors.kt:@Composable internal fun CalendarItem.colors: ItemColors</ID>
-    <ID>CyclomaticComplexMethod:DestinationContent.kt:@Composable internal fun DestinationContent</ID>
     <ID>CyclomaticComplexMethod:EventMapping.kt:internal fun JsonObject.toRemoteEvent: RemoteEvent?</ID>
     <ID>CyclomaticComplexMethod:EventsSection.kt:@Composable internal fun EventsSection</ID>
     <ID>CyclomaticComplexMethod:Goal.kt:Goal$fun validate: AppError.Validation?</ID>
@@ -49,10 +48,8 @@
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun UnregisterHotKey: Boolean</ID>
     <ID>LongMethod:ActiveTimerCard.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ActiveTimerCard</ID>
     <ID>LongMethod:AdvancedFields.kt:@Composable internal fun EstimateBlock</ID>
-    <ID>LongMethod:AppShell.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable internal fun AppShell</ID>
     <ID>LongMethod:CommandPalette.kt:@Composable fun CommandPalette</ID>
     <ID>LongMethod:DependencyEditor.kt:@Composable internal fun DependenciesSection</ID>
-    <ID>LongMethod:DestinationContent.kt:@Composable internal fun DestinationContent</ID>
     <ID>LongMethod:EntryCard.kt:@Composable internal fun EntryCard</ID>
     <ID>LongMethod:EventEditor.kt:@Composable internal fun EventEditor</ID>
     <ID>LongMethod:FieldDialog.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun FieldDialog</ID>

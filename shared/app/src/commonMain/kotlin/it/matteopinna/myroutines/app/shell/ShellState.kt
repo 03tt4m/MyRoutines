@@ -1,0 +1,104 @@
+package it.matteopinna.myroutines.app.shell
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import it.matteopinna.myroutines.app.navigation.Destination
+import it.matteopinna.myroutines.core.inbox.ConversionType
+import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.designsystem.component.InboxConversion
+import it.matteopinna.myroutines.designsystem.component.InboxDraftSaver
+
+/** What the shell has open and what it is still handing over to a section. */
+internal class ShellState(
+    val navigate: (Destination) -> Unit,
+    capturing: MutableState<Boolean>,
+    searching: MutableState<Boolean>,
+    showingShortcuts: MutableState<Boolean>,
+    pendingTaskId: MutableState<String?>,
+    pendingTimerTaskId: MutableState<String?>,
+    pendingRunId: MutableState<String?>,
+    pendingProjectFilter: MutableState<String?>,
+    pendingDraft: MutableState<InboxDraft?>,
+    focusRequested: MutableState<Boolean>,
+    focusing: MutableState<Boolean>,
+) {
+    var capturing by capturing
+    var searching by searching
+    var showingShortcuts by showingShortcuts
+    var pendingTaskId by pendingTaskId
+    var pendingTimerTaskId by pendingTimerTaskId
+    var pendingRunId by pendingRunId
+    var pendingProjectFilter by pendingProjectFilter
+    var pendingDraft by pendingDraft
+    var focusRequested by focusRequested
+
+    /** Focus hides navigation so only the running session is on screen (spec §6 Focus mode). */
+    var focusing by focusing
+
+    fun openTask(id: String) {
+        pendingTaskId = id
+        navigate(Destination.TASKS)
+    }
+
+    fun startTimer(id: String) {
+        pendingTimerTaskId = id
+        navigate(Destination.TIMER)
+    }
+
+    fun openRun(id: String) {
+        pendingRunId = id
+        navigate(Destination.ROUTINES)
+    }
+
+    fun openProjectTasks(id: String) {
+        pendingProjectFilter = id
+        navigate(Destination.TASKS)
+    }
+
+    fun convert(draft: InboxDraft) {
+        pendingDraft = draft
+        when (draft.type) {
+            ConversionType.PROJECT -> navigate(Destination.PROJECTS)
+            ConversionType.EVENT -> navigate(Destination.CALENDAR)
+            ConversionType.ROUTINE -> navigate(Destination.ROUTINES)
+            ConversionType.GOAL -> navigate(Destination.GOALS)
+        }
+    }
+
+    fun conversion(onSaved: (InboxDraft, String) -> Unit): InboxConversion =
+        InboxConversion(pending = pendingDraft, onTaken = { pendingDraft = null }, onSaved = onSaved)
+}
+
+@Composable
+internal fun rememberShellState(navigate: (Destination) -> Unit): ShellState {
+    val capturing = rememberSaveable { mutableStateOf(false) }
+    val searching = rememberSaveable { mutableStateOf(false) }
+    val showingShortcuts = rememberSaveable { mutableStateOf(false) }
+    val pendingTaskId = rememberSaveable { mutableStateOf<String?>(null) }
+    val pendingTimerTaskId = rememberSaveable { mutableStateOf<String?>(null) }
+    val pendingRunId = rememberSaveable { mutableStateOf<String?>(null) }
+    val pendingProjectFilter = rememberSaveable { mutableStateOf<String?>(null) }
+    val pendingDraft = rememberSaveable(stateSaver = InboxDraftSaver) { mutableStateOf<InboxDraft?>(null) }
+    val focusRequested = remember { mutableStateOf(false) }
+    val focusing = remember { mutableStateOf(false) }
+    return remember {
+        ShellState(
+            navigate,
+            capturing,
+            searching,
+            showingShortcuts,
+            pendingTaskId,
+            pendingTimerTaskId,
+            pendingRunId,
+            pendingProjectFilter,
+            pendingDraft,
+            focusRequested,
+            focusing,
+        )
+    }
+}
