@@ -37,6 +37,7 @@ internal class SyncMerger(
     clock: Clock,
     private val deviceId: () -> String,
     private val reconcilers: () -> List<SyncReconciler>,
+    private val extras: SyncExtraStore,
 ) {
     private val tables = rows.tables
     private val conflicts = SyncConflictWriter(database, rows, ids, clock)
@@ -44,9 +45,10 @@ internal class SyncMerger(
 
     /**
      * Applies the rows in one transaction, so a failure changes nothing. Returns what happened;
-     * [seen] collects the remote version of every row.
+     * [seen] collects the remote version of every row. [afterUpgrade] marks the full pass after an update of the
+     * app changed the schema (ADR 0021).
      */
-    fun apply(changes: List<RemoteChange>, seen: MutableMap<String, SyncRow>?): ApplyReport {
+    fun apply(changes: List<RemoteChange>, seen: MutableMap<String, SyncRow>?, afterUpgrade: Boolean): ApplyReport {
         if (changes.isEmpty()) return ApplyReport()
         val synced = rows.syncedTables()
         val tally = MergeTally()
@@ -61,7 +63,8 @@ internal class SyncMerger(
                     tally.skipped++
                     continue
                 }
-                tally.count(merge(change, accepted), remote)
+                extras.keep(accepted)
+                tally.count(merge(change, accepted, afterUpgrade), remote)
             }
             applyPurges(tally)
             tally.conflicts += conflicts.removeOrphans()
@@ -88,15 +91,18 @@ internal class SyncMerger(
         }
     }
 
-    private fun merge(change: RemoteChange, remote: SyncRow): MergeResult {
+    private fun merge(change: RemoteChange, remote: SyncRow, afterUpgrade: Boolean): MergeResult {
         val local = tables.readRow(remote.table, rows.key(remote.table), remote.id)
         if (local == null) return insert(remote)
         val localRow = rows.toSyncRow(remote.table, local)
         if (sameData(localRow.row, remote.row)) return MergeResult.UNCHANGED
         val pending = database.syncOutboxQueries.countForEntity(remote.table, remote.id).executeAsOne() > 0
+        // The same revision differs after an upgrade only in the columns the old version did not have: with nothing
+        // queued, the cloud copy is the complete one.
+        val cloudCompletes = afterUpgrade && !pending && sameRevision(remote, localRow)
         // Rows without updated_at are append-only history: the first copy stays.
-        if (localRow.updatedAt == null) return MergeResult.UNCHANGED
-        val remoteWins = compare(remote, change.deviceId, localRow) > 0
+        if (localRow.updatedAt == null && !cloudCompletes) return MergeResult.UNCHANGED
+        val remoteWins = cloudCompletes || compare(remote, change.deviceId, localRow) > 0
         return if (remoteWins) takeRemote(remote, localRow, pending) else keepLocal(change, remote, localRow, pending)
     }
 
@@ -153,6 +159,9 @@ internal class SyncMerger(
             false
         }
 
+    private fun sameRevision(remote: SyncRow, local: SyncRow): Boolean =
+        remote.updatedAt == local.updatedAt && remote.version == local.version
+
     private fun compare(remote: SyncRow, remoteDevice: String, local: SyncRow): Int {
         val byTime = (remote.updatedAt ?: 0).compareTo(local.updatedAt ?: 0)
         if (byTime != 0) return byTime
@@ -168,9 +177,4 @@ internal class SyncMerger(
                 value ||
                 column !in local
         }
-
-    private companion object {
-        private fun isConstraint(error: Throwable): Boolean =
-            generateSequence(error) { it.cause }.any { it.message.orEmpty().contains("constraint", ignoreCase = true) }
-    }
 }

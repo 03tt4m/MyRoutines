@@ -1,0 +1,20 @@
+-- Columns of synced rows written by a newer version of the app (ADR 0021): a JSON object, column to value.
+-- Device-local; sent back with the row, and written into it once an update of the app knows them.
+CREATE TABLE sync_extra (
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    columns TEXT NOT NULL,
+    PRIMARY KEY (entity_type, entity_id)
+);
+
+select:
+SELECT columns FROM sync_extra WHERE entity_type = ? AND entity_id = ?;
+
+selectAll:
+SELECT * FROM sync_extra;
+
+save:
+INSERT OR REPLACE INTO sync_extra(entity_type, entity_id, columns) VALUES (?, ?, ?);
+
+delete:
+DELETE FROM sync_extra WHERE entity_type = ? AND entity_id = ?;

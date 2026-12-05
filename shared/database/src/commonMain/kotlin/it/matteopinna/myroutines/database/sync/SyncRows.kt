@@ -32,7 +32,10 @@ class SyncRows internal constructor(
     private val tables = SqliteTables(driver)
     private val rows = SyncTableRows(tables, outbox, clock, sharedSettings)
     private val deviceId: String by lazy { deviceIdentity.deviceId() }
-    private val merger = SyncMerger(database, driver, rows, ids, clock, { deviceId }, reconcilers)
+
+    /** Columns of newer versions, kept aside until this one knows them (ADR 0021). */
+    val extraColumns = SyncExtraStore(database, driver, rows)
+    private val merger = SyncMerger(database, driver, rows, ids, clock, { deviceId }, reconcilers, extraColumns)
     private val conflicts = SyncConflictStore(database, driver, rows, clock, dispatchers)
     private val progress = SyncProgressStore(database, clock)
 
@@ -55,7 +58,9 @@ class SyncRows internal constructor(
                 entries
                     .distinctBy { it.entity_type to it.entity_id }
                     .filter { it.entity_type in synced && rows.isShared(it.entity_type, it.entity_id) }
-                    .mapNotNull { entry -> rows.readRow(entry.entity_type, entry.entity_id) }
+                    .mapNotNull { entry ->
+                        rows.readRow(entry.entity_type, entry.entity_id)?.let(extraColumns::complete)
+                    }
             OutgoingBatch(rows, entries.map { it.id })
         }
 
@@ -78,10 +83,14 @@ class SyncRows internal constructor(
 
     /**
      * Applies downloaded rows in one transaction, so a failure changes nothing. Returns what happened;
-     * [seen] collects the remote version of every row, used by [enqueueAll] to skip identical rows.
+     * [seen] collects the remote version of every row, used by [enqueueAll] to skip identical rows;
+     * [afterUpgrade] is true for the full pass after a change of schema.
      */
-    fun apply(changes: List<RemoteChange>, seen: MutableMap<String, SyncRow>? = null): ApplyReport =
-        merger.apply(changes, seen)
+    fun apply(
+        changes: List<RemoteChange>,
+        seen: MutableMap<String, SyncRow>? = null,
+        afterUpgrade: Boolean = false,
+    ): ApplyReport = merger.apply(changes, seen, afterUpgrade)
 
     /** Queues every synced row not already identical in the cloud: the first sync of an account or after a restore. */
     fun enqueueAll(remote: Map<String, SyncRow>) {

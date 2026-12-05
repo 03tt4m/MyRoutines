@@ -230,6 +230,7 @@ Serve APK firmato di release. Step 21.
 
 ### Backup e sync
 - [ ] Dopo un ripristino da backup, la sync successiva reinvia i dati; dove il cloud è più recente vince il cloud.
+- [ ] ADR 0021: aggiorna tutti i dispositivi a questa versione e sincronizza ciascuno prima di modificare; attività con inizio e difficoltà restano uguali ovunque, senza conflitti inattesi.
 
 ## 8. Sync in background Android (step 21b, PR #40)
 

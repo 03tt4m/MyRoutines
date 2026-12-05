@@ -1,0 +1,8 @@
+-- Sync across versions (ADR 0021): columns of downloaded rows that this version does not know yet.
+-- Device-local: out of sync and backups. New table only.
+CREATE TABLE sync_extra (
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    columns TEXT NOT NULL,
+    PRIMARY KEY (entity_type, entity_id)
+);
