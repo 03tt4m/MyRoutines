@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -98,7 +99,7 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Card {
+        SectionCard {
             SettingRow(stringResource(Res.string.settings_enabled), stringResource(Res.string.settings_enabled_hint)) {
                 Switch(checked = preferences.enabled, onCheckedChange = { viewModel.setEnabled(it) })
             }
@@ -185,7 +186,7 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Card {
+        SectionCard {
             Text(
                 stringResource(Res.string.settings_quiet_hint),
                 style = MaterialTheme.typography.bodySmall,
@@ -346,18 +347,6 @@ private fun QuietPeriodDialog(
             },
         )
     }
-}
-
-@Composable
-private fun Card(content: @Composable () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sectionGap),
-    ) { content() }
 }
 
 @Composable

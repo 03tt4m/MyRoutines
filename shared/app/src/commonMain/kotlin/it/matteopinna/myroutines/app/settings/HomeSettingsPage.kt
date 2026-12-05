@@ -30,6 +30,7 @@ import it.matteopinna.myroutines.app.resources.today_section_goals
 import it.matteopinna.myroutines.app.resources.today_section_inbox
 import it.matteopinna.myroutines.app.resources.today_section_routines
 import it.matteopinna.myroutines.core.storage.SettingScope
+import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.settings.SettingsHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsItem
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
@@ -66,7 +67,7 @@ internal class HomeSettingsPage(
     @Composable
     override fun Content(visibleIds: Set<String>) {
         SectionTitle(Res.string.settings_home, SettingScope.SHARED)
-        SettingsCard {
+        SectionCard {
             if ("start_page" in
                 visibleIds
             ) {

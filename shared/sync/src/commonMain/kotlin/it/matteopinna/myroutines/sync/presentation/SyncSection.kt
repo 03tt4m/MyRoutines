@@ -46,6 +46,7 @@ import it.matteopinna.myroutines.database.sync.ConflictSide
 import it.matteopinna.myroutines.database.sync.SyncConflict
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
@@ -143,7 +144,7 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Card {
+        SectionCard {
             val account = status.account
             when {
                 !status.configured -> {
@@ -187,7 +188,7 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Card {
+            SectionCard {
                 Hint(stringResource(Res.string.sync_conflicts_hint))
                 conflicts.forEach { conflict ->
                     ConflictRow(
@@ -209,7 +210,7 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Card {
+            SectionCard {
                 DeviceList(
                     devices,
                     viewModel.deviceId,
@@ -474,19 +475,6 @@ private fun DeviceList(
             }
         }
     }
-}
-
-@Composable
-internal fun Card(content: @Composable () -> Unit) {
-    val spacing = AppTheme.spacing
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(spacing.sectionGap),
-    ) { content() }
 }
 
 @Composable
