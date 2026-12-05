@@ -13,8 +13,6 @@ import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 import it.matteopinna.myroutines.database.Task as TaskRow
 
-internal fun Boolean.toLong(): Long = if (this) 1L else 0L
-
 internal class TaskExtras(
     val progress: Map<String, Progress>,
     val tags: Map<String, List<Label>>,

@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.toLong
 import it.matteopinna.myroutines.database.write
@@ -93,7 +94,7 @@ internal class SqlRoutineRepository(
                 kind = routine.kind.name,
                 notes = routine.notes,
                 days = schedule.storedDays().toLong(),
-                preferred_minute = routine.preferredTime?.minuteOfDay(),
+                preferred_minute = routine.preferredTime?.minuteOfDay()?.toLong(),
                 default_variant = routine.defaultVariant.name,
                 position = routines.maxPosition().executeAsOne() + 1,
                 created_at = now,
@@ -115,7 +116,7 @@ internal class SqlRoutineRepository(
                 kind = routine.kind.name,
                 notes = routine.notes,
                 days = schedule.storedDays().toLong(),
-                preferredMinute = routine.preferredTime?.minuteOfDay(),
+                preferredMinute = routine.preferredTime?.minuteOfDay()?.toLong(),
                 defaultVariant = routine.defaultVariant.name,
                 repeatUnit = schedule.unit.name,
                 repeatInterval = schedule.interval.toLong(),

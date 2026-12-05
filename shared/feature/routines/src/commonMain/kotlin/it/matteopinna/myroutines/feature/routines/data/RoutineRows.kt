@@ -14,8 +14,6 @@ import it.matteopinna.myroutines.feature.routines.domain.Variant
 import kotlinx.datetime.LocalTime
 import it.matteopinna.myroutines.database.Routine as RoutineRow
 
-internal fun LocalTime.minuteOfDay(): Long = (hour * 60 + minute).toLong()
-
 internal fun Routine_step.toDomain() =
     RoutineStep(
         id = id,

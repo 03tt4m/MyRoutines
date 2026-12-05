@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.domain.planner
 
 import it.matteopinna.myroutines.core.goals.GoalPush
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.core.work.expectedMinutes

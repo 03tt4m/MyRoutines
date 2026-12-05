@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
 import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
@@ -18,7 +19,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantA
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.UpcomingDay
-import it.matteopinna.myroutines.feature.calendar.domain.planner.minuteOfDay
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
