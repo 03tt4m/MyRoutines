@@ -207,28 +207,32 @@ Solo file di test nuovi: non toccare la produzione. Se per scrivere il test serv
 - **Verifica.** V1 su `:shared:feature:routines`.
 - **Rischio.** Nullo. Se il ViewModel non è costruibile senza dipendenze pesanti, scrivi in PR cosa blocca e fermati.
 
-#### P2.4 `GoalDetailViewModelTest`
+#### P2.4 `GoalDetailViewModelTest` [x] (2026-12-05, Claude, branch `refactor/pulizia-rimasta`)
 
 - **Dove.** `shared/feature/goals/src/desktopTest/kotlin/.../presentation/` (182 righe, vedi `GoalDetailViewModel.kt`).
 - **Casi.** Obiettivo senza voci; con voci; collegamenti; chiusura dell'obiettivo; override del cruscotto (`isOverride`); obiettivo cancellato mentre la pagina è aperta.
 - **Verifica.** V1 su `:shared:feature:goals`.
 - **Rischio.** Nullo.
 
-#### P2.5 `SqlPlaceRepositoryTest` e `SqlStandaloneChecklistRepositoryTest`
+#### P2.5 `SqlPlaceRepositoryTest` e `SqlStandaloneChecklistRepositoryTest` [x] (2026-12-05, Claude, branch `refactor/pulizia-rimasta`)
+
+Esito: i test hanno scoperto che eliminando una checklist le voci non andavano in coda di sync (corretto). Il ripristino dopo la cancellazione non esiste in queste due classi, quindi non è coperto.
 
 - **Dove.** `shared/database/src/desktopTest/kotlin/.../database/`. Le classi sono `internal` nel modulo `database`: il test sta nello stesso modulo. Copia la costruzione del database in memoria dai test esistenti (`trash/`, `ledger/`).
 - **Casi.** Creazione; modifica; cancellazione logica (soft delete) e ripristino; ordinamento; nome vuoto o duplicato (guarda cosa fa oggi la validazione e fissa quello); ogni scrittura mette la riga in `sync_outbox` nella stessa transazione.
 - **Verifica.** V1 su `:shared:database`.
 - **Rischio.** Nullo.
 
-#### P2.6 `SqliteTablesTest`
+#### P2.6 `SqliteTablesTest` [x] (2026-12-05, Claude, branch `refactor/pulizia-rimasta`)
 
 - **Dove.** `shared/database/src/desktopTest/.../backup/`. `SqliteTables.kt` (243 righe) legge schema, chiavi primarie e chiavi esterne: usa un database in memoria con tabelle create nel test.
 - **Casi.** Tabella senza chiave primaria; con chiave composta; con chiave esterna obbligatoria e facoltativa; `foreign_key_check` su una riga orfana; `upsert` che aggiorna solo le colonne ricevute (REGOLE §3, compatibilità delle versioni).
 - **Verifica.** V1 su `:shared:database`.
 - **Rischio.** Nullo. È la base per cambiare in sicurezza lo schema.
 
-#### P2.7 `SqlDependencyBlockerTest` e `SqlTaskOptionsTest`
+#### P2.7 `SqlDependencyBlockerTest` e `SqlTaskOptionsTest` [x] (2026-12-05, Claude, branch `refactor/pulizia-rimasta`)
+
+Esito: `SqlTaskOptions` sta in `feature/timer`, il suo test è lì. `SqlDependencyBlocker` non gestisce i cicli (li impedisce il salvataggio delle dipendenze).
 
 - **Dove.** `shared/feature/tasks/src/desktopTest/.../data/`. Sono due classi corte (44 e 23 righe): una attività bloccata da una dipendenza aperta; sbloccata quando la dipendenza si chiude; dipendenza cancellata; ciclo (se la classe lo gestisce, altrimenti non inventare: annota in PR).
 - **Attenzione.** Tocca `feature/tasks` ma solo la cartella `desktopTest/.../data`, non i file di zona B5. Se B5 ha aggiunto file di test con lo stesso nome, usa un nome diverso.
@@ -238,6 +242,8 @@ Solo file di test nuovi: non toccare la produzione. Se per scrivere il test serv
 ---
 
 ## P3. Divisione dei composable troppo lunghi
+
+**Stato al 2026-12-05:** la divisione dei file lunghi (§9) ha spezzato molti composable, ma l'obiettivo di questa parte (funzioni sotto le 80 righe) non è raggiunto: un conteggio con script trova 52 funzioni di produzione oltre 80 righe. Le task restano aperte; ricontrolla nomi dei file e righe prima di farne una.
 
 **Ricetta unica per tutte le task di questa parte.** Una task = una funzione `@Composable`.
 
@@ -278,7 +284,7 @@ Ordine: dal più semplice al più delicato.
 
 Servono più attenzione: lascia queste a dopo che P1-P3 sono unite.
 
-#### P4.1 `GoogleCopyViewModel` senza Queries dirette
+#### P4.1 `GoogleCopyViewModel` senza Queries dirette [x] (2026-12-05, Claude, blocco 7 dei file lunghi)
 
 - **Obiettivo.** Nessun ViewModel parla con SQLDelight (REGOLE §3: le scritture condivise passano da `shared/database`; oggi è l'unico caso).
 - **File.** `shared/sync/src/commonMain/kotlin/.../sync/presentation/GoogleCopyViewModel.kt` (righe ~107-140: `googleCopyQueries.selectCopyRuleCategories()`, `selectCopyRuleProjects()`, `selectDevices()`, `countLiveCopies()`); il repository esistente più vicino in `shared/sync/src/commonMain/.../sync/calendar/` (cerca dove sono già usate le `googleCopyQueries`: `grep -rn googleCopyQueries shared --include=*.kt`).
@@ -291,14 +297,16 @@ Servono più attenzione: lascia queste a dopo che P1-P3 sono unite.
 - **Fatto quando.** `grep -rn "Queries" shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/presentation` non dà risultati.
 - **Rischio.** Medio (wiring Koin). `KoinGraphTest` lo protegge.
 
-#### P4.2 `SqlAnalyticsSource.observe()` in funzioni più piccole
+#### P4.2 `SqlAnalyticsSource.observe()` in funzioni più piccole [x] (2026-12-05, Claude, branch `refactor/pulizia-rimasta`)
+
+Esito: le fonti stanno in `AnalyticsWorkStreams.kt` e `AnalyticsOutcomeStreams.kt`.
 
 - **Obiettivo.** `observe()` ha 138 righe (`shared/feature/analytics/.../data/SqlAnalyticsSource.kt`, riga ~42).
 - **Passi.** Individua i `combine`/`map` per fonte (attività, obiettivi, pianificazione, timer) e porta ogni mappatura in una funzione `private` che prende le righe e restituisce il modello (`mapActivities(rows)`, ecc.). Il `combine` resta in `observe()`. Nessun cambio di query, di ordine o di tipo.
 - **Verifica.** V1 su `:shared:feature:analytics` (ci sono 6 file di test sul dominio: se la mappatura non è coperta, aggiungi un test con database in memoria per righe con `reached_at` nullo, lista vuota, tutte le righe fuori periodo).
 - **Rischio.** Medio-basso.
 
-#### P4.3 `main()` del desktop in funzioni
+#### P4.3 `main()` del desktop in funzioni [x] (2026-12-05, Claude, blocco 7 dei file lunghi; prova a mano pendente)
 
 - **Obiettivo.** `main()` in `apps/desktop/src/main/kotlin/.../desktop/Main.kt` (riga ~70) ha 172 righe.
 - **Passi.** Estrai nell'ordine esistente: `startContainer(dataDirectory)` (Koin), `startSupervisors(koin)`, `createHotkeys(...)`, `createWindowsIntegration(...)`, `runApplication(...)`. Ogni funzione prende e restituisce ciò che serve; l'ordine delle chiamate resta identico (l'ordine di avvio conta: `SingleInstance.acquire()` per primo, `CrashLogging.install` subito dopo Koin).
@@ -314,11 +322,11 @@ B5 è su `main` dal 2026-12-05: si può cominciare dopo P1-P4. Prima rileggi i f
 
 | Task | Cosa | Come |
 |---|---|---|
-| P5.1 | `TaskLinks.kt`, stringhe | come P1.5 |
-| P5.2 | `Hint` in `DependencyEditor.kt` e `TemplatesManager.kt` | come P1.3, usando `designsystem.component.Hint` |
-| P5.3 | `Boolean.toLong` e `now()` in `SqlTaskRepository.kt` | come P1.2: `import ...database.toLong` e tolta la copia privata |
+| P5.1 [x] fatta con P1.5 | `TaskLinks.kt`, stringhe | come P1.5 |
+| P5.2 [x] fatta | `Hint` in `DependencyEditor.kt` e `TemplatesManager.kt` | come P1.3, usando `designsystem.component.Hint` |
+| P5.3 [x] fatta per `Boolean.toLong`; `now()` non si tocca (P6) | `Boolean.toLong` e `now()` in `SqlTaskRepository.kt` | come P1.2: `import ...database.toLong` e tolta la copia privata |
 | P5.4 | `TemplatesManager` (254-390), `TaskTemplateDialog` (169 righe), `ProjectTemplateDialog` (110) | ricetta di P3; sono in `feature/tasks/presentation/templates/` |
-| P5.5 | `minuteOfDay` e `MINUTES_PER_DAY` in `domain/planner/DayPlanner.kt` e `presentation/planner/PlannerStateBuilder.kt` | usa `core.time.minuteOfDay` e `MINUTES_PER_DAY` di P1.1 (stesso tipo `Int`); V1 su `:shared:feature:calendar` |
+| P5.5 [x] fatta | `minuteOfDay` e `MINUTES_PER_DAY` in `domain/planner/DayPlanner.kt` e `presentation/planner/PlannerStateBuilder.kt` | usa `core.time.minuteOfDay` e `MINUTES_PER_DAY` di P1.1 (stesso tipo `Int`); V1 su `:shared:feature:calendar` |
 | P5.6 | `TaskEditor` (274 righe), `TasksScreen`/`TaskListContent` (133 e 130), `TaskRow` (133), `TaskBoard.kt`, `PlannerScreen.kt` (604 righe) | ricetta di P3, una funzione per task; per `PlannerScreen` prima divide il file in due (`PlannerScreen.kt` e `PlannerDialogs.kt`) senza cambiare altro |
 
 ---
@@ -508,4 +516,3 @@ Rilievi della revisione: corretti il 2026-12-05 il segnale in tempo reale di Cal
 | Rilievo | Dove | Proposta |
 |---|---|---|
 | "Questo e i successivi" non esiste per gli eventi Google | editor degli eventi Google, `GooglePush` | spezzare la serie su Google; decide Matteo se serve |
-| `LocalTime.minuteOfDay(): Long` è ancora definita in tre moduli | `calendar`, `routines`, `sync` | usare quella di `core.time` |

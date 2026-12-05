@@ -6,7 +6,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 ## Sequenza
 
-**In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2.1-P2.3, P4.1, P4.3 e la divisione di tutti i file oltre le 200 righe fatti.
+**In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. Restano P3, P5.4 e P5.6 (funzioni ancora oltre le 80 righe).
 
 Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incrementale approvata da Matteo il 2026-12-04 (analisi del codice dello stesso giorno, tra i file di progetto, fuori dal repository): nessuna riscrittura, comportamento invariato, test prima e dopo.
 
