@@ -1,0 +1,42 @@
+# Rules on top of the detekt defaults (R7). Formatting stays with ktlint (spotless).
+# Findings that were already there are listed in baseline.xml: the build fails only on new ones.
+
+naming:
+  FunctionNaming:
+    # Composables are named like types.
+    ignoreAnnotated:
+      - 'Composable'
+
+complexity:
+  # The limits the project cleanup uses (docs/piano/pulizia-codice.md).
+  LongMethod:
+    allowedLines: 80
+    excludes: &tests ['**/desktopTest/**', '**/commonTest/**', '**/src/test/**']
+  LargeClass:
+    # REGOLE: Kotlin files stay under 200 lines.
+    allowedLines: 200
+  CyclomaticComplexMethod:
+    allowedComplexity: 15
+    ignoreSimpleWhenEntries: true
+  TooManyFunctions:
+    allowedFunctionsPerFile: 20
+    allowedFunctionsPerClass: 20
+    allowedFunctionsPerInterface: 20
+    allowedFunctionsPerObject: 20
+    ignorePrivate: true
+    excludes: *tests
+
+style:
+  MagicNumber:
+    # Sizes and weights in the screens, and values in tests, read better in place.
+    ignoreAnnotated:
+      - 'Composable'
+    excludes: *tests
+  ReturnCount:
+    max: 3
+    excludeGuardClauses: true
+  # ktlint already enforces the line length.
+  MaxLineLength:
+    active: false
+  StringShouldBeRawString:
+    active: false

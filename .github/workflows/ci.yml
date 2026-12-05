@@ -64,7 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
-      - run: ./gradlew spotlessCheck
+      - run: ./gradlew spotlessCheck detekt
       - run: ./gradlew -p build-logic test
 
   desktop:
