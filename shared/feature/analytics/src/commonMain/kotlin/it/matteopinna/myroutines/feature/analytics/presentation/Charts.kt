@@ -28,7 +28,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.analytics.domain.Granularity
 import it.matteopinna.myroutines.feature.analytics.domain.Heatmap
 import it.matteopinna.myroutines.feature.analytics.domain.Timeline
 import it.matteopinna.myroutines.feature.analytics.resources.Res
@@ -45,10 +44,6 @@ private const val BAR_FILL = 0.7f
 private const val OTHER_ALPHA = 0.35f
 
 private const val HEAT_MIN_ALPHA = 0.15f
-
-private const val MAX_DAY_LABELS = 8
-
-private const val HOUR_LABEL_STEP = 6
 
 private val TIMELINE_HEIGHT = 168.dp
 
@@ -103,35 +98,6 @@ internal fun TimelineChart(timeline: Timeline, modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             LegendItem(focusColor, stringResource(Res.string.legend_focus))
             LegendItem(otherColor, stringResource(Res.string.legend_other))
-        }
-    }
-}
-
-/** Sparse labels, so they never overlap: a few hours, weekdays or day numbers, months. */
-private fun axisLabels(timeline: Timeline): List<String?> {
-    val buckets = timeline.buckets
-    val step = (buckets.size + MAX_DAY_LABELS - 1) / MAX_DAY_LABELS
-    return buckets.mapIndexed { index, bucket ->
-        when (timeline.granularity) {
-            Granularity.HOUR -> {
-                bucket.hour?.takeIf { it % HOUR_LABEL_STEP == 0 }?.toString()
-            }
-
-            Granularity.DAY -> {
-                when {
-                    buckets.size <= 7 -> bucket.start.dayOfWeek.shortName()
-                    index % step == 0 -> bucket.start.day.toString()
-                    else -> null
-                }
-            }
-
-            Granularity.WEEK -> {
-                if (index % step == 0) bucket.start.shortLabel() else null
-            }
-
-            Granularity.MONTH -> {
-                SHORT_MONTHS[bucket.start.month.ordinal]
-            }
         }
     }
 }
