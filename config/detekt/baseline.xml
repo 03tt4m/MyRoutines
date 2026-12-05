@@ -23,11 +23,6 @@
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun PostThreadMessageW: Boolean</ID>
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun RegisterHotKey: Boolean</ID>
     <ID>FunctionNaming:Win32HotkeyBackend.kt:User32$fun UnregisterHotKey: Boolean</ID>
-    <ID>LongMethod:StandaloneChecklistDetailScreen.kt:@Composable fun StandaloneChecklistDetailScreen</ID>
-    <ID>LongMethod:StandaloneChecklistScreen.kt:@Composable fun StandaloneChecklistScreen</ID>
-    <ID>LongMethod:TimedItem.kt:@Composable internal fun TimedItem</ID>
-    <ID>LongMethod:TimelineBarRow.kt:@Composable internal fun BarRow</ID>
-    <ID>LongMethod:TodayScreen.kt:@Composable fun TodayScreen</ID>
     <ID>LoopWithTooManyJumpStatements:SyncConflictWriter.kt:SyncConflictWriter$for</ID>
     <ID>LoopWithTooManyJumpStatements:SyncMerger.kt:SyncMerger$for</ID>
     <ID>MagicNumber:Accent.kt:Accent.AMBER$0xFFB4762B</ID>

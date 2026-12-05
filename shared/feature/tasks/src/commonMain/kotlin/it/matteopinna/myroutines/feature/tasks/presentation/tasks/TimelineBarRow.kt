@@ -2,8 +2,6 @@ package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,7 +25,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -77,44 +74,29 @@ internal fun BarRow(
     DisposableEffect(regionId) { onDispose { laneDrag.unregister(regionId) } }
     val dateDraggable =
         if (bar.task.canShiftDates()) {
-            Modifier.pointerInput(bar.task.id, dayPx) {
-                detectHorizontalDragGestures(
-                    onDragEnd = {
-                        val days = daysDragged(dragged, dayPx)
-                        dragged = 0f
-                        if (days != 0) onMoveDates(days)
-                    },
-                    onDragCancel = { dragged = 0f },
-                ) { change, amount ->
-                    change.consume()
-                    dragged += amount
-                }
-            }
+            Modifier.dateDrag(
+                key = bar.task.id,
+                dayPx = dayPx,
+                onDrag = { dragged += it },
+                onEnd = {
+                    val days = daysDragged(dragged, dayPx)
+                    dragged = 0f
+                    if (days != 0) onMoveDates(days)
+                },
+                onCancel = { dragged = 0f },
+            )
         } else {
             Modifier
         }
     val laneDraggable =
         if (moveTargets.isNotEmpty()) {
-            Modifier.pointerInput(bar.task.id, moveTargets) {
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { offset -> laneDrag.start(origin + offset, moveTargets) },
-                    onDragEnd = { laneDrag.end()?.let(onMove) },
-                    onDragCancel = { laneDrag.end() },
-                ) { change, amount ->
-                    change.consume()
-                    laneDrag.moveBy(amount)
-                }
-            }
+            Modifier.laneDrag(bar.task.id, moveTargets, laneDrag, { origin }, onMove)
         } else {
             Modifier
         }
     val grid = MaterialTheme.colorScheme.outlineVariant
     val todayTint = MaterialTheme.colorScheme.primary.copy(alpha = TODAY_TINT_ALPHA)
     val todayIndex = window.dates.indexOf(today)
-    val overdue = AppTheme.semanticColors.negative
-    val container =
-        if (bar.overdue) overdue.copy(alpha = OVERDUE_ALPHA) else MaterialTheme.colorScheme.secondaryContainer
-    val content = if (bar.overdue) overdue else MaterialTheme.colorScheme.onSecondaryContainer
     val description = barDescription(bar, today)
     Box(
         Modifier
@@ -123,12 +105,11 @@ internal fun BarRow(
             .onGloballyPositioned { laneDrag.register(regionId, lane, it.boundsInRoot()) }
             .drawBehind { drawGrid(window.days, todayIndex, grid, todayTint) },
     ) {
-        Surface(
-            onClick = onOpen,
-            shape = MaterialTheme.shapes.small,
-            color = container,
-            contentColor = content,
-            border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        BarSurface(
+            bar = bar,
+            selected = selected,
+            description = description,
+            onOpen = onOpen,
             modifier =
                 Modifier
                     .offset { IntOffset((dayPx * bar.first + dragged).roundToInt(), 0) }
@@ -136,18 +117,38 @@ internal fun BarRow(
                     .height(BAR_HEIGHT)
                     .then(laneDraggable)
                     .then(dateDraggable)
-                    .onGloballyPositioned { origin = it.positionInRoot() }
-                    .padding(2.dp)
-                    .semantics { contentDescription = description },
-        ) {
-            Box(contentAlignment = Alignment.CenterStart, modifier = Modifier.padding(horizontal = 8.dp)) {
-                Text(
-                    text = (if (bar.startsBefore) "‹ " else "") + bar.task.title + (if (bar.endsAfter) " ›" else ""),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+                    .onGloballyPositioned { origin = it.positionInRoot() },
+        )
+    }
+}
+
+/** The bar itself: tinted red when overdue, with arrows when it goes beyond the visible days. */
+@Composable
+private fun BarSurface(
+    bar: TimelineBar,
+    selected: Boolean,
+    description: String,
+    onOpen: () -> Unit,
+    modifier: Modifier,
+) {
+    val overdue = AppTheme.semanticColors.negative
+    val container =
+        if (bar.overdue) overdue.copy(alpha = OVERDUE_ALPHA) else MaterialTheme.colorScheme.secondaryContainer
+    Surface(
+        onClick = onOpen,
+        shape = MaterialTheme.shapes.small,
+        color = container,
+        contentColor = if (bar.overdue) overdue else MaterialTheme.colorScheme.onSecondaryContainer,
+        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        modifier = modifier.padding(2.dp).semantics { contentDescription = description },
+    ) {
+        Box(contentAlignment = Alignment.CenterStart, modifier = Modifier.padding(horizontal = 8.dp)) {
+            Text(
+                text = (if (bar.startsBefore) "‹ " else "") + bar.task.title + (if (bar.endsAfter) " ›" else ""),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
