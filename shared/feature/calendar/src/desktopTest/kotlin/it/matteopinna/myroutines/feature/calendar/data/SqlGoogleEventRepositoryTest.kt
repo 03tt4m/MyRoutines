@@ -1,18 +1,10 @@
 package it.matteopinna.myroutines.feature.calendar.data
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
-import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
-import it.matteopinna.myroutines.core.time.SystemZoneProvider
-import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
-import it.matteopinna.myroutines.feature.calendar.domain.withSeriesStart
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
@@ -21,84 +13,14 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
-import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
-import kotlin.time.Instant
 
-class SqlGoogleEventRepositoryTest {
-    private val database =
-        MyRoutinesDatabase(
-            JdbcSqliteDriver(
-                JdbcSqliteDriver.IN_MEMORY,
-                Properties().apply { put("foreign_keys", "true") },
-                MyRoutinesDatabase.Schema,
-            ),
-        )
-    private var counter = 0
-    private val ids = IdGenerator { "id-${++counter}" }
-    private val rome = TimeZone.of("Europe/Rome")
-    private val day = LocalDate(2026, 12, 1)
-    private val clock =
-        object : Clock {
-            override fun now(): Instant = day.atStartOfDayIn(rome)
-        }
-    private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
-    private val repository =
-        SqlGoogleEventRepository(database, ids, clock, SystemZoneProvider, dispatchers) {
-            "Occupato" to
-                "(senza titolo)"
-        }
-    private val queries = database.googleCalendarQueries
-
-    private fun calendar(id: String, privacy: String = "FULL", writable: Long = 1, inPlanner: Long = 1) {
-        queries.insertCalendar(id, "g-$id", "Calendario $id", 0xFF4285F4, "owner", 0, 1, writable, 0, 0)
-        queries.setCalendarOptions(1, writable, inPlanner, privacy, 0, id)
-    }
-
-    private fun remote(
-        id: String,
-        calendar: String,
-        title: String,
-        startAt: Long,
-        endAt: Long,
-        dates: Pair<String, String>? = null,
-        busy: Long = 1,
-        recurringId: String? = null,
-    ) = queries.insertEvent(
-        id,
-        calendar,
-        "g-$id",
-        "\"1\"",
-        title,
-        "note",
-        "Via Roma",
-        startAt,
-        endAt,
-        dates?.first,
-        dates?.second,
-        "Europe/Rome",
-        busy,
-        recurringId,
-        0,
-        1,
-        null,
-        null,
-        0,
-        0,
-    )
-
-    private fun at(hour: Int) =
-        kotlinx.datetime.LocalDateTime(day, LocalTime(hour, 0)).let {
-            it.date.atStartOfDayIn(rome).toEpochMilliseconds() + hour * 3_600_000L
-        }
-
+class SqlGoogleEventRepositoryTest : SqlGoogleEventRepositoryFixture() {
     @Test
     fun itemsFollowPrivacyFreeTimeAndAllDayEnds() =
         runTest {
@@ -260,76 +182,4 @@ class SqlGoogleEventRepositoryTest {
             assertEquals("RRULE:FREQ=WEEKLY;BYDAY=WE", moved.pending_rule)
             assertEquals("2026-12-09", queries.selectGoogleEvent("b").executeAsOne().start_date)
         }
-
-    @Test
-    fun movingATimedSeriesPreservesItsWallClockAcrossDaylightSaving() =
-        runTest {
-            calendar("work")
-            val firstDay = LocalDate(2026, 10, 24)
-            val secondDay = LocalDate(2026, 10, 31)
-
-            fun at(date: LocalDate) =
-                kotlinx.datetime
-                    .LocalDateTime(date, LocalTime(9, 0))
-                    .toInstant(rome)
-                    .toEpochMilliseconds()
-            remote("a", "work", "Corso", at(firstDay), at(firstDay) + 3_600_000L, recurringId = "m")
-            remote("b", "work", "Corso", at(secondDay), at(secondDay) + 3_600_000L, recurringId = "m")
-            queries.setSeriesRule("RRULE:FREQ=WEEKLY;BYDAY=SA", "work", "m")
-            val selected = repository.observe("b").first()!!
-            val movedDate = LocalDate(2026, 11, 1)
-
-            repository.updateSeries("b", selected.event.withSeriesStart(movedDate, selected.event.startTime))
-
-            val first = queries.selectGoogleEvent("a").executeAsOne()
-            val moved = queries.selectGoogleEvent("b").executeAsOne()
-            assertEquals(at(LocalDate(2026, 10, 25)), first.start_at)
-            assertEquals(at(movedDate), moved.start_at)
-            assertEquals("RRULE:FREQ=WEEKLY;BYDAY=SU", moved.pending_rule)
-        }
-
-    @Test
-    fun importedGoogleEventsExposeStableProjectReferences() =
-        runTest {
-            calendar("work")
-            remote("a", "work", "Riunione", at(9), at(10))
-
-            val event = repository.observe("a").first()!!
-            val item = repository.observeItems(day, day, rome).first().single()
-            val reference = ProjectCalendarEventReference.google("g-work", "g-a")
-
-            assertEquals(reference, event.projectReference)
-            assertEquals(reference, item.projectReference)
-        }
-
-    @Test
-    fun unchangedOrUnknownRulesStayWithGoogle() =
-        runTest {
-            calendar("work")
-            remote("a", "work", "Corso", at(9), at(10), recurringId = "m")
-            remote("c", "work", "Turno", at(11), at(12), recurringId = "n")
-            queries.setSeriesRule("RRULE:FREQ=WEEKLY;BYDAY=TU", "work", "m")
-            queries.setSeriesRule("RRULE:FREQ=WEEKLY;COUNT=5", "work", "n")
-
-            val known = repository.observe("a").first()!!
-            repository.updateSeries("a", known.event.copy(title = "Corso di inglese"))
-            assertNull(queries.selectGoogleEvent("a").executeAsOne().pending_rule)
-
-            val counted = repository.observe("c").first()!!
-            assertEquals(
-                Recurrence(Frequency.WEEKLY, days = setOf(DayOfWeek.TUESDAY), count = 5),
-                counted.seriesRecurrence,
-            )
-            repository.updateSeries("c", counted.event.copy(title = "Turno lungo"))
-            assertNull(queries.selectGoogleEvent("c").executeAsOne().pending_rule)
-
-            // A change for this occurrence alone drops a rule chosen for the series.
-            queries.setPendingRule("RRULE:FREQ=DAILY", "a")
-            repository.update("a", known.event)
-            assertNull(queries.selectGoogleEvent("a").executeAsOne().pending_rule)
-        }
-
-    private companion object {
-        const val WEEK = 7 * 24 * 3_600_000L
-    }
 }
