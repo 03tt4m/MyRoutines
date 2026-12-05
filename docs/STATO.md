@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-06 00:02 (Europe/Rome), Claude: baseline detekt, blocco 1, branch `claude/project-thread-xh9zwk`.
+Aggiornato: 2026-12-06 00:20 (Europe/Rome), Claude: pulizia del codice conclusa, branch `claude/project-thread-xh9zwk`.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,19 +13,19 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #213 (P3 e P5).
+- **`main`:** PR fino alla #214 (R8, funzioni lunghe e complesse).
 - **Database:** versione 36 (ultima migrazione `35.sqm`).
 - **Ultima pre-release:** `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
-- **Fase:** pulizia del codice: P3 e P5 unite; baseline detekt (R8), blocco funzioni lunghe e complesse in attesa del merge.
+- **Fase:** pulizia del codice conclusa con l'ultimo blocco di R8, in attesa del merge. Poi le prove a mano.
 
 ## In corso
 
-- **Chi e dove:** Claude, branch `claude/project-thread-xh9zwk`: R8 blocco 1, in attesa del merge.
+- **Chi e dove:** Claude, branch `claude/project-thread-xh9zwk`: ultimo blocco di R8, in attesa del merge.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Merge della PR del blocco 1 di R8; a fine pulizia le prove a mano ([QA-manuale.md](QA-manuale.md) §5.1, §15 e §16).
+- Merge della PR dell'ultimo blocco di R8; poi, a pulizia conclusa, le prove a mano ([QA-manuale.md](QA-manuale.md) §5.1, §15 e §16).
 - Abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3).
 - Dire se serve "Questo e i successivi" per gli eventi Google.
 - Dopo il blocco 1: prova a mano di Attività (elenco, Kanban, Timeline, editor) e dei campi e modelli nelle Impostazioni.
