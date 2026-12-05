@@ -29,7 +29,6 @@
     <ID>CyclomaticComplexMethod:RuleNodeCodec.kt:RuleNodeCodec$private fun parseCondition: Pair&lt;RuleCondition, Int&gt;</ID>
     <ID>CyclomaticComplexMethod:SeriesGenerator.kt:SeriesGenerator$private fun generate: List&lt;CreatedOccurrence&gt;</ID>
     <ID>CyclomaticComplexMethod:SettingsHub.kt:@Composable internal fun SettingsHub</ID>
-    <ID>CyclomaticComplexMethod:TaskRow.kt:@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class) @Composable fun TaskRow</ID>
     <ID>CyclomaticComplexMethod:TaskValidation.kt:internal fun validateTaskDetails: Outcome.Failure?</ID>
     <ID>ForEachOnRange:Charts.kt:0 until Heatmap.HOURS step HOUR_LABEL_STEP</ID>
     <ID>ForEachOnRange:Feeling.kt:PlanReview.MIN_RATING..PlanReview.MAX_RATING</ID>
@@ -65,9 +64,6 @@
     <ID>LongMethod:SettingsHub.kt:@Composable internal fun SettingsHub</ID>
     <ID>LongMethod:StandaloneChecklistDetailScreen.kt:@Composable fun StandaloneChecklistDetailScreen</ID>
     <ID>LongMethod:StandaloneChecklistScreen.kt:@Composable fun StandaloneChecklistScreen</ID>
-    <ID>LongMethod:TaskEditor.kt:@Composable fun TaskEditor</ID>
-    <ID>LongMethod:TaskLinks.kt:@Composable fun &lt;T&gt; LinkPicker</ID>
-    <ID>LongMethod:TaskRow.kt:@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class) @Composable fun TaskRow</ID>
     <ID>LongMethod:TasksStateBuilder.kt:internal fun buildTasksState: TasksUiState</ID>
     <ID>LongMethod:TimedItem.kt:@Composable internal fun TimedItem</ID>
     <ID>LongMethod:TimelineBarRow.kt:@Composable internal fun BarRow</ID>
