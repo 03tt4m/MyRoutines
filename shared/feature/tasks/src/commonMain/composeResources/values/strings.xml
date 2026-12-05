@@ -226,6 +226,7 @@
     <string name="label_categories">Categorie</string>
     <string name="label_category_hint">Una per attività o progetto, con un colore che resta lo stesso anche nei grafici.</string>
     <string name="label_new_category">Nuova categoria</string>
+    <string name="label_new_category_action">Nuova categoria…</string>
     <string name="label_tags">Tag</string>
     <string name="label_tags_hint">Quanti ne vuoi per attività. Si creano anche dall'editor dell'attività.</string>
     <string name="label_new_tag">Nuovo tag</string>

@@ -24,6 +24,13 @@ kotlin {
     }
 }
 
+// Ensure generated Compose resources are visible to Kotlin compiler
+kotlin {
+    sourceSets.getByName("commonMain").kotlin.srcDir(
+        file("build/generated/compose/resourceGenerator/kotlin/commonMainResourceAccessors"),
+    )
+}
+
 compose.resources {
     packageOfResClass = "it.matteopinna.myroutines.feature.tasks.resources"
 }
