@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.analytics.domain
 
+private const val PERCENT = 100
+
 /** Drill-down levels (spec §10): Category, then Project, then Task or activity, then its sessions. */
 enum class Level {
     CATEGORY,
@@ -60,42 +62,64 @@ object Breakdown {
     private fun ActivityRecord.itemKey(): String = taskId?.let { "task:$it" } ?: "title:${title.lowercase()}"
 
     fun slices(activities: List<ActivityRecord>, path: DrillPath): List<Slice> {
-        val selected =
-            activities.flatMap { it.parts() }.filter { activity ->
-                (path.category == null || (activity.category?.id ?: "") == path.category.key) &&
-                    (path.project == null || (activity.project?.id ?: "") == path.project.key) &&
-                    (path.item == null || activity.itemKey() == path.item.key)
-            }
+        val selected = activities.flatMap { it.parts() }.filter { it.isOn(path) }
         val total = selected.sumOf { it.durationMs }
 
-        fun share(ms: Long) = if (total > 0) (ms * 100 / total).toInt() else 0
+        fun share(ms: Long) = if (total > 0) (ms * PERCENT / total).toInt() else 0
 
-        if (path.level == Level.SESSION) {
-            // Two shares of one entry under the same item are one session.
-            return selected
-                .groupBy { it.id }
-                .map { (_, parts) -> parts.first().copy(durationMs = parts.sumOf { it.durationMs }) }
-                .sortedByDescending { it.start }
-                .map { Slice(it.id, it.title, null, it.durationMs, 1, share(it.durationMs), activity = it) }
+        return if (path.level == Level.SESSION) {
+            sessions(selected, ::share)
+        } else {
+            groups(selected, path.level, ::share)
         }
-        return selected
+    }
+
+    private fun ActivityRecord.isOn(path: DrillPath): Boolean =
+        (path.category == null || (category?.id ?: "") == path.category.key) &&
+            (path.project == null || (project?.id ?: "") == path.project.key) &&
+            (path.item == null || itemKey() == path.item.key)
+
+    /** Two shares of one entry under the same item are one session. */
+    private fun sessions(
+        selected: List<ActivityRecord>,
+        share: (Long) -> Int,
+    ): List<Slice> =
+        selected
+            .groupBy { it.id }
+            .map { (_, parts) -> parts.first().copy(durationMs = parts.sumOf { it.durationMs }) }
+            .sortedByDescending { it.start }
+            .map { Slice(it.id, it.title, null, it.durationMs, 1, share(it.durationMs), activity = it) }
+
+    private fun groups(
+        selected: List<ActivityRecord>,
+        level: Level,
+        share: (Long) -> Int,
+    ): List<Slice> =
+        selected
             .groupBy { activity ->
-                when (path.level) {
+                when (level) {
                     Level.CATEGORY -> activity.category?.id ?: ""
                     Level.PROJECT -> activity.project?.id ?: ""
                     else -> activity.itemKey()
                 }
-            }.map { (key, list) ->
-                val first = list.first()
-                val group =
-                    when (path.level) {
-                        Level.CATEGORY -> first.category
-                        Level.PROJECT -> first.project
-                        else -> null
-                    }
-                val name = if (path.level == Level.ITEM) first.taskTitle ?: first.title else group?.name
-                val ms = list.sumOf { it.durationMs }
-                Slice(key, name, group?.color, ms, list.distinctBy { it.id }.size, share(ms))
-            }.sortedByDescending { it.durationMs }
+            }.map { (key, list) -> groupSlice(key, list, level, share) }
+            .sortedByDescending { it.durationMs }
+
+    private fun groupSlice(
+        key: String,
+        list: List<ActivityRecord>,
+        level: Level,
+        share: (Long) -> Int,
+    ): Slice {
+        val first = list.first()
+        val group =
+            when (level) {
+                Level.CATEGORY -> first.category
+                Level.PROJECT -> first.project
+                else -> null
+            }
+        val name = if (level == Level.ITEM) first.taskTitle ?: first.title else group?.name
+        val ms = list.sumOf { it.durationMs }
+        return Slice(key, name, group?.color, ms, list.distinctBy { it.id }.size, share(ms))
     }
 }

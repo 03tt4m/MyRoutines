@@ -60,43 +60,57 @@ data class Routine(
     /** Active time the completion rule asks for, if any. */
     val targetTime: Duration? get() = targetMinutes?.takeIf { completion.needsMinutes }?.minutes
 
-    fun validate(): AppError.Validation? {
-        RoutineTrigger.validate(trigger, id)?.let { return it }
-        return when {
+    fun validate(): AppError.Validation? =
+        RoutineTrigger.validate(trigger, id) ?: contentProblem() ?: rulesProblem()
+
+    private fun contentProblem(): AppError.Validation? =
+        when {
             title.isBlank() -> {
-                AppError.Validation("title", "Title is empty", AppError.Validation.Reason.MISSING_TEXT)
+                invalid("title", "Title is empty", AppError.Validation.Reason.MISSING_TEXT)
             }
 
             steps.any { it.title.isBlank() } -> {
-                AppError.Validation("steps", "A step has no title", AppError.Validation.Reason.MISSING_TEXT)
+                invalid("steps", "A step has no title", AppError.Validation.Reason.MISSING_TEXT)
             }
 
             steps.any { (it.minutes ?: 1) !in 1..MAX_STEP_MINUTES } -> {
-                AppError.Validation("minutes", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
+                invalid("minutes", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
             steps.any { !it.isPhase && it.variants.isEmpty() } -> {
-                AppError.Validation("variants", "Step in no variant", AppError.Validation.Reason.INVALID)
-            }
-
-            schedule.interval !in 1..RoutineSchedule.maxInterval(schedule.unit) -> {
-                AppError.Validation("interval", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
-            }
-
-            completion.needsMinutes && (targetMinutes ?: 0) !in 1..MAX_TARGET_MINUTES -> {
-                AppError.Validation("target", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
-            }
-
-            streakRules.grace !in 0..StreakRules.MAX_GRACE ||
-                (streakRules.weeklyTarget ?: 1) !in 1..StreakRules.MAX_WEEKLY -> {
-                AppError.Validation("streak", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
+                invalid("variants", "Step in no variant", AppError.Validation.Reason.INVALID)
             }
 
             else -> {
                 null
             }
         }
-    }
+
+    private fun rulesProblem(): AppError.Validation? =
+        when {
+            schedule.interval !in 1..RoutineSchedule.maxInterval(schedule.unit) -> {
+                invalid("interval", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
+            }
+
+            completion.needsMinutes && (targetMinutes ?: 0) !in 1..MAX_TARGET_MINUTES -> {
+                invalid("target", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
+            }
+
+            streakRules.grace !in 0..StreakRules.MAX_GRACE ||
+                (streakRules.weeklyTarget ?: 1) !in 1..StreakRules.MAX_WEEKLY -> {
+                invalid("streak", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
+            }
+
+            else -> {
+                null
+            }
+        }
+
+    private fun invalid(
+        field: String,
+        message: String,
+        reason: AppError.Validation.Reason,
+    ) = AppError.Validation(field, message, reason)
 
     companion object {
         const val MAX_STEP_MINUTES = 600

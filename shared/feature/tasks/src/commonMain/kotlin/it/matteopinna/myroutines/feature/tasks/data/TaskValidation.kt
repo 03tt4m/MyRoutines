@@ -10,16 +10,20 @@ import it.matteopinna.myroutines.database.Task as TaskRow
  * [stored] is the row being edited: a schedule rule it already breaks (an older version of the app can
  * move a deadline before the start) does not block the edit of other fields.
  */
-internal fun validateTaskDetails(details: TaskDetails, stored: TaskRow? = null): Outcome.Failure? {
+internal fun validateTaskDetails(
+    details: TaskDetails,
+    stored: TaskRow? = null,
+): Outcome.Failure? = basicProblem(details, stored) ?: estimateRangeProblem(details, stored)
+
+/** A deadline moved before the start is refused only when the user touched one of the two. */
+private fun basicProblem(
+    details: TaskDetails,
+    stored: TaskRow?,
+): Outcome.Failure? {
     val startMoved =
         stored == null ||
             stored.start_date != details.startDate?.toString() ||
             stored.due_date != details.dueDate?.toString()
-    val rangeChanged =
-        stored == null ||
-            stored.estimate_min_minutes?.toInt() != details.estimateMinMinutes ||
-            stored.estimate_max_minutes?.toInt() != details.estimateMaxMinutes
-    val difficultyChanged = stored == null || stored.difficulty?.toInt() != details.difficulty
     return when {
         details.title.isBlank() -> {
             invalid("title", "Title is required", AppError.Validation.Reason.MISSING_TEXT)
@@ -33,6 +37,22 @@ internal fun validateTaskDetails(details: TaskDetails, stored: TaskRow? = null):
             invalid("startDate", "Start after the deadline", AppError.Validation.Reason.END_BEFORE_START)
         }
 
+        else -> {
+            null
+        }
+    }
+}
+
+private fun estimateRangeProblem(
+    details: TaskDetails,
+    stored: TaskRow?,
+): Outcome.Failure? {
+    val rangeChanged =
+        stored == null ||
+            stored.estimate_min_minutes?.toInt() != details.estimateMinMinutes ||
+            stored.estimate_max_minutes?.toInt() != details.estimateMaxMinutes
+    val difficultyChanged = stored == null || stored.difficulty?.toInt() != details.difficulty
+    return when {
         rangeChanged && listOfNotNull(details.estimateMinMinutes, details.estimateMaxMinutes).any { it <= 0 } -> {
             invalid("estimateRange", "Estimate must be positive", AppError.Validation.Reason.OUT_OF_RANGE)
         }

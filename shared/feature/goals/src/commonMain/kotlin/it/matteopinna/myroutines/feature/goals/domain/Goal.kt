@@ -76,19 +76,15 @@ data class Levels(
     fun validate(): AppError.Validation? =
         when {
             target <= 0 -> {
-                AppError.Validation("target", "The target must be positive", AppError.Validation.Reason.OUT_OF_RANGE)
+                invalid("target", "The target must be positive", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
             minimum != null && (minimum < 0 || minimum > target) -> {
-                AppError.Validation(
-                    "minimum",
-                    "Minimum above target",
-                    AppError.Validation.Reason.OUT_OF_RANGE,
-                )
+                invalid("minimum", "Minimum above target", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
             ideal != null && ideal < target -> {
-                AppError.Validation("ideal", "Ideal below target", AppError.Validation.Reason.OUT_OF_RANGE)
+                invalid("ideal", "Ideal below target", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
             else -> {
@@ -119,22 +115,31 @@ data class Goal(
 ) {
     val isResized: Boolean get() = original != levels
 
-    fun validate(): AppError.Validation? =
+    fun validate(): AppError.Validation? = identityProblem() ?: kindProblem() ?: levels.validate()
+
+    private fun identityProblem(): AppError.Validation? =
         when {
             title.isBlank() -> {
-                AppError.Validation("title", "A goal needs a title", AppError.Validation.Reason.MISSING_TEXT)
+                invalid("title", "A goal needs a title", AppError.Validation.Reason.MISSING_TEXT)
             }
 
             dueDate != null && dueDate < startDate -> {
-                AppError.Validation("dueDate", "Deadline before start", AppError.Validation.Reason.END_BEFORE_START)
+                invalid("dueDate", "Deadline before start", AppError.Validation.Reason.END_BEFORE_START)
             }
 
             !kind.hasPeriod && period != GoalPeriod.NONE -> {
-                AppError.Validation("period", "This kind has no period", AppError.Validation.Reason.INVALID)
+                invalid("period", "This kind has no period", AppError.Validation.Reason.INVALID)
             }
 
+            else -> {
+                null
+            }
+        }
+
+    private fun kindProblem(): AppError.Validation? =
+        when {
             kind == GoalKind.OUTCOME && (startValue == null || startValue == levels.target) -> {
-                AppError.Validation(
+                invalid(
                     "startValue",
                     "An outcome needs a start different from the target",
                     AppError.Validation.Reason.INVALID,
@@ -142,19 +147,19 @@ data class Goal(
             }
 
             kind == GoalKind.OUTCOME && (levels.minimum != null || levels.ideal != null) -> {
-                AppError.Validation("minimum", "Outcome goals have only a target", AppError.Validation.Reason.INVALID)
+                invalid("minimum", "Outcome goals have only a target", AppError.Validation.Reason.INVALID)
             }
 
             kind == GoalKind.COMPOUND && parentId != null -> {
-                AppError.Validation("parentId", "Subgoals go one level deep", AppError.Validation.Reason.CYCLE)
+                invalid("parentId", "Subgoals go one level deep", AppError.Validation.Reason.CYCLE)
             }
 
             kind == GoalKind.COMPLETION && levels.target > PERCENT -> {
-                AppError.Validation("target", "Completion is at most 100%", AppError.Validation.Reason.OUT_OF_RANGE)
+                invalid("target", "Completion is at most 100%", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
             else -> {
-                levels.validate()
+                null
             }
         }
 
@@ -163,29 +168,8 @@ data class Goal(
     }
 }
 
-enum class LinkType {
-    PROJECT,
-    TASK,
-    ROUTINE,
-    CATEGORY,
-    TAG,
-    ;
-
-    companion object {
-        fun fromStorage(value: String): LinkType = entries.firstOrNull { it.name == value } ?: TASK
-    }
-}
-
-/** [title] is null when the linked item was deleted: the link stays, but feeds nothing new. */
-data class GoalLink(
-    val id: String,
-    val type: LinkType,
-    val targetId: String,
-    val title: String?,
-)
-
-data class LinkOption(
-    val type: LinkType,
-    val id: String,
-    val title: String,
-)
+private fun invalid(
+    field: String,
+    message: String,
+    reason: AppError.Validation.Reason,
+) = AppError.Validation(field, message, reason)

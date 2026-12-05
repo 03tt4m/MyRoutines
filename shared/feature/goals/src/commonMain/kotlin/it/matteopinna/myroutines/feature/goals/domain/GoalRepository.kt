@@ -60,3 +60,30 @@ interface GoalRepository {
 
     suspend fun restoreEntry(entryId: String): Outcome<Unit>
 }
+
+enum class LinkType {
+    PROJECT,
+    TASK,
+    ROUTINE,
+    CATEGORY,
+    TAG,
+    ;
+
+    companion object {
+        fun fromStorage(value: String): LinkType = entries.firstOrNull { it.name == value } ?: TASK
+    }
+}
+
+/** [title] is null when the linked item was deleted: the link stays, but feeds nothing new. */
+data class GoalLink(
+    val id: String,
+    val type: LinkType,
+    val targetId: String,
+    val title: String?,
+)
+
+data class LinkOption(
+    val type: LinkType,
+    val id: String,
+    val title: String,
+)

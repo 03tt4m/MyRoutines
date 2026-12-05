@@ -12,24 +12,18 @@
     <ID>ComplexCondition:RoutineInsights.kt:RoutineInsights$routine.isPlannedOn(day) &amp;&amp; state != RunState.SKIPPED &amp;&amp; (day &lt; today || counts)</ID>
     <ID>ComplexCondition:TasksImport.kt:TasksImport$remote.deleted || fields.completed || (fields.title.isBlank() &amp;&amp; fields.notes.isBlank())</ID>
     <ID>CyclomaticComplexMethod:ActiveTimerCard.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ActiveTimerCard</ID>
-    <ID>CyclomaticComplexMethod:Breakdown.kt:Breakdown$fun slices: List&lt;Slice&gt;</ID>
-    <ID>CyclomaticComplexMethod:CalendarEventValidation.kt:internal fun CalendarEvent.problem: AppError.Validation?</ID>
     <ID>CyclomaticComplexMethod:Colors.kt:@Composable internal fun CalendarItem.colors: ItemColors</ID>
     <ID>CyclomaticComplexMethod:EventMapping.kt:internal fun JsonObject.toRemoteEvent: RemoteEvent?</ID>
     <ID>CyclomaticComplexMethod:EventsSection.kt:@Composable internal fun EventsSection</ID>
-    <ID>CyclomaticComplexMethod:Goal.kt:Goal$fun validate: AppError.Validation?</ID>
     <ID>CyclomaticComplexMethod:GoalEvaluator.kt:GoalEvaluator$private fun dailyAmounts: Map&lt;LocalDate, Double&gt;</ID>
-    <ID>CyclomaticComplexMethod:GoalForecast.kt:internal fun risk: Risk</ID>
     <ID>CyclomaticComplexMethod:GoogleRule.kt:GoogleRule$fun parse: Recurrence?</ID>
     <ID>CyclomaticComplexMethod:ProjectStructurePanels.kt:@Composable private fun historyText: String</ID>
     <ID>CyclomaticComplexMethod:Purger.kt:Purger$private fun remove</ID>
     <ID>CyclomaticComplexMethod:RecurrenceEditor.kt:@Composable internal fun recurrenceSummary: String</ID>
-    <ID>CyclomaticComplexMethod:Routine.kt:Routine$fun validate: AppError.Validation?</ID>
     <ID>CyclomaticComplexMethod:RoutinePlannerRow.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun RoutinePlannerRow</ID>
     <ID>CyclomaticComplexMethod:RuleNodeCodec.kt:RuleNodeCodec$private fun parseCondition: Pair&lt;RuleCondition, Int&gt;</ID>
     <ID>CyclomaticComplexMethod:SeriesGenerator.kt:SeriesGenerator$private fun generate: List&lt;CreatedOccurrence&gt;</ID>
     <ID>CyclomaticComplexMethod:SettingsHub.kt:@Composable internal fun SettingsHub</ID>
-    <ID>CyclomaticComplexMethod:TaskValidation.kt:internal fun validateTaskDetails: Outcome.Failure?</ID>
     <ID>ForEachOnRange:Charts.kt:0 until Heatmap.HOURS step HOUR_LABEL_STEP</ID>
     <ID>ForEachOnRange:Feeling.kt:PlanReview.MIN_RATING..PlanReview.MAX_RATING</ID>
     <ID>ForEachOnRange:RatingField.kt:1..FieldValues.MAX_RATING</ID>
@@ -95,12 +89,10 @@
     <ID>MagicNumber:BackupCodec.kt:8</ID>
     <ID>MagicNumber:BackupCodec.kt:BackupCodec$16</ID>
     <ID>MagicNumber:BackupCodec.kt:BackupCodec$8</ID>
-    <ID>MagicNumber:Breakdown.kt:Breakdown$100</ID>
     <ID>MagicNumber:CalendarChoice.kt:9</ID>
     <ID>MagicNumber:CalendarEventOccurrences.kt:7</ID>
     <ID>MagicNumber:CalendarEventRows.kt:23</ID>
     <ID>MagicNumber:CalendarEventRows.kt:60</ID>
-    <ID>MagicNumber:CalendarEventValidation.kt:5</ID>
     <ID>MagicNumber:CalendarViewModel.kt:CalendarViewModel$3</ID>
     <ID>MagicNumber:CalendarViewModel.kt:CalendarViewModel$7</ID>
     <ID>MagicNumber:Candidate.kt:Availability$100</ID>
