@@ -59,7 +59,6 @@
     <ID>LongMethod:NotificationCenterScreen.kt:@Composable fun NotificationCenterScreen</ID>
     <ID>LongMethod:PlannerScreen.kt:@Composable fun PlannerScreen</ID>
     <ID>LongMethod:ProjectDocsPanel.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ProjectDocsPanel</ID>
-    <ID>LongMethod:ProjectTemplateDialog.kt:@Composable internal fun ProjectTemplateDialog</ID>
     <ID>LongMethod:RoutinePlannerRow.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun RoutinePlannerRow</ID>
     <ID>LongMethod:RoutinesScreen.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable fun RoutinesScreen</ID>
     <ID>LongMethod:RunView.kt:@Composable internal fun RunView</ID>
@@ -69,7 +68,6 @@
     <ID>LongMethod:TaskEditor.kt:@Composable fun TaskEditor</ID>
     <ID>LongMethod:TaskLinks.kt:@Composable fun &lt;T&gt; LinkPicker</ID>
     <ID>LongMethod:TaskRow.kt:@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class) @Composable fun TaskRow</ID>
-    <ID>LongMethod:TaskTemplateDialog.kt:@Composable internal fun TaskTemplateDialog</ID>
     <ID>LongMethod:TasksStateBuilder.kt:internal fun buildTasksState: TasksUiState</ID>
     <ID>LongMethod:TimedItem.kt:@Composable internal fun TimedItem</ID>
     <ID>LongMethod:TimelineBarRow.kt:@Composable internal fun BarRow</ID>
