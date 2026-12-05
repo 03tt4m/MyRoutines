@@ -2,18 +2,12 @@ package it.matteopinna.myroutines.sync.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToList
-import app.cash.sqldelight.coroutines.mapToOne
-import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.storage.KeyValueStore
-import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
-import it.matteopinna.myroutines.sync.calendar.CopyDevice
-import it.matteopinna.myroutines.sync.calendar.CopyElection
 import it.matteopinna.myroutines.sync.calendar.CopyRulePreferences
 import it.matteopinna.myroutines.sync.calendar.CopySettings
+import it.matteopinna.myroutines.sync.calendar.GoogleCopyOverview
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -27,54 +21,16 @@ import kotlin.time.Clock
 
 /** Settings, Google Calendar, "Copia su Google" (ADR 0008, step 22e). The choices are the same on every device. */
 class GoogleCopyViewModel(
-    private val database: MyRoutinesDatabase,
+    overview: GoogleCopyOverview,
     private val settings: KeyValueStore,
     private val outbox: SyncOutbox,
     private val coordinator: CalendarCoordinator,
-    dispatchers: AppDispatchers,
     private val clock: Clock,
 ) : ViewModel() {
     private val copyRulesMutex = Mutex()
 
-    private val choices =
-        combine(
-            combine(
-                settings.observe(CopySettings.CALENDAR),
-                settings.observe(CopySettings.BLOCKS),
-                settings.observe(CopySettings.ROUTINES),
-            ) { calendar, blocks, routines -> CopyChoices(calendar, blocks, routines) },
-            combine(
-                settings.observe(CopySettings.RULES),
-                settings.observe(CopySettings.ORDER),
-                settings.observe(CopySettings.TIMEOUT_HOURS),
-                settings.observe(CopySettings.CLEANUP),
-            ) { rules, order, hours, cleanup -> DeviceChoices(rules, order, hours, cleanup) },
-        ) { copy, device ->
-            Choices(
-                copy.calendar.orEmpty(),
-                copy.blocks == "1",
-                copy.routines == "1",
-                CopyRulePreferences.decode(device.rules),
-                device.order
-                    .orEmpty()
-                    .split(',')
-                    .filter { it.isNotBlank() },
-                device.hours?.toIntOrNull() ?: CopySettings.DEFAULT_TIMEOUT_HOURS,
-                device.cleanup == "1",
-            )
-        }
-
     private val ruleOptions =
-        combine(
-            database.googleCopyQueries
-                .selectCopyRuleCategories()
-                .asFlow()
-                .mapToList(dispatchers.io),
-            database.googleCopyQueries
-                .selectCopyRuleProjects()
-                .asFlow()
-                .mapToList(dispatchers.io),
-        ) { categories, projects ->
+        combine(overview.categories(), overview.projects()) { categories, projects ->
             val categoryNames = categories.associate { it.id to it.name }
             RuleOptions(
                 categories.map { CopyRuleCategory(it.id, it.name) },
@@ -83,55 +39,13 @@ class GoogleCopyViewModel(
         }
 
     private val choicesWithRules =
-        combine(choices, ruleOptions) { choice, options ->
+        combine(settings.observeCopyChoices(), ruleOptions) { choice, options ->
             choice.copy(categories = options.categories, projects = options.projects)
         }
 
     val state: StateFlow<CopyState> =
-        combine(
-            choicesWithRules,
-            database.googleCopyQueries
-                .selectDevices()
-                .asFlow()
-                .mapToList(dispatchers.io),
-            database.googleCopyQueries
-                .countLiveCopies()
-                .asFlow()
-                .mapToOne(dispatchers.io),
-        ) { choice, devices, copies ->
-            val now = clock.now().toEpochMilliseconds()
-            val timeoutMs = choice.timeoutHours * HOUR_MS
-            val election = devices.map { CopyDevice(it.id, it.ready == 1L, it.seen_at, it.created_at) }
-            val copier = CopyElection.copier(choice.order, election, now, timeoutMs)
-            val byId = devices.associateBy { it.id }
-            val ordered =
-                choice.order.mapNotNull { byId[it] } +
-                    devices.filter { it.id !in choice.order }.sortedBy { it.created_at }
-            CopyState(
-                calendarId = choice.calendar,
-                blocks = choice.blocks,
-                routines = choice.routines,
-                categories = choice.categories,
-                projects = choice.projects,
-                categoryRules = choice.rules.categories,
-                projectRules = choice.rules.projects,
-                timeoutHours = choice.timeoutHours,
-                cleaning = choice.cleanup,
-                copies = copies,
-                devices =
-                    ordered.map {
-                        CopyDeviceRow(
-                            id = it.id,
-                            name = it.name,
-                            platform = it.platform,
-                            isThis = it.id == outbox.deviceId(),
-                            ready = it.ready == 1L,
-                            seenAt = it.seen_at,
-                            copying = it.id == copier,
-                            late = now - it.seen_at > timeoutMs,
-                        )
-                    },
-            )
+        combine(choicesWithRules, overview.devices(), overview.liveCopies()) { choice, devices, copies ->
+            copyState(choice, devices, copies, clock.now().toEpochMilliseconds(), outbox.deviceId())
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), CopyState())
 
     /** Empty [googleId] turns the copy off; the copies already on Google stay. */
@@ -197,38 +111,7 @@ class GoogleCopyViewModel(
             }
         }
 
-    private data class Choices(
-        val calendar: String,
-        val blocks: Boolean,
-        val routines: Boolean,
-        val rules: CopyRulePreferences,
-        val order: List<String>,
-        val timeoutHours: Int,
-        val cleanup: Boolean,
-        val categories: List<CopyRuleCategory> = emptyList(),
-        val projects: List<CopyRuleProject> = emptyList(),
-    )
-
-    private data class CopyChoices(
-        val calendar: String?,
-        val blocks: String?,
-        val routines: String?,
-    )
-
-    private data class DeviceChoices(
-        val rules: String?,
-        val order: String?,
-        val hours: String?,
-        val cleanup: String?,
-    )
-
-    private data class RuleOptions(
-        val categories: List<CopyRuleCategory>,
-        val projects: List<CopyRuleProject>,
-    )
-
     private companion object {
         const val STOP_MS = 5_000L
-        const val HOUR_MS = 60 * 60 * 1000L
     }
 }

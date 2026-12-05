@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.sync.calendar.GoogleCalendarApi
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSettingsStore
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
 import it.matteopinna.myroutines.sync.calendar.GoogleCopier
+import it.matteopinna.myroutines.sync.calendar.GoogleCopyOverview
 import it.matteopinna.myroutines.sync.calendar.GoogleEventImportSync
 import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.drive.DriveBackups
@@ -83,6 +84,7 @@ val syncModule =
         }
         single { GoogleCalendarSettingsStore(get(), get(), get()) }
         viewModelOf(::CalendarAccountViewModel)
+        single { GoogleCopyOverview(get(), get()) }
         viewModelOf(::GoogleCopyViewModel)
 
         single { GoogleDriveApi(get(), get()) }
