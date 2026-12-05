@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictConfirmationPolicy
+import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
@@ -22,6 +23,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
+import it.matteopinna.myroutines.feature.calendar.domain.asSeriesEdit
+import it.matteopinna.myroutines.feature.calendar.domain.seriesEditScopes
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -115,18 +118,6 @@ class GoogleEventEditorViewModel(
         }
     }
 
-    private val mutableWholeSeries = MutableStateFlow(false)
-
-    /** For an occurrence: the change goes to the whole series (title, place, notes, date, times and rule). */
-    val wholeSeries: StateFlow<Boolean> = mutableWholeSeries
-
-    fun setWholeSeries(whole: Boolean) {
-        mutableWholeSeries.value = whole
-        val stored = mutableStored.value?.event ?: return
-        // Either way the dates and the rule go back to what Google holds: edits do not carry across the choice.
-        update { it.copy(startDate = stored.startDate, endDate = stored.endDate, recurrence = stored.recurrence) }
-    }
-
     /**
      * What the draft overlaps and free times to move it to, as in the editor of the app's own events
      * (spec §8 conflicts). The event itself does not count; all-day drafts never clash.
@@ -161,16 +152,35 @@ class GoogleEventEditorViewModel(
     /** Imports the visible occurrence and keeps it linked to this Google source on this device. */
     fun importAndKeepUpdated() = copies.importAndKeepUpdated()
 
-    fun save(onSaved: () -> Unit) {
+    /** For an occurrence of a series, the choices to offer on save; null when there is nothing to ask. */
+    fun seriesScopes(): List<EditScope>? {
+        val original = mutableStored.value?.takeIf { it.occurrence } ?: return null
+        val edited = mutableDraft.value ?: return null
+        if (edited == original.event) return null
+        return seriesEditScopes(original.event, edited, ruleKnown = original.seriesRecurrence != null)
+    }
+
+    /** [scope] matters only for an occurrence of a series. */
+    fun save(scope: EditScope = EditScope.THIS, onSaved: () -> Unit) {
         val current = mutableDraft.value ?: return
+        val original = mutableStored.value?.takeIf { it.occurrence }?.event
+        // An occurrence left as it was has nothing to send.
+        if (current == original) return onSaved()
         viewModelScope.launch {
             val outcome =
-                if (isNew) {
-                    repository.create(newCalendarId, current)
-                } else if (mutableWholeSeries.value && mutableStored.value?.occurrence == true) {
-                    repository.updateSeries(eventId, current)
-                } else {
-                    repository.update(eventId, current.copy(recurrence = Recurrence.NONE), mutableTargetCalendar.value)
+                when {
+                    isNew -> {
+                        repository.create(newCalendarId, current)
+                    }
+
+                    original != null && scope == EditScope.ALL -> {
+                        repository.updateSeries(eventId, current.asSeriesEdit(original))
+                    }
+
+                    else -> {
+                        val single = current.copy(recurrence = Recurrence.NONE)
+                        repository.update(eventId, single, mutableTargetCalendar.value)
+                    }
                 }
             when (outcome) {
                 is Outcome.Success -> onSaved()

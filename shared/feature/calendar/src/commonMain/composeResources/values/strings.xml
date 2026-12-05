@@ -38,12 +38,9 @@
     <string name="local_calendar">Solo MyRoutines</string>
     <string name="google_read_only">Questo evento si cambia solo da Google Calendar: il calendario è in sola lettura per l'app, oppure l'evento è di qualcun altro.</string>
     <string name="google_masked">I dettagli sono nascosti dalle impostazioni di questo calendario.</string>
-    <string name="google_scope_once">Solo questa volta</string>
-    <string name="google_scope_series">Tutta la serie</string>
-    <string name="google_series_hint">Titolo, luogo, note, orari, data e ripetizione cambiano in tutta la serie, tranne le volte modificate a parte. La nuova data sposta anche il primo giorno dello stesso numero di giorni.</string>
-    <string name="google_series_start_google">La data di questa serie non si può spostare qui perché l'app non riconosce la regola. Cambiala da Google Calendar.</string>
+    <string name="google_series_save_hint">Al salvataggio scegli se cambiare solo questo evento o tutti. Una nuova ripetizione vale per tutti; cambiare "tutto il giorno" vale solo per questo.</string>
+    <string name="google_series_mixed">Ripetizione e "tutto il giorno" (o il giorno di una serie con una regola che l'app non riconosce) non si possono cambiare insieme. Annulla una delle due modifiche.</string>
     <string name="google_series_rule_google">Questa ripetizione usa una regola che l'app non riesce a rappresentare. Cambiala da Google Calendar.</string>
-    <string name="google_occurrence">La modifica vale solo per questa volta.</string>
     <string name="google_open">Apri in Google Calendar</string>
     <string name="google_copy_to_app">Copia in MyRoutines</string>
     <string name="google_copied_to_app">Copiato in MyRoutines</string>

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.cancel
 import it.matteopinna.myroutines.feature.calendar.resources.close
@@ -36,7 +37,9 @@ import it.matteopinna.myroutines.feature.calendar.resources.delete
 import it.matteopinna.myroutines.feature.calendar.resources.google_guests_delete
 import it.matteopinna.myroutines.feature.calendar.resources.google_guests_save
 import it.matteopinna.myroutines.feature.calendar.resources.google_guests_title
+import it.matteopinna.myroutines.feature.calendar.resources.google_series_mixed
 import it.matteopinna.myroutines.feature.calendar.resources.save
+import it.matteopinna.myroutines.feature.calendar.resources.scope_edit_title
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -71,11 +74,21 @@ internal fun GoogleEventEditor(
     val conflictConfirmationPolicy by viewModel.conflictConfirmationPolicy.collectAsStateWithLifecycle()
     var asking by remember { mutableStateOf<GuestAction?>(null) }
     var confirming by remember { mutableStateOf(false) }
+    var choosing by remember { mutableStateOf<List<EditScope>?>(null) }
+    var scope by remember { mutableStateOf(EditScope.THIS) }
     val current = draft
     val event = stored
     val editable = viewModel.isNew || event?.editable == true
     val guests = event?.guests ?: 0
-    val saveOrAskGuests = { if (guests > 0) asking = GuestAction.SAVE else viewModel.save(onClose) }
+    val saveOrAskGuests = { chosen: EditScope ->
+        scope = chosen
+        if (guests > 0) asking = GuestAction.SAVE else viewModel.save(chosen, onClose)
+    }
+    // As on Google Calendar: edits first, then on save the question of which events they go to.
+    val askScopeOrSave = {
+        val scopes = viewModel.seriesScopes()
+        if (scopes == null) saveOrAskGuests(EditScope.THIS) else choosing = scopes
+    }
     val spacing = AppTheme.spacing
 
     Column(
@@ -104,7 +117,7 @@ internal fun GoogleEventEditor(
                         if (conflictConfirmationPolicy.requiresConfirmation(conflicts)) {
                             confirming = true
                         } else {
-                            saveOrAskGuests()
+                            askScopeOrSave()
                         }
                     },
                     enabled = current != null,
@@ -148,7 +161,19 @@ internal fun GoogleEventEditor(
     if (confirming) {
         ConflictConfirmDialog(conflicts, conflictConfirmationPolicy, onDismiss = { confirming = false }) {
             confirming = false
-            saveOrAskGuests()
+            askScopeOrSave()
+        }
+    }
+
+    choosing?.let { scopes ->
+        ScopeDialog(
+            title = stringResource(Res.string.scope_edit_title),
+            onDismiss = { choosing = null },
+            scopes = scopes,
+            noChoice = stringResource(Res.string.google_series_mixed),
+        ) { chosen ->
+            choosing = null
+            saveOrAskGuests(chosen)
         }
     }
 
@@ -172,7 +197,7 @@ internal fun GoogleEventEditor(
             confirmButton = {
                 TextButton(onClick = {
                     asking = null
-                    if (action == GuestAction.SAVE) viewModel.save(onClose) else viewModel.delete(onClose)
+                    if (action == GuestAction.SAVE) viewModel.save(scope, onClose) else viewModel.delete(onClose)
                 }) { Text(stringResource(if (action == GuestAction.SAVE) Res.string.save else Res.string.delete)) }
             },
             dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(Res.string.cancel)) } },
