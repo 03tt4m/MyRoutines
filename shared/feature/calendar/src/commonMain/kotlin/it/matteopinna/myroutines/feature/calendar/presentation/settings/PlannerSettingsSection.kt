@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -37,10 +32,6 @@ import it.matteopinna.myroutines.feature.calendar.resources.planner_morning_sett
 import it.matteopinna.myroutines.feature.calendar.resources.planner_morning_setting_hint
 import it.matteopinna.myroutines.feature.calendar.resources.planner_style_advanced_hide
 import it.matteopinna.myroutines.feature.calendar.resources.planner_style_advanced_show
-import it.matteopinna.myroutines.feature.calendar.resources.planner_style_balanced
-import it.matteopinna.myroutines.feature.calendar.resources.planner_style_custom
-import it.matteopinna.myroutines.feature.calendar.resources.planner_style_deadline_first
-import it.matteopinna.myroutines.feature.calendar.resources.planner_style_goals_first
 import it.matteopinna.myroutines.feature.calendar.resources.planner_style_hint
 import it.matteopinna.myroutines.feature.calendar.resources.planner_style_title
 import it.matteopinna.myroutines.feature.calendar.resources.planner_weight_deadlines
@@ -51,7 +42,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -190,56 +180,3 @@ private fun MorningSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) 
         Switch(checked = checked, onCheckedChange = null)
     }
 }
-
-@Composable
-private fun StyleRow(selected: PlannerStyle, onSelected: (PlannerStyle) -> Unit) {
-    val options =
-        listOf(
-            PlannerStyle.BALANCED,
-            PlannerStyle.DEADLINE_FIRST,
-            PlannerStyle.GOALS_FIRST,
-        )
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = option == selected,
-                    onClick = { onSelected(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                    label = { Text(stringResource(styleLabel(option))) },
-                )
-            }
-        }
-        if (selected == PlannerStyle.CUSTOM) {
-            Text(
-                stringResource(Res.string.planner_style_custom),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun WeightSlider(label: String, value: Int, onValueChange: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text("$value%")
-        }
-        Slider(
-            value = value.toFloat(),
-            onValueChange = { onValueChange(it.toInt()) },
-            valueRange = 0f..200f,
-            steps = 19,
-        )
-    }
-}
-
-private fun styleLabel(style: PlannerStyle): StringResource =
-    when (style) {
-        PlannerStyle.BALANCED -> Res.string.planner_style_balanced
-        PlannerStyle.DEADLINE_FIRST -> Res.string.planner_style_deadline_first
-        PlannerStyle.GOALS_FIRST -> Res.string.planner_style_goals_first
-        PlannerStyle.CUSTOM -> Res.string.planner_style_custom
-    }

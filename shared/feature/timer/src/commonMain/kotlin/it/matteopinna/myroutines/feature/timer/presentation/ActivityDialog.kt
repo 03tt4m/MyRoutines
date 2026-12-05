@@ -1,21 +1,14 @@
 package it.matteopinna.myroutines.feature.timer.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,9 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.ZoneProvider
-import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.Activity
 import it.matteopinna.myroutines.feature.timer.domain.ActivityDraft
@@ -45,50 +36,20 @@ import it.matteopinna.myroutines.feature.timer.resources.error_title
 import it.matteopinna.myroutines.feature.timer.resources.field_duration
 import it.matteopinna.myroutines.feature.timer.resources.field_end
 import it.matteopinna.myroutines.feature.timer.resources.field_notes
-import it.matteopinna.myroutines.feature.timer.resources.field_outcome
 import it.matteopinna.myroutines.feature.timer.resources.field_pause
 import it.matteopinna.myroutines.feature.timer.resources.field_reason
 import it.matteopinna.myroutines.feature.timer.resources.field_start
 import it.matteopinna.myroutines.feature.timer.resources.field_title
 import it.matteopinna.myroutines.feature.timer.resources.linked_task_closed
-import it.matteopinna.myroutines.feature.timer.resources.ok
-import it.matteopinna.myroutines.feature.timer.resources.outcome_abandoned
-import it.matteopinna.myroutines.feature.timer.resources.outcome_completed
-import it.matteopinna.myroutines.feature.timer.resources.outcome_interrupted
-import it.matteopinna.myroutines.feature.timer.resources.outcome_partial
 import it.matteopinna.myroutines.feature.timer.resources.save
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-
-internal fun ActivityOutcome.label(): StringResource =
-    when (this) {
-        ActivityOutcome.COMPLETED -> Res.string.outcome_completed
-        ActivityOutcome.PARTIAL -> Res.string.outcome_partial
-        ActivityOutcome.INTERRUPTED -> Res.string.outcome_interrupted
-        ActivityOutcome.ABANDONED -> Res.string.outcome_abandoned
-    }
-
-/** The same instant's day at [time]; for an end time, the next day if it would not come after [after]. */
-internal fun atTime(day: LocalDate, time: LocalTime, timeZone: TimeZone, after: Instant? = null): Instant {
-    val sameDay = LocalDateTime(day, time).toInstant(timeZone)
-    return if (after != null && sameDay <= after) {
-        LocalDateTime(day.plus(DatePeriod(days = 1)), time).toInstant(timeZone)
-    } else {
-        sameDay
-    }
-}
 
 /**
  * Adds a manual session or corrects one. Times keep their seconds until the user changes them,
@@ -222,54 +183,4 @@ internal fun ActivityDialog(
             }
         },
     )
-}
-
-@Composable
-private fun TimeField(
-    label: StringResource,
-    value: Instant,
-    timeZone: TimeZone,
-    modifier: Modifier = Modifier,
-    onChange: (LocalTime) -> Unit,
-) {
-    var picking by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { picking = true }, modifier = modifier) {
-        Text("${stringResource(label)} ${timeText(value, timeZone)}")
-    }
-    if (picking) {
-        TimePickDialog(
-            title = stringResource(label),
-            initial = value.toLocalDateTime(timeZone).time,
-            onDismiss = { picking = false },
-            onConfirm = {
-                picking = false
-                onChange(it)
-            },
-        )
-    }
-}
-
-@Composable
-internal fun OutcomeSelector(outcome: ActivityOutcome, onSelected: (ActivityOutcome) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                "${stringResource(Res.string.field_outcome)}: ${stringResource(outcome.label())}",
-                modifier = Modifier.weight(1f),
-            )
-            Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            ActivityOutcome.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(option.label())) },
-                    onClick = {
-                        expanded = false
-                        onSelected(option)
-                    },
-                )
-            }
-        }
-    }
 }

@@ -41,13 +41,21 @@ import it.matteopinna.myroutines.feature.analytics.resources.legend_other
 import org.jetbrains.compose.resources.stringResource
 
 private const val BAR_FILL = 0.7f
+
 private const val OTHER_ALPHA = 0.35f
+
 private const val HEAT_MIN_ALPHA = 0.15f
+
 private const val MAX_DAY_LABELS = 8
+
 private const val HOUR_LABEL_STEP = 6
+
 private val TIMELINE_HEIGHT = 168.dp
+
 private val HEAT_CELL_HEIGHT = 18.dp
+
 private val AXIS_HEIGHT = 18.dp
+
 private val HEAT_LABEL_WIDTH = 32.dp
 
 /** Bars of tracked time, with the Focus part in full accent and the rest lighter. Drawn with Canvas, no library. */
@@ -198,28 +206,6 @@ internal fun HeatmapChart(heatmap: Heatmap, modifier: Modifier = Modifier) {
                 )
             }
             Text(stringResource(Res.string.heatmap_more), style = MaterialTheme.typography.labelSmall)
-        }
-    }
-}
-
-/** A thin horizontal bar for shares and rates, in the colour of what it measures. */
-@Composable
-internal fun ShareBar(fraction: Float, color: Color, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(6.dp)
-            .clip(RoundedCornerShape(3.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
-        if (fraction > 0f) {
-            Box(
-                Modifier
-                    .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(color),
-            )
         }
     }
 }

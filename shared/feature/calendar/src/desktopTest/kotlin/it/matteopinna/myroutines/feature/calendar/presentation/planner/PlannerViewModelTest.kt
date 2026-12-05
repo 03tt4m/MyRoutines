@@ -1,107 +1,32 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.goals.GoalPush
 import it.matteopinna.myroutines.core.goals.GoalSignals
-import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.rule.RuleContext
-import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
-import it.matteopinna.myroutines.database.DeviceIdentityFactory
-import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.ledger.ActivityLedger
-import it.matteopinna.myroutines.database.task.TaskSync
-import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
-import it.matteopinna.myroutines.feature.calendar.data.SqlEventRepository
-import it.matteopinna.myroutines.feature.calendar.data.SqlGoogleEventRepository
-import it.matteopinna.myroutines.feature.calendar.data.SqlPlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantReason
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import java.util.Properties
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class PlannerViewModelTest {
-    private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), MyRoutinesDatabase.Schema)
-    private val database = MyRoutinesDatabase(driver)
-    private var counter = 0
-    private val ids = IdGenerator { "id-${++counter}" }
-    private val zone = TimeZone.currentSystemDefault()
-    private val day = LocalDate(2026, 11, 2)
-    private val clock =
-        object : Clock {
-            override fun now(): Instant = day.atStartOfDayIn(zone)
-        }
-    private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
-    private val outbox = DeviceIdentityFactory.outbox(database, ids, clock)
-    private val settings = InMemorySettings()
-    private val events =
-        SqlEventRepository(
-            database,
-            outbox,
-            ids,
-            clock,
-            SystemZoneProvider,
-            dispatchers,
-            ActivityLedger(database, outbox, ids, clock),
-        )
-    private val google =
-        SqlGoogleEventRepository(database, ids, clock, SystemZoneProvider, dispatchers) {
-            "Occupato" to
-                "(senza titolo)"
-        }
-    private val feed = SqlCalendarFeed(database, dispatchers, google, clock)
-    private val source =
-        SqlPlannerSource(
-            database,
-            settings,
-            dispatchers,
-            TaskSync(database, outbox, clock),
-            object : it.matteopinna.myroutines.core.task.DependencyBlocker {
-                override fun observeBlocked() = kotlinx.coroutines.flow.flowOf(emptySet<String>())
-            },
-        )
-
-    @BeforeTest
-    fun setup() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
-
+class PlannerViewModelTest : PlannerViewModelFixture() {
     @Test
     fun selectingSuggestedShortVariantShrinksTimelineAndClearsOverload() =
         runTest {
@@ -241,14 +166,4 @@ class PlannerViewModelTest {
 
             collector.cancel()
         }
-}
-
-private class InMemorySettings : KeyValueStore {
-    private val data = MutableStateFlow<Map<String, String>>(emptyMap())
-
-    override fun observe(key: String): Flow<String?> = data.map { it[key] }
-
-    override suspend fun put(key: String, value: String) {
-        data.value = data.value + (key to value)
-    }
 }

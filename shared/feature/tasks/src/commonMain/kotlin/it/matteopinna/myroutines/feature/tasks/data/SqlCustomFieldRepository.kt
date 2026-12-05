@@ -5,7 +5,6 @@ import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.database.Custom_field
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -18,8 +17,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
 import it.matteopinna.myroutines.feature.tasks.domain.LinkTarget
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
 class SqlCustomFieldRepository(
@@ -190,46 +187,4 @@ class SqlCustomFieldRepository(
     }
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
-}
-
-/** What `custom_field.config` holds; only the settings of the field's kind are kept. */
-@Serializable
-private data class FieldConfig(
-    val options: List<String> = emptyList(),
-    val formula: String = "",
-    val target: String? = null,
-)
-
-private val configJson = Json { ignoreUnknownKeys = true }
-
-private fun configOf(field: CustomField): String =
-    configJson.encodeToString(
-        FieldConfig(
-            options =
-                if (field.kind ==
-                    FieldKind.SELECT
-                ) {
-                    field.options
-                        .map { it.trim() }
-                        .filter { it.isNotEmpty() }
-                        .distinct()
-                } else {
-                    emptyList()
-                },
-            formula = if (field.kind == FieldKind.CALCULATED) field.formula.trim() else "",
-            target = if (field.kind == FieldKind.LINK) field.target.name else null,
-        ),
-    )
-
-internal fun Custom_field.toDomain(): CustomField {
-    val config = runCatching { configJson.decodeFromString<FieldConfig>(config) }.getOrDefault(FieldConfig())
-    return CustomField(
-        id = id,
-        scope = FieldScope.fromStorage(scope),
-        name = name,
-        kind = FieldKind.fromStorage(kind),
-        options = config.options,
-        formula = config.formula,
-        target = LinkTarget.fromStorage(config.target),
-    )
 }

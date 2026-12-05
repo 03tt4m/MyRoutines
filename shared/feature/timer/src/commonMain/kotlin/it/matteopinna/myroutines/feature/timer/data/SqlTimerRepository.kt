@@ -17,7 +17,6 @@ import it.matteopinna.myroutines.feature.timer.domain.ActivitySource
 import it.matteopinna.myroutines.feature.timer.domain.EndedSession
 import it.matteopinna.myroutines.feature.timer.domain.Interruption
 import it.matteopinna.myroutines.feature.timer.domain.InterruptionCategory
-import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
 import it.matteopinna.myroutines.feature.timer.domain.TimerEvent
 import it.matteopinna.myroutines.feature.timer.domain.TimerEventKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
@@ -546,19 +545,4 @@ internal class SqlTimerRepository(
         const val OUTCOME_PARTIAL = "PARTIAL"
         const val OUTCOME_DISCARDED = "DISCARDED"
     }
-}
-
-/** Fallback title for an unnamed session, kept in Italian like the rest of the stored user text. */
-internal fun TimerKind.defaultTitle(): String =
-    when (this) {
-        TimerKind.STOPWATCH -> "Cronometro"
-        TimerKind.COUNTDOWN -> "Countdown"
-        TimerKind.POMODORO_WORK -> "Pomodoro"
-        TimerKind.POMODORO_BREAK -> "Pausa"
-        TimerKind.POMODORO_LONG_BREAK -> "Pausa lunga"
-    }
-
-/** Synchronous preset lookup for use inside transactions. */
-internal fun interface PresetLookup {
-    fun settingsFor(presetId: String?): PomodoroSettings
 }

@@ -15,18 +15,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-data class GoogleImportedOccurrence(
-    val googleId: String,
-    val title: String,
-    val notes: String,
-    val location: String,
-    val startAt: Long,
-    val endAt: Long,
-    val startDate: String?,
-    val endDate: String?,
-    val timeZone: String?,
-)
-
 /** Reconciles explicitly imported Google occurrences with their internal, synced calendar-event copies. */
 class GoogleEventImportSync(
     private val database: MyRoutinesDatabase,
@@ -219,8 +207,3 @@ class GoogleEventImportSync(
         const val CALENDAR_EVENT_PAYLOAD_VERSION = 3L
     }
 }
-
-private fun kotlinx.datetime.LocalTime.minuteOfDay(): Long = (hour * 60 + minute).toLong()
-
-internal fun RemoteEvent.toImportedOccurrence() =
-    GoogleImportedOccurrence(googleId, title, notes, location, startAt, endAt, startDate, endDate, timeZone)

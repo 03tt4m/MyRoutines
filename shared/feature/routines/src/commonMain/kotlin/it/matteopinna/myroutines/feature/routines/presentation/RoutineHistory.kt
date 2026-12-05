@@ -1,7 +1,6 @@
 package it.matteopinna.myroutines.feature.routines.presentation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +28,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.time.ZoneProvider
-import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
@@ -40,7 +38,6 @@ import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
 import it.matteopinna.myroutines.feature.routines.domain.RoutineStats
 import it.matteopinna.myroutines.feature.routines.domain.RunRepository
-import it.matteopinna.myroutines.feature.routines.domain.RunSource
 import it.matteopinna.myroutines.feature.routines.domain.Streak
 import it.matteopinna.myroutines.feature.routines.domain.Streaks
 import it.matteopinna.myroutines.feature.routines.domain.Variant
@@ -55,8 +52,6 @@ import it.matteopinna.myroutines.feature.routines.resources.history_rate
 import it.matteopinna.myroutines.feature.routines.resources.history_rate_none
 import it.matteopinna.myroutines.feature.routines.resources.history_rate_value
 import it.matteopinna.myroutines.feature.routines.resources.history_runs
-import it.matteopinna.myroutines.feature.routines.resources.history_spontaneous
-import it.matteopinna.myroutines.feature.routines.resources.history_steps
 import it.matteopinna.myroutines.feature.routines.resources.history_streak
 import it.matteopinna.myroutines.feature.routines.resources.history_streak_value
 import it.matteopinna.myroutines.feature.routines.resources.history_title
@@ -201,35 +196,5 @@ private fun Metric(label: String, value: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun RunRow(run: RoutineRun, today: LocalDate, onOpen: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(colors.surfaceContainerLow)
-            .clickable(onClick = onOpen)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            shortDateLabel(run.day, today) + " · " + stringResource(run.state.label()),
-            style = MaterialTheme.typography.titleSmall,
-        )
-        val details =
-            buildList {
-                add(stringResource(run.variant.label()))
-                run.endedAt?.let { add(clockText(run.activeTimeAt(it))) }
-                if (run.stepCount > 0) add(stringResource(Res.string.history_steps, run.doneCount, run.stepCount))
-                if (run.source == RunSource.SPONTANEOUS) add(stringResource(Res.string.history_spontaneous))
-            }
-        Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        if (run.notes.isNotBlank()) {
-            Text(run.notes, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2)
-        }
     }
 }

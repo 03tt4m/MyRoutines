@@ -13,14 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,20 +23,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
-import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
-import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.agenda_empty
-import it.matteopinna.myroutines.feature.calendar.resources.all_day
 import it.matteopinna.myroutines.feature.calendar.resources.more_items
-import it.matteopinna.myroutines.feature.calendar.resources.recurring
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
@@ -164,54 +152,6 @@ internal fun AgendaList(
                 )
             }
             items(dayItems, key = { "${it.key}@$day" }) { item -> AgendaRow(item, onItemClick) }
-        }
-    }
-}
-
-@Composable
-internal fun AgendaRow(item: CalendarItem, onClick: (CalendarItem) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier
-            .widthIn(max = LayoutWidths.contentMax)
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .clickable { onClick(item) }
-            .padding(vertical = 8.dp, horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
-    ) {
-        Text(
-            if (item.allDay) stringResource(Res.string.all_day) else timeRange(item.start, item.end),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            modifier = Modifier.width(112.dp),
-        )
-        ColorDot(item.markColor())
-        Column(Modifier.weight(1f)) {
-            Text(
-                item.title,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textDecoration = if (item.struckThrough) TextDecoration.LineThrough else null,
-            )
-            val detail = listOfNotNull(stringResource(item.typeLabel()), item.location.takeIf { it.isNotBlank() })
-            Text(
-                detail.joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (item.recurring) {
-            Icon(
-                Icons.Rounded.Refresh,
-                contentDescription = stringResource(Res.string.recurring),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp),
-            )
         }
     }
 }

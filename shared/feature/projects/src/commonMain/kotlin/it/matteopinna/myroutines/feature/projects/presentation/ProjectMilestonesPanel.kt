@@ -13,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,26 +33,21 @@ import it.matteopinna.myroutines.feature.projects.resources.delete
 import it.matteopinna.myroutines.feature.projects.resources.milestone_add
 import it.matteopinna.myroutines.feature.projects.resources.milestone_delete
 import it.matteopinna.myroutines.feature.projects.resources.milestone_delete_text
-import it.matteopinna.myroutines.feature.projects.resources.milestone_due
 import it.matteopinna.myroutines.feature.projects.resources.milestone_edit
 import it.matteopinna.myroutines.feature.projects.resources.milestone_mark_reached
 import it.matteopinna.myroutines.feature.projects.resources.milestone_new_placeholder
 import it.matteopinna.myroutines.feature.projects.resources.milestone_no_tasks
-import it.matteopinna.myroutines.feature.projects.resources.milestone_notes
 import it.matteopinna.myroutines.feature.projects.resources.milestone_reached_count
 import it.matteopinna.myroutines.feature.projects.resources.milestone_reopen
 import it.matteopinna.myroutines.feature.projects.resources.milestone_status_late
 import it.matteopinna.myroutines.feature.projects.resources.milestone_status_open
 import it.matteopinna.myroutines.feature.projects.resources.milestone_status_reached
 import it.matteopinna.myroutines.feature.projects.resources.milestone_status_ready
-import it.matteopinna.myroutines.feature.projects.resources.milestone_title
 import it.matteopinna.myroutines.feature.projects.resources.milestones_empty
 import it.matteopinna.myroutines.feature.projects.resources.progress_of
-import it.matteopinna.myroutines.feature.projects.resources.save
 import it.matteopinna.myroutines.feature.tasks.domain.MilestoneStatus
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.DateRow
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
@@ -188,46 +182,4 @@ private fun MilestoneCard(
         }
         if (milestone.notes.isNotBlank()) Text(milestone.notes, style = MaterialTheme.typography.bodyMedium)
     }
-}
-
-@Composable
-private fun MilestoneDialog(
-    milestone: ProjectMilestone,
-    today: LocalDate,
-    onDismiss: () -> Unit,
-    onSave: (ProjectMilestone) -> Unit,
-) {
-    var draft by remember(milestone.id) { mutableStateOf(milestone) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(ProjectIcons.Flag, contentDescription = null) },
-        title = { Text(stringResource(Res.string.milestone_edit)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
-                OutlinedTextField(
-                    value = draft.title,
-                    onValueChange = { draft = draft.copy(title = it) },
-                    label = { Text(stringResource(Res.string.milestone_title)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                DateRow(stringResource(Res.string.milestone_due), draft.dueDate, today) {
-                    draft = draft.copy(dueDate = it)
-                }
-                OutlinedTextField(
-                    value = draft.notes,
-                    onValueChange = { draft = draft.copy(notes = it) },
-                    label = { Text(stringResource(Res.string.milestone_notes)) },
-                    minLines = 2,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(draft) }, enabled = draft.title.isNotBlank()) {
-                Text(stringResource(Res.string.save))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
-    )
 }

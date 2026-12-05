@@ -11,7 +11,6 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
-import it.matteopinna.myroutines.database.Item_template
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -22,16 +21,13 @@ import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateStore
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateDates
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
-import it.matteopinna.myroutines.feature.tasks.domain.TemplateSummary
 import it.matteopinna.myroutines.feature.tasks.domain.Tier
-import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
@@ -42,18 +38,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 import it.matteopinna.myroutines.database.Task as TaskRow
-
-/** The collaborators a template needs to read and rebuild tasks and projects. */
-class TemplateParts(
-    val tasks: SqlTaskRepository,
-    val projects: ProjectTemplateStore,
-    val details: ProjectTemplateStore,
-    val labels: SqlLabelRepository,
-    val fields: SqlCustomFieldRepository,
-    val recurrences: TaskRecurrences,
-    val reminders: ReminderRepository,
-    val copier: ReminderCopier,
-)
 
 /**
  * Templates copy what an item holds when it is saved; editing the item later does not change them, and items
@@ -503,14 +487,4 @@ class SqlTemplateRepository(
         const val FIELD_ESTIMATE = "estimate"
         const val FIELD_DATE_OFFSET = "dateOffset"
     }
-}
-
-private fun Item_template.toDomain(): ItemTemplate {
-    val kind = TemplateKind.fromStorage(kind)
-    val summary =
-        when (kind) {
-            TemplateKind.TASK -> TemplatePayloads.task(payload)?.summary()
-            TemplateKind.PROJECT -> TemplatePayloads.project(payload)?.summary()
-        }
-    return ItemTemplate(id, kind, name, description, summary ?: TemplateSummary())
 }

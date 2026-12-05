@@ -12,29 +12,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Instant
-
-/** A calendar of the account, as listed by Google. */
-internal data class RemoteCalendar(
-    val googleId: String,
-    val title: String,
-    val color: Int,
-    val accessRole: String,
-    val primary: Boolean,
-    val shownInGoogle: Boolean,
-)
-
-internal class EventPage(
-    val events: List<JsonObject>,
-    val syncToken: String?,
-)
-
-/** The sync token is too old (HTTP 410): the calendar must be downloaded again from scratch. */
-internal class SyncTokenExpired : Exception("Sync token expired")
-
-/** The event changed on Google since the version the local edit started from (HTTP 412). */
-internal class EventChanged : Exception("Event changed on Google")
 
 /** Google Calendar API v3 over REST: free, quota per project far above one person's use. */
 internal class GoogleCalendarApi(
@@ -230,13 +208,4 @@ internal class GoogleCalendarApi(
         const val HTTP_PRECONDITION_FAILED = 412
         val RATE_LIMITED = listOf("Rate Limit", "rateLimitExceeded", "usageLimits", "Quota")
     }
-}
-
-internal fun JsonObject.string(name: String): String? =
-    (this[name] as? kotlinx.serialization.json.JsonPrimitive)?.content
-
-/** Google's "#rrggbb" as an opaque ARGB color; 0 (theme default) when missing. */
-internal fun parseColor(value: String?): Int {
-    val hex = value?.removePrefix("#")?.takeIf { it.length == 6 } ?: return 0
-    return hex.toLongOrNull(16)?.let { (0xFF000000 or it).toInt() } ?: 0
 }

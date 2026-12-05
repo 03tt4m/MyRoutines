@@ -1,9 +1,5 @@
 package it.matteopinna.myroutines.app.shell
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.app.AppInfo
@@ -16,8 +12,6 @@ import it.matteopinna.myroutines.app.settings.SettingsHub
 import it.matteopinna.myroutines.core.inbox.ConversionType
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
-import it.matteopinna.myroutines.designsystem.component.PageHeader
-import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.analytics.presentation.StatisticsScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEvents
@@ -202,15 +196,5 @@ internal fun DestinationContent(
         else -> {
             SimplePage(title, modifier) { MenuScreen(onNavigate) }
         }
-    }
-}
-
-@Composable
-private fun SimplePage(title: String, modifier: Modifier, content: @Composable () -> Unit) {
-    Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = AppTheme.spacing.pageHorizontal),
-    ) {
-        PageHeader(title = title)
-        content()
     }
 }

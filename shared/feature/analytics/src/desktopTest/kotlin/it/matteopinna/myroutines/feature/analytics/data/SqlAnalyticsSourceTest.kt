@@ -2,95 +2,21 @@
 
 package it.matteopinna.myroutines.feature.analytics.data
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import it.matteopinna.myroutines.core.coroutines.AppDispatchers
-import it.matteopinna.myroutines.core.storage.KeyValueStore
-import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.analytics.domain.ActivityOutcome
-import it.matteopinna.myroutines.feature.analytics.domain.GoalEventType
-import it.matteopinna.myroutines.feature.analytics.domain.InsightType
 import it.matteopinna.myroutines.feature.analytics.domain.InterruptionCause
-import it.matteopinna.myroutines.feature.analytics.domain.Period
-import it.matteopinna.myroutines.feature.analytics.domain.PeriodKind
 import it.matteopinna.myroutines.feature.analytics.domain.RunState
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
-import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class SqlAnalyticsSourceTest {
-    private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), MyRoutinesDatabase.Schema)
-    private val database = MyRoutinesDatabase(driver)
-    private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
-    private val source = SqlAnalyticsSource(database, dispatchers)
-    private val zone = TimeZone.UTC
-    private val week = Period.of(PeriodKind.WEEK, LocalDate(2026, 11, 26))
-    private val minute = 60_000L
-
-    private fun at(day: Int, hour: Int, minuteOfHour: Int = 0): Long =
-        LocalDate(2026, 11, day).atStartOfDayIn(zone).toEpochMilliseconds() + (hour * 60L + minuteOfHour) * minute
-
-    private fun sql(statement: String) = driver.execute(null, statement, 0)
-
-    private fun entry(
-        id: String,
-        source: String,
-        taskId: String?,
-        startedAt: Long,
-        minutes: Int,
-        interruptions: Int = 0,
-    ) {
-        database.activityEntryQueries.insert(
-            id,
-            source,
-            "Sessione $id",
-            taskId,
-            null,
-            startedAt,
-            startedAt + minutes * minute,
-            minutes * minute,
-            0,
-            "COMPLETED",
-            "",
-            "dev",
-            startedAt,
-            startedAt,
-            interruptions.toLong(),
-            null,
-            null,
-        )
-    }
-
-    private fun seed() {
-        database.labelQueries.insertCategory("c1", "Studio", 2, 0, 0, 0)
-        database.projectQueries.insert("p1", "Tesi", "", "", "ACTIVE", 0, null, null, "c1", 4, 0, 0, 0)
-        sql(
-            "INSERT INTO task(id, title, state, project_id, created_at, updated_at, completed_at, estimate_minutes) VALUES ('t1', 'Capitolo 1', 'COMPLETED', 'p1', 0, 0, ${at(
-                24,
-                18,
-            )}, 60)",
-        )
-        sql(
-            "INSERT INTO task(id, title, state, category_id, created_at, updated_at) VALUES ('t2', 'Libero', 'OPEN', 'c1', 0, 0)",
-        )
-        entry("a1", "TIMER", "t1", at(23, 9), 60, interruptions = 2)
-        entry("a2", "MANUAL", "t2", at(24, 10), 30)
-        entry("a3", "TIMER", null, at(30, 9), 45) // outside the week
-        sql("UPDATE activity_entry SET deleted_at = 1 WHERE id = 'zzz'")
-    }
-
-    private suspend fun data() = source.observe(week, zone).first()
-
+class SqlAnalyticsSourceTest : SqlAnalyticsSourceFixture() {
     @Test
     fun ledgerEntriesCarryTheirProjectAndInheritedCategory() =
         runTest {
@@ -233,71 +159,5 @@ class SqlAnalyticsSourceTest {
             assertEquals(RunState.COMPLETED, result.runs.single().state)
             assertEquals(4, result.reviews.single().rating)
             assertTrue(result.reviews.single().closed)
-        }
-
-    @Test
-    fun goalHistoryAndTickedMilestonesAreReadForThePeriod() =
-        runTest {
-            sql(
-                "INSERT INTO goal(id, title, kind, start_date, target_value, original_target, created_at, updated_at) VALUES ('g1', 'Studiare', 'TIME', '2026-11-01', 600, 600, 0, 0)",
-            )
-            sql(
-                "INSERT INTO goal(id, title, kind, start_date, target_value, original_target, state, created_at, updated_at, deleted_at) VALUES ('g2', 'Cancellato', 'TIME', '2026-11-01', 600, 600, 'ACTIVE', 0, 0, 1)",
-            )
-            sql(
-                "INSERT INTO goal_event(id, goal_id, kind, happened_at) VALUES ('e1', 'g1', 'COMPLETED', ${at(
-                    24,
-                    10,
-                )})",
-            )
-            sql("INSERT INTO goal_event(id, goal_id, kind, happened_at) VALUES ('e2', 'g1', 'RESIZED', ${at(10, 10)})")
-            sql(
-                "INSERT INTO goal_event(id, goal_id, kind, happened_at) VALUES ('e3', 'g2', 'COMPLETED', ${at(
-                    24,
-                    10,
-                )})",
-            )
-            sql(
-                "INSERT INTO goal_milestone(id, goal_id, title, reached_at, created_at, updated_at) VALUES ('m1', 'g1', 'Prima parte', ${at(
-                    25,
-                    9,
-                )}, 0, 0)",
-            )
-            val data = data()
-            assertEquals(1, data.goalEvents.size)
-            assertEquals(GoalEventType.COMPLETED, data.goalEvents.single().type)
-            assertEquals("Studiare", data.goalEvents.single().title)
-            assertEquals("Prima parte", data.milestones.single().title)
-            assertEquals(1, data.activeGoals)
-        }
-
-    @Test
-    fun insightPreferencesSurviveInTheStore() =
-        runTest {
-            val store =
-                object : KeyValueStore {
-                    private val values = MutableStateFlow<Map<String, String>>(emptyMap())
-
-                    override fun observe(key: String): Flow<String?> = values.map { it[key] }
-
-                    override suspend fun put(key: String, value: String) {
-                        values.value = values.value + (key to value)
-                    }
-                }
-            val preferences = StoreInsightPreferences(store)
-            assertTrue(preferences.observe().first().enabled)
-
-            preferences.setEnabled(false)
-            preferences.setMuted(InsightType.BEST_HOURS, true)
-            preferences.setMuted(InsightType.TIME_UP, true)
-            preferences.setMuted(InsightType.TIME_UP, false)
-            preferences.dismiss("k1")
-            preferences.dismiss("k2")
-            preferences.dismiss("k1")
-
-            val settings = preferences.observe().first()
-            assertEquals(false, settings.enabled)
-            assertEquals(setOf(InsightType.BEST_HOURS), settings.mutedTypes)
-            assertEquals(setOf("k1", "k2"), settings.dismissed)
         }
 }

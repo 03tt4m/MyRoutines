@@ -1,0 +1,173 @@
+package it.matteopinna.myroutines.feature.calendar.presentation.planner
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.core.time.shortDateLabel
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
+import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.planner_applied
+import it.matteopinna.myroutines.feature.calendar.resources.planner_apply
+import it.matteopinna.myroutines.feature.calendar.resources.planner_availability
+import it.matteopinna.myroutines.feature.calendar.resources.planner_essential_left
+import it.matteopinna.myroutines.feature.calendar.resources.planner_overload
+import it.matteopinna.myroutines.feature.calendar.resources.planner_past
+import it.matteopinna.myroutines.feature.calendar.resources.planner_profile
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_apply
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_later
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_move
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_no_room
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_title
+import it.matteopinna.myroutines.feature.calendar.resources.planner_summary
+import org.jetbrains.compose.resources.stringResource
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ProfileRow(profile: DayProfile, onSelected: (DayProfile) -> Unit, onEditAvailability: () -> Unit) {
+    Text(
+        stringResource(Res.string.planner_profile),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+    ) {
+        DayProfile.entries.forEach { option ->
+            FilterChip(
+                selected = option == profile,
+                onClick = { onSelected(option) },
+                label = { Text(stringResource(option.label())) },
+            )
+        }
+        TextButton(onClick = onEditAvailability) { Text(stringResource(Res.string.planner_availability)) }
+    }
+}
+
+@Composable
+internal fun Summary(
+    state: PlannerUiState,
+    onApply: () -> Unit,
+    onApplyReplanning: () -> Unit,
+    onDismissReplanning: () -> Unit,
+    onSelectRoutineVariant: (String, RoutineVariant) -> Unit,
+    onStartRoutine: (String, RoutineVariant) -> Unit,
+    onResumeRun: (String) -> Unit,
+    onOpenRoutines: () -> Unit,
+) {
+    val plan = state.plan
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(AppTheme.spacing.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
+        if (!state.canPlan) {
+            Text(stringResource(Res.string.planner_past), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Text(
+                stringResource(
+                    Res.string.planner_summary,
+                    durationText(plan.freeMinutes),
+                    durationText(plan.capacityMinutes),
+                    durationText(plan.plannedMinutes),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (plan.deficitMinutes > 0) {
+                Warning(
+                    stringResource(Res.string.planner_overload, durationText(plan.deficitMinutes)),
+                    AppTheme.semanticColors.warning,
+                )
+            }
+            if (plan.essentialLeft.isNotEmpty()) {
+                Warning(
+                    stringResource(
+                        Res.string.planner_essential_left,
+                        plan.essentialLeft.joinToString(", ") { it.candidate.title },
+                    ),
+                    AppTheme.semanticColors.negative,
+                )
+            }
+            if (state.replanning.isNotEmpty()) {
+                Replanning(state, onApplyReplanning, onDismissReplanning)
+            }
+            RoutinePlannerPanel(
+                routines = state.routines,
+                isToday = state.day == state.today,
+                onSelectVariant = onSelectRoutineVariant,
+                onStartRoutine = onStartRoutine,
+                onResumeRun = onResumeRun,
+                onOpenRoutines = onOpenRoutines,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = onApply, enabled = !state.saved) {
+                    Text(stringResource(if (state.saved) Res.string.planner_applied else Res.string.planner_apply))
+                }
+            }
+        }
+    }
+}
+
+/** Late tasks that do not fit the day, and the next day with room for each: applied only on request. */
+@Composable
+private fun Replanning(state: PlannerUiState, onApply: () -> Unit, onDismiss: () -> Unit) {
+    val moves = state.replanning
+    val placed = moves.filter { it.day != null }
+    val parts = mutableListOf<String>()
+    for (move in moves) {
+        val day = move.day
+        parts +=
+            if (day == null) {
+                stringResource(Res.string.planner_replan_no_room, move.candidate.title)
+            } else {
+                stringResource(Res.string.planner_replan_move, move.candidate.title, shortDateLabel(day, state.today))
+            }
+    }
+    val proposal = parts.joinToString("; ")
+    Warning(stringResource(Res.string.planner_replan_title, moves.size, proposal), AppTheme.semanticColors.warning)
+    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        if (placed.isNotEmpty()) {
+            OutlinedButton(
+                onClick = onApply,
+            ) { Text(stringResource(Res.string.planner_replan_apply)) }
+        }
+        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.planner_replan_later)) }
+    }
+}
+
+@Composable
+internal fun Warning(text: String, color: androidx.compose.ui.graphics.Color) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
+        Icon(Icons.Rounded.Warning, contentDescription = null, tint = color)
+        Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
+}

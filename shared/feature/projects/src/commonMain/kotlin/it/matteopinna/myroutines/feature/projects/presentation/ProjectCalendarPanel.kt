@@ -1,17 +1,9 @@
 package it.matteopinna.myroutines.feature.projects.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -29,11 +21,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
@@ -44,11 +33,9 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.projects.domain.ProjectDay
 import it.matteopinna.myroutines.feature.projects.domain.projectMonth
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.calendar_all_day
-import it.matteopinna.myroutines.feature.projects.resources.calendar_day_count
 import it.matteopinna.myroutines.feature.projects.resources.calendar_day_empty
 import it.matteopinna.myroutines.feature.projects.resources.calendar_due
 import it.matteopinna.myroutines.feature.projects.resources.calendar_event_unlink
@@ -72,23 +59,7 @@ import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-private val MONTHS =
-    listOf(
-        "gennaio",
-        "febbraio",
-        "marzo",
-        "aprile",
-        "maggio",
-        "giugno",
-        "luglio",
-        "agosto",
-        "settembre",
-        "ottobre",
-        "novembre",
-        "dicembre",
-    )
 private val WEEKDAYS = listOf("lun", "mar", "mer", "gio", "ven", "sab", "dom")
-private const val MAX_DOTS = 3
 
 /** The month of the project: tasks on their planned and due days, milestones on their dates. */
 @Composable
@@ -257,54 +228,5 @@ internal fun ProjectCalendarPanel(
                 TextButton(onClick = { addingEvent = false }) { Text(stringResource(Res.string.close)) }
             },
         )
-    }
-}
-
-@Composable
-private fun DayCell(
-    day: ProjectDay,
-    inMonth: Boolean,
-    isToday: Boolean,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val description =
-        if (day.isEmpty) {
-            day.date.day.toString()
-        } else {
-            "${day.date.day}, " +
-                stringResource(Res.string.calendar_day_count, day.count)
-        }
-    Box(
-        modifier
-            .aspectRatio(1f)
-            .clip(MaterialTheme.shapes.small)
-            .background(if (isSelected) colors.secondaryContainer else colors.surfaceContainerLow)
-            .then(if (isToday) Modifier.border(1.dp, colors.primary, MaterialTheme.shapes.small) else Modifier)
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                day.date.day.toString(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (inMonth) colors.onSurface else colors.onSurfaceVariant.copy(alpha = 0.5f),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                repeat(minOf(day.count, MAX_DOTS)) { index ->
-                    val isMilestone = index < day.milestones.size
-                    Box(
-                        Modifier
-                            .padding(top = 1.dp)
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(if (isMilestone) colors.tertiary else colors.primary),
-                    )
-                }
-            }
-        }
     }
 }

@@ -182,33 +182,3 @@ private data class MilestonePayload(
     val deletedAt: Long?,
     val version: Long,
 )
-
-@Serializable
-private data class EntryPayload(
-    val id: String,
-    val goalId: String,
-    val day: String,
-    val amount: Double,
-    val note: String,
-    val createdAt: Long,
-    val updatedAt: Long,
-    val deletedAt: Long?,
-    val version: Long,
-)
-
-@Serializable
-private data class EventPayload(
-    val id: String,
-    val goalId: String,
-    val kind: String,
-    val oldMinimum: Double?,
-    val oldTarget: Double?,
-    val oldIdeal: Double?,
-    val newMinimum: Double?,
-    val newTarget: Double?,
-    val newIdeal: Double?,
-    val oldDueDate: String?,
-    val newDueDate: String?,
-    val reason: String,
-    val happenedAt: Long,
-)

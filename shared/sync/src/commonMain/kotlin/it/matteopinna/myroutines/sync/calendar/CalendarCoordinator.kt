@@ -31,16 +31,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 
-data class CalendarStatus(
-    val available: Boolean,
-    /** The connected Google account; null when Calendar is not connected on this device. */
-    val email: String? = null,
-    val running: Boolean = false,
-    val lastSuccessAt: Long? = null,
-    val problem: SyncProblem? = null,
-    val lastReport: CalendarReport? = null,
-)
-
 /**
  * When to talk to Google Calendar (ADR 0008): at start, a few seconds after a local change, every ten minutes
  * while the app runs, when it comes back to the foreground, and on demand. Failures back off.

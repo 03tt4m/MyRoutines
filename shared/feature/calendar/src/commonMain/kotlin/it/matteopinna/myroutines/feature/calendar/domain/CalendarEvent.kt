@@ -10,68 +10,6 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
-/** What an internal event is for (spec §8): an appointment, time kept for a task, a margin, a trip. */
-enum class EventKind {
-    EVENT,
-    BLOCK,
-    BUFFER,
-    TRAVEL,
-    ;
-
-    companion object {
-        fun fromStorage(value: String): EventKind = entries.firstOrNull { it.name == value } ?: EVENT
-    }
-}
-
-/** Who made the event: the Planner only replaces its own blocks. */
-enum class EventOrigin {
-    USER,
-    PLANNER,
-    ;
-
-    companion object {
-        fun fromStorage(value: String): EventOrigin = if (value == PLANNER.name) PLANNER else USER
-    }
-}
-
-enum class Frequency {
-    NONE,
-    DAILY,
-    WEEKLY,
-    MONTHLY,
-    YEARLY,
-    ;
-
-    companion object {
-        fun fromStorage(value: String): Frequency = entries.firstOrNull { it.name == value } ?: NONE
-    }
-}
-
-/**
- * How a series repeats. A fixed monthly or yearly day keeps the day of the start; a monthly rule may instead
- * select an ordinal weekday or a position from a set of weekdays.
- */
-data class Recurrence(
-    val frequency: Frequency = Frequency.NONE,
-    val interval: Int = 1,
-    val days: Set<DayOfWeek> = emptySet(),
-    val until: LocalDate? = null,
-    /** Finite series. The first occurrence counts as one. */
-    val count: Int? = null,
-    /** RFC 5545 ordinal for one monthly weekday, for example 2 = second Thursday, -1 = last Thursday. */
-    val weekdayOrdinal: Int? = null,
-    /** Selects a position from the monthly days in [days], for example -1 = last weekday. */
-    val bySetPosition: Int? = null,
-) {
-    val repeats: Boolean get() = frequency != Frequency.NONE
-
-    companion object {
-        val NONE = Recurrence()
-        const val MAX_INTERVAL = 99
-        const val MAX_COUNT = 10_000
-    }
-}
-
 /**
  * An event of the internal calendar. Times are wall-clock in [timeZone], the zone where it was created,
  * so a series at 9:00 stays at 9:00 across daylight saving time. All-day events have no times and keep
@@ -276,42 +214,5 @@ data class CalendarEvent(
                 .toList()
         val index = if (position > 0) position - 1 else matches.size + position
         return matches.getOrNull(index)
-    }
-}
-
-private fun LocalDate.monthIndex(): Int = year * 12 + month.ordinal
-
-private fun dateOrNull(year: Int, month: Int, day: Int): LocalDate? =
-    try {
-        LocalDate(year, month, day)
-    } catch (_: IllegalArgumentException) {
-        null
-    }
-
-/** Storage bitmask: Monday = 1 ... Sunday = 64. */
-internal fun Set<DayOfWeek>.toBits(): Int = sumOf { 1 shl it.ordinal }
-
-internal fun daysFromBits(bits: Int): Set<DayOfWeek> =
-    DayOfWeek.entries.filterTo(mutableSetOf()) {
-        bits and
-            (1 shl it.ordinal) !=
-            0
-    }
-
-/** Whether the user takes part in an event. Default PRESENT. */
-enum class Presence {
-    /** The user will be there; the event blocks their time. */
-    PRESENT,
-
-    /** The user will not be there; the event does not block their time (shown dashed). */
-    ABSENT,
-
-    /** The user is not sure yet; the event tentatively blocks their time. */
-    UNSURE,
-
-    ;
-
-    companion object {
-        fun fromStorage(value: String): Presence = entries.firstOrNull { it.name == value } ?: PRESENT
     }
 }

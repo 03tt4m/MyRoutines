@@ -2,19 +2,12 @@ package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,10 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.tasks.domain.MissedOccurrences
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
@@ -42,27 +33,9 @@ import it.matteopinna.myroutines.feature.tasks.resources.repeat_anchor_hint_comp
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_anchor_hint_schedule
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_anchor_schedule
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_dialog_title
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_end
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_end_count
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_end_count_suffix
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_end_date
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_end_never
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_every
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_horizon
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_horizon_days
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_horizon_hint
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_horizon_none
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_keep
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_keep_all
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed_hint
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed_keep
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_missed_skip
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_monthly_on
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_more
-import it.matteopinna.myroutines.feature.tasks.resources.repeat_on_days
 import it.matteopinna.myroutines.feature.tasks.resources.save
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -212,163 +185,5 @@ private fun AnchorSection(
                 },
             ),
         )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun WeekdaysSection(
-    rule: RecurrenceRule,
-    start: LocalDate,
-    onRule: (RecurrenceRule) -> Unit,
-) {
-    Labeled(stringResource(Res.string.repeat_on_days)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
-            DayOfWeek.entries.forEach { day ->
-                val selected = day in rule.effectiveDays(start)
-                FilterChip(
-                    selected = selected,
-                    onClick = {
-                        val current = rule.effectiveDays(start)
-                        val next = if (selected) current - day else current + day
-                        // At least one day stays selected: an empty set would mean "the start weekday".
-                        if (next.isNotEmpty()) onRule(rule.copy(days = next))
-                    },
-                    label = { Text(stringResource(WEEKDAY_SHORT.getValue(day))) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun EndSection(
-    rule: RecurrenceRule,
-    end: EndKind,
-    countText: String,
-    today: LocalDate,
-    onEnd: (EndKind) -> Unit,
-    onCount: (String) -> Unit,
-    onPickUntil: () -> Unit,
-) {
-    Labeled(stringResource(Res.string.repeat_end)) {
-        Segmented(
-            options = EndKind.entries,
-            selected = end,
-            label = {
-                stringResource(
-                    when (it) {
-                        EndKind.NEVER -> Res.string.repeat_end_never
-                        EndKind.DATE -> Res.string.repeat_end_date
-                        EndKind.COUNT -> Res.string.repeat_end_count
-                    },
-                )
-            },
-            onSelected = {
-                onEnd(it)
-                if (it == EndKind.DATE && rule.until == null) onPickUntil()
-            },
-        )
-        when (end) {
-            EndKind.DATE -> {
-                TextButton(onClick = onPickUntil) {
-                    Text(
-                        rule.until?.let { shortDateLabel(it, today) }
-                            ?: stringResource(Res.string.repeat_end_date),
-                    )
-                }
-            }
-
-            EndKind.COUNT -> {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
-                ) {
-                    OutlinedTextField(
-                        value = countText,
-                        onValueChange = { text -> onCount(text.filter(Char::isDigit).take(3)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.width(88.dp),
-                    )
-                    Text(stringResource(Res.string.repeat_end_count_suffix))
-                }
-            }
-
-            EndKind.NEVER -> {}
-        }
-    }
-}
-
-/** The less common choices, folded until asked for. */
-@Composable
-private fun MoreSection(
-    rule: RecurrenceRule,
-    showMore: Boolean,
-    onToggle: () -> Unit,
-    onRule: (RecurrenceRule) -> Unit,
-) {
-    TextButton(onClick = onToggle) {
-        Text(stringResource(Res.string.repeat_more))
-        Icon(
-            if (showMore) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-            contentDescription = null,
-        )
-    }
-    if (showMore) {
-        if (rule.anchor == RepeatAnchor.SCHEDULE) {
-            Labeled(stringResource(Res.string.repeat_horizon)) {
-                ChipChoice(
-                    options = HORIZON_CHOICES,
-                    selected = rule.horizonDays,
-                    label = {
-                        if (it ==
-                            0
-                        ) {
-                            stringResource(Res.string.repeat_horizon_none)
-                        } else {
-                            stringResource(Res.string.repeat_horizon_days, it)
-                        }
-                    },
-                    onSelected = { onRule(rule.copy(horizonDays = it)) },
-                )
-                RecurrenceHint(stringResource(Res.string.repeat_horizon_hint))
-            }
-            Labeled(stringResource(Res.string.repeat_missed)) {
-                Segmented(
-                    options = MissedOccurrences.entries,
-                    selected = rule.missed,
-                    label = {
-                        stringResource(
-                            if (it ==
-                                MissedOccurrences.KEEP
-                            ) {
-                                Res.string.repeat_missed_keep
-                            } else {
-                                Res.string.repeat_missed_skip
-                            },
-                        )
-                    },
-                    onSelected = { onRule(rule.copy(missed = it)) },
-                )
-                RecurrenceHint(stringResource(Res.string.repeat_missed_hint))
-            }
-        }
-        Labeled(stringResource(Res.string.repeat_keep)) {
-            ChipChoice(
-                options = KEEP_CHOICES,
-                selected = rule.keepDays,
-                label = {
-                    if (it ==
-                        null
-                    ) {
-                        stringResource(Res.string.repeat_keep_all)
-                    } else {
-                        stringResource(Res.string.repeat_horizon_days, it)
-                    }
-                },
-                onSelected = { onRule(rule.copy(keepDays = it)) },
-            )
-        }
     }
 }

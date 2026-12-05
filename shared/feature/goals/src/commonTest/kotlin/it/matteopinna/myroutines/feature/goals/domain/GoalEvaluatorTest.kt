@@ -9,31 +9,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class GoalEvaluatorTest {
-    /** Wednesday. */
-    private val today = LocalDate(2026, 11, 25)
-    private val monday = LocalDate(2026, 11, 23)
-
-    private fun goal(
-        kind: GoalKind = GoalKind.TIME,
-        period: GoalPeriod = GoalPeriod.NONE,
-        levels: Levels = Levels(null, 600.0, null),
-        start: LocalDate = LocalDate(2026, 11, 1),
-        due: LocalDate? = LocalDate(2026, 11, 30),
-        state: GoalState = GoalState.ACTIVE,
-    ) = Goal("g", "Studiare", kind, levels, start, period, due, state = state)
-
-    private fun day(offset: Int, from: LocalDate = LocalDate(2026, 11, 1)) = from.plus(offset, DateTimeUnit.DAY)
-
-    private fun evaluate(
-        goal: Goal,
-        activity: List<LoggedTime> = emptyList(),
-        tasks: List<LinkedTask> = emptyList(),
-        entries: List<ManualEntry> = emptyList(),
-        milestones: List<Milestone> = emptyList(),
-        links: Int = 1,
-    ) = GoalEvaluator.evaluate(GoalData(goal, GoalFacts(activity, tasks), entries, milestones, links), today)
-
+class GoalEvaluatorTest : GoalEvaluatorFixture() {
     @Test
     fun weekWindowStartsOnMondayAndRespectsTheGoalStart() {
         val weekly = goal(period = GoalPeriod.WEEK, start = LocalDate(2026, 11, 24), due = null)
