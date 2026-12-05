@@ -1,0 +1,157 @@
+package it.matteopinna.myroutines.feature.tasks.presentation.tasks
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
+import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateMenu
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+internal fun TaskList(
+    title: String,
+    state: TasksUiState?,
+    selectedId: String?,
+    templateMenu: TemplateMenu,
+    actions: TaskListActions,
+    modifier: Modifier = Modifier,
+) {
+    val selecting = state?.selection?.active == true
+    // Esc / back leaves selection mode first, before leaving the page.
+    BackHandler(enabled = selecting, onBack = actions.onClearSelection)
+    Box(
+        modifier.onPreviewKeyEvent { event ->
+            // Windows shortcuts of the list: Ctrl+A selects all, Delete asks to delete the selection.
+            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            when {
+                event.isCtrlPressed && event.key == Key.A -> {
+                    actions.onSelectAll()
+                    true
+                }
+
+                selecting && event.key == Key.Delete -> {
+                    actions.onBatch(BatchAction.Delete)
+                    true
+                }
+
+                else -> {
+                    false
+                }
+            }
+        },
+    ) {
+        TaskListContent(title, state, selectedId, templateMenu, actions, Modifier.fillMaxSize())
+        if (state != null && selecting) {
+            TaskSelectionBar(
+                count = state.selection.count,
+                today = state.today,
+                projects = state.projects,
+                onAction = actions.onBatch,
+                onSelectAll = actions.onSelectAll,
+                onClose = actions.onClearSelection,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+        val preview = state?.preview
+        if (state != null && preview != null) {
+            BatchPreviewDialog(preview, state.today, state.projects, actions.onConfirmBatch, actions.onDismissBatch)
+        }
+    }
+}
+
+/** The header and, under it, the list, board or timeline the user chose. */
+@Composable
+private fun TaskListContent(
+    title: String,
+    state: TasksUiState?,
+    selectedId: String?,
+    templateMenu: TemplateMenu,
+    actions: TaskListActions,
+    modifier: Modifier = Modifier,
+) {
+    val header: @Composable () -> Unit = {
+        ListHeader(
+            title,
+            state,
+            actions.onAdd,
+            HeaderActions(
+                actions.onView,
+                actions.onFilter,
+                actions.onFit,
+                actions.onSchedule,
+                actions.onCustomFieldFilters,
+                actions.onGrouping,
+                actions.onCustomFieldGrouping,
+                actions.onLayout,
+                actions.onStartSelecting,
+                templateMenu,
+            ),
+            actions.savedViews,
+        )
+    }
+    val fullWidthLayout = state?.takeUnless { it.isEmpty }?.layout
+    when {
+        state != null && fullWidthLayout == TaskLayout.TIMELINE -> {
+            FullWidthLayout(header, modifier) {
+                TaskTimelineView(
+                    state = state,
+                    selectedId = selectedId,
+                    actions = actions.timeline,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+            }
+        }
+
+        state != null && fullWidthLayout == TaskLayout.BOARD -> {
+            FullWidthLayout(header, modifier) {
+                TaskBoard(
+                    state = state,
+                    selectedId = selectedId,
+                    actions =
+                        BoardActions(
+                            actions.onToggle,
+                            actions.onOpen,
+                            actions.onPick,
+                            actions.onDelete,
+                            actions.onMove,
+                        ),
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(bottom = 80.dp),
+                )
+            }
+        }
+
+        else -> {
+            GroupedTaskList(state, selectedId, header, actions, modifier)
+        }
+    }
+}
+
+@Composable
+private fun FullWidthLayout(
+    header: @Composable () -> Unit,
+    modifier: Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier) {
+        Box(Modifier.padding(horizontal = AppTheme.spacing.pageHorizontal)) { header() }
+        content()
+    }
+}
