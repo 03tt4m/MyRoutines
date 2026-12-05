@@ -499,33 +499,15 @@ Per aggiornare il piano dopo qualche settimana, con i comandi usati qui:
 
 ---
 
-## 9. File ancora oltre le 200 righe
+## 9. File lunghi e revisione del 2026-12-05
 
-Richiesta di Matteo del 2026-12-05: nessun file oltre le 200 righe, divisione per responsabilità senza cambiare comportamento. Restano questi.
+[x] (2026-12-05, Claude, blocchi 1-7) Richiesta di Matteo: nessun file oltre le 200 righe. Al 2026-12-05 nessun file Kotlin supera il limite; mantenerlo nelle prossime task.
 
-| Righe | File |
-|---|---|
-| 548 | `shared/feature/timer/src/commonMain/kotlin/it/matteopinna/myroutines/feature/timer/data/SqlTimerRepository.kt` |
-| 525 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/calendar/GoogleCalendarSync.kt` |
-| 472 | `shared/database/src/commonMain/kotlin/it/matteopinna/myroutines/database/sync/SyncRows.kt` |
-| 350 | `shared/feature/timer/src/commonMain/kotlin/it/matteopinna/myroutines/feature/timer/presentation/TimerViewModel.kt` |
-| 332 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/calendar/GoogleCopier.kt` |
-| 305 | `shared/feature/calendar/src/commonMain/kotlin/it/matteopinna/myroutines/feature/calendar/presentation/GoogleEventEditorViewModel.kt` |
-| 273 | `shared/feature/projects/src/commonMain/kotlin/it/matteopinna/myroutines/feature/projects/presentation/ProjectEditorViewModel.kt` |
-| 271 | `shared/feature/tasks/src/commonMain/kotlin/it/matteopinna/myroutines/feature/tasks/presentation/editor/TaskEditorViewModel.kt` |
-| 267 | `shared/feature/calendar/src/commonMain/kotlin/it/matteopinna/myroutines/feature/calendar/presentation/review/WeekPlanViewModel.kt` |
-| 260 | `shared/feature/projects/src/commonMain/kotlin/it/matteopinna/myroutines/feature/projects/presentation/ProjectEditor.kt` |
-| 252 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/presentation/SyncSection.kt` |
-| 251 | `apps/desktop/src/main/kotlin/it/matteopinna/myroutines/desktop/Main.kt` |
-| 248 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/engine/SyncCoordinator.kt` |
-| 243 | `shared/feature/calendar/src/commonMain/kotlin/it/matteopinna/myroutines/feature/calendar/presentation/planner/PlannerViewModel.kt` |
-| 234 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/presentation/GoogleCopyViewModel.kt` |
-| 226 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/remote/FirestoreCloudStore.kt` |
-| 224 | `shared/feature/tasks/src/commonMain/kotlin/it/matteopinna/myroutines/feature/tasks/presentation/templates/TaskTemplateDialog.kt` |
-| 223 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/calendar/CalendarCoordinator.kt` |
-| 221 | `shared/feature/timer/src/commonMain/kotlin/it/matteopinna/myroutines/feature/timer/presentation/TimerScreen.kt` |
-| 213 | `shared/feature/timer/src/commonMain/kotlin/it/matteopinna/myroutines/feature/timer/presentation/FocusView.kt` |
-| 211 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/calendar/GoogleCalendarApi.kt` |
-| 209 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/calendar/GoogleEventImportSync.kt` |
-| 208 | `shared/sync/src/commonMain/kotlin/it/matteopinna/myroutines/sync/presentation/CalendarSection.kt` |
-| 207 | `shared/feature/tasks/src/commonMain/kotlin/it/matteopinna/myroutines/feature/tasks/presentation/tasks/TasksViewModel.kt` |
+Rilievi della revisione non corretti, perché cambiano il comportamento e vanno decisi:
+
+| Rilievo | Dove | Proposta |
+|---|---|---|
+| Il segnale in tempo reale di Calendar pubblica l'id utente al posto dell'id del dispositivo: il dispositivo reagisce anche al proprio segnale e fa passate di sync in più | `CalendarCoordinator.signalOtherDevices`, `CalendarSyncTriggers` | passare l'id del dispositivo e ignorare i propri segnali |
+| Scegliendo "tutta la serie" o "solo questa" nell'editor di un evento Google, date e regola tornano a quelle di Google e le modifiche già fatte si perdono. I due rami del codice erano identici: verificare se era voluto | `GoogleEventEditorViewModel.setWholeSeries` | decidere se conservare le modifiche |
+| Le righe di `calendar_event`, `google_copy` e `google_copy_device` messe in coda da Google hanno un payload ridotto all'id e, per gli eventi, una versione di payload vecchia. L'invio legge la riga dal database, quindi oggi non si vede | `GoogleEventImportSync`, `CopyLinks`, `CopyPresence` | usare gli stessi payload dei repository |
+| `LocalTime.minuteOfDay(): Long` è ancora definita in tre moduli | `calendar`, `routines`, `sync` | usare quella di `core.time` |

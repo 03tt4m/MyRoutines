@@ -2,7 +2,6 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.core.routine.RoutineSignals
@@ -17,15 +16,12 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
-import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.presentation.EventMover
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_done
-import it.matteopinna.myroutines.feature.calendar.resources.planner_routine_already_running
-import it.matteopinna.myroutines.feature.calendar.resources.planner_saved
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,8 +31,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlin.time.Clock
@@ -69,14 +63,6 @@ class PlannerViewModel(
     private val inputs = PlannerInputs(events, feed, google, source, clock, zones, goals, routines)
 
     private val weights: Flow<ScoreWeights> = source.observeWeights()
-
-    private data class BuildParams(
-        val day: LocalDate,
-        val data: PlannerDayData,
-        val candidates: List<Candidate>,
-        val excludedIds: Set<String>,
-        val now: LocalDateTime,
-    )
 
     val state: StateFlow<PlannerUiState?> =
         combine(
@@ -118,6 +104,9 @@ class PlannerViewModel(
             enabled && current != null && current.day == current.today && answeredOn != current.today &&
                 current.plan.blocks.isNotEmpty() && !current.saved
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
+
+    private val routineCommands = PlannerRoutineCommands(source, routines, state, queue, viewModelScope)
+    private val writer = PlanWriter(events, zones, state, queue, viewModelScope)
 
     /** Drag, keyboard or screen-reader move of a stored event or block (proposals are not stored yet). */
     fun moveItem(item: CalendarItem, days: Int, minutes: Int) = mover.move(item, days, minutes)
@@ -175,37 +164,11 @@ class PlannerViewModel(
         viewModelScope.launch { source.setAvailability(profile, availability) }
     }
 
-    fun selectRoutineVariant(routineId: String, variant: RoutineVariant) {
-        val currentDay = day.value
-        val defaultVariant =
-            state.value
-                ?.routines
-                ?.firstOrNull {
-                    it.advice.routine.routineId == routineId
-                }?.advice
-                ?.routine
-                ?.defaultVariant
-        val value = if (variant == defaultVariant) null else variant
-        viewModelScope.launch { source.setRoutineVariant(currentDay, routineId, value) }
-    }
+    fun selectRoutineVariant(routineId: String, variant: RoutineVariant) =
+        routineCommands.selectVariant(day.value, routineId, variant)
 
-    fun startRoutine(routineId: String, variant: RoutineVariant, onStarted: (String) -> Unit) {
-        viewModelScope.launch {
-            when (val outcome = routines.start(routineId, variant)) {
-                is Outcome.Success -> {
-                    onStarted(outcome.value)
-                }
-
-                is Outcome.Failure -> {
-                    if (outcome.error is AppError.Conflict) {
-                        queue.send(UserMessage(Res.string.planner_routine_already_running))
-                    } else {
-                        queue.reportFailure(outcome)
-                    }
-                }
-            }
-        }
-    }
+    fun startRoutine(routineId: String, variant: RoutineVariant, onStarted: (String) -> Unit) =
+        routineCommands.start(routineId, variant, onStarted)
 
     /** Leaves a task out of today's plan, or brings it back. Only for this session. */
     fun toggleExcluded(taskId: String) {
@@ -213,31 +176,14 @@ class PlannerViewModel(
     }
 
     /** Writes the proposal to the calendar, replacing the Planner's earlier blocks from now on. */
-    fun apply() = writePlan()
+    fun apply() = writer.write()
 
     /** Applies the morning proposal; it counts as answered only once the blocks are stored. */
-    fun applyMorningProposal() = writePlan { source.setLastProposeDate(it) }
+    fun applyMorningProposal() = writer.write { source.setLastProposeDate(it) }
 
     /** Hides the morning proposal until tomorrow. */
     fun dismissMorningProposal() {
         val today = state.value?.today ?: return
         viewModelScope.launch { source.setLastProposeDate(today) }
-    }
-
-    private fun writePlan(onStored: suspend (LocalDate) -> Unit = {}) {
-        val current = state.value ?: return
-        if (!current.canPlan) return
-        val blocks = current.toPlannerEvents(zone)
-        viewModelScope.launch {
-            val outcome = events.replacePlannerBlocks(current.day, plannerStartMinute(current.day, current.now), blocks)
-            if (outcome is Outcome.Success) {
-                onStored(current.today)
-                queue.send(
-                    UserMessage(Res.string.planner_saved),
-                )
-            } else {
-                queue.reportFailure(outcome)
-            }
-        }
     }
 }

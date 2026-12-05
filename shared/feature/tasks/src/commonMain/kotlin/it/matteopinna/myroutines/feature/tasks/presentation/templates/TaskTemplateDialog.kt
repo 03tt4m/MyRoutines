@@ -18,7 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -36,18 +35,12 @@ import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import it.matteopinna.myroutines.feature.tasks.resources.editor_asap
 import it.matteopinna.myroutines.feature.tasks.resources.editor_asap_hint
 import it.matteopinna.myroutines.feature.tasks.resources.editor_estimate
-import it.matteopinna.myroutines.feature.tasks.resources.editor_hard_deadline
 import it.matteopinna.myroutines.feature.tasks.resources.editor_notes
 import it.matteopinna.myroutines.feature.tasks.resources.editor_title
 import it.matteopinna.myroutines.feature.tasks.resources.save
-import it.matteopinna.myroutines.feature.tasks.resources.template_dates_hint
 import it.matteopinna.myroutines.feature.tasks.resources.template_description
 import it.matteopinna.myroutines.feature.tasks.resources.template_name
 import it.matteopinna.myroutines.feature.tasks.resources.template_new_task
-import it.matteopinna.myroutines.feature.tasks.resources.template_task_checklist
-import it.matteopinna.myroutines.feature.tasks.resources.template_task_due_offset
-import it.matteopinna.myroutines.feature.tasks.resources.template_task_planned_offset
-import it.matteopinna.myroutines.feature.tasks.resources.template_task_subtasks
 import it.matteopinna.myroutines.feature.tasks.resources.template_task_title
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
@@ -151,45 +144,15 @@ internal fun TaskTemplateDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text(stringResource(Res.string.template_dates_hint), style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(
-                    value = dueOffset,
-                    onValueChange = { dueOffset = it.filter(Char::isDigit).take(4) },
-                    label = { Text(stringResource(Res.string.template_task_due_offset)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                TemplateDateFields(
+                    dueOffset = dueOffset,
+                    onDueOffset = { dueOffset = it },
+                    hardDeadline = hardDeadline,
+                    onHardDeadline = { hardDeadline = it },
+                    plannedOffset = plannedOffset,
+                    onPlannedOffset = { plannedOffset = it },
                 )
-                if (dueOffset.isNotBlank()) {
-                    SwitchRow(
-                        title = stringResource(Res.string.editor_hard_deadline),
-                        hint = null,
-                        checked = hardDeadline,
-                        onCheckedChange = { hardDeadline = it },
-                    )
-                }
-                OutlinedTextField(
-                    value = plannedOffset,
-                    onValueChange = { plannedOffset = it.filter(Char::isDigit).take(4) },
-                    label = { Text(stringResource(Res.string.template_task_planned_offset)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = checklist,
-                    onValueChange = { checklist = it },
-                    label = { Text(stringResource(Res.string.template_task_checklist)) },
-                    minLines = 3,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = subtasks,
-                    onValueChange = { subtasks = it },
-                    label = { Text(stringResource(Res.string.template_task_subtasks)) },
-                    minLines = 3,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                TemplateListFields(checklist, { checklist = it }, subtasks, { subtasks = it })
             }
         },
         confirmButton = {

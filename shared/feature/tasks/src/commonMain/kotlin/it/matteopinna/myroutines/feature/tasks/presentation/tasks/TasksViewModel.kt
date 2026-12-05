@@ -12,23 +12,18 @@ import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.feature.tasks.data.TaskListSettings
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
-import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
-import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
 import it.matteopinna.myroutines.feature.tasks.domain.SavedTaskView
-import it.matteopinna.myroutines.feature.tasks.domain.ScheduleFilter
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
-import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
-import it.matteopinna.myroutines.feature.tasks.domain.TaskView
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.domain.save
@@ -38,7 +33,6 @@ import it.matteopinna.myroutines.feature.tasks.resources.template_error
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -61,7 +55,7 @@ class TasksViewModel(
     val messages = queue.messages
     internal val actions = TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope)
 
-    private val controls = TaskListControls(listSettings, viewModelScope)
+    internal val controls = TaskListControls(listSettings, viewModelScope)
     private val views = SavedViewEditor(savedViews, ids, queue, viewModelScope)
     private val selecting = TaskSelectionController(TaskBatchRunner(repository, queue, viewModelScope))
 
@@ -90,22 +84,6 @@ class TasksViewModel(
         combine(tasksData, customData, picked, shown) { data, custom, chosen, display ->
             buildTasksState(data, custom, chosen, display, clock.today(zones.current()))
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
-
-    fun setFilter(value: TaskFilter?) = controls.setFilter(value)
-
-    fun setView(value: TaskView) = controls.setView(value)
-
-    fun setFit(value: FitFilter) = controls.setFit(value)
-
-    fun setCustomFieldFilters(value: CustomFieldFilters) = controls.setCustomFieldFilters(value)
-
-    fun setSchedule(value: ScheduleFilter) = controls.setSchedule(value)
-
-    fun setGrouping(value: TaskGrouping) = controls.setGrouping(value)
-
-    fun setCustomFieldGrouping(fieldId: String) = controls.setCustomFieldGrouping(fieldId)
-
-    fun setLayout(value: TaskLayout) = controls.setLayout(value)
 
     fun move(task: Task, target: GroupKey) = actions.move(task, target)
 

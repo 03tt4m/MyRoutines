@@ -2,10 +2,8 @@ package it.matteopinna.myroutines.feature.projects.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.InboxDraft
-import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.project.ProjectCalendarLink
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.time.ZoneProvider
@@ -24,12 +22,6 @@ import it.matteopinna.myroutines.feature.projects.domain.ProjectWeek
 import it.matteopinna.myroutines.feature.projects.domain.RoutineChoice
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.docs_open_error
-import it.matteopinna.myroutines.feature.projects.resources.milestone_error_title
-import it.matteopinna.myroutines.feature.projects.resources.project_error_dates
-import it.matteopinna.myroutines.feature.projects.resources.project_error_name
-import it.matteopinna.myroutines.feature.projects.resources.project_error_parent
-import it.matteopinna.myroutines.feature.projects.resources.template_error_name
-import it.matteopinna.myroutines.feature.projects.resources.template_saved
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
@@ -40,7 +32,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import it.matteopinna.myroutines.feature.tasks.domain.Task
-import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomValues
@@ -91,8 +82,9 @@ class ProjectEditorViewModel(
             today,
             viewModelScope,
         )
-    private val linkActions = ProjectLinkActions(projectId, details, calendarLinks, queue, viewModelScope)
-    private val tagActions = ProjectTagActions(projectId, labels, streams.stored, queue, viewModelScope)
+    internal val linkActions = ProjectLinkActions(projectId, details, calendarLinks, queue, viewModelScope)
+    private val milestoneActions = ProjectMilestoneActions(projectId, tasks, details, queue, viewModelScope)
+    internal val tagActions = ProjectTagActions(projectId, labels, streams.stored, queue, viewModelScope)
 
     val projectTasks: StateFlow<List<Task>> = streams.projectTasks
 
@@ -146,26 +138,7 @@ class ProjectEditorViewModel(
                 }
 
                 is Outcome.Failure -> {
-                    val error = outcome.error
-                    when {
-                        error is AppError.Validation && error.field == "name" -> {
-                            queue.send(
-                                UserMessage(Res.string.project_error_name),
-                            )
-                        }
-
-                        error is AppError.Validation && error.field == "parent" -> {
-                            queue.send(UserMessage(Res.string.project_error_parent))
-                        }
-
-                        error is AppError.Validation -> {
-                            queue.send(UserMessage(Res.string.project_error_dates))
-                        }
-
-                        else -> {
-                            queue.reportFailure(outcome)
-                        }
-                    }
+                    queue.reportProjectFailure(outcome)
                 }
             }
         }
@@ -187,83 +160,22 @@ class ProjectEditorViewModel(
 
     fun toggleTask(task: Task) = actions.toggleCompleted(task)
 
-    fun addTaskTo(title: String, milestoneId: String?) {
-        if (title.isBlank() || isNew) return
-        viewModelScope.launch {
-            queue.reportFailure(
-                tasks.create(TaskDetails(title = title, projectId = projectId, milestoneId = milestoneId)),
-            )
-        }
-    }
+    fun addTaskTo(title: String, milestoneId: String?) = milestoneActions.addTask(title, milestoneId)
 
-    fun addMilestone(title: String) = saveMilestone(ProjectMilestone(id = "", projectId = projectId, title = title))
+    fun addMilestone(title: String) = milestoneActions.addMilestone(title)
 
-    fun saveMilestone(milestone: ProjectMilestone) {
-        if (isNew) return
-        viewModelScope.launch {
-            when (val outcome = details.saveMilestone(milestone)) {
-                is Outcome.Failure -> {
-                    if (outcome.error is AppError.Validation) {
-                        queue.send(UserMessage(Res.string.milestone_error_title))
-                    } else {
-                        queue.reportFailure(outcome)
-                    }
-                }
+    fun saveMilestone(milestone: ProjectMilestone) = milestoneActions.saveMilestone(milestone)
 
-                is Outcome.Success<*> -> {}
-            }
-        }
-    }
+    fun setReached(milestone: ProjectMilestone, reached: Boolean) = milestoneActions.setReached(milestone, reached)
 
-    fun setReached(milestone: ProjectMilestone, reached: Boolean) {
-        viewModelScope.launch { queue.reportFailure(details.setReached(milestone.id, reached)) }
-    }
-
-    fun deleteMilestone(milestone: ProjectMilestone) {
-        viewModelScope.launch { queue.reportFailure(details.deleteMilestone(milestone.id)) }
-    }
-
-    /** Adds a link from what the user typed; false (with a message) when the address is not valid. */
-    fun addLink(title: String, address: String): Boolean = linkActions.addLink(title, address)
-
-    /** Changes a link; false (with a message) when the new address is not valid. */
-    fun updateLink(link: ProjectLink, title: String, address: String?): Boolean =
-        linkActions.updateLink(link, title, address)
-
-    fun linkRoutine(routine: RoutineChoice) = linkActions.linkRoutine(routine)
-
-    fun removeLink(link: ProjectLink) = linkActions.removeLink(link)
-
-    fun linkCalendarEvent(reference: ProjectCalendarEventReference) = linkActions.linkCalendarEvent(reference)
-
-    fun unlinkCalendarEvent(reference: ProjectCalendarEventReference) = linkActions.unlinkCalendarEvent(reference)
-
-    fun toggleTag(tag: Label) = tagActions.toggleTag(tag)
-
-    /** Links the tag with this name, creating it when it does not exist yet. */
-    fun addTag(name: String) = tagActions.addTag(name)
-
-    /** Creates a new category with this name and saves it. The list is refreshed via the categories flow. */
-    fun addCategory(name: String) = tagActions.addCategory(name)
+    fun deleteMilestone(milestone: ProjectMilestone) = milestoneActions.deleteMilestone(milestone)
 
     /** Copies the project as it is saved now into a new template. */
     fun saveAsTemplate(name: String, description: String) {
         if (isNew) return
         customValues.flush()
         viewModelScope.launch {
-            when (val outcome = templates.saveProject(projectId, name, description)) {
-                is Outcome.Success<*> -> {
-                    queue.send(UserMessage(Res.string.template_saved))
-                }
-
-                is Outcome.Failure -> {
-                    if (outcome.error is AppError.Validation) {
-                        queue.send(UserMessage(Res.string.template_error_name))
-                    } else {
-                        queue.reportFailure(outcome)
-                    }
-                }
-            }
+            queue.saveProjectTemplate(templates, projectId, name, description)
         }
     }
 

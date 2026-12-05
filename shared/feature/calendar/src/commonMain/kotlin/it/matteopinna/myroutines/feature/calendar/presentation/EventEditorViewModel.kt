@@ -110,8 +110,9 @@ class EventEditorViewModel(
      */
     val conflicts: StateFlow<ConflictCheck> =
         finder
-            .follow(mutableDraft, eventId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
+            .follow(mutableDraft, eventRef(eventId)) {
+                it.copy(title = "x", recurrence = it.recurrence.copy(frequency = Frequency.NONE))
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
 
     /** Moves the draft to a proposed free time, keeping everything else. */
     fun moveTo(slot: TimeSlot) = update { it.movedTo(slot, zones.current()) }
