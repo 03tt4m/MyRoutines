@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.interval_years
 import it.matteopinna.myroutines.feature.calendar.resources.scope_all
 import it.matteopinna.myroutines.feature.calendar.resources.scope_following
 import it.matteopinna.myroutines.feature.calendar.resources.scope_this
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -48,21 +49,34 @@ internal fun intervalText(recurrence: Recurrence): String {
     return pluralStringResource(plural, recurrence.interval, recurrence.interval)
 }
 
+/** Which events of a series a change goes to. [scopes] are the choices; with none, [noChoice] explains why. */
 @Composable
-internal fun ScopeDialog(title: String, onDismiss: () -> Unit, onScope: (EditScope) -> Unit) {
+internal fun ScopeDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    scopes: List<EditScope> = EditScope.entries,
+    noChoice: String? = null,
+    onScope: (EditScope) -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             Column {
-                TextButton(onClick = { onScope(EditScope.THIS) }) { Text(stringResource(Res.string.scope_this)) }
-                TextButton(
-                    onClick = { onScope(EditScope.FOLLOWING) },
-                ) { Text(stringResource(Res.string.scope_following)) }
-                TextButton(onClick = { onScope(EditScope.ALL) }) { Text(stringResource(Res.string.scope_all)) }
+                if (scopes.isEmpty() && noChoice != null) Text(noChoice)
+                scopes.forEach { scope ->
+                    TextButton(onClick = { onScope(scope) }) { Text(stringResource(scope.label())) }
+                }
             }
         },
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
+
+private fun EditScope.label(): StringResource =
+    when (this) {
+        EditScope.THIS -> Res.string.scope_this
+        EditScope.FOLLOWING -> Res.string.scope_following
+        EditScope.ALL -> Res.string.scope_all
+    }

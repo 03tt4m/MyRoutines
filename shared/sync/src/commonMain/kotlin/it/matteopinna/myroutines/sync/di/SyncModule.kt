@@ -70,6 +70,7 @@ val syncModule =
         single { GoogleEventImportSync(get(), get(), get(), get()) }
         single { GoogleCalendarSync(get(), get(), get(), get(), get(), get(), get()) }
         single {
+            val identity = get<DeviceIdentity>()
             CalendarCoordinator(
                 get(),
                 get(),
@@ -79,6 +80,7 @@ val syncModule =
                 get(),
                 get(),
                 get(),
+                { identity.deviceId() },
                 get(),
             )
         }

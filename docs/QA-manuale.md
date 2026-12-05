@@ -280,7 +280,7 @@ Per dispositivo; prova su **A firmato** e su **W**.
 ### Scrittura (calendario Modificabile)
 - [ ] Crea (Nuovo → scegli Calendario), modifica, elimina, Annulla.
 - [ ] Evento con invitati: chiede conferma prima di modificare/eliminare.
-- [ ] Occorrenza di una serie: Solo questa volta e Tutta la serie (titolo, luogo e note su Google).
+- [ ] Occorrenza di una serie: modifica e, al salvataggio, Solo questo e Tutti (titolo, luogo e note su Google).
 - [ ] Modifica offline → rete → arriva su Google.
 - [ ] Conflitto: cambia lo stesso evento su Google e nell'app prima della sync → vince Google; la tua versione in Modifiche messe da parte; Riapplica la mia / Lascia stare.
 - [ ] Calendario di sola lettura: scheda in sola lettura con Apri in Google Calendar.
@@ -289,14 +289,14 @@ Per dispositivo; prova su **A firmato** e su **W**.
 - [ ] Trascina un evento modificabile senza invitati (Calendario e Planner): su Google cambia; Annulla lo rimette.
 - [ ] Evento con invitati non si trascina; si sposta dalla scheda con conferma.
 - [ ] Serie: si sposta solo l'occorrenza.
-- [ ] Step 6c: scheda di un evento Google modificabile spostato sopra un appuntamento: riga rossa, orari liberi (un tocco sposta), conferma Salva lo stesso, poi l'eventuale conferma per gli invitati; in Tutta la serie nessun orario proposto.
+- [ ] Step 6c: scheda di un evento Google modificabile spostato sopra un appuntamento: riga rossa, orari liberi (un tocco sposta), conferma Salva lo stesso, poi l'eventuale conferma per gli invitati.
 - [ ] Con due calendari modificabili: sposta evento nell'altro (stesso link su Google); spostalo e riportalo indietro prima della sync; caso rifiuto Google → torna dov'era, modifica messa da parte.
 
 ### Modifiche a una serie intera (22d, 22f, 22g, 22h)
-- [ ] 22d: da un'occorrenza, Tutta la serie aggiorna titolo, luogo e note; Solo questa volta modifica solo quell'occorrenza.
-- [ ] 22f: cambia gli orari da Tutta la serie; le occorrenze mantengono il proprio giorno, incluse quelle modificate a parte. Una serie tutto il giorno non mostra gli orari.
+- [ ] 22d: da un'occorrenza, salvando per Tutti si aggiornano titolo, luogo e note; Solo questo modifica quell'occorrenza. Le modifiche fatte restano quando compare la domanda; senza modifiche la domanda non compare.
+- [ ] 22f: cambia gli orari e salva per Tutti; le occorrenze mantengono il proprio giorno, incluse quelle modificate a parte. Cambiando "tutto il giorno" è offerto solo Solo questo.
 - [ ] 22g: cambia la ripetizione di una serie settimanale aggiungendo un giorno e impostando Fino a una data; Google conserva le date escluse. Le regole create con "Dopo N volte" restano modificabili da Google Calendar.
-- [ ] 22h: da un'occorrenza, Tutta la serie, sposta la data di un giorno; controlla che si spostino anche il primo giorno, i giorni settimanali, Fino a e le date escluse/incluse della stessa quantità. Prova anche una serie tutto il giorno e una regola non riconosciuta, che resta da modificare da Google Calendar.
+- [ ] 22h: da un'occorrenza sposta la data di un giorno e salva per Tutti; controlla che si spostino anche il primo giorno, i giorni settimanali, Fino a e le date escluse/incluse della stessa quantità. Prova anche una serie tutto il giorno e una regola non riconosciuta, che resta da modificare da Google Calendar.
 
 ### Copia su Google (22e)
 - [ ] Scegli calendario in Copia su Google; evento settimanale con un giorno tolto → su Google ripetizione e giorno escluso corretti, niente promemoria Google, nessun doppione nell'app.

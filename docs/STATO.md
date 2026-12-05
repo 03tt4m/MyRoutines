@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-05 18:37 (Europe/Rome), Claude: ultimo blocco dei file lunghi (nessun file oltre 200 righe) e revisione qualitativa, branch `refactor/file-lunghi-7`.
+Aggiornato: 2026-12-05 18:49 (Europe/Rome), Claude: corretti i tre rilievi della revisione, branch `fix/serie-google-e-coda-calendar`.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,20 +13,20 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #203 (blocchi 1-6 dei file lunghi); la #197 ha corretto la compilazione del modulo obiettivi (rotta dalla #193).
+- **`main`:** PR fino alla #204 (tutti i file sotto le 200 righe); la #197 ha corretto la compilazione del modulo obiettivi (rotta dalla #193).
 - **Database:** versione 34 (ultima migrazione `33.sqm`, B5).
 - **Ultima pre-release:** `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
 - **Fase:** pulizia del codice per parti, [piano/pulizia-codice.md](piano/pulizia-codice.md). P1 e P2.1-P2.3 sono su `main`.
 
 ## In corso
 
-- **Chi e dove:** Claude. Blocco 7 in PR dal branch `refactor/file-lunghi-7`. Restano P2.4-P2.7 e P4.2 di [piano/pulizia-codice.md](piano/pulizia-codice.md) e i rilievi di §9.
+- **Chi e dove:** Claude. Correzione dei tre rilievi in PR dal branch `fix/serie-google-e-coda-calendar`. Restano P2.4-P2.7 e P4.2 di [piano/pulizia-codice.md](piano/pulizia-codice.md) e i rilievi di §9.
 - **Passaggio di consegne:** il lavoro non committato trovato nel clone (bozze P2.1-P2.3) è conservato nel branch locale `wip/cline-p2-20261205`, non compilabile e non pubblicato. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Merge della PR del blocco 7 dei file lunghi.
-- Decidere sui rilievi della revisione in piano/pulizia-codice.md §9.
+- Merge della PR dei tre rilievi.
+- Dire se serve "Questo e i successivi" per gli eventi Google.
 - Dopo il blocco 1: prova a mano di Attività (elenco, Kanban, Timeline, editor) e dei campi e modelli nelle Impostazioni.
 - Dire se vuole detekt (R7): è una dipendenza nuova.
 - Prove manuali accumulate in [QA-manuale.md](QA-manuale.md), comprese quelle di B6 in §3.2, di B5 in §4.4, di R3 (§2, §4.1, §4.4-§4.6), di R4 e R6 in §5.2.

@@ -2,8 +2,8 @@ package it.matteopinna.myroutines.sync.calendar
 
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.calendar.recordCalendarEvent
 import kotlin.time.Clock
 
 /** Reconciles explicitly imported Google occurrences with their internal, synced calendar-event copies. */
@@ -83,14 +83,7 @@ class GoogleEventImportSync(
             id = id,
         )
         val event = events.selectById(id).executeAsOne()
-        outbox.record(
-            entityType = "calendar_event",
-            entityId = event.id,
-            entityVersion = event.version,
-            operation = SyncOperation.UPSERT,
-            payload = """{"id":"${event.id}"}""",
-            payloadVersion = CALENDAR_EVENT_PAYLOAD_VERSION,
-        )
+        outbox.recordCalendarEvent(event)
     }
 
     private fun updateSource(id: String, fields: ImportedFields) {
@@ -124,8 +117,4 @@ class GoogleEventImportSync(
     }
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
-
-    private companion object {
-        const val CALENDAR_EVENT_PAYLOAD_VERSION = 3L
-    }
 }

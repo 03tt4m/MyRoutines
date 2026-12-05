@@ -1,8 +1,8 @@
 package it.matteopinna.myroutines.sync.calendar
 
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.calendar.recordGoogleCopy
 import kotlin.time.Clock
 
 /** The links between internal items and their copies on Google, written with their outbox entry. */
@@ -30,16 +30,7 @@ internal class CopyLinks(
         }
     }
 
-    private fun recordCopy(id: String) {
-        val row = queries.selectCopy(id).executeAsOne()
-        outbox.record(
-            "google_copy",
-            id,
-            row.version,
-            if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE,
-            """{"id":"$id"}""",
-        )
-    }
+    private fun recordCopy(id: String) = outbox.recordGoogleCopy(queries.selectCopy(id).executeAsOne())
 
     private fun googleIdForCopy(id: String): String =
         if (id.startsWith(ROUTINE_COPY_PREFIX)) {

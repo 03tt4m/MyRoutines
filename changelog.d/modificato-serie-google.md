@@ -1,0 +1,1 @@
+- Un evento Google che si ripete si modifica come in Google Calendar: fai le modifiche e al salvataggio scegli se valgono solo per quello o per tutti. Cambiare scelta non cancella più date e ripetizione già impostate.

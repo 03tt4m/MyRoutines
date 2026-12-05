@@ -2,12 +2,11 @@ package it.matteopinna.myroutines.feature.calendar.data
 
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.calendar.recordCalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.toBits
-import kotlinx.serialization.json.Json
 
 /** The rows of the internal events and their sync records. Writes run inside the caller's transaction. */
 internal class EventRows(
@@ -79,23 +78,5 @@ internal class EventRows(
         return id
     }
 
-    fun record(id: String) {
-        val row = events.selectById(id).executeAsOne()
-        outbox.record(
-            ENTITY,
-            row.id,
-            row.version,
-            SyncOperation.UPSERT,
-            json.encodeToString(row.toPayload()),
-            PAYLOAD_VERSION,
-        )
-    }
-
-    private companion object {
-        const val ENTITY = "calendar_event"
-
-        /** 4 adds presence. */
-        const val PAYLOAD_VERSION = 4L
-        val json = Json { encodeDefaults = true }
-    }
+    fun record(id: String) = outbox.recordCalendarEvent(events.selectById(id).executeAsOne())
 }

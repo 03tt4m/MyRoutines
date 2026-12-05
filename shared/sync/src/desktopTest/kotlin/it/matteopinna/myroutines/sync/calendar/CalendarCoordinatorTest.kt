@@ -27,6 +27,7 @@ import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** The background pass of step 22i: [CalendarCoordinator.syncOnce] without [CalendarCoordinator.start]. */
 class CalendarCoordinatorTest {
@@ -90,6 +91,7 @@ class CalendarCoordinatorTest {
                 override fun log(level: LogLevel, tag: String, message: String, throwable: Throwable?) = Unit
             },
             auth = FakeTokens(),
+            deviceId = { "phone" },
         )
 
     @Test

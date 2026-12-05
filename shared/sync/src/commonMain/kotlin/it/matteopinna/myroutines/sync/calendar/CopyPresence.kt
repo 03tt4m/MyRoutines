@@ -2,8 +2,8 @@ package it.matteopinna.myroutines.sync.calendar
 
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.calendar.recordGoogleCopyDevice
 import it.matteopinna.myroutines.sync.config.DeviceDescription
 import kotlinx.coroutines.flow.first
 
@@ -51,8 +51,5 @@ internal class CopyPresence(
         return CopyElection.copier(order, devices, now, hours * HOUR_MS) == outbox.deviceId()
     }
 
-    private fun recordDevice(id: String) {
-        val row = queries.selectDevice(id).executeAsOne()
-        outbox.record("google_copy_device", id, row.version, SyncOperation.UPSERT, """{"id":"$id"}""")
-    }
+    private fun recordDevice(id: String) = outbox.recordGoogleCopyDevice(queries.selectDevice(id).executeAsOne())
 }
