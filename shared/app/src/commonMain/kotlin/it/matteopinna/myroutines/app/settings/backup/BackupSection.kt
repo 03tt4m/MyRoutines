@@ -1,11 +1,9 @@
 package it.matteopinna.myroutines.app.settings.backup
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -18,8 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.app.platform.LocalFileTransfer
 import it.matteopinna.myroutines.app.resources.Res
@@ -50,7 +46,6 @@ import it.matteopinna.myroutines.app.resources.backup_save_file
 import it.matteopinna.myroutines.app.resources.backup_title
 import it.matteopinna.myroutines.app.resources.cancel
 import it.matteopinna.myroutines.app.resources.ok
-import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.backup.BackupReason
 import it.matteopinna.myroutines.database.backup.RejectReason
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
@@ -59,12 +54,8 @@ import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.presentation.DriveBackupSection
-import kotlinx.datetime.number
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.Instant
 
 /** Backup, restore and CSV export (spec §20), for the settings page. */
 @Composable
@@ -201,11 +192,3 @@ private fun kindLabel(reason: BackupReason): String =
             BackupReason.PRE_RESTORE -> Res.string.backup_kind_pre_restore
         },
     )
-
-@Composable
-private fun dateTimeLabel(epochMillis: Long): String {
-    val time = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(koinInject<ZoneProvider>().current())
-
-    fun Int.pad() = toString().padStart(2, '0')
-    return "${time.day.pad()}/${time.month.number.pad()}/${time.year} ${time.hour.pad()}:${time.minute.pad()}"
-}
