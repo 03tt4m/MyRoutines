@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.sync.calendar
 
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.database.Calendar_event
 import it.matteopinna.myroutines.database.Google_event_import
 import kotlinx.datetime.DateTimeUnit
@@ -51,9 +52,9 @@ internal fun GoogleImportedOccurrence.localFields(
         notes = notes,
         location = location,
         startDate = start.date.toString(),
-        startMinute = start.time.minuteOfDay(),
+        startMinute = start.time.minuteOfDay().toLong(),
         endDate = end.date.toString(),
-        endMinute = end.time.minuteOfDay(),
+        endMinute = end.time.minuteOfDay().toLong(),
         timeZone = timeZoneId,
     )
 }

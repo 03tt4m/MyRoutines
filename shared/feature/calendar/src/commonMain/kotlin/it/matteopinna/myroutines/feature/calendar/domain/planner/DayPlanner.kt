@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.domain.planner
 
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import kotlinx.datetime.LocalTime
 
 /**
@@ -70,7 +71,5 @@ object DayPlanner {
         return slots.filterTo(mutableListOf()) { it.last > it.first }
     }
 }
-
-internal fun LocalTime.minuteOfDay(): Int = hour * 60 + minute
 
 internal fun Int.toTime(): LocalTime = LocalTime((this / 60).coerceIn(0, 23), this % 60)

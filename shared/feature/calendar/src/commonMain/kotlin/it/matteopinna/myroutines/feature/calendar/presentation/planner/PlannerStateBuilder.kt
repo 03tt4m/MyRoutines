@@ -2,6 +2,8 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
 import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
@@ -18,7 +20,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantA
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.UpcomingDay
-import it.matteopinna.myroutines.feature.calendar.domain.planner.minuteOfDay
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -28,8 +29,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 
 internal const val ROUND_MINUTES = 5
-
-private const val MINUTES_PER_DAY = 24 * 60
 
 internal fun buildPlannerState(
     day: LocalDate,

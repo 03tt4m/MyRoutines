@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.data
 
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.calendar.recordCalendarEvent
@@ -32,9 +33,9 @@ internal class EventRows(
                 location = event.location.trim(),
                 kind = event.kind.name,
                 start_date = event.startDate.toString(),
-                start_minute = event.startTime?.minuteOfDay(),
+                start_minute = event.startTime?.minuteOfDay()?.toLong(),
                 end_date = event.endDate.toString(),
-                end_minute = event.endTime?.minuteOfDay(),
+                end_minute = event.endTime?.minuteOfDay()?.toLong(),
                 time_zone = event.timeZone.id,
                 color = event.color.toLong(),
                 task_id = event.taskId,
@@ -56,9 +57,9 @@ internal class EventRows(
                 location = event.location.trim(),
                 kind = event.kind.name,
                 startDate = event.startDate.toString(),
-                startMinute = event.startTime?.minuteOfDay(),
+                startMinute = event.startTime?.minuteOfDay()?.toLong(),
                 endDate = event.endDate.toString(),
-                endMinute = event.endTime?.minuteOfDay(),
+                endMinute = event.endTime?.minuteOfDay()?.toLong(),
                 timeZone = event.timeZone.id,
                 color = event.color.toLong(),
                 taskId = event.taskId,

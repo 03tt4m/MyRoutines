@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.toLong
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.datetime.LocalDate

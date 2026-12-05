@@ -13,8 +13,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 
-internal fun LocalTime.minuteOfDay(): Long = (hour * 60 + minute).toLong()
-
 private fun Long.toTime(): LocalTime = LocalTime((this / 60).toInt().coerceIn(0, 23), (this % 60).toInt())
 
 internal fun Calendar_event.toDomain(zones: ZoneProvider): CalendarEvent =
