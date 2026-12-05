@@ -2,7 +2,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
-import it.matteopinna.myroutines.feature.calendar.domain.Frequency
+import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -14,15 +14,19 @@ import kotlinx.coroutines.flow.map
 
 private const val CONFLICT_DEBOUNCE_MS = 150L
 
-/** The conflicts of a draft as it changes; title and repetition do not move it, so they do not ask again. */
+/**
+ * The conflicts of a draft as it changes. [probe] keeps only what moves a conflict, so that other edits do
+ * not ask again; [own] recognises the stored item the draft comes from.
+ */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 internal fun ConflictFinder.follow(
     draft: Flow<CalendarEvent?>,
-    eventId: String,
+    own: (ItemRef) -> Boolean,
+    probe: (CalendarEvent) -> CalendarEvent,
 ): Flow<ConflictCheck> =
     draft
         .filterNotNull()
-        .map { it.copy(title = "x", recurrence = it.recurrence.copy(frequency = Frequency.NONE)) }
+        .map(probe)
         .distinctUntilChanged()
         .debounce(CONFLICT_DEBOUNCE_MS)
-        .flatMapLatest { probe -> observe(probe, eventRef(eventId)) }
+        .flatMapLatest { observe(it, own) }
