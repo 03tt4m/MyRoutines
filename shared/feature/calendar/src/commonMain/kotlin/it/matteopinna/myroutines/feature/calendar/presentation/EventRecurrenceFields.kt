@@ -3,49 +3,17 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
-import it.matteopinna.myroutines.core.time.shortDateLabel
-import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.withFrequency
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.event_interval_less
-import it.matteopinna.myroutines.feature.calendar.resources.event_interval_more
 import it.matteopinna.myroutines.feature.calendar.resources.event_repeat
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_clear
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_count
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_count_hint
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_forever
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_last_weekday
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_ordinal
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_position
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_set_position
-import it.matteopinna.myroutines.feature.calendar.resources.event_repeat_until
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -81,152 +49,11 @@ internal fun RecurrenceFields(
             )
         }
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(intervalText(recurrence), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        IconButton(
-            onClick = { setRecurrence { it.copy(interval = it.interval - 1) } },
-            enabled =
-                recurrence.interval > 1,
-        ) {
-            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(Res.string.event_interval_more))
-        }
-        IconButton(
-            onClick = { setRecurrence { it.copy(interval = it.interval + 1) } },
-            enabled = recurrence.interval < Recurrence.MAX_INTERVAL,
-        ) {
-            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(Res.string.event_interval_less))
-        }
-    }
-    if (recurrence.frequency == Frequency.WEEKLY) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
-            DayOfWeek.entries.forEach { day ->
-                val selected = day in recurrence.days
-                FilterChip(
-                    selected = selected,
-                    onClick = { setRecurrence { it.copy(days = if (selected) it.days - day else it.days + day) } },
-                    label = { Text(day.shortName()) },
-                )
-            }
-        }
-    }
+    IntervalRow(recurrence, ::setRecurrence)
+    if (recurrence.frequency == Frequency.WEEKLY) WeeklyDayChips(recurrence, ::setRecurrence)
     if (advancedGoogle && recurrence.frequency == Frequency.MONTHLY) {
-        Text(stringResource(Res.string.event_repeat_ordinal), style = MaterialTheme.typography.bodyLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
-            MONTHLY_ORDINALS.forEach { (position, label) ->
-                FilterChip(
-                    selected = recurrence.weekdayOrdinal == position && recurrence.bySetPosition == null,
-                    onClick = {
-                        setRecurrence {
-                            it.copy(
-                                days = setOf(it.days.singleOrNull() ?: event.startDate.dayOfWeek),
-                                weekdayOrdinal = position,
-                                bySetPosition = null,
-                            )
-                        }
-                    },
-                    label = { Text(stringResource(label)) },
-                )
-            }
-            FilterChip(
-                selected = recurrence.bySetPosition == -1,
-                onClick = {
-                    setRecurrence {
-                        it.copy(
-                            days = WEEKDAYS,
-                            weekdayOrdinal = null,
-                            bySetPosition = -1,
-                        )
-                    }
-                },
-                label = { Text(stringResource(Res.string.event_repeat_last_weekday)) },
-            )
-        }
-        Text(stringResource(Res.string.event_repeat_set_position), style = MaterialTheme.typography.bodyMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
-            MONTHLY_POSITIONS.forEach { position ->
-                FilterChip(
-                    selected = recurrence.bySetPosition == position,
-                    onClick = {
-                        setRecurrence {
-                            it.copy(
-                                days = it.days.ifEmpty { WEEKDAYS },
-                                weekdayOrdinal = null,
-                                bySetPosition = position,
-                            )
-                        }
-                    },
-                    label = { Text(stringResource(Res.string.event_repeat_position, position)) },
-                )
-            }
-        }
-        if (recurrence.weekdayOrdinal != null || recurrence.bySetPosition != null) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
-                DayOfWeek.entries.forEach { day ->
-                    val selected = day in recurrence.days
-                    FilterChip(
-                        selected = selected,
-                        onClick = {
-                            setRecurrence {
-                                val next = if (selected) it.days - day else it.days + day
-                                it.copy(
-                                    days =
-                                        if (it.weekdayOrdinal != null) {
-                                            setOf(day)
-                                        } else {
-                                            next
-                                        },
-                                    bySetPosition = if (next.isEmpty()) null else it.bySetPosition,
-                                )
-                            }
-                        },
-                        label = { Text(day.shortName()) },
-                    )
-                }
-            }
-        }
+        MonthlyPatternFields(recurrence, event.startDate.dayOfWeek, ::setRecurrence)
     }
-    if (advancedGoogle) {
-        OutlinedTextField(
-            value = recurrence.count?.toString().orEmpty(),
-            onValueChange = { value ->
-                val count = value.filter(Char::isDigit).take(5).toIntOrNull()
-                setRecurrence { it.copy(count = count, until = if (count == null) it.until else null) }
-            },
-            label = { Text(stringResource(Res.string.event_repeat_count)) },
-            supportingText = { Text(stringResource(Res.string.event_repeat_count_hint)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-    var pickingUntil by remember { mutableStateOf(false) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(Res.string.event_repeat_until),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
-        TextButton(onClick = { pickingUntil = true }) {
-            Text(
-                recurrence.until?.let { shortDateLabel(it, today) }
-                    ?: stringResource(Res.string.event_repeat_forever),
-            )
-        }
-        if (recurrence.until != null) {
-            IconButton(onClick = { setRecurrence { it.copy(until = null) } }) {
-                Icon(Icons.Rounded.Clear, contentDescription = stringResource(Res.string.event_repeat_clear))
-            }
-        }
-    }
-    if (pickingUntil) {
-        DatePickDialog(recurrence.until ?: event.startDate, onDismiss = { pickingUntil = false }) { day ->
-            pickingUntil = false
-            setRecurrence { it.copy(until = day, count = null) }
-        }
-    }
+    if (advancedGoogle) CountField(recurrence, ::setRecurrence)
+    UntilRow(recurrence, event.startDate, today, ::setRecurrence)
 }
-
-private val MONTHLY_POSITIONS = listOf(1, 2, 3, 4, 5, -1, -2, -3, -4, -5)
-
-private val WEEKDAYS =
-    setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
