@@ -1,13 +1,8 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.fields
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -19,10 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
@@ -33,11 +25,9 @@ import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.LinkPicker
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.SwitchRow
 import it.matteopinna.myroutines.feature.tasks.resources.Res
-import it.matteopinna.myroutines.feature.tasks.resources.field_calculated_empty
 import it.matteopinna.myroutines.feature.tasks.resources.field_invalid
 import it.matteopinna.myroutines.feature.tasks.resources.field_minutes
 import it.matteopinna.myroutines.feature.tasks.resources.field_none
-import it.matteopinna.myroutines.feature.tasks.resources.field_rating_of
 import it.matteopinna.myroutines.feature.tasks.resources.field_time
 import it.matteopinna.myroutines.feature.tasks.resources.fields_title
 import kotlinx.datetime.LocalDate
@@ -195,61 +185,6 @@ private fun DateTimeField(
     }
 }
 
-/** One to five stars; tapping the current vote clears it. */
-@Composable
-private fun RatingField(field: CustomField, rating: Int, onRate: (String) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(field.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-            (1..FieldValues.MAX_RATING).forEach { star ->
-                val label = stringResource(Res.string.field_rating_of, star)
-                IconButton(
-                    onClick = { onRate(if (star == rating) "" else star.toString()) },
-                    modifier = Modifier.semantics { contentDescription = label },
-                ) {
-                    Icon(
-                        Icons.Rounded.Star,
-                        contentDescription = null,
-                        tint =
-                            if (star <= rating) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant
-                            },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CalculatedField(field: CustomField, value: Double?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(field.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(
-            value?.let(::formatNumber) ?: stringResource(Res.string.field_calculated_empty),
-            style = MaterialTheme.typography.bodyLarge,
-            color =
-                if (value ==
-                    null
-                ) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-        )
-    }
-}
-
-/** Up to two decimals, with the Italian comma. */
-internal fun formatNumber(value: Double): String {
-    val rounded = kotlin.math.round(value * HUNDRED) / HUNDRED
-    return FieldValues.plain(rounded).replace('.', ',')
-}
-
-private fun String.toDateOrNull(): LocalDate? = runCatching { LocalDate.parse(this) }.getOrNull()
-
 private val DEFAULT_TIME = LocalTime(9, 0)
+
 private const val TIME_CHARS = 5
-private const val HUNDRED = 100.0

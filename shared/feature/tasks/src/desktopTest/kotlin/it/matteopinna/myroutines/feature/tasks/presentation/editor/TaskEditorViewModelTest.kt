@@ -6,10 +6,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
-import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.Place
-import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.database.ledger.TaskDurationLearner
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.data.SqlCustomFieldRepository
@@ -30,7 +27,6 @@ import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.deps_cycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
@@ -50,24 +46,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
-
-private object NoPlaces : PlaceRepository {
-    override fun observeAllPlaces(): Flow<List<Place>> = flowOf(emptyList())
-
-    override fun observePlace(id: String): Flow<Place?> = flowOf(null)
-
-    override fun observeMovements(fromPlaceId: String?, toPlaceId: String?): Flow<List<Movement>> = flowOf(emptyList())
-
-    override fun observeMovement(id: String): Flow<Movement?> = flowOf(null)
-
-    override suspend fun savePlace(place: Place) = error("unused")
-
-    override suspend fun saveMovement(movement: Movement) = error("unused")
-
-    override suspend fun deletePlace(id: String) = error("unused")
-
-    override suspend fun deleteMovement(id: String) = error("unused")
-}
 
 /** Characterization of the task editor as it behaves today. */
 @OptIn(ExperimentalCoroutinesApi::class)
