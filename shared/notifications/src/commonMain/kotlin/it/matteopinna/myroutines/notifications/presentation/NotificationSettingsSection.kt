@@ -28,6 +28,7 @@ import it.matteopinna.myroutines.notifications.resources.settings_default_time
 import it.matteopinna.myroutines.notifications.resources.settings_overdue
 import it.matteopinna.myroutines.notifications.resources.settings_quiet
 import it.matteopinna.myroutines.notifications.resources.settings_reminders
+import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -67,28 +68,20 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
         QuietHoursCard(periods, viewModel, onEdit = { editing = it })
     }
 
-    if (pickingDefault) {
-        TimePickDialog(
-            title = stringResource(Res.string.settings_default_time),
-            initial = timeOfDay(preferences.defaultMinute),
-            onDismiss = { pickingDefault = false },
-            onConfirm = {
-                viewModel.setDefaultMinute(it.minuteOfDay())
-                pickingDefault = false
-            },
-        )
-    }
-    if (pickingOverdue) {
-        TimePickDialog(
-            title = stringResource(Res.string.settings_overdue),
-            initial = timeOfDay(preferences.overdueMinute ?: preferences.defaultMinute),
-            onDismiss = { pickingOverdue = false },
-            onConfirm = {
-                viewModel.setOverdueMinute(it.minuteOfDay())
-                pickingOverdue = false
-            },
-        )
-    }
+    NotificationDialogs(
+        defaultTime = timeOfDay(preferences.defaultMinute).takeIf { pickingDefault },
+        overdueTime = timeOfDay(preferences.overdueMinute ?: preferences.defaultMinute).takeIf { pickingOverdue },
+        onDismissDefault = { pickingDefault = false },
+        onDismissOverdue = { pickingOverdue = false },
+        onDefaultPicked = {
+            viewModel.setDefaultMinute(it.minuteOfDay())
+            pickingDefault = false
+        },
+        onOverduePicked = {
+            viewModel.setOverdueMinute(it.minuteOfDay())
+            pickingOverdue = false
+        },
+    )
     editing?.let { period ->
         QuietPeriodDialog(
             initial = period,
@@ -103,6 +96,34 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
                         editing = null
                     }
                 },
+        )
+    }
+}
+
+/** The time pickers of the default reminders; each one is open while its time is not null. */
+@Composable
+private fun NotificationDialogs(
+    defaultTime: LocalTime?,
+    overdueTime: LocalTime?,
+    onDismissDefault: () -> Unit,
+    onDismissOverdue: () -> Unit,
+    onDefaultPicked: (LocalTime) -> Unit,
+    onOverduePicked: (LocalTime) -> Unit,
+) {
+    if (defaultTime != null) {
+        TimePickDialog(
+            title = stringResource(Res.string.settings_default_time),
+            initial = defaultTime,
+            onDismiss = onDismissDefault,
+            onConfirm = onDefaultPicked,
+        )
+    }
+    if (overdueTime != null) {
+        TimePickDialog(
+            title = stringResource(Res.string.settings_overdue),
+            initial = overdueTime,
+            onDismiss = onDismissOverdue,
+            onConfirm = onOverduePicked,
         )
     }
 }
