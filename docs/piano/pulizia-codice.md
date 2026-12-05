@@ -503,11 +503,9 @@ Per aggiornare il piano dopo qualche settimana, con i comandi usati qui:
 
 [x] (2026-12-05, Claude, blocchi 1-7) Richiesta di Matteo: nessun file oltre le 200 righe. Al 2026-12-05 nessun file Kotlin supera il limite; mantenerlo nelle prossime task.
 
-Rilievi della revisione non corretti, perché cambiano il comportamento e vanno decisi:
+Rilievi della revisione: corretti il 2026-12-05 il segnale in tempo reale di Calendar, la scelta sugli eventi Google in serie e i payload ridotti in coda di sync. Restano:
 
 | Rilievo | Dove | Proposta |
 |---|---|---|
-| Il segnale in tempo reale di Calendar pubblica l'id utente al posto dell'id del dispositivo: il dispositivo reagisce anche al proprio segnale e fa passate di sync in più | `CalendarCoordinator.signalOtherDevices`, `CalendarSyncTriggers` | passare l'id del dispositivo e ignorare i propri segnali |
-| Scegliendo "tutta la serie" o "solo questa" nell'editor di un evento Google, date e regola tornano a quelle di Google e le modifiche già fatte si perdono. I due rami del codice erano identici: verificare se era voluto | `GoogleEventEditorViewModel.setWholeSeries` | decidere se conservare le modifiche |
-| Le righe di `calendar_event`, `google_copy` e `google_copy_device` messe in coda da Google hanno un payload ridotto all'id e, per gli eventi, una versione di payload vecchia. L'invio legge la riga dal database, quindi oggi non si vede | `GoogleEventImportSync`, `CopyLinks`, `CopyPresence` | usare gli stessi payload dei repository |
+| "Questo e i successivi" non esiste per gli eventi Google | editor degli eventi Google, `GooglePush` | spezzare la serie su Google; decide Matteo se serve |
 | `LocalTime.minuteOfDay(): Long` è ancora definita in tre moduli | `calendar`, `routines`, `sync` | usare quella di `core.time` |
