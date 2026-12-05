@@ -1,5 +1,6 @@
 # Stato del progetto
 
+Aggiornato: 2026-12-05 02:09 (Europe/Rome), Cline: P1.5 del piano di pulizia (stringhe italiane in `TaskLinks.kt`), branch `refactor/p1-5-strings-tasklinks`, controlli verdi, commit/push in preparazione.
 Aggiornato: 2026-12-05 01:21 (Europe/Rome), Cline: P1.3 del piano di pulizia (`Hint` in `designsystem.component`), branch `refactor/p1-3-hint`, controlli verdi, commit/push in preparazione.
 Aggiornato: 2026-12-05 01:02 (Europe/Rome), Cline: P1.2 del piano di pulizia (`Boolean.toLong()` in `shared/database`), branch `refactor/p1-2-boolean-tolong`, controlli verdi, commit/push in preparazione.
 Aggiornato: 2026-12-05 00:52 (Europe/Rome), Cline: P1.1 del piano di pulizia (costanti di tempo in `shared/core/time`), branch `refactor/p1-1-costanti-tempo`, controlli verdi, commit/push in preparazione.

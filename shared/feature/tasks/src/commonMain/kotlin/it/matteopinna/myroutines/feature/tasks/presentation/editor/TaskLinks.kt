@@ -41,6 +41,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Project
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditorStrings
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import it.matteopinna.myroutines.feature.tasks.resources.editor_category
@@ -99,7 +100,7 @@ fun <T> LinkPicker(
                 }
                 if (onAdd != null) {
                     DropdownMenuItem(
-                        text = { Text("Nuova categoria…") },
+                        text = { Text(stringResource(TaskEditorStrings.labelNewCategoryAction)) },
                         onClick = {
                             open = false
                             adding = true
@@ -115,7 +116,7 @@ fun <T> LinkPicker(
                 adding = false
                 newName = ""
             },
-            title = { Text("Nuova categoria") },
+            title = { Text(stringResource(TaskEditorStrings.labelNewCategory)) },
             text = {
                 OutlinedTextField(
                     value = newName,
