@@ -22,11 +22,9 @@ import it.matteopinna.myroutines.feature.tasks.data.SyncPayloads
 import it.matteopinna.myroutines.feature.tasks.data.ValidationException
 import it.matteopinna.myroutines.feature.tasks.data.unwrapValidation
 import it.matteopinna.myroutines.feature.tasks.domain.Label
-import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateStore
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import kotlinx.coroutines.flow.Flow
@@ -34,7 +32,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
-import it.matteopinna.myroutines.database.Project as ProjectRow
 
 internal class SqlProjectRepository(
     private val database: MyRoutinesDatabase,
@@ -223,22 +220,3 @@ internal class SqlProjectRepository(
         )
     }
 }
-
-internal const val FIELD_PARENT = "parent"
-
-private fun ProjectRow.toDomain(progress: Progress, tags: List<Label> = emptyList()) =
-    Project(
-        id = id,
-        name = name,
-        objective = objective,
-        notes = notes,
-        state = ProjectState.fromStorage(state),
-        priority = Priority.fromLevel(priority),
-        startDate = start_date?.let(LocalDate::parse),
-        dueDate = due_date?.let(LocalDate::parse),
-        categoryId = category_id,
-        color = color.toInt(),
-        progress = progress,
-        parentId = parent_id,
-        tags = tags,
-    )

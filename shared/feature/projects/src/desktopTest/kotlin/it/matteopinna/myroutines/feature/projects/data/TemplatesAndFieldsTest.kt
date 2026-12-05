@@ -30,7 +30,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.FieldValues
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
-import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectTemplateContent
@@ -42,17 +41,12 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskTemplateContent
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateKind
 import it.matteopinna.myroutines.feature.tasks.domain.Tier
 import it.matteopinna.myroutines.feature.tasks.domain.details
-import it.matteopinna.myroutines.notifications.domain.Reminder
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
-import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DateTimeUnit
@@ -671,18 +665,4 @@ class TemplatesAndFieldsTest {
             ok(templates.delete(templateId))
             assertEquals(emptyList(), templates.observe(TemplateKind.TASK).first())
         }
-}
-
-/** Reminders kept in memory, enough for templates and the occurrence copier. */
-private class MemoryReminders : ReminderRepository {
-    private val specs = MutableStateFlow<Map<ReminderTarget, List<ReminderSpec>>>(emptyMap())
-
-    override fun observeAll(): Flow<List<Reminder>> = flowOf(emptyList())
-
-    override fun observe(target: ReminderTarget): Flow<List<ReminderSpec>> = specs.map { it[target].orEmpty() }
-
-    override suspend fun replace(target: ReminderTarget, specs: List<ReminderSpec>): Outcome<Unit> {
-        this.specs.value += (target to specs)
-        return Outcome.Success(Unit)
-    }
 }
