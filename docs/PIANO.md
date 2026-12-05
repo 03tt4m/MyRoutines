@@ -29,7 +29,7 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 ## Fatti da conoscere prima di lavorare
 
-- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/34.sqm` (Google Tasks, ADR 0016): il database è alla versione 35. Una nuova migrazione si chiama `35.sqm` e porta il database a 36.
+- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/35.sqm` (registro, ADR 0020): il database è alla versione 36. Una nuova migrazione si chiama `36.sqm` e porta il database a 37.
 - Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 8`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
 - Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
@@ -186,4 +186,4 @@ Le istruzioni dei punti chiusi sono nella storia di Git; esiti e controlli in [R
 | B6 (T3) Inbox verso gli altri tipi | [x] (2026-12-04, core in #172, completato da Claude in #173) |
 | T7 Debito tecnico | assorbito in R1 (test) e R3 (divisioni); nessuna parte è su `main` |
 | B2 Google Tasks bidirezionale e attività senza durata (ADR 0016) | [x] (2026-12-05, Claude, #207) |
-| B7 Registro attività più ricco (ADR 0020) | [x] (2026-12-05, Claude, branch `claude/project-thread-qzpdo0`) |
+| B7 Registro attività più ricco (ADR 0020) | [x] (2026-12-05, Claude, #208) |
