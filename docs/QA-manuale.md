@@ -132,6 +132,15 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Stessa sessione fermata su entrambi offline: al riconnettere compare una sola voce nel registro.
 - [ ] Due avvii offline: dopo la sync compare "C'è un altro timer acceso"; prova Fermalo all'ultima azione, Fermalo adesso e Scartalo.
 
+#### Registro più ricco (ADR 0020)
+
+- [ ] Dettagli: quantità con unità, qualità, energia salvati e riletti; correzione che li cambia.
+- [ ] Conta per con due progetti 70/30: tempo dei progetti e suddivisione delle statistiche divisi, totale del giorno invariato; obiettivo collegato a un progetto conta la sua parte.
+- [ ] Somma diversa da 100: Salva disattivato.
+- [ ] Esporta CSV, apri in Excel; reimportato: zero voci nuove. File con righe sbagliate: motivi chiari. Annulla dopo l'importazione.
+- [ ] Android: scelta e salvataggio del file in entrambi i versi.
+- [ ] Due dispositivi con sync: dettagli e parti arrivano sull'altro.
+
 ### 4.9 Routine
 - [ ] Crea con varianti, fasi, passi facoltativi; Avvia Guidata e Lista; Fatto/Salta; Pausa; Termina; Interrompi (tempo nel registro come interrotto); Salta oggi; serie e record.
 - [ ] Step 4b (ADR 0010): routine ogni 2 settimane e ogni 3 giorni da una data, con un'eccezione; controllare che compaiano solo nei giorni giusti in Routine, Oggi, Calendario, Planner e nei promemoria.

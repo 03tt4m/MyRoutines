@@ -10,6 +10,8 @@ import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.timer.domain.Activity
 import it.matteopinna.myroutines.feature.timer.domain.ActivityDraft
 import it.matteopinna.myroutines.feature.timer.domain.ActivityRepository
+import it.matteopinna.myroutines.feature.timer.domain.AttributionOption
+import it.matteopinna.myroutines.feature.timer.domain.AttributionOptions
 import it.matteopinna.myroutines.feature.timer.domain.TaskOption
 import it.matteopinna.myroutines.feature.timer.domain.TaskOptions
 import it.matteopinna.myroutines.feature.timer.resources.Res
@@ -40,12 +42,14 @@ data class ActivityLogUiState(
     val entries: List<Activity>,
     val total: Duration,
     val tasks: List<TaskOption>,
+    val attributionOptions: List<AttributionOption> = emptyList(),
 )
 
 /** The Activity Ledger of one day, with manual entries and corrections. */
 class ActivityLogViewModel(
     private val activities: ActivityRepository,
     taskOptions: TaskOptions,
+    attributionOptions: AttributionOptions,
     private val clock: Clock,
     private val zones: ZoneProvider,
 ) : ViewModel() {
@@ -63,13 +67,14 @@ class ActivityLogViewModel(
         }
 
     val state: StateFlow<ActivityLogUiState?> =
-        combine(entries, taskOptions.observeOpen()) { (date, list), tasks ->
+        combine(entries, taskOptions.observeOpen(), attributionOptions.observe()) { (date, list), tasks, options ->
             ActivityLogUiState(
                 day = date,
                 today = clock.today(timeZone),
                 entries = list,
                 total = list.fold(Duration.ZERO) { sum, entry -> sum + entry.duration },
                 tasks = tasks,
+                attributionOptions = options,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 

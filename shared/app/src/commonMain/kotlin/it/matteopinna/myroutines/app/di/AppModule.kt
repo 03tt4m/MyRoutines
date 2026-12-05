@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
 import it.matteopinna.myroutines.app.settings.HomeSettingsRepository
 import it.matteopinna.myroutines.app.settings.SettingKeys
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
+import it.matteopinna.myroutines.app.settings.backup.LedgerExchangeViewModel
 import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsViewModel
 import it.matteopinna.myroutines.app.settings.trash.TrashViewModel
 import it.matteopinna.myroutines.app.shell.InboxConversionViewModel
@@ -35,6 +36,7 @@ private val appModule =
         viewModelOf(::AppViewModel)
         viewModelOf(::WindowsSettingsViewModel)
         viewModelOf(::BackupViewModel)
+        viewModelOf(::LedgerExchangeViewModel)
         viewModelOf(::DiagnosticsViewModel)
         viewModelOf(::TrashViewModel)
         viewModelOf(::InboxConversionViewModel)

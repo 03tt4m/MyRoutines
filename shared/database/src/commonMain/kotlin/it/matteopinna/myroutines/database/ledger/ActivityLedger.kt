@@ -1,12 +1,11 @@
 package it.matteopinna.myroutines.database.ledger
 
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.database.Activity_entry
+import it.matteopinna.myroutines.core.ledger.Attribution
+import it.matteopinna.myroutines.core.ledger.EntryDetails
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -27,6 +26,7 @@ data class LedgerEntry(
     val interruptions: Int = 0,
     /** Logged for a goal directly, as from a goal block (step 9d). */
     val goalId: String? = null,
+    val details: EntryDetails = EntryDetails(),
     /**
      * A fixed id, device and creation time, for entries two devices may write for the same thing
      * (a timer session, ADR 0009): the same values on both sides make sync see one row, not a conflict.
@@ -70,8 +70,53 @@ class ActivityLedger(
             routine_id = entry.routineId,
             goal_id = entry.goalId,
         )
+        writeDetails(id, entry.details)
         record(id)
         return id
+    }
+
+    /** Sets the optional details of an entry; call [record] after it, in the same transaction. */
+    fun writeDetails(id: String, details: EntryDetails) {
+        database.activityEntryQueries.setDetails(
+            quantity = details.quantity,
+            quantityUnit = details.quantityUnit?.trim()?.ifEmpty { null },
+            quality = details.quality?.toLong(),
+            energy = details.energy?.toLong(),
+            id = id,
+        )
+    }
+
+    /**
+     * Replaces what an entry counts for (ADR 0020); rows no longer there are removed. Call it inside the
+     * transaction of the change.
+     */
+    fun setAttributions(activityId: String, list: List<Attribution>) {
+        val queries = database.activityAttributionQueries
+        val now = clock.now().toEpochMilliseconds()
+        val wanted = list.associateBy { it.rowId(activityId) }
+        val stale = queries.selectForActivity(activityId).executeAsList().filter { it.id !in wanted }
+        stale.forEach {
+            queries.update(it.weight, now, now, it.id)
+            recordAttribution(it.id)
+        }
+        wanted.forEach { (id, attribution) ->
+            val row = queries.selectById(id).executeAsOneOrNull()
+            val weight = attribution.weight.toLong()
+            if (row == null) {
+                queries.insert(id, activityId, attribution.type.name, attribution.targetId, weight, now, now)
+            } else if (row.deleted_at != null || row.weight != weight) {
+                queries.update(weight, now, null, id)
+            } else {
+                return@forEach
+            }
+            recordAttribution(id)
+        }
+    }
+
+    private fun recordAttribution(id: String) {
+        val row = database.activityAttributionQueries.selectById(id).executeAsOne()
+        val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
+        outbox.record(ATTRIBUTION, row.id, row.version, operation, "", 1L)
     }
 
     /**
@@ -111,63 +156,14 @@ class ActivityLedger(
     /** Queues the current state of an entry for sync, after any change to it. */
     fun record(id: String) {
         val row = database.activityEntryQueries.selectById(id).executeAsOne()
-        outbox.record(ENTITY, row.id, row.version, SyncOperation.UPSERT, payload(row), PAYLOAD_VERSION)
+        outbox.record(ENTITY, row.id, row.version, SyncOperation.UPSERT, activityPayload(row), PAYLOAD_VERSION)
     }
-
-    private fun payload(row: Activity_entry): String =
-        json.encodeToString(
-            ActivityPayload(
-                id = row.id,
-                source = row.source,
-                title = row.title,
-                taskId = row.task_id,
-                sessionId = row.session_id,
-                startedAt = row.started_at,
-                endedAt = row.ended_at,
-                durationMs = row.duration_ms,
-                pauseMs = row.pause_ms,
-                outcome = row.outcome,
-                notes = row.notes,
-                deviceId = row.device_id,
-                createdAt = row.created_at,
-                updatedAt = row.updated_at,
-                deletedAt = row.deleted_at,
-                version = row.version,
-                interruptions = row.interruptions,
-                routineId = row.routine_id,
-                goalId = row.goal_id,
-            ),
-        )
 
     companion object {
         const val ENTITY = "activity_entry"
+        const val ATTRIBUTION = "activity_attribution"
 
-        /** 3 adds routineId, 4 goalId. */
-        const val PAYLOAD_VERSION = 4L
-
-        private val json = Json { encodeDefaults = true }
+        /** 3 adds routineId, 4 goalId, 5 quantity, unit, quality and energy (ADR 0020). */
+        const val PAYLOAD_VERSION = 5L
     }
 }
-
-@Serializable
-private data class ActivityPayload(
-    val id: String,
-    val source: String,
-    val title: String,
-    val taskId: String?,
-    val sessionId: String?,
-    val startedAt: Long,
-    val endedAt: Long,
-    val durationMs: Long,
-    val pauseMs: Long,
-    val outcome: String,
-    val notes: String,
-    val deviceId: String,
-    val createdAt: Long,
-    val updatedAt: Long,
-    val deletedAt: Long?,
-    val version: Long,
-    val interruptions: Long,
-    val routineId: String?,
-    val goalId: String?,
-)

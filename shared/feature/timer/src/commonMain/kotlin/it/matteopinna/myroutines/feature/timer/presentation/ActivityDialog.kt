@@ -24,15 +24,18 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.Activity
 import it.matteopinna.myroutines.feature.timer.domain.ActivityDraft
 import it.matteopinna.myroutines.feature.timer.domain.ActivityOutcome
+import it.matteopinna.myroutines.feature.timer.domain.AttributionOption
 import it.matteopinna.myroutines.feature.timer.domain.TaskOption
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.cancel
 import it.matteopinna.myroutines.feature.timer.resources.delete
 import it.matteopinna.myroutines.feature.timer.resources.dialog_edit
 import it.matteopinna.myroutines.feature.timer.resources.dialog_new
+import it.matteopinna.myroutines.feature.timer.resources.error_details
 import it.matteopinna.myroutines.feature.timer.resources.error_end_before_start
 import it.matteopinna.myroutines.feature.timer.resources.error_pause_too_long
 import it.matteopinna.myroutines.feature.timer.resources.error_title
+import it.matteopinna.myroutines.feature.timer.resources.error_weights
 import it.matteopinna.myroutines.feature.timer.resources.field_duration
 import it.matteopinna.myroutines.feature.timer.resources.field_end
 import it.matteopinna.myroutines.feature.timer.resources.field_notes
@@ -61,6 +64,7 @@ internal fun ActivityDialog(
     day: LocalDate,
     isToday: Boolean,
     tasks: List<TaskOption>,
+    attributionOptions: List<AttributionOption>,
     now: Instant,
     onDismiss: () -> Unit,
     onSave: (ActivityDraft, String?) -> Unit,
@@ -78,16 +82,20 @@ internal fun ActivityDialog(
     var outcome by remember { mutableStateOf(initial?.outcome ?: ActivityOutcome.COMPLETED) }
     var notes by remember { mutableStateOf(initial?.notes.orEmpty()) }
     var reason by remember { mutableStateOf("") }
+    val extras = remember { ActivityExtrasForm(initial) }
 
     val pause: Duration =
         if (pauseEdited || initial == null) (pauseText.toIntOrNull() ?: 0).minutes else initial.pause
-    val draft = ActivityDraft(title, taskId, startedAt, endedAt, pause, outcome, notes)
+    val draft =
+        ActivityDraft(title, taskId, startedAt, endedAt, pause, outcome, notes, extras.details, extras.attributions)
     val error = draft.validate()
     val errorText =
         when (error?.field) {
             null -> null
             "title" -> stringResource(Res.string.error_title)
             "endedAt" -> stringResource(Res.string.error_end_before_start)
+            "details" -> stringResource(Res.string.error_details)
+            "attributions" -> stringResource(Res.string.error_weights)
             else -> stringResource(Res.string.error_pause_too_long)
         }
 
@@ -136,18 +144,7 @@ internal fun ActivityDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text(
-                    errorText ?: stringResource(Res.string.field_duration, durationText(draft.duration)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color =
-                        if (errorText !=
-                            null
-                        ) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                )
+                DurationLine(errorText, draft.duration)
                 OutcomeSelector(outcome, onSelected = { outcome = it })
                 OutlinedTextField(
                     value = notes,
@@ -156,6 +153,7 @@ internal fun ActivityDialog(
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                ActivityDetailsFields(extras, attributionOptions)
                 if (initial != null) {
                     OutlinedTextField(
                         value = reason,
@@ -182,5 +180,16 @@ internal fun ActivityDialog(
                 TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
             }
         },
+    )
+}
+
+/** The duration, or what is wrong with the draft. */
+@Composable
+private fun DurationLine(errorText: String?, duration: Duration) {
+    val colors = MaterialTheme.colorScheme
+    Text(
+        errorText ?: stringResource(Res.string.field_duration, durationText(duration)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (errorText != null) colors.error else colors.onSurfaceVariant,
     )
 }

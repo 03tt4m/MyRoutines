@@ -205,7 +205,7 @@ UPDATE task SET parent_id = :parentId, updated_at = :updatedAt, version = versio
 selectForReview:
 SELECT t.id, t.title, t.state, t.estimate_minutes, t.planned_date, t.due_date, t.completed_at, t.tier,
     t.estimate_min_minutes, t.estimate_max_minutes,
-    (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_entry a WHERE a.task_id = t.id AND a.deleted_at IS NULL)
+    (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_share a WHERE a.task_id = t.id)
         AS tracked_ms,
     CASE WHEN EXISTS (
         SELECT 1 FROM calendar_event e

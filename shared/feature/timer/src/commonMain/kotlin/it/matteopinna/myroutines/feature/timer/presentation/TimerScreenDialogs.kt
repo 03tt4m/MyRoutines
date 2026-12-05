@@ -51,6 +51,7 @@ internal fun ActivityEditingDialog(
             day = log.day,
             isToday = log.day == log.today,
             tasks = log.tasks,
+            attributionOptions = log.attributionOptions,
             now = timerViewModel.now(),
             onDismiss = { onDone() },
             onSave = { draft, reason ->

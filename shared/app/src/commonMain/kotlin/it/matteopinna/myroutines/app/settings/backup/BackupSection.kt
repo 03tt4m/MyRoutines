@@ -108,6 +108,7 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
             }
         }
         DriveBackupSection(onRestore = viewModel::restoreFrom)
+        LedgerExchangeSection()
 
         SectionHeader(stringResource(Res.string.backup_csv))
         SectionCard {

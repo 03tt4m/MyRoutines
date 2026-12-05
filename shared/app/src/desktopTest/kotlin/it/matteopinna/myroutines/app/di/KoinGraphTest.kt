@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
+import it.matteopinna.myroutines.app.settings.backup.LedgerExchangeViewModel
 import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsViewModel
 import it.matteopinna.myroutines.app.shell.InboxConversionViewModel
 import it.matteopinna.myroutines.core.logging.DiagnosticLog
@@ -139,6 +140,7 @@ class KoinGraphTest {
                 CalendarCoordinator::class,
                 AppViewModel::class,
                 BackupViewModel::class,
+                LedgerExchangeViewModel::class,
                 DiagnosticsViewModel::class,
                 InboxConversionViewModel::class,
                 TodayViewModel::class,

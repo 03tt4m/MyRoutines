@@ -7,10 +7,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
-import it.matteopinna.myroutines.database.Activity_entry
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
-import it.matteopinna.myroutines.database.SelectBetween
-import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.timer.domain.Activity
@@ -19,9 +16,8 @@ import it.matteopinna.myroutines.feature.timer.domain.ActivityOutcome
 import it.matteopinna.myroutines.feature.timer.domain.ActivityRepository
 import it.matteopinna.myroutines.feature.timer.domain.ActivitySource
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 internal class SqlActivityRepository(
@@ -33,14 +29,23 @@ internal class SqlActivityRepository(
     private val dispatchers: AppDispatchers,
 ) : ActivityRepository {
     private val entries = database.activityEntryQueries
-    private val corrections = database.activityCorrectionQueries
+    private val attributions = database.activityAttributionQueries
+    private val history = CorrectionHistory(database, outbox, ids)
 
     override fun observeBetween(from: Instant, to: Instant): Flow<List<Activity>> =
-        entries
-            .selectBetween(from.toEpochMilliseconds(), to.toEpochMilliseconds())
-            .asFlow()
-            .mapToList(dispatchers.io)
-            .map { rows -> rows.map { it.toDomain() } }
+        combine(
+            entries
+                .selectBetween(from.toEpochMilliseconds(), to.toEpochMilliseconds())
+                .asFlow()
+                .mapToList(dispatchers.io),
+            attributions
+                .selectBetween(from.toEpochMilliseconds(), to.toEpochMilliseconds())
+                .asFlow()
+                .mapToList(dispatchers.io),
+        ) { rows, links ->
+            val byEntry = links.groupBy { it.activity_id }
+            rows.map { it.toDomain(byEntry[it.id].orEmpty()) }
+        }
 
     override suspend fun add(draft: ActivityDraft): Outcome<String> {
         draft.validate()?.let { return Outcome.Failure(it) }
@@ -59,33 +64,7 @@ internal class SqlActivityRepository(
                             current.ended_at != draft.endedAt.toEpochMilliseconds() ||
                             current.duration_ms != draft.duration.inWholeMilliseconds ||
                             current.outcome != draft.outcome.name
-                    if (timesChanged) {
-                        val correctionId = ids.newId()
-                        corrections.insert(
-                            id = correctionId,
-                            activity_id = id,
-                            old_started_at = current.started_at,
-                            old_ended_at = current.ended_at,
-                            old_duration_ms = current.duration_ms,
-                            old_outcome = current.outcome,
-                            new_started_at = draft.startedAt.toEpochMilliseconds(),
-                            new_ended_at = draft.endedAt.toEpochMilliseconds(),
-                            new_duration_ms = draft.duration.inWholeMilliseconds,
-                            new_outcome = draft.outcome.name,
-                            reason = reason?.trim()?.ifBlank { null },
-                            corrected_at = now,
-                            device_id = outbox.deviceId(),
-                        )
-                        val row = corrections.selectForActivity(id).executeAsList().first { it.id == correctionId }
-                        outbox.record(
-                            TimerPayloads.ACTIVITY_CORRECTION,
-                            row.id,
-                            1,
-                            SyncOperation.UPSERT,
-                            TimerPayloads.correction(row),
-                            TimerPayloads.VERSION,
-                        )
-                    }
+                    if (timesChanged) history.record(current, draft, reason, now)
                     entries.update(
                         title = draft.title.trim(),
                         taskId = draft.taskId,
@@ -98,6 +77,7 @@ internal class SqlActivityRepository(
                         updatedAt = now,
                         id = id,
                     )
+                    ledger.rewriteExtras(id, draft)
                     ledger.recordActivity(id)
                     true
                 }
@@ -119,11 +99,10 @@ internal class SqlActivityRepository(
         }
 
     override fun observe(id: String): Flow<Activity?> =
-        entries
-            .selectById(id)
-            .asFlow()
-            .mapToOneOrNull(dispatchers.io)
-            .map { row -> row?.takeIf { it.deleted_at == null }?.toDomain() }
+        combine(
+            entries.selectById(id).asFlow().mapToOneOrNull(dispatchers.io),
+            attributions.selectForActivity(id).asFlow().mapToList(dispatchers.io),
+        ) { row, links -> row?.takeIf { it.deleted_at == null }?.toDomain(links) }
 
     override suspend fun annotate(id: String, outcome: ActivityOutcome, notes: String): Outcome<Unit> =
         database.write(dispatchers) {
@@ -139,35 +118,3 @@ internal class SqlActivityRepository(
 
     private fun notFound(id: String) = Outcome.Failure(AppError.NotFound("activity", id))
 }
-
-private fun SelectBetween.toDomain() =
-    Activity(
-        id = id,
-        source = ActivitySource.fromStorage(source),
-        title = title,
-        taskId = task_id,
-        startedAt = Instant.fromEpochMilliseconds(started_at),
-        endedAt = Instant.fromEpochMilliseconds(ended_at),
-        duration = duration_ms.milliseconds,
-        pause = pause_ms.milliseconds,
-        outcome = ActivityOutcome.fromStorage(outcome),
-        notes = notes,
-        corrected = corrections > 0,
-        interruptions = interruptions.toInt(),
-    )
-
-private fun Activity_entry.toDomain() =
-    Activity(
-        id = id,
-        source = ActivitySource.fromStorage(source),
-        title = title,
-        taskId = task_id,
-        startedAt = Instant.fromEpochMilliseconds(started_at),
-        endedAt = Instant.fromEpochMilliseconds(ended_at),
-        duration = duration_ms.milliseconds,
-        pause = pause_ms.milliseconds,
-        outcome = ActivityOutcome.fromStorage(outcome),
-        notes = notes,
-        corrected = false,
-        interruptions = interruptions.toInt(),
-    )

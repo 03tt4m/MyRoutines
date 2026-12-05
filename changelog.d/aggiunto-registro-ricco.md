@@ -1,0 +1,2 @@
+- Registro delle attività più ricco: quantità, qualità, energia e Conta per (una sessione divisa in percentuale tra attività, progetti, routine e obiettivi, senza contare il tempo due volte).
+- Esportazione e importazione del registro in CSV e JSON, con anteprima, doppioni saltati e annullamento (Impostazioni > Backup e esportazione).
