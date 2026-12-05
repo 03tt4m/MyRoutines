@@ -7,7 +7,6 @@ import it.matteopinna.myroutines.designsystem.component.Selection
 import it.matteopinna.myroutines.feature.tasks.domain.BatchPreview
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
-import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldGrouping
 import it.matteopinna.myroutines.feature.tasks.domain.DIFFICULTY_RANGE
 import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
 import it.matteopinna.myroutines.feature.tasks.domain.Label
@@ -23,7 +22,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.TimelineWindow
 import it.matteopinna.myroutines.feature.tasks.domain.buildTimeline
 import it.matteopinna.myroutines.feature.tasks.domain.groupTasksBy
 import it.matteopinna.myroutines.feature.tasks.domain.matching
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
@@ -80,54 +78,13 @@ internal fun buildTasksState(
     today: LocalDate,
 ): TasksUiState {
     val (tasks, all, tags) = data
-    val (fields, storedValues, links) = custom
     val (controls, saved, position) = chosen
     val (picked, pending, grouping, storedCustomFieldGroupingId, layout) = display
     val (current, shownView, chosenFit, chosenCustomFilters, chosenSchedule) = controls
     val open = all.filter { it.state.isOpen }
-    val valuesByTask = withCalculatedValues(fields, storedValues)
-    val customFieldChoices = taskCustomFieldChoices(fields, valuesByTask, links)
-    val customFieldGroupingId =
-        storedCustomFieldGroupingId
-            ?.takeIf { id -> customFieldChoices.any { it.field.id == id } }
-            .takeIf { grouping == TaskGrouping.CUSTOM_FIELD }
-    val effectiveGrouping =
-        if (grouping == TaskGrouping.CUSTOM_FIELD && customFieldGroupingId == null) {
-            TaskGrouping.DATE
-        } else {
-            grouping
-        }
-    val customFieldGrouping =
-        customFieldGroupingId?.let { fieldId ->
-            val choices = customFieldChoices.first { it.field.id == fieldId }
-            CustomFieldGrouping(
-                fieldId = fieldId,
-                valuesByTask =
-                    valuesByTask
-                        .mapNotNull { (taskId, values) ->
-                            values[fieldId]?.let { taskId to it }
-                        }.toMap(),
-                valueOrder = choices.options.map { it.value },
-            )
-        }
-    val availableCustomValues =
-        customFieldChoices.associate { choices ->
-            choices.field.id to choices.options.mapTo(mutableSetOf()) { it.value }
-        }
-    val validCustomFilters = chosenCustomFilters.validFor(availableCustomValues)
-    // A filter on something deleted meanwhile shows everything again.
-    val valid =
-        when (current) {
-            is TaskFilter.ByProject -> current.takeIf { f -> all.any { it.id == f.id } }
-            is TaskFilter.ByTag -> current.takeIf { f -> tags.any { it.id == f.id } }
-            null -> null
-        }
-    val shown =
-        when (valid) {
-            is TaskFilter.ByProject -> tasks.filter { it.projectId == valid.id }
-            is TaskFilter.ByTag -> tasks.filter { task -> task.tags.any { it.id == valid.id } }
-            null -> tasks
-        }
+    val fields = customFieldState(custom, grouping, storedCustomFieldGroupingId, chosenCustomFilters)
+    val valid = current.stillExisting(all, tags)
+    val shown = tasks.matching(valid)
     val validFit = chosenFit.validFor(tasks)
     val validSchedule = chosenSchedule.validFor(tasks, today)
     val groups =
@@ -136,12 +93,12 @@ internal fun buildTasksState(
                 shownView.includes(it) &&
                     validFit.includes(it) &&
                     validSchedule.includes(it, today) &&
-                    validCustomFilters.includes(valuesByTask[it.id].orEmpty())
+                    fields.filters.includes(fields.valuesByTask[it.id].orEmpty())
             },
             today,
-            effectiveGrouping,
+            fields.effectiveGrouping,
             all.map { it.id },
-            customFieldGrouping,
+            fields.grouping,
         )
     val visible = groups.flatMapTo(mutableSetOf()) { group -> group.tasks.map { it.id } }
     val setup =
@@ -149,9 +106,9 @@ internal fun buildTasksState(
             valid,
             shownView,
             validFit,
-            validCustomFilters,
-            effectiveGrouping,
-            customFieldGroupingId,
+            fields.filters,
+            fields.effectiveGrouping,
+            fields.groupingId,
             layout,
             validSchedule,
         )
@@ -160,7 +117,7 @@ internal fun buildTasksState(
         groups = groups,
         projects = open,
         projectNames = all.associateBy { it.id },
-        grouping = effectiveGrouping,
+        grouping = fields.effectiveGrouping,
         layout = layout,
         tags = tags,
         filter = valid,
@@ -172,9 +129,9 @@ internal fun buildTasksState(
         hasOpportunistic = tasks.any { it.opportunistic },
         hasNotStarted = tasks.any { it.hasNotStarted(today) },
         difficulties = DIFFICULTY_RANGE.filter { value -> tasks.any { it.difficulty == value } },
-        customFieldChoices = customFieldChoices,
-        customFieldFilters = validCustomFilters,
-        customFieldGroupingId = customFieldGroupingId,
+        customFieldChoices = fields.choices,
+        customFieldFilters = fields.filters,
+        customFieldGroupingId = fields.groupingId,
         hasTasks = tasks.isNotEmpty(),
         // Tasks that left the list (deleted, filtered out) leave the selection too.
         selection = picked.retainOnly(visible),

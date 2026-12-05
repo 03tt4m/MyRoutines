@@ -48,7 +48,6 @@
     <ID>LongMethod:ActiveTimerCard.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ActiveTimerCard</ID>
     <ID>LongMethod:AdvancedFields.kt:@Composable internal fun EstimateBlock</ID>
     <ID>LongMethod:CommandPalette.kt:@Composable fun CommandPalette</ID>
-    <ID>LongMethod:DependencyEditor.kt:@Composable internal fun DependenciesSection</ID>
     <ID>LongMethod:EntryCard.kt:@Composable internal fun EntryCard</ID>
     <ID>LongMethod:EventEditor.kt:@Composable internal fun EventEditor</ID>
     <ID>LongMethod:FieldDialog.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun FieldDialog</ID>
@@ -64,7 +63,6 @@
     <ID>LongMethod:SettingsHub.kt:@Composable internal fun SettingsHub</ID>
     <ID>LongMethod:StandaloneChecklistDetailScreen.kt:@Composable fun StandaloneChecklistDetailScreen</ID>
     <ID>LongMethod:StandaloneChecklistScreen.kt:@Composable fun StandaloneChecklistScreen</ID>
-    <ID>LongMethod:TasksStateBuilder.kt:internal fun buildTasksState: TasksUiState</ID>
     <ID>LongMethod:TimedItem.kt:@Composable internal fun TimedItem</ID>
     <ID>LongMethod:TimelineBarRow.kt:@Composable internal fun BarRow</ID>
     <ID>LongMethod:TodayScreen.kt:@Composable fun TodayScreen</ID>
