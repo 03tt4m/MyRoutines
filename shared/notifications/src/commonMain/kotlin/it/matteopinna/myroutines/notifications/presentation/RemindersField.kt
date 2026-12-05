@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.notifications.data.ReminderPreferences
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
@@ -77,7 +78,7 @@ fun RemindersField(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!preferences.enabled && reminders.isNotEmpty()) {
-            Hint(stringResource(Res.string.reminders_disabled))
+            Hint(stringResource(Res.string.reminders_disabled), modifier = Modifier.padding(vertical = 4.dp))
         }
         reminders.forEach { spec ->
             ReminderRow(
@@ -97,6 +98,7 @@ fun RemindersField(
                         Res.string.reminder_hint_task
                     },
                 ),
+                modifier = Modifier.padding(vertical = 4.dp),
             )
         } else {
             TextButton(onClick = { adding = true }) {
@@ -172,14 +174,4 @@ private fun ReminderRow(label: String, important: Boolean, onRemove: () -> Unit)
             Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.reminder_remove))
         }
     }
-}
-
-@Composable
-private fun Hint(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(vertical = 4.dp),
-    )
 }
