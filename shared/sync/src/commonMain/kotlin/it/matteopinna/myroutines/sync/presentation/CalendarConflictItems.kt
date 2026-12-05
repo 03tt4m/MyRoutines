@@ -30,7 +30,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun CalendarConflictItem(
     conflict: CalendarConflict,
-    importedConflicts: List<GoogleImportConflict>,
     viewModel: CalendarAccountViewModel,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
@@ -50,7 +49,6 @@ internal fun CalendarConflictItem(
                 Text(stringResource(Res.string.calendar_discard))
             }
         }
-        if (importedConflicts.isNotEmpty()) ImportedConflictsBlock(importedConflicts, viewModel)
     }
 }
 

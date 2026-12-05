@@ -68,9 +68,11 @@ fun CalendarSection(modifier: Modifier = Modifier) {
             Title(stringResource(Res.string.calendar_conflicts))
             SectionCard {
                 Hint(stringResource(Res.string.calendar_conflicts_hint))
-                conflicts.forEach { conflict -> CalendarConflictItem(conflict, importedConflicts, viewModel) }
+                conflicts.forEach { conflict -> CalendarConflictItem(conflict, viewModel) }
             }
         }
+
+        if (importedConflicts.isNotEmpty()) ImportedConflictsBlock(importedConflicts, viewModel)
     }
 
     if (confirmDisconnect) {
