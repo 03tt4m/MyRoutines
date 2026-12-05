@@ -380,5 +380,8 @@ Mai provato su Windows reale.
 
 ## 16. Chiusura
 
+- [ ] Dopo la divisione delle schermate (P3 e P5, A e W): editor routine (intestazione, schede, passi, elimina, duplica); dialog nuova e modifica attività del timer; editor di un evento Google (salva, elimina, domande su serie, conflitti e invitati, cambio calendario); navigazione tra tutte le sezioni, apertura da notifica, cattura rapida, ricerca, scorciatoie, conversione dall'Inbox, Focus; dialog nuovo modello di attività e di progetto; editor attività (ripetizione, checklist, dipendenze, categoria nuova); righe dell'elenco attività; raggruppamento e filtri per campo personalizzato; Planner largo e stretto.
+- [ ] Rotazione dello schermo (A) con dialog dei modelli, cattura rapida e ricerca aperti: i valori restano.
+
 - [ ] Annota l'esito in questa checklist e riassumilo in `docs/REGISTRO_ATTIVITA.md`; `docs/STATO.md` resta allineato a `main`.
 - [ ] Problemi trovati → apri una task con perimetro e criteri (non fix in blocco).

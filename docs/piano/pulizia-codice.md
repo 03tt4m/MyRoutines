@@ -246,6 +246,7 @@ Esito: `SqlTaskOptions` sta in `feature/timer`, il suo test è lì. `SqlDependen
 **Stato al 2026-12-05:** la divisione dei file lunghi (§9) ha spezzato molti composable, ma l'obiettivo di questa parte (funzioni sotto le 80 righe) non è raggiunto: un conteggio con script trova 52 funzioni di produzione oltre 80 righe. Le task restano aperte; ricontrolla nomi dei file e righe prima di farne una.
 
 **Chiusura del 2026-12-05 (Claude, approvata da Matteo).** P3.4, P3.5, P3.7-P3.10, P3.12 e P3.13 sono chiuse senza modifiche (P3.2, chiusa allo stesso modo, è stata poi completata su richiesta di Matteo): per effetto della divisione dei file le funzioni non superano la soglia di detekt (80 righe). `ProjectEditor` e `TimerScreen` superano le 80 righe solo contando anche la firma. In P3.3 il corpo del dialog non è diventato un unico `ReminderFormBody`, che avrebbe avuto 16 parametri: i blocchi stanno in `ReminderFormFields.kt`. Restano P3.6, P3.11, P3.14, P3.15, P3.16 e le altre funzioni con rilievo `LongMethod` in `config/detekt/baseline.xml`.
+**Fine di P3 e P5 (2026-12-05, Claude).** Fatte P3.6, P3.11, P3.14-P3.16, P5.4 e P5.6; i file nuovi stanno accanto a quelli divisi e `TemplatesManager`, `TasksScreen` e `TaskBoard` erano già sotto soglia. Dove i parametri sarebbero stati troppi lo stato è raccolto in una classe (`ShellState`, `GoogleEditorQuestions`, `TaskTemplateForm`, `ProjectTemplateForm`). Restano le altre funzioni con rilievo `LongMethod` e `CyclomaticComplexMethod` in `config/detekt/baseline.xml`.
 
 **Ricetta unica per tutte le task di questa parte.** Una task = una funzione `@Composable`.
 
@@ -268,17 +269,17 @@ Ordine: dal più semplice al più delicato.
 | P3.3 [x] (2026-12-05, Claude, branch `claude/project-thread-kfkyn5`) | `AddReminderDialog`, `shared/notifications/.../AddReminderDialog.kt` (~63) | 143 | corpo del dialog (~89) in `ReminderFormBody`; selettore di unità e di anchor in composable propri; `TimePickDialog` (~194) resta |
 | P3.4 [x] (2026-12-05, Claude, chiusa senza modifiche) | `SyncSection`, `shared/sync/.../presentation/SyncSection.kt` (~116) | 182 | blocchi: account, dispositivi, solo Wi-Fi, conflitti, dialog (`confirmSignOut`, `deviceToRemove`, `linkCalendar`): un composable per blocco |
 | P3.5 [x] (2026-12-05, Claude, chiusa senza modifiche) | `CalendarSection`, `shared/sync/.../presentation/CalendarSection.kt` (~103) | 144 | card di collegamento (~121), elenco calendari (~161), conflitti (~170), dialog di disconnessione (~225) |
-| P3.6 | `RoutineEditor`, `shared/feature/routines/.../presentation/RoutineEditor.kt` (~96) | 131 | ogni `EditorCard` (~146, 156, 165, 170, 174) in un composable; intestazione e titolo (~114-145) in `EditorHeader` |
+| P3.6 [x] (2026-12-05, Claude) | `RoutineEditor`, `shared/feature/routines/.../presentation/RoutineEditor.kt` (~96) | 131 | ogni `EditorCard` (~146, 156, 165, 170, 174) in un composable; intestazione e titolo (~114-145) in `EditorHeader` |
 | P3.7 [x] (2026-12-05, Claude, chiusa senza modifiche) | `ProjectEditor`, `shared/feature/projects/.../presentation/ProjectEditor.kt` (~94) | 196 | sezioni per `ProjectSection`: un composable per sezione; i dialog (bypass, completamento padre, motivo, eliminazione, salva come modello) in `ProjectEditorDialogs` |
 | P3.8 [x] (2026-12-05, Claude, chiusa senza modifiche) | `GoalDetail`, `shared/feature/goals/.../presentation/GoalDetail.kt` (~85) | 204 | gli stati raccolti (~92-97) restano; intestazione, `ProgressCard`, sezioni e `DetailDialog` (~99) in composable propri |
 | P3.9 [x] (2026-12-05, Claude, chiusa senza modifiche) | `ProjectCalendarPanel`, `shared/feature/projects/.../presentation/ProjectCalendarPanel.kt` (~95) | 167 | navigazione del mese (~122-146), griglia (~148-170), elenco del giorno (~177), dialog di aggiunta evento |
 | P3.10 [x] (2026-12-05, Claude, chiusa senza modifiche) | `RecurrenceFields`, `shared/feature/calendar/.../presentation/EventRecurrenceFields.kt` (~75) | 171 | frequenza (~83), intervallo (~102), giorni della settimana (~118), ordinale mensile (~130), posizione (~162), fine ripetizione |
-| P3.11 | `ActivityDialog`, `shared/feature/timer/.../presentation/ActivityDialog.kt` (~98) | 128 | campi del modulo e gestione dell'errore (~126): `ActivityFormFields`, `ActivityErrorText`. Gli stati `remember` (~111-119) restano nella funzione di ingresso |
+| P3.11 [x] (2026-12-05, Claude) | `ActivityDialog`, `shared/feature/timer/.../presentation/ActivityDialog.kt` (~98) | 128 | campi del modulo e gestione dell'errore (~126): `ActivityFormFields`, `ActivityErrorText`. Gli stati `remember` (~111-119) restano nella funzione di ingresso |
 | P3.12 [x] (2026-12-05, Claude, chiusa senza modifiche) | `FocusView`, `shared/feature/timer/.../presentation/FocusView.kt` (~67) | 147 | i rami del `when` (~84) in un composable ciascuno; `notes` (~91) resta nella funzione di ingresso |
 | P3.13 [x] (2026-12-05, Claude, chiusa senza modifiche) | `TimerScreen`, `shared/feature/timer/.../presentation/TimerScreen.kt` (~66) | 173 | i `LaunchedEffect` (~88-109) **restano** nella funzione di ingresso con lo stesso ordine; estrai solo il contenuto dell'albero UI e i dialog (`Editing`, `PresetEditing`) |
-| P3.14 | `GoogleEventEditor`, `shared/feature/calendar/.../presentation/GoogleEventEditor.kt` (~101) | 129 | intestazione (~137), blocco "solo nuovo evento" (~163), invitati (`GuestAction`), dialog di conferma |
-| P3.15 | `DestinationContent`, `shared/app/.../shell/DestinationContent.kt` (~43) | 164 | un solo `when (destination)` (~70): un composable privato per ogni ramo che superi 15 righe; i rami corti restano |
-| P3.16 | `AppShell`, `shared/app/.../shell/AppShell.kt` (~48) | 141 | gli stati `pending*` (~59-64) e i `LaunchedEffect` **restano** nella funzione di ingresso; estrai barra, overlay (cattura, ricerca, scorciatoie) e gestione dei collegamenti. Da fare per ultima: richiede anche `KoinGraphTest` (V2) |
+| P3.14 [x] (2026-12-05, Claude) | `GoogleEventEditor`, `shared/feature/calendar/.../presentation/GoogleEventEditor.kt` (~101) | 129 | intestazione (~137), blocco "solo nuovo evento" (~163), invitati (`GuestAction`), dialog di conferma |
+| P3.15 [x] (2026-12-05, Claude) | `DestinationContent`, `shared/app/.../shell/DestinationContent.kt` (~43) | 164 | un solo `when (destination)` (~70): un composable privato per ogni ramo che superi 15 righe; i rami corti restano |
+| P3.16 [x] (2026-12-05, Claude) | `AppShell`, `shared/app/.../shell/AppShell.kt` (~48) | 141 | gli stati `pending*` (~59-64) e i `LaunchedEffect` **restano** nella funzione di ingresso; estrai barra, overlay (cattura, ricerca, scorciatoie) e gestione dei collegamenti. Da fare per ultima: richiede anche `KoinGraphTest` (V2) |
 
 ---
 
@@ -327,9 +328,9 @@ B5 è su `main` dal 2026-12-05: si può cominciare dopo P1-P4. Prima rileggi i f
 | P5.1 [x] fatta con P1.5 | `TaskLinks.kt`, stringhe | come P1.5 |
 | P5.2 [x] fatta | `Hint` in `DependencyEditor.kt` e `TemplatesManager.kt` | come P1.3, usando `designsystem.component.Hint` |
 | P5.3 [x] fatta per `Boolean.toLong`; `now()` non si tocca (P6) | `Boolean.toLong` e `now()` in `SqlTaskRepository.kt` | come P1.2: `import ...database.toLong` e tolta la copia privata |
-| P5.4 | `TemplatesManager` (254-390), `TaskTemplateDialog` (169 righe), `ProjectTemplateDialog` (110) | ricetta di P3; sono in `feature/tasks/presentation/templates/` |
+| P5.4 [x] (2026-12-05, Claude) | `TemplatesManager` (254-390), `TaskTemplateDialog` (169 righe), `ProjectTemplateDialog` (110) | ricetta di P3; sono in `feature/tasks/presentation/templates/` |
 | P5.5 [x] fatta | `minuteOfDay` e `MINUTES_PER_DAY` in `domain/planner/DayPlanner.kt` e `presentation/planner/PlannerStateBuilder.kt` | usa `core.time.minuteOfDay` e `MINUTES_PER_DAY` di P1.1 (stesso tipo `Int`); V1 su `:shared:feature:calendar` |
-| P5.6 | `TaskEditor` (274 righe), `TasksScreen`/`TaskListContent` (133 e 130), `TaskRow` (133), `TaskBoard.kt`, `PlannerScreen.kt` (604 righe) | ricetta di P3, una funzione per task; per `PlannerScreen` prima divide il file in due (`PlannerScreen.kt` e `PlannerDialogs.kt`) senza cambiare altro |
+| P5.6 [x] (2026-12-05, Claude) | `TaskEditor` (274 righe), `TasksScreen`/`TaskListContent` (133 e 130), `TaskRow` (133), `TaskBoard.kt`, `PlannerScreen.kt` (604 righe) | ricetta di P3, una funzione per task; per `PlannerScreen` prima divide il file in due (`PlannerScreen.kt` e `PlannerDialogs.kt`) senza cambiare altro |
 
 ---
 
