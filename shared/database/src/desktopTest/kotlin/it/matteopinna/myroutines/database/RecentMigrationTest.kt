@@ -2,8 +2,10 @@ package it.matteopinna.myroutines.database
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import it.matteopinna.myroutines.database.backup.SqliteTables
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class RecentMigrationTest {
@@ -117,5 +119,18 @@ class RecentMigrationTest {
         assertEquals(null, row.estimate_max_minutes)
         assertEquals(0, row.opportunistic)
         assertEquals(null, row.difficulty)
+    }
+
+    @Test
+    fun aDatabaseFromVersion36GainsTheTableForColumnsOfNewerVersions() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+
+        MyRoutinesDatabase.Schema.migrate(driver, oldVersion = 36, newVersion = MyRoutinesDatabase.Schema.version)
+
+        val queries = MyRoutinesDatabase(driver).syncExtraQueries
+        queries.save("task", "t1", "{}")
+        queries.save("task", "t1", """{"x":1}""")
+        assertEquals("""{"x":1}""", queries.select("task", "t1").executeAsOne())
+        assertFalse("sync_extra" in SqliteTables(driver).dataTables())
     }
 }

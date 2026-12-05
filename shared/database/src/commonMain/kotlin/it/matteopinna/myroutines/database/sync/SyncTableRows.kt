@@ -80,3 +80,7 @@ internal class SyncTableRows(
 }
 
 internal fun Map<String, JsonPrimitive>.long(column: String): Long? = this[column]?.longOrNull
+
+/** A statement refused by a constraint of the schema, wherever the driver put the reason. */
+internal fun isConstraint(error: Throwable): Boolean =
+    generateSequence(error) { it.cause }.any { it.message.orEmpty().contains("constraint", ignoreCase = true) }

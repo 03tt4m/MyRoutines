@@ -39,13 +39,14 @@ class SyncEngine(
         val account = auth.account.value ?: throw CloudException.SignedOut("No account")
         val token = auth.idToken()
         val state = io { rows.state() }
-        val full =
-            state == null || state.accountId != account.uid || state.schemaVersion != rows.schemaVersion ||
-                io { rows.fullResyncRequested() }
+        val upgraded = state != null && state.accountId == account.uid && state.schemaVersion != rows.schemaVersion
+        val full = state == null || state.accountId != account.uid || upgraded || io { rows.fullResyncRequested() }
 
+        // Before the download, so a column this update added is in its row before anything is merged or sent.
+        io { rows.extraColumns.adopt() }
         val download = download(account.uid, token, if (full) null else state)
         val seen = if (full) mutableMapOf<String, SyncRow>() else null
-        val report = io { rows.apply(download.changes, seen) }
+        val report = io { rows.apply(download.changes, seen, upgraded) }
         // Progress is saved only after a successful merge: an interrupted first sync starts over next time.
         io {
             if (full) rows.startOver(account.uid)

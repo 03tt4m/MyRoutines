@@ -1,6 +1,6 @@
 # ADR 0021: Sync tra versioni diverse dell'app
 
-Stato: proposto (2026-12-06). Nessun codice finché Matteo non approva.
+Stato: accettato (2026-12-06): Matteo ha scelto la strada B, senza il blocco di A.
 
 ## Problema
 
@@ -39,10 +39,16 @@ Limiti: protegge dai dispositivi che hanno almeno questa versione. Le versioni g
 
 Ogni colonna con la sua data. Risolve anche le modifiche concorrenti a campi diversi, ma cambia formato nel cloud, schema di tutte le tabelle e conflitti: sproporzionato per un utente con due dispositivi.
 
-## Proposta
+## Decisione
 
 B, senza A. Il blocco ferma la sync di un dispositivo per un rischio che sparisce aggiornandolo una volta.
 
-## Verifiche previste
+## Come è fatta
 
-I tre casi come test del motore di sync, migrazione, backup e ripristino, due aggiornamenti di schema di seguito, riga eliminata definitivamente (l'extra si cancella con lei).
+- `SyncExtraStore` salva le colonne sconosciute di ogni riga scaricata, le aggiunge all'invio e, a inizio passata, scrive nella riga quelle che l'app ormai conosce. Scrive solo dove la riga ha ancora il valore predefinito: ciò che l'utente ha già impostato resta. Se il valore non può entrare (genitore non ancora scaricato) resta da parte.
+- La regola "vince il cloud a pari revisione" vale solo nella passata completa successiva a un cambio di schema dello stesso account, e solo senza modifiche in coda; comprende le tabelle senza `updated_at`.
+- Eliminare definitivamente una riga cancella anche le sue colonne da parte.
+
+## Verifiche
+
+`SyncAcrossVersionsTest` (aggiornamento, colonna sconosciuta rimandata, adozione, valore già impostato, pari revisione in una passata ordinaria, eliminazione) e `RecentMigrationTest` (database 36, esclusione dal backup).

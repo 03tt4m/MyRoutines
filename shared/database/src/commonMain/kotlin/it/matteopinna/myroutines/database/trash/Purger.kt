@@ -33,6 +33,7 @@ internal class Purger(
             val (entity, entityId) = split(marker)
             database.purgedRowQueries.insert(marker, entity, entityId, purgedAt, purgedAt)
             database.syncOutboxQueries.deleteForEntity(entity, entityId)
+            database.syncExtraQueries.delete(entity, entityId)
         }
         return removed
     }
