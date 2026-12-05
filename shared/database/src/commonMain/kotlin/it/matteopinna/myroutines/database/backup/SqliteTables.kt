@@ -113,18 +113,7 @@ internal class SqliteTables(
         val known = row.filterKeys { it in types }
         require(key in known) { "$table: missing $key" }
         val names = known.keys.toList()
-        val updates = names.filter { it != key }
-        val conflict =
-            if (updates.isEmpty()) {
-                "DO NOTHING"
-            } else {
-                "DO UPDATE SET " + updates.joinToString { "${quote(it)} = excluded.${quote(it)}" }
-            }
-        val sql =
-            "INSERT INTO ${quote(
-                table,
-            )} (${names.joinToString { quote(it) }}) VALUES (${names.joinToString { "?" }}) " +
-                "ON CONFLICT(${quote(key)}) $conflict"
+        val sql = upsertSql(table, key, names)
         driver.execute(null, sql, names.size) {
             names.forEachIndexed { index, name -> bindValue(index, known.getValue(name), types.getValue(name)) }
         }

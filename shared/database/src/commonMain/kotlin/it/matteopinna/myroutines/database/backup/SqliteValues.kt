@@ -51,3 +51,18 @@ internal fun <T> SqlDriver.queryRows(
         parameters = parameters,
         binders = binders,
     ).value
+
+/** An insert of the columns [names] that updates the row already holding the same [key]. */
+internal fun upsertSql(table: String, key: String, names: List<String>): String {
+    val updates = names.filter { it != key }
+    val conflict =
+        if (updates.isEmpty()) {
+            "DO NOTHING"
+        } else {
+            "DO UPDATE SET " + updates.joinToString { "${SqliteTables.quote(it)} = excluded.${SqliteTables.quote(it)}" }
+        }
+    val columns = names.joinToString { SqliteTables.quote(it) }
+    val values = names.joinToString { "?" }
+    return "INSERT INTO ${SqliteTables.quote(table)} ($columns) VALUES ($values) " +
+        "ON CONFLICT(${SqliteTables.quote(key)}) $conflict"
+}
