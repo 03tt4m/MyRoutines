@@ -1,12 +1,12 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-05 22:58 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-05 23:20 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
 ## Sequenza
 
-**In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. Restano P3, P5.4 e P5.6 (funzioni ancora oltre le 80 righe).
+**In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. Di P3 restano P3.6, P3.11 e P3.14-P3.16; restano anche P5.4 e P5.6 (funzioni ancora oltre le 80 righe).
 
 Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incrementale approvata da Matteo il 2026-12-04 (analisi del codice dello stesso giorno, tra i file di progetto, fuori dal repository): nessuna riscrittura, comportamento invariato, test prima e dopo.
 
@@ -97,7 +97,7 @@ Moduli separati per campi personalizzati e modelli e per l'Inbox, con aggiorname
 
 **Stato:** [ ] da fare
 
-288 rilievi registrati in `config/detekt/baseline.xml`: 147 numeri non nominati, 34 funzioni oltre le 80 righe (le stesse di P5.4 e P5.6), 23 funzioni troppo complesse, 23 nomi di file, 61 minori. Si riducono a blocchi insieme alla pulizia; la baseline si rigenera con `./gradlew detektBaseline` solo dopo aver corretto, mai per accettare rilievi nuovi. Quando detekt 2.0 esce stabile, passare a quella versione.
+287 rilievi registrati in `config/detekt/baseline.xml`: 147 numeri non nominati, 33 funzioni oltre le 80 righe (le stesse di P5.4 e P5.6), 23 funzioni troppo complesse, 23 nomi di file, 61 minori. Si riducono a blocchi insieme alla pulizia; la baseline si rigenera con `./gradlew detektBaseline` solo dopo aver corretto, mai per accettare rilievi nuovi. Quando detekt 2.0 esce stabile, passare a quella versione.
 
 ---
 

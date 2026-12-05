@@ -46,22 +46,25 @@ internal fun CustomOffsetFields(
         isError = invalid,
         modifier = Modifier.fillMaxWidth(),
     )
-    if (isTimed) {
-        val labels =
-            listOf(
-                stringResource(Res.string.reminder_unit_minutes),
-                stringResource(Res.string.reminder_unit_hours),
-                stringResource(Res.string.reminder_unit_days),
+    if (isTimed) UnitSelector(unit, onUnit)
+}
+
+@Composable
+private fun UnitSelector(selected: Int, onSelect: (Int) -> Unit) {
+    val labels =
+        listOf(
+            stringResource(Res.string.reminder_unit_minutes),
+            stringResource(Res.string.reminder_unit_hours),
+            stringResource(Res.string.reminder_unit_days),
+        )
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        UNITS.forEachIndexed { index, value ->
+            SegmentedButton(
+                selected = selected == value,
+                onClick = { onSelect(value) },
+                shape = SegmentedButtonDefaults.itemShape(index, UNITS.size),
+                label = { Text(labels[index]) },
             )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            UNITS.forEachIndexed { index, value ->
-                SegmentedButton(
-                    selected = unit == value,
-                    onClick = { onUnit(value) },
-                    shape = SegmentedButtonDefaults.itemShape(index, UNITS.size),
-                    label = { Text(labels[index]) },
-                )
-            }
         }
     }
 }

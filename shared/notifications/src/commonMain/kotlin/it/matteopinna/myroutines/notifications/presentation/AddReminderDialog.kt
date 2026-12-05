@@ -2,19 +2,10 @@ package it.matteopinna.myroutines.notifications.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,7 +14,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
 import it.matteopinna.myroutines.core.time.minuteOfDay
@@ -37,18 +27,10 @@ import it.matteopinna.myroutines.notifications.resources.Res
 import it.matteopinna.myroutines.notifications.resources.add
 import it.matteopinna.myroutines.notifications.resources.cancel
 import it.matteopinna.myroutines.notifications.resources.reminder_at
-import it.matteopinna.myroutines.notifications.resources.reminder_custom
 import it.matteopinna.myroutines.notifications.resources.reminder_dialog_title
-import it.matteopinna.myroutines.notifications.resources.reminder_important
-import it.matteopinna.myroutines.notifications.resources.reminder_important_hint
 import it.matteopinna.myroutines.notifications.resources.reminder_time
 import org.jetbrains.compose.resources.stringResource
 
-private val TIMED_PRESETS = listOf(0, 5, 10, 15, 30, 60, 120, MINUTES_PER_DAY)
-private val DAY_PRESETS = listOf(0, 1, 2, 7)
-private const val CUSTOM = -1
-
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AddReminderDialog(
     anchors: List<ReminderAnchor>,
@@ -69,8 +51,8 @@ internal fun AddReminderDialog(
     val customValue = amount.toIntOrNull()?.takeIf { it >= 0 }
     val offset: Int? =
         when {
-            preset != CUSTOM && isTimed -> preset
-            preset != CUSTOM -> preset * MINUTES_PER_DAY
+            preset != CUSTOM_PRESET && isTimed -> preset
+            preset != CUSTOM_PRESET -> preset * MINUTES_PER_DAY
             customValue == null -> null
             isTimed -> customValue * unit
             else -> customValue * MINUTES_PER_DAY
@@ -84,39 +66,9 @@ internal fun AddReminderDialog(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
             ) {
-                if (anchors.size > 1) {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        anchors.forEachIndexed { index, choice ->
-                            SegmentedButton(
-                                selected = choice == anchor,
-                                onClick = { anchor = choice },
-                                shape = SegmentedButtonDefaults.itemShape(index, anchors.size),
-                                label = { Text(ReminderLabels.anchorLabel(choice)) },
-                            )
-                        }
-                    }
-                }
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-                    verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
-                ) {
-                    val presets = if (isTimed) TIMED_PRESETS else DAY_PRESETS
-                    presets.forEach { value ->
-                        val spec = ReminderSpec(anchor, if (isTimed) value else value * MINUTES_PER_DAY, atMinute)
-                        val label = ReminderLabels.describe(spec, isTimed, defaultMinute)
-                        FilterChip(
-                            selected = preset == value,
-                            onClick = { preset = value },
-                            label = { Text(if (isTimed) label else label.substringBefore(" alle ")) },
-                        )
-                    }
-                    FilterChip(
-                        selected = preset == CUSTOM,
-                        onClick = { preset = CUSTOM },
-                        label = { Text(stringResource(Res.string.reminder_custom)) },
-                    )
-                }
-                if (preset == CUSTOM) {
+                AnchorSelector(anchors, anchor) { anchor = it }
+                PresetChips(anchor, isTimed, preset, atMinute, defaultMinute) { preset = it }
+                if (preset == CUSTOM_PRESET) {
                     CustomOffsetFields(
                         isTimed = isTimed,
                         amount = amount,
@@ -131,17 +83,7 @@ internal fun AddReminderDialog(
                         Text(stringResource(Res.string.reminder_at, ReminderLabels.clock(atMinute)))
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(Res.string.reminder_important), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            stringResource(Res.string.reminder_important_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Switch(checked = important, onCheckedChange = { important = it })
-                }
+                ImportantReminderRow(important) { important = it }
             }
         },
         confirmButton = {

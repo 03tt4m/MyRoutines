@@ -174,6 +174,7 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Ore di silenzio: senza suono tranne Importante; fascia oltre mezzanotte.
 - [ ] PR #43 ritardi: riepilogo e notifica singola; apertura diretta dell'attività; A Completa dalla notifica; senza attività in ritardo non arriva nulla; ore di silenzio.
 - [ ] Centro notifiche: filtri, Rinvia, Apri, Segna come lette, Elimina le lette.
+- [ ] Dialog Aggiungi promemoria dopo P3.3 (A e W): scelta della data di riferimento, anticipi pronti, Personalizzato con numero e unità, orario per le voci senza ora, interruttore Importante, Aggiungi e Annulla.
 
 ### 5.2 Impostazioni
 - [ ] R6 (#188): date e orari come prima in Oggi, Calendario, Planner, Timer e Registro, Progetti (calendario, storico, diario), Obiettivi (dettaglio), Cestino, Backup, Sincronizzazione e tema Programmato; su Android notifica del timer e widget Oggi e Timer, su Windows il suggerimento della tray. Poi cambia fuso orario con l'app aperta e riapri le schermate: orari e "oggi" seguono il nuovo fuso (A e W).
