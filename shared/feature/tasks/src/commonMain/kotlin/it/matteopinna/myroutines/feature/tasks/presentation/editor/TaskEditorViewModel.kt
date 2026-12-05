@@ -2,23 +2,17 @@ package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import it.matteopinna.myroutines.core.error.AppError
-import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.database.ledger.TaskDurationLearner
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
-import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
-import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
-import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
-import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.Label
@@ -41,22 +35,14 @@ import it.matteopinna.myroutines.feature.tasks.domain.storableOver
 import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomValues
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
-import it.matteopinna.myroutines.feature.tasks.resources.Res
-import it.matteopinna.myroutines.feature.tasks.resources.template_error_name
-import it.matteopinna.myroutines.feature.tasks.resources.template_saved
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -102,9 +88,9 @@ class TaskEditorViewModel(
             durationLearner,
             viewModelScope,
         )
-    private val recurrenceActions = TaskRecurrenceActions(taskId, recurrence, queue, viewModelScope)
-    private val dependencyActions = TaskDependencyActions(taskId, dependencies, queue, viewModelScope)
-    private val contentActions =
+    internal val recurrenceActions = TaskRecurrenceActions(taskId, recurrence, queue, viewModelScope)
+    internal val dependencyActions = TaskDependencyActions(taskId, dependencies, queue, viewModelScope)
+    internal val contentActions =
         TaskContentActions(taskId, repository, labels, streams.task, streams.checklist, queue, viewModelScope)
 
     val task: StateFlow<Task?> = streams.task
@@ -147,20 +133,10 @@ class TaskEditorViewModel(
     private var pendingSave: Job? = null
 
     /** Milestones of the project in the draft, open ones and the one already chosen. */
-    @OptIn(ExperimentalCoroutinesApi::class)
     val milestones: StateFlow<List<ProjectMilestone>> =
-        _draft
-            .map { it?.projectId to it?.milestoneId }
-            .distinctUntilChanged()
-            .flatMapLatest { (projectId, chosen) ->
-                if (projectId == null) {
-                    flowOf(emptyList())
-                } else {
-                    projectDetails.observeMilestones(projectId).map { list ->
-                        list.filter { !it.isReached || it.id == chosen }
-                    }
-                }
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+        projectDetails
+            .followDraft(_draft)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     init {
         viewModelScope.launch { _draft.value = task.filterNotNull().first().details() }
@@ -191,19 +167,7 @@ class TaskEditorViewModel(
     fun saveAsTemplate(name: String, description: String) {
         flush()
         viewModelScope.launch {
-            when (val outcome = templates.saveTask(taskId, name, description)) {
-                is Outcome.Success -> {
-                    queue.send(UserMessage(Res.string.template_saved))
-                }
-
-                is Outcome.Failure -> {
-                    if (outcome.error is AppError.Validation) {
-                        queue.send(UserMessage(Res.string.template_error_name))
-                    } else {
-                        queue.reportFailure(outcome)
-                    }
-                }
-            }
+            queue.saveTaskTemplate(templates, taskId, name, description)
         }
     }
 
@@ -213,23 +177,6 @@ class TaskEditorViewModel(
         if (state == TaskState.COMPLETED && current != null) return actions.complete(current)
         viewModelScope.launch { queue.reportFailure(repository.setState(taskId, state)) }
     }
-
-    fun setRule(rule: RecurrenceRule, onSaved: () -> Unit) = recurrenceActions.setRule(rule, onSaved)
-
-    fun stopRepeating() = recurrenceActions.stopRepeating()
-
-    fun skipOccurrence() = recurrenceActions.skipOccurrence()
-
-    fun addPrerequisite(prerequisite: Task) = dependencyActions.addPrerequisite(prerequisite)
-
-    fun setDependencyKind(link: DependencyLink, kind: DependencyKind) = dependencyActions.setDependencyKind(link, kind)
-
-    fun setDependencyOperator(operator: DependencyOperator) = dependencyActions.setDependencyOperator(operator)
-
-    /** Replaces the nested dependency tree; null goes back to the flat prerequisites. */
-    fun setDependencyTree(node: DependencyNode?) = dependencyActions.setDependencyTree(node)
-
-    fun removeDependency(link: DependencyLink) = dependencyActions.removeDependency(link)
 
     fun delete(onDeleted: () -> Unit) {
         task.value?.let(actions::delete)
@@ -245,25 +192,6 @@ class TaskEditorViewModel(
     fun moveUnder(newParentId: String) {
         task.value?.let { actions.moveUnder(it, newParentId) }
     }
-
-    fun addChecklistItem(title: String) = contentActions.addChecklistItem(title)
-
-    fun toggleChecklistItem(item: ChecklistItem) = contentActions.toggleChecklistItem(item)
-
-    fun renameChecklistItem(item: ChecklistItem, title: String) = contentActions.renameChecklistItem(item, title)
-
-    fun deleteChecklistItem(item: ChecklistItem) = contentActions.deleteChecklistItem(item)
-
-    fun moveChecklistItem(item: ChecklistItem, offset: Int) = contentActions.moveChecklistItem(item, offset)
-
-    fun addSubtask(title: String) = contentActions.addSubtask(title)
-
-    fun toggleSubtask(subtask: Task) = actions.toggleCompleted(subtask)
-
-    fun toggleTag(tag: Label) = contentActions.toggleTag(tag)
-
-    /** Links the tag with this name, creating it when it does not exist yet. */
-    fun addTag(name: String) = contentActions.addTag(name)
 
     private companion object {
         const val SAVE_DEBOUNCE_MS = 400L
