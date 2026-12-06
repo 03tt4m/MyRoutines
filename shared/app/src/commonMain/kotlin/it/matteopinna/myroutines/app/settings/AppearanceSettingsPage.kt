@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.app.resources.settings_light_from
 import it.matteopinna.myroutines.app.resources.settings_light_to
 import it.matteopinna.myroutines.app.resources.settings_reduced_motion
 import it.matteopinna.myroutines.app.resources.settings_reduced_motion_hint
+import it.matteopinna.myroutines.app.resources.settings_text_size
 import it.matteopinna.myroutines.app.resources.settings_theme
 import it.matteopinna.myroutines.app.resources.settings_theme_dark
 import it.matteopinna.myroutines.app.resources.settings_theme_light
@@ -57,6 +58,7 @@ internal class AppearanceSettingsPage(
         return listOf(
             SettingsItem("theme", stringResource(Res.string.settings_theme), keywords),
             SettingsItem("density", stringResource(Res.string.settings_density), keywords),
+            SettingsItem("text_size", stringResource(Res.string.settings_text_size), "$keywords $accessibility"),
             SettingsItem("accent", stringResource(Res.string.settings_accent), keywords),
             SettingsItem("amoled", stringResource(Res.string.settings_amoled), keywords),
             SettingsItem(
@@ -85,6 +87,7 @@ internal class AppearanceSettingsPage(
                 }
             }
             if ("density" in visibleIds) DensityRow(settings.appearance.density, actions::onDensitySelected)
+            if ("text_size" in visibleIds) TextSizeRow(settings.appearance.textSize, actions::onTextSizeSelected)
             if ("accent" in visibleIds) {
                 val style = AppTheme.platformStyle
                 AccentPicker(

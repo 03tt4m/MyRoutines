@@ -40,6 +40,7 @@ fun App(
         density = appearance.density,
         reducedMotion = appearance.reducedMotion,
         accent = appearance.accent?.color,
+        textSize = appearance.textSize,
         scheduledDark = scheduledDark,
     ) {
         CompositionLocalProvider(

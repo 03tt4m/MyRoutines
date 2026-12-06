@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.window.ApplicationScope
+import androidx.compose.ui.window.MenuScope
 import androidx.compose.ui.window.Notification
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.TrayState
@@ -20,12 +21,12 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.designsystem.theme.Accent
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
+import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.pause
 import it.matteopinna.myroutines.feature.timer.resources.resume
 import it.matteopinna.myroutines.feature.timer.resources.start_break
 import it.matteopinna.myroutines.feature.timer.resources.stop
-import it.matteopinna.myroutines.feature.timer.resources.tray_capture
 import it.matteopinna.myroutines.feature.timer.resources.tray_exit
 import it.matteopinna.myroutines.feature.timer.resources.tray_idle
 import it.matteopinna.myroutines.feature.timer.resources.tray_open
@@ -40,7 +41,7 @@ import kotlin.time.Clock
 private val ACTIVE_COLOR = Accent.MINT.color
 private val IDLE_COLOR = Color(0xFF9AA3AE)
 
-/** Tray icon with the timer controls, and the alerts when a target is reached. */
+/** Tray icon and alerts. Between "open" and "exit" the menu is [menu], told the running timer. */
 @Composable
 fun ApplicationScope.TimerTray(
     state: TrayState,
@@ -50,10 +51,9 @@ fun ApplicationScope.TimerTray(
     zones: ZoneProvider,
     onOpen: () -> Unit,
     onExit: () -> Unit,
-    onCapture: (() -> Unit)? = null,
+    menu: @Composable MenuScope.(TimerSession?) -> Unit,
 ) {
     val session by surface.active.collectAsState()
-    val scope = rememberCoroutineScope()
     val idle = stringResource(Res.string.tray_idle)
     val tooltip by produceState(idle, session, idle) {
         val current = session
@@ -76,26 +76,25 @@ fun ApplicationScope.TimerTray(
         onAction = onOpen,
     ) {
         Item(stringResource(Res.string.tray_open), onClick = onOpen)
-        if (onCapture != null) Item(stringResource(Res.string.tray_capture), onClick = onCapture)
-        val current = session
-        if (current != null) {
-            Separator()
-            if (current.isPaused) {
-                Item(stringResource(Res.string.resume), onClick = { scope.launch { timer.resume(current.id) } })
-            } else {
-                Item(stringResource(Res.string.pause), onClick = { scope.launch { timer.pause(current.id) } })
-            }
-            if (current.kind == TimerKind.POMODORO_WORK) {
-                Item(
-                    stringResource(Res.string.start_break),
-                    onClick = { scope.launch { timer.startBreak(current.id) } },
-                )
-            }
-            Item(stringResource(Res.string.stop), onClick = { scope.launch { timer.finish(current.id) } })
-        }
+        menu(session)
         Separator()
         Item(stringResource(Res.string.tray_exit), onClick = onExit)
     }
+}
+
+/** Pause, resume, break and stop of the running timer, as tray menu entries. */
+@Composable
+fun MenuScope.TimerControls(current: TimerSession, timer: TimerRepository) {
+    val scope = rememberCoroutineScope()
+    if (current.isPaused) {
+        Item(stringResource(Res.string.resume), onClick = { scope.launch { timer.resume(current.id) } })
+    } else {
+        Item(stringResource(Res.string.pause), onClick = { scope.launch { timer.pause(current.id) } })
+    }
+    if (current.kind == TimerKind.POMODORO_WORK) {
+        Item(stringResource(Res.string.start_break), onClick = { scope.launch { timer.startBreak(current.id) } })
+    }
+    Item(stringResource(Res.string.stop), onClick = { scope.launch { timer.finish(current.id) } })
 }
 
 /** Drawn in code: a ring with a dot, filled while a timer runs, hollow when paused. */

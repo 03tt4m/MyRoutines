@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.app.settings.backup.LedgerExchangeViewModel
 import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsViewModel
 import it.matteopinna.myroutines.app.settings.trash.TrashViewModel
 import it.matteopinna.myroutines.app.shell.InboxConversionViewModel
+import it.matteopinna.myroutines.app.windows.MiniTodayViewModel
 import it.matteopinna.myroutines.app.windows.WindowsSettingsRepository
 import it.matteopinna.myroutines.app.windows.WindowsSettingsViewModel
 import it.matteopinna.myroutines.core.di.coreModule
@@ -35,6 +36,7 @@ private val appModule =
         single { WindowsSettingsRepository(get()) }
         viewModelOf(::AppViewModel)
         viewModelOf(::WindowsSettingsViewModel)
+        viewModelOf(::MiniTodayViewModel)
         viewModelOf(::BackupViewModel)
         viewModelOf(::LedgerExchangeViewModel)
         viewModelOf(::DiagnosticsViewModel)

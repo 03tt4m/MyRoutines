@@ -25,6 +25,7 @@ import it.matteopinna.myroutines.app.resources.settings_version
 import it.matteopinna.myroutines.app.resources.settings_windows
 import it.matteopinna.myroutines.app.resources.settings_windows_keywords
 import it.matteopinna.myroutines.app.resources.trash_title
+import it.matteopinna.myroutines.app.resources.tray_menu
 import it.matteopinna.myroutines.app.resources.windows_close
 import it.matteopinna.myroutines.app.resources.windows_mini
 import it.matteopinna.myroutines.app.resources.windows_shortcuts
@@ -126,6 +127,7 @@ private class WindowsSettingsPage(
             SettingsItem("windows_startup", stringResource(Res.string.windows_startup), keywords),
             SettingsItem("windows_close", stringResource(Res.string.windows_close), keywords),
             SettingsItem("windows_mini", stringResource(Res.string.windows_mini), keywords, advanced = true),
+            SettingsItem("windows_tray", stringResource(Res.string.tray_menu), keywords, advanced = true),
         )
     }
 
@@ -139,6 +141,7 @@ private class WindowsSettingsPage(
             showStartup = "windows_startup" in visibleIds,
             showClose = "windows_close" in visibleIds,
             showMini = "windows_mini" in visibleIds,
+            showTray = "windows_tray" in visibleIds,
         )
     }
 }

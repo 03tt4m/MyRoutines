@@ -366,6 +366,9 @@ Mai provato su Windows reale.
 - [ ] Avvio con Windows: Non avviare, Solo nel tray, Finestra aperta (riavvia il PC per provare).
 - [ ] Scorciatoie globali di serie (Ctrl+Alt+Spazio/T/F/D/P/K); conflitto con altro programma segnalato; Scorciatoie predefinite.
 - [ ] Mini finestra: annota e timer, sempre sopra le altre.
+- [ ] Tray: a timer fermo Avvia cronometro; a timer attivo i comandi; Focus, Oggi, Planner; Mini finestra: Oggi con spunta; togli e rimetti voci in Impostazioni > Windows.
+- [ ] A: widget Routine di oggi e In arrivo: contenuto, tocco che apre la sezione, aggiornamento a cavallo della mezzanotte.
+- [ ] Aspetto > Dimensione del testo Molto grande (A e W, anche la mini finestra): niente testi tagliati o comandi irraggiungibili.
 - [ ] Timer attivo con finestra chiusa nel tray.
 
 ## 14. Scorciatoie da tastiera W (§9) e accessibilità (step 19)

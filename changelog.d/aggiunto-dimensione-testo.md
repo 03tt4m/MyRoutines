@@ -1,0 +1,1 @@
+- Impostazioni > Aspetto: puoi scegliere la dimensione del testo (Normale, Grande, Molto grande).

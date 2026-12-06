@@ -6,6 +6,8 @@ dependencies {
     implementation(projects.shared.app)
     implementation(projects.shared.core)
     implementation(projects.shared.designsystem)
+    implementation(projects.shared.feature.calendar)
+    implementation(libs.kotlinx.datetime)
     implementation(projects.shared.feature.tasks)
     implementation(projects.shared.feature.timer)
     implementation(libs.compose.runtime)

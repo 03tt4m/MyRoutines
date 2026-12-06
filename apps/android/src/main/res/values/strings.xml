@@ -7,6 +7,14 @@
     <string name="widget_today_description">Le attivita di oggi, da spuntare al volo.</string>
     <string name="widget_today_count">%1$d da fare</string>
     <string name="widget_complete">Segna come fatta</string>
+    <string name="widget_routines_title">Routine di oggi</string>
+    <string name="widget_routines_empty">Niente da fare per oggi</string>
+    <string name="widget_routines_description">Le routine di oggi ancora da fare.</string>
+    <string name="widget_routine_running">In corso</string>
+    <string name="widget_calendar_title">In arrivo</string>
+    <string name="widget_calendar_empty">Niente in calendario nei prossimi giorni</string>
+    <string name="widget_calendar_description">I prossimi impegni del calendario.</string>
+    <string name="widget_calendar_today">oggi</string>
     <string name="widget_capture_label">Annota</string>
     <string name="widget_capture_description">Un tocco per annotare nell\'Inbox.</string>
     <string name="widget_timer_description">Il timer in corso, con pausa e stop.</string>

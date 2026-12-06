@@ -4,6 +4,8 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-06 01:09 (Europe/Rome), Claude:** M3 su richiesta di Matteo, branch `claude/project-thread-9cyjir`: tray con cronometro, Focus, Oggi, Planner, voci a scelta e mini finestra Oggi; widget Android Routine di oggi e In arrivo; gestione degli errori delle azioni rapide; Dimensione del testo in Aspetto. Test `TrayMenuItemTest`, `UpcomingTest`, `AppearanceSettingsRepositoryTest`. Controlli: `spotlessApply detekt desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable` verde (1001 test, 0 falliti), baseline detekt invariata. Non provato su dispositivi né a schermo. Resto di §22, §23 e accessibilità in PIANO, "Più avanti".
+
 - **2026-12-06 00:55 (Europe/Rome), Claude:** M2, strada B dell'ADR 0021 approvata da Matteo, branch `claude/project-thread-9cyjir`: migrazione `36.sqm` (database 37, tabella locale `sync_extra`), `SyncExtraStore`, regola "vince il cloud a pari revisione" nella passata dopo un cambio di schema, pulizia con l'eliminazione definitiva. Test `SyncAcrossVersionsTest` e `RecentMigrationTest`. Controlli: `spotlessApply detekt desktopTest :apps:android:assembleDebug :apps:desktop:createDistributable` verde (995 test, 0 falliti), baseline detekt invariata. Non provato su dispositivi e account reali.
 
 - **2026-12-06 00:40 (Europe/Rome), Claude:** M2 su richiesta di Matteo, solo progettazione (branch `claude/project-thread-9cyjir`): riprodotti con un test temporaneo, poi rimosso, tre casi in cui la sync tra versioni diverse perde i campi nuovi; scritta l'ADR 0021 (proposto) con alternative e proposta; aggiornati piano e stato. Nessun codice di produzione cambiato.

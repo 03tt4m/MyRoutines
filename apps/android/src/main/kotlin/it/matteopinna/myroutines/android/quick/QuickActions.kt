@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.android.quick
 
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxSource
@@ -15,6 +16,7 @@ import it.matteopinna.myroutines.feature.timer.domain.TimerRequest
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.domain.lastUsedFirst
 import it.matteopinna.myroutines.feature.timer.presentation.KEY_LAST_PRESET
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +36,7 @@ class QuickActions(
     private val inbox: InboxRepository,
     private val tasks: TaskRepository,
     private val ids: IdGenerator,
+    logger: Logger,
 ) {
     fun observeActiveTimer(): Flow<TimerSession?> = timer.observeActive()
 
@@ -44,7 +47,12 @@ class QuickActions(
         }
 
     /** Outlives the activity or receiver that asks: a share sheet closes before the write finishes. */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope =
+        CoroutineScope(
+            SupervisorJob() + Dispatchers.Default +
+                // A tap on a widget or a tile must never take the app down: the failure goes to the log.
+                CoroutineExceptionHandler { _, error -> logger.error(LOG_TAG, "Quick action failed", error) },
+        )
 
     fun launch(block: suspend QuickActions.() -> Unit) {
         scope.launch { block() }
@@ -91,4 +99,8 @@ class QuickActions(
         )
 
     suspend fun completeTask(id: String): Outcome<*> = tasks.setState(id, TaskState.COMPLETED)
+
+    private companion object {
+        const val LOG_TAG = "QuickActions"
+    }
 }

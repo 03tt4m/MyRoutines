@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.app.windows.CloseBehavior
 import it.matteopinna.myroutines.app.windows.LaunchOptions
 import it.matteopinna.myroutines.app.windows.MiniMode
 import it.matteopinna.myroutines.app.windows.ShortcutAction
+import it.matteopinna.myroutines.app.windows.TrayCommands
 import it.matteopinna.myroutines.app.windows.WindowsSettings
 import it.matteopinna.myroutines.app.windows.WindowsSettingsRepository
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
@@ -83,7 +84,8 @@ fun main(args: Array<String>) {
                     raiseTick++
                 },
                 onExit = ::exitApplication,
-                onCapture = { dispatch(ShortcutAction.CAPTURE) },
+                shown = settings.trayItems,
+                commands = TrayCommands(shortcut = dispatch, miniToday = { mini = MiniMode.TODAY }),
             )
         }
 

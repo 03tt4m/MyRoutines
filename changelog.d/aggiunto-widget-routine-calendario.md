@@ -1,0 +1,1 @@
+- Android: due nuovi widget, Routine di oggi e In arrivo (i prossimi impegni del calendario).

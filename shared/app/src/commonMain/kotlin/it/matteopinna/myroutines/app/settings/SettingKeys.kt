@@ -20,6 +20,7 @@ internal object SettingKeys {
     val accent = SettingDefinition("appearance.accent", SettingScope.DEVICE)
     val density = SettingDefinition("appearance.density", SettingScope.DEVICE)
     val reducedMotion = SettingDefinition("appearance.reduced_motion", SettingScope.DEVICE)
+    val textSize = SettingDefinition("appearance.text_size", SettingScope.DEVICE)
 
     // "Programmato" theme: minutes from midnight when it is light (device-local).
     val lightFrom = SettingDefinition("appearance.light_from", SettingScope.DEVICE)
@@ -40,6 +41,7 @@ internal object SettingKeys {
     val windowsStartup = SettingDefinition("windows.startup", SettingScope.DEVICE)
     val windowsClose = SettingDefinition("windows.close_behavior", SettingScope.DEVICE)
     val windowsMiniWindow = SettingDefinition("windows.mini_window", SettingScope.DEVICE)
+    val windowsTrayItems = SettingDefinition("windows.tray_items", SettingScope.DEVICE)
 
     // Android only, per device: background jobs wait for Wi-Fi (ADR 0007/0008).
     val syncWifiOnly = SettingDefinition(SyncKeys.WIFI_ONLY, SettingScope.DEVICE)
@@ -69,6 +71,7 @@ internal object SettingKeys {
             amoled,
             density,
             reducedMotion,
+            textSize,
             lightFrom,
             lightTo,
             plannerDurationLearning,
@@ -81,6 +84,7 @@ internal object SettingKeys {
             windowsStartup,
             windowsClose,
             windowsMiniWindow,
+            windowsTrayItems,
             syncWifiOnly,
             overduePolicy,
             parentCompletion,

@@ -3,11 +3,13 @@ package it.matteopinna.myroutines.app.settings
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.designsystem.theme.Accent
 import it.matteopinna.myroutines.designsystem.theme.Density
+import it.matteopinna.myroutines.designsystem.theme.TextSize
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
 private const val ACCENT_FIELD = 4
+private const val TEXT_SIZE_FIELD = 7
 
 data class AppearanceSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -20,6 +22,7 @@ data class AppearanceSettings(
     val lightFrom: Int = DEFAULT_LIGHT_FROM,
     /** "Programmato" theme: light until this minute of the day (default 20:00). */
     val lightTo: Int = DEFAULT_LIGHT_TO,
+    val textSize: TextSize = TextSize.NORMAL,
 ) {
     companion object {
         const val DEFAULT_LIGHT_FROM = 7 * 60
@@ -40,6 +43,7 @@ class AppearanceSettingsRepository(
             store.observe(SettingKeys.accent.key),
             store.observe(SettingKeys.lightFrom.key),
             store.observe(SettingKeys.lightTo.key),
+            store.observe(SettingKeys.textSize.key),
         ) { values ->
             AppearanceSettings(
                 themeMode = ThemeMode.entries.firstOrNull { it.name == values[0] } ?: ThemeMode.SYSTEM,
@@ -49,6 +53,7 @@ class AppearanceSettingsRepository(
                 accent = Accent.fromStorage(values[ACCENT_FIELD]),
                 lightFrom = values[5]?.toIntOrNull() ?: AppearanceSettings.DEFAULT_LIGHT_FROM,
                 lightTo = values[6]?.toIntOrNull() ?: AppearanceSettings.DEFAULT_LIGHT_TO,
+                textSize = TextSize.entries.firstOrNull { it.name == values[TEXT_SIZE_FIELD] } ?: TextSize.NORMAL,
             )
         }
 
@@ -67,6 +72,8 @@ class AppearanceSettingsRepository(
 
     suspend fun setLightTo(minutes: Int) = store.put(SettingKeys.lightTo.key, minutes.toString())
 
+    suspend fun setTextSize(size: TextSize) = store.put(SettingKeys.textSize.key, size.name)
+
     suspend fun reset() {
         val defaults = AppearanceSettings()
         setThemeMode(defaults.themeMode)
@@ -76,5 +83,6 @@ class AppearanceSettingsRepository(
         setAccent(defaults.accent)
         setLightFrom(defaults.lightFrom)
         setLightTo(defaults.lightTo)
+        setTextSize(defaults.textSize)
     }
 }
