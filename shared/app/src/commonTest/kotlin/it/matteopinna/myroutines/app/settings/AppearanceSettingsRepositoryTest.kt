@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.app.settings
 
 import app.cash.turbine.test
 import it.matteopinna.myroutines.designsystem.theme.Density
+import it.matteopinna.myroutines.designsystem.theme.TextSize
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -48,5 +49,18 @@ class AppearanceSettingsRepositoryTest {
                 repository.reset()
                 assertEquals(AppearanceSettings(), expectMostRecentItem())
             }
+        }
+
+    @Test
+    fun theTextSizeIsKeptAndAnUnknownOneFallsBackToNormal() =
+        runTest {
+            val store = InMemoryStore()
+            val repository = AppearanceSettingsRepository(store)
+            repository.setTextSize(TextSize.LARGEST)
+            repository.observe().test { assertEquals(TextSize.LARGEST, awaitItem().textSize) }
+
+            store.put("appearance.text_size", "HUGE")
+
+            repository.observe().test { assertEquals(TextSize.NORMAL, awaitItem().textSize) }
         }
 }

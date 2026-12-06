@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.database.backup.AutomaticBackups
 import it.matteopinna.myroutines.database.trash.Trash
 import it.matteopinna.myroutines.designsystem.theme.Accent
 import it.matteopinna.myroutines.designsystem.theme.Density
+import it.matteopinna.myroutines.designsystem.theme.TextSize
 import it.matteopinna.myroutines.designsystem.theme.ThemeMode
 import it.matteopinna.myroutines.feature.tasks.data.TaskMaintenance
 import it.matteopinna.myroutines.sync.drive.DriveBackups
@@ -32,6 +33,8 @@ interface SettingsActions {
     fun onReducedMotionChanged(enabled: Boolean)
 
     fun onAccentSelected(accent: Accent)
+
+    fun onTextSizeSelected(size: TextSize)
 
     fun onLightFromSelected(minutes: Int)
 
@@ -81,6 +84,8 @@ class AppViewModel(
     override fun onReducedMotionChanged(enabled: Boolean) = launch { appearanceRepository.setReducedMotion(enabled) }
 
     override fun onAccentSelected(accent: Accent) = launch { appearanceRepository.setAccent(accent) }
+
+    override fun onTextSizeSelected(size: TextSize) = launch { appearanceRepository.setTextSize(size) }
 
     override fun onLightFromSelected(minutes: Int) = launch { appearanceRepository.setLightFrom(minutes) }
 

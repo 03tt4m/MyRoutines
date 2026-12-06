@@ -3,6 +3,8 @@ package it.matteopinna.myroutines.app.windows
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -39,6 +41,7 @@ fun MiniWindowContent(mode: MiniMode, onClose: () -> Unit) {
         density = appearance.density,
         accent = appearance.accent?.color,
         scheduledDark = scheduledDark,
+        textSize = appearance.textSize,
     ) {
         Surface(
             modifier =
@@ -49,7 +52,19 @@ fun MiniWindowContent(mode: MiniMode, onClose: () -> Unit) {
                 },
             color = MaterialTheme.colorScheme.surface,
         ) {
-            Column(Modifier.padding(16.dp)) {
+            // The window has a fixed size: with a larger text what does not fit scrolls (Today has its own list).
+            val scroll = rememberScrollState()
+            Column(
+                Modifier.padding(16.dp).then(
+                    if (mode ==
+                        MiniMode.TODAY
+                    ) {
+                        Modifier
+                    } else {
+                        Modifier.verticalScroll(scroll)
+                    },
+                ),
+            ) {
                 when (mode) {
                     MiniMode.CAPTURE -> QuickCapturePanel(onDone = onClose)
                     MiniMode.TIMER -> MiniTimer()

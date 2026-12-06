@@ -20,6 +20,7 @@ internal object SettingKeys {
     val accent = SettingDefinition("appearance.accent", SettingScope.DEVICE)
     val density = SettingDefinition("appearance.density", SettingScope.DEVICE)
     val reducedMotion = SettingDefinition("appearance.reduced_motion", SettingScope.DEVICE)
+    val textSize = SettingDefinition("appearance.text_size", SettingScope.DEVICE)
 
     // "Programmato" theme: minutes from midnight when it is light (device-local).
     val lightFrom = SettingDefinition("appearance.light_from", SettingScope.DEVICE)
@@ -70,6 +71,7 @@ internal object SettingKeys {
             amoled,
             density,
             reducedMotion,
+            textSize,
             lightFrom,
             lightTo,
             plannerDurationLearning,
