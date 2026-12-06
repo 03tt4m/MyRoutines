@@ -30,6 +30,7 @@ data class WindowsSettings(
     val closeBehavior: CloseBehavior = CloseBehavior.TRAY,
     /** Capture and timer shortcuts open a small floating window instead of the main one. */
     val miniWindow: Boolean = true,
+    val trayItems: Set<TrayMenuItem> = TrayMenuItem.entries.toSet(),
 )
 
 /** Windows-only preferences; they describe this PC, so they never leave the device. */
@@ -42,12 +43,14 @@ class WindowsSettingsRepository(
             store.observe(SettingKeys.windowsStartup.key),
             store.observe(SettingKeys.windowsClose.key),
             store.observe(SettingKeys.windowsMiniWindow.key),
-        ) { shortcuts, startup, close, mini ->
+            store.observe(SettingKeys.windowsTrayItems.key),
+        ) { shortcuts, startup, close, mini, tray ->
             WindowsSettings(
                 shortcuts = ShortcutBindings.decode(shortcuts),
                 startup = StartupMode.entries.firstOrNull { it.name == startup } ?: StartupMode.OFF,
                 closeBehavior = CloseBehavior.entries.firstOrNull { it.name == close } ?: CloseBehavior.TRAY,
                 miniWindow = mini?.toBooleanStrictOrNull() ?: true,
+                trayItems = TrayMenuItem.decode(tray),
             )
         }
 
@@ -68,11 +71,15 @@ class WindowsSettingsRepository(
 
     suspend fun setMiniWindow(enabled: Boolean) = store.put(SettingKeys.windowsMiniWindow.key, enabled.toString())
 
+    suspend fun setTrayItems(items: Set<TrayMenuItem>) =
+        store.put(SettingKeys.windowsTrayItems.key, TrayMenuItem.encode(items))
+
     suspend fun reset() {
         val defaults = WindowsSettings()
         resetShortcuts()
         setStartup(defaults.startup)
         setCloseBehavior(defaults.closeBehavior)
         setMiniWindow(defaults.miniWindow)
+        setTrayItems(defaults.trayItems)
     }
 }

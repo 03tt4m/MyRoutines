@@ -49,6 +49,7 @@ internal fun WindowsSection(
     showStartup: Boolean,
     showClose: Boolean,
     showMini: Boolean,
+    showTray: Boolean,
 ) {
     val viewModel = koinViewModel<WindowsSettingsViewModel>()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -116,6 +117,9 @@ internal fun WindowsSection(
                 }
                 Switch(checked = current.miniWindow, onCheckedChange = viewModel::onMiniWindowChanged)
             }
+        }
+        if (showTray) {
+            TrayMenuChoices(current.trayItems, viewModel::onTrayItemChanged)
         }
         TextButton(onClick = viewModel::onReset) { Text(stringResource(Res.string.settings_reset)) }
     }

@@ -42,6 +42,11 @@ class WindowsSettingsViewModel(
 
     fun onMiniWindowChanged(enabled: Boolean) = launch { repository.setMiniWindow(enabled) }
 
+    fun onTrayItemChanged(item: TrayMenuItem, shown: Boolean) {
+        val current = settings.value?.trayItems ?: return
+        launch { repository.setTrayItems(if (shown) current + item else current - item) }
+    }
+
     fun onReset() =
         launch {
             rejectedChange.update { null }

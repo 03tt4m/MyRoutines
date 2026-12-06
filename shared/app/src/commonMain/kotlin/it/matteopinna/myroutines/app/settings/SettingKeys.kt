@@ -40,6 +40,7 @@ internal object SettingKeys {
     val windowsStartup = SettingDefinition("windows.startup", SettingScope.DEVICE)
     val windowsClose = SettingDefinition("windows.close_behavior", SettingScope.DEVICE)
     val windowsMiniWindow = SettingDefinition("windows.mini_window", SettingScope.DEVICE)
+    val windowsTrayItems = SettingDefinition("windows.tray_items", SettingScope.DEVICE)
 
     // Android only, per device: background jobs wait for Wi-Fi (ADR 0007/0008).
     val syncWifiOnly = SettingDefinition(SyncKeys.WIFI_ONLY, SettingScope.DEVICE)
@@ -81,6 +82,7 @@ internal object SettingKeys {
             windowsStartup,
             windowsClose,
             windowsMiniWindow,
+            windowsTrayItems,
             syncWifiOnly,
             overduePolicy,
             parentCompletion,
