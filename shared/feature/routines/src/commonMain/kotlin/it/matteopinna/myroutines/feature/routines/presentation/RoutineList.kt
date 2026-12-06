@@ -36,15 +36,11 @@ import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
 import it.matteopinna.myroutines.feature.routines.domain.Variant
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.empty_routines
+import it.matteopinna.myroutines.feature.routines.resources.link_changed
 import it.matteopinna.myroutines.feature.routines.resources.new_routine
 import it.matteopinna.myroutines.feature.routines.resources.resume_run
 import it.matteopinna.myroutines.feature.routines.resources.skip_today
 import it.matteopinna.myroutines.feature.routines.resources.start
-import it.matteopinna.myroutines.feature.routines.resources.streak_best
-import it.matteopinna.myroutines.feature.routines.resources.streak_current
-import it.matteopinna.myroutines.feature.routines.resources.streak_this_week
-import it.matteopinna.myroutines.feature.routines.resources.streak_week
-import it.matteopinna.myroutines.feature.routines.resources.streak_weeks
 import it.matteopinna.myroutines.feature.routines.resources.usual_minutes
 import org.jetbrains.compose.resources.stringResource
 
@@ -138,26 +134,14 @@ internal fun RoutineCard(
         if (status != null) {
             Text(status, style = MaterialTheme.typography.labelLarge, color = colors.primary)
         }
-        val weeklyTarget = routine.streakRules.weeklyTarget
-        if (showStreak && (routine.schedule.isScheduled || weeklyTarget != null)) {
-            val streak = item.streak
+        if (item.sourceChanged) {
             Text(
-                buildList {
-                    if (routine.schedule.isScheduled) {
-                        add(stringResource(Res.string.streak_current, streak.current))
-                        add(stringResource(Res.string.streak_best, streak.best))
-                    }
-                    if (weeklyTarget != null) {
-                        add(stringResource(Res.string.streak_this_week, streak.thisWeek, weeklyTarget))
-                        add(stringResource(Res.string.streak_weeks, streak.weeksInARow))
-                    } else {
-                        add(stringResource(Res.string.streak_week, streak.lastWeek))
-                    }
-                }.joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
+                stringResource(Res.string.link_changed),
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.primary,
             )
         }
+        if (showStreak) StreakLine(item)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),

@@ -6,6 +6,8 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.rule.EmptyRuleContextProvider
+import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Routine_run
@@ -35,8 +37,10 @@ internal class SqlRunRepository(
     clock: Clock,
     zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
+    signals: RuleContextProvider = EmptyRuleContextProvider,
 ) : RunRepository {
-    private val rows = RunRows(database, payloads, ids, clock, dispatchers)
+    private val rows =
+        RunRows(database, payloads, ids, clock, dispatchers, StepConditions(database, signals, clock, zones))
     private val lifecycle = RunLifecycle(database, outbox, ledger, rows, ids, zones, clock)
     private val stepEdits = RunStepEdits(rows)
     private val templateSync = RunTemplateSync(rows, templates, ids)

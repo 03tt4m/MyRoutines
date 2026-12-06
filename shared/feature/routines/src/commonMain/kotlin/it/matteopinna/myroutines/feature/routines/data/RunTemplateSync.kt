@@ -103,5 +103,5 @@ internal class RunTemplateSync(
     }
 
     private fun add(runId: String, step: RoutineStep, index: Int): String =
-        rows.insertStep(runId, step.id, step.title, step.isPhase, step.requirement, step.minutes, index.toLong())
+        rows.insertFromTemplate(runId, step, index.toLong())
 }

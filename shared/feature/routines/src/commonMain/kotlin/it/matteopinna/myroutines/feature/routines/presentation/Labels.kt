@@ -46,6 +46,7 @@ import it.matteopinna.myroutines.feature.routines.resources.state_partial
 import it.matteopinna.myroutines.feature.routines.resources.state_paused
 import it.matteopinna.myroutines.feature.routines.resources.state_running
 import it.matteopinna.myroutines.feature.routines.resources.state_skipped
+import it.matteopinna.myroutines.feature.routines.resources.step_conditional
 import it.matteopinna.myroutines.feature.routines.resources.step_mandatory
 import it.matteopinna.myroutines.feature.routines.resources.step_optional
 import it.matteopinna.myroutines.feature.routines.resources.step_recommended
@@ -167,6 +168,7 @@ internal fun Requirement.label(): StringResource =
         Requirement.MANDATORY -> Res.string.step_mandatory
         Requirement.RECOMMENDED -> Res.string.step_recommended
         Requirement.OPTIONAL -> Res.string.step_optional
+        Requirement.CONDITIONAL -> Res.string.step_conditional
     }
 
 internal fun CompletionRule.label(): StringResource =

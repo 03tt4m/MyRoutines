@@ -6,9 +6,11 @@ import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import it.matteopinna.myroutines.database.Routine_step
 import it.matteopinna.myroutines.database.toLong
 import it.matteopinna.myroutines.feature.routines.domain.CompletionRule
+import it.matteopinna.myroutines.feature.routines.domain.LinkMode
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineKind
+import it.matteopinna.myroutines.feature.routines.domain.RoutineLink
 import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
 import it.matteopinna.myroutines.feature.routines.domain.StreakRules
 import it.matteopinna.myroutines.feature.routines.domain.Variant
@@ -23,9 +25,11 @@ internal fun Routine_step.toDomain() =
         requirement = Requirement.fromStorage(requirement),
         minutes = minutes?.toInt(),
         variants = Variant.fromBits(variants.toInt()),
+        condition = RoutineTrigger.fromStorage(null, condition),
+        sourceStepId = source_step_id,
     )
 
-internal fun RoutineRow.toDomain(stepRows: List<Routine_step>) =
+internal fun RoutineRow.toDomain(stepRows: List<Routine_step>, dropped: Set<String> = emptySet()) =
     Routine(
         id = id,
         title = title,
@@ -46,4 +50,8 @@ internal fun RoutineRow.toDomain(stepRows: List<Routine_step>) =
         streakRules = StreakRules(streak_grace.toInt().coerceAtLeast(0), weekly_target?.toInt()),
         trigger = RoutineTrigger.fromStorage(trigger_mode, trigger_conditions),
         version = version,
+        link =
+            source_id?.let { source ->
+                RoutineLink(source, source_version ?: 0, LinkMode.fromStorage(link_mode), dropped)
+            },
     )

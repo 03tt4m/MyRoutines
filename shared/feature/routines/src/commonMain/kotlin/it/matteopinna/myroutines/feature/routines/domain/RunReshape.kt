@@ -55,14 +55,11 @@ object RunReshaper {
                     }
 
                     step.isPhase -> {
-                        current.drop(index + 1).takeWhile { !it.isPhase }.any {
-                            it.state !=
-                                StepState.PENDING
-                        }
+                        current.drop(index + 1).takeWhile { !it.isPhase }.any { !it.isUntouched }
                     }
 
                     else -> {
-                        step.state != StepState.PENDING
+                        !step.isUntouched
                     }
                 }
             if (!keep) {

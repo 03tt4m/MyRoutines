@@ -9,7 +9,9 @@ import it.matteopinna.myroutines.database.Routine_run_step
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.Routine
+import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
 import it.matteopinna.myroutines.feature.routines.domain.RunState
+import it.matteopinna.myroutines.feature.routines.domain.StepState
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -21,6 +23,7 @@ internal class RunRows(
     private val ids: IdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
+    private val conditions: StepConditions,
 ) {
     val runs = database.routineRunQueries
     val steps = database.routineRunStepQueries
@@ -54,6 +57,17 @@ internal class RunRows(
             ?.takeIf { it.run_id == runId && it.deleted_at == null && activeRow(runId) != null }
 
     fun isActive(runId: String): Boolean = activeRow(runId) != null
+
+    /** Copies a template step into a run; a conditional step not needed now comes in already skipped. */
+    fun insertFromTemplate(runId: String, step: RoutineStep, position: Long): String {
+        val needed = conditions.isNeeded(step)
+        val id = insertStep(runId, step.id, step.title, step.isPhase, step.requirement, step.minutes, position)
+        if (!needed) {
+            steps.setState(state = StepState.SKIPPED.name, doneAt = null, updatedAt = nowMs(), id = id)
+            recordStep(id)
+        }
+        return id
+    }
 
     /** Returns the id of the new run step. */
     fun insertStep(

@@ -27,7 +27,6 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.delete
 import it.matteopinna.myroutines.feature.routines.resources.duplicate
-import it.matteopinna.myroutines.feature.routines.resources.editor_notes
 import it.matteopinna.myroutines.feature.routines.resources.editor_title
 import it.matteopinna.myroutines.feature.routines.resources.save
 import org.jetbrains.compose.resources.stringResource
@@ -92,18 +91,13 @@ internal fun RoutineEditor(
         }
         RoutineStepsList(
             steps = routine.steps,
+            others = others,
             onChange = viewModel::updateStep,
             onMove = viewModel::moveStep,
             onRemove = viewModel::removeStep,
             onAdd = viewModel::addStep,
         )
-        OutlinedTextField(
-            value = routine.notes,
-            onValueChange = { notes -> viewModel.update { it.copy(notes = notes) } },
-            label = { Text(stringResource(Res.string.editor_notes)) },
-            minLines = 2,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        RoutineEditorFooter(routine, others, viewModel, onDuplicated)
         Spacer(Modifier.height(48.dp))
     }
 

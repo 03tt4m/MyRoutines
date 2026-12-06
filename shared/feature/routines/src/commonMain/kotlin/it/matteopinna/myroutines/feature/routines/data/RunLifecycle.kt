@@ -63,7 +63,7 @@ internal class RunLifecycle(
             )
             rows.recordRun(id)
             routine.stepsFor(variant).forEachIndexed { index, step ->
-                rows.insertStep(id, step.id, step.title, step.isPhase, step.requirement, step.minutes, index.toLong())
+                rows.insertFromTemplate(id, step, index.toLong())
             }
             Outcome.Success(id)
         }

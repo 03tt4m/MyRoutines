@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.core.rule
 
+import it.matteopinna.myroutines.core.work.Energy
 import kotlinx.datetime.LocalDate
 
 /**
@@ -16,6 +17,12 @@ interface RuleContextProvider {
 
     /** Days that have an event (internal or Google). */
     fun calendarDays(): Set<LocalDate> = emptySet()
+
+    /** The energy the user declared today. */
+    fun energy(): Energy? = null
+
+    /** Today's day profile, by name. */
+    fun profile(): String? = null
 }
 
 /** The default provider: no places and no events, so place/calendar conditions never hold. */

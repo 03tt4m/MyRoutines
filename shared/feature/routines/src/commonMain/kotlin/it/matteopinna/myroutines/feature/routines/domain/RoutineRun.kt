@@ -42,7 +42,24 @@ data class RunStep(
     val minutes: Int?,
     val state: StepState,
     val doneAt: Instant?,
-)
+) {
+    /** A conditional step whose condition did not hold: it came into the run already skipped (ADR 0022). */
+    val notNeeded: Boolean get() =
+        requirement == Requirement.CONDITIONAL && state == StepState.SKIPPED &&
+            doneAt == null
+
+    /** Nothing was done with it yet, so a change of variant or template may still take it out. */
+    val isUntouched: Boolean get() = state == StepState.PENDING || notNeeded
+
+    /** Finishing now would leave something required undone. */
+    val isMissing: Boolean
+        get() =
+            when (requirement) {
+                Requirement.MANDATORY -> state != StepState.DONE
+                Requirement.CONDITIONAL -> state == StepState.PENDING
+                Requirement.RECOMMENDED, Requirement.OPTIONAL -> false
+            }
+}
 
 /** One execution of a routine (spec §4 Instance/history). */
 data class RoutineRun(
@@ -84,7 +101,7 @@ data class RoutineRun(
 
     /** Mandatory steps not done yet. */
     val missingMandatory: Int
-        get() = actualSteps.count { it.requirement == Requirement.MANDATORY && it.state != StepState.DONE }
+        get() = actualSteps.count { it.isMissing }
 
     /** What finishing at [now] records under [routine]'s completion rule (spec §4 Completion criteria). */
     fun verdict(routine: Routine?, now: Instant): RunVerdict {

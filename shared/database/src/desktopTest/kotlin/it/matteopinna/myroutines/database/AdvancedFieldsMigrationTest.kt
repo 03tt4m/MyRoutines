@@ -45,4 +45,30 @@ class AdvancedFieldsMigrationTest {
         assertNull(row.remaining_minutes)
         assertNull(row.remaining_baseline_minutes)
     }
+
+    @Test
+    fun routinesFromVersion38AreNotLinkedAndTheirStepsHaveNoCondition() {
+        val driver = databaseAt(38)
+        driver.execute(
+            null,
+            "INSERT INTO routine(id, title, kind, created_at, updated_at) VALUES ('r1', 'Mattina', 'CUSTOM', 1, 1)",
+            0,
+        )
+        driver.execute(
+            null,
+            "INSERT INTO routine_step(id, routine_id, title, position, created_at, updated_at) " +
+                "VALUES ('s1', 'r1', 'Doccia', 0, 1, 1)",
+            0,
+        )
+
+        val database = driver.upgradeFrom(38)
+
+        val routine = database.routineQueries.selectById("r1").executeAsOne()
+        assertNull(routine.source_id)
+        assertNull(routine.source_version)
+        assertEquals("", routine.link_mode)
+        val step = database.routineStepQueries.selectById("s1").executeAsOne()
+        assertNull(step.source_step_id)
+        assertEquals("", step.condition)
+    }
 }

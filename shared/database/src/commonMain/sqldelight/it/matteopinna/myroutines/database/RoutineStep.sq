@@ -1,5 +1,7 @@
 -- Steps of a routine template. A phase is a heading that groups the steps after it.
--- requirement: MANDATORY, OPTIONAL. variants: bitmask SHORT = 1, STANDARD = 2, FULL = 4.
+-- requirement: MANDATORY, RECOMMENDED, OPTIONAL, CONDITIONAL. variants: bitmask SHORT = 1, STANDARD = 2, FULL = 4.
+-- condition: serialized rule tree of a conditional step; source_step_id: the step of the source routine it
+-- came from, in a linked copy (ADR 0022).
 CREATE TABLE routine_step (
     id TEXT NOT NULL PRIMARY KEY,
     routine_id TEXT NOT NULL REFERENCES routine(id),
@@ -12,7 +14,9 @@ CREATE TABLE routine_step (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    source_step_id TEXT,
+    condition TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX routine_step_routine ON routine_step(routine_id, position);
@@ -27,14 +31,29 @@ selectById:
 SELECT * FROM routine_step WHERE id = ?;
 
 insert:
-INSERT INTO routine_step(id, routine_id, title, is_phase, requirement, minutes, variants, position, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO routine_step(
+    id, routine_id, title, is_phase, requirement, minutes, variants, position, created_at, updated_at,
+    source_step_id, condition
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 update:
 UPDATE routine_step SET
     title = :title, is_phase = :isPhase, requirement = :requirement, minutes = :minutes, variants = :variants,
-    position = :position, updated_at = :updatedAt, version = version + 1
+    position = :position, source_step_id = :sourceStepId, condition = :condition, updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
+
+-- Steps of the source that a linked copy has dropped (ADR 0022): they do not come back.
+selectDroppedSources:
+SELECT d.routine_id, d.source_step_id FROM routine_step d
+WHERE d.deleted_at IS NOT NULL AND d.source_step_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM routine_step l
+    WHERE l.routine_id = d.routine_id AND l.source_step_id = d.source_step_id AND l.deleted_at IS NULL
+);
+
+-- Every source step a copy has a row for, live or removed.
+selectKnownSources:
+SELECT source_step_id FROM routine_step WHERE routine_id = ? AND source_step_id IS NOT NULL;
 
 setDeleted:
 UPDATE routine_step SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
