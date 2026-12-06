@@ -55,8 +55,10 @@ class GoalEditorViewModel(
         repository
             .observeAll(zones.current())
             .map { all ->
-                all.map { it.goal }.filter {
-                    it.kind == GoalKind.COMPOUND && it.parentId == null && it.id != goalId && it.state.isOpen
+                val goals = all.map { it.goal }
+                val inside = descendantsOf(goalId, goals)
+                goals.filter {
+                    it.kind == GoalKind.COMPOUND && it.id != goalId && it.id !in inside && it.state.isOpen
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
@@ -176,4 +178,14 @@ class GoalEditorViewModel(
             }
         if (message != null) queue.send(UserMessage(message)) else queue.reportFailure(Outcome.Failure(error))
     }
+}
+
+/** The goals below [id], at any depth: a compound goal cannot be put inside them. */
+internal fun descendantsOf(id: String, goals: List<Goal>): Set<String> {
+    val found = mutableSetOf<String>()
+    var frontier = listOf(id)
+    while (frontier.isNotEmpty()) {
+        frontier = goals.filter { it.parentId in frontier && found.add(it.id) }.map { it.id }
+    }
+    return found
 }

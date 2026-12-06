@@ -77,12 +77,18 @@ fun LevelsBar(
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val notch = MaterialTheme.colorScheme.onSurfaceVariant
     Canvas(modifier.fillMaxWidth().height(10.dp)) {
-        val scale = maxOf(levels.ideal ?: levels.target, levels.target)
+        val scale = maxOf(levels.bonus ?: levels.ideal ?: levels.target, levels.target)
         val radius = CornerRadius(size.height / 2, size.height / 2)
         drawRoundRect(track, cornerRadius = radius)
         val fill = (value / scale).coerceIn(0.0, 1.0).toFloat()
         if (fill > 0f) drawRoundRect(color, size = Size(size.width * fill, size.height), cornerRadius = radius)
-        val marks = listOfNotNull(levels.minimum?.takeIf { it > 0 }, levels.target.takeIf { levels.ideal != null })
+        val marks =
+            listOfNotNull(
+                levels.minimum?.takeIf { it > 0 },
+                levels.target.takeIf { levels.ideal != null || levels.bonus != null },
+                levels.ideal?.takeIf { levels.bonus != null },
+                levels.maximum?.takeIf { it < scale },
+            )
         marks.forEach { mark ->
             val x = (mark / scale).toFloat().coerceIn(0f, 1f) * size.width
             drawLine(notch, Offset(x, -2f), Offset(x, size.height + 2f), strokeWidth = 2.dp.toPx())

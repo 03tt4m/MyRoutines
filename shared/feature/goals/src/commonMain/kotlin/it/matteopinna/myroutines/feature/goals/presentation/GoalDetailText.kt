@@ -11,7 +11,9 @@ import it.matteopinna.myroutines.feature.goals.domain.Levels
 import it.matteopinna.myroutines.feature.goals.domain.MilestoneStatus
 import it.matteopinna.myroutines.feature.goals.domain.RiskReason
 import it.matteopinna.myroutines.feature.goals.resources.Res
+import it.matteopinna.myroutines.feature.goals.resources.level_bonus
 import it.matteopinna.myroutines.feature.goals.resources.level_ideal
+import it.matteopinna.myroutines.feature.goals.resources.level_maximum
 import it.matteopinna.myroutines.feature.goals.resources.level_minimum
 import it.matteopinna.myroutines.feature.goals.resources.level_target
 import it.matteopinna.myroutines.feature.goals.resources.milestone_at
@@ -57,6 +59,8 @@ internal fun levelsText(kind: GoalKind, unit: String, levels: Levels): String =
         levels.minimum?.let { stringResource(Res.string.level_minimum) + " " + formatAmount(kind, unit, it) },
         stringResource(Res.string.level_target) + " " + formatAmount(kind, unit, levels.target),
         levels.ideal?.let { stringResource(Res.string.level_ideal) + " " + formatAmount(kind, unit, it) },
+        levels.bonus?.let { stringResource(Res.string.level_bonus) + " " + formatAmount(kind, unit, it) },
+        levels.maximum?.let { stringResource(Res.string.level_maximum) + " " + formatAmount(kind, unit, it) },
     ).joinToString(" · ")
 
 @Composable

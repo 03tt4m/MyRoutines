@@ -3,6 +3,7 @@
 -- COMPOUND (how many of its subgoals must be reached; subgoals point to it with parent_id).
 -- period: NONE (from start_date to due_date, or open), DAY, WEEK, MONTH, YEAR (progress restarts each period).
 -- state: ACTIVE, PAUSED, COMPLETED, ABANDONED, ARCHIVED. Dates are local days (ISO).
+-- bonus_value and maximum_value (ADR 0025): a level above the ideal and a ceiling not to exceed.
 -- original_* keep the levels chosen at creation: resizing changes only the current ones (goal_event has the steps).
 CREATE TABLE goal (
     id TEXT NOT NULL PRIMARY KEY,
@@ -28,7 +29,9 @@ CREATE TABLE goal (
     deleted_at INTEGER,
     version INTEGER NOT NULL DEFAULT 1,
     parent_id TEXT,
-    start_value REAL
+    start_value REAL,
+    bonus_value REAL,
+    maximum_value REAL
 );
 
 CREATE INDEX goal_active ON goal(deleted_at, state);
@@ -59,6 +62,10 @@ UPDATE goal SET
     minimum_value = :minimum, target_value = :target, ideal_value = :ideal, updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
+-- Bonus and maximum of a goal just inserted or resized, in the same transaction: no new version.
+setExtraLevels:
+UPDATE goal SET bonus_value = :bonus, maximum_value = :maximum WHERE id = :id;
+
 updateState:
 UPDATE goal SET state = :state, state_reason = :reason, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 
@@ -84,9 +91,11 @@ FROM (
     SELECT l.goal_id, a.activity_id, a.share_key, a.started_at, a.duration_ms
     FROM goal_link l
     JOIN activity_share a ON a.started_at >= :from
+    JOIN activity_entry e ON e.id = a.activity_id
     LEFT JOIN task t ON t.id = a.task_id
     LEFT JOIN project p ON p.id = coalesce(a.project_id, t.project_id)
     WHERE l.deleted_at IS NULL AND (
+        (l.target_type = 'KEYWORD' AND (instr(lower(e.title), lower(l.target_id)) > 0 OR instr(lower(coalesce(t.title, '')), lower(l.target_id)) > 0)) OR
         (l.target_type = 'TASK' AND (l.target_id = a.task_id OR l.target_id = t.parent_id)) OR
         (l.target_type = 'PROJECT' AND l.target_id = p.id) OR
         (l.target_type = 'CATEGORY' AND (l.target_id = t.category_id OR l.target_id = p.category_id)) OR
@@ -105,6 +114,7 @@ FROM goal_link l
 JOIN task t ON t.deleted_at IS NULL AND t.state != 'CANCELLED'
 LEFT JOIN project p ON p.id = t.project_id
 WHERE l.deleted_at IS NULL AND l.target_type != 'ROUTINE' AND (
+    (l.target_type = 'KEYWORD' AND instr(lower(t.title), lower(l.target_id)) > 0) OR
     (l.target_type = 'TASK' AND (l.target_id = t.id OR l.target_id = t.parent_id)) OR
     (l.target_type = 'PROJECT' AND l.target_id = t.project_id) OR
     (l.target_type = 'CATEGORY' AND (l.target_id = t.category_id OR l.target_id = p.category_id)) OR

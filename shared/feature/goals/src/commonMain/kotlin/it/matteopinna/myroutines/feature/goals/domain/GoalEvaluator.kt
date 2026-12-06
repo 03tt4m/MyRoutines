@@ -57,6 +57,7 @@ object GoalEvaluator {
 
     fun reachedLevel(levels: Levels, value: Double): Reached =
         when {
+            levels.bonus != null && value >= levels.bonus -> Reached.BONUS
             levels.ideal != null && value >= levels.ideal -> Reached.IDEAL
             value >= levels.target -> Reached.TARGET
             levels.minimum != null && levels.minimum > 0 && value >= levels.minimum -> Reached.MINIMUM

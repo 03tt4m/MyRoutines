@@ -1,0 +1,1 @@
+- Obiettivi: gli insiemi possono stare dentro altri insiemi (fino a quattro livelli); nuovi livelli Bonus e Massimo; collegamento con una parola nel titolo di attività e sessioni; riquadri Ritmo e Livelli nella scheda. Aggiorna tutti i dispositivi prima di usarli.

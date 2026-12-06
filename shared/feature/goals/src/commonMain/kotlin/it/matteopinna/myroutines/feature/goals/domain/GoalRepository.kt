@@ -67,6 +67,9 @@ enum class LinkType {
     ROUTINE,
     CATEGORY,
     TAG,
+
+    /** Every task and activity whose title contains the word: a rule, not a single item (ADR 0025). */
+    KEYWORD,
     ;
 
     companion object {

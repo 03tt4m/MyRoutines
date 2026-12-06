@@ -39,6 +39,8 @@ internal class GoalSync(
                 row.version,
                 row.parent_id,
                 row.start_value,
+                row.bonus_value,
+                row.maximum_value,
             )
         put("goal", row.id, row.version, json.encodeToString(payload))
     }
@@ -154,6 +156,8 @@ private data class GoalPayload(
     val version: Long,
     val parentId: String? = null,
     val startValue: Double? = null,
+    val bonus: Double? = null,
+    val maximum: Double? = null,
 )
 
 @Serializable

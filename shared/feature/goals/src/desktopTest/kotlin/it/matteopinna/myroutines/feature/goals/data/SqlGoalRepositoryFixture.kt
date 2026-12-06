@@ -82,11 +82,12 @@ abstract class SqlGoalRepositoryFixture {
         projectId: String? = null,
         categoryId: String? = null,
         completedAt: Long? = null,
+        title: String = id,
     ) {
         database.taskQueries.insert(
             id,
             null,
-            id,
+            title,
             "",
             if (completedAt == null) "TODO" else "COMPLETED",
             0,

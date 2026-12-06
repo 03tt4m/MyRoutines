@@ -325,14 +325,18 @@ Tipi:
 
 Ripetizione: una volta, ogni giorno, settimana, mese o anno. Giorni di fila, Risultato misurato, Completamento e Insieme non si ripetono. Il tipo e la ripetizione non cambiano dopo la creazione, così lo storico resta confrontabile.
 
-Livelli: Minimo, Obiettivo, Ideale. Minimo e Ideale sono facoltativi; Risultato misurato e Insieme hanno solo l'Obiettivo.
+Livelli: Minimo, Obiettivo, Ideale, Bonus e Massimo. Tutti tranne l'Obiettivo sono facoltativi; Risultato misurato e Insieme hanno solo l'Obiettivo. Il Bonus sta sopra l'Ideale (o l'Obiettivo) e si raggiunge come gli altri livelli; il Massimo è un tetto da non superare: se lo superi la scheda te lo dice, senza cambiare il rischio.
+
+Insiemi dentro insiemi: un insieme può stare dentro un altro (fino a quattro livelli); non puoi mettere un insieme dentro sé stesso o dentro uno dei suoi sotto-obiettivi.
 
 Nella scheda di un obiettivo:
 - Progressi, con l'andamento degli ultimi giorni e i periodi precedenti.
 - Previsione: ritmo attuale, dove arrivi, cosa serve, data stimata, affidabilità. Il rischio è spiegato in parole (In linea, A rischio, Fuori strada, Presto per dirlo, Raggiunto).
 - Proposte quando sei indietro: abbassare l'obiettivo, spostare la scadenza, segnarlo come completato, collegare qualcosa. Il valore iniziale e ogni cambio restano nello storico.
 - Tappe: passi intermedi, che si raggiungono da soli a una soglia oppure si spuntano a mano. Negli obiettivi che si ripetono si spuntano a mano.
-- Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse). Quando l'obiettivo è A rischio o Fuori strada, il Planner dà più spazio alle attività aperte collegate; se non ce ne sono e l'obiettivo si misura in tempo, volte o giorni di fila, gli riserva un blocco. Il tempo dei blocchi segnati come fatti conta per l'obiettivo.
+- Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse) e Parola: conta ogni attività e ogni sessione del registro con quella parola nel titolo (senza maiuscole), anche quelle future.
+- Riquadri Ritmo (tempo trascorso contro avanzamento) e Livelli (ogni livello con quello raggiunto), da accendere e riordinare dal pulsante dei riquadri.
+- Obiettivi a rischio e Planner: Quando l'obiettivo è A rischio o Fuori strada, il Planner dà più spazio alle attività aperte collegate; se non ce ne sono e l'obiettivo si misura in tempo, volte o giorni di fila, gli riserva un blocco. Il tempo dei blocchi segnati come fatti conta per l'obiettivo.
 - Sotto-obiettivi (solo negli insiemi): ognuno con il suo stato; toccarlo apre la sua scheda. L'insieme è A rischio se uno dei sotto-obiettivi lo è.
 - Aggiunti a mano: progressi che inserisci tu (numero diverso da zero, anche negativo per correggere).
 - Storico: cambi di obiettivo, scadenza e stato.

@@ -1,4 +1,5 @@
--- What feeds a goal's automatic progress. target_type: PROJECT, TASK, ROUTINE, CATEGORY, TAG.
+-- What feeds a goal's automatic progress. target_type: PROJECT, TASK, ROUTINE, CATEGORY, TAG, or KEYWORD: a rule
+-- that links every task and every activity whose title contains the word in target_id (ADR 0025).
 -- Removing a link sets deleted_at so sync can propagate it; adding it again restores the same row.
 CREATE TABLE goal_link (
     id TEXT NOT NULL PRIMARY KEY,
