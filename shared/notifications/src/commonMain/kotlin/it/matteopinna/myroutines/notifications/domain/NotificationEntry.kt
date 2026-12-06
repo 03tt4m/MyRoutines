@@ -5,6 +5,7 @@ import kotlin.time.Instant
 enum class NotificationKind {
     REMINDER,
     TIMER,
+    AUTOMATION,
     ;
 
     companion object {

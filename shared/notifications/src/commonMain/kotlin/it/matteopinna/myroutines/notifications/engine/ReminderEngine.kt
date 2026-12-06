@@ -51,6 +51,7 @@ class ReminderEngine internal constructor(
     private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
     overdue: OverdueSource? = null,
+    private val participants: List<PassParticipant> = emptyList(),
 ) {
     private val lock = Mutex()
     private val digest = OverdueDigest(overdue)
@@ -63,6 +64,7 @@ class ReminderEngine internal constructor(
             settings.observe().map { },
             center.observeSnoozed().map { },
             *sources.map { it.observeChanges() }.toTypedArray(),
+            *participants.map { it.observeChanges() }.toTypedArray(),
         )
 
     fun source(type: ReminderTargetType): ReminderSource? = sources.firstOrNull { it.type == type }
@@ -71,9 +73,10 @@ class ReminderEngine internal constructor(
         lock.withLock {
             val now = clock.now()
             val preferences = settings.current()
+            val passes = participants.map { it.pass(now) }
             if (!preferences.enabled) {
                 settings.setLastCheck(now)
-                return Tick(emptyList(), null)
+                return Tick(emptyList(), passes.mapNotNull { it.nextAt }.minOrNull())
             }
             val since = maxOf(settings.lastCheck() ?: now, now - LOOKBACK)
             val due = plan(since, now + HORIZON, preferences.defaultMinute)
@@ -82,6 +85,7 @@ class ReminderEngine internal constructor(
             val today = now.toLocalDateTime(zone).date
             val fresh =
                 ringing(due, now).map { it.toNotification(now, today, quietNow) } +
+                    passes.flatMap { it.notifications }.map { it.copy(silent = !it.important && quietNow) } +
                     digest.notifications(
                         since = since,
                         now = now,
@@ -106,7 +110,17 @@ class ReminderEngine internal constructor(
             settings.setLastCheck(now)
             val nextReminder = due.firstOrNull { it.dueAt > now }?.dueAt
             val nextDigest = preferences.overdueMinute?.let { digest.nextAt(now, it, zone) }
-            Tick(delivered, listOfNotNull(nextReminder, nextSnooze, nextDigest, now + HORIZON).min())
+            Tick(
+                delivered,
+                (
+                    listOfNotNull(
+                        nextReminder,
+                        nextSnooze,
+                        nextDigest,
+                        now + HORIZON,
+                    ) + passes.mapNotNull { it.nextAt }
+                ).min(),
+            )
         }
 
     /** Reminders that will ring within [within], for the "In arrivo" list of the center. */
