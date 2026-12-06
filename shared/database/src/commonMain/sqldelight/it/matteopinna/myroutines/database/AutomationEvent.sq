@@ -1,0 +1,12 @@
+-- Events a rule can fire on, read from the tables of the features (ADR 0023).
+selectTasksCompleted:
+SELECT id, title, completed_at FROM task
+WHERE deleted_at IS NULL AND completed_at IS NOT NULL AND completed_at >= :from AND completed_at <= :to;
+
+selectRoutinesCompleted:
+SELECT id, routine_id, title, ended_at FROM routine_run
+WHERE deleted_at IS NULL AND state = 'COMPLETED' AND ended_at IS NOT NULL AND ended_at >= :from AND ended_at <= :to;
+
+selectTimersFinished:
+SELECT id, title, ended_at FROM activity_entry
+WHERE deleted_at IS NULL AND source = 'TIMER' AND outcome = 'COMPLETED' AND ended_at >= :from AND ended_at <= :to;

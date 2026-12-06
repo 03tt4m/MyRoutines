@@ -1,0 +1,43 @@
+-- Automation rules (spec §13, ADR 0023). trigger_type: AT_TIME, TASK_COMPLETED, ROUTINE_COMPLETED, TIMER_FINISHED.
+-- trigger_target: the routine for ROUTINE_COMPLETED, empty for any. trigger_minute and trigger_days (bitmask
+-- Monday = 1 ... Sunday = 64) are for AT_TIME. conditions: a serialized rule tree. actions: a JSON list.
+-- confirm: ask before running. device_id: the device that runs it, null for notification-only rules (all).
+CREATE TABLE automation_rule (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    trigger_type TEXT NOT NULL,
+    trigger_target TEXT NOT NULL DEFAULT '',
+    trigger_minute INTEGER,
+    trigger_days INTEGER NOT NULL DEFAULT 127,
+    conditions TEXT NOT NULL DEFAULT '',
+    actions TEXT NOT NULL,
+    confirm INTEGER NOT NULL DEFAULT 1,
+    device_id TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+selectAll:
+SELECT * FROM automation_rule WHERE deleted_at IS NULL ORDER BY created_at;
+
+selectById:
+SELECT * FROM automation_rule WHERE id = ?;
+
+insert:
+INSERT INTO automation_rule(
+    id, name, enabled, trigger_type, trigger_target, trigger_minute, trigger_days, conditions, actions, confirm,
+    device_id, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE automation_rule SET
+    name = :name, enabled = :enabled, trigger_type = :triggerType, trigger_target = :triggerTarget,
+    trigger_minute = :triggerMinute, trigger_days = :triggerDays, conditions = :conditions, actions = :actions,
+    confirm = :confirm, device_id = :deviceId, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
+setDeleted:
+UPDATE automation_rule SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

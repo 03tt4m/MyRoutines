@@ -19,8 +19,8 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 | # | Funzione | Stato |
 |---|---|---|
-| 7 | Attività e routine avanzate ([ADR 0022](adr/0022-attivita-routine-avanzate.md)) | [x] (2026-12-06, Claude, branch `claude/project-thread-aom4xz`), in attesa del merge |
-| 4 | Motore Trigger e Azioni con escalation dei promemoria (S12) | [ ] |
+| 7 | Attività e routine avanzate ([ADR 0022](adr/0022-attivita-routine-avanzate.md)) | [x] (2026-12-06, Claude, #220) |
+| 4 | Motore Trigger e Azioni con escalation dei promemoria (S12, [ADR 0023](adr/0023-automazioni-escalation.md)) | [x] (2026-12-06, Claude, branch `claude/project-thread-aom4xz`), in attesa del merge |
 | 6 | Obiettivi avanzati: criteri annidati, bonus, altri widget, collegamento automatico | [ ] |
 | 8 | Inbox: tipi idea, nota, link e riferimento, più i suggerimenti | [ ] |
 
