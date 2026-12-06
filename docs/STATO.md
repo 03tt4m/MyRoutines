@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-06 14:40 (Europe/Rome), Claude: revoca vera dei dispositivi, branch `claude/project-thread-570hvf`.
+Aggiornato: 2026-12-06 16:15 (Europe/Rome), Claude: documento delle schermate per Stitch, branch `claude/project-thread-570hvf`.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
