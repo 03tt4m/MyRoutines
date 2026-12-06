@@ -79,6 +79,8 @@ class MainActivity : ComponentActivity() {
         val links = KoinPlatform.getKoin().get<NotificationLinks>()
         when (section) {
             QuickIntents.SECTION_TASKS -> links.open(OpenRequest(LinkTarget.TASK, null))
+            QuickIntents.SECTION_ROUTINES -> links.open(OpenRequest(LinkTarget.ROUTINE, null))
+            QuickIntents.SECTION_CALENDAR -> links.open(OpenRequest(LinkTarget.EVENT, null))
         }
     }
 }

@@ -19,12 +19,16 @@ import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
 import kotlin.time.Clock
 
-/** The home screen widgets: Today, timer and capture. */
+/** The home screen widgets: Today, timer, capture, routines and calendar. */
 class TodayWidgetProvider : QuickWidgetProvider()
 
 class TimerWidgetProvider : QuickWidgetProvider()
 
 class CaptureWidgetProvider : QuickWidgetProvider()
+
+class RoutinesWidgetProvider : QuickWidgetProvider()
+
+class CalendarWidgetProvider : QuickWidgetProvider()
 
 /** Any system update (period, resize, reboot) redraws every widget from the repositories. */
 abstract class QuickWidgetProvider : AppWidgetProvider() {
@@ -53,12 +57,14 @@ class WidgetRefresher(
     private val timer: TimerRepository,
     private val clock: Clock,
     private val zones: ZoneProvider,
+    private val dayAhead: DayAhead,
     private val scope: CoroutineScope,
 ) {
     private val manager = AppWidgetManager.getInstance(context)
 
     fun follow(): Job =
         scope.launch {
+            launch { dayAhead.observe().collect(::drawAhead) }
             combine(tasks.observeTopLevel(), timer.observeActive(), ::Snapshot).collect { draw(it) }
         }
 
@@ -66,6 +72,9 @@ class WidgetRefresher(
         scope.launch {
             try {
                 draw(Snapshot(tasks.observeTopLevel().first(), timer.observeActive().first()))
+                if (idsOf<RoutinesWidgetProvider>().isNotEmpty() || idsOf<CalendarWidgetProvider>().isNotEmpty()) {
+                    drawAhead(dayAhead.observe().first())
+                }
             } finally {
                 onDone()
             }
@@ -94,6 +103,15 @@ class WidgetRefresher(
         if (captureIds.isNotEmpty()) manager.updateAppWidget(captureIds, CaptureWidget.views(context))
     }
 
+    private fun drawAhead(ahead: Ahead) {
+        for (id in idsOf<RoutinesWidgetProvider>()) {
+            manager.updateAppWidget(id, ListWidgets.routines(context, ahead.routines, rowsFor(id)))
+        }
+        for (id in idsOf<CalendarWidgetProvider>()) {
+            manager.updateAppWidget(id, ListWidgets.calendar(context, ahead, rowsFor(id)))
+        }
+    }
+
     private inline fun <reified T : AppWidgetProvider> idsOf(): IntArray =
         manager.getAppWidgetIds(ComponentName(context, T::class.java))
 
@@ -106,6 +124,5 @@ class WidgetRefresher(
     private companion object {
         const val HEADER_DP = 72
         const val ROW_DP = 36
-        const val MAX_ROWS = 8
     }
 }
