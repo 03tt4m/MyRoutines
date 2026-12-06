@@ -1,0 +1,2 @@
+- Promemoria: puoi farli ripetere ogni 5, 15, 30 o 60 minuti finché non rispondi; con l'opzione dedicata l'ultima volta suona anche nelle ore di silenzio.
+- Automazioni: in Impostazioni > Promemoria e notifiche crei regole che partono a un orario, quando completi un'attività o una routine o quando finisce un timer, con condizioni (tipo di giornata, energia, orario) e azioni (avviso, nuova attività, attività nel piano di oggi, avvio di una routine, tipo di giornata). Le regole che cambiano dati chiedono prima. Aggiorna tutti i dispositivi e sincronizza prima di usarle.

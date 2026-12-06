@@ -37,6 +37,8 @@ internal object TableLabels {
             "reminder" to "Promemoria",
             "quiet_period" to "Ore di silenzio",
             "notification_entry" to "Storico delle notifiche",
+            "automation_rule" to "Regole di automazione",
+            "automation_run" to "Esecuzioni delle automazioni",
             "app_setting" to "Impostazioni",
             "google_task_binding" to "Liste di Google Tasks",
             "google_task_link" to "Collegamenti con Google Tasks",

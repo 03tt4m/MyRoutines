@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
 import it.matteopinna.myroutines.notifications.engine.NotificationActions
 import it.matteopinna.myroutines.notifications.engine.NotificationLinks
+import it.matteopinna.myroutines.notifications.engine.PassParticipant
 import it.matteopinna.myroutines.notifications.engine.ReminderEngine
 import it.matteopinna.myroutines.notifications.engine.ReminderSupervisor
 import it.matteopinna.myroutines.notifications.presentation.NotificationCenterViewModel
@@ -45,6 +46,7 @@ val notificationsModule =
                 get(),
                 get(),
                 overdue = getOrNull(),
+                participants = getAll<PassParticipant>(),
             )
         }
         single { ReminderSupervisor(get(), get(), get(), get()) }

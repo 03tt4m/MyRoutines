@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.di
 
+import it.matteopinna.myroutines.core.automation.AutomationActionHandler
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
@@ -7,6 +8,7 @@ import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.feature.calendar.data.CalendarRuleContextProvider
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.data.EventReminderSource
+import it.matteopinna.myroutines.feature.calendar.data.ProfileAutomationHandler
 import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
 import it.matteopinna.myroutines.feature.calendar.data.SqlEventRepository
 import it.matteopinna.myroutines.feature.calendar.data.SqlGoogleEventRepository
@@ -50,6 +52,7 @@ val calendarModule =
         single<ProjectCalendarEventSource> { SqlProjectCalendarEventSource(get(), get()) }
         single { SqlCalendarFeed(get(), get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class
+        single { ProfileAutomationHandler(get(), get(), get()) } bind AutomationActionHandler::class
         single<PlannerSource> { SqlPlannerSource(get(), get(), get(), get(), get()) }
         single<RuleContextProvider> { CalendarRuleContextProvider(get(), get(), get(), get(), get(), get()) }
         single<ReviewRepository> { SqlReviewRepository(get(), get(), get(), get(), get(), get()) }

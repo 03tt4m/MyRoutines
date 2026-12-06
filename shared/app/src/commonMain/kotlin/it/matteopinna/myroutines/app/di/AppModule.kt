@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.app.shell.InboxConversionViewModel
 import it.matteopinna.myroutines.app.windows.MiniTodayViewModel
 import it.matteopinna.myroutines.app.windows.WindowsSettingsRepository
 import it.matteopinna.myroutines.app.windows.WindowsSettingsViewModel
+import it.matteopinna.myroutines.automation.di.automationModule
 import it.matteopinna.myroutines.core.di.coreModule
 import it.matteopinna.myroutines.core.storage.SharedSettings
 import it.matteopinna.myroutines.database.di.databaseModule
@@ -50,6 +51,7 @@ val sharedModules =
         coreModule,
         databaseModule,
         notificationsModule,
+        automationModule,
         tasksModule,
         projectsModule,
         timerModule,

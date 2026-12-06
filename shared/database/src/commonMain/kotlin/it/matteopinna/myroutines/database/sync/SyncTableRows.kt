@@ -15,7 +15,7 @@ internal const val VERSION = "version"
 private const val DELETED_AT = "deleted_at"
 
 /** Device-local even with a text key: notification history belongs to the device that showed it. */
-private val DEVICE_LOCAL = setOf("notification_entry")
+private val DEVICE_LOCAL = setOf("notification_entry", "automation_run")
 
 /** Queries that read sync tables directly, refreshed after a merge. */
 internal val SYNC_NOTIFIED = arrayOf("sync_outbox", "sync_conflict")

@@ -1,0 +1,37 @@
+-- What the automations did on this device (ADR 0023). Device-local, not synced. status: DONE, PENDING (waiting
+-- for the user), IGNORED, SKIPPED (conditions did not hold or the daily limit), FAILED. event_key is the rule
+-- and the event: a rule runs once per event.
+CREATE TABLE automation_run (
+    id TEXT NOT NULL PRIMARY KEY,
+    rule_id TEXT NOT NULL,
+    event_key TEXT NOT NULL UNIQUE,
+    at INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX automation_run_rule ON automation_run(rule_id, at);
+
+selectRecent:
+SELECT * FROM automation_run ORDER BY at DESC LIMIT :limit;
+
+selectPending:
+SELECT * FROM automation_run WHERE status = 'PENDING' ORDER BY at;
+
+selectById:
+SELECT * FROM automation_run WHERE id = ?;
+
+exists:
+SELECT count(*) FROM automation_run WHERE event_key = ?;
+
+insert:
+INSERT OR IGNORE INTO automation_run(id, rule_id, event_key, at, status, detail) VALUES (?, ?, ?, ?, ?, ?);
+
+setStatus:
+UPDATE automation_run SET status = :status, detail = :detail WHERE id = :id;
+
+countExecuted:
+SELECT count(*) FROM automation_run WHERE rule_id = :ruleId AND at >= :since AND status IN ('DONE', 'FAILED');
+
+purgeBefore:
+DELETE FROM automation_run WHERE at < :before;

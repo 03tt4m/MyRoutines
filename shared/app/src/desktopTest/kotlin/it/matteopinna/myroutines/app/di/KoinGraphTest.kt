@@ -125,6 +125,7 @@ class KoinGraphTest {
                 SettingsSection.TASKS to 0,
                 SettingsSection.PLANNER to 0,
                 SettingsSection.REMINDERS to 0,
+                SettingsSection.REMINDERS to 1,
                 SettingsSection.LABELS to 0,
                 SettingsSection.TEMPLATES to 0,
             )

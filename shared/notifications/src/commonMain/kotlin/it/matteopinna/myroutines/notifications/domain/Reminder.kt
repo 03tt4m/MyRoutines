@@ -54,6 +54,8 @@ data class ReminderSpec(
     val offsetMinutes: Int,
     val atMinute: Int? = null,
     val important: Boolean = false,
+    /** Rings again while unanswered; null rings once. */
+    val repeat: ReminderRepeat? = null,
 ) {
     fun dueAt(occurrence: AnchorOccurrence, defaultMinute: Int): Instant {
         val time = occurrence.time ?: timeOfDay(atMinute ?: defaultMinute)

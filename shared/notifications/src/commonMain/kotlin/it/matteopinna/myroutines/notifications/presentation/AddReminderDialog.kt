@@ -21,6 +21,7 @@ import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderLabels
+import it.matteopinna.myroutines.notifications.domain.ReminderRepeat
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.timeOfDay
 import it.matteopinna.myroutines.notifications.resources.Res
@@ -46,6 +47,7 @@ internal fun AddReminderDialog(
     var unit by rememberSaveable(isTimed) { mutableIntStateOf(1) }
     var atMinute by rememberSaveable { mutableIntStateOf(defaultMinute) }
     var important by rememberSaveable { mutableStateOf(false) }
+    var repeat by rememberSaveable(stateSaver = RepeatSaver) { mutableStateOf<ReminderRepeat?>(null) }
     var pickingTime by rememberSaveable { mutableStateOf(false) }
 
     val customValue = amount.toIntOrNull()?.takeIf { it >= 0 }
@@ -84,6 +86,7 @@ internal fun AddReminderDialog(
                     }
                 }
                 ImportantReminderRow(important) { important = it }
+                RepeatFields(repeat) { repeat = it }
             }
         },
         confirmButton = {
@@ -91,7 +94,7 @@ internal fun AddReminderDialog(
                 enabled = offset != null,
                 onClick = {
                     val value = offset ?: return@TextButton
-                    onAdd(ReminderSpec(anchor, value, atMinute.takeIf { !isTimed }, important))
+                    onAdd(ReminderSpec(anchor, value, atMinute.takeIf { !isTimed }, important, repeat))
                 },
             ) { Text(stringResource(Res.string.add)) }
         },

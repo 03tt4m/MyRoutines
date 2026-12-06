@@ -403,3 +403,11 @@ Mai provato su Windows reale.
 - [ ] Passo condizionale su energia e su orario: richiesto quando vale, Non serve oggi quando non vale, spuntabile comunque.
 - [ ] Copia collegata (A e W): Chiedi prima e Aggiorna da sola, passo aggiunto e passo tolto nella copia, Scollega.
 - [ ] Due dispositivi aggiornati: le novità arrivano con la sincronizzazione.
+
+## 18. Promemoria insistenti e automazioni (ADR 0023)
+
+- [ ] Promemoria che si ripete ogni 5 minuti, 3 volte: suona di nuovo finché non leggi la notifica; Rinvia e Completa lo fermano; l'ultima suona anche in un'ora di silenzio con l'escalation (A e W).
+- [ ] Regola a un orario: parte all'ora e nei giorni scelti, anche con l'app chiusa in tray (W) e dopo il controllo successivo su Android.
+- [ ] Regola su attività completata con Crea un'attività: chiede prima, Esegui crea l'attività, Ignora no; poi senza conferma.
+- [ ] Regola con condizione di energia o tipo di giornata: non scatta quando la condizione non vale.
+- [ ] Regola che cambia dati salvata su un dispositivo: non gira sull'altro; una di sole notifiche gira su entrambi.

@@ -1,8 +1,10 @@
 package it.matteopinna.myroutines.feature.routines.di
 
+import it.matteopinna.myroutines.core.automation.AutomationActionHandler
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.feature.routines.data.PlannerRoutineSignals
+import it.matteopinna.myroutines.feature.routines.data.RoutineAutomationHandler
 import it.matteopinna.myroutines.feature.routines.data.RoutinePayloads
 import it.matteopinna.myroutines.feature.routines.data.RoutineReminderSource
 import it.matteopinna.myroutines.feature.routines.data.SqlRoutineRepository
@@ -25,6 +27,7 @@ val routinesModule =
         single { SqlRoutineRepository(get(), get(), get(), get(), get()) } bind RoutineRepository::class
         single<RunRepository> { SqlRunRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         single { RoutineReminderSource(get(), get(), get(), get()) } bind ReminderSource::class
+        single { RoutineAutomationHandler(get(), get()) } bind AutomationActionHandler::class
         single<RoutineSignals> { PlannerRoutineSignals(get(), get(), get(), get()) }
         viewModelOf(::RoutinesViewModel)
         viewModel { params ->

@@ -11,6 +11,7 @@ shared/core           ID (UUID v7), errori tipizzati, logging, dispatcher, inter
 shared/database       schema SQLDelight, driver, migrazioni, outbox della sync
 shared/designsystem   tema dalle linee guida MyBudget, componenti base
 shared/notifications  promemoria, motore, centro notifiche, consegna Android e Windows (ADR 0005)
+shared/automation     regole di automazione, motore e schermata (ADR 0023)
 shared/app            shell di navigazione, impostazioni di aspetto, wiring dei moduli
 shared/feature/*      un modulo per area funzionale (dallo step 2)
 build-logic           convention plugin Gradle e versioning
@@ -25,6 +26,7 @@ Regole:
 - `feature/timer` contiene timer e lettura/correzione dell'Activity Ledger. La scrittura di nuove voci (`ActivityLedger`, con il payload di sync) sta in `shared/database` dal 2026-11-26, perché la usano anche le routine e poi gli obiettivi. Un modulo ledger a parte servirà solo se cresce.
 - Il payload di sync delle attività (`TaskSync`) sta in `shared/database` dal 2026-11-26: lo usano il modulo attività e il Planner, che sposta i giorni pianificati dalla revisione e dalla settimana.
 - `feature/routines` contiene modelli, esecuzioni e serie delle routine. Oggi le mostra tramite uno slot passato dalla shell.
+- `shared/automation` è infrastruttura come `shared/notifications`, da cui dipende; le feature gli offrono le azioni con le interfacce di `shared/core/automation` e non dipendono da lui.
 - `shared/notifications` è infrastruttura come `shared/database`: le feature ne dipendono e gli forniscono i loro elementi tramite `ReminderSource`. Lui non dipende da nessuna feature.
 - Quando una feature ha bisogno di un giudizio calcolato da un'altra (non solo dei dati), il contratto sta in `shared/core` e l'implementazione nella feature che lo calcola, collegata da Koin. Esempio: `GoalSignals` (dal 2026-11-27), scritto dagli obiettivi e letto dal Planner per il fattore "aiuta un obiettivo a rischio" e per i blocchi degli obiettivi senza attività aperte (step 9d).
 - Le impostazioni (dal 2026-12-04, R4): ogni modulo registra in Koin le proprie pagine come `SettingsPage` (contratto in `shared/designsystem`) e `SettingsHub` in `shared/app` le elenca. Restano in `app` le pagine che uniscono più moduli o sono dell'applicazione (sync, aspetto, home, Windows, backup, cestino, diagnostica, versione).

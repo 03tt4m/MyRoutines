@@ -486,6 +486,10 @@ Percorso: Strumenti > Notifiche.
 
 Impostare un promemoria. Si fa dai dettagli di un'attività, di un evento o di una routine con Aggiungi promemoria: quanto prima (minuti, ore, giorni), a che ora, e se è Importante (suona anche nelle ore di silenzio). Per un'attività serve una scadenza o un giorno pianificato, per una routine almeno un giorno, altrimenti il promemoria non suona.
 
+Ripetizione. Nella finestra del promemoria, Ripeti se non rispondo lo fa suonare di nuovo ogni 5, 15, 30 o 60 minuti, fino a 1, 3 o 5 volte in più. Si ferma se leggi, completi, rinvii o elimini la notifica, o se l'elemento non c'è più; la risposta vale per il dispositivo su cui la dai. Con L'ultima suona anche nelle ore di silenzio l'ultima ripetizione è importante.
+
+Automazioni (Impostazioni > Promemoria e notifiche). Una regola ha un innesco (a un orario nei giorni scelti, quando completi un'attività, quando completi una routine, quando finisce un timer), condizioni facoltative (tipo di giornata, energia, dopo un'ora; tutte vere o almeno una) e una o più azioni: Avvisami, Crea un'attività per oggi, Metti un'attività nel piano di oggi, Avvia una routine, Imposta il tipo di giornata. Le azioni non completano né eliminano niente. Una regola scatta una volta per evento, guarda gli eventi delle ultime 24 ore da quando l'hai salvata e al massimo 20 volte al giorno. Se cambia dei dati, con Chiedi prima di eseguire (acceso all'inizio) arriva un avviso e la regola aspetta Esegui o Ignora nella lista; gira solo sul dispositivo dove la salvi. Le regole di sole notifiche girano su tutti i dispositivi. Sotto la lista vedi le ultime esecuzioni. Su Android a processo fermo una regola parte al controllo successivo.
+
 Le impostazioni dei promemoria sono in Impostazioni > Promemoria e notifiche (vedi sotto).
 
 ### 5.2 Impostazioni

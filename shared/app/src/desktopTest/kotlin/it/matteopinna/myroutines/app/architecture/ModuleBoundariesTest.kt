@@ -18,6 +18,7 @@ class ModuleBoundariesTest {
             put("database", setOf("core"))
             put("designsystem", setOf("core"))
             put("notifications", setOf("core", "database", "designsystem"))
+            put("automation", setOf("core", "database", "designsystem", "notifications"))
             put("sync", setOf("core", "database", "designsystem"))
             val base = setOf("core", "database", "designsystem")
             listOf("analytics", "goals", "search").forEach { put("feature.$it", base) }
@@ -27,7 +28,7 @@ class ModuleBoundariesTest {
 
     private val dependency = Regex("""projects\.shared\.((?:feature\.)?[a-z]+)""")
     private val import =
-        Regex("""(?m)^import it\.matteopinna\.myroutines\.(feature\.[a-z]+|app|notifications|sync)\b""")
+        Regex("""(?m)^import it\.matteopinna\.myroutines\.(feature\.[a-z]+|app|notifications|automation|sync)\b""")
 
     private fun root(): File =
         generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }

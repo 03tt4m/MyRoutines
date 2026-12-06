@@ -36,7 +36,7 @@ data class NewNotification(
  * The notification center history (spec §13), device-local. Every write here is quick and local: the
  * OS notification is only a copy of what is stored, so nothing is lost if the system drops it.
  */
-class NotificationCenter internal constructor(
+class NotificationCenter(
     private val database: MyRoutinesDatabase,
     private val ids: IdGenerator,
     private val clock: Clock,
@@ -88,6 +88,10 @@ class NotificationCenter internal constructor(
             )
             queries.selectById(id).executeAsOne().toDomain()
         }
+
+    /** True when someone already answered a ring of this chain: its repetitions stop. */
+    internal fun isAnswered(chain: String): Boolean =
+        queries.countAnswered(chain = chain, chainPattern = "$chain#%").executeAsOne() > 0
 
     internal fun snoozedDueWithin(now: Instant): List<NotificationEntry> =
         queries

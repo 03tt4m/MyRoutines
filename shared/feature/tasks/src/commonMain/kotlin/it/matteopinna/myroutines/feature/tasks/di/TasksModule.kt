@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.di
 
+import it.matteopinna.myroutines.core.automation.AutomationActionHandler
 import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.core.task.ExternalTaskWriter
 import it.matteopinna.myroutines.database.PlaceRepository
@@ -21,6 +22,7 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlOverdueRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTemplateRepository
+import it.matteopinna.myroutines.feature.tasks.data.TaskAutomationHandler
 import it.matteopinna.myroutines.feature.tasks.data.TaskFieldValuesProvider
 import it.matteopinna.myroutines.feature.tasks.data.TaskListSettings
 import it.matteopinna.myroutines.feature.tasks.data.TaskMaintenance
@@ -65,6 +67,7 @@ val tasksModule =
         single<InboxRepository> { SqlInboxRepository(get(), get(), get(), get(), get()) }
         single { TaskRecurrences(get(), get(), get(), get(), get(), get()) }
         single<ReminderCopier> { RepositoryReminderCopier(get()) }
+        single { TaskAutomationHandler(get(), get(), get()) } bind AutomationActionHandler::class
         single { TaskFieldValuesProvider(get(), get()) }
         single { SqlTaskRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         single<ExternalTaskWriter> { SqlExternalTaskWriter(get(), get(), get(), get(), get(), get(), get()) }
