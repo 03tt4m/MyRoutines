@@ -1,6 +1,6 @@
 # ADR 0025: Obiettivi avanzati
 
-Stato: proposto (2026-12-06, Claude). Matteo ha delegato le scelte di dettaglio; diventa accettato con il suo ok al merge della PR.
+Stato: accettato (2026-12-07): Matteo ha approvato nel thread, dopo il merge della #223. Aveva delegato le scelte di dettaglio.
 
 Completa la spec §9: criteri annidati, livelli bonus e massimo, collegamenti con regole, altri riquadri della dashboard. Le tappe condizionali e i collegamenti per modelli restano rimandati (le attività non ricordano da quale modello vengono).
 
