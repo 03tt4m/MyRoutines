@@ -135,7 +135,7 @@ internal class ProjectMilestones(
     private fun remove(id: String, now: Long) {
         val linked = database.taskQueries.selectIdsForMilestone(id).executeAsList()
         database.taskQueries.clearMilestone(updatedAt = now, milestoneId = id)
-        linked.forEach(tasks::recordTask)
+        linked.forEach(tasks.shared::recordTask)
         milestones.setDeleted(deletedAt = now, updatedAt = now, id = id)
         record(id)
     }

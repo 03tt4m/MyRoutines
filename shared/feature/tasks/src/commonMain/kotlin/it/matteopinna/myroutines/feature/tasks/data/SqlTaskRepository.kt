@@ -44,14 +44,14 @@ class SqlTaskRepository(
     private val lifecycle =
         TaskLifecycle(database, outbox, clock, zones, dispatchers, recurrences, reminders, writer)
 
+    /** What the repositories of templates, projects and overdue tasks use. */
+    val shared = TaskSharedAccess(streams, writer, checklist)
+
     override fun observeTopLevel(): Flow<List<Task>> = streams.observeTopLevel()
 
     override fun observeTask(id: String): Flow<Task?> = streams.observeTask(id)
 
     override fun observeSubtasks(parentId: String): Flow<List<Task>> = streams.observeSubtasks(parentId)
-
-    /** Used by projects: same mapping as every other task list. */
-    fun observeForProject(projectId: String): Flow<List<Task>> = streams.observeForProject(projectId)
 
     override fun observeChecklist(taskId: String): Flow<List<ChecklistItem>> = streams.observeChecklist(taskId)
 
@@ -59,13 +59,13 @@ class SqlTaskRepository(
 
     override suspend fun create(details: TaskDetails, parentId: String?): Outcome<String> {
         validateTaskDetails(details)?.let { return it }
-        return writing { insertTask(details, parentId) }
+        return writing { writer.insert(details, parentId, null) }
     }
 
     override suspend fun createFromInbox(inboxItemId: String, details: TaskDetails): Outcome<String> {
         validateTaskDetails(details)?.let { return it }
         return writing {
-            val id = insertTask(details, parentId = null, sourceInboxId = inboxItemId)
+            val id = writer.insert(details, parentId = null, sourceInboxId = inboxItemId)
             writer.markConverted(inboxItemId, id)
             id
         }
@@ -100,7 +100,7 @@ class SqlTaskRepository(
         }
         return writing {
             tasks.setParent(parentId = parentId, updatedAt = now(), id = id)
-            recordTask(id)
+            writer.record(id)
         }
     }
 
@@ -134,15 +134,6 @@ class SqlTaskRepository(
 
     override suspend fun reorderChecklist(taskId: String, orderedIds: List<String>): Outcome<Unit> =
         checklist.reorder(taskId, orderedIds)
-
-    /** Appends a checklist item inside the caller's transaction (templates use it). */
-    internal fun insertChecklistItem(taskId: String, title: String) = checklist.append(taskId, title)
-
-    /** Creates a task inside the caller's transaction; templates build on it. */
-    internal fun insertTask(details: TaskDetails, parentId: String?, sourceInboxId: String? = null): String =
-        writer.insert(details, parentId, sourceInboxId)
-
-    fun recordTask(id: String) = writer.record(id)
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
 

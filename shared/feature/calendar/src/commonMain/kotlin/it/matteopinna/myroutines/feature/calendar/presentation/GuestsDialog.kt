@@ -14,8 +14,6 @@ import it.matteopinna.myroutines.feature.calendar.resources.save
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-internal enum class GuestAction { SAVE, DELETE }
-
 /** Google writes to the guests when an event changes: say so before it happens. */
 @Composable
 internal fun GuestsDialog(

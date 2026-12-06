@@ -19,7 +19,7 @@ internal class Purger(
 ) {
     /** Parent table to the foreign keys pointing at it. */
     private val children: Map<String, List<ForeignKey>> by lazy {
-        tables.dataTables().flatMap(tables::foreignKeys).groupBy { it.parent }
+        tables.dataTables().flatMap(tables.relations::foreignKeys).groupBy { it.parent }
     }
 
     private val keys = mutableMapOf<String, String?>()
@@ -47,7 +47,7 @@ internal class Purger(
      */
     fun detach(table: String, row: JsonObject): JsonObject? {
         var result = row
-        for (key in parents.getOrPut(table) { tables.foreignKeys(table) }) {
+        for (key in parents.getOrPut(table) { tables.relations.foreignKeys(table) }) {
             if (!pointsToPurged(row, key)) continue
             if (key.required) return null
             result = JsonObject(result + (key.column to JsonNull))
@@ -73,17 +73,17 @@ internal class Purger(
         val childKey = keyOf(link.child)
         if (childKey == null) {
             if (link.required) {
-                tables.deleteWhere(link.child, link.column, id)
+                tables.relations.deleteWhere(link.child, link.column, id)
             } else {
-                tables.clearWhere(link.child, link.column, id)
+                tables.relations.clearWhere(link.child, link.column, id)
             }
             return
         }
-        tables
+        tables.relations
             .keysWhere(link.child, childKey, link.column, id)
             .filterNot { link.child == parent && it == id }
             .forEach { removeIfItFollows(link, childKey, it, removed) }
-        if (!link.required) tables.clearWhere(link.child, link.column, id)
+        if (!link.required) tables.relations.clearWhere(link.child, link.column, id)
     }
 
     /** A child goes with its parent when it cannot exist without it or is already in the trash. */

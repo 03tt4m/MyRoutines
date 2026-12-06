@@ -24,29 +24,28 @@ internal class TimerSetupEdits(
     private val local: MutableStateFlow<LocalState>,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
-) {
+) : TimerSetupActions {
     fun update(transform: (TimerSetup) -> TimerSetup) = local.update { it.copy(setup = transform(it.setup)) }
 
-    fun selectMode(mode: TimerMode) = update { it.copy(mode = mode) }
+    override fun selectMode(mode: TimerMode) = update { it.copy(mode = mode) }
 
-    fun setCountdownMinutes(minutes: Int) =
+    override fun setCountdownMinutes(minutes: Int) =
         update { it.copy(countdownMinutes = minutes.coerceIn(MIN_COUNTDOWN_MINUTES, MAX_COUNTDOWN_MINUTES)) }
 
-    fun setTitle(title: String) = update { it.copy(title = title) }
+    override fun setTitle(title: String) = update { it.copy(title = title) }
 
-    /** Linking a task also names the session after it, unless the user already typed something else. */
-    fun selectTask(task: TaskOption?) =
+    override fun selectTask(task: TaskOption?) =
         update { current ->
             val keepTitle = current.title.isNotBlank() && current.title != current.task?.title
             current.copy(task = task, title = if (keepTitle) current.title else task?.title.orEmpty())
         }
 
-    fun selectPreset(preset: TimerPreset) {
+    override fun selectPreset(preset: TimerPreset) {
         update { it.copy(presetId = preset.id) }
         scope.launch { settings.put(KEY_LAST_PRESET, preset.id) }
     }
 
-    fun savePreset(preset: TimerPreset, onSaved: () -> Unit): Job =
+    override fun savePreset(preset: TimerPreset, onSaved: () -> Unit): Job =
         scope.launch {
             when (val outcome = presets.save(preset)) {
                 is Outcome.Success -> {
@@ -60,7 +59,7 @@ internal class TimerSetupEdits(
             }
         }
 
-    fun deletePreset(preset: TimerPreset, onDeleted: () -> Unit): Job =
+    override fun deletePreset(preset: TimerPreset, onDeleted: () -> Unit): Job =
         scope.launch {
             val outcome = presets.delete(preset.id)
             when {

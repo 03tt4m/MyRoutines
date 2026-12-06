@@ -17,17 +17,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.theme.contentColor
-
-/** What a swipe does. The row always springs back: the action changes data and the list redraws. */
-data class SwipeAction(
-    val icon: ImageVector,
-    val color: Color,
-    val onTrigger: () -> Unit,
-)
 
 /**
  * A row with an action behind each side (start-to-end and end-to-start), for touch screens.

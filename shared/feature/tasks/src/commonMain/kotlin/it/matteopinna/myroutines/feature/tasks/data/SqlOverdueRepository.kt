@@ -47,5 +47,5 @@ internal fun rescheduleWithin(
         updatedAt = clock.now().toEpochMilliseconds(),
         id = id,
     )
-    tasks.recordTask(id)
+    tasks.shared.recordTask(id)
 }

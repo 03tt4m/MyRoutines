@@ -33,16 +33,6 @@ import it.matteopinna.myroutines.feature.search.resources.palette_hint_desktop
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-internal sealed interface Entry {
-    data class Run(
-        val command: Command,
-    ) : Entry
-
-    data class Open(
-        val result: SearchResult,
-    ) : Entry
-}
-
 private val PALETTE_MAX_WIDTH = 640.dp
 
 private val PALETTE_MAX_HEIGHT = 560.dp

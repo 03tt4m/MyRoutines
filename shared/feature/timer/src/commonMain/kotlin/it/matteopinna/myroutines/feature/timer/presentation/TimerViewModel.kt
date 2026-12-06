@@ -13,9 +13,7 @@ import it.matteopinna.myroutines.feature.timer.domain.ActivityOutcome
 import it.matteopinna.myroutines.feature.timer.domain.ActivityRepository
 import it.matteopinna.myroutines.feature.timer.domain.InterruptionCategory
 import it.matteopinna.myroutines.feature.timer.domain.PresetRepository
-import it.matteopinna.myroutines.feature.timer.domain.TaskOption
 import it.matteopinna.myroutines.feature.timer.domain.TaskOptions
-import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.resources.Res
@@ -35,7 +33,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalTime
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 private const val STOP_TIMEOUT_MS = 5_000L
@@ -60,6 +57,9 @@ class TimerViewModel(
     private val tasks = taskOptions.observeOpen()
     private var notesJob: Job? = null
     private val setupEdits = TimerSetupEdits(presets, settings, local, queue, viewModelScope)
+
+    /** Mode, length, title, task and preset chosen before starting. */
+    val setup: TimerSetupActions = setupEdits
     private val endings =
         TimerEndings(timer, activities, settings, clock, zones, local, queue, viewModelScope)
 
@@ -102,21 +102,6 @@ class TimerViewModel(
             .map { it.summaryId }
             .flatMapLatest { id -> if (id == null) flowOf(null) else activities.observe(id) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
-
-    fun selectMode(mode: TimerMode) = setupEdits.selectMode(mode)
-
-    fun setCountdownMinutes(minutes: Int) = setupEdits.setCountdownMinutes(minutes)
-
-    fun setTitle(title: String) = setupEdits.setTitle(title)
-
-    /** Linking a task also names the session after it, unless the user already typed something else. */
-    fun selectTask(task: TaskOption?) = setupEdits.selectTask(task)
-
-    fun selectPreset(preset: TimerPreset) = setupEdits.selectPreset(preset)
-
-    fun savePreset(preset: TimerPreset, onSaved: () -> Unit) = setupEdits.savePreset(preset, onSaved)
-
-    fun deletePreset(preset: TimerPreset, onDeleted: () -> Unit) = setupEdits.deletePreset(preset, onDeleted)
 
     fun start() = starts.start()
 

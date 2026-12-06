@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-06 01:09 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-06 01:38 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -11,9 +11,9 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | # | Lavoro | Stato |
 |---|---|---|
 | M1 | Serie Google: "Questo e i successivi" (ADR 0008) | [x] (2026-12-06, Claude, #216) |
-| M2 | Sync: un dispositivo con versione vecchia non deve sovrascrivere i campi nuovi (ADR 0007); le scelte importanti su dati o architettura si propongono prima | [x] (2026-12-06, Claude, branch `claude/project-thread-9cyjir`, [ADR 0021](adr/0021-sync-versioni-diverse.md) strada B), in attesa del merge |
-| M3 | Completare widget, riquadri rapidi, tray, scorciatoie e accessibilità secondo spec v0.3 e manuale | [x] (2026-12-06, Claude, branch `claude/project-thread-9cyjir`), in attesa del merge; il resto in "Più avanti" |
-| M4 | I 26 rilievi detekt rimasti: smaltirli in modo sensato o documentare la scelta | [ ] |
+| M2 | Sync: un dispositivo con versione vecchia non deve sovrascrivere i campi nuovi (ADR 0007); le scelte importanti su dati o architettura si propongono prima | [x] (2026-12-06, Claude, #217, [ADR 0021](adr/0021-sync-versioni-diverse.md) strada B) |
+| M3 | Completare widget, riquadri rapidi, tray, scorciatoie e accessibilità secondo spec v0.3 e manuale | [x] (2026-12-06, Claude, #218); il resto in "Più avanti" |
+| M4 | I 26 rilievi detekt rimasti: smaltirli in modo sensato o documentare la scelta | [x] (2026-12-06, Claude, branch `claude/project-thread-9cyjir`): tutti risolti, baseline vuota; in attesa del merge |
 
 **In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. P3, P5 e lo smaltimento della baseline detekt (R8) sono completi (2026-12-06).
 

@@ -33,7 +33,7 @@ class SqliteTablesTest {
 
     @Test
     fun foreignKeysSayWhetherTheyAreRequired() {
-        val keys = tables.foreignKeys("child").associate { it.column to it.required }
+        val keys = tables.relations.foreignKeys("child").associate { it.column to it.required }
 
         assertEquals(mapOf("parent_id" to true, "other_id" to false), keys)
     }
@@ -42,9 +42,9 @@ class SqliteTablesTest {
     fun anOrphanRowIsReported() {
         tables.upsert("child", "id", row("id" to "c", "parent_id" to "missing"))
 
-        assertEquals(mapOf("child -> parent" to 1), tables.foreignKeyViolations())
-        val (table, rowid) = tables.orphans().single()
-        assertEquals("c", tables.keyOfRowid(table, "id", rowid))
+        assertEquals(mapOf("child -> parent" to 1), tables.relations.foreignKeyViolations())
+        val (table, rowid) = tables.relations.orphans().single()
+        assertEquals("c", tables.relations.keyOfRowid(table, "id", rowid))
     }
 
     @Test

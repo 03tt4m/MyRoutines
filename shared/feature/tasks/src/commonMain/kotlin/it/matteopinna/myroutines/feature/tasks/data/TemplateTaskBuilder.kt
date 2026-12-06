@@ -37,10 +37,10 @@ internal class TemplateTaskBuilder(
     ): Built {
         val now = clock.now().toEpochMilliseconds()
         val taskId =
-            parts.tasks.insertTask(detailsOf(blueprint, projectId, milestoneId, anchor), parentId = null)
-        blueprint.checklist.filter { it.isNotBlank() }.forEach { parts.tasks.insertChecklistItem(taskId, it) }
+            parts.tasks.shared.insertTask(detailsOf(blueprint, projectId, milestoneId, anchor), parentId = null)
+        blueprint.checklist.filter { it.isNotBlank() }.forEach { parts.tasks.shared.insertChecklistItem(taskId, it) }
         blueprint.subtasks.filter { it.isNotBlank() }.forEach {
-            parts.tasks.insertTask(TaskDetails(title = it), taskId)
+            parts.tasks.shared.insertTask(TaskDetails(title = it), taskId)
         }
         parts.labels.linkTaskTags(taskId, blueprint.tagIds.toSet(), now)
         blueprint.fields.forEach { (field, value) -> parts.fields.writeValue(field, taskId, value, now) }

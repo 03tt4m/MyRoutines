@@ -48,7 +48,7 @@ internal class SqlProjectRepository(
 
     override fun observe(id: String): Flow<Project?> = streams.observe(id)
 
-    override fun observeTasks(projectId: String): Flow<List<Task>> = tasks.observeForProject(projectId)
+    override fun observeTasks(projectId: String): Flow<List<Task>> = tasks.shared.observeForProject(projectId)
 
     override fun observeTime(projectId: String, sinceMs: Long): Flow<ProjectTime> =
         projects.timeSpent(since = sinceMs, projectId = projectId).asFlow().mapToOne(dispatchers.io).map {
@@ -124,7 +124,7 @@ internal class SqlProjectRepository(
             val now = clock.now().toEpochMilliseconds()
             val linked = database.taskQueries.selectIdsForProject(id).executeAsList()
             database.taskQueries.clearProject(updatedAt = now, projectId = id)
-            linked.forEach(tasks::recordTask)
+            linked.forEach(tasks.shared::recordTask)
             details.removeAllOf(id, now)
             val row = projects.selectById(id).executeAsOneOrNull()
             // Projects inside it move up one level instead of disappearing with it.

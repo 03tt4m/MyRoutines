@@ -19,14 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.tasks.data.OverdueSettings
 import it.matteopinna.myroutines.feature.tasks.domain.OverduePolicy
-import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.overdue_policy_AUTO
 import it.matteopinna.myroutines.feature.tasks.resources.overdue_policy_MARK
@@ -35,27 +31,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.overdue_policy_hint_AUT
 import it.matteopinna.myroutines.feature.tasks.resources.overdue_policy_hint_MARK
 import it.matteopinna.myroutines.feature.tasks.resources.overdue_policy_hint_PROPOSE
 import it.matteopinna.myroutines.feature.tasks.resources.overdue_settings_title
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-
-class OverdueSettingsViewModel(
-    private val settings: OverdueSettings,
-) : ViewModel() {
-    val policy: StateFlow<OverduePolicy> =
-        settings.observe().stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-            OverduePolicy.DEFAULT,
-        )
-
-    fun select(policy: OverduePolicy) {
-        viewModelScope.launch { settings.set(policy) }
-    }
-}
 
 /** Settings, "Attività in ritardo": what the app does when a deadline passes. The original deadline always stays. */
 @Composable

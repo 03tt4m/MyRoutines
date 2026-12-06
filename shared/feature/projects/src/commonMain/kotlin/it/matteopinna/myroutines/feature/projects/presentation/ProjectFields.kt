@@ -43,13 +43,6 @@ import it.matteopinna.myroutines.feature.tasks.presentation.editor.TagsEditor
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-/** Where the project page leads outside the project area: the shell opens those screens. */
-internal class ProjectLinks(
-    val onOpenInTasks: (String) -> Unit,
-    val onOpenRoutines: () -> Unit,
-    val onOpenGoals: () -> Unit,
-)
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ProjectFields(project: Project, categories: List<Label>, viewModel: ProjectEditorViewModel) {

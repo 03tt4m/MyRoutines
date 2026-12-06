@@ -2,31 +2,5 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MatchingDeclarationName:CommandPalette.kt:Entry</ID>
-    <ID>MatchingDeclarationName:ConflictConfirmationSettingsSection.kt:ConflictConfirmationSettingsViewModel : ViewModel</ID>
-    <ID>MatchingDeclarationName:FromTemplateButton.kt:TemplateMenu</ID>
-    <ID>MatchingDeclarationName:GuestsDialog.kt:GuestAction</ID>
-    <ID>MatchingDeclarationName:LabelsManager.kt:LabelsViewModel : ViewModel</ID>
-    <ID>MatchingDeclarationName:MiniWindowContent.kt:MiniMode</ID>
-    <ID>MatchingDeclarationName:OverdueSettingsSection.kt:OverdueSettingsViewModel : ViewModel</ID>
-    <ID>MatchingDeclarationName:ParentCompletionSection.kt:ParentCompletionSettingsViewModel : ViewModel</ID>
-    <ID>MatchingDeclarationName:ProjectDocsPanel.kt:DocsActions</ID>
-    <ID>MatchingDeclarationName:ProjectFields.kt:ProjectLinks</ID>
-    <ID>MatchingDeclarationName:ProjectSections.kt:ProjectSection</ID>
-    <ID>MatchingDeclarationName:QuietHours.kt:QuietPeriod</ID>
-    <ID>MatchingDeclarationName:RecurrenceForm.kt:EndKind</ID>
-    <ID>MatchingDeclarationName:RoutineEditorSections.kt:ScheduleKind</ID>
-    <ID>MatchingDeclarationName:SavedViewsRow.kt:SavedViewActions</ID>
-    <ID>MatchingDeclarationName:SectionLayoutDialog.kt:LayoutPreset&lt;T : Enum&lt;T&gt;&gt;</ID>
-    <ID>MatchingDeclarationName:Startup.kt:LaunchOptions</ID>
-    <ID>MatchingDeclarationName:SwipeActionRow.kt:SwipeAction</ID>
-    <ID>MatchingDeclarationName:TaskListChoice.kt:ListBinding</ID>
-    <ID>MatchingDeclarationName:TaskListHeader.kt:HeaderActions</ID>
-    <ID>MatchingDeclarationName:TaskPanes.kt:SelectedTask</ID>
-    <ID>MatchingDeclarationName:TaskSections.kt:TaskSection</ID>
-    <ID>MatchingDeclarationName:TodayEvents.kt:TodayEventsViewModel : ViewModel</ID>
-    <ID>TooManyFunctions:SqlTaskRepository.kt:SqlTaskRepository : TaskRepository</ID>
-    <ID>TooManyFunctions:SqliteTables.kt:SqliteTables</ID>
-    <ID>TooManyFunctions:TimerViewModel.kt:TimerViewModel : ViewModel</ID>
   </CurrentIssues>
 </SmellBaseline>

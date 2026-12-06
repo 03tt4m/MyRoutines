@@ -12,16 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.template_from
 import org.jetbrains.compose.resources.stringResource
-
-/** The task templates a list can create from, and what to do with the one picked. */
-internal class TemplateMenu(
-    val templates: List<ItemTemplate>,
-    val onUse: (ItemTemplate) -> Unit,
-)
 
 /** "Da modello" with the list of task templates; nothing when there are none. */
 @Composable
