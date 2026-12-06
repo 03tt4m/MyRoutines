@@ -411,3 +411,10 @@ Mai provato su Windows reale.
 - [ ] Regola su attività completata con Crea un'attività: chiede prima, Esegui crea l'attività, Ignora no; poi senza conferma.
 - [ ] Regola con condizione di energia o tipo di giornata: non scatta quando la condizione non vale.
 - [ ] Regola che cambia dati salvata su un dispositivo: non gira sull'altro; una di sole notifiche gira su entrambi.
+
+## 19. Inbox: appunti e proposte (ADR 0024)
+
+- [ ] Tieni come Idea, Nota, Link, Riferimento (A e W): la voce passa agli Appunti; Annulla la riporta nell'Inbox; la scheda Appunti filtra per tipo.
+- [ ] Un link negli Appunti: Apri lo apre nel browser; modifica di tipo, titolo e indirizzo.
+- [ ] Voce con un indirizzo o "idea: ...": proposta di tenerla; "Ripassare urgente per 45 minuti a casa": un tocco crea l'attività con priorità alta, 45 minuti e posto Casa.
+- [ ] Due dispositivi aggiornati: gli appunti arrivano con la sincronizzazione.

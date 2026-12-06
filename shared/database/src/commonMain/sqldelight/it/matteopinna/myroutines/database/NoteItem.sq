@@ -1,0 +1,34 @@
+-- Ideas, notes, links and references (spec §2, ADR 0024). kind: IDEA, NOTE, LINK, REFERENCE.
+-- source_inbox_id: the Inbox capture it was made from.
+CREATE TABLE note_item (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL DEFAULT '',
+    url TEXT NOT NULL DEFAULT '',
+    source_inbox_id TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX note_item_live ON note_item(deleted_at, created_at);
+
+selectAll:
+SELECT * FROM note_item WHERE deleted_at IS NULL ORDER BY created_at DESC;
+
+selectById:
+SELECT * FROM note_item WHERE id = ?;
+
+insert:
+INSERT INTO note_item(id, kind, title, body, url, source_inbox_id, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE note_item SET kind = :kind, title = :title, body = :body, url = :url, updated_at = :updatedAt,
+    version = version + 1
+WHERE id = :id;
+
+setDeleted:
+UPDATE note_item SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

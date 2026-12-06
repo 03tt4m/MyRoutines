@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlExternalTaskWriter
 import it.matteopinna.myroutines.feature.tasks.data.SqlInboxRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlNoteRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlOverdueRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
@@ -34,6 +35,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
+import it.matteopinna.myroutines.feature.tasks.domain.NoteRepository
 import it.matteopinna.myroutines.feature.tasks.domain.OverdueRepository
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
@@ -42,6 +44,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCapture
 import it.matteopinna.myroutines.feature.tasks.presentation.checklists.StandaloneChecklistViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditorViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.inbox.NotesViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.labels.LabelsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.places.PlaceViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.LabelsSettingsPage
@@ -64,6 +67,7 @@ val tasksModule =
         single { TaskBehaviourSettingsPage() } bind SettingsPage::class
         single { LabelsSettingsPage() } bind SettingsPage::class
         single { TemplatesSettingsPage() } bind SettingsPage::class
+        single<NoteRepository> { SqlNoteRepository(get(), get(), get(), get()) }
         single<InboxRepository> { SqlInboxRepository(get(), get(), get(), get(), get()) }
         single { TaskRecurrences(get(), get(), get(), get(), get(), get()) }
         single<ReminderCopier> { RepositoryReminderCopier(get()) }
@@ -91,6 +95,7 @@ val tasksModule =
         single<TemplateRepository> { SqlTemplateRepository(get(), get(), get(), get(), get(), get(), get()) }
         viewModelOf(::QuickCaptureViewModel)
         viewModelOf(::InboxViewModel)
+        viewModelOf(::NotesViewModel)
         viewModelOf(::TasksViewModel)
         viewModelOf(::TodayViewModel)
         viewModelOf(::LabelsViewModel)

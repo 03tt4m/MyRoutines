@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
 import it.matteopinna.myroutines.core.inbox.ConversionType
+import it.matteopinna.myroutines.core.work.WorkContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -17,6 +18,13 @@ data class InboxHint(
     val date: LocalDate?,
     val time: LocalTime?,
     val projectId: String?,
+    /** Keep the capture as a note of this kind instead of doing something with it (ADR 0024). */
+    val note: NoteKind? = null,
+    val priority: Priority? = null,
+    val estimateMinutes: Int? = null,
+    val categoryId: String? = null,
+    val tagIds: Set<String> = emptySet(),
+    val context: WorkContext? = null,
 )
 
 private const val MAX_AHEAD = 365
@@ -25,14 +33,53 @@ private const val DAYS_PER_WEEK = 7
 /** Local rules that read a day, a time and a project in a capture, without any AI (spec §2 Classification). */
 object InboxHints {
     /** Null when [text] has neither a day nor the name of an open project: a time alone proposes nothing. */
-    fun suggest(text: String, projects: List<Project>, today: LocalDate): InboxHint? {
+    fun suggest(
+        text: String,
+        projects: List<Project>,
+        today: LocalDate,
+        categories: List<Label> = emptyList(),
+        tags: List<Label> = emptyList(),
+    ): InboxHint? {
+        noteKind(text)?.let { return InboxHint(null, null, null, null, note = it) }
         val date = date(text, today)
         val projectId = project(text, projects)
-        if (date == null && projectId == null) return null
+        val extras = InboxFacts.read(text, categories, tags)
+        if (date == null && projectId == null && !extras.any) return null
         val time = time(text)
         val type = ConversionType.EVENT.takeIf { date != null && time != null }
-        return InboxHint(type, date, time, projectId)
+        return InboxHint(
+            type,
+            date,
+            time,
+            projectId,
+            priority = extras.priority,
+            estimateMinutes = extras.minutes,
+            categoryId = extras.categoryId,
+            tagIds = extras.tagIds,
+            context = extras.context,
+        )
     }
+
+    /** Link, idea, note or reference: a web address, or a word that says so at the start. */
+    private fun noteKind(text: String): NoteKind? =
+        when {
+            NoteContent.addressIn(text) != null -> {
+                NoteKind.LINK
+            }
+
+            else -> {
+                leads.firstNotNullOfOrNull { (pattern, kind) ->
+                    kind.takeIf { pattern.containsMatchIn(text.trim()) }
+                }
+            }
+        }
+
+    private val leads =
+        listOf(
+            Regex("""^idea\b\s*[:\-]""", RegexOption.IGNORE_CASE) to NoteKind.IDEA,
+            Regex("""^(nota|appunto)\b\s*[:\-]""", RegexOption.IGNORE_CASE) to NoteKind.NOTE,
+            Regex("""^(rif|riferimento)\b(\.|\s*[:\-])""", RegexOption.IGNORE_CASE) to NoteKind.REFERENCE,
+        )
 
     private val relativeDays = mapOf("oggi" to 0, "domani" to 1, "dopodomani" to 2)
 

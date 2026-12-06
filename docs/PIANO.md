@@ -20,9 +20,9 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | # | Funzione | Stato |
 |---|---|---|
 | 7 | Attività e routine avanzate ([ADR 0022](adr/0022-attivita-routine-avanzate.md)) | [x] (2026-12-06, Claude, #220) |
-| 4 | Motore Trigger e Azioni con escalation dei promemoria (S12, [ADR 0023](adr/0023-automazioni-escalation.md)) | [x] (2026-12-06, Claude, branch `claude/project-thread-aom4xz`), in attesa del merge |
+| 4 | Motore Trigger e Azioni con escalation dei promemoria (S12, [ADR 0023](adr/0023-automazioni-escalation.md)) | [x] (2026-12-06, Claude, #221) |
 | 6 | Obiettivi avanzati: criteri annidati, bonus, altri widget, collegamento automatico | [ ] |
-| 8 | Inbox: tipi idea, nota, link e riferimento, più i suggerimenti | [ ] |
+| 8 | Inbox: tipi idea, nota, link e riferimento, più i suggerimenti ([ADR 0024](adr/0024-inbox-appunti-suggerimenti.md)) | [x] (2026-12-06, Claude, branch `claude/project-thread-aom4xz`), in attesa del merge |
 
 **In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. P3, P5 e lo smaltimento della baseline detekt (R8) sono completi (2026-12-06).
 
@@ -47,7 +47,7 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 ## Fatti da conoscere prima di lavorare
 
-- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/40.sqm` (ADR 0023): il database è alla versione 41. Una nuova migrazione si chiama `41.sqm` e porta il database a 42.
+- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/41.sqm` (ADR 0024): il database è alla versione 42. Una nuova migrazione si chiama `42.sqm` e porta il database a 43.
 - Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 9`), routine in `shared/feature/routines/.../data/RoutinePayloads.kt` (`VERSION = 4`), promemoria in `NotificationPayloads` (`REMINDER_VERSION = 2`), regole in `AutomationPayloads` (`VERSION = 1`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
 - Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).

@@ -71,4 +71,19 @@ class AdvancedFieldsMigrationTest {
         assertNull(step.source_step_id)
         assertEquals("", step.condition)
     }
+
+    @Test
+    fun aDatabaseFromVersion41GainsTheNotesTable() {
+        val database = databaseAt(41).upgradeFrom(41)
+
+        database.noteItemQueries.insert("n1", "LINK", "Guida", "", "https://example.com", null, 1, 1)
+
+        assertEquals(
+            "Guida",
+            database.noteItemQueries
+                .selectById("n1")
+                .executeAsOne()
+                .title,
+        )
+    }
 }
