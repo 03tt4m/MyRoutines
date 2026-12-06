@@ -41,6 +41,12 @@ SELECT * FROM notification_entry WHERE deleted_at IS NULL AND snoozed_until IS N
 hasOccurrence:
 SELECT count(*) FROM notification_entry WHERE occurrence_key = ?;
 
+-- Whether anyone answered a repeating reminder (ADR 0023): read, completed, removed or snoozed.
+countAnswered:
+SELECT count(*) FROM notification_entry
+WHERE (occurrence_key = :chain OR occurrence_key LIKE :chainPattern)
+    AND (read_at IS NOT NULL OR completed_at IS NOT NULL OR deleted_at IS NOT NULL OR snoozed_until IS NOT NULL);
+
 insert:
 INSERT OR IGNORE INTO notification_entry(
     id, kind, occurrence_key, reminder_id, target_type, target_id, title, body, due_at, delivered_at,

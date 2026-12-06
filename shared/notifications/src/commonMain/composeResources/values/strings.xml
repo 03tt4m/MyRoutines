@@ -75,5 +75,12 @@
     <string name="channel_reminders_quiet">Promemoria senza suono</string>
     <string name="settings_reminders_keywords">promemoria notifiche avvisi ore di silenzio non disturbare rinvio sveglia allarme</string>
     <string name="settings_group_reminders">Promemoria, suoni e ore di silenzio.</string>
+    <string name="repeat_title">Ripeti se non rispondo</string>
+    <string name="repeat_never">No</string>
+    <string name="repeat_every">Ogni %1$d min</string>
+    <string name="repeat_every_hour">Ogni ora</string>
+    <string name="repeat_times">%1$d volte</string>
+    <string name="repeat_escalate">L\'ultima suona anche nelle ore di silenzio</string>
+    <string name="repeat_summary">si ripete ogni %1$d min, %2$d volte al massimo</string>
 </resources>
 

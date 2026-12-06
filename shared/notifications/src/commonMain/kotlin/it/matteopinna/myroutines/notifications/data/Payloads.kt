@@ -30,9 +30,12 @@ internal class NotificationPayloads(
                     row.updated_at,
                     row.deleted_at,
                     row.version,
+                    row.repeat_minutes,
+                    row.repeat_times,
+                    row.escalate != 0L,
                 ),
             ),
-            VERSION,
+            REMINDER_VERSION,
         )
 
     fun record(row: Quiet_period) =
@@ -61,6 +64,9 @@ internal class NotificationPayloads(
         const val REMINDER = "reminder"
         const val QUIET_PERIOD = "quiet_period"
         const val VERSION = 1L
+
+        /** 2: repetition and escalation (ADR 0023). */
+        const val REMINDER_VERSION = 2L
         val json = Json { encodeDefaults = true }
     }
 }
@@ -78,6 +84,9 @@ internal data class ReminderPayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val repeatMinutes: Long? = null,
+    val repeatTimes: Long = 0,
+    val escalate: Boolean = false,
 )
 
 @Serializable

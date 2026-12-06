@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateSummary
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
+import it.matteopinna.myroutines.notifications.domain.ReminderRepeat
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import kotlinx.datetime.DayOfWeek
 import kotlinx.serialization.Serializable
@@ -127,6 +128,9 @@ internal data class ReminderBlueprint(
     val offsetMinutes: Int,
     val atMinute: Int? = null,
     val important: Boolean = false,
+    val repeatMinutes: Int? = null,
+    val repeatTimes: Int = 0,
+    val escalate: Boolean = false,
 ) {
     fun toSpec(): ReminderSpec? =
         ReminderAnchor.entries.firstOrNull { it.name == anchor }?.let {
@@ -135,13 +139,22 @@ internal data class ReminderBlueprint(
                 offsetMinutes,
                 atMinute,
                 important,
+                ReminderRepeat.fromStorage(repeatMinutes?.toLong(), repeatTimes.toLong(), if (escalate) 1 else 0),
             )
         }
 
     companion object {
         fun of(
             spec: ReminderSpec,
-        ) = ReminderBlueprint(spec.anchor.name, spec.offsetMinutes, spec.atMinute, spec.important)
+        ) = ReminderBlueprint(
+            spec.anchor.name,
+            spec.offsetMinutes,
+            spec.atMinute,
+            spec.important,
+            spec.repeat?.everyMinutes,
+            spec.repeat?.times ?: 0,
+            spec.repeat?.escalate == true,
+        )
     }
 }
 

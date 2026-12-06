@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -80,7 +81,7 @@ class ReminderEngine internal constructor(
             val quietNow = quietHours.observe().first().covers(now.toLocalDateTime(zone))
             val today = now.toLocalDateTime(zone).date
             val fresh =
-                due.filter { it.dueAt <= now }.map { it.toNotification(now, today, quietNow) } +
+                ringing(due, now).map { it.toNotification(now, today, quietNow) } +
                     digest.notifications(
                         since = since,
                         now = now,
@@ -113,13 +114,29 @@ class ReminderEngine internal constructor(
         val preferences = settings.current()
         if (!preferences.enabled) return emptyList()
         val now = clock.now()
-        return plan(now, now + within, preferences.defaultMinute).filter { it.dueAt > now }
+        return plan(now, now + within, preferences.defaultMinute).filter { it.dueAt > now && it.repetition == 0 }
     }
+
+    /**
+     * What has to ring now: reminders whose time came, and for a chain of repetitions only its latest
+     * ring, unless someone answered it.
+     */
+    private suspend fun ringing(due: List<DueReminder>, now: Instant): List<DueReminder> =
+        withContext(dispatchers.io) {
+            due
+                .filter { it.dueAt <= now }
+                .groupBy { it.chain }
+                .values
+                .map { chain -> chain.maxBy { it.repetition } }
+                .filter { it.repetition == 0 || !center.isAnswered(it.chain) }
+        }
 
     private suspend fun plan(from: Instant, to: Instant, defaultMinute: Int): List<DueReminder> {
         val zone = zones.current()
         val all = reminders.observeAll().first()
-        val firstDay = from.toLocalDateTime(zone).date.minus(1, DateTimeUnit.DAY)
+        // A repetition rings after its reminder: anchors that old still matter.
+        val longestChain = all.maxOfOrNull { it.spec.repeat?.let { r -> r.everyMinutes * r.times } ?: 0 } ?: 0
+        val firstDay = (from - longestChain.minutes).toLocalDateTime(zone).date.minus(1, DateTimeUnit.DAY)
         // A reminder rings up to a week before its anchor: look that far ahead for anchors.
         val lastDay =
             (to + ReminderSpec.MAX_OFFSET_MINUTES.minutes)

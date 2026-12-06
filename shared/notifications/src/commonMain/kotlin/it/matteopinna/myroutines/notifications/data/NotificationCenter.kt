@@ -89,6 +89,10 @@ class NotificationCenter internal constructor(
             queries.selectById(id).executeAsOne().toDomain()
         }
 
+    /** True when someone already answered a ring of this chain: its repetitions stop. */
+    internal fun isAnswered(chain: String): Boolean =
+        queries.countAnswered(chain = chain, chainPattern = "$chain#%").executeAsOne() > 0
+
     internal fun snoozedDueWithin(now: Instant): List<NotificationEntry> =
         queries
             .selectSnoozed(::Notification_entry)

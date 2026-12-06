@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.notifications.domain.Reminder
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
+import it.matteopinna.myroutines.notifications.domain.ReminderRepeat
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
@@ -65,12 +66,20 @@ internal class SqlReminderRepository(
                     created_at = now,
                     updated_at = now,
                 )
+                spec.repeat?.let {
+                    queries.setRepeat(
+                        repeatMinutes = it.everyMinutes.toLong(),
+                        repeatTimes = it.times.toLong(),
+                        escalate = if (it.escalate) 1 else 0,
+                        id = id,
+                    )
+                }
                 payloads.record(queries.selectById(id).executeAsOne())
             }
         }
 
     private fun ReminderSpec.normalized(): ReminderSpec =
-        copy(offsetMinutes = offsetMinutes.coerceIn(0, ReminderSpec.MAX_OFFSET_MINUTES))
+        copy(offsetMinutes = offsetMinutes.coerceIn(0, ReminderSpec.MAX_OFFSET_MINUTES), repeat = repeat?.normalized())
 }
 
 internal fun ReminderRow.toDomain(): Reminder? {
@@ -84,6 +93,7 @@ internal fun ReminderRow.toDomain(): Reminder? {
                 offsetMinutes = offset_minutes.toInt(),
                 atMinute = at_minute?.toInt(),
                 important = important != 0L,
+                repeat = ReminderRepeat.fromStorage(repeat_minutes, repeat_times, escalate),
             ),
     )
 }

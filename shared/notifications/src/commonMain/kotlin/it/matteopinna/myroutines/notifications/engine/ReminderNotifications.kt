@@ -14,7 +14,7 @@ internal val LATE = 15.minutes
 /** The notification of a reminder whose time has come. */
 internal fun DueReminder.toNotification(now: Instant, today: LocalDate, quietNow: Boolean): NewNotification {
     val item = this
-    val important = item.reminder.spec.important
+    val important = item.important
     return NewNotification(
         kind = NotificationKind.REMINDER,
         title = item.occurrence.title,

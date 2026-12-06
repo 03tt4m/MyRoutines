@@ -3,6 +3,7 @@
 -- The reminder fires offset_minutes before the anchor. Anchors without a time of day (a deadline,
 -- an all-day event) use at_minute, minutes after local midnight, so "the day before at 9:00" is
 -- offset_minutes = 1440 and at_minute = 540. important: it rings in the quiet hours too.
+-- repeat_minutes, repeat_times (ADR 0023): rings again while nobody answers; escalate: the last one is important.
 CREATE TABLE reminder (
     id TEXT NOT NULL PRIMARY KEY,
     target_type TEXT NOT NULL,
@@ -14,7 +15,10 @@ CREATE TABLE reminder (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    repeat_minutes INTEGER,
+    repeat_times INTEGER NOT NULL DEFAULT 0,
+    escalate INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX reminder_target ON reminder(target_type, target_id, deleted_at);
@@ -32,6 +36,10 @@ SELECT * FROM reminder WHERE id = ?;
 insert:
 INSERT INTO reminder(id, target_type, target_id, anchor, offset_minutes, at_minute, important, created_at, updated_at)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Repetition of a row just inserted, in the same transaction: no new version.
+setRepeat:
+UPDATE reminder SET repeat_minutes = :repeatMinutes, repeat_times = :repeatTimes, escalate = :escalate WHERE id = :id;
 
 setDeleted:
 UPDATE reminder SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

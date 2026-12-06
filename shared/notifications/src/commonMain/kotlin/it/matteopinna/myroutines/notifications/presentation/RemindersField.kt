@@ -49,6 +49,7 @@ import it.matteopinna.myroutines.notifications.resources.reminder_no_date
 import it.matteopinna.myroutines.notifications.resources.reminder_remove
 import it.matteopinna.myroutines.notifications.resources.reminders_disabled
 import it.matteopinna.myroutines.notifications.resources.reminders_title
+import it.matteopinna.myroutines.notifications.resources.repeat_summary
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -152,12 +153,21 @@ private fun reminderLabel(
     defaultMinute: Int,
 ): String {
     val text = ReminderLabels.describe(spec.fitTo(timed(spec.anchor)), timed(spec.anchor), defaultMinute)
-    return when {
+    val repeated =
+        spec.repeat
+            ?.let {
+                " · " + stringResource(Res.string.repeat_summary, it.everyMinutes, it.times)
+            }.orEmpty()
+    return repeated.let { suffix -> anchoredLabel(spec, anchors, text) + suffix }
+}
+
+@Composable
+private fun anchoredLabel(spec: ReminderSpec, anchors: List<ReminderAnchor>, text: String): String =
+    when {
         spec.anchor !in anchors -> "$text (${stringResource(Res.string.reminder_no_date)})"
         anchors.size > 1 -> "${ReminderLabels.anchorLabel(spec.anchor)}: ${text.replaceFirstChar { it.lowercase() }}"
         else -> text
     }
-}
 
 @Composable
 private fun ReminderRow(label: String, important: Boolean, onRemove: () -> Unit) {
