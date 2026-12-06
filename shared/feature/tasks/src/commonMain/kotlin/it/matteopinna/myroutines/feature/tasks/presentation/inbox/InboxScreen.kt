@@ -28,8 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +49,8 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.itemMotion
 import it.matteopinna.myroutines.feature.tasks.domain.InboxHint
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
+import it.matteopinna.myroutines.feature.tasks.domain.Note
+import it.matteopinna.myroutines.feature.tasks.domain.NoteKind
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.capture_button
@@ -69,7 +73,13 @@ fun InboxScreen(
     val viewModel = koinViewModel<InboxViewModel>()
     val items by viewModel.items.collectAsStateWithLifecycle()
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
+    val notesModel = koinViewModel<NotesViewModel>()
+    val notes by notesModel.items.collectAsStateWithLifecycle()
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var filter by rememberSaveable { mutableStateOf<NoteKind?>(null) }
+    var editing by remember { mutableStateOf<Note?>(null) }
     ShowMessages(viewModel.messages)
+    ShowMessages(notesModel.messages)
     val spacing = AppTheme.spacing
 
     // Two collectors: a collect never returns, so each flow needs its own effect.
@@ -90,108 +100,44 @@ fun InboxScreen(
                     onSubmit = viewModel::capture,
                     modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax),
                 )
+                InboxTabs(tab) { tab = it }
                 Spacer(Modifier.height(spacing.cardGap))
             }
         }
-        val current = items
-        when {
-            current == null -> {
-                Unit
-            }
+        if (tab == 1) {
+            notesItems(notes, filter, { filter = it }, { editing = it }, notesModel::delete)
+        } else {
+            val current = items
+            when {
+                current == null -> {
+                    Unit
+                }
 
-            current.isEmpty() -> {
-                item(key = "empty") { EmptyState(emptyText) }
-            }
+                current.isEmpty() -> {
+                    item(key = "empty") { EmptyState(emptyText) }
+                }
 
-            else -> {
-                items(current, key = { it.id }) { item ->
-                    InboxRow(
-                        item = item,
-                        suggestion = suggestions[item.id],
-                        onConvertToTask = { viewModel.convertToTask(item) },
-                        onConvert = { type -> viewModel.convertTo(item, type) },
-                        onApply = { viewModel.apply(item, it) },
-                        onDelete = { viewModel.delete(item) },
-                        modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
-                    )
+                else -> {
+                    items(current, key = { it.id }) { item ->
+                        InboxRow(
+                            item = item,
+                            suggestion = suggestions[item.id],
+                            onConvertToTask = { viewModel.convertToTask(item) },
+                            onConvert = { type -> viewModel.convertTo(item, type) },
+                            onKeep = { kind -> viewModel.convertToNote(item, kind) },
+                            onApply = { viewModel.apply(item, it) },
+                            onDelete = { viewModel.delete(item) },
+                            modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
+                        )
+                    }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun InboxRow(
-    item: InboxItem,
-    suggestion: InboxSuggestion?,
-    onConvertToTask: () -> Unit,
-    onConvert: (ConversionType) -> Unit,
-    onApply: (InboxHint) -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                item.rawText,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f).padding(vertical = 8.dp),
-            )
-            ConvertMenu(onConvertToTask, onConvert)
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.inbox_delete))
-            }
-        }
-        if (suggestion != null) {
-            AssistChip(onClick = { onApply(suggestion.hint) }, label = { Text(suggestion.label()) })
-        }
+    editing?.let { note ->
+        NoteEditorDialog(note, onSave = {
+            notesModel.save(it)
+            editing = null
+        }, onDismiss = { editing = null })
     }
-}
-
-/** "Trasforma in": a task right away, the other types through their editor. */
-@Composable
-private fun ConvertMenu(onConvertToTask: () -> Unit, onConvert: (ConversionType) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { open = true }) {
-            Icon(
-                Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = stringResource(Res.string.inbox_convert),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Text(
-                stringResource(Res.string.inbox_convert),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-            )
-            ConvertItem(Res.string.inbox_type_task, Icons.Rounded.CheckCircle) {
-                open = false
-                onConvertToTask()
-            }
-            ConversionType.entries.forEach { type ->
-                ConvertItem(type.label(), type.icon()) {
-                    open = false
-                    onConvert(type)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ConvertItem(label: StringResource, icon: ImageVector, onClick: () -> Unit) {
-    DropdownMenuItem(
-        text = { Text(stringResource(label)) },
-        leadingIcon = { Icon(icon, contentDescription = null) },
-        onClick = onClick,
-    )
 }

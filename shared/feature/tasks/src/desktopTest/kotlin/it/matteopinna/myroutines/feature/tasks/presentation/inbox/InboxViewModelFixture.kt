@@ -8,6 +8,8 @@ import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.data.SqlInboxRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlNoteRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
 import it.matteopinna.myroutines.feature.tasks.data.TaskRecurrences
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
@@ -68,7 +70,11 @@ abstract class InboxViewModelFixture {
             override fun observeAll() = flowOf(listOf(Project(id = "t", name = "Tesi")))
         }
 
-    internal fun viewModel() = InboxViewModel(inbox, tasks, projects, clock, SystemZoneProvider)
+    internal val labels = SqlLabelRepository(database, outbox, tasks, ids, Clock.System, dispatchers)
+
+    internal val notes = SqlNoteRepository(database, outbox, Clock.System, dispatchers)
+
+    internal fun viewModel() = InboxViewModel(inbox, tasks, projects, labels, notes, clock, SystemZoneProvider)
 
     internal suspend fun capture(text: String) = (inbox.capture(text) as Outcome.Success<InboxItem>).value
 

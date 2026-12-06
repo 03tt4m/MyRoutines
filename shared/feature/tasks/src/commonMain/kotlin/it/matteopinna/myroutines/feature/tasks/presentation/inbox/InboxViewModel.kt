@@ -13,6 +13,11 @@ import it.matteopinna.myroutines.feature.tasks.domain.InboxHint
 import it.matteopinna.myroutines.feature.tasks.domain.InboxHints
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
+import it.matteopinna.myroutines.feature.tasks.domain.Label
+import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
+import it.matteopinna.myroutines.feature.tasks.domain.NoteKind
+import it.matteopinna.myroutines.feature.tasks.domain.NoteRepository
+import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectCatalog
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
@@ -20,6 +25,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.inbox_converted
 import it.matteopinna.myroutines.feature.tasks.resources.inbox_deleted
+import it.matteopinna.myroutines.feature.tasks.resources.inbox_kept
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,6 +41,8 @@ class InboxViewModel(
     private val inbox: InboxRepository,
     private val tasks: TaskRepository,
     private val projects: ProjectCatalog,
+    private val labels: LabelRepository,
+    private val notes: NoteRepository,
     private val clock: Clock,
     private val zones: ZoneProvider,
 ) : ViewModel() {
@@ -59,15 +67,26 @@ class InboxViewModel(
         combine(
             inbox.observeOpen(),
             projects.observeAll(),
-        ) { open, all -> suggest(open, all, clock.today(zones.current())) }
+            labels.observeCategories(),
+            labels.observeTags(),
+        ) { open, all, categories, tags -> suggest(open, all, categories, tags, clock.today(zones.current())) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
 
-    private fun suggest(open: List<InboxItem>, all: List<Project>, today: LocalDate): Map<String, InboxSuggestion> =
+    private fun suggest(
+        open: List<InboxItem>,
+        all: List<Project>,
+        categories: List<Label>,
+        tags: List<Label>,
+        today: LocalDate,
+    ): Map<String, InboxSuggestion> =
         open
             .mapNotNull { item ->
-                val hint = InboxHints.suggest(item.rawText, all, today) ?: return@mapNotNull null
+                val hint = InboxHints.suggest(item.rawText, all, today, categories, tags) ?: return@mapNotNull null
                 val projectName = all.firstOrNull { it.id == hint.projectId }?.name
-                item.id to InboxSuggestion(hint, projectName, today)
+                val others =
+                    listOfNotNull(categories.firstOrNull { it.id == hint.categoryId }?.name) +
+                        tags.filter { it.id in hint.tagIds }.map { "#" + it.name }
+                item.id to InboxSuggestion(hint, projectName, today, others)
             }.toMap()
 
     fun capture(text: String) {
@@ -80,19 +99,52 @@ class InboxViewModel(
 
     /** Applies a proposal the user tapped: creates the task, or opens the editor of the proposed type. */
     fun apply(item: InboxItem, hint: InboxHint) {
-        if (hint.type == null) convertToTask(item, hint) else convertTo(item, hint.type, hint)
+        when {
+            hint.note != null -> convertToNote(item, hint.note)
+            hint.type == null -> convertToTask(item, hint)
+            else -> convertTo(item, hint.type, hint)
+        }
     }
 
     fun convertToTask(item: InboxItem, hint: InboxHint? = null) {
         viewModelScope.launch {
-            val details = TaskDetails(title = item.rawText, plannedDate = hint?.date, projectId = hint?.projectId)
+            val details =
+                TaskDetails(
+                    title = item.rawText,
+                    plannedDate = hint?.date,
+                    projectId = hint?.projectId,
+                    priority = hint?.priority ?: Priority.NONE,
+                    estimateMinutes = hint?.estimateMinutes,
+                    categoryId = hint?.categoryId,
+                    context = hint?.context,
+                )
             val outcome = tasks.createFromInbox(item.id, details)
             if (outcome is Outcome.Success) {
+                if (!hint?.tagIds.isNullOrEmpty()) labels.setTaskTags(outcome.value, hint.tagIds)
                 queue.send(UserMessage(Res.string.inbox_converted, undo = { undoConversion(item.id, outcome.value) }))
                 _openTaskEvents.trySend(outcome.value)
             } else {
                 queue.reportFailure(outcome)
             }
+        }
+    }
+
+    /** Keeps the capture as an idea, a note, a link or a reference. */
+    fun convertToNote(item: InboxItem, kind: NoteKind) {
+        viewModelScope.launch {
+            val outcome = inbox.convertToNote(item.id, kind)
+            if (outcome is Outcome.Success) {
+                queue.send(UserMessage(Res.string.inbox_kept, undo = { undoNote(item.id, outcome.value) }))
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
+    }
+
+    private fun undoNote(inboxId: String, noteId: String) {
+        viewModelScope.launch {
+            queue.reportFailure(notes.delete(noteId))
+            queue.reportFailure(inbox.reopen(inboxId))
         }
     }
 
@@ -133,4 +185,6 @@ data class InboxSuggestion(
     val hint: InboxHint,
     val projectName: String?,
     val today: LocalDate,
+    /** Category and tags the proposal names, in this order. */
+    val names: List<String> = emptyList(),
 )

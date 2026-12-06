@@ -34,6 +34,7 @@ internal object TableLabels {
             "routine_step" to "Passi delle routine",
             "routine_run" to "Esecuzioni delle routine",
             "routine_run_step" to "Passi eseguiti",
+            "note_item" to "Appunti",
             "reminder" to "Promemoria",
             "quiet_period" to "Ore di silenzio",
             "notification_entry" to "Storico delle notifiche",

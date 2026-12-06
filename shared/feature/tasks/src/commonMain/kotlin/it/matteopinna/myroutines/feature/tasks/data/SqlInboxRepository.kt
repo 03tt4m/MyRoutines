@@ -15,6 +15,8 @@ import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxSource
+import it.matteopinna.myroutines.feature.tasks.domain.NoteContent
+import it.matteopinna.myroutines.feature.tasks.domain.NoteKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
@@ -84,6 +86,21 @@ internal class SqlInboxRepository(
                 id = id,
             )
             recordChange(id)
+        }
+
+    override suspend fun convertToNote(id: String, kind: NoteKind): Outcome<String> =
+        database.write(dispatchers) {
+            val row =
+                queries.selectById(id).executeAsOneOrNull()?.takeIf { it.processed_at == null && it.deleted_at == null }
+                    ?: throw IllegalStateException("Inbox item $id is not open")
+            val content = NoteContent.from(kind, row.raw_text)
+            val noteId = ids.newId()
+            val now = clock.now().toEpochMilliseconds()
+            database.noteItemQueries.insert(noteId, kind.name, content.title, content.body, content.url, id, now, now)
+            NotePayloads.record(outbox, database.noteItemQueries.selectById(noteId).executeAsOne())
+            queries.markProcessed(processedAt = now, convertedType = kind.name, convertedId = noteId, id = id)
+            recordChange(id)
+            noteId
         }
 
     private suspend fun setDeleted(id: String, deletedAt: Long?): Outcome<Unit> =
