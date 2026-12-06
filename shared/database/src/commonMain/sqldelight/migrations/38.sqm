@@ -1,0 +1,6 @@
+-- ADR 0022: conditional steps and linked copies of routines. New columns only.
+ALTER TABLE routine ADD COLUMN source_id TEXT;
+ALTER TABLE routine ADD COLUMN source_version INTEGER;
+ALTER TABLE routine ADD COLUMN link_mode TEXT NOT NULL DEFAULT '';
+ALTER TABLE routine_step ADD COLUMN source_step_id TEXT;
+ALTER TABLE routine_step ADD COLUMN condition TEXT NOT NULL DEFAULT '';

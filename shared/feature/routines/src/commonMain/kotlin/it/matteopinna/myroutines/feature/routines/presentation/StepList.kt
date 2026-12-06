@@ -44,6 +44,7 @@ import it.matteopinna.myroutines.feature.routines.resources.move_up
 import it.matteopinna.myroutines.feature.routines.resources.run_new_step
 import it.matteopinna.myroutines.feature.routines.resources.run_remove_step
 import it.matteopinna.myroutines.feature.routines.resources.skip
+import it.matteopinna.myroutines.feature.routines.resources.step_not_needed
 import it.matteopinna.myroutines.feature.routines.resources.step_skipped
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.minutes
@@ -78,7 +79,6 @@ internal fun StepList(
                 }
                 return@forEachIndexed
             }
-            val skipped = step.state == StepState.SKIPPED
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -98,12 +98,7 @@ internal fun StepList(
                         textDecoration = if (step.state != StepState.PENDING) TextDecoration.LineThrough else null,
                         color = if (step.state != StepState.PENDING) colors.onSurfaceVariant else colors.onSurface,
                     )
-                    val details =
-                        buildList {
-                            if (step.requirement != Requirement.MANDATORY) add(stringResource(step.requirement.label()))
-                            step.minutes?.let { add(minutesText(it)) }
-                            if (skipped) add(stringResource(Res.string.step_skipped))
-                        }
+                    val details = stepDetails(step)
                     if (details.isNotEmpty()) {
                         Text(
                             details.joinToString(" · "),
@@ -122,6 +117,17 @@ internal fun StepList(
         }
     }
 }
+
+/** Requirement, minutes and why the step was left out. */
+@Composable
+private fun stepDetails(step: RunStep): List<String> =
+    buildList {
+        if (step.requirement != Requirement.MANDATORY) add(stringResource(step.requirement.label()))
+        step.minutes?.let { add(minutesText(it)) }
+        if (step.state == StepState.SKIPPED) {
+            add(stringResource(if (step.notNeeded) Res.string.step_not_needed else Res.string.step_skipped))
+        }
+    }
 
 @Composable
 private fun EditButtons(

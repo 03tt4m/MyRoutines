@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.database.toLong
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
@@ -67,6 +68,9 @@ internal class TaskWriter(
             estimateMax = details.estimateMaxMinutes?.toLong(),
             opportunistic = details.opportunistic.toLong(),
             difficulty = details.difficulty?.toLong(),
+            earliestDate = details.earliestDate?.toString(),
+            remainingMinutes = details.remainingMinutes?.toLong(),
+            remainingBaseline = details.remainingMinutes?.let { 0L },
             id = id,
         )
         history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
@@ -99,6 +103,9 @@ internal class TaskWriter(
             estimateMax = details.estimateMaxMinutes?.toLong(),
             opportunistic = details.opportunistic.toLong(),
             difficulty = details.difficulty?.toLong(),
+            earliestDate = details.earliestDate?.toString(),
+            remainingMinutes = details.remainingMinutes?.toLong(),
+            remainingBaseline = remainingBaseline(current, details.remainingMinutes),
             updatedAt = now(),
             id = current.id,
         )
@@ -139,6 +146,14 @@ internal class TaskWriter(
         )
     }
 
+    /** A new time left counts from the ledger time of now; an untouched one keeps its starting point (ADR 0022). */
+    private fun remainingBaseline(current: TaskRow, written: Int?): Long? =
+        when {
+            written == null -> null
+            written.toLong() == current.remaining_minutes -> current.remaining_baseline_minutes
+            else -> minutesOf(tasks.selectTrackedTimeOf(current.id).executeAsOne()).toLong()
+        }
+
     /** [id] if that place still exists: an editor draft may hold one deleted meanwhile. */
     private fun livePlace(id: String?): String? =
         id?.takeIf {
@@ -159,7 +174,7 @@ internal class TaskWriter(
     fun record(id: String) {
         val row = tasks.selectById(id).executeAsOne()
         val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
-        outbox.record(SyncPayloads.TASK, id, row.version, operation, SyncPayloads.task(row), SyncPayloads.VERSION)
+        outbox.record(SyncPayloads.TASK, id, row.version, operation, SyncPayloads.task(row), TaskSync.PAYLOAD_VERSION)
     }
 
     /** Moving a deadline that has already passed keeps the first one (spec §3 Overdue). */

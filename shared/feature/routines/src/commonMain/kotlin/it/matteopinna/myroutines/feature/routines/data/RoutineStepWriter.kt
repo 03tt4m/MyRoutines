@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.routines.data
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.toLong
+import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
 import it.matteopinna.myroutines.feature.routines.domain.Variant
 
@@ -14,6 +15,9 @@ internal class RoutineStepWriter(
 ) {
     private val steps = database.routineStepQueries
 
+    private fun RoutineStep.storedCondition(): String =
+        if (requirement == Requirement.CONDITIONAL) condition.storedConditions() else ""
+
     /** Updates only the steps that changed, so sync sends no more than needed. */
     fun save(routineId: String, wanted: List<RoutineStep>, now: Long) {
         val current = steps.selectForRoutine(routineId).executeAsList().associateBy { it.id }
@@ -24,7 +28,7 @@ internal class RoutineStepWriter(
             if (row == null) {
                 stepId =
                     if (step.id.isBlank() ||
-                        step.id.startsWith(SqlRoutineRepository.NEW_STEP_PREFIX)
+                        step.id.startsWith(RoutineStep.NEW_ID_PREFIX)
                     ) {
                         ids.newId()
                     } else {
@@ -41,6 +45,8 @@ internal class RoutineStepWriter(
                     position = index.toLong(),
                     created_at = now,
                     updated_at = now,
+                    source_step_id = step.sourceStepId,
+                    condition = step.storedCondition(),
                 )
             } else {
                 stepId = row.id
@@ -57,6 +63,8 @@ internal class RoutineStepWriter(
                     minutes = step.minutes?.toLong(),
                     variants = Variant.toBits(step.variants).toLong(),
                     position = index.toLong(),
+                    sourceStepId = step.sourceStepId,
+                    condition = step.storedCondition(),
                     updatedAt = now,
                     id = stepId,
                 )

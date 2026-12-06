@@ -30,7 +30,7 @@ abstract class SyncVersionsFixture : SyncEngineFixture() {
             null,
             null,
         )
-        pc.database.taskQueries.setSchedule(null, null, null, null, 0, 4, "t1")
+        pc.database.taskQueries.setSchedule(null, null, null, null, 0, 4, null, null, null, "t1")
         pc.rows.enqueueAll(emptyMap())
         pc.engine.run()
     }

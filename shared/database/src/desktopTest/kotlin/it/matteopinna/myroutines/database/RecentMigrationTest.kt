@@ -124,6 +124,12 @@ class RecentMigrationTest {
     @Test
     fun aDatabaseFromVersion36GainsTheTableForColumnsOfNewerVersions() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        driver.execute(
+            null,
+            "CREATE TABLE app_setting (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)",
+            0,
+        )
+        MyRoutinesDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 36)
 
         MyRoutinesDatabase.Schema.migrate(driver, oldVersion = 36, newVersion = MyRoutinesDatabase.Schema.version)
 

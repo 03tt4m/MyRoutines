@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.routines.domain
 
+import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import kotlin.time.Duration.Companion.minutes
 
 /** Spec §4 Types and templates. The kind only labels the routine for now. */
@@ -49,9 +50,12 @@ enum class Requirement {
     MANDATORY,
     RECOMMENDED,
     OPTIONAL,
+
+    /** Mandatory when its condition holds as the run starts, otherwise not needed (ADR 0022). */
+    CONDITIONAL,
     ;
 
-    val canSkip: Boolean get() = this != MANDATORY
+    val canSkip: Boolean get() = this == RECOMMENDED || this == OPTIONAL
 
     companion object {
         fun fromStorage(value: String): Requirement = entries.firstOrNull { it.name == value } ?: MANDATORY
@@ -98,4 +102,13 @@ data class RoutineStep(
     val requirement: Requirement = Requirement.MANDATORY,
     val minutes: Int? = null,
     val variants: Set<Variant> = Variant.ALL,
-)
+    /** When a [Requirement.CONDITIONAL] step is needed (ADR 0022). */
+    val condition: RoutineTrigger = RoutineTrigger(),
+    /** In a linked copy, the step of the source this one came from; null for the copy's own steps. */
+    val sourceStepId: String? = null,
+) {
+    companion object {
+        /** Prefix of the temporary ids of steps not saved yet. */
+        const val NEW_ID_PREFIX = "new-"
+    }
+}

@@ -65,6 +65,8 @@ class PlannerViewModelTest : PlannerViewModelFixture() {
                 position = 0,
                 created_at = now,
                 updated_at = now,
+                source_step_id = null,
+                condition = "",
             )
             database.routineStepQueries.insert(
                 id = "s2",
@@ -77,6 +79,8 @@ class PlannerViewModelTest : PlannerViewModelFixture() {
                 position = 1,
                 created_at = now,
                 updated_at = now,
+                source_step_id = null,
+                condition = "",
             )
 
             // Two tasks due today needing 60 + 40 = 100 min inside 09:00..11:00 (120 min total).

@@ -197,5 +197,21 @@
     <string name="state_skipped">Saltata</string>
     <string name="state_abandoned">Interrotta</string>
     <string name="run_summary">%1$s · %2$s · %3$s</string>
+    <string name="step_conditional">Condizionale</string>
+    <string name="step_condition_title">Serve quando</string>
+    <string name="step_condition_none">Aggiungi almeno una condizione: il passo è richiesto solo quando vale.</string>
+    <string name="step_not_needed">Non serve oggi</string>
+    <string name="error_condition">Controlla le condizioni: un passo condizionale ne vuole almeno una e una routine non può aspettare se stessa.</string>
+    <string name="link_create">Crea una copia collegata</string>
+    <string name="link_create_hint">La copia segue i passi di questa routine e ha nome, orario e programmazione propri.</string>
+    <string name="link_following">Copia collegata a «%1$s»</string>
+    <string name="link_source_gone">La routine da cui è stata copiata non c\'è più.</string>
+    <string name="link_mode_ask">Chiedi prima</string>
+    <string name="link_mode_auto">Aggiorna da sola</string>
+    <string name="link_hint">Valgono quando salvi. I passi che hai aggiunto restano; quelli ereditati tornano come nella routine di origine.</string>
+    <string name="link_changed">La routine di origine è cambiata</string>
+    <string name="link_update">Aggiorna i passi</string>
+    <string name="link_keep">Tieni com\'è</string>
+    <string name="link_unlink">Scollega</string>
 </resources>
 

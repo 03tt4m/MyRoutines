@@ -30,7 +30,7 @@ class SyncEngineCompatibilityTest : SyncEngineFixture() {
             null,
             null,
         )
-        phone.database.taskQueries.setSchedule("2026-12-10", "2026-12-12", 30, 60, 1, 4, "t1")
+        phone.database.taskQueries.setSchedule("2026-12-10", "2026-12-12", 30, 60, 1, 4, null, null, null, "t1")
 
         phone.rows.apply(
             listOf(

@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.routines.domain.LinkedSteps
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineInsights
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
@@ -44,6 +45,8 @@ data class RoutineItem(
     val streak: Streak,
     /** Median minutes of the last completed runs of the usual variant, once there are enough. */
     val usualMinutes: Int? = null,
+    /** A linked copy whose source changed and is waiting for an answer (ADR 0022). */
+    val sourceChanged: Boolean = false,
 )
 
 data class RoutinesUiState(
@@ -83,6 +86,10 @@ class RoutinesViewModel(
                             plannedToday = routine.isPlannedOn(today),
                             streak = Streaks.of(routine, past, today),
                             usualMinutes = RoutineInsights.usualMinutes(past, routine.defaultVariant),
+                            sourceChanged =
+                                all
+                                    .firstOrNull { it.id == routine.link?.sourceId }
+                                    ?.let { LinkedSteps.isPending(it, routine) } == true,
                         )
                     },
             )

@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.TimeLeft
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.task.TaskSync
@@ -24,6 +25,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
+
+private const val MILLIS_PER_MINUTE = 60_000L
 
 /**
  * Tasks come straight from the shared schema (ADR 0002). Profiles and availability are device
@@ -63,6 +66,13 @@ internal class SqlPlannerSource(
                     estimateMinMinutes = it.estimate_min_minutes?.toInt(),
                     estimateMaxMinutes = it.estimate_max_minutes?.toInt(),
                     opportunistic = it.opportunistic != 0L,
+                    earliestDate = it.earliest_date?.let(LocalDate::parse),
+                    timeLeft =
+                        TimeLeft(
+                            trackedMinutes = (it.tracked_ms / MILLIS_PER_MINUTE).toInt(),
+                            writtenMinutes = it.remaining_minutes?.toInt(),
+                            writtenAtTracked = it.remaining_baseline_minutes?.toInt(),
+                        ),
                 )
             }
         }
@@ -70,19 +80,23 @@ internal class SqlPlannerSource(
     override fun observeProfile(day: LocalDate): Flow<DayProfile> =
         settings
             .observe(
-                profileKey(day),
+                PlannerKeys.profile(day),
             ).map(DayProfile::fromStorage)
 
-    override suspend fun setProfile(day: LocalDate, profile: DayProfile) = settings.put(profileKey(day), profile.name)
+    override suspend fun setProfile(day: LocalDate, profile: DayProfile) =
+        settings.put(
+            PlannerKeys.profile(day),
+            profile.name,
+        )
 
     override fun observeSituation(day: LocalDate): Flow<DaySituation> =
-        combine(settings.observe(energyKey(day)), settings.observe(contextsKey(day))) { energy, contexts ->
+        combine(settings.observe(PlannerKeys.energy(day)), settings.observe(contextsKey(day))) { energy, contexts ->
             DaySituation(Energy.fromStorage(energy), WorkContext.decodeSet(contexts))
         }
 
     /** An empty value clears the setting: the store has no removal. */
     override suspend fun setSituation(day: LocalDate, situation: DaySituation) {
-        settings.put(energyKey(day), situation.energy?.name.orEmpty())
+        settings.put(PlannerKeys.energy(day), situation.energy?.name.orEmpty())
         settings.put(contextsKey(day), WorkContext.encodeSet(situation.contexts))
     }
 
@@ -124,12 +138,8 @@ internal class SqlPlannerSource(
     override suspend fun setLastProposeDate(date: LocalDate?) =
         settings.put(lastProposeDateKey, date?.toString().orEmpty())
 
-    private fun profileKey(day: LocalDate) = "planner.profile.$day"
-
     private val proposeEveryMorningKey = "planner.propose_every_morning"
     private val lastProposeDateKey = "planner.last_propose_date"
-
-    private fun energyKey(day: LocalDate) = "planner.energy.$day"
 
     private fun contextsKey(day: LocalDate) = PlannerKeys.contexts(day)
 
@@ -159,4 +169,8 @@ internal class SqlPlannerSource(
 /** Keys of the Planner's day situation in the settings store, shared with [CalendarRuleContextProvider]. */
 internal object PlannerKeys {
     fun contexts(day: LocalDate): String = "planner.contexts.$day"
+
+    fun energy(day: LocalDate): String = "planner.energy.$day"
+
+    fun profile(day: LocalDate): String = "planner.profile.$day"
 }

@@ -4,10 +4,12 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.feature.calendar.domain.EventDays
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -51,6 +53,8 @@ internal class CalendarRuleContextProvider(
         val day: LocalDate? = null,
         val places: Set<String> = emptySet(),
         val eventDays: Set<LocalDate> = emptySet(),
+        val energy: Energy? = null,
+        val profile: String? = null,
     )
 
     private val state = MutableStateFlow(Snapshot())
@@ -64,19 +68,24 @@ internal class CalendarRuleContextProvider(
         }
     }
 
-    override fun places(): Set<String> =
-        state.value
-            .takeIf { it.day == today() }
-            ?.places
-            .orEmpty()
+    override fun places(): Set<String> = current()?.places.orEmpty()
+
+    override fun energy(): Energy? = current()?.energy
+
+    override fun profile(): String? = current()?.profile
 
     override fun calendarDays(): Set<LocalDate> = state.value.eventDays
+
+    /** The snapshot, only when it is about today. */
+    private fun current(): Snapshot? = state.value.takeIf { it.day == today() }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun snapshotsFor(start: LocalDate): Flow<Snapshot> =
         days(start).flatMapLatest { day ->
             combine(
                 settings.observe(PlannerKeys.contexts(day)),
+                settings.observe(PlannerKeys.energy(day)),
+                settings.observe(PlannerKeys.profile(day)),
                 EventDays.observe(
                     events,
                     google,
@@ -84,8 +93,14 @@ internal class CalendarRuleContextProvider(
                     day.plus(WINDOW_DAYS, DateTimeUnit.DAY),
                     zones.current(),
                 ),
-            ) { contexts, eventDays ->
-                Snapshot(day, WorkContext.decodeSet(contexts).mapTo(mutableSetOf()) { it.name }, eventDays)
+            ) { contexts, energy, profile, eventDays ->
+                Snapshot(
+                    day = day,
+                    places = WorkContext.decodeSet(contexts).mapTo(mutableSetOf()) { it.name },
+                    eventDays = eventDays,
+                    energy = Energy.fromStorage(energy),
+                    profile = DayProfile.fromStorage(profile).name,
+                )
             }
         }
 

@@ -130,6 +130,7 @@ internal fun SchedulingCard(
         )
         val suggested by viewModel.suggestedEstimateMinutes.collectAsStateWithLifecycle()
         EstimateBlock(viewModel.taskId, current, suggested, onChange = viewModel::update)
+        TimeLeftBlock(task, current, update)
         LiveRemindersField(
             target = ReminderTarget(ReminderTargetType.TASK, viewModel.taskId),
             anchors =

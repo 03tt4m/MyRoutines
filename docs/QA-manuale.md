@@ -395,3 +395,11 @@ Mai provato su Windows reale.
 
 - [ ] Annota l'esito in questa checklist e riassumilo in `docs/REGISTRO_ATTIVITA.md`; `docs/STATO.md` resta allineato a `main`.
 - [ ] Problemi trovati → apri una task con perimetro e criteri (non fix in blocco).
+
+## 17. Attività e routine avanzate (ADR 0022)
+
+- [ ] Attività con Non prima del nel futuro: fuori dal Planner e dalla Settimana fino a quel giorno; avviso se pianificata prima; avviso se dopo la scadenza.
+- [ ] Tempo rimanente: con un timer sull'attività cala; valore scritto a mano; il Planner usa quella durata; panoramica del progetto coerente.
+- [ ] Passo condizionale su energia e su orario: richiesto quando vale, Non serve oggi quando non vale, spuntabile comunque.
+- [ ] Copia collegata (A e W): Chiedi prima e Aggiorna da sola, passo aggiunto e passo tolto nella copia, Scollega.
+- [ ] Due dispositivi aggiornati: le novità arrivano con la sincronizzazione.

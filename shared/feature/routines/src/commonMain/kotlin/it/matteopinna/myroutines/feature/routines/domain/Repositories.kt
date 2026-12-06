@@ -15,6 +15,9 @@ interface RoutineRepository {
     /** An independent copy named [title], with the same steps and settings. Returns the new id. */
     suspend fun duplicate(id: String, title: String): Outcome<String>
 
+    /** A copy named [title] that keeps following the steps of [id] (ADR 0022). Returns the new id. */
+    suspend fun createLinkedCopy(id: String, title: String): Outcome<String>
+
     suspend fun delete(id: String): Outcome<Unit>
 
     /** Brings a deleted routine back from the Trash. */

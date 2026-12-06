@@ -60,7 +60,7 @@ internal class OccurrenceFactory(
     }
 
     /**
-     * Start and preferred day keep their distance from the day the series moves: the first deadline of the
+     * Start, "not before" and preferred day keep their distance from the day the series moves: the first deadline of the
      * template (a postponed one does not stretch the distance), or its planned day.
      */
     private fun copySchedule(template: TaskRow, id: String, day: LocalDate, usesPlanned: Boolean) {
@@ -75,6 +75,7 @@ internal class OccurrenceFactory(
             date?.let { value -> shift?.let { LocalDate.parse(value).plus(it, DateTimeUnit.DAY) } }
         }
         val start = moved(template.start_date)
+        val earliest = moved(template.earliest_date)
         tasks.setSchedule(
             // Never after the new deadline, even when the template's own dates were edited apart.
             startDate = (if (!usesPlanned && start != null && start > day) day else start)?.toString(),
@@ -83,6 +84,10 @@ internal class OccurrenceFactory(
             estimateMax = template.estimate_max_minutes,
             opportunistic = template.opportunistic,
             difficulty = template.difficulty,
+            earliestDate = (if (!usesPlanned && earliest != null && earliest > day) day else earliest)?.toString(),
+            // The time left belongs to one occurrence (ADR 0022).
+            remainingMinutes = null,
+            remainingBaseline = null,
             id = id,
         )
     }

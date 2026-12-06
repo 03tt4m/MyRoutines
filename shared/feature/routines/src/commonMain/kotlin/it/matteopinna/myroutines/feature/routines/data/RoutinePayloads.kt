@@ -43,6 +43,9 @@ internal class RoutinePayloads(
                     row.streak_grace,
                     row.trigger_mode,
                     row.trigger_conditions,
+                    row.source_id,
+                    row.source_version,
+                    row.link_mode,
                 ),
             ),
             VERSION,
@@ -67,6 +70,8 @@ internal class RoutinePayloads(
                     row.updated_at,
                     row.deleted_at,
                     row.version,
+                    row.source_step_id,
+                    row.condition,
                 ),
             ),
             VERSION,
@@ -137,7 +142,8 @@ internal class RoutinePayloads(
 
         // 2: step 4b fields (schedule, completion, streak rules, template version, removed run steps).
         // 3: routine trigger (mode + serialized conditions, ADR 0011).
-        const val VERSION = 3L
+        // 4: conditional steps and linked copies (ADR 0022).
+        const val VERSION = 4L
         val json = Json { encodeDefaults = true }
     }
 }
@@ -166,6 +172,9 @@ private data class RoutinePayload(
     val streakGrace: Long = 0,
     val triggerMode: String = "ALL",
     val triggerConditions: String = "",
+    val sourceId: String? = null,
+    val sourceVersion: Long? = null,
+    val linkMode: String = "",
 )
 
 @Serializable
@@ -181,4 +190,6 @@ private data class RoutineStepPayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val sourceStepId: String? = null,
+    val condition: String = "",
 )

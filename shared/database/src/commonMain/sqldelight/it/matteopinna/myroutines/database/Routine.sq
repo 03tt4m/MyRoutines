@@ -6,7 +6,8 @@
 -- dates, comma separated. completion: STEPS, TIME, STEPS_AND_TIME, MANUAL; target_minutes for TIME.
 -- weekly_target: runs per week for the weekly streak, null = none. streak_grace: missed planned days in a
 -- row that do not break the streak. trigger_mode (ALL/ANY) and trigger_conditions (serialized list, empty =
--- no trigger) let a routine also be due when a trigger fires (ADR 0011).
+-- no trigger) let a routine also be due when a trigger fires (ADR 0011). source_id, source_version and
+-- link_mode (ASK, AUTO): the routine this one is a linked copy of, and its version last taken in (ADR 0022).
 CREATE TABLE routine (
     id TEXT NOT NULL PRIMARY KEY,
     title TEXT NOT NULL,
@@ -29,7 +30,10 @@ CREATE TABLE routine (
     weekly_target INTEGER,
     streak_grace INTEGER NOT NULL DEFAULT 0,
     trigger_mode TEXT NOT NULL DEFAULT 'ALL',
-    trigger_conditions TEXT NOT NULL DEFAULT ''
+    trigger_conditions TEXT NOT NULL DEFAULT '',
+    source_id TEXT,
+    source_version INTEGER,
+    link_mode TEXT NOT NULL DEFAULT ''
 );
 
 selectAll:
@@ -55,6 +59,17 @@ UPDATE routine SET
     trigger_mode = :triggerMode, trigger_conditions = :triggerConditions,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
+
+-- Live linked copies of a routine (ADR 0022).
+selectLinkedTo:
+SELECT * FROM routine WHERE source_id = ? AND deleted_at IS NULL;
+
+-- Written with insert or update, in the same transaction: no new version.
+setLink:
+UPDATE routine SET source_id = :sourceId, source_version = :sourceVersion, link_mode = :linkMode WHERE id = :id;
+
+moveLink:
+UPDATE routine SET source_version = :sourceVersion, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 
 setDeleted:
 UPDATE routine SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

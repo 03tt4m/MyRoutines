@@ -29,6 +29,8 @@ data class Routine(
     val trigger: RoutineTrigger = RoutineTrigger(),
     /** Template version, raised at every save; a run remembers the one it started from. */
     val version: Long = 0,
+    /** Set when this routine is a linked copy of another (ADR 0022). */
+    val link: RoutineLink? = null,
 ) {
     /** The weekdays of a weekly schedule; kept as a shortcut for labels. */
     val days: Set<DayOfWeek> get() = schedule.days
@@ -61,7 +63,7 @@ data class Routine(
     val targetTime: Duration? get() = targetMinutes?.takeIf { completion.needsMinutes }?.minutes
 
     fun validate(): AppError.Validation? =
-        RoutineTrigger.validate(trigger, id) ?: contentProblem() ?: rulesProblem()
+        RoutineTrigger.validate(trigger, id) ?: contentProblem() ?: conditionProblem() ?: rulesProblem()
 
     private fun contentProblem(): AppError.Validation? =
         when {
@@ -85,6 +87,19 @@ data class Routine(
                 null
             }
         }
+
+    private fun conditionProblem(): AppError.Validation? {
+        val conditional = steps.filter { !it.isPhase && it.requirement == Requirement.CONDITIONAL }
+        return when {
+            conditional.any { it.condition.isEmpty } -> {
+                invalid("condition", "A conditional step has no condition", AppError.Validation.Reason.MISSING_TEXT)
+            }
+
+            else -> {
+                conditional.firstNotNullOfOrNull { RoutineTrigger.validate(it.condition, id) }
+            }
+        }
+    }
 
     private fun rulesProblem(): AppError.Validation? =
         when {

@@ -12,7 +12,9 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.toLong
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.routines.domain.Routine
+import it.matteopinna.myroutines.feature.routines.domain.RoutineLink
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
+import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlin.time.Clock
@@ -27,28 +29,37 @@ internal class SqlRoutineRepository(
     private val routines = database.routineQueries
     private val steps = database.routineStepQueries
     private val stepWriter = RoutineStepWriter(database, payloads, ids)
+    private val links = RoutineLinks(database, payloads, ids, clock, ::saveInTransaction)
 
     override fun observeAll(): Flow<List<Routine>> =
         combine(
             routines.selectAll().asFlow().mapToList(dispatchers.io),
             steps.selectAll().asFlow().mapToList(dispatchers.io),
-        ) { rows, stepRows ->
+            links.observeDropped(dispatchers),
+        ) { rows, stepRows, dropped ->
             val byRoutine = stepRows.groupBy { it.routine_id }
-            rows.map { it.toDomain(byRoutine[it.id].orEmpty()) }
+            rows.map { it.toDomain(byRoutine[it.id].orEmpty(), dropped[it.id].orEmpty()) }
         }
 
     override fun observe(id: String): Flow<Routine?> =
         combine(
             routines.selectById(id).asFlow().mapToOneOrNull(dispatchers.io),
             steps.selectForRoutine(id).asFlow().mapToList(dispatchers.io),
-        ) { row, stepRows -> row?.takeIf { it.deleted_at == null }?.toDomain(stepRows) }
+            links.observeDropped(dispatchers),
+        ) { row, stepRows, dropped ->
+            row?.takeIf { it.deleted_at == null }?.toDomain(stepRows, dropped[id].orEmpty())
+        }
 
     override suspend fun save(routine: Routine): Outcome<String> {
         routine.validate()?.let { return Outcome.Failure(it) }
         return database.write(dispatchers) { saveInTransaction(routine) }
     }
 
-    override suspend fun duplicate(id: String, title: String): Outcome<String> {
+    override suspend fun duplicate(id: String, title: String): Outcome<String> = copy(id, title, linked = false)
+
+    override suspend fun createLinkedCopy(id: String, title: String): Outcome<String> = copy(id, title, linked = true)
+
+    private suspend fun copy(id: String, title: String, linked: Boolean): Outcome<String> {
         val clean = title.trim()
         if (clean.isEmpty()) {
             return Outcome.Failure(
@@ -60,9 +71,16 @@ internal class SqlRoutineRepository(
                 val row = routines.selectById(id).executeAsOneOrNull()?.takeIf { it.deleted_at == null }
                 row?.let {
                     val source = it.toDomain(steps.selectForRoutine(id).executeAsList())
-                    // An independent copy (spec §4 Types and templates): new ids, no history, no reminders.
-                    val copies = source.steps.map { step -> step.copy(id = NEW_STEP_PREFIX + step.id) }
-                    saveInTransaction(source.copy(id = "", title = clean, steps = copies))
+                    // A copy has new ids, no history and no reminders; a linked one remembers its source.
+                    val copies =
+                        source.steps.map { step ->
+                            step.copy(
+                                id = RoutineStep.NEW_ID_PREFIX + step.id,
+                                sourceStepId = step.id.takeIf { linked },
+                            )
+                        }
+                    val link = RoutineLink(id, source.version).takeIf { linked }
+                    saveInTransaction(source.copy(id = "", title = clean, steps = copies, link = link))
                 }
             }
         return when (outcome) {
@@ -79,12 +97,13 @@ internal class SqlRoutineRepository(
     /**
      * Writes the template inside the caller's transaction and returns its id. A step whose id the
      * routine does not have yet is created: with that id when it is a real one, with a new id when it
-     * is a temporary one from the editor ([NEW_STEP_PREFIX]).
+     * is a temporary one from the editor ([RoutineStep.NEW_ID_PREFIX]).
      */
     internal fun saveInTransaction(routine: Routine): String {
         val now = clock.now().toEpochMilliseconds()
         val existing = routine.id.takeIf { it.isNotBlank() }?.let { routines.selectById(it).executeAsOneOrNull() }
         val id = existing?.id ?: ids.newId()
+        val before = existing?.toDomain(steps.selectForRoutine(id).executeAsList())
         val schedule = routine.schedule.normalized()
         val target = routine.targetMinutes?.takeIf { routine.completion.needsMinutes }?.toLong()
         if (existing == null) {
@@ -132,8 +151,11 @@ internal class SqlRoutineRepository(
                 id = id,
             )
         }
+        links.write(id, routine.link)
         payloads.record(routines.selectById(id).executeAsOne())
         stepWriter.save(id, routine.steps, now)
+        links.rememberDropped(id, routine.link)
+        if (before != null) links.sourceSaved(before)
         return id
     }
 
@@ -149,9 +171,4 @@ internal class SqlRoutineRepository(
             routines.setDeleted(deletedAt = null, updatedAt = clock.now().toEpochMilliseconds(), id = id)
             routines.selectById(id).executeAsOneOrNull()?.let { payloads.record(it) }
         }
-
-    companion object {
-        /** Prefix of the temporary ids the editor gives to steps not saved yet. */
-        const val NEW_STEP_PREFIX = "new-"
-    }
 }

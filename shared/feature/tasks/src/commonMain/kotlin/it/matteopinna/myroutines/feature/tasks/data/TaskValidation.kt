@@ -37,11 +37,27 @@ private fun basicProblem(
             invalid("startDate", "Start after the deadline", AppError.Validation.Reason.END_BEFORE_START)
         }
 
+        earliestMoved(details, stored) && details.earliestAfterDue -> {
+            invalid("earliestDate", "Not before after the deadline", AppError.Validation.Reason.END_BEFORE_START)
+        }
+
+        remainingChanged(details, stored) && (details.remainingMinutes ?: 0) < 0 -> {
+            invalid("remainingMinutes", "Negative time left", AppError.Validation.Reason.OUT_OF_RANGE)
+        }
+
         else -> {
             null
         }
     }
 }
+
+private fun earliestMoved(details: TaskDetails, stored: TaskRow?): Boolean =
+    stored == null ||
+        stored.earliest_date != details.earliestDate?.toString() ||
+        stored.due_date != details.dueDate?.toString()
+
+private fun remainingChanged(details: TaskDetails, stored: TaskRow?): Boolean =
+    stored == null || stored.remaining_minutes?.toInt() != details.remainingMinutes
 
 private fun estimateRangeProblem(
     details: TaskDetails,

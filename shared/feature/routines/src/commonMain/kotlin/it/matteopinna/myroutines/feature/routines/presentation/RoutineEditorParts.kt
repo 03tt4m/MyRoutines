@@ -112,6 +112,7 @@ internal fun RoutineRulesCards(
 @Composable
 internal fun RoutineStepsList(
     steps: List<RoutineStep>,
+    others: List<Routine>,
     onChange: (RoutineStep) -> Unit,
     onMove: (RoutineStep, Int) -> Unit,
     onRemove: (RoutineStep) -> Unit,
@@ -126,6 +127,7 @@ internal fun RoutineStepsList(
     steps.forEachIndexed { index, step ->
         StepEditor(
             step = step,
+            others = others,
             canMoveUp = index > 0,
             canMoveDown = index < steps.lastIndex,
             onChange = onChange,

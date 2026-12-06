@@ -36,6 +36,7 @@ import it.matteopinna.myroutines.feature.routines.resources.trigger_none
 import it.matteopinna.myroutines.feature.routines.resources.trigger_remove_condition
 import it.matteopinna.myroutines.feature.routines.resources.trigger_title
 import it.matteopinna.myroutines.feature.routines.resources.trigger_type_profile
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -48,11 +49,13 @@ internal fun TriggerSection(
     trigger: RoutineTrigger,
     others: List<Routine>,
     onChange: (RoutineTrigger) -> Unit,
+    title: StringResource = Res.string.trigger_title,
+    emptyText: StringResource = Res.string.trigger_none,
 ) {
-    FieldLabel(stringResource(Res.string.trigger_title))
+    FieldLabel(stringResource(title))
     if (trigger.isEmpty) {
         Text(
-            stringResource(Res.string.trigger_none),
+            stringResource(emptyText),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
