@@ -1705,4 +1705,3 @@ La descrizione di barra laterale, barra in basso, menu, ricerca e annotazione ra
 - **Dialog e fogli collegati**: dialog "Annota" già descritto (stile mobile, senza barra di navigazione).
 - **Stati**: widget vuoti come sopra; riquadro Sincronizza disattivato con "Non collegato" senza account.
 - **Android e Windows**: solo Android. Su Windows non esistono widget; l'equivalente è la mini finestra e il tray.
-
