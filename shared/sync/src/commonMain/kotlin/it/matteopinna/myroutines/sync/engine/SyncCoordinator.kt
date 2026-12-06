@@ -112,6 +112,9 @@ class SyncCoordinator(
         mutex.withLock { engine.removeDevice(deviceId) }
     }
 
+    /** True if the device is now blocked at the rules; false if it only left the list (ADR 0026). */
+    suspend fun revokeDevice(device: CloudDevice): Boolean = mutex.withLock { engine.revokeDevice(device) }
+
     /**
      * One pass for a background job (WorkManager). Waits for a pass already running, respects the quota pause.
      * Returns the problem that stopped it, or null when the data is aligned (or there is nothing to do).
@@ -126,18 +129,7 @@ class SyncCoordinator(
             _status.update { it.copy(running = true) }
             try {
                 val report = engine.run()
-                if (report.uploaded > 0 && realtime.enabled) {
-                    val uid = auth.account.value?.uid
-                    if (uid != null) {
-                        try {
-                            realtime.publish(uid, rows.deviceId())
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (error: Exception) {
-                            logger.warn(TAG, "Realtime sync signal failed: ${error.message}")
-                        }
-                    }
-                }
+                if (report.uploaded > 0 && realtime.enabled) signalOtherDevices()
                 failures = 0
                 retryJob?.cancel()
                 _status.update {
@@ -173,8 +165,15 @@ class SyncCoordinator(
         }
     }
 
-    private fun fail(error: Exception): SyncProblem {
+    private suspend fun fail(error: Exception): SyncProblem {
         val problem = syncProblemOf(error)
+        if (error is CloudException.AccessDenied) {
+            // This session was revoked from another device: end it here as if it had expired. Local data stays.
+            auth.signOut()
+            rows.forget()
+            _status.update { SyncStatus(configured = config.isComplete, problem = SyncProblem.SIGNED_OUT) }
+            return problem
+        }
         val pausedUntil = if (problem == SyncProblem.QUOTA) nextQuotaReset(clock) else null
         _status.update { it.copy(running = false, problem = problem, pausedUntil = pausedUntil) }
         if (problem == SyncProblem.QUOTA || problem == SyncProblem.SIGNED_OUT) return problem

@@ -14,8 +14,9 @@ import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncStatus
 import it.matteopinna.myroutines.sync.remote.CloudDevice
 import it.matteopinna.myroutines.sync.resources.Res
-import it.matteopinna.myroutines.sync.resources.sync_device_remove_failed
 import it.matteopinna.myroutines.sync.resources.sync_device_removed
+import it.matteopinna.myroutines.sync.resources.sync_device_revoke_failed
+import it.matteopinna.myroutines.sync.resources.sync_device_revoked
 import it.matteopinna.myroutines.sync.resources.sync_restored
 import it.matteopinna.myroutines.sync.resources.sync_sign_in_failed
 import it.matteopinna.myroutines.sync.resources.sync_signed_out_device_not_removed
@@ -136,18 +137,20 @@ class SyncViewModel(
         }
     }
 
-    fun removeDevice(device: CloudDevice) {
+    fun revokeDevice(device: CloudDevice) {
         if (_removingDeviceId.value != null || device.id == deviceId) return
         _removingDeviceId.value = device.id
         viewModelScope.launch {
             try {
-                withContext(dispatchers.io) { coordinator.removeDevice(device.id) }
-                messages.send(UserMessage(Res.string.sync_device_removed))
+                val blocked = withContext(dispatchers.io) { coordinator.revokeDevice(device) }
+                messages.send(
+                    UserMessage(if (blocked) Res.string.sync_device_revoked else Res.string.sync_device_removed),
+                )
                 loadDevices()
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                messages.send(UserMessage(Res.string.sync_device_remove_failed))
+                messages.send(UserMessage(Res.string.sync_device_revoke_failed))
             } finally {
                 _removingDeviceId.value = null
             }

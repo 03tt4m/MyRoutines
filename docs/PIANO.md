@@ -174,7 +174,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 - Spec §9 rimandata: collegamenti per modelli (servono attività che ricordino il modello), tappe condizionali.
 - Spec §3 rimandata: occorrenze in anticipo per le serie dal completamento; nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).
 - Spec §4 rimandata: varianti personalizzate; criteri di completamento per quantità, risultato o composti.
-- Sync (ADR 0007): merge per campo e cifratura end-to-end da valutare; la revoca vera di un dispositivo richiede un backend, fuori dal piano Spark.
+- Sync (ADR 0007): merge per campo e cifratura end-to-end da valutare. La revoca vera dei dispositivi è fatta con le regole Firestore (ADR 0026); restano da valutare i segnali del Realtime Database, che non controllano ancora la revoca.
 
 ## Note tecniche aperte
 

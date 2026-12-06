@@ -254,16 +254,22 @@ Con `MYROUTINES_FIREBASE_DATABASE_URL` configurato.
 - [ ] Android ad app chiusa: resta WorkManager (§8), nessun segnale realtime atteso.
 - [ ] Console: connessioni simultanee ≪ 100 (limite Spark); uso dati a fine giornata trascurabile.
 
-## 10. Dispositivi collegati e rimozione
+## 10. Dispositivi collegati e revoca
 
-Dispositivi collegati dal manuale §5.2.1. La funzione "Rimuovi dalla lista" è su `main` dalla PR #62; rimuove solo la voce di elenco e non revoca l'accesso.
+Dispositivi collegati dal manuale §5.2.1. "Revoca accesso" (ADR 0026) richiede le regole Firestore aggiornate e pubblicate (`firebase/firestore.rules`, `docs/setup-account.md` §2.4) e telefono e PC con la versione che la contiene.
 
+- [ ] Prima di tutto: pubblica le regole, apri l'app su entrambi i dispositivi e sincronizza; "Mostra i dispositivi" li elenca.
+- [ ] Revoca accesso: dal PC, revoca il telefono. Nella console Firestore compare `users/<uid>/revoked/<numero>` e la voce del telefono sparisce dall'elenco.
+- [ ] Il telefono, alla prossima sincronizzazione (Sincronizza ora), mostra "sessione scaduta o dispositivo revocato" e chiede di accedere; i suoi dati locali restano.
+- [ ] Il PC continua a sincronizzare e non mostra errori.
+- [ ] Il telefono accede di nuovo con Google: sincronizza e compare di nuovo nell'elenco (nuovo accesso, non bloccato).
+- [ ] Se il telefono resta revocato e non accede, non produce richieste a ripetizione (console Firestore, grafico delle richieste).
+- [ ] Se la revoca non blocca nulla (il telefono continua a sincronizzare) controlla in "Rules" che la funzione `revoked` ci sia e che il numero della voce in `revoked` sia l'`auth_time` del token; segnalalo a Claude con il dettaglio.
+- [ ] Revoca su una voce senza sessione (dispositivo con la versione precedente): l'app dice che l'ha solo tolta dalla lista.
 - [ ] Mostra i dispositivi: elenca telefono e PC con ultima sync.
 - [ ] Due dispositivi con lo stesso nome → compare parte dell'ID.
-- [ ] Rimuovi dalla lista una voce (es. il PC dal telefono): sparisce dall'elenco; NON fa logout e NON cancella dati sull'altro dispositivo.
-- [ ] Il dispositivo rimosso, se ancora collegato, **ricompare** alla successiva registrazione periodica (atteso).
 - [ ] Esci su un dispositivo → sparisce dall'elenco (con rete).
-- [ ] Non è revoca di accesso: il dispositivo rimosso continua a sincronizzare (atteso, limite Spark senza backend). Il manuale §11 dice: "Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso".
+- [ ] Letture Firestore del giorno (console, Usage) coerenti con la stima dell'ADR 0026 (circa +800 al giorno con tre dispositivi).
 
 ## 11. Google Calendar (step 22, ADR 0008)
 

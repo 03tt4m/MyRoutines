@@ -11,9 +11,9 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.remote.CloudDevice
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.sync_cancel
-import it.matteopinna.myroutines.sync.resources.sync_device_remove
-import it.matteopinna.myroutines.sync.resources.sync_device_remove_text
-import it.matteopinna.myroutines.sync.resources.sync_device_remove_title
+import it.matteopinna.myroutines.sync.resources.sync_device_revoke
+import it.matteopinna.myroutines.sync.resources.sync_device_revoke_text
+import it.matteopinna.myroutines.sync.resources.sync_device_revoke_title
 import it.matteopinna.myroutines.sync.resources.sync_device_short_id
 import it.matteopinna.myroutines.sync.resources.sync_link_calendar_no
 import it.matteopinna.myroutines.sync.resources.sync_link_calendar_text
@@ -66,10 +66,10 @@ internal fun RemoveDeviceDialog(
 ) {
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(stringResource(Res.string.sync_device_remove_title, device.name)) },
+        title = { Text(stringResource(Res.string.sync_device_revoke_title, device.name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                Text(stringResource(Res.string.sync_device_remove_text))
+                Text(stringResource(Res.string.sync_device_revoke_text))
                 Hint(stringResource(Res.string.sync_device_short_id, device.id.takeLast(6)))
             }
         },
@@ -77,7 +77,7 @@ internal fun RemoveDeviceDialog(
             TextButton(
                 enabled = !busy,
                 onClick = onConfirm,
-            ) { Text(stringResource(Res.string.sync_device_remove)) }
+            ) { Text(stringResource(Res.string.sync_device_revoke)) }
         },
         dismissButton = {
             TextButton(

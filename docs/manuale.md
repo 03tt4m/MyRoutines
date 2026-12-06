@@ -510,9 +510,9 @@ Le categorie, nell'ordine in cui compaiono:
    - Senza accesso: Accedi con Google. Su Android si apre la scelta dell'account; su Windows si apre il browser, scegli l'account e torna all'app quando la pagina dice Fatto.
    - Con accesso: l'account, l'ultima sincronizzazione, quante modifiche aspettano di partire e gli eventuali problemi (niente rete, quota gratuita finita, sessione scaduta).
    - Sincronizza ora: non serve di solito, l'app sincronizza da sola.
-   - Esci: ferma la sincronizzazione su questo dispositivo e prova a toglierlo dall'elenco dei dispositivi collegati. I dati restano. Se non c'è rete, il logout si completa ma la voce può restare da rimuovere manualmente.
+   - Esci: ferma la sincronizzazione su questo dispositivo e prova a toglierlo dall'elenco dei dispositivi collegati. I dati restano. Se non c'è rete, il logout si completa ma la voce può restare: la togli con Revoca accesso da un altro dispositivo.
    - Versioni messe da parte: compare solo se lo stesso elemento è cambiato su due dispositivi. Ripristina riporta la versione scartata, Ignora la toglie dall'elenco.
-   - Dispositivi collegati: Mostra i dispositivi elenca le installazioni con l'ultima sincronizzazione. Rimuovi dalla lista elimina solo la voce selezionata, senza fare logout o cancellare dati; un dispositivo ancora collegato può ricomparire alla successiva registrazione periodica. Se due dispositivi hanno lo stesso nome, compare anche una parte del loro ID.
+   - Dispositivi collegati: Mostra i dispositivi elenca le installazioni con l'ultima sincronizzazione. Revoca accesso, su un altro dispositivo, lo toglie dall'elenco e gli impedisce di leggere e scrivere nel cloud: alla prossima sincronizzazione chiude l'accesso e chiede di accedere di nuovo con Google, e i suoi dati locali non si cancellano. Un nuovo accesso Google lo riabilita. Il blocco funziona solo se le regole di Firestore del progetto sono aggiornate (vedi la guida all'account); un dispositivo che usa una versione dell'app precedente a questa viene solo tolto dall'elenco, e l'app lo dice. Se due dispositivi hanno lo stesso nome, compare anche una parte del loro ID.
 2. Google Calendar (solo questo dispositivo, tranne dove indicato)
    - Conferma per sovrapposizioni (uguale su tutti i dispositivi): Solo gravi, Tutte o Nessuna (vedi [Calendario](#47-calendario)).
    - Collega Google Calendar: su Android si apre la richiesta di permesso di Google; su Windows si apre il browser, scegli l'account, accetta e torna all'app quando la pagina dice Fatto. Non serve l'accesso di Account e sincronizzazione.
@@ -749,6 +749,6 @@ Percorso: Impostazioni > Diagnostica.
 - Attività: le dipendenze si possono annidare in gruppi AND/OR e far valere solo a certe condizioni (stato o campo di un'altra attività, luogo, evento in calendario), e una ripetizione può creare una volta solo se una condizione è vera. Restano per dopo gli stati personalizzati.
 - Modelli: i modelli di attività da zero possono contenere i dettagli principali, checklist, sotto-attività e valori dei campi personalizzati; quelli di progetto possono includere obiettivo, note, priorità, valori dei campi personalizzati, scadenza relativa, tappe e attività iniziali. Non ci sono regole automatiche né criteri di completamento composti, e cambiare un modello non aggiorna le attività o i progetti già creati.
 - Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.
-- Revoca di un dispositivo da un altro: per ora si esce dal dispositivo stesso.
+- Revoca di un dispositivo: blocca l'accesso al cloud di quell'accesso Google, ma chi sa rifare l'accesso con il tuo account rientra; se l'account è compromesso cambia la password Google.
 
 Lo stato aggiornato del progetto è in `docs/STATO.md`.

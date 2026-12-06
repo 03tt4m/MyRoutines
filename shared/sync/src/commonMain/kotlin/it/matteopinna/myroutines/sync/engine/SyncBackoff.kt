@@ -17,7 +17,7 @@ internal fun syncProblemOf(error: Exception): SyncProblem =
     when (error) {
         is CloudException.Offline -> SyncProblem.OFFLINE
         is CloudException.QuotaExceeded -> SyncProblem.QUOTA
-        is CloudException.SignedOut -> SyncProblem.SIGNED_OUT
+        is CloudException.SignedOut, is CloudException.AccessDenied -> SyncProblem.SIGNED_OUT
         is CloudException.Server -> SyncProblem.SERVER
         else -> SyncProblem.LOCAL
     }

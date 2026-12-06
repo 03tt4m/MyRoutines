@@ -51,6 +51,9 @@ class SyncCoordinatorTest {
         override suspend fun devices(uid: String, token: String): List<CloudDevice> = throw error
 
         override suspend fun removeDevice(uid: String, token: String, deviceId: String) = throw error
+
+        override suspend fun revokeDevice(uid: String, token: String, device: CloudDevice, session: Long, at: Long) =
+            throw error
     }
 
     private object SilentLogger : Logger {

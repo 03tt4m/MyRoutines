@@ -107,7 +107,7 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
 
     deviceToRemove?.let { device ->
         RemoveDeviceDialog(device, busy = removingDeviceId != null, onDismiss = { deviceToRemove = null }) {
-            viewModel.removeDevice(device)
+            viewModel.revokeDevice(device)
             deviceToRemove = null
         }
     }

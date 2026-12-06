@@ -19,6 +19,8 @@ data class CloudDevice(
     val name: String,
     val platform: String,
     val lastSyncAt: Long?,
+    /** The Firebase sign-in this device runs on (`auth_time` of its token, in seconds); null if not yet known. */
+    val session: Long? = null,
 )
 
 /** The cloud side of the protocol (ADR 0007), independent of Firestore so the backend can change. */
@@ -34,4 +36,10 @@ interface CloudStore {
 
     /** Removes only the device's directory entry; this does not sign it out or revoke its session. */
     suspend fun removeDevice(uid: String, token: String, deviceId: String)
+
+    /**
+     * Refuses [session] from now on and drops [device] from the list in one step: the Firestore rules then deny
+     * every request signed in with it (ADR 0026). [at] is the time of the revocation, for the record.
+     */
+    suspend fun revokeDevice(uid: String, token: String, device: CloudDevice, session: Long, at: Long)
 }

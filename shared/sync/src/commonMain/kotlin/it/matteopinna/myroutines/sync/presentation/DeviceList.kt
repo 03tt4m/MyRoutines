@@ -20,7 +20,7 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.sync.remote.CloudDevice
 import it.matteopinna.myroutines.sync.resources.Res
-import it.matteopinna.myroutines.sync.resources.sync_device_remove
+import it.matteopinna.myroutines.sync.resources.sync_device_revoke
 import it.matteopinna.myroutines.sync.resources.sync_device_seen
 import it.matteopinna.myroutines.sync.resources.sync_device_short_id
 import it.matteopinna.myroutines.sync.resources.sync_devices_error
@@ -80,7 +80,7 @@ internal fun DeviceList(
                             if (removingDeviceId == device.id) {
                                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                             } else {
-                                Text(stringResource(Res.string.sync_device_remove))
+                                Text(stringResource(Res.string.sync_device_revoke))
                             }
                         }
                     }
