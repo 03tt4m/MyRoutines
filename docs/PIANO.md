@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-06 01:38 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-06 02:05 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -14,6 +14,15 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | M2 | Sync: un dispositivo con versione vecchia non deve sovrascrivere i campi nuovi (ADR 0007); le scelte importanti su dati o architettura si propongono prima | [x] (2026-12-06, Claude, #217, [ADR 0021](adr/0021-sync-versioni-diverse.md) strada B) |
 | M3 | Completare widget, riquadri rapidi, tray, scorciatoie e accessibilità secondo spec v0.3 e manuale | [x] (2026-12-06, Claude, #218); il resto in "Più avanti" |
 | M4 | I 26 rilievi detekt rimasti: smaltirli in modo sensato o documentare la scelta | [x] (2026-12-06, Claude, branch `claude/project-thread-9cyjir`): tutti risolti, baseline vuota; in attesa del merge |
+
+**Richiesta di Matteo del 2026-12-06:** quattro funzioni posticipate, una alla volta e con una PR ciascuna.
+
+| # | Funzione | Stato |
+|---|---|---|
+| 7 | Attività e routine avanzate ([ADR 0022](adr/0022-attivita-routine-avanzate.md)) | [x] (2026-12-06, Claude, branch `claude/project-thread-aom4xz`), in attesa del merge |
+| 4 | Motore Trigger e Azioni con escalation dei promemoria (S12) | [ ] |
+| 6 | Obiettivi avanzati: criteri annidati, bonus, altri widget, collegamento automatico | [ ] |
+| 8 | Inbox: tipi idea, nota, link e riferimento, più i suggerimenti | [ ] |
 
 **In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. P3, P5 e lo smaltimento della baseline detekt (R8) sono completi (2026-12-06).
 
@@ -38,8 +47,8 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 ## Fatti da conoscere prima di lavorare
 
-- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/35.sqm` (registro, ADR 0020): il database è alla versione 36. Una nuova migrazione si chiama `36.sqm` e porta il database a 37.
-- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 8`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
+- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/38.sqm` (ADR 0022): il database è alla versione 39. Una nuova migrazione si chiama `39.sqm` e porta il database a 40.
+- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 9`), routine in `shared/feature/routines/.../data/RoutinePayloads.kt` (`VERSION = 4`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
 - Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
 - Test del grafo DI: `shared/app/src/desktopTest/.../app/di/KoinGraphTest.kt`. Ingresso delle impostazioni: `shared/app/src/commonMain/.../app/settings/SettingsHub.kt`.
@@ -164,7 +173,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 - Spec §8: tragitto punto-punto, decisione di prodotto aperta (richiede una fonte di routing esterna non disponibile offline).
 - Spec §9 rimandata: criteri AND/OR annidati su più livelli, livelli bonus e massimo, collegamenti per modelli e regole automatiche di collegamento, tappe condizionali, altri widget della dashboard.
 - Spec §3 rimandata: occorrenze in anticipo per le serie dal completamento; nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).
-- Spec §4 rimandata: passi condizionali, varianti personalizzate, modelli collegati con propagazione.
+- Spec §4 rimandata: varianti personalizzate; criteri di completamento per quantità, risultato o composti.
 - Sync (ADR 0007): merge per campo e cifratura end-to-end da valutare; la revoca vera di un dispositivo richiede un backend, fuori dal piano Spark.
 
 ## Note tecniche aperte
