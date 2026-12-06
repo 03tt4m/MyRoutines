@@ -48,7 +48,7 @@ class BackupService internal constructor(
                     .toSet() + tables.dataTables()
             database.transaction {
                 tables.replaceAll(preview.snapshot.tables)
-                val violations = tables.foreignKeyViolations()
+                val violations = tables.relations.foreignKeyViolations()
                 if (violations.isNotEmpty()) throw BackupFormatException(violations.keys.joinToString())
                 // Restored rows replace whatever was waiting to sync; the sync must push everything again.
                 database.syncOutboxQueries.deleteAll()
@@ -117,7 +117,7 @@ class BackupService internal constructor(
         var violations = emptyMap<String, Int>()
         database.transaction {
             tables.replaceAll(snapshot.tables)
-            violations = tables.foreignKeyViolations()
+            violations = tables.relations.foreignKeyViolations()
             rollback()
         }
         if (violations.isNotEmpty()) {

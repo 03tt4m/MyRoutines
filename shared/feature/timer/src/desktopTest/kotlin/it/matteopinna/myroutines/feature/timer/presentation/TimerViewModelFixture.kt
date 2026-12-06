@@ -94,8 +94,8 @@ abstract class TimerViewModelFixture {
         state.first { it != null && condition(it) }!!
 
     internal suspend fun TimerViewModel.started(mode: TimerMode, title: String = "Studio"): TimerUiState {
-        selectMode(mode)
-        setTitle(title)
+        this.setup.selectMode(mode)
+        this.setup.setTitle(title)
         await { it.setup.mode == mode && it.setup.title == title }
         start()
         return await { it.active != null }

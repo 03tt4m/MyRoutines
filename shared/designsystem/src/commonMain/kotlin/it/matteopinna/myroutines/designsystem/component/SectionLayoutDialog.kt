@@ -27,12 +27,6 @@ import it.matteopinna.myroutines.designsystem.resources.layout_move_down
 import it.matteopinna.myroutines.designsystem.resources.layout_move_up
 import org.jetbrains.compose.resources.stringResource
 
-/** A ready-made layout the user can pick with one tap. */
-class LayoutPreset<T : Enum<T>>(
-    val label: String,
-    val layout: SectionLayout<T>,
-)
-
 /**
  * Shows, hides and orders the blocks of a page: arrows to move, a switch to show. Each change is passed to
  * [onChange] at once, so the page behind updates while the dialog is open. [note] adds a line under a block.

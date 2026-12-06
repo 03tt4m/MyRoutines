@@ -47,8 +47,8 @@ internal fun TimerDialogs(
             initial = presetEditing.preset,
             canDelete = presetEditing.preset != null && state.presets.size > 1,
             onDismiss = onPresetDone,
-            onSave = { viewModel.savePreset(it, onSaved = onPresetDone) },
-            onDelete = { viewModel.deletePreset(it, onDeleted = onPresetDone) },
+            onSave = { viewModel.setup.savePreset(it, onSaved = onPresetDone) },
+            onDelete = { viewModel.setup.deletePreset(it, onDeleted = onPresetDone) },
         )
     }
     if (summary != null) {
@@ -113,12 +113,12 @@ internal fun TimerPane(
                 tasks = state.tasks,
                 presets = state.presets,
                 preset = state.preset,
-                onPresetSelected = viewModel::selectPreset,
+                onPresetSelected = viewModel.setup::selectPreset,
                 onEditPreset = onEditPreset,
-                onModeSelected = viewModel::selectMode,
-                onMinutesChange = viewModel::setCountdownMinutes,
-                onTitleChange = viewModel::setTitle,
-                onTaskSelected = viewModel::selectTask,
+                onModeSelected = viewModel.setup::selectMode,
+                onMinutesChange = viewModel.setup::setCountdownMinutes,
+                onTitleChange = viewModel.setup::setTitle,
+                onTaskSelected = viewModel.setup::selectTask,
                 onStart = viewModel::start,
             )
         }

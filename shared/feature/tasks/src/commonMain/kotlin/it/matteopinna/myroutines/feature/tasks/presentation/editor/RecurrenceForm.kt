@@ -6,8 +6,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import kotlinx.datetime.LocalDate
 
-internal enum class EndKind { NEVER, DATE, COUNT }
-
 /** The rule as the dialog stands: text fields read back, choices that no longer apply dropped. */
 internal fun ruleFromForm(
     rule: RecurrenceRule,

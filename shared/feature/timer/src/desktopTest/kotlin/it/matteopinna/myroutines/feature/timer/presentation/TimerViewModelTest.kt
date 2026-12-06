@@ -33,11 +33,11 @@ class TimerViewModelTest : TimerViewModelFixture() {
     fun theCountdownUsesTheChosenMinutesWithinItsLimits() =
         runTest {
             val viewModel = viewModel()
-            viewModel.setCountdownMinutes(0)
+            viewModel.setup.setCountdownMinutes(0)
             assertEquals(1, viewModel.await { it.setup.countdownMinutes != 25 }.setup.countdownMinutes)
-            viewModel.setCountdownMinutes(10_000)
+            viewModel.setup.setCountdownMinutes(10_000)
             assertEquals(600, viewModel.await { it.setup.countdownMinutes != 1 }.setup.countdownMinutes)
-            viewModel.setCountdownMinutes(10)
+            viewModel.setup.setCountdownMinutes(10)
             viewModel.await { it.setup.countdownMinutes == 10 }
 
             val active = viewModel.started(TimerMode.COUNTDOWN).active!!
@@ -51,7 +51,7 @@ class TimerViewModelTest : TimerViewModelFixture() {
         runTest {
             val viewModel = viewModel()
             val reading = viewModel.await { true }.presets.first { it.mode == FocusMode.READING }
-            viewModel.selectPreset(reading)
+            viewModel.setup.selectPreset(reading)
             viewModel.await { it.preset?.id == reading.id }
 
             val active = viewModel.started(TimerMode.POMODORO).active!!
@@ -68,13 +68,13 @@ class TimerViewModelTest : TimerViewModelFixture() {
         runTest {
             val viewModel = viewModel()
             val task = openTasks.value.single()
-            viewModel.selectTask(task)
+            viewModel.setup.selectTask(task)
             assertEquals("Relazione", viewModel.await { it.setup.task != null }.setup.title)
-            viewModel.selectTask(null)
+            viewModel.setup.selectTask(null)
             assertEquals("", viewModel.await { it.setup.task == null }.setup.title)
 
-            viewModel.setTitle("Bozza")
-            viewModel.selectTask(task)
+            viewModel.setup.setTitle("Bozza")
+            viewModel.setup.selectTask(task)
 
             assertEquals("Bozza", viewModel.await { it.setup.task != null }.setup.title)
         }

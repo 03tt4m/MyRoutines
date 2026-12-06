@@ -60,7 +60,7 @@ class SqlLabelRepository(
             val now = now()
             val linked = database.taskQueries.selectIdsForCategory(id).executeAsList()
             database.taskQueries.clearCategory(updatedAt = now, categoryId = id)
-            linked.forEach(tasks::recordTask)
+            linked.forEach(tasks.shared::recordTask)
             labels.deleteCategory(deletedAt = now, updatedAt = now, id = id)
             records.category(id)
         }

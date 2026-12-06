@@ -125,7 +125,11 @@ class TimerViewModelRecoveryTest : TimerViewModelFixture() {
             val viewModel = viewModel()
             var saved = false
 
-            viewModel.savePreset(TimerPreset("", "Disegno", FocusMode.CUSTOM, 40, 8, 20, 3)) { saved = true }.join()
+            viewModel.setup
+                .savePreset(
+                    TimerPreset("", "Disegno", FocusMode.CUSTOM, 40, 8, 20, 3),
+                ) { saved = true }
+                .join()
             val mine = viewModel.await { it.preset?.name == "Disegno" }.preset!!
             assertTrue(saved)
 
@@ -133,10 +137,10 @@ class TimerViewModelRecoveryTest : TimerViewModelFixture() {
                 viewModel.state.value!!
                     .presets
                     .filter { it.id != mine.id }
-            others.forEach { viewModel.deletePreset(it) {}.join() }
+            others.forEach { viewModel.setup.deletePreset(it) {}.join() }
             viewModel.await { it.presets.size == 1 }
             var deleted = false
-            viewModel.deletePreset(mine) { deleted = true }.join()
+            viewModel.setup.deletePreset(mine) { deleted = true }.join()
 
             assertEquals(Res.string.preset_keep_one, viewModel.messages.first().text)
             assertEquals(false, deleted)

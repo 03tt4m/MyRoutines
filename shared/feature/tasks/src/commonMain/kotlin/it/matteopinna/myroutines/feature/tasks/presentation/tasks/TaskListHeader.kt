@@ -12,34 +12,14 @@ import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldFilters
-import it.matteopinna.myroutines.feature.tasks.domain.FitFilter
-import it.matteopinna.myroutines.feature.tasks.domain.ScheduleFilter
-import it.matteopinna.myroutines.feature.tasks.domain.TaskGrouping
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
-import it.matteopinna.myroutines.feature.tasks.domain.TaskView
 import it.matteopinna.myroutines.feature.tasks.presentation.common.CaptureField
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.FromTemplateButton
-import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateMenu
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.action_select
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_new
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_new_placeholder
 import org.jetbrains.compose.resources.stringResource
-
-/** Callbacks of the header controls: view, filters, display and selection. */
-internal class HeaderActions(
-    val onView: (TaskView) -> Unit,
-    val onFilter: (TaskFilter?) -> Unit,
-    val onFit: (FitFilter) -> Unit,
-    val onSchedule: (ScheduleFilter) -> Unit,
-    val onCustomFieldFilters: (CustomFieldFilters) -> Unit,
-    val onGrouping: (TaskGrouping) -> Unit,
-    val onCustomFieldGrouping: (String) -> Unit,
-    val onLayout: (TaskLayout) -> Unit,
-    val onStartSelecting: () -> Unit,
-    val templateMenu: TemplateMenu,
-)
 
 @Composable
 internal fun ListHeader(

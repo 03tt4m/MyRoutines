@@ -40,13 +40,6 @@ import it.matteopinna.myroutines.feature.tasks.resources.saved_view_title
 import it.matteopinna.myroutines.feature.tasks.resources.saved_views_save
 import org.jetbrains.compose.resources.stringResource
 
-/** Callbacks of the saved views row. */
-internal class SavedViewActions(
-    val onApply: (SavedTaskView) -> Unit,
-    val onSave: (String) -> Unit,
-    val onDelete: (SavedTaskView) -> Unit,
-)
-
 /**
  * Saved views (spec §3 "Custom saved views"): one chip per view, selected when its setup is on screen,
  * and "Salva vista" to keep the current one. The selected chip has the cross that deletes it (with Annulla).

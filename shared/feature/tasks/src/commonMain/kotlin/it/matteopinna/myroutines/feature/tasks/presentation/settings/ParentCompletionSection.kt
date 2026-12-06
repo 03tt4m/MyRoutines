@@ -19,14 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.domain.ParentCompletion
-import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.parent_completion_ASK
 import it.matteopinna.myroutines.feature.tasks.resources.parent_completion_ASK_hint
@@ -35,27 +31,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.parent_completion_COMPL
 import it.matteopinna.myroutines.feature.tasks.resources.parent_completion_LEAVE
 import it.matteopinna.myroutines.feature.tasks.resources.parent_completion_LEAVE_hint
 import it.matteopinna.myroutines.feature.tasks.resources.parent_completion_settings_title
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-
-class ParentCompletionSettingsViewModel(
-    private val settings: ParentCompletionSettings,
-) : ViewModel() {
-    val value: StateFlow<ParentCompletion> =
-        settings.observe().stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-            ParentCompletion.DEFAULT,
-        )
-
-    fun select(value: ParentCompletion) {
-        viewModelScope.launch { settings.set(value) }
-    }
-}
 
 /** Settings, "Completamento del padre": what happens when a task with open subtasks is completed. */
 @Composable

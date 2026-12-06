@@ -35,8 +35,6 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-internal enum class ScheduleKind { WEEKLY, DAILY, MANUAL }
-
 private val RoutineSchedule.kind: ScheduleKind
     get() =
         when {

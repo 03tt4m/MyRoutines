@@ -26,8 +26,6 @@ import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCapture
 import it.matteopinna.myroutines.feature.timer.presentation.MiniTimer
 import org.koin.compose.viewmodel.koinViewModel
 
-enum class MiniMode { CAPTURE, TIMER, TODAY }
-
 /** Content of the small floating window: quick capture, the timer or today's tasks. Esc closes it. */
 @Composable
 fun MiniWindowContent(mode: MiniMode, onClose: () -> Unit) {

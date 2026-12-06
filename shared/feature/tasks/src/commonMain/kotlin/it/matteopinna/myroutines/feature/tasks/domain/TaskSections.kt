@@ -2,8 +2,6 @@ package it.matteopinna.myroutines.feature.tasks.domain
 
 import kotlinx.datetime.LocalDate
 
-enum class TaskSection { OVERDUE, TODAY, ASAP, UPCOMING, NO_DATE, COMPLETED }
-
 /**
  * Groups tasks for the Tasks list. A task appears once, in the first section that applies:
  * overdue beats today, today beats ASAP. Within a section: priority first, then the nearest date.

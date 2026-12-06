@@ -19,13 +19,6 @@ import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.editor_select_hint
 import org.jetbrains.compose.resources.stringResource
 
-/** The task open in the editor, if any, and what the editor can do with the selection. */
-internal class SelectedTask(
-    val id: String?,
-    val select: (String?) -> Unit,
-    val onStartTimer: (String) -> Unit,
-)
-
 @Composable
 private fun SelectedTaskEditor(
     id: String,

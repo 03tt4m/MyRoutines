@@ -44,17 +44,6 @@ import it.matteopinna.myroutines.feature.projects.resources.docs_routines_empty
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import org.jetbrains.compose.resources.stringResource
 
-/** Callbacks of the documents view; the two link ones return false when the address is not valid. */
-internal class DocsActions(
-    val onAddLink: (title: String, address: String) -> Boolean,
-    val onUpdateLink: (ProjectLink, title: String, address: String?) -> Boolean,
-    val onLinkRoutine: (RoutineChoice) -> Unit,
-    val onRemove: (ProjectLink) -> Unit,
-    val onOpenFailed: () -> Unit,
-    val onOpenRoutines: () -> Unit,
-    val onOpenGoals: () -> Unit,
-)
-
 /** Pages, Drive files and folders, routines, and the goals that count the project (spec §3 Notes/files). */
 @Composable
 internal fun ProjectDocsPanel(
