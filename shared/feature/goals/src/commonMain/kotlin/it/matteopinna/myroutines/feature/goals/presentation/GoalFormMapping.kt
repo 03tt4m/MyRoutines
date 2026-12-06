@@ -28,6 +28,8 @@ internal fun Goal.toForm(): GoalForm {
         minimum = text(levels.minimum),
         target = text(levels.target),
         ideal = text(levels.ideal),
+        bonus = text(levels.bonus),
+        maximum = text(levels.maximum),
         color = color,
         notes = notes,
         startValue = startValue?.let { formatNumber(it, decimals = 2) }.orEmpty(),

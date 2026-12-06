@@ -21,6 +21,7 @@ class GoalDashboardTest {
                 GoalWidget.ENTRIES,
                 GoalWidget.EVENTS,
                 GoalWidget.NOTES,
+                GoalWidget.LEVELS,
             ),
             default.visibleFor(GoalKind.CONSISTENCY),
         )
@@ -33,6 +34,7 @@ class GoalDashboardTest {
                 GoalWidget.ENTRIES,
                 GoalWidget.EVENTS,
                 GoalWidget.NOTES,
+                GoalWidget.PACE,
             ),
             default.visibleFor(GoalKind.OUTCOME),
         )
@@ -45,7 +47,7 @@ class GoalDashboardTest {
             GoalDashboard()
                 .toggled(GoalWidget.TREND)
                 .moved(GoalWidget.MILESTONES, -5)
-                .moved(GoalWidget.EVENTS, 1)
+                .moved(GoalWidget.EVENTS, 3)
         assertEquals(GoalWidget.MILESTONES, layout.order.first())
         assertEquals(GoalWidget.EVENTS, layout.order.last())
         assertEquals(

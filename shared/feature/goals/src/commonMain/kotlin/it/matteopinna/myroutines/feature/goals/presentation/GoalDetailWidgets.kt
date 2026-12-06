@@ -66,5 +66,13 @@ internal fun GoalWidgetSection(
         GoalWidget.NOTES -> {
             NotesSection(goal)
         }
+
+        GoalWidget.PACE -> {
+            PaceSection(status, today)
+        }
+
+        GoalWidget.LEVELS -> {
+            LevelsSection(status)
+        }
     }
 }

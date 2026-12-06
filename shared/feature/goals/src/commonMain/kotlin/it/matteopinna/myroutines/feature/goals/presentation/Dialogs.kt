@@ -128,8 +128,14 @@ internal fun DeleteDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 /** Picks what to link: first the type, then the item. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun LinkDialog(options: List<LinkOption>, onDismiss: () -> Unit, onPick: (LinkOption) -> Unit) {
+internal fun LinkDialog(
+    options: List<LinkOption>,
+    onDismiss: () -> Unit,
+    onPick: (LinkOption) -> Unit,
+    onKeyword: (String) -> Unit = {},
+) {
     var type by remember { mutableStateOf(LinkType.PROJECT) }
+    var word by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.link_choose)) },
@@ -145,7 +151,9 @@ internal fun LinkDialog(options: List<LinkOption>, onDismiss: () -> Unit, onPick
                     }
                 }
                 val shown = options.filter { it.type == type }
-                if (shown.isEmpty()) {
+                if (type == LinkType.KEYWORD) {
+                    KeywordField(word, { word = it }, onAdd = { onKeyword(word.trim()) })
+                } else if (shown.isEmpty()) {
                     Hint(stringResource(Res.string.link_options_empty))
                 } else {
                     LazyColumn(Modifier.heightIn(max = 320.dp)) {

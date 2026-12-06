@@ -29,6 +29,7 @@ import it.matteopinna.myroutines.feature.goals.resources.kind_outcome
 import it.matteopinna.myroutines.feature.goals.resources.kind_quantity
 import it.matteopinna.myroutines.feature.goals.resources.kind_time
 import it.matteopinna.myroutines.feature.goals.resources.link_category
+import it.matteopinna.myroutines.feature.goals.resources.link_keyword
 import it.matteopinna.myroutines.feature.goals.resources.link_project
 import it.matteopinna.myroutines.feature.goals.resources.link_routine
 import it.matteopinna.myroutines.feature.goals.resources.link_tag
@@ -40,6 +41,7 @@ import it.matteopinna.myroutines.feature.goals.resources.period_week
 import it.matteopinna.myroutines.feature.goals.resources.period_year
 import it.matteopinna.myroutines.feature.goals.resources.rate_per_day
 import it.matteopinna.myroutines.feature.goals.resources.rate_per_week
+import it.matteopinna.myroutines.feature.goals.resources.reached_bonus
 import it.matteopinna.myroutines.feature.goals.resources.reached_ideal
 import it.matteopinna.myroutines.feature.goals.resources.reached_minimum
 import it.matteopinna.myroutines.feature.goals.resources.reached_target
@@ -175,6 +177,7 @@ fun LinkType.label(): StringResource =
         LinkType.ROUTINE -> Res.string.link_routine
         LinkType.CATEGORY -> Res.string.link_category
         LinkType.TAG -> Res.string.link_tag
+        LinkType.KEYWORD -> Res.string.link_keyword
     }
 
 fun Confidence.label(): StringResource =
@@ -190,4 +193,5 @@ fun Reached.label(): StringResource? =
         Reached.MINIMUM -> Res.string.reached_minimum
         Reached.TARGET -> Res.string.reached_target
         Reached.IDEAL -> Res.string.reached_ideal
+        Reached.BONUS -> Res.string.reached_bonus
     }

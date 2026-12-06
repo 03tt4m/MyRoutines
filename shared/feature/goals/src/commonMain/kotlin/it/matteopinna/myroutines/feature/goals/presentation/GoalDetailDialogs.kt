@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.feature.goals.domain.GoalLink
 import it.matteopinna.myroutines.feature.goals.domain.GoalState
 import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
 import it.matteopinna.myroutines.feature.goals.domain.LinkOption
+import it.matteopinna.myroutines.feature.goals.domain.LinkType
 import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.action_abandon
 import it.matteopinna.myroutines.feature.goals.resources.action_archive
@@ -119,6 +120,10 @@ private fun AddLinkDetail(
         onPick = { option ->
             onDismiss()
             viewModel.addLink(option.type, option.id)
+        },
+        onKeyword = { word ->
+            onDismiss()
+            viewModel.addLink(LinkType.KEYWORD, word)
         },
     )
 }

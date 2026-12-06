@@ -25,6 +25,7 @@ internal class GoalWrites(
 ) {
     private val goals = database.goalQueries
     private val events = database.goalEventQueries
+    private val nesting = GoalNesting(database, dispatchers)
 
     suspend fun create(goal: Goal): Outcome<String> {
         (goal.validate() ?: parentError(goal))?.let { return Outcome.Failure(it) }
@@ -55,6 +56,7 @@ internal class GoalWrites(
                 parent_id = goal.parentId,
                 start_value = goal.startValue,
             )
+            goals.setExtraLevels(levels.bonus, levels.maximum, id)
             sync.goal(id)
             id
         }
@@ -91,7 +93,7 @@ internal class GoalWrites(
     suspend fun resize(goalId: String, levels: Levels, reason: String): Outcome<Unit> {
         levels.validate()?.let { return Outcome.Failure(it) }
         return writeGoal(goalId) { row, now ->
-            val old = Levels(row.minimum_value, row.target_value, row.ideal_value)
+            val old = Levels(row.minimum_value, row.target_value, row.ideal_value, row.bonus_value, row.maximum_value)
             if (old == levels) return@writeGoal
             if (GoalKind.fromStorage(row.kind) == GoalKind.COMPLETION && levels.target > Goal.PERCENT) {
                 throw ValidationException(
@@ -103,6 +105,7 @@ internal class GoalWrites(
                 )
             }
             goals.updateLevels(levels.minimum, levels.target, levels.ideal, now, goalId)
+            goals.setExtraLevels(levels.bonus, levels.maximum, goalId)
             addEvent(goalId, GoalEventKind.RESIZED, now, reason, old = old, new = levels)
         }
     }
@@ -166,7 +169,7 @@ internal class GoalWrites(
         val parent = withContext(dispatchers.io) { goals.selectById(parentId).executeAsOneOrNull() }
         val valid =
             parent != null && parent.id != goal.id && parent.deleted_at == null &&
-                GoalKind.fromStorage(parent.kind) == GoalKind.COMPOUND && parent.parent_id == null
+                GoalKind.fromStorage(parent.kind) == GoalKind.COMPOUND && nesting.fitsUnder(goal, parent.id)
         return if (valid) {
             null
         } else {

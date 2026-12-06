@@ -1,0 +1,3 @@
+-- ADR 0025: bonus and maximum levels of goals. New columns only.
+ALTER TABLE goal ADD COLUMN bonus_value REAL;
+ALTER TABLE goal ADD COLUMN maximum_value REAL;

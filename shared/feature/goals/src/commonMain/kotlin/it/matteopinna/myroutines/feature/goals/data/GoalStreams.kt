@@ -5,6 +5,7 @@ import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.time.localDate
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.feature.goals.domain.Goal
 import it.matteopinna.myroutines.feature.goals.domain.GoalData
 import it.matteopinna.myroutines.feature.goals.domain.GoalEvent
 import it.matteopinna.myroutines.feature.goals.domain.GoalEventKind
@@ -100,19 +101,26 @@ internal class GoalStreams(
                     linkCount = data.linkCounts[row.id] ?: 0,
                 )
             }
-        // Subgoals go one level deep, so attaching them once is enough.
+        // Compound goals can hold compound goals: attach the subgoals from the top, with a depth limit.
         val byParent = own.filter { it.goal.parentId != null }.groupBy { it.goal.parentId }
-        return own.map {
-            if (it.goal.kind == GoalKind.COMPOUND) it.copy(subgoals = byParent[it.goal.id].orEmpty()) else it
-        }
+
+        fun withSubgoals(item: GoalData, depth: Int): GoalData =
+            if (item.goal.kind != GoalKind.COMPOUND || depth > Goal.MAX_DEPTH) {
+                item
+            } else {
+                item.copy(subgoals = byParent[item.goal.id].orEmpty().map { withSubgoals(it, depth + 1) })
+            }
+        return own.map { withSubgoals(it, 1) }
     }
 
     fun observeLinks(goalId: String): Flow<List<GoalLink>> =
         links
             .selectForGoal(
                 goalId,
-            ) { id, type, targetId, title -> GoalLink(id, LinkType.fromStorage(type), targetId, title) }
-            .asFlow()
+            ) { id, type, targetId, title ->
+                val kind = LinkType.fromStorage(type)
+                GoalLink(id, kind, targetId, title ?: targetId.takeIf { kind == LinkType.KEYWORD })
+            }.asFlow()
             .mapToList(dispatchers.io)
 
     fun observeHistory(goalId: String): Flow<List<GoalEvent>> =

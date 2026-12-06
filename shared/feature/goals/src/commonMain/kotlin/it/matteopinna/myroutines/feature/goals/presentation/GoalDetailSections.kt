@@ -35,6 +35,7 @@ import it.matteopinna.myroutines.feature.goals.resources.forecast_never
 import it.matteopinna.myroutines.feature.goals.resources.forecast_pace
 import it.matteopinna.myroutines.feature.goals.resources.forecast_projected
 import it.matteopinna.myroutines.feature.goals.resources.level_original
+import it.matteopinna.myroutines.feature.goals.resources.over_maximum
 import it.matteopinna.myroutines.feature.goals.resources.proposal_complete
 import it.matteopinna.myroutines.feature.goals.resources.proposal_keep_pace
 import it.matteopinna.myroutines.feature.goals.resources.proposal_link
@@ -85,18 +86,7 @@ internal fun ProgressCard(status: GoalStatus, today: LocalDate, onProposal: (Pro
         } else {
             Hint(levelsText(goal.kind, goal.unit, goal.levels))
         }
-        status.reached.label()?.let {
-            Text(
-                stringResource(it),
-                style = MaterialTheme.typography.labelLarge,
-                color = color,
-            )
-        }
-        if (goal.isResized) {
-            Hint(
-                stringResource(Res.string.level_original, levelsText(goal.kind, goal.unit, goal.original)),
-            )
-        }
+        LevelNotes(status)
         status.risk.reasons.forEach { reason ->
             Text(reasonText(reason, goal, today), style = MaterialTheme.typography.bodyMedium)
         }

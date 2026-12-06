@@ -24,7 +24,6 @@ import it.matteopinna.myroutines.feature.goals.resources.editor_hours
 import it.matteopinna.myroutines.feature.goals.resources.editor_kind
 import it.matteopinna.myroutines.feature.goals.resources.editor_kind_locked
 import it.matteopinna.myroutines.feature.goals.resources.editor_levels
-import it.matteopinna.myroutines.feature.goals.resources.editor_levels_hint
 import it.matteopinna.myroutines.feature.goals.resources.editor_outcome_hint
 import it.matteopinna.myroutines.feature.goals.resources.editor_percent
 import it.matteopinna.myroutines.feature.goals.resources.editor_period
@@ -37,8 +36,6 @@ import it.matteopinna.myroutines.feature.goals.resources.kind_frequency_hint
 import it.matteopinna.myroutines.feature.goals.resources.kind_outcome_hint
 import it.matteopinna.myroutines.feature.goals.resources.kind_quantity_hint
 import it.matteopinna.myroutines.feature.goals.resources.kind_time_hint
-import it.matteopinna.myroutines.feature.goals.resources.level_ideal
-import it.matteopinna.myroutines.feature.goals.resources.level_minimum
 import it.matteopinna.myroutines.feature.goals.resources.level_target
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -161,33 +158,7 @@ internal fun LevelsSection(
         }
 
         else -> {
-            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                LevelField(
-                    stringResource(Res.string.level_minimum),
-                    form.minimum,
-                    suffix,
-                    Modifier.weight(1f),
-                ) { text ->
-                    onChange { it.copy(minimum = text) }
-                }
-                LevelField(
-                    stringResource(Res.string.level_target),
-                    form.target,
-                    suffix,
-                    Modifier.weight(1f),
-                ) { text ->
-                    onChange { it.copy(target = text) }
-                }
-                LevelField(
-                    stringResource(Res.string.level_ideal),
-                    form.ideal,
-                    suffix,
-                    Modifier.weight(1f),
-                ) { text ->
-                    onChange { it.copy(ideal = text) }
-                }
-            }
-            Hint(stringResource(Res.string.editor_levels_hint))
+            RangeLevelFields(form, suffix, onChange)
         }
     }
 }

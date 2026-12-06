@@ -19,6 +19,8 @@ data class GoalForm(
     val minimum: String = "",
     val target: String = "",
     val ideal: String = "",
+    val bonus: String = "",
+    val maximum: String = "",
     val color: Int = 0,
     val notes: String = "",
     val reason: String = "",
@@ -31,7 +33,11 @@ data class GoalForm(
 
     fun levels(): Levels? {
         val target = parseLevel(target) ?: return null
-        return if (hasRange) Levels(parseLevel(minimum), target, parseLevel(ideal)) else Levels(null, target, null)
+        return if (hasRange) {
+            Levels(parseLevel(minimum), target, parseLevel(ideal), parseLevel(bonus), parseLevel(maximum))
+        } else {
+            Levels(null, target, null)
+        }
     }
 
     fun start(): Double? = if (kind == GoalKind.OUTCOME) parseNumber(startValue) else null

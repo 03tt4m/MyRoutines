@@ -8,6 +8,7 @@ enum class Reached {
     MINIMUM,
     TARGET,
     IDEAL,
+    BONUS,
 }
 
 enum class Confidence {
@@ -154,6 +155,9 @@ data class GoalStatus(
     /** Subgoals of a compound goal, evaluated. */
     val subgoals: List<GoalStatus> = emptyList(),
 ) {
+    /** The value went past the maximum the goal asks not to exceed (ADR 0025). */
+    val overMaximum: Boolean get() = levels.maximum?.let { value > it } == true
+
     val goal: Goal get() = data.goal
     val fraction: Float get() = (value / levels.target).coerceIn(0.0, 1.0).toFloat()
 }

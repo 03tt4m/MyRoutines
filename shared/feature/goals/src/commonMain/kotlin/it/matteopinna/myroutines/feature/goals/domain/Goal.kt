@@ -72,6 +72,10 @@ data class Levels(
     val minimum: Double?,
     val target: Double,
     val ideal: Double?,
+    /** A level above the ideal, for going further (ADR 0025). */
+    val bonus: Double? = null,
+    /** A ceiling that is not meant to be exceeded (ADR 0025). */
+    val maximum: Double? = null,
 ) {
     fun validate(): AppError.Validation? =
         when {
@@ -85,6 +89,14 @@ data class Levels(
 
             ideal != null && ideal < target -> {
                 invalid("ideal", "Ideal below target", AppError.Validation.Reason.OUT_OF_RANGE)
+            }
+
+            bonus != null && bonus < (ideal ?: target) -> {
+                invalid("bonus", "Bonus below ideal", AppError.Validation.Reason.OUT_OF_RANGE)
+            }
+
+            maximum != null && maximum < (bonus ?: ideal ?: target) -> {
+                invalid("maximum", "Maximum below the other levels", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
             else -> {
@@ -150,8 +162,8 @@ data class Goal(
                 invalid("minimum", "Outcome goals have only a target", AppError.Validation.Reason.INVALID)
             }
 
-            kind == GoalKind.COMPOUND && parentId != null -> {
-                invalid("parentId", "Subgoals go one level deep", AppError.Validation.Reason.CYCLE)
+            parentId != null && parentId == id -> {
+                invalid("parentId", "A goal cannot contain itself", AppError.Validation.Reason.CYCLE)
             }
 
             kind == GoalKind.COMPLETION && levels.target > PERCENT -> {
@@ -165,6 +177,9 @@ data class Goal(
 
     companion object {
         const val PERCENT = 100.0
+
+        /** How many compound goals can sit inside each other (ADR 0025). */
+        const val MAX_DEPTH = 4
     }
 }
 

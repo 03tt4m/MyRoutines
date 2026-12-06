@@ -418,3 +418,10 @@ Mai provato su Windows reale.
 - [ ] Un link negli Appunti: Apri lo apre nel browser; modifica di tipo, titolo e indirizzo.
 - [ ] Voce con un indirizzo o "idea: ...": proposta di tenerla; "Ripassare urgente per 45 minuti a casa": un tocco crea l'attività con priorità alta, 45 minuti e posto Casa.
 - [ ] Due dispositivi aggiornati: gli appunti arrivano con la sincronizzazione.
+
+## 20. Obiettivi avanzati (ADR 0025)
+
+- [ ] Insieme dentro un insieme: l'esterno conta quelli interni raggiunti; un loop e il quinto livello vengono rifiutati.
+- [ ] Obiettivo con Bonus e Massimo: barra con le tacche, Bonus raggiunto, avviso oltre il Massimo; riquadro Livelli.
+- [ ] Collegamento Parola: attività e sessioni con la parola contano; riquadro Ritmo con e senza scadenza.
+- [ ] Due dispositivi aggiornati: i nuovi livelli e collegamenti arrivano con la sincronizzazione.
