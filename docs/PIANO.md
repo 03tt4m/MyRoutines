@@ -47,8 +47,8 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 ## Fatti da conoscere prima di lavorare
 
-- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/38.sqm` (ADR 0022): il database è alla versione 39. Una nuova migrazione si chiama `39.sqm` e porta il database a 40.
-- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 9`), routine in `shared/feature/routines/.../data/RoutinePayloads.kt` (`VERSION = 4`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
+- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/40.sqm` (ADR 0023): il database è alla versione 41. Una nuova migrazione si chiama `41.sqm` e porta il database a 42.
+- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 9`), routine in `shared/feature/routines/.../data/RoutinePayloads.kt` (`VERSION = 4`), promemoria in `NotificationPayloads` (`REMINDER_VERSION = 2`), regole in `AutomationPayloads` (`VERSION = 1`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
 - Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
 - Test del grafo DI: `shared/app/src/desktopTest/.../app/di/KoinGraphTest.kt`. Ingresso delle impostazioni: `shared/app/src/commonMain/.../app/settings/SettingsHub.kt`.
@@ -168,7 +168,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 ## Più avanti
 
 - Spec §22, §23 e accessibilità, rimasto dopo M3: widget e riquadri configurabili, scorciatoie Android create dall'utente, preset "completo" della mini finestra, condivisione di file verso l'Inbox, passata sui ruoli per i lettori di schermo nelle righe cliccabili, verifica di ordine del focus e bersagli di tocco (servono le prove con TalkBack e Narrator).
-- Decisioni di Matteo del 2026-12-01: PIN o biometria (S11, poi Privacy Center e cifratura con ADR), Duplica con nuove date per i modelli (S6), export selettivi ICS, Excel e PDF e ripristino selettivo (S13), altre lingue (S7), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, insieme a B3 parte 2).
+- Decisioni di Matteo del 2026-12-01: PIN o biometria (S11, poi Privacy Center e cifratura con ADR), Duplica con nuove date per i modelli (S6), export selettivi ICS, Excel e PDF e ripristino selettivo (S13), altre lingue (S7), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
 - Spec §6: timer a intervalli e progressivi e profili audio. Spec §12: feature flag, export della configurazione, precedenze per modulo; gamification.
 - Spec §8: tragitto punto-punto, decisione di prodotto aperta (richiede una fonte di routing esterna non disponibile offline).
 - Spec §9 rimandata: criteri AND/OR annidati su più livelli, livelli bonus e massimo, collegamenti per modelli e regole automatiche di collegamento, tappe condizionali, altri widget della dashboard.

@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-06 02:05 (Europe/Rome), Claude: funzione 7, attività e routine avanzate, branch `claude/project-thread-aom4xz`.
+Aggiornato: 2026-12-06 11:35 (Europe/Rome), Claude: funzione 4, automazioni ed escalation, branch `claude/project-thread-aom4xz`.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,19 +13,19 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #219 (baseline detekt vuota).
-- **Database:** versione 37 su `main`; 39 con la PR della funzione 7 (`37.sqm`, `38.sqm`).
+- **`main`:** PR fino alla #220 (attività e routine avanzate).
+- **Database:** versione 39 su `main`; 41 con la PR della funzione 4 (`39.sqm`, `40.sqm`).
 - **Ultima pre-release:** `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
 - **Fase:** prima delle quattro funzioni posticipate scelte il 2026-12-06 ([PIANO.md](PIANO.md)), in attesa del merge.
 
 ## In corso
 
-- **Chi e dove:** Claude, branch `claude/project-thread-aom4xz`: funzione 7, in attesa del merge. La successiva parte solo con l'ok di Matteo.
+- **Chi e dove:** Claude, branch `claude/project-thread-aom4xz`: funzione 4, in attesa del merge. La successiva parte solo con l'ok di Matteo.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Merge della PR della funzione 7 (con il merge l'ADR 0022 diventa accettato). Dopo l'aggiornamento al database 39 conviene aggiornare tutti i dispositivi e sincronizzare prima di modificare.
+- Merge della PR della funzione 4 (con il merge l'ADR 0023 diventa accettato). Dopo l'aggiornamento al database 41 conviene aggiornare tutti i dispositivi e sincronizzare prima di modificare.
 - Posticipati su sua indicazione (2026-12-06): B3 parte 2 (IA nel Planner) e le prove manuali ([QA-manuale.md](QA-manuale.md)), che farà alla fine.
 - Abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3).
 - Il resto delle cose a suo carico è in fondo a [PIANO.md](PIANO.md).
