@@ -123,18 +123,12 @@ La sync usa REST, quindi le app servono solo per l'associazione dei client Googl
 4. Modalità: produzione (regole chiuse), poi incolla le regole.
 5. Tab Rules, sostituisci con il contenuto di `firebase/firestore.rules` e Pubblica:
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-    }
-  }
-}
-```
+Il file è la fonte: copia sempre il suo contenuto aggiornato, non una versione vecchia di questa pagina. Le regole fanno due cose:
 
-Ogni utente accede solo a `users/{suo uid}`. Se lo step di sync cambia la struttura, aggiorna quel file e lo dirà qui.
+- ogni utente accede solo a `users/{suo uid}`;
+- rifiutano ogni richiesta fatta con un accesso elencato in `users/{uid}/revoked` (revoca di un dispositivo, [ADR 0026](adr/0026-revoca-dispositivi.md)). Senza queste regole "Revoca accesso" nell'app registra la revoca ma non blocca nessuno.
+
+Dopo ogni aggiornamento del file ripubblica le regole (Rules, Pubblica). La prova vera è la voce di [QA-manuale.md](QA-manuale.md) §10, con due dispositivi: il Rules Playground non sempre permette di impostare `auth_time` nel token.
 
 Quote gratuite Spark per Firestore (dalla pagina prezzi di Firebase): 1 GiB di dati, 50.000 letture, 20.000 scritture e 20.000 cancellazioni al giorno, 10 GiB di traffico in uscita al mese. Oltre le quote l'accesso si interrompe senza costi; la sync dell'app sospende il cloud e tiene tutto in locale (spec §17-18). La documentazione parla sia di reset giornaliero sia di sospensione per il resto del mese: l'effetto esatto va verificato nel PoC.
 

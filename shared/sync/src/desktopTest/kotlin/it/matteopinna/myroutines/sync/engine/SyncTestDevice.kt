@@ -10,15 +10,18 @@ import it.matteopinna.myroutines.database.sync.RemoteChange
 import it.matteopinna.myroutines.database.sync.SyncRow
 import it.matteopinna.myroutines.sync.auth.Account
 import it.matteopinna.myroutines.sync.auth.SessionTokens
+import it.matteopinna.myroutines.sync.auth.authTimeOf
 import it.matteopinna.myroutines.sync.config.DeviceDescription
 import it.matteopinna.myroutines.sync.remote.CloudCursor
 import it.matteopinna.myroutines.sync.remote.CloudDevice
+import it.matteopinna.myroutines.sync.remote.CloudException
 import it.matteopinna.myroutines.sync.remote.CloudPage
 import it.matteopinna.myroutines.sync.remote.CloudStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Properties
+import kotlin.io.encoding.Base64
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -43,7 +46,15 @@ class FakeCloud : CloudStore {
         private set
     val devices = mutableMapOf<String, CloudDevice>()
 
+    /** Sessions the rules refuse (ADR 0026): a request signed in with one of them is denied, as Firestore would. */
+    val revoked = mutableSetOf<Long>()
+
+    private fun check(token: String) {
+        if (authTimeOf(token) in revoked) throw CloudException.AccessDenied("PERMISSION_DENIED")
+    }
+
     override suspend fun push(uid: String, token: String, deviceId: String, schema: Long, rows: List<SyncRow>) {
+        check(token)
         serverTime++
         rows.forEach { row ->
             val name = "${row.table}~${row.id}"
@@ -53,6 +64,7 @@ class FakeCloud : CloudStore {
     }
 
     override suspend fun pull(uid: String, token: String, after: CloudCursor?, limit: Int): CloudPage {
+        check(token)
         val ordered = documents.values.sortedWith(compareBy({ it.syncedAt }, { it.name }))
         val start =
             if (after == null) {
@@ -68,13 +80,24 @@ class FakeCloud : CloudStore {
     }
 
     override suspend fun registerDevice(uid: String, token: String, device: CloudDevice) {
+        check(token)
         devices[device.id] = device
     }
 
-    override suspend fun devices(uid: String, token: String): List<CloudDevice> = devices.values.toList()
+    override suspend fun devices(uid: String, token: String): List<CloudDevice> {
+        check(token)
+        return devices.values.toList()
+    }
 
     override suspend fun removeDevice(uid: String, token: String, deviceId: String) {
+        check(token)
         devices.remove(deviceId)
+    }
+
+    override suspend fun revokeDevice(uid: String, token: String, device: CloudDevice, session: Long, at: Long) {
+        check(token)
+        revoked += session
+        devices.remove(device.id)
     }
 
     fun row(table: String, id: String): SyncRow? = documents["$table~$id"]?.change?.row
@@ -83,12 +106,20 @@ class FakeCloud : CloudStore {
         compareValuesBy(this, other, { it.first }, { it.second })
 }
 
+/** An ID token shaped like Firebase's, with the claim the sync reads; the signature is not checked here. */
+fun fakeIdToken(authTime: Long?): String {
+    val payload = if (authTime == null) "{}" else "{\"auth_time\":$authTime}"
+    return "e30." + Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(payload.encodeToByteArray()) + ".sig"
+}
+
 class FakeTokens(
     uid: String = "user-1",
+    /** The sign-in this device runs on; null gives a token without the claim, as an unreadable one would. */
+    private val session: Long? = null,
 ) : SessionTokens {
     override val account: StateFlow<Account?> = MutableStateFlow(Account(uid, "matteo@example.com"))
 
-    override suspend fun idToken(): String = "token"
+    override suspend fun idToken(): String = if (session == null) "token" else fakeIdToken(session)
 }
 
 /** One installation: its own database, device ID and engine, sharing [cloud] and [clock] with the others. */

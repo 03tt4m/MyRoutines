@@ -14,6 +14,7 @@ internal object FirestoreDocuments {
     const val API = "https://firestore.googleapis.com/v1"
     const val ROWS = "rows"
     const val DEVICES = "devices"
+    const val REVOKED = "revoked"
     const val SYNCED_AT = "syncedAt"
     const val MAX_DEVICES = 50
 

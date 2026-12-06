@@ -1,9 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Ogni utente legge e scrive solo sotto users/{suo uid}. Tutto il resto è negato.
+    // Un accesso revocato (ADR 0026): users/{uid}/revoked/{auth_time} esiste per l'accesso con cui arriva la
+    // richiesta. auth_time è l'istante dell'accesso nel token Firebase e non cambia al rinnovo; se il token non lo
+    // porta il valore è 0 e nessuna voce lo blocca (non chiude fuori nessuno per errore).
+    function revoked(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid)/revoked/$(string(int(request.auth.token.get('auth_time', 0)))));
+    }
+
+    // Ogni utente legge e scrive solo sotto users/{suo uid}, con un accesso non revocato. Tutto il resto è negato.
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null && request.auth.uid == uid && !revoked(uid);
     }
   }
 }

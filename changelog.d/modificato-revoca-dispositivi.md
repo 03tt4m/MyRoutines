@@ -1,0 +1,1 @@
+- Revoca accesso per i dispositivi collegati: da un altro dispositivo puoi togliere a un telefono perso la possibilità di leggere e scrivere nel cloud. Il dispositivo revocato chiede di accedere di nuovo con Google e tiene i suoi dati locali. Serve aggiornare le regole di Firestore del progetto.

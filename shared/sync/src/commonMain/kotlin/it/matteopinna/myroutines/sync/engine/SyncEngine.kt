@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.database.sync.SyncProgress
 import it.matteopinna.myroutines.database.sync.SyncRow
 import it.matteopinna.myroutines.database.sync.SyncRows
 import it.matteopinna.myroutines.sync.auth.SessionTokens
+import it.matteopinna.myroutines.sync.auth.authTimeOf
 import it.matteopinna.myroutines.sync.config.DeviceDescription
 import it.matteopinna.myroutines.sync.remote.CloudCursor
 import it.matteopinna.myroutines.sync.remote.CloudDevice
@@ -74,6 +75,22 @@ class SyncEngine(
         if (deviceId == rows.deviceId()) lastDeviceUpdate = null
     }
 
+    /**
+     * Blocks [device] at the rules and drops it from the list. Returns false when the entry has no session yet
+     * (written by an older version): it is only removed from the list, which does not block anything.
+     */
+    suspend fun revokeDevice(device: CloudDevice): Boolean {
+        val account = auth.account.value ?: throw CloudException.SignedOut("No account")
+        val token = auth.idToken()
+        val session = device.session
+        if (session == null) {
+            cloud.removeDevice(account.uid, token, device.id)
+            return false
+        }
+        cloud.revokeDevice(account.uid, token, device, session, clock.now().toEpochMilliseconds())
+        return true
+    }
+
     private suspend fun download(uid: String, token: String, state: SyncProgress?): Download {
         var cursor =
             state?.let { saved ->
@@ -112,7 +129,11 @@ class SyncEngine(
     private suspend fun registerDevice(uid: String, token: String) {
         val now = clock.now().toEpochMilliseconds()
         if (lastDeviceUpdate?.let { now - it < DEVICE_REFRESH_MS } == true) return
-        cloud.registerDevice(uid, token, CloudDevice(rows.deviceId(), device.name, device.platform, now))
+        cloud.registerDevice(
+            uid,
+            token,
+            CloudDevice(rows.deviceId(), device.name, device.platform, now, authTimeOf(token)),
+        )
         lastDeviceUpdate = now
     }
 

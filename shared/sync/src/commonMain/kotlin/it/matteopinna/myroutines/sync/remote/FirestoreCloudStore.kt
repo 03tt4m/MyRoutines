@@ -6,8 +6,6 @@ import io.ktor.http.HttpMethod
 import it.matteopinna.myroutines.database.sync.SyncRow
 import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.remote.FirestoreDocuments.fields
-import it.matteopinna.myroutines.sync.remote.FirestoreDocuments.long
-import it.matteopinna.myroutines.sync.remote.FirestoreDocuments.text
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
@@ -19,7 +17,8 @@ import kotlinx.serialization.json.putJsonObject
 
 /**
  * Firestore through REST. Layout: `users/{uid}/rows/{table}~{id}` holds the latest snapshot of each row,
- * `users/{uid}/devices/{deviceId}` the device list. `syncedAt` is set by the server at commit, so the
+ * `users/{uid}/devices/{deviceId}` the device list, `users/{uid}/revoked/{session}` the sessions the rules refuse
+ * (ADR 0026). `syncedAt` is set by the server at commit, so the
  * download can follow it in order without missing rows written by other devices.
  */
 class FirestoreCloudStore(
@@ -27,6 +26,7 @@ class FirestoreCloudStore(
     private val config: SyncConfig,
 ) : CloudStore {
     private val root get() = "projects/${config.projectId}/databases/(default)/documents"
+    private val directory = FirestoreDeviceDirectory(http, config)
 
     override suspend fun push(uid: String, token: String, deviceId: String, schema: Long, rows: List<SyncRow>) {
         if (rows.isEmpty()) return
@@ -52,7 +52,13 @@ class FirestoreCloudStore(
                     }
                 }
             }
-        http.jsonCall(HttpMethod.Post, "$FirestoreDocuments.API/$root:commit", body.toString()) { bearerAuth(token) }
+        deniedAsRevoked {
+            http.jsonCall(
+                HttpMethod.Post,
+                "${FirestoreDocuments.API}/$root:commit",
+                body.toString(),
+            ) { bearerAuth(token) }
+        }
     }
 
     override suspend fun pull(uid: String, token: String, after: CloudCursor?, limit: Int): CloudPage {
@@ -83,11 +89,13 @@ class FirestoreCloudStore(
                 }
             }
         val result =
-            http.jsonCall(
-                HttpMethod.Post,
-                "$FirestoreDocuments.API/$root/users/$uid:runQuery",
-                query.toString(),
-            ) { bearerAuth(token) }
+            deniedAsRevoked {
+                http.jsonCall(
+                    HttpMethod.Post,
+                    "${FirestoreDocuments.API}/$root/users/$uid:runQuery",
+                    query.toString(),
+                ) { bearerAuth(token) }
+            }
         val documents = result.jsonArray.mapNotNull { it.jsonObject["document"]?.jsonObject }
         val changes = documents.mapNotNull(FirestoreDocuments::decode)
         val last = documents.lastOrNull()
@@ -108,54 +116,14 @@ class FirestoreCloudStore(
         return CloudPage(changes, next)
     }
 
-    override suspend fun registerDevice(uid: String, token: String, device: CloudDevice) {
-        val body =
-            buildJsonObject {
-                putJsonArray("writes") {
-                    addJsonObject {
-                        putJsonObject("update") {
-                            put("name", "$root/users/$uid/${FirestoreDocuments.DEVICES}/${device.id}")
-                            putJsonObject("fields") {
-                                put("name", FirestoreDocuments.string(device.name))
-                                put("platform", FirestoreDocuments.string(device.platform))
-                                put("lastSyncAt", FirestoreDocuments.integer(device.lastSyncAt))
-                            }
-                        }
-                    }
-                }
-            }
-        http.jsonCall(HttpMethod.Post, "$FirestoreDocuments.API/$root:commit", body.toString()) { bearerAuth(token) }
-    }
+    override suspend fun registerDevice(uid: String, token: String, device: CloudDevice) =
+        directory.register(uid, token, device)
 
-    override suspend fun devices(uid: String, token: String): List<CloudDevice> {
-        val result =
-            http.jsonCall(
-                HttpMethod.Get,
-                "$FirestoreDocuments.API/$root/users/$uid/${FirestoreDocuments.DEVICES}?pageSize=${FirestoreDocuments.MAX_DEVICES}",
-            ) {
-                bearerAuth(token)
-            }
-        val documents = result.jsonObject["documents"]?.jsonArray ?: return emptyList()
-        return documents.map { element ->
-            val document = element.jsonObject
-            val fields = document.fields()
-            CloudDevice(
-                id =
-                    document
-                        .getValue("name")
-                        .jsonPrimitive.content
-                        .substringAfterLast('/'),
-                name = fields.text("name").orEmpty(),
-                platform = fields.text("platform").orEmpty(),
-                lastSyncAt = fields.long("lastSyncAt"),
-            )
-        }
-    }
+    override suspend fun devices(uid: String, token: String): List<CloudDevice> = directory.list(uid, token)
 
-    override suspend fun removeDevice(uid: String, token: String, deviceId: String) {
-        http.jsonCall(
-            HttpMethod.Delete,
-            "$FirestoreDocuments.API/$root/users/$uid/${FirestoreDocuments.DEVICES}/$deviceId",
-        ) { bearerAuth(token) }
-    }
+    override suspend fun removeDevice(uid: String, token: String, deviceId: String) =
+        directory.remove(uid, token, deviceId)
+
+    override suspend fun revokeDevice(uid: String, token: String, device: CloudDevice, session: Long, at: Long) =
+        directory.revoke(uid, token, device, session, at)
 }
