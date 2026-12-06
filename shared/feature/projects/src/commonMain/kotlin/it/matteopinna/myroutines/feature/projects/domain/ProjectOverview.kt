@@ -82,8 +82,8 @@ fun projectOverview(project: Project, tasks: List<Task>, today: LocalDate): Proj
         done = done,
         overdue = overdue.size,
         stalled = open.count { it.isBlocked || it.state in STALLED },
-        remainingMinutes = open.sumOf { it.expectedMinutes ?: 0 },
-        withoutEstimate = open.count { it.expectedMinutes == null },
+        remainingMinutes = open.sumOf { it.remainingMinutes ?: 0 },
+        withoutEstimate = open.count { it.remainingMinutes == null },
         nextDeadlines =
             open
                 .filter { it.dueDate != null }

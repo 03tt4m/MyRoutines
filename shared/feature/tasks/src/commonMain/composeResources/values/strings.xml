@@ -118,6 +118,13 @@
     <string name="editor_estimate_range_error">La massima è sotto la minima: finché resta così la stima non viene salvata.</string>
     <string name="editor_advanced">Avanzate</string>
     <string name="editor_start_date">Inizio</string>
+    <string name="editor_earliest_date">Non prima del</string>
+    <string name="editor_earliest_after_due">Il giorno è dopo la scadenza: finché resta così le due date non vengono salvate.</string>
+    <string name="editor_planned_before_earliest">È pianificata prima del giorno in cui si può fare.</string>
+    <string name="editor_time_tracked">Tempo registrato: %1$d minuti</string>
+    <string name="editor_remaining">Rimanente: %1$d minuti</string>
+    <string name="editor_remaining_written">Rimanente scritto a mano (minuti)</string>
+    <string name="editor_remaining_hint">Vuoto: stima meno tempo registrato. Un valore scritto cala con il tempo registrato da quel momento.</string>
     <string name="editor_preferred_date">Giorno preferito</string>
     <string name="editor_start_after_due">L\'inizio è dopo la scadenza: finché resta così le due date non vengono salvate.</string>
     <string name="editor_opportunistic">Opportunistica</string>

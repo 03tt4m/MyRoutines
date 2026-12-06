@@ -21,8 +21,11 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.editor_advanced
+import it.matteopinna.myroutines.feature.tasks.resources.editor_earliest_after_due
+import it.matteopinna.myroutines.feature.tasks.resources.editor_earliest_date
 import it.matteopinna.myroutines.feature.tasks.resources.editor_opportunistic
 import it.matteopinna.myroutines.feature.tasks.resources.editor_opportunistic_hint
+import it.matteopinna.myroutines.feature.tasks.resources.editor_planned_before_earliest
 import it.matteopinna.myroutines.feature.tasks.resources.editor_preferred_date
 import it.matteopinna.myroutines.feature.tasks.resources.editor_start_after_due
 import it.matteopinna.myroutines.feature.tasks.resources.editor_start_date
@@ -38,7 +41,7 @@ internal fun AdvancedSection(
     onChange: (TaskDetails) -> Unit,
 ) {
     var opened by rememberSaveable(taskId) { mutableStateOf(false) }
-    val open = opened || details.startsAfterDue
+    val open = opened || details.startsAfterDue || details.earliestAfterDue || details.plannedTooEarly
     EditorCard {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { opened = !open },
@@ -62,6 +65,7 @@ internal fun AdvancedSection(
                 onDateChange = { onChange(details.copy(startDate = it)) },
             )
             if (details.startsAfterDue) StartAfterDueText()
+            EarliestDateRow(details, today, onChange)
             DateRow(
                 label = stringResource(Res.string.editor_preferred_date),
                 date = details.preferredDate,
@@ -77,6 +81,22 @@ internal fun AdvancedSection(
             DifficultySelector(details.difficulty, onSelected = { onChange(details.copy(difficulty = it)) })
         }
     }
+}
+
+@Composable
+private fun EarliestDateRow(
+    details: TaskDetails,
+    today: LocalDate,
+    onChange: (TaskDetails) -> Unit,
+) {
+    DateRow(
+        label = stringResource(Res.string.editor_earliest_date),
+        date = details.earliestDate,
+        today = today,
+        onDateChange = { onChange(details.copy(earliestDate = it)) },
+    )
+    if (details.earliestAfterDue) ErrorText(stringResource(Res.string.editor_earliest_after_due))
+    if (details.plannedTooEarly) ErrorText(stringResource(Res.string.editor_planned_before_earliest))
 }
 
 @Composable

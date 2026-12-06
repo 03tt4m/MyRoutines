@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.domain.planner
 import it.matteopinna.myroutines.core.goals.GoalPush
 import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.TimeLeft
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.core.work.expectedMinutes
 import kotlinx.datetime.LocalDate
@@ -100,11 +101,16 @@ data class Candidate(
     val estimateMinMinutes: Int? = null,
     val estimateMaxMinutes: Int? = null,
     val opportunistic: Boolean = false,
+    /** Not before this day, and the time already spent or left (ADR 0022). */
+    val earliestDate: LocalDate? = null,
+    val timeLeft: TimeLeft = TimeLeft(),
 ) {
-    /** How long a block for it should be; null when nothing was estimated. */
-    val plannedLength: Int? get() = expectedMinutes(estimateMinutes, estimateMinMinutes, estimateMaxMinutes)
+    /** How long a block for it should be: what is left of the estimate; null when nothing was estimated. */
+    val plannedLength: Int?
+        get() = timeLeft.planned(expectedMinutes(estimateMinutes, estimateMinMinutes, estimateMaxMinutes))
 
-    fun hasStartedBy(day: LocalDate): Boolean = startDate == null || startDate <= day
+    fun hasStartedBy(day: LocalDate): Boolean =
+        (startDate == null || startDate <= day) && (earliestDate == null || earliestDate <= day)
 
     /** Only for the time left over: an essential task is never put behind the others. */
     val fillsLeftoverOnly: Boolean get() = opportunistic && tier != PlanTier.ESSENTIAL
@@ -154,44 +160,4 @@ enum class Reason {
     CONTEXT_ELSEWHERE,
     ENERGY_FITS,
     ENERGY_TOO_HIGH,
-}
-
-/**
- * How the user is on a day and where they can be (spec §7 inputs: energy, context). Both are optional:
- * an empty situation changes no score, so the Planner only uses what the user told it (spec §3).
- */
-data class DaySituation(
-    val energy: Energy? = null,
-    val contexts: Set<WorkContext> = emptySet(),
-) {
-    val isSet: Boolean get() = energy != null || contexts.isNotEmpty()
-
-    companion object {
-        val NONE = DaySituation()
-    }
-}
-
-data class Factor(
-    val reason: Reason,
-    val points: Int,
-    /** What the reason refers to, such as the goal's title. */
-    val detail: String? = null,
-)
-
-data class Scored(
-    val candidate: Candidate,
-    val factors: List<Factor>,
-) {
-    val score: Int get() = factors.sumOf { it.points }
-
-    /** Things that belong to this day: they count in the overload if they do not fit. */
-    val wantedToday: Boolean
-        get() =
-            candidate.tier == PlanTier.ESSENTIAL ||
-                candidate.asap ||
-                factors.any { it.reason in TODAY_REASONS }
-
-    private companion object {
-        val TODAY_REASONS = setOf(Reason.OVERDUE, Reason.DUE_TODAY, Reason.PLANNED_TODAY, Reason.PLANNED_EARLIER)
-    }
 }

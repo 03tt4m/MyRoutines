@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.TimeLeft
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.task.TaskSync
@@ -24,6 +25,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
+
+private const val MILLIS_PER_MINUTE = 60_000L
 
 /**
  * Tasks come straight from the shared schema (ADR 0002). Profiles and availability are device
@@ -63,6 +66,13 @@ internal class SqlPlannerSource(
                     estimateMinMinutes = it.estimate_min_minutes?.toInt(),
                     estimateMaxMinutes = it.estimate_max_minutes?.toInt(),
                     opportunistic = it.opportunistic != 0L,
+                    earliestDate = it.earliest_date?.let(LocalDate::parse),
+                    timeLeft =
+                        TimeLeft(
+                            trackedMinutes = (it.tracked_ms / MILLIS_PER_MINUTE).toInt(),
+                            writtenMinutes = it.remaining_minutes?.toInt(),
+                            writtenAtTracked = it.remaining_baseline_minutes?.toInt(),
+                        ),
                 )
             }
         }

@@ -88,6 +88,7 @@ internal class TemplateCapture(
             placeId = row.place_id,
             nextPlaceId = row.next_place_id,
             startOffset = TemplateDates.offset(row.start_date?.let(LocalDate::parse), anchor),
+            earliestOffset = TemplateDates.offset(row.earliest_date?.let(LocalDate::parse), anchor),
             preferredOffset = TemplateDates.offset(row.preferred_date?.let(LocalDate::parse), anchor),
             estimateMinMinutes = row.estimate_min_minutes?.toInt(),
             estimateMaxMinutes = row.estimate_max_minutes?.toInt(),

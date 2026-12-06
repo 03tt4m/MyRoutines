@@ -1,0 +1,4 @@
+-- ADR 0022: "not before" day and the time left as written by hand. New columns only.
+ALTER TABLE task ADD COLUMN earliest_date TEXT;
+ALTER TABLE task ADD COLUMN remaining_minutes INTEGER;
+ALTER TABLE task ADD COLUMN remaining_baseline_minutes INTEGER;

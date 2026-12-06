@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
 import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.core.work.TimeLeft
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.Label
@@ -17,6 +18,7 @@ internal class TaskExtras(
     val progress: Map<String, Progress>,
     val tags: Map<String, List<Label>>,
     val prerequisites: Map<String, PrerequisiteSummary>,
+    val trackedMinutes: Map<String, Int> = emptyMap(),
 )
 
 internal data class PrerequisiteSummary(
@@ -24,6 +26,10 @@ internal data class PrerequisiteSummary(
     val recommendedOpen: Int = 0,
     val operator: DependencyOperator = DependencyOperator.AND,
 )
+
+private const val MILLIS_PER_MINUTE = 60_000L
+
+internal fun minutesOf(millis: Long): Int = (millis / MILLIS_PER_MINUTE).toInt()
 
 internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList()): Task =
     Task(
@@ -58,4 +64,10 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
         estimateMaxMinutes = estimate_max_minutes?.toInt(),
         opportunistic = opportunistic != 0L,
         difficulty = difficulty?.toInt(),
+        earliestDate = earliest_date?.let(LocalDate::parse),
+        timeLeft =
+            TimeLeft(
+                writtenMinutes = remaining_minutes?.toInt(),
+                writtenAtTracked = remaining_baseline_minutes?.toInt(),
+            ),
     )

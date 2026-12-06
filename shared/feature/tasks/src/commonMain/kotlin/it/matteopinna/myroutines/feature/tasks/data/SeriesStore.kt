@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.Task_recurrence
+import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
@@ -46,7 +47,14 @@ internal class SeriesStore(
     fun record(taskId: String) {
         val row = tasks.selectById(taskId).executeAsOne()
         val operation = if (row.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
-        outbox.record(SyncPayloads.TASK, taskId, row.version, operation, SyncPayloads.task(row), SyncPayloads.VERSION)
+        outbox.record(
+            SyncPayloads.TASK,
+            taskId,
+            row.version,
+            operation,
+            SyncPayloads.task(row),
+            TaskSync.PAYLOAD_VERSION,
+        )
     }
 
     fun recordSeries(id: String) {

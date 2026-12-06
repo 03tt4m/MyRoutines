@@ -5,6 +5,8 @@
 -- occurrence. original_due_date: the deadline before the first rescheduling, kept for history (spec §3 Overdue).
 -- context and energy (spec §3 Context/energy): optional, names of WorkContext and Energy in shared/core.
 -- milestone_id (spec §3 Projects): a milestone of the task's project, NULL when none.
+-- earliest_date (ADR 0022): not before this day. remaining_minutes: the time left as written by hand, and
+-- remaining_baseline_minutes the time already in the ledger when it was written.
 -- start_date, preferred_date, estimate_min/max_minutes, opportunistic, difficulty (ADR 0019): when it can
 -- begin and would best be done, an estimate as a range (used only without estimate_minutes), and effort.
 CREATE TABLE task (
@@ -43,7 +45,10 @@ CREATE TABLE task (
     estimate_min_minutes INTEGER,
     estimate_max_minutes INTEGER,
     opportunistic INTEGER NOT NULL DEFAULT 0,
-    difficulty INTEGER
+    difficulty INTEGER,
+    earliest_date TEXT,
+    remaining_minutes INTEGER,
+    remaining_baseline_minutes INTEGER
 );
 
 CREATE INDEX task_active ON task(deleted_at, parent_id, state, due_date);
@@ -56,6 +61,14 @@ SELECT * FROM task WHERE deleted_at IS NULL AND parent_id IS NULL ORDER BY posit
 
 selectById:
 SELECT * FROM task WHERE id = ?;
+
+-- Ledger time counted for each task (ADR 0020 shares), the actual duration of ADR 0022.
+selectTrackedTime:
+SELECT task_id, coalesce(sum(duration_ms), 0) AS tracked_ms FROM activity_share
+WHERE task_id IS NOT NULL GROUP BY task_id;
+
+selectTrackedTimeOf:
+SELECT coalesce(sum(duration_ms), 0) AS tracked_ms FROM activity_share WHERE task_id = :taskId;
 
 selectChildren:
 SELECT * FROM task WHERE deleted_at IS NULL AND parent_id = ? ORDER BY position, created_at;
@@ -90,7 +103,8 @@ UPDATE task SET context = :context, energy = :energy WHERE id = :id;
 setSchedule:
 UPDATE task SET start_date = :startDate, preferred_date = :preferredDate,
     estimate_min_minutes = :estimateMin, estimate_max_minutes = :estimateMax,
-    opportunistic = :opportunistic, difficulty = :difficulty
+    opportunistic = :opportunistic, difficulty = :difficulty, earliest_date = :earliestDate,
+    remaining_minutes = :remainingMinutes, remaining_baseline_minutes = :remainingBaseline
 WHERE id = :id;
 
 -- Milestone of a row just inserted, in the same transaction: no new version.
@@ -113,7 +127,8 @@ UPDATE task SET
     place_id = :placeId, next_place_id = :nextPlaceId,
     start_date = :startDate, preferred_date = :preferredDate,
     estimate_min_minutes = :estimateMin, estimate_max_minutes = :estimateMax,
-    opportunistic = :opportunistic, difficulty = :difficulty,
+    opportunistic = :opportunistic, difficulty = :difficulty, earliest_date = :earliestDate,
+    remaining_minutes = :remainingMinutes, remaining_baseline_minutes = :remainingBaseline,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
@@ -121,6 +136,7 @@ WHERE id = :id;
 applyExternal:
 UPDATE task SET title = :title, notes = :notes, due_date = :dueDate, original_due_date = :originalDueDate,
     start_date = CASE WHEN start_date > :dueDate THEN NULL ELSE start_date END,
+    earliest_date = CASE WHEN earliest_date > :dueDate THEN NULL ELSE earliest_date END,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
@@ -173,7 +189,9 @@ WHERE deleted_at IS NULL AND state NOT IN ('CANCELLED', 'ARCHIVED') AND (
 selectPlannable:
 SELECT t.id, t.title, t.state, t.priority, t.asap, t.due_date, t.hard_deadline, t.planned_date,
     t.estimate_minutes, t.tier, t.project_id, t.created_at, t.context, t.energy,
-    t.start_date, t.preferred_date, t.estimate_min_minutes, t.estimate_max_minutes, t.opportunistic
+    t.start_date, t.preferred_date, t.estimate_min_minutes, t.estimate_max_minutes, t.opportunistic,
+    t.earliest_date, t.remaining_minutes, t.remaining_baseline_minutes,
+    (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_share a WHERE a.task_id = t.id) AS tracked_ms
 FROM task t
 WHERE t.deleted_at IS NULL AND t.state IN ('TODO', 'PLANNED', 'IN_PROGRESS')
     AND NOT EXISTS (

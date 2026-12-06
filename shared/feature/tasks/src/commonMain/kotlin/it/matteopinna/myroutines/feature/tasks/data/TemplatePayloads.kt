@@ -75,6 +75,8 @@ internal data class TaskBlueprint(
     val estimateMaxMinutes: Int? = null,
     val opportunistic: Boolean = false,
     val difficulty: Int? = null,
+    /** The "not before" day (ADR 0022), as days after the anchor. */
+    val earliestOffset: Int? = null,
 )
 
 @Serializable

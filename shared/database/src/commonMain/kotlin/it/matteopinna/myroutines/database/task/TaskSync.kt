@@ -48,8 +48,9 @@ class TaskSync(
          * 3: tier added. 4: recurrenceId, occurrenceDate, originalDueDate; series and dependencies added.
          * 5: context and energy. 6: milestoneId. 7: unchanged task, new project and template payloads.
          * 8: startDate, preferredDate, estimate range, opportunistic and difficulty (ADR 0019).
+         * 9: earliestDate and the time left written by hand (ADR 0022).
          */
-        const val PAYLOAD_VERSION = 8L
+        const val PAYLOAD_VERSION = 9L
 
         private val json =
             Json {
@@ -93,6 +94,9 @@ class TaskSync(
                     estimateMaxMinutes = row.estimate_max_minutes,
                     opportunistic = row.opportunistic != 0L,
                     difficulty = row.difficulty,
+                    earliestDate = row.earliest_date,
+                    remainingMinutes = row.remaining_minutes,
+                    remainingBaselineMinutes = row.remaining_baseline_minutes,
                 ),
             )
     }
@@ -133,4 +137,7 @@ internal data class TaskPayload(
     val estimateMaxMinutes: Long? = null,
     val opportunistic: Boolean = false,
     val difficulty: Long? = null,
+    val earliestDate: String? = null,
+    val remainingMinutes: Long? = null,
+    val remainingBaselineMinutes: Long? = null,
 )

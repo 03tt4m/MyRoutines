@@ -57,13 +57,21 @@ internal class TaskStreams(
             rows.groupBy({ it.task_id }, { Label(it.id, it.name, it.color.toInt()) })
         }
 
-    /** What a task row needs besides itself: progress, tags and open prerequisites. */
-    private val extras: Flow<TaskExtras> = combine(progressByTask, tagsByTask, prerequisites.open, ::TaskExtras)
+    private val trackedByTask: Flow<Map<String, Int>> =
+        tasks.selectTrackedTime().asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.associate { (it.task_id ?: "") to minutesOf(it.tracked_ms) }
+        }
+
+    /** What a task row needs besides itself: progress, tags, open prerequisites and ledger time. */
+    private val extras: Flow<TaskExtras> =
+        combine(progressByTask, tagsByTask, prerequisites.open, trackedByTask, ::TaskExtras)
 
     private fun TaskRow.withExtras(extras: TaskExtras): Task {
         val prerequisites = extras.prerequisites[id] ?: PrerequisiteSummary()
-        return toDomain(extras.progress[id] ?: Progress.NONE, extras.tags[id].orEmpty())
+        val task = toDomain(extras.progress[id] ?: Progress.NONE, extras.tags[id].orEmpty())
+        return task
             .copy(
+                timeLeft = task.timeLeft.copy(trackedMinutes = extras.trackedMinutes[id] ?: 0),
                 openStrict = prerequisites.strictOpen,
                 openRecommended = prerequisites.recommendedOpen,
                 dependencyOperator = prerequisites.operator,

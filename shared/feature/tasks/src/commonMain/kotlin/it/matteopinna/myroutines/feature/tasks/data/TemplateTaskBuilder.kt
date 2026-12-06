@@ -78,6 +78,7 @@ internal class TemplateTaskBuilder(
             estimateMaxMinutes = blueprint.estimateMaxMinutes,
             opportunistic = blueprint.opportunistic,
             difficulty = blueprint.difficulty?.takeIf { it in DIFFICULTY_RANGE },
+            earliestDate = TemplateDates.dateAt(blueprint.earliestOffset, anchor),
         )
 
     private fun startSeries(blueprint: TaskBlueprint, taskId: String, anchor: LocalDate): List<CreatedOccurrence> {
