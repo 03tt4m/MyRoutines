@@ -8,7 +8,8 @@ internal data class Editing(
     val activity: Activity?,
 )
 
-/** Which preset the dialog is editing; null preset means a new one. */
+/** Which preset the dialog is editing; null preset means a new one, an interval one when [newPlan]. */
 internal data class PresetEditing(
     val preset: TimerPreset?,
+    val newPlan: Boolean = false,
 )

@@ -134,6 +134,19 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 - [ ] Stessa sessione fermata su entrambi offline: al riconnettere compare una sola voce nel registro.
 - [ ] Due avvii offline: dopo la sync compare "C'è un altro timer acceso"; prova Fermalo all'ultima azione, Fermalo adesso e Scartalo.
 
+#### Intervalli, progressivo e suoni (ADR 0027)
+
+- [ ] Modalità Intervalli: Intervalli 40/20, Tabata e Progressivo di serie; Avvia; l'orologio scende per fase, l'etichetta passa da Lavoro: giro 1 di 8 a Riposo e di nuovo a Lavoro, la barra avanza sull'intero schema.
+- [ ] Pausa a metà di un riposo, attesa di qualche minuto, Riprendi: la fase riparte da dove era; la fine dello schema è slittata.
+- [ ] A: schermo spento e app chiusa, a ogni cambio di fase arriva l'avviso con il suono scelto (prova anche con risparmio energetico e Doze); l'ultimo si chiama Schema finito e compare nel centro notifiche, gli altri no.
+- [ ] A: in Impostazioni di sistema compaiono i canali Avvisi del timer (standard, delicati, decisi, solo vibrazione, silenziosi); cambia suono a uno e controlla che valga.
+- [ ] W: Intervalli con la finestra chiusa (tray): avvisi a ogni fase, tre toni con Deciso, nessun suono con Solo vibrazione e Silenzioso.
+- [ ] Fine schema: il timer si ferma da solo, nel registro una voce con la durata totale e l'esito Completata; fermandolo prima, esito Parziale.
+- [ ] Nuovo preset in modalità Intervalli: passa da Intervalli a Progressivo, giri e riposo a zero (niente fasi di riposo); schema troppo lungo mostra l'avviso e Salva resta spento.
+- [ ] Due dispositivi: avvia lo schema sul telefono, sul PC si vedono la fase e il tempo giusti; pausa dal PC.
+- [ ] Android: tile, scorciatoia o widget Focus con un preset a Intervalli avviano lo schema (non un Pomodoro).
+- [ ] Countdown con Suono Silenzioso: nessun suono alla fine.
+
 #### Registro più ricco (ADR 0020)
 
 - [ ] Dettagli: quantità con unità, qualità, energia salvati e riletti; correzione che li cambia.

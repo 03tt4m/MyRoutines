@@ -20,6 +20,9 @@ enum class FocusMode {
     }
 }
 
+/** What a preset describes: a Pomodoro series, or an interval or progressive plan (ADR 0027). */
+enum class PresetScheme { POMODORO, INTERVALS, PROGRESSIVE }
+
 data class TimerPreset(
     val id: String,
     val name: String,
@@ -30,7 +33,18 @@ data class TimerPreset(
     val cycles: Int,
     val autoStartBreak: Boolean = false,
     val autoStartWork: Boolean = false,
+    /** Set for interval and progressive presets; the Pomodoro durations above are then unused. */
+    val plan: IntervalPlan? = null,
+    val sound: SoundProfile = SoundProfile.STANDARD,
 ) {
+    val scheme: PresetScheme
+        get() =
+            when {
+                plan == null -> PresetScheme.POMODORO
+                plan.isProgressive -> PresetScheme.PROGRESSIVE
+                else -> PresetScheme.INTERVALS
+            }
+
     val settings: PomodoroSettings
         get() =
             PomodoroSettings(
@@ -46,6 +60,10 @@ data class TimerPreset(
         when {
             name.isBlank() -> {
                 AppError.Validation("name", "Name is empty", AppError.Validation.Reason.MISSING_TEXT)
+            }
+
+            plan != null -> {
+                plan.validate()
             }
 
             workMinutes !in 1..MAX_MINUTES -> {
@@ -108,6 +126,38 @@ data class TimerPreset(
                 TimerPreset("01900000-0000-7000-8000-000000000003", "Lettura", FocusMode.READING, 30, 5, 15, 4),
                 TimerPreset("01900000-0000-7000-8000-000000000004", "Scrittura", FocusMode.WRITING, 45, 10, 20, 3),
                 TimerPreset("01900000-0000-7000-8000-000000000005", "Lavoro", FocusMode.WORK, 50, 10, 30, 3),
+                planPreset("01900000-0000-7000-8000-000000000006", "Intervalli 40/20", IntervalPlan(40, 20, 8)),
+                planPreset("01900000-0000-7000-8000-000000000007", "Tabata", IntervalPlan(20, 10, 8)),
+                planPreset("01900000-0000-7000-8000-000000000008", "Progressivo", IntervalPlan(60, 30, 5, 30)),
             )
+
+        /** A new preset with the usual Pomodoro durations; the caller names it and may give it a plan. */
+        fun blank(mode: FocusMode) =
+            TimerPreset(
+                id = "",
+                name = "",
+                mode = mode,
+                workMinutes = DEFAULT_WORK_MINUTES,
+                shortBreakMinutes = DEFAULT_SHORT_BREAK_MINUTES,
+                longBreakMinutes = DEFAULT_LONG_BREAK_MINUTES,
+                cycles = DEFAULT_CYCLES,
+            )
+
+        private fun planPreset(id: String, name: String, plan: IntervalPlan) =
+            TimerPreset(
+                id = id,
+                name = name,
+                mode = FocusMode.GYM,
+                workMinutes = DEFAULT_WORK_MINUTES,
+                shortBreakMinutes = DEFAULT_SHORT_BREAK_MINUTES,
+                longBreakMinutes = DEFAULT_LONG_BREAK_MINUTES,
+                cycles = DEFAULT_CYCLES,
+                plan = plan,
+            )
+
+        private const val DEFAULT_WORK_MINUTES = 25
+        private const val DEFAULT_SHORT_BREAK_MINUTES = 5
+        private const val DEFAULT_LONG_BREAK_MINUTES = 15
+        private const val DEFAULT_CYCLES = 4
     }
 }

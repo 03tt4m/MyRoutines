@@ -50,7 +50,11 @@ internal fun TimerReadout(
     val remaining = session.remainingAt(now)
     val overtime = remaining != null && remaining.isNegative()
     val target = session.target
-    Text(kindLabel(session), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    Text(
+        kindLabel(session, now),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
     if (session.title.isNotBlank()) {
         Text(
             session.title,
@@ -161,7 +165,7 @@ private fun PomodoroButton(
             Button(onClick = onSkipBreak) { Text(stringResource(Res.string.skip_break)) }
         }
 
-        TimerKind.STOPWATCH, TimerKind.COUNTDOWN -> {}
+        TimerKind.STOPWATCH, TimerKind.COUNTDOWN, TimerKind.INTERVALS, TimerKind.PROGRESSIVE -> {}
     }
 }
 

@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.timer.presentation
 
+import it.matteopinna.myroutines.feature.timer.domain.SoundProfile
 import it.matteopinna.myroutines.feature.timer.domain.TaskOption
 import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import kotlinx.coroutines.Job
@@ -9,6 +10,8 @@ interface TimerSetupActions {
     fun selectMode(mode: TimerMode)
 
     fun setCountdownMinutes(minutes: Int)
+
+    fun setCountdownSound(sound: SoundProfile)
 
     fun setTitle(title: String)
 

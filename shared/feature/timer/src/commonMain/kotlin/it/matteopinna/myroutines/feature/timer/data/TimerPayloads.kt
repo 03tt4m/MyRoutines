@@ -16,8 +16,11 @@ internal object TimerPayloads {
     const val TIMER_PRESET = "timer_preset"
     const val TIMER_INTERRUPTION = "timer_interruption"
 
-    /** 2: sessions gained preset and automatic transitions, activities the interruption count. */
-    const val VERSION = 2L
+    /**
+     * 2: sessions gained preset and automatic transitions, activities the interruption count.
+     * 3: sessions and presets gained the plan of interval timers and the sound profile (ADR 0027).
+     */
+    const val VERSION = 3L
     const val REALTIME_PRIORITY = 10L
 
     private val json = Json { encodeDefaults = true }
@@ -46,6 +49,8 @@ internal object TimerPayloads {
                 autoEnd = row.auto_end != 0L,
                 autoNext = row.auto_next != 0L,
                 notes = row.notes,
+                plan = row.plan,
+                soundProfile = row.sound_profile,
             ),
         )
 
@@ -68,6 +73,8 @@ internal object TimerPayloads {
                 updatedAt = row.updated_at,
                 deletedAt = row.deleted_at,
                 version = row.version,
+                plan = row.plan,
+                soundProfile = row.sound_profile,
             ),
         )
 
@@ -119,6 +126,8 @@ internal data class TimerPresetPayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val plan: String? = null,
+    val soundProfile: String = "STANDARD",
 )
 
 @Serializable
@@ -155,6 +164,8 @@ internal data class TimerSessionPayload(
     val autoEnd: Boolean = false,
     val autoNext: Boolean = false,
     val notes: String = "",
+    val plan: String? = null,
+    val soundProfile: String = "STANDARD",
 )
 
 @Serializable

@@ -369,10 +369,11 @@ Il calendario dell'app. Mostra anche gli eventi di Google Calendar, se lo colleg
 
 Percorso: Pianificazione > Timer. Su Android è nella barra in basso.
 
-Tre modalità:
+Quattro modalità:
 - Cronometro: conta il tempo che passa.
 - Countdown: conta alla rovescia da una durata scelta (con Meno 5 minuti e Più 5 minuti).
 - Pomodoro: lavoro e pausa a cicli, con una pausa lunga ogni N giri.
+- Intervalli: giri di lavoro e riposo da scegliere tra gli schemi pronti o da creare. Gli schemi sono due: Intervalli (lavoro e riposo sempre uguali, per esempio 40 secondi e 20 secondi per 8 giri) e Progressivo (il lavoro di ogni giro dura un po' di più del precedente, per esempio 60 secondi e poi 30 secondi in più a ogni giro). Il riposo c'è tra un giro e l'altro, non dopo l'ultimo. Di serie ci sono Intervalli 40/20, Tabata e Progressivo.
 
 Come si usa:
 1. Scegli un preset (per esempio Studio, Programmazione, Lettura, Scrittura, Lavoro, Palestra, Routine) oppure la modalità.
@@ -380,7 +381,11 @@ Come si usa:
 3. Avvia. Puoi mettere in Pausa, Riprendere, Fermare o Scartare.
 4. Fermando, il tempo finisce nel registro. Scartando, no.
 
-Preset: si creano e si modificano con Nuovo preset e Modifica. Campi: nome, tipo di attività, durata del lavoro, pausa breve, pausa lunga, quanti Pomodori prima della pausa lunga, Pausa automatica (parte da sola alla fine del lavoro), Ripresa automatica (il Pomodoro successivo parte da solo). Serve sempre almeno un preset.
+Preset: si creano e si modificano con Nuovo preset e Modifica. Campi del Pomodoro: nome, tipo di attività, durata del lavoro, pausa breve, pausa lunga, quanti Pomodori prima della pausa lunga, Pausa automatica (parte da sola alla fine del lavoro), Ripresa automatica (il Pomodoro successivo parte da solo). Campi di un preset a Intervalli: nome, tipo di attività, Intervalli o Progressivo, lavoro (con Aumento a ogni giro nel Progressivo), riposo (anche zero), giri e, sotto, il tempo totale; i valori vanno da 5 secondi a 2 ore di lavoro, fino a 60 giri e 12 ore in tutto. Serve sempre almeno un preset Pomodoro; quelli a Intervalli si possono eliminare tutti.
+
+Intervalli e Progressivo sono una sola sessione: l'orologio mostra il tempo che manca alla fine della fase (Lavoro: giro 3 di 8, Riposo), la barra mostra l'avanzamento dell'intero schema, e la Pausa ferma tutto. Alla fine dello schema il timer si ferma da solo e nel registro entra una voce con la durata totale; se lo fermi prima, entra il tempo fatto. Una fase già iniziata non si salta: si ferma il timer e se ne avvia un altro.
+
+Suono. Ogni preset (e il Countdown, nella scheda di avvio) ha un Suono per gli avvisi: Standard, Delicato (solo suono), Deciso (suono da sveglia e vibrazione lunga), Solo vibrazione e Silenzioso. Su Android ogni suono è un canale di notifica, quindi in Impostazioni di sistema puoi cambiare melodia e volume di ciascuno; su Windows il segnale è un breve tono (uno, più basso o ripetuto tre volte).
 
 Un solo timer alla volta. Se ne avvii uno mentre un altro è in corso, l'app ti propone di fermare il primo (il tempo fatto finisce nel registro).
 
@@ -394,7 +399,7 @@ Registro. Sotto il timer c'è il Registro del giorno, con le sessioni e il total
 
 Dettagli di una sessione. In Dettagli puoi aggiungere, se vuoi, quantità con unità (per esempio 20 pagine), qualità da 1 a 5, energia da 1 a 3 e Conta per: una o più attività, progetti, routine o obiettivi, ognuno con la sua percentuale (Dividi in parti uguali le calcola; devono fare 100). Senza scelte il tempo va all'attività collegata; con delle scelte conta solo per quelle, in parti, nelle suddivisioni delle statistiche e nel tempo di attività, progetti e obiettivi. I totali contano sempre la sessione una volta sola.
 
-Avvisi. Alla fine del lavoro o della pausa arriva una notifica (Obiettivo raggiunto, Pausa finita, Tempo scaduto). Il prossimo Pomodoro parte quando vuoi tu, a meno che tu non abbia attivato Ripresa automatica.
+Avvisi. Alla fine del lavoro o della pausa arriva una notifica (Obiettivo raggiunto, Pausa finita, Tempo scaduto). Il prossimo Pomodoro parte quando vuoi tu, a meno che tu non abbia attivato Ripresa automatica. Con Intervalli e Progressivo l'avviso arriva a ogni cambio di fase (Lavoro, Riposo) e uno finale (Schema finito): solo quello finale resta nel centro notifiche.
 
 Android: il timer in corso ha una notifica con i comandi. Windows: il timer continua anche con la finestra chiusa, se il pulsante di chiusura è impostato su Resta nel tray (vedi [sezione 8](#8-windows-tray-scorciatoie-e-mini-finestra)).
 
@@ -742,7 +747,7 @@ Percorso: Impostazioni > Diagnostica.
 - Blocco dell'app con PIN o biometria.
 - Esportazione in ICS, Excel o PDF e ripristino di una sola parte dei dati (ci sono il backup completo e l'esportazione in CSV).
 - Altre lingue oltre all'italiano.
-- Timer a intervalli o progressivi e profili audio.
+- Timer: manca la scelta di un suono tuo da importare, il volume dell'app (vale quello del telefono o del PC) e il suono ambientale.
 - Luoghi e spostamenti non entrano ancora nel calcolo del Planner.
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
 - Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.

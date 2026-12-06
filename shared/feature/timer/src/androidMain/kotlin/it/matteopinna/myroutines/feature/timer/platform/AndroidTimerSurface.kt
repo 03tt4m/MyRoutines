@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlarmManager
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -13,9 +12,8 @@ import android.content.pm.PackageManager
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
+import it.matteopinna.myroutines.feature.timer.domain.alertPoints
 import it.matteopinna.myroutines.feature.timer.resources.Res
-import it.matteopinna.myroutines.feature.timer.resources.channel_alerts
-import it.matteopinna.myroutines.feature.timer.resources.channel_running
 import it.matteopinna.myroutines.feature.timer.resources.pause
 import it.matteopinna.myroutines.feature.timer.resources.resume
 import it.matteopinna.myroutines.feature.timer.resources.start_break
@@ -43,10 +41,10 @@ class AndroidTimerSurface(
 ) : TimerSurface {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val alarms = context.getSystemService(AlarmManager::class.java)
-    private var channelsReady = false
+    private val channels = TimerChannels(notifications)
 
     override suspend fun show(session: TimerSession?) {
-        ensureChannels()
+        channels.ensure()
         if (session == null) {
             notifications.cancel(ONGOING_ID)
             alarms.cancel(alarmIntent(null))
@@ -57,17 +55,27 @@ class AndroidTimerSurface(
         notifications.notify(ONGOING_ID, ongoing(session))
     }
 
-    /** Called from the alarm, also when the process was not running. */
-    suspend fun alert(kind: TimerKind, title: String, targetMinutes: Long) {
-        ensureChannels()
-        val (headline, text) = TimerTexts.alert(kind, targetMinutes)
-        center.record(timerNotification(if (title.isBlank()) headline else "$headline: $title", text, clock.now()))
+    /**
+     * Called from the alarm, also when the process was not running. [phase] is where a plan is now: a change of
+     * phase replaces the last alert and stays out of the notification center, only the end is recorded there.
+     */
+    suspend fun alert(request: TimerAlertRequest) {
+        channels.ensure()
+        val phase = request.phase?.takeIf { request.kind.isPlan && !it.finished }
+        val (headline, text) =
+            if (phase != null) {
+                TimerTexts.phaseAlert(phase)
+            } else {
+                TimerTexts.alert(request.kind, request.targetMinutes, request.rounds)
+            }
+        val title = if (request.title.isBlank()) headline else "$headline: ${request.title}"
+        if (phase == null) center.record(timerNotification(title, text, clock.now()))
         if (!canNotify()) return
         val notification =
             Notification
-                .Builder(context, ALERT_CHANNEL)
+                .Builder(context, channels.alertChannel(request.sound))
                 .setSmallIcon(config.smallIcon)
-                .setContentTitle(if (title.isBlank()) headline else "$headline: $title")
+                .setContentTitle(title)
                 .setContentText(text)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setContentIntent(openApp())
@@ -78,13 +86,14 @@ class AndroidTimerSurface(
 
     private suspend fun ongoing(session: TimerSession): Notification {
         val now = clock.now()
-        val targetAt = session.targetAt()
+        // A plan counts down to its next change of phase, the others to their target.
+        val targetAt = session.alertPoints(now).firstOrNull()?.at ?: session.targetAt()
         val builder =
             Notification
-                .Builder(context, ONGOING_CHANNEL)
+                .Builder(context, TimerChannels.ONGOING)
                 .setSmallIcon(config.smallIcon)
-                .setContentTitle(TimerTexts.headline(session))
-                .setSubText(TimerTexts.kindLabel(session))
+                .setContentTitle(TimerTexts.headline(session, now))
+                .setSubText(TimerTexts.kindLabel(session, now))
                 .setContentText(TimerTexts.status(session, now, zones.current()))
                 .setCategory(Notification.CATEGORY_STOPWATCH)
                 .setOngoing(true)
@@ -113,14 +122,13 @@ class AndroidTimerSurface(
     }
 
     private fun scheduleAlarm(session: TimerSession) {
-        val targetAt = session.targetAt()
-        val target = session.target
-        if (targetAt == null || target == null || targetAt <= clock.now()) {
+        val next = session.alertPoints(clock.now()).firstOrNull()
+        if (next == null || session.target == null) {
             alarms.cancel(alarmIntent(null))
             return
         }
         val intent = alarmIntent(session.copy(events = emptyList()))
-        val at = targetAt.toEpochMilliseconds()
+        val at = next.at.toEpochMilliseconds()
         if (alarms.canScheduleExactAlarms()) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
         } else {
@@ -136,6 +144,8 @@ class AndroidTimerSurface(
                     putExtra(TimerAlarmReceiver.EXTRA_KIND, session.kind.name)
                     putExtra(TimerAlarmReceiver.EXTRA_TITLE, session.title)
                     putExtra(TimerAlarmReceiver.EXTRA_TARGET_MINUTES, session.target?.inWholeMinutes ?: 0L)
+                    putExtra(TimerAlarmReceiver.EXTRA_SOUND, session.sound.name)
+                    putExtra(TimerAlarmReceiver.EXTRA_ROUNDS, session.plan?.rounds ?: 0)
                 }
             }
         return PendingIntent.getBroadcast(
@@ -172,27 +182,7 @@ class AndroidTimerSurface(
     private fun canNotify(): Boolean =
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    private suspend fun ensureChannels() {
-        if (channelsReady) return
-        val running =
-            NotificationChannel(
-                ONGOING_CHANNEL,
-                getString(Res.string.channel_running),
-                NotificationManager.IMPORTANCE_LOW,
-            ).apply { setShowBadge(false) }
-        val alerts =
-            NotificationChannel(
-                ALERT_CHANNEL,
-                getString(Res.string.channel_alerts),
-                NotificationManager.IMPORTANCE_HIGH,
-            ).apply { enableVibration(true) }
-        notifications.createNotificationChannels(listOf(running, alerts))
-        channelsReady = true
-    }
-
     private companion object {
-        const val ONGOING_CHANNEL = "timer_running"
-        const val ALERT_CHANNEL = "timer_alerts"
         const val ONGOING_ID = 1001
         const val ALERT_ID = 1002
         const val ALARM_REQUEST = 2001

@@ -158,5 +158,36 @@
     <string name="counts_goal">Obiettivo: %1$s</string>
     <string name="error_details">La quantità deve essere un numero da zero in su</string>
     <string name="error_weights">Le parti di Conta per devono fare 100</string>
+
+    <string name="mode_intervals">Intervalli</string>
+    <string name="plan_work_label">Lavoro: giro %1$d di %2$d</string>
+    <string name="plan_rest_label">Riposo: dopo il giro %1$d di %2$d</string>
+    <string name="plan_summary">Giri: %1$d. Lavoro %2$s, riposo %3$s.</string>
+    <string name="plan_summary_progressive">Giri: %1$d. Lavoro da %2$s, con %3$s in più a ogni giro, riposo %4$s.</string>
+    <string name="plan_total">In tutto %1$s.</string>
+    <string name="scheme_intervals">Intervalli</string>
+    <string name="scheme_progressive">Progressivo</string>
+    <string name="preset_plan_first_work">Lavoro del primo giro</string>
+    <string name="preset_plan_step">Aumento a ogni giro</string>
+    <string name="preset_plan_rest">Riposo</string>
+    <string name="preset_plan_rounds">Giri</string>
+    <string name="preset_plan_total">In tutto: %1$s</string>
+    <string name="preset_plan_too_long">Lo schema è troppo lungo: riduci i giri o le durate.</string>
+    <string name="sound_label">Suono</string>
+    <string name="sound_standard">Standard</string>
+    <string name="sound_soft">Delicato</string>
+    <string name="sound_strong">Deciso</string>
+    <string name="sound_vibration">Solo vibrazione</string>
+    <string name="sound_silent">Silenzioso</string>
+    <string name="alert_plan_work">Lavoro</string>
+    <string name="alert_plan_work_text">Giro %1$d di %2$d: %3$s.</string>
+    <string name="alert_plan_rest">Riposo</string>
+    <string name="alert_plan_rest_text">Il prossimo giro parte tra %1$s.</string>
+    <string name="alert_plan_done">Schema finito</string>
+    <string name="alert_plan_done_text">Hai fatto %1$d giri.</string>
+    <string name="channel_alerts_soft">Avvisi del timer, delicati</string>
+    <string name="channel_alerts_strong">Avvisi del timer, decisi</string>
+    <string name="channel_alerts_vibration">Avvisi del timer, solo vibrazione</string>
+    <string name="channel_alerts_silent">Avvisi del timer, silenziosi</string>
 </resources>
 

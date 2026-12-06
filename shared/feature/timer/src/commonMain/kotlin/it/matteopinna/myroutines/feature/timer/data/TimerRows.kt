@@ -8,6 +8,8 @@ import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.Timer_session
 import it.matteopinna.myroutines.feature.timer.domain.Interruption
 import it.matteopinna.myroutines.feature.timer.domain.InterruptionCategory
+import it.matteopinna.myroutines.feature.timer.domain.IntervalPlan
+import it.matteopinna.myroutines.feature.timer.domain.SoundProfile
 import it.matteopinna.myroutines.feature.timer.domain.TimerEvent
 import it.matteopinna.myroutines.feature.timer.domain.TimerEventKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
@@ -65,6 +67,8 @@ internal class TimerRows(
                     )
                 },
             deviceId = device_id,
+            plan = IntervalPlan.decode(plan),
+            sound = SoundProfile.fromStorage(sound_profile),
         )
     }
 

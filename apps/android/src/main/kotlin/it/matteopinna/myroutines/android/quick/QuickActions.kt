@@ -15,6 +15,7 @@ import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.domain.TimerRequest
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.domain.lastUsedFirst
+import it.matteopinna.myroutines.feature.timer.domain.startRequest
 import it.matteopinna.myroutines.feature.timer.presentation.KEY_LAST_PRESET
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -73,20 +74,10 @@ class QuickActions(
         return timer.finish(active.id)
     }
 
-    /** Starts a Pomodoro with [presetId], or with the preset used last when it is null. */
+    /** Starts the preset [presetId] (a Pomodoro, or an interval timer), or the one used last when it is null. */
     suspend fun startFocus(presetId: String? = null): Outcome<*> {
         val preset = presets.get(presetId ?: settings.observe(KEY_LAST_PRESET).first())
-        val request =
-            TimerRequest(
-                kind = TimerKind.POMODORO_WORK,
-                title = "",
-                taskId = null,
-                target = preset.settings.work,
-                seriesId = ids.newId(),
-                cycle = 1,
-                presetId = preset.id,
-                autoEnd = preset.autoStartBreak,
-            )
+        val request = preset.startRequest(title = "", taskId = null, seriesId = ids.newId())
         val outcome = timer.start(request)
         if (outcome is Outcome.Success) settings.put(KEY_LAST_PRESET, preset.id)
         return outcome

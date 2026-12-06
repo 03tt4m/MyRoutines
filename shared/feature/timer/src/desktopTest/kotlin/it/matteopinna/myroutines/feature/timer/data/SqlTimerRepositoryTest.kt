@@ -139,14 +139,16 @@ class SqlTimerRepositoryTest : SqlTimerRepositoryFixture() {
         }
 
     @Test
-    fun builtInPresetsAreSeededOnceAndTheLastCannotBeDeleted() =
+    fun builtInPresetsAreSeededOnceAndTheLastPomodoroCannotBeDeleted() =
         runTest {
             val seeded = presets.observeAll().first()
             assertEquals(TimerPreset.BUILT_IN.map { it.id }, seeded.map { it.id })
             assertEquals(seeded.size, presets.observeAll().first().size)
 
-            seeded.dropLast(1).forEach { assertIs<Outcome.Success<Unit>>(presets.delete(it.id)) }
-            val last = presets.delete(seeded.last().id)
+            val (plans, pomodoros) = seeded.partition { it.plan != null }
+            plans.forEach { assertIs<Outcome.Success<Unit>>(presets.delete(it.id)) }
+            pomodoros.dropLast(1).forEach { assertIs<Outcome.Success<Unit>>(presets.delete(it.id)) }
+            val last = presets.delete(pomodoros.last().id)
             assertIs<AppError.Conflict>(assertIs<Outcome.Failure>(last).error)
         }
 

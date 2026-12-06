@@ -11,6 +11,8 @@ internal fun TimerKind.defaultTitle(): String =
         TimerKind.POMODORO_WORK -> "Pomodoro"
         TimerKind.POMODORO_BREAK -> "Pausa"
         TimerKind.POMODORO_LONG_BREAK -> "Pausa lunga"
+        TimerKind.INTERVALS -> "Intervalli"
+        TimerKind.PROGRESSIVE -> "Progressivo"
     }
 
 /** Synchronous preset lookup for use inside transactions. */
