@@ -20,6 +20,7 @@ Indice dei documenti. Le regole sono in un unico file: [REGOLE.md](REGOLE.md). `
 | [Mappa di implementazione](requirements/implementation-map-v0.3.md) | Copertura della specifica, lacune, scostamenti e decisioni di Matteo |
 | [ADR](adr/) | Decisioni tecniche. I numeri 0005 sono due: citarli per nome intero. 0016 è Google Tasks |
 | [Stile UI](design/linee-guida-stile.md) | Convenzioni visive e di testo |
+| [Schermate per Stitch](design/schermate-stitch.md) | Elenco delle schermate con contenuti ed elementi, per ridisegnare la grafica |
 | [Manuale d'uso](manuale.md) | Per chi usa l'app; descrive le funzioni presenti su `main` |
 | [QA manuale](QA-manuale.md) | Prove manuali; segna un esito solo dopo aver eseguito la prova |
 | [Setup account](setup-account.md) | Configurazione Firebase e Google per le integrazioni |
