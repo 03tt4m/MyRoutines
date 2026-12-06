@@ -512,6 +512,7 @@ Le categorie, nell'ordine in cui compaiono:
    - Modifiche messe da parte: compare se una tua modifica non è arrivata su Google perché nel frattempo l'evento è cambiato o è stato eliminato lì, o perché Google l'ha rifiutata. Riapplica la mia la manda di nuovo, Lascia stare tiene la versione di Google.
    - Scollega: toglie l'accesso e cancella gli eventi Google da questo dispositivo. Su Google non cambia niente. Se ci sono modifiche non ancora inviate l'app lo dice prima.
 3. Aspetto (solo questo dispositivo)
+   - Dimensione del testo: Normale, Grande o Molto grande. Si aggiunge alla dimensione del carattere scelta nel sistema.
    - Tema: Sistema, Chiaro, Scuro, Programmato. Con Programmato il tema è chiaro tra due orari (predefiniti dalle 7 alle 20) e scuro nel resto del giorno; scegli gli orari con "Chiaro dalle" e "Chiaro fino alle". Il tema cambia da solo quando arriva l'orario, anche con l'app aperta. Per chi usa Sistema non cambia nulla.
    - Nero pieno (AMOLED): solo lo sfondo diventa nero, le schede restano grigie.
    - Densità: Compatta, Standard, Comoda. Cambia lo spazio tra righe, pulsanti e schede in tutte le pagine.
@@ -569,6 +570,8 @@ Widget (tieni premuta la schermata Home, Widget, MyRoutines):
 - Oggi: le attività di oggi, spuntabili con un tocco. Il numero di righe segue l'altezza del widget.
 - Timer: tempo che scorre, Pausa, Riprendi, Ferma, e se non c'è nulla in corso Avvia Focus e Cronometro.
 - Annota: un tocco per aprire la finestra di annotazione.
+- Routine di oggi: le routine di oggi ancora da fare, con l'ora preferita o In corso; un tocco apre le Routine.
+- In arrivo: i prossimi impegni del calendario nei sette giorni successivi; un tocco apre il Calendario.
 I widget si aggiornano da soli ogni 30 minuti e seguono i dati finché l'app è in vita.
 
 Riquadri delle Impostazioni rapide (scorri dall'alto, modifica i riquadri e aggiungili):
@@ -588,11 +591,11 @@ Condividere verso l'Inbox: da un'altra app, Condividi e scegli Annota in MyRouti
 
 Funzioni solo Windows. Le opzioni si impostano in Impostazioni > Windows.
 
-- Tray: l'icona nell'area di notifica. Il menu ha Apri MyRoutines, Annota al volo, Esci. Con l'icona nel tray, il timer e le scorciatoie restano attivi anche con la finestra chiusa.
+- Tray: l'icona nell'area di notifica. Il menu ha Apri MyRoutines, Annota al volo, Avvia cronometro (a timer attivo: pausa, ripresa, pausa Pomodoro e Ferma), Focus, Oggi, Planner, Mini finestra: Oggi ed Esci. In Impostazioni > Windows > Voci del menu nella tray (tra le opzioni avanzate) scegli quali tenere; Apri ed Esci ci sono sempre. Con l'icona nel tray, il timer e le scorciatoie restano attivi anche con la finestra chiusa.
 - Chiusura: Impostazioni > Windows > Pulsante di chiusura. Con Resta nel tray la X nasconde l'app e una notifica ricorda che resta nel tray; per chiuderla davvero usa Esci dal menu del tray.
 - Avvio con Windows: Impostazioni > Windows > Avvio con Windows.
 - Una sola istanza: se l'app è già aperta, un secondo avvio non apre una copia ma riporta in primo piano la finestra esistente, anche se era minimizzata o nascosta nel tray.
-- Mini finestra: una finestrella sempre sopra le altre per annotare e usare il timer, senza portare in primo piano l'app.
+- Mini finestra: una finestrella sempre sopra le altre per annotare, usare il timer o spuntare le attività di oggi (dal menu nella tray), senza portare in primo piano l'app.
 - Sincronizzazione rapida: nella barra laterale c'è il pulsante Sincronizza. Parte subito una sincronizzazione e il pulsante dice com'è finita (tutto sincronizzato, senza rete, quota del giorno esaurita, sessione scaduta, cloud non raggiungibile, errore). Per i dettagli resta Impostazioni > Account e sincronizzazione.
 - Scorciatoie globali di serie (si cambiano in Impostazioni > Windows > Scorciatoie globali):
 

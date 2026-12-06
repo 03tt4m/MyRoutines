@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-06 00:55 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-06 01:09 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -12,7 +12,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 |---|---|---|
 | M1 | Serie Google: "Questo e i successivi" (ADR 0008) | [x] (2026-12-06, Claude, #216) |
 | M2 | Sync: un dispositivo con versione vecchia non deve sovrascrivere i campi nuovi (ADR 0007); le scelte importanti su dati o architettura si propongono prima | [x] (2026-12-06, Claude, branch `claude/project-thread-9cyjir`, [ADR 0021](adr/0021-sync-versioni-diverse.md) strada B), in attesa del merge |
-| M3 | Completare widget, riquadri rapidi, tray, scorciatoie e accessibilità secondo spec v0.3 e manuale | [ ] |
+| M3 | Completare widget, riquadri rapidi, tray, scorciatoie e accessibilità secondo spec v0.3 e manuale | [x] (2026-12-06, Claude, branch `claude/project-thread-9cyjir`), in attesa del merge; il resto in "Più avanti" |
 | M4 | I 26 rilievi detekt rimasti: smaltirli in modo sensato o documentare la scelta | [ ] |
 
 **In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. P3, P5 e lo smaltimento della baseline detekt (R8) sono completi (2026-12-06).
@@ -158,6 +158,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 ## Più avanti
 
+- Spec §22, §23 e accessibilità, rimasto dopo M3: widget e riquadri configurabili, scorciatoie Android create dall'utente, preset "completo" della mini finestra, condivisione di file verso l'Inbox, passata sui ruoli per i lettori di schermo nelle righe cliccabili, verifica di ordine del focus e bersagli di tocco (servono le prove con TalkBack e Narrator).
 - Decisioni di Matteo del 2026-12-01: PIN o biometria (S11, poi Privacy Center e cifratura con ADR), Duplica con nuove date per i modelli (S6), export selettivi ICS, Excel e PDF e ripristino selettivo (S13), altre lingue (S7), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, insieme a B3 parte 2).
 - Spec §6: timer a intervalli e progressivi e profili audio. Spec §12: feature flag, export della configurazione, precedenze per modulo; gamification.
 - Spec §8: tragitto punto-punto, decisione di prodotto aperta (richiede una fonte di routing esterna non disponibile offline).

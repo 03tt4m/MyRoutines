@@ -1,0 +1,1 @@
+- Android: un errore in un'azione di widget, riquadri o scorciatoie non chiude più l'app.
