@@ -190,6 +190,10 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 - Spec §2: titolo ripulito dalle proposte dell'Inbox fatto (2026-12-07, Claude, ADR 0040).
 
+## Per le prossime release
+
+- Geofencing (chiesto da Matteo il 2026-12-07): innesco delle automazioni dalla posizione vera, con permesso di posizione in background e coordinate per i luoghi. Prima l'ADR su privacy e consumo ([ADR 0044](adr/0044-inneschi-evento-e-luogo.md), "Alternativa rimandata").
+
 ## Note tecniche aperte
 
 Dalla verifica del codice del 2026-12-07 (da pianificare, non urgenti):
