@@ -96,6 +96,11 @@ class ProjectTemplatesTest : TemplatesAndFieldsFixture() {
                 listOf("Scaricare il programma", "Studiare il primo capitolo"),
                 projects.observeTasks(projectId).first().map { it.title },
             )
+            // The tasks remember where they come from (ADR 0037).
+            projects.observeTasks(projectId).first().forEach {
+                val row = database.taskQueries.selectById(it.id).executeAsOne()
+                assertEquals(templateId, row.template_id)
+            }
             assertTrue(templateId in queued(SyncPayloads.ITEM_TEMPLATE))
             assertEquals(2, queued(SyncPayloads.CUSTOM_FIELD_VALUE).size)
         }

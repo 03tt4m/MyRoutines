@@ -14,6 +14,9 @@ data class ImportPreview(
     val toCreate: List<LedgerEntry>,
     val duplicates: Int,
     val rejected: List<RejectedRow>,
+    /** The columns of a CSV file and which one feeds each field, for the user to change. */
+    val columns: List<String> = emptyList(),
+    val mapping: Map<String, String> = emptyMap(),
 )
 
 /** Export and import of the Activity Ledger as CSV or JSON (ADR 0020). */
@@ -46,7 +49,7 @@ class ActivityExchange internal constructor(
         }
 
     /** Reads a file, CSV or JSON by its content. Null when it is not readable text of either kind. */
-    suspend fun preview(bytes: ByteArray): ImportPreview? =
+    suspend fun preview(bytes: ByteArray, chosen: Map<String, String> = emptyMap()): ImportPreview? =
         withContext(dispatchers.io) {
             val text =
                 runCatching { bytes.decodeToString(throwOnInvalidSequence = true) }
@@ -54,10 +57,13 @@ class ActivityExchange internal constructor(
                     ?.removePrefix(CsvExporter.BOM) ?: return@withContext null
             val format = if (text.trimStart().startsWith('[')) ExchangeFormat.JSON else ExchangeFormat.CSV
             val rows = readRows(text, format) ?: return@withContext null
-            val parsed = rows.map(::parseRow)
+            val columns = csvColumns(text, format)
+            val mapping = columnMapping(columns, chosen)
+            val parsed = rows.map { parseRow(if (columns.isEmpty()) it else it.mapped(mapping)) }
             val good = parsed.filterIsInstance<ParsedRow.Good>().map { it.entry }
             val fresh = withoutDuplicates(good)
-            ImportPreview(fresh, good.size - fresh.size, parsed.filterIsInstance<ParsedRow.Bad>().map { it.row })
+            val rejected = parsed.filterIsInstance<ParsedRow.Bad>().map { it.row }
+            ImportPreview(fresh, good.size - fresh.size, rejected, columns, mapping)
         }
 
     /** Writes the entries of [preview] that are still new; returns their ids, to undo the import. */

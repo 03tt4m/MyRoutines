@@ -82,6 +82,22 @@ class SqlGoalRepositoryTest : SqlGoalRepositoryFixture() {
         }
 
     @Test
+    fun templateLinksCountTasksMadeFromTheTemplate() =
+        runTest {
+            val id = create()
+            insertTask("t1")
+            insertTask("t2")
+            database.taskQueries.setTemplate(templateId = "tpl", id = "t1")
+            log("t1", LocalDate(2026, 11, 3), 40)
+            log("t2", LocalDate(2026, 11, 3), 25)
+            repository.addLink(id, LinkType.TEMPLATE, "tpl")
+
+            val loaded = data(id)
+            assertEquals(listOf("t1"), loaded.facts.tasks.map { it.id })
+            assertEquals(40.0, loaded.facts.activity.sumOf { it.minutes })
+        }
+
+    @Test
     fun tagLinksCountTasksWithTheTag() =
         runTest {
             val id = create()

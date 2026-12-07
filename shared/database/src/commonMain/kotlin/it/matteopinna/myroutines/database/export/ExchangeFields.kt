@@ -36,6 +36,40 @@ internal data class SourceRow(
 private val formulaStarters = setOf('=', '+', '-', '@', '\t', '\r')
 private val textColumns = setOf("title", "notes", "quantity_unit")
 
+/** The header of a CSV file, lowercase; empty for JSON or an unreadable file. */
+internal fun csvColumns(text: String, format: ExchangeFormat): List<String> =
+    if (format == ExchangeFormat.CSV) {
+        readDelimited(text)
+            ?.firstOrNull()
+            ?.cells
+            ?.map { it.trim().lowercase() }
+            .orEmpty()
+    } else {
+        emptyList()
+    }
+
+/** Which column feeds each field: the one chosen, else the one with the field's own name or a common one. */
+internal fun columnMapping(columns: List<String>, chosen: Map<String, String>): Map<String, String> =
+    exchangeColumns
+        .mapNotNull { field ->
+            val column =
+                chosen[field]?.takeIf { it in columns }
+                    ?: field.takeIf { it in columns }
+                    ?: aliases[field]?.firstOrNull { it in columns }
+            column?.let { field to it }
+        }.toMap()
+
+private val aliases =
+    mapOf(
+        "title" to listOf("titolo", "attività", "name", "description"),
+        "started_at" to listOf("inizio", "start"),
+        "ended_at" to listOf("fine", "end"),
+        "notes" to listOf("note"),
+    )
+
+internal fun SourceRow.mapped(mapping: Map<String, String>): SourceRow =
+    copy(fields = fields?.let { row -> mapping.mapValues { (_, column) -> row[column].orEmpty() } })
+
 /** Null when the file as a whole cannot be read. For JSON, a row's line is its position in the list. */
 internal fun readRows(text: String, format: ExchangeFormat): List<SourceRow>? =
     when (format) {
@@ -48,7 +82,8 @@ private fun readCsvRows(text: String): List<SourceRow>? {
     val header = records.firstOrNull()?.cells?.map { it.trim().lowercase() } ?: return emptyList()
     return records.drop(1).map { record ->
         val fields = header.zip(record.cells).toMap()
-        SourceRow(record.line, fields.mapValues { (name, value) -> if (name in textColumns) plain(value) else value })
+        // The apostrophe that guards a formula comes off whatever the column is called.
+        SourceRow(record.line, fields.mapValues { (_, value) -> plain(value) })
     }
 }
 

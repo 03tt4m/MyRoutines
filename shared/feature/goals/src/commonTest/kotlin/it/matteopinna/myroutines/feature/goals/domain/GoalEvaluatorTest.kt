@@ -160,6 +160,25 @@ class GoalEvaluatorTest : GoalEvaluatorFixture() {
     }
 
     @Test
+    fun aMilestoneWaitsForTheOneItOpensAfter() {
+        val status =
+            evaluate(
+                goal(),
+                activity = listOf(LoggedTime(day(2), 300.0)),
+                milestones =
+                    listOf(
+                        Milestone("m1", "g", "Prima"),
+                        Milestone("m2", "g", "Dopo", threshold = 200.0, afterId = "m1"),
+                        Milestone("m3", "g", "Orfana", threshold = 200.0, afterId = "sparita"),
+                    ),
+            )
+        val (_, waiting, orphan) = status.milestones
+        assertTrue(!waiting.reached)
+        assertEquals("Prima", waiting.waitingFor)
+        assertTrue(orphan.reached)
+    }
+
+    @Test
     fun forecastWithoutDeadlineEstimatesTheDate() {
         val open = goal(due = null, levels = Levels(null, 1000.0, null))
         val status = evaluate(open, activity = listOf(LoggedTime(day(20), 500.0)))

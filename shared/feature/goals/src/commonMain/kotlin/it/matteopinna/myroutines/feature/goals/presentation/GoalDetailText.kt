@@ -21,6 +21,7 @@ import it.matteopinna.myroutines.feature.goals.resources.milestone_due_on
 import it.matteopinna.myroutines.feature.goals.resources.milestone_overdue
 import it.matteopinna.myroutines.feature.goals.resources.milestone_reached
 import it.matteopinna.myroutines.feature.goals.resources.milestone_reached_on
+import it.matteopinna.myroutines.feature.goals.resources.milestone_waiting
 import it.matteopinna.myroutines.feature.goals.resources.outcome_measured
 import it.matteopinna.myroutines.feature.goals.resources.outcome_no_measure
 import it.matteopinna.myroutines.feature.goals.resources.outcome_range
@@ -137,5 +138,6 @@ internal fun milestoneMeta(item: MilestoneStatus, goal: Goal, automatic: Boolean
             ?.takeIf { !item.reached }
             ?.let { stringResource(Res.string.milestone_due_on, dateLabel(it, today)) },
         stringResource(Res.string.milestone_overdue).takeIf { item.overdue },
+        item.waitingFor?.let { stringResource(Res.string.milestone_waiting, it) },
     )
 }

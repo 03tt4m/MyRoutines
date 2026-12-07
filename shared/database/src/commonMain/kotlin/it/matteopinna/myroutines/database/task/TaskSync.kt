@@ -49,8 +49,9 @@ class TaskSync(
          * 5: context and energy. 6: milestoneId. 7: unchanged task, new project and template payloads.
          * 8: startDate, preferredDate, estimate range, opportunistic and difficulty (ADR 0019).
          * 9: earliestDate and the time left written by hand (ADR 0022).
+         * 10: templateId (ADR 0037).
          */
-        const val PAYLOAD_VERSION = 9L
+        const val PAYLOAD_VERSION = 10L
 
         private val json =
             Json {
@@ -97,6 +98,7 @@ class TaskSync(
                     earliestDate = row.earliest_date,
                     remainingMinutes = row.remaining_minutes,
                     remainingBaselineMinutes = row.remaining_baseline_minutes,
+                    templateId = row.template_id,
                 ),
             )
     }
@@ -140,4 +142,5 @@ internal data class TaskPayload(
     val earliestDate: String? = null,
     val remainingMinutes: Long? = null,
     val remainingBaselineMinutes: Long? = null,
+    val templateId: String? = null,
 )

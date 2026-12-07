@@ -130,6 +130,8 @@ data class MilestoneStatus(
     val reached: Boolean,
     val reachedOn: LocalDate?,
     val overdue: Boolean,
+    /** Title of the milestone this one is still waiting for. */
+    val waitingFor: String? = null,
 )
 
 data class GoalStatus(

@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import it.matteopinna.myroutines.app.features.visibleDestinations
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.navigation.destination
 import it.matteopinna.myroutines.app.resources.Res
@@ -24,7 +25,7 @@ internal fun ShellPalette(
 ) {
     val captureTitle = stringResource(Res.string.command_capture)
     val captureKeywords = stringResource(Res.string.command_capture_keywords)
-    val destinations = Destination.entries.filter { it.onDesktop }
+    val destinations = visibleDestinations().filter { it.onDesktop }
     val labels = destinations.map { stringResource(it.label) }
     val commands =
         remember(labels, captureTitle, captureKeywords) {

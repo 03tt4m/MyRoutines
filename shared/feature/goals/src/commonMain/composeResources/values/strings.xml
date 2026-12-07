@@ -252,5 +252,8 @@
     <string name="dashboard_apply_all">Applica a tutti gli obiettivi</string>
     <string name="dashboard_reset">Ripristina predefinita</string>
     <string name="section_notes">Note</string>
+    <string name="link_template">Modello</string>
+    <string name="milestone_after">Si apre dopo</string>
+    <string name="milestone_waiting">Si apre dopo %1$s</string>
 </resources>
 

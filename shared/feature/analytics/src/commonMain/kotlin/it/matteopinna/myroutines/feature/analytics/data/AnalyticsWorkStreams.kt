@@ -47,6 +47,8 @@ internal class AnalyticsWorkStreams(
                     category = group(row.category_id, row.category_name, row.category_color),
                     routineId = row.routine_id,
                     shares = byEntry[row.id].orEmpty().map { it.toShare() },
+                    startMs = row.started_at,
+                    endMs = row.ended_at,
                 )
             }
         }

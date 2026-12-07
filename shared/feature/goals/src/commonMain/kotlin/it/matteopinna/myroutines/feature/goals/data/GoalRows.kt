@@ -65,6 +65,7 @@ internal fun toMilestone(
     updatedAt: Long,
     deletedAt: Long?,
     version: Long,
+    afterId: String?,
 ): Milestone =
     Milestone(
         id = id,
@@ -73,6 +74,7 @@ internal fun toMilestone(
         threshold = threshold,
         dueDate = dueDate?.let(LocalDate::parse),
         reachedAt = reachedAt?.let(Instant::fromEpochMilliseconds),
+        afterId = afterId,
     )
 
 @Suppress("LongParameterList", "UNUSED_PARAMETER")

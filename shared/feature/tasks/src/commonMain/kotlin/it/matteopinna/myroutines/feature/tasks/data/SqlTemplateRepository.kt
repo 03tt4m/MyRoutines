@@ -142,7 +142,7 @@ class SqlTemplateRepository(
                     val blueprint = TemplatePayloads.task(payload) ?: unreadableTemplate()
                     val project = (projectId ?: blueprint.projectId)?.takeIf(taskBuilder::projectExists)
                     val today = clock.today(zones.current())
-                    taskBuilder.task(blueprint, project, milestoneId = null, anchor = today)
+                    taskBuilder.task(blueprint, project, milestoneId = null, anchor = today, templateId = templateId)
                 }.unwrapValidation()
         return created.afterReminders()
     }
@@ -154,7 +154,7 @@ class SqlTemplateRepository(
                 .write(dispatchers) {
                     val template = templates.selectById(templateId).executeAsOne()
                     val blueprint = TemplatePayloads.project(template.payload) ?: unreadableTemplate()
-                    projectBuilder.build(blueprint, template.name, name, start)
+                    projectBuilder.build(blueprint, template.name, name, start, templateId)
                 }.unwrapValidation()
         return created.afterReminders()
     }

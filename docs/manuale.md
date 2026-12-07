@@ -115,6 +115,7 @@ L'Inbox raccoglie tutto quello che annoti al volo. Serve a non perdere un'idea s
 - Attività: la voce si sposta subito tra le Attività e si apre l'editor per completarla (data, durata, progetto…).
 - Progetto, Evento, Routine e Obiettivo: si apre il modulo nuovo di quella sezione, con la prima riga come titolo (nome, per i progetti) e il resto nelle note. La voce lascia l'Inbox solo quando premi Salva; se chiudi o cambi sezione senza salvare resta dov'era. Dopo il salvataggio compare un avviso con Annulla, che elimina l'elemento creato e riporta la voce nell'Inbox. Un evento nato dall'Inbox resta nel calendario interno: la scelta di un calendario Google non compare.
 - Quando nel testo c'è un giorno ("oggi", "domani", "dopodomani", "venerdì", "tra 2 settimane", "15/12") o il nome di un progetto aperto, sotto la voce compare una proposta, per esempio "Proposta: Evento domani alle 15:00". Con un giorno e un'ora ("alle 15", "alle 9.45") propone un evento, altrimenti un'attività con giorno pianificato e progetto. Non succede niente finché non la tocchi; il testo della voce non cambia.
+- Applicando la proposta, quello che diventa un campo esce dal titolo: "Chiamare Marco domani al telefono" crea "Chiamare Marco". Il testo che avevi scritto resta nella voce dell'Inbox.
 - Tieni come (Idea, Nota, Link, Riferimento) toglie la voce dall'Inbox e la mette negli Appunti, con Annulla. Il titolo è la prima riga senza la parola iniziale ("idea:", "nota:", "rif."), il resto è il testo; per un link l'indirizzo è il primo http(s):// del testo. La scheda Appunti, in cima all'Inbox, li elenca con un filtro per tipo; toccane uno per cambiare tipo, titolo, testo o indirizzo, il cestino lo elimina (con Annulla) e per i link Apri apre l'indirizzo. Con un indirizzo web o una parola iniziale come "idea:", "nota:", "rif." la proposta è tenerla come quel tipo.
 - Altre proposte, sempre locali e con un tocco: priorità ("urgente", "importante", "subito": alta; "quando puoi", "senza fretta": bassa), durata ("per 30 minuti", "per 2 ore", "per un'ora", "per mezz'ora"), categoria (il suo nome nel testo), tag (#nome di un tag che esiste) e posto ("a casa", "in palestra", "in biblioteca", "all'università", "al computer", "al telefono", "online"). Toccando la proposta l'attività nasce con quei valori.
 - Dopo un'eliminazione compare un avviso con Annulla.
@@ -339,6 +340,8 @@ Nella scheda di un obiettivo:
 - Proposte quando sei indietro: abbassare l'obiettivo, spostare la scadenza, segnarlo come completato, collegare qualcosa. Il valore iniziale e ogni cambio restano nello storico.
 - Tappe: passi intermedi, che si raggiungono da soli a una soglia oppure si spuntano a mano. Negli obiettivi che si ripetono si spuntano a mano.
 - Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse) e Parola: conta ogni attività e ogni sessione del registro con quella parola nel titolo (senza maiuscole), anche quelle future.
+- Puoi collegare anche un Modello: contano le attività create da quel modello (anche dentro un progetto creato da un modello di progetto) e il tempo registrato su di esse. Valgono quelle create da questa versione in poi.
+- Una nuova tappa può avere Si apre dopo: finché la tappa scelta non è raggiunta, questa non si spunta e non risulta raggiunta nemmeno per soglia.
 - Riquadri Ritmo (tempo trascorso contro avanzamento) e Livelli (ogni livello con quello raggiunto), da accendere e riordinare dal pulsante dei riquadri.
 - Obiettivi a rischio e Planner: Quando l'obiettivo è A rischio o Fuori strada, il Planner dà più spazio alle attività aperte collegate; se non ce ne sono e l'obiettivo si misura in tempo, volte o giorni di fila, gli riserva un blocco. Il tempo dei blocchi segnati come fatti conta per l'obiettivo.
 - Sotto-obiettivi (solo negli insiemi): ognuno con il suo stato; toccarlo apre la sua scheda. L'insieme è A rischio se uno dei sotto-obiettivi lo è.
@@ -668,6 +671,16 @@ Solo Windows. L'elenco completo si apre con Ctrl+/.
 
 I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifica viene salvata subito e l'app funziona senza connessione.
 
+### Funzioni, file delle impostazioni e punti
+
+In Impostazioni > Funzioni:
+
+- spegni le aree che non usi (Planner, Progetti, Obiettivi, Calendario, Timer, Routine, Statistiche, Checklist, Luoghi): escono dai menu, i dati restano;
+- accendi Punti e livelli per vedere in Statistiche livello, punti e giorni di fila (10 punti per attività, 15 per routine completata, 5 se in parte, 5 ogni 25 minuti di Focus);
+- Esporta o Importa impostazioni salva e ripristina le tue scelte in un file (senza dati e senza blocco dell'app).
+
+In un progetto, in Panoramica, scegli cosa succede alle sotto-attività quando completi un'attività: se non scegli, vale l'impostazione generale.
+
 ### Privacy
 
 Impostazioni > Privacy riassume dove stanno i dati, i servizi collegati, quanti elementi ci sono e per quanto restano. Da lì si arriva a backup ed esportazione, cestino, blocco dell'app, diagnostica e, su Android, ai permessi di sistema.
@@ -762,7 +775,8 @@ In "Esporta i dati" puoi salvare le tabelle scelte in CSV, Excel o PDF. "Calenda
 Percorso: Impostazioni > Backup e esportazione > Registro delle attività.
 
 - Esporta CSV o Esporta JSON salva le voci con inizio, fine (ora universale), titolo, durata e pausa in millisecondi, esito, note, quantità, unità, qualità ed energia. Conta per e il legame con le attività non vengono esportati.
-- Importa registro legge un CSV (virgola o punto e virgola) o un JSON con quei nomi di colonna. Bastano inizio, fine e titolo. Prima di scrivere vedi quante voci si aggiungono, quante ci sono già (stessi inizio, fine e titolo) e le righe scartate con il motivo. Le voci importate sono sessioni aggiunte a mano; subito dopo puoi annullare l'importazione.
+- Importa registro legge un CSV (virgola o punto e virgola) o un JSON con quei nomi di colonna. Bastano inizio, fine e titolo. Per un CSV con altri nomi, nell'anteprima scegli quale colonna è Titolo, Inizio, Fine, Note e Quantità (date e ore restano nel formato 2026-01-31T09:00:00Z).
+- In Statistiche, Tempo sovrapposto contato una volta evita di sommare due volte i momenti coperti da due attività: li tiene quella iniziata per prima. Spento, si somma tutto. Prima di scrivere vedi quante voci si aggiungono, quante ci sono già (stessi inizio, fine e titolo) e le righe scartate con il motivo. Le voci importate sono sessioni aggiunte a mano; subito dopo puoi annullare l'importazione.
 
 ### Cestino
 
@@ -798,3 +812,17 @@ Percorso: Impostazioni > Diagnostica.
 - Revoca di un dispositivo: blocca l'accesso al cloud di quell'accesso Google, ma chi sa rifare l'accesso con il tuo account rientra; se l'account è compromesso cambia la password Google.
 
 Lo stato aggiornato del progetto è in `docs/STATO.md`.
+
+### Tempo di tragitto
+
+In Luoghi, quando aggiungi uno spostamento fra due luoghi che hanno un indirizzo, puoi far calcolare i minuti (Auto, Bici o A piedi) con Calcola il tempo. Serve una chiave gratuita di openrouteservice:
+
+1. apri account.heigit.org e registrati con la tua email, poi conferma dal messaggio che ricevi (guarda anche lo spam);
+2. entra e copia la chiave API dalla tua pagina;
+3. in MyRoutines apri Luoghi, incolla la chiave in Chiave openrouteservice e tocca Salva la chiave.
+
+La chiave resta su quel dispositivo (va messa su ognuno). Al calcolo vengono inviati solo i due indirizzi.
+
+### Modifiche fatte su due dispositivi
+
+Se prima di sincronizzare cambi cose diverse della stessa attività, progetto, obiettivo, appunto o luogo su due dispositivi (per esempio il titolo sul telefono e la data sul PC), restano entrambe. Se cambi la stessa cosa, vince la modifica più recente e l'altra resta tra i conflitti.

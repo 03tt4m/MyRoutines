@@ -56,6 +56,7 @@ internal class GoalContentWrites(
         title: String,
         threshold: Double?,
         dueDate: LocalDate?,
+        afterId: String?,
     ): Outcome<String> {
         if (title.isBlank()) {
             return Outcome.Failure(
@@ -75,7 +76,8 @@ internal class GoalContentWrites(
             val id = ids.newId()
             val now = now()
             val position = milestones.maxPosition(goalId).executeAsOne() + 1
-            milestones.insert(id, goalId, title.trim(), threshold, dueDate?.toString(), position, now, now)
+            val due = dueDate?.toString()
+            milestones.insert(id, goalId, title.trim(), threshold, due, position, now, now, afterId)
             sync.milestone(id)
             id
         }

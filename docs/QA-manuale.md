@@ -509,3 +509,37 @@ Mai provato su Windows reale.
 - [ ] Aggiungi una variante, togli qualche passo, avviala e cambia variante a metà.
 - [ ] Serie contata da quando finisci con "Crea in anticipo": compaiono le prossime volte.
 - [ ] Dopo la sync, nomi delle varianti e criteri sono uguali su telefono e PC.
+
+## 30. Modelli e tappe condizionali (ADR 0037)
+
+- [ ] Obiettivo collegato a un modello: crea un'attività dal modello, registra tempo e controlla l'avanzamento.
+- [ ] Tappa che si apre dopo un'altra: non si spunta finché la prima non è raggiunta.
+
+## 31. Colonne CSV e sovrapposizioni (ADR 0038)
+
+- [ ] Importa un CSV con colonne chiamate in altro modo, scegliendole nell'anteprima.
+- [ ] Due voci sovrapposte: con l'opzione accesa il totale delle Statistiche scende.
+
+## 32. Funzioni, configurazione e punti (ADR 0039)
+
+- [ ] Spegni un'area e controlla barra, menu e Ctrl+K su telefono e PC.
+- [ ] Esporta le impostazioni, cambiane una, importa il file.
+- [ ] Accendi i punti e confrontali con quello che hai fatto.
+- [ ] In un progetto scegli di completare le sotto-attività e prova.
+
+## 33. Titolo ricavato dall'Inbox (ADR 0040)
+
+- [ ] Scrivi "Chiamare Marco domani al telefono" e applica la proposta: titolo, data e luogo.
+
+## 34. Tempo di tragitto (ADR 0041)
+
+- [ ] Crea la chiave su account.heigit.org e salvala in Luoghi su PC e telefono.
+- [ ] Calcola uno spostamento tra due indirizzi veri in auto e a piedi.
+- [ ] Senza rete il pulsante avvisa e i minuti si scrivono a mano.
+
+## 35. Merge per campo e revoca sui segnali (ADR 0042)
+
+- [ ] Pubblica firebase/database.rules.json e controlla nel simulatore delle regole che un accesso presente in revoked non legga syncSignal.
+- [ ] Senza rete, cambia il titolo sul telefono e la data sul PC: dopo la sync restano entrambi.
+- [ ] Cambia lo stesso titolo su entrambi: vince il più recente e compare il conflitto.
+- [ ] Revoca un dispositivo: la sync degli altri continua a ricevere i segnali.

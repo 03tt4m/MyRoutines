@@ -179,12 +179,16 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 - Decisioni di Matteo del 2026-12-07: le prove con TalkBack e Narrator non servono (unico utente). Tutti i punti rimandati qui sotto vanno fatti, una PR per blocco.
 - Privacy Center (S11): fatto (2026-12-07, Claude). Da decidere con Matteo la cancellazione dei dati nel cloud dall'app; la cifratura locale è scartata per ora.
 - Decisioni di Matteo del 2026-12-01: Duplica con nuove date (S6, fatto il 2026-12-07, Claude), export selettivi ICS, Excel e PDF e ripristino selettivo (S13, fatti il 2026-12-07, Claude, ADR 0031), altre lingue (S7, fatte il 2026-12-07, Claude, ADR 0032), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
-- Spec §6: tutto fatto, suono ambientale compreso il 2026-12-07 (ADR 0035; audio personale e volume fatti il 2026-12-07, Claude, ADR 0033). Spec §12: feature flag, export della configurazione, precedenze per modulo; gamification.
-- Spec §8: tragitto punto-punto, decisione di prodotto aperta (richiede una fonte di routing esterna non disponibile offline).
-- Spec §9 rimandata: collegamenti per modelli (servono attività che ricordino il modello), tappe condizionali.
+- Spec §6: tutto fatto, suono ambientale compreso il 2026-12-07 (ADR 0035; audio personale e volume fatti il 2026-12-07, Claude, ADR 0033). Spec §12: aree disattivabili, file delle impostazioni, precedenza per progetto e punti fatti (2026-12-07, Claude, ADR 0039).
+- Spec §8: tragitto con openrouteservice fatto (2026-12-07, Claude, ADR 0041); Matteo deve creare la sua chiave.
+- Spec §9: collegamenti per modelli e tappe condizionali fatti (2026-12-07, Claude, ADR 0037).
 - Spec §3: occorrenze in anticipo per le serie dal completamento fatte (2026-12-07, Claude). Rimandati: nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).
 - Spec §4: varianti personalizzate e criteri per quantità, risultato o composti fatti (2026-12-07, Claude, ADR 0036).
-- Sync (ADR 0007): merge per campo e cifratura end-to-end da valutare. La revoca vera dei dispositivi è fatta con le regole Firestore (ADR 0026); restano da valutare i segnali del Realtime Database, che non controllano ancora la revoca.
+- Sync: merge per campo e revoca sui segnali fatti (2026-12-07, Claude, ADR 0042); Matteo deve pubblicare `firebase/database.rules.json`. Cifratura end-to-end da valutare.
+
+- Spec §5: scelta delle colonne CSV e sovrapposizioni nelle Statistiche fatte (2026-12-07, Claude, ADR 0038).
+
+- Spec §2: titolo ripulito dalle proposte dell'Inbox fatto (2026-12-07, Claude, ADR 0040).
 
 ## Note tecniche aperte
 

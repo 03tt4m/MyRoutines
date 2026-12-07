@@ -55,7 +55,7 @@ val syncModule =
         single { FirebaseAuth(get(), get(), get(), get()) } bind SessionTokens::class
         single<CloudStore> { FirestoreCloudStore(get(), get()) }
         single<RealtimeSyncSignal> { FirebaseRealtimeSyncSignal(get(named(REALTIME_HTTP)), get(), get(), get()) }
-        single { SyncEngine(get(), get(), get(), get(), get(), get()) }
+        single { SyncEngine(get(), get(), get(), get(), get(), get(), get()) }
         single { DataReset(get(), get(), get(), get(), get(), get()) }
         single {
             SyncCoordinator(

@@ -73,6 +73,12 @@ class FirebaseRealtimeSyncSignal(
         )
     }
 
+    override suspend fun revoke(uid: String, session: Long) {
+        if (!enabled) return
+        val url = "${userUrl(uid)}/revoked/$session.json?auth=${auth.idToken().encodeURLParameter()}"
+        http.jsonCall(HttpMethod.Put, url, "true", ContentType.Application.Json)
+    }
+
     private suspend fun listen(
         uid: String,
         onSignal: suspend (String?) -> Unit,
@@ -129,8 +135,10 @@ class FirebaseRealtimeSyncSignal(
                 ?.content
         }.getOrNull()
 
-    private fun signalUrl(uid: String): String =
-        "${config.realtimeDatabaseUrl.trimEnd('/')}/users/${uid.encodeURLParameter()}/syncSignal.json"
+    private fun userUrl(uid: String): String =
+        "${config.realtimeDatabaseUrl.trimEnd('/')}/users/${uid.encodeURLParameter()}"
+
+    private fun signalUrl(uid: String): String = "${userUrl(uid)}/syncSignal.json"
 
     private companion object {
         const val EVENT_STREAM = "text/event-stream"

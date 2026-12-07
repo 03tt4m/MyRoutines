@@ -128,8 +128,12 @@ class GoalDetailViewModel(
         }
     }
 
-    fun addMilestone(title: String, threshold: Double?, dueDate: LocalDate?) =
-        save { repository.addMilestone(goalId, title, threshold, dueDate) }
+    fun addMilestone(
+        title: String,
+        threshold: Double?,
+        dueDate: LocalDate?,
+        afterId: String? = null,
+    ) = save { repository.addMilestone(goalId, title, threshold, dueDate, afterId) }
 
     fun toggleMilestone(milestone: Milestone) =
         save { repository.setMilestoneReached(milestone.id, milestone.reachedAt == null) }

@@ -3,8 +3,11 @@
     "users": {
       "$uid": {
         "syncSignal": {
-          ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid"
+          ".read": "auth != null && auth.uid === $uid && !root.child('users').child($uid).child('revoked').child(auth.token.auth_time + '').exists()",
+          ".write": "auth != null && auth.uid === $uid && !root.child('users').child($uid).child('revoked').child(auth.token.auth_time + '').exists()"
+        },
+        "revoked": {
+          ".write": "auth != null && auth.uid === $uid && !root.child('users').child($uid).child('revoked').child(auth.token.auth_time + '').exists()"
         }
       }
     }

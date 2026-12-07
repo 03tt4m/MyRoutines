@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.app.features.visibleDestinations
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.capture
@@ -47,7 +48,7 @@ internal fun DesktopShell(
     onShortcuts: () -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
-    val destinations = remember { Destination.entries.filter { it.onDesktop } }
+    val destinations = visibleDestinations().filter { it.onDesktop }
     val sync = LocalWindowsIntegration.current?.sync
     // The key handler is on the whole window: a Box without focus (the old version) never saw the keys,
     // so Ctrl+K, Ctrl+Z and the others did nothing unless a text field happened to be focused.
@@ -125,7 +126,7 @@ private fun MobileBottomBar(current: Destination, onSelect: (Destination) -> Uni
     // Sections outside the bar keep "Menu" highlighted, so the user always sees where they are.
     val selected = if (current.inMobileBar) current else Destination.MENU
     NavigationBar {
-        Destination.entries.filter { it.inMobileBar }.forEach { destination ->
+        visibleDestinations().filter { it.inMobileBar }.forEach { destination ->
             NavigationBarItem(
                 selected = destination == selected,
                 onClick = { onSelect(destination) },

@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.app.di
 
+import it.matteopinna.myroutines.app.features.FeatureFlags
 import it.matteopinna.myroutines.app.privacy.ResetViewModel
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
@@ -17,6 +18,7 @@ import it.matteopinna.myroutines.automation.di.automationModule
 import it.matteopinna.myroutines.core.di.coreModule
 import it.matteopinna.myroutines.core.storage.SharedSettings
 import it.matteopinna.myroutines.database.di.databaseModule
+import it.matteopinna.myroutines.database.export.ConfigExchange
 import it.matteopinna.myroutines.feature.analytics.di.analyticsModule
 import it.matteopinna.myroutines.feature.calendar.di.calendarModule
 import it.matteopinna.myroutines.feature.goals.di.goalsModule
@@ -32,6 +34,12 @@ import org.koin.dsl.module
 
 private val appModule =
     module {
+        single { FeatureFlags(get()) }
+        // The app lock stays out of the file: importing it could lock a device that has no protection.
+        single {
+            val keys = SettingKeys.all.filterNot { it == SettingKeys.lockEnabled || it == SettingKeys.lockDelay }
+            ConfigExchange(get(), keys.mapTo(mutableSetOf()) { it.key })
+        }
         single { SharedSettings(SettingKeys.shared.map { it.key }.toSet()) }
         single { AppearanceSettingsRepository(get()) }
         single { HomeSettingsRepository(get()) }

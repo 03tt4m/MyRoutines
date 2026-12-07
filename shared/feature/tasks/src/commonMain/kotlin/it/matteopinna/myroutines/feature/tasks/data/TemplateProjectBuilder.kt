@@ -17,7 +17,13 @@ internal class TemplateProjectBuilder(
     private val clock: Clock,
     private val tasks: TemplateTaskBuilder,
 ) {
-    fun build(blueprint: ProjectBlueprint, templateName: String?, name: String, start: LocalDate): Built {
+    fun build(
+        blueprint: ProjectBlueprint,
+        templateName: String?,
+        name: String,
+        start: LocalDate,
+        templateId: String? = null,
+    ): Built {
         val now = clock.now().toEpochMilliseconds()
         val projectId = insertProject(blueprint, templateName, name, start, now)
         parts.labels.linkProjectTags(projectId, blueprint.tagIds.toSet(), now)
@@ -33,7 +39,8 @@ internal class TemplateProjectBuilder(
         }
         val built =
             blueprint.tasks.map { item ->
-                tasks.task(item, projectId, item.milestone?.let(milestoneIds::getOrNull), anchor = start)
+                val milestone = item.milestone?.let(milestoneIds::getOrNull)
+                tasks.task(item, projectId, milestone, anchor = start, templateId = templateId)
             }
         return Built(projectId, built.flatMap { it.reminders }, built.flatMap { it.occurrences })
     }

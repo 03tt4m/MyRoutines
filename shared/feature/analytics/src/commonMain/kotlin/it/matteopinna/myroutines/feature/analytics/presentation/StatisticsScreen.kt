@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,6 +35,8 @@ import it.matteopinna.myroutines.feature.analytics.resources.layout_hint
 import it.matteopinna.myroutines.feature.analytics.resources.layout_preset_essential
 import it.matteopinna.myroutines.feature.analytics.resources.layout_preset_full
 import it.matteopinna.myroutines.feature.analytics.resources.layout_title
+import it.matteopinna.myroutines.feature.analytics.resources.overlap_once
+import it.matteopinna.myroutines.feature.analytics.resources.points_line
 import it.matteopinna.myroutines.feature.analytics.resources.section_breakdown
 import it.matteopinna.myroutines.feature.analytics.resources.section_focus
 import it.matteopinna.myroutines.feature.analytics.resources.section_goals
@@ -72,6 +75,14 @@ fun StatisticsScreen(title: String, modifier: Modifier = Modifier) {
             }
             val current = state ?: return@Column
             PeriodBar(current, viewModel)
+            FilterChip(
+                selected = current.countOnce,
+                onClick = { viewModel.setCountOnce(!current.countOnce) },
+                label = { Text(stringResource(Res.string.overlap_once)) },
+            )
+            current.points?.let {
+                Text(stringResource(Res.string.points_line, it.level, it.total, it.toNextLevel, it.days))
+            }
             LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 96.dp)) {
                 if (current.report.isEmpty) {
                     item(key = "empty") { EmptyState(stringResource(Res.string.empty)) }

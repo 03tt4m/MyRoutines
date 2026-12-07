@@ -66,7 +66,7 @@ internal class TaskCompletionFlow(
     /** Reads the parent-completion setting: complete subtasks, leave them, or ask with a dialog. */
     private fun completeWithSetting(task: Task, reason: String?) {
         scope.launch {
-            when (parentCompletion.current()) {
+            when (parentCompletion.current(task.projectId)) {
                 ParentCompletion.COMPLETE -> {
                     completeWithChildren(task, reason)
                 }

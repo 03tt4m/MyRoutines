@@ -70,8 +70,9 @@ internal class SqlGoalRepository(
         title: String,
         threshold: Double?,
         dueDate: LocalDate?,
+        afterId: String?,
     ): Outcome<String> =
-        content.addMilestone(goalId, title, threshold, dueDate)
+        content.addMilestone(goalId, title, threshold, dueDate, afterId)
 
     override suspend fun setMilestoneReached(milestoneId: String, reached: Boolean): Outcome<Unit> =
         content.setMilestoneReached(milestoneId, reached)

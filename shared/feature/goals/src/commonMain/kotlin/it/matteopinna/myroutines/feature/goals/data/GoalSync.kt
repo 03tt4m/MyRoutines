@@ -76,6 +76,7 @@ internal class GoalSync(
                 row.updated_at,
                 row.deleted_at,
                 row.version,
+                row.after_id,
             )
         put("goal_milestone", row.id, row.version, json.encodeToString(payload))
     }
@@ -185,4 +186,5 @@ private data class MilestonePayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val afterId: String? = null,
 )

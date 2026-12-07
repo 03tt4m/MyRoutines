@@ -42,6 +42,7 @@ internal class SyncMerger(
     private val tables = rows.tables
     private val conflicts = SyncConflictWriter(database, rows, ids, clock)
     private val purger = Purger(database, tables)
+    private val bases = SyncBaseStore(database)
 
     /**
      * Applies the rows in one transaction, so a failure changes nothing. Returns what happened;
@@ -65,6 +66,7 @@ internal class SyncMerger(
                 }
                 extras.keep(accepted)
                 tally.count(merge(change, accepted, afterUpgrade), remote)
+                bases.save(accepted)
             }
             applyPurges(tally)
             tally.conflicts += conflicts.removeOrphans()
@@ -102,8 +104,34 @@ internal class SyncMerger(
         val cloudCompletes = afterUpgrade && !pending && sameRevision(remote, localRow)
         // Rows without updated_at are append-only history: the first copy stays.
         if (localRow.updatedAt == null && !cloudCompletes) return MergeResult.UNCHANGED
+        if (pending && change.deviceId != deviceId()) {
+            val base = bases.read(remote.table, remote.id)
+            if (base != null) return mergeFields(change, remote, localRow, base)
+        }
         val remoteWins = cloudCompletes || compare(remote, change.deviceId, localRow) > 0
         return if (remoteWins) takeRemote(remote, localRow, pending) else keepLocal(change, remote, localRow, pending)
+    }
+
+    /** Both sides edited the row: each column goes to who changed it, the usual winner where both did. */
+    private fun mergeFields(
+        change: RemoteChange,
+        remote: SyncRow,
+        local: SyncRow,
+        base: JsonObject,
+    ): MergeResult {
+        val remoteWins = compare(remote, change.deviceId, local) > 0
+        val winner = if (remoteWins) remote else local
+        val loser = if (remoteWins) local else remote
+        val result = FieldMerge.merge(remote.table, base, winner.row, loser.row)
+        val merged = rows.toSyncRow(remote.table, result.row.mapValues { it.value.jsonPrimitive })
+        if (result.overlapped) {
+            val side = if (remoteWins) ConflictSide.LOCAL else ConflictSide.REMOTE
+            conflicts.save(remote.table, remote.id, side, ConflictReason.CONCURRENT_EDIT, loser, winner)
+        }
+        database.syncOutboxQueries.deleteForEntity(remote.table, remote.id)
+        if (!write(merged)) return MergeResult.CONFLICT_KEPT
+        rows.record(merged)
+        return if (result.overlapped) MergeResult.CONFLICT_APPLIED else MergeResult.APPLIED
     }
 
     private fun takeRemote(remote: SyncRow, local: SyncRow, pending: Boolean): MergeResult {

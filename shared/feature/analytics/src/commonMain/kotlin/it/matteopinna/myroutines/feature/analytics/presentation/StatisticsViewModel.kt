@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.layout.SectionLayout
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.analytics.domain.ActivityRecord
+import it.matteopinna.myroutines.feature.analytics.domain.AnalyticsData
 import it.matteopinna.myroutines.feature.analytics.domain.AnalyticsSource
 import it.matteopinna.myroutines.feature.analytics.domain.Breakdown
 import it.matteopinna.myroutines.feature.analytics.domain.DrillPath
@@ -14,8 +15,10 @@ import it.matteopinna.myroutines.feature.analytics.domain.Insight
 import it.matteopinna.myroutines.feature.analytics.domain.InsightPreferences
 import it.matteopinna.myroutines.feature.analytics.domain.InsightSettings
 import it.matteopinna.myroutines.feature.analytics.domain.InsightType
+import it.matteopinna.myroutines.feature.analytics.domain.Overlap
 import it.matteopinna.myroutines.feature.analytics.domain.Period
 import it.matteopinna.myroutines.feature.analytics.domain.PeriodKind
+import it.matteopinna.myroutines.feature.analytics.domain.Points
 import it.matteopinna.myroutines.feature.analytics.domain.Report
 import it.matteopinna.myroutines.feature.analytics.domain.Slice
 import it.matteopinna.myroutines.feature.analytics.domain.Statistics
@@ -27,13 +30,16 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
 private const val STOP_TIMEOUT_MS = 5_000L
+private val FIRST_DAY = LocalDate(2020, 1, 1)
 
 data class StatisticsUiState(
     val period: Period,
@@ -45,6 +51,8 @@ data class StatisticsUiState(
     val insights: List<Insight>,
     val settings: InsightSettings,
     val layout: SectionLayout<StatisticsSection>,
+    val countOnce: Boolean = false,
+    val points: Points? = null,
 ) {
     /** Moving past today would only show empty periods. */
     val canGoForward: Boolean get() = period.end < today
@@ -55,6 +63,7 @@ private data class Computed(
     val today: LocalDate,
     val report: Report,
     val activities: List<ActivityRecord>,
+    val countOnce: Boolean,
 )
 
 /** Statistics (spec §10): one period at a time, compared with the one before, everything computed locally. */
@@ -71,17 +80,37 @@ class StatisticsViewModel(
     private val path = MutableStateFlow(DrillPath())
 
     private val computed =
-        period
-            .flatMapLatest { selected ->
+        combine(period, layoutStore.observeCountOnce()) { selected, once -> selected to once }
+            .flatMapLatest { (selected, once) ->
                 val zone = zones.current()
                 combine(source.observe(selected, zone), source.observe(selected.previous(), zone)) { now, before ->
                     val today = clock.today(zone)
-                    Computed(selected, today, Statistics.report(selected, now, before, today), now.activities)
+                    val current = now.overlapping(once)
+                    val report = Statistics.report(selected, current, before.overlapping(once), today)
+                    Computed(selected, today, report, current.activities, once)
                 }
             }.flowOn(dispatchers.default)
 
+    /** Over everything ever recorded; read only while the points are on. */
+    private val points =
+        layoutStore.observeGamification().flatMapLatest { on ->
+            if (!on) {
+                flowOf(null)
+            } else {
+                val zone = zones.current()
+                val today = clock.today(zone)
+                source.observe(Period.custom(FIRST_DAY, today), zone).map { Points.of(it, today) }
+            }
+        }
+
     val state: StateFlow<StatisticsUiState?> =
-        combine(computed, path, preferences.observe(), layoutStore.observe()) { data, drill, settings, layout ->
+        combine(
+            computed,
+            path,
+            preferences.observe(),
+            layoutStore.observe(),
+            points,
+        ) { data, drill, settings, layout, score ->
             StatisticsUiState(
                 period = data.period,
                 today = data.today,
@@ -92,6 +121,8 @@ class StatisticsViewModel(
                 insights = settings.visible(data.report.insights, data.period),
                 settings = settings,
                 layout = layout,
+                countOnce = data.countOnce,
+                points = score,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
@@ -147,6 +178,10 @@ class StatisticsViewModel(
         viewModelScope.launch { layoutStore.save(layout) }
     }
 
+    fun setCountOnce(value: Boolean) {
+        viewModelScope.launch { layoutStore.setCountOnce(value) }
+    }
+
     fun setInsightsEnabled(enabled: Boolean) {
         viewModelScope.launch { preferences.setEnabled(enabled) }
     }
@@ -162,3 +197,6 @@ class StatisticsViewModel(
         period.value = next
     }
 }
+
+private fun AnalyticsData.overlapping(countOnce: Boolean): AnalyticsData =
+    if (countOnce) copy(activities = Overlap.countedOnce(activities)) else this

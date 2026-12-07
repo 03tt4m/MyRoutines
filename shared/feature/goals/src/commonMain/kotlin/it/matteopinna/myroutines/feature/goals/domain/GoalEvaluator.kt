@@ -147,9 +147,22 @@ object GoalEvaluator {
                 .runningFold(null as Pair<LocalDate, Double>?) { sum, entry ->
                     entry.key to ((sum?.second ?: 0.0) + entry.value)
                 }.filterNotNull()
+        val byId = data.milestones.associateBy { it.id }
+
+        fun ownReached(milestone: Milestone): Boolean {
+            val threshold = milestone.threshold?.takeIf { automatic }
+            return if (threshold != null) value >= threshold else milestone.reachedAt != null
+        }
+
+        // A predecessor that is gone no longer holds anything back; a loop, from two devices, never opens.
+        fun open(milestone: Milestone, seen: Set<String>): Boolean {
+            val before = milestone.afterId?.let(byId::get) ?: return true
+            return before.id !in seen && ownReached(before) && open(before, seen + milestone.id)
+        }
         return data.milestones.map { milestone ->
             val threshold = milestone.threshold?.takeIf { automatic }
-            val reached = if (threshold != null) value >= threshold else milestone.reachedAt != null
+            val unlocked = open(milestone, emptySet())
+            val reached = unlocked && ownReached(milestone)
             val reachedOn =
                 when {
                     !reached -> null
@@ -161,6 +174,11 @@ object GoalEvaluator {
                 reached = reached,
                 reachedOn = reachedOn,
                 overdue = !reached && milestone.dueDate != null && milestone.dueDate < today,
+                waitingFor =
+                    milestone.afterId
+                        ?.let(byId::get)
+                        ?.title
+                        .takeUnless { unlocked },
             )
         }
     }

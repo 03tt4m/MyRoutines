@@ -1,0 +1,31 @@
+package it.matteopinna.myroutines.core.travel
+
+enum class TravelMode { CAR, BIKE, FOOT }
+
+sealed interface TravelResult {
+    data class Found(
+        val minutes: Int,
+        /** What the service understood the two addresses to be, to check before saving. */
+        val from: String,
+        val to: String,
+    ) : TravelResult
+
+    data object NoKey : TravelResult
+
+    /** The service refused the key, or its daily quota is used up. */
+    data object Refused : TravelResult
+
+    data object AddressNotFound : TravelResult
+
+    data object Unavailable : TravelResult
+}
+
+/** How long it takes to get from an address to another, asked to an outside service (ADR 0041). */
+interface TravelTimes {
+    fun hasKey(): Boolean
+
+    /** A blank key removes it. It stays on this device. */
+    fun setKey(key: String)
+
+    suspend fun between(from: String, to: String, mode: TravelMode): TravelResult
+}

@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.app.features.visibleDestinations
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.app_name
@@ -101,7 +102,7 @@ internal fun Sidebar(
                 Text(stringResource(Res.string.search_shortcut), color = colors.onSurfaceVariant)
             }
         }
-        Destination.entries.filter { it.onDesktop }.groupBy { it.group }.forEach { (group, destinations) ->
+        visibleDestinations().filter { it.onDesktop }.groupBy { it.group }.forEach { (group, destinations) ->
             if (!compact) {
                 Text(
                     text = stringResource(group.label),

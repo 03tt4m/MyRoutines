@@ -710,5 +710,20 @@
     <string name="duplicate_confirm">Duplicate</string>
     <string name="duplicate_done">Copy created</string>
     <string name="duplicate_task_hint">A new task to do is created. Its earliest date falls on the chosen day and the others move with it.</string>
+    <string name="parent_completion_general">As in settings</string>
+    <string name="parent_completion_project">When you complete a task with subtasks, in this project</string>
+    <string name="travel_car">Car</string>
+    <string name="travel_bike">Bike</string>
+    <string name="travel_foot">On foot</string>
+    <string name="travel_calculate">Calculate the time</string>
+    <string name="travel_address_missing">Both places need an address to calculate the time.</string>
+    <string name="travel_found">%1$d minutes, from %2$s to %3$s. Check and add.</string>
+    <string name="travel_not_found">One of the two addresses was not found.</string>
+    <string name="travel_refused">The key was refused, or today\'s requests are used up.</string>
+    <string name="travel_unavailable">Service unreachable: try later or type the minutes.</string>
+    <string name="travel_key">openrouteservice key</string>
+    <string name="travel_key_hint">Calculating times needs a free key: sign up at account.heigit.org, copy the key and paste it here. It stays on this device; only the two addresses are sent.</string>
+    <string name="travel_key_save">Save the key</string>
+    <string name="travel_key_remove">Remove the key</string>
 </resources>
 

@@ -330,4 +330,24 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="ambient_rain">Rain</string>
     <string name="ambient_volume">Ambient volume: %1$d%%</string>
     <string name="ambient_hint">It stops during breaks and when the timer ends.</string>
+    <string name="ledger_column">%1$s: %2$s</string>
+    <string name="ledger_column_title">Title</string>
+    <string name="ledger_column_start">Start</string>
+    <string name="ledger_column_end">End</string>
+    <string name="ledger_column_notes">Notes</string>
+    <string name="ledger_column_quantity">Quantity</string>
+    <string name="ledger_column_none">no column</string>
+    <string name="settings_features">Features</string>
+    <string name="settings_group_features">Active areas, points and the settings file</string>
+    <string name="settings_features_keywords">features areas enable disable points levels gamification configuration export import</string>
+    <string name="features_hint">An area switched off leaves the menus; its data stays.</string>
+    <string name="features_gamification">Points and levels</string>
+    <string name="config_title">Settings file</string>
+    <string name="config_hint">Save the settings to a file, or load them from one. The app lock is not included.</string>
+    <string name="config_export">Export settings</string>
+    <string name="config_import">Import settings</string>
+    <string name="config_unreadable">The file is not a MyRoutines configuration.</string>
+    <string name="config_preview">Settings to apply: %1$d</string>
+    <string name="config_apply">Apply</string>
+    <string name="config_close">Cancel</string>
 </resources>

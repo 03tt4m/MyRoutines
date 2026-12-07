@@ -11,7 +11,9 @@ CREATE TABLE goal_milestone (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    -- The milestone that has to be reached first (ADR 0037).
+    after_id TEXT
 );
 
 CREATE INDEX goal_milestone_goal ON goal_milestone(goal_id, deleted_at);
@@ -23,8 +25,8 @@ selectById:
 SELECT * FROM goal_milestone WHERE id = ?;
 
 insert:
-INSERT INTO goal_milestone(id, goal_id, title, threshold, due_date, position, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO goal_milestone(id, goal_id, title, threshold, due_date, position, created_at, updated_at, after_id)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 setReached:
 UPDATE goal_milestone SET reached_at = :reachedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

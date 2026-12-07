@@ -71,9 +71,10 @@ internal fun GoalDetailDialog(
                 goal = goal,
                 today = today,
                 onDismiss = onDismiss,
-                onConfirm = { title, threshold, due ->
+                others = status.milestones.map { it.milestone },
+                onConfirm = { title, threshold, due, after ->
                     onDismiss()
-                    viewModel.addMilestone(title, threshold, due)
+                    viewModel.addMilestone(title, threshold, due, after)
                 },
             )
         }

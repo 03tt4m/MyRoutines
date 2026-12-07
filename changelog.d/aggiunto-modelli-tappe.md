@@ -1,0 +1,1 @@
+- Obiettivi: puoi collegare un modello (contano le attività create da quel modello) e creare tappe che si aprono solo dopo un'altra.

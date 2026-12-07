@@ -2,9 +2,12 @@ package it.matteopinna.myroutines.feature.goals.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,6 +23,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.Goal
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.domain.GoalPeriod
+import it.matteopinna.myroutines.feature.goals.domain.Milestone
 import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.add
 import it.matteopinna.myroutines.feature.goals.resources.cancel
@@ -37,6 +41,7 @@ import it.matteopinna.myroutines.feature.goals.resources.entry_day
 import it.matteopinna.myroutines.feature.goals.resources.entry_measure_hint
 import it.matteopinna.myroutines.feature.goals.resources.entry_negative_hint
 import it.matteopinna.myroutines.feature.goals.resources.entry_note
+import it.matteopinna.myroutines.feature.goals.resources.milestone_after
 import it.matteopinna.myroutines.feature.goals.resources.milestone_due
 import it.matteopinna.myroutines.feature.goals.resources.milestone_new
 import it.matteopinna.myroutines.feature.goals.resources.milestone_threshold
@@ -51,8 +56,10 @@ internal fun MilestoneDialog(
     goal: Goal,
     today: LocalDate,
     onDismiss: () -> Unit,
-    onConfirm: (String, Double?, LocalDate?) -> Unit,
+    others: List<Milestone>,
+    onConfirm: (String, Double?, LocalDate?, String?) -> Unit,
 ) {
+    var after by remember { mutableStateOf<String?>(null) }
     var title by remember { mutableStateOf("") }
     var threshold by remember { mutableStateOf("") }
     var due by remember { mutableStateOf<LocalDate?>(null) }
@@ -93,6 +100,7 @@ internal fun MilestoneDialog(
                             it
                     },
                 )
+                AfterPicker(others, after) { after = it }
             }
         },
         confirmButton = {
@@ -109,12 +117,33 @@ internal fun MilestoneDialog(
                                 it
                             }
                         }
-                    onConfirm(title, value?.takeIf { automatic && it > 0 }, due)
+                    onConfirm(title, value?.takeIf { automatic && it > 0 }, due, after)
                 },
             ) { Text(stringResource(Res.string.add)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
+}
+
+/** "Opens after": the milestone to reach first, if any. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AfterPicker(
+    others: List<Milestone>,
+    selected: String?,
+    onSelected: (String?) -> Unit,
+) {
+    if (others.isEmpty()) return
+    Hint(stringResource(Res.string.milestone_after))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        others.forEach { milestone ->
+            FilterChip(
+                selected = milestone.id == selected,
+                onClick = { onSelected(milestone.id.takeIf { it != selected }) },
+                label = { Text(milestone.title) },
+            )
+        }
+    }
 }
 
 /** Progress by hand or a correction: time in minutes, the rest in the goal's measure. */

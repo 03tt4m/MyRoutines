@@ -76,7 +76,8 @@ internal fun MilestonesSection(
         val milestone = item.milestone
         val automatic = milestone.threshold != null && goal.period == GoalPeriod.NONE
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Checkbox(checked = item.reached, onCheckedChange = if (automatic) null else { _ -> onToggle(item) })
+            val fixed = automatic || item.waitingFor != null
+            Checkbox(checked = item.reached, onCheckedChange = if (fixed) null else { _ -> onToggle(item) })
             Column(Modifier.weight(1f)) {
                 Text(
                     milestone.title,

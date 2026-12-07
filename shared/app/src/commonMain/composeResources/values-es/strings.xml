@@ -330,4 +330,24 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="ambient_rain">Lluvia</string>
     <string name="ambient_volume">Volumen ambiental: %1$d%%</string>
     <string name="ambient_hint">Se detiene en las pausas y cuando termina el temporizador.</string>
+    <string name="ledger_column">%1$s: %2$s</string>
+    <string name="ledger_column_title">Título</string>
+    <string name="ledger_column_start">Inicio</string>
+    <string name="ledger_column_end">Fin</string>
+    <string name="ledger_column_notes">Notas</string>
+    <string name="ledger_column_quantity">Cantidad</string>
+    <string name="ledger_column_none">ninguna columna</string>
+    <string name="settings_features">Funciones</string>
+    <string name="settings_group_features">Áreas activas, puntos y archivo de ajustes</string>
+    <string name="settings_features_keywords">funciones áreas activar desactivar puntos niveles gamificación configuración exportar importar</string>
+    <string name="features_hint">Un área apagada desaparece de los menús; los datos se quedan.</string>
+    <string name="features_gamification">Puntos y niveles</string>
+    <string name="config_title">Archivo de ajustes</string>
+    <string name="config_hint">Guarda los ajustes en un archivo o cárgalos desde uno. El bloqueo de la app no está incluido.</string>
+    <string name="config_export">Exportar ajustes</string>
+    <string name="config_import">Importar ajustes</string>
+    <string name="config_unreadable">El archivo no es una configuración de MyRoutines.</string>
+    <string name="config_preview">Ajustes que aplicar: %1$d</string>
+    <string name="config_apply">Aplicar</string>
+    <string name="config_close">Cancelar</string>
 </resources>

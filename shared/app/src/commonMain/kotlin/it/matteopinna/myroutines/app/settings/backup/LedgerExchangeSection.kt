@@ -73,15 +73,22 @@ internal fun LedgerExchangeSection() {
             }
         }
     }
-    state.preview?.let { ImportDialog(it, onDismiss = viewModel::cancel, onApply = viewModel::apply) }
+    state.preview?.let {
+        ImportDialog(it, onMap = viewModel::map, onDismiss = viewModel::cancel, onApply = viewModel::apply)
+    }
 }
 
 @Composable
-private fun ImportDialog(preview: ImportPreview, onDismiss: () -> Unit, onApply: () -> Unit) {
+private fun ImportDialog(
+    preview: ImportPreview,
+    onMap: (String, String) -> Unit,
+    onDismiss: () -> Unit,
+    onApply: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.ledger_preview_title)) },
-        text = { PreviewText(preview) },
+        text = { PreviewText(preview, onMap) },
         confirmButton = {
             TextButton(onClick = onApply, enabled = preview.toCreate.isNotEmpty()) {
                 Text(stringResource(Res.string.ledger_apply))
@@ -92,11 +99,12 @@ private fun ImportDialog(preview: ImportPreview, onDismiss: () -> Unit, onApply:
 }
 
 @Composable
-private fun PreviewText(preview: ImportPreview) {
+private fun PreviewText(preview: ImportPreview, onMap: (String, String) -> Unit) {
     Column(
         Modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
+        ColumnChoices(preview, onMap)
         Text(stringResource(Res.string.ledger_preview_new, preview.toCreate.size))
         Text(stringResource(Res.string.ledger_preview_duplicates, preview.duplicates))
         Text(stringResource(Res.string.ledger_preview_rejected, preview.rejected.size))
