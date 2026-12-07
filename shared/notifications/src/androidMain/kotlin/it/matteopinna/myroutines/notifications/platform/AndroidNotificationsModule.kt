@@ -7,6 +7,7 @@ import org.koin.dsl.module
 
 fun androidNotificationsModule(config: AndroidNotificationsConfig) =
     module {
+        single { TimerDoNotDisturb(get()) }
         single<NotificationPoster> { AndroidNotificationPoster(get(), config, get(), get()) }
         single { LockScreenPrivacy { get<AppLockRepository>().current().enabled } }
     }

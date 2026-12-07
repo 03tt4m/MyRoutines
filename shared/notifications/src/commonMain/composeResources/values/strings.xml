@@ -83,5 +83,12 @@
     <string name="repeat_escalate">L\'ultima suona anche nelle ore di silenzio</string>
     <string name="repeat_summary">si ripete ogni %1$d min, %2$d volte al massimo</string>
     <string name="hidden_notification">Hai un avviso. Sblocca per leggerlo.</string>
+    <string name="system_title">Sistema</string>
+    <string name="battery_free">La batteria non limita MyRoutines.</string>
+    <string name="battery_limited">Android può rimandare promemoria e sincronizzazione per risparmiare batteria. Nell\'elenco scegli Tutte le app, poi MyRoutines e Non ottimizzare. Su alcuni telefoni conta anche Impostazioni > App > MyRoutines > Batteria.</string>
+    <string name="battery_open">Apri le impostazioni della batteria</string>
+    <string name="dnd_switch">Non disturbare mentre il timer è in corso</string>
+    <string name="dnd_hint">Durante le pause torna tutto come prima.</string>
+    <string name="dnd_grant">Consenti l\'accesso a Non disturbare</string>
 </resources>
 

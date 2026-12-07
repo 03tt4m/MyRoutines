@@ -83,5 +83,12 @@
     <string name="repeat_escalate">The last one plays a sound even during quiet hours</string>
     <string name="repeat_summary">repeats every %1$d min, %2$d times at most</string>
     <string name="hidden_notification">You have an alert. Unlock to read it.</string>
+    <string name="system_title">System</string>
+    <string name="battery_free">The battery does not restrict MyRoutines.</string>
+    <string name="battery_limited">Android may delay reminders and sync to save battery. In the list pick All apps, then MyRoutines and Don\'t optimize. On some phones Settings > Apps > MyRoutines > Battery matters too.</string>
+    <string name="battery_open">Open battery settings</string>
+    <string name="dnd_switch">Do Not Disturb while the timer runs</string>
+    <string name="dnd_hint">During breaks everything goes back to normal.</string>
+    <string name="dnd_grant">Allow Do Not Disturb access</string>
 </resources>
 

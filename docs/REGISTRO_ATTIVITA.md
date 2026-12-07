@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-07 19:10 (Europe/Rome), Claude:** Android, riquadro Sistema in Promemoria e notifiche (restrizioni della batteria, Non disturbare durante il timer, permesso `ACCESS_NOTIFICATION_POLICY`). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §40.
 - **2026-12-07 18:50 (Europe/Rome), Claude:** contatore delle notifiche non lette, avviso per le modifiche ferme su un calendario non più modificabile, testi rimasti in italiano. Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §39.
 - **2026-12-07 18:00 (Europe/Rome), Claude:** verifica di spec e codice prima dei test. Riallineati manuale (sezioni fuori posto e limiti superati), mappa di implementazione, PIANO (migrazione, versioni dei payload, lacune), STATO, QA; ADR 0022-0024 e 0036-0043 segnati accettati perché uniti. Controlli: `git diff --check` e `desktopTest` di `shared/app`. Il manuale non è stato riletto riga per riga.
 - **2026-12-07 17:45 (Europe/Rome), Claude:** corretti tre difetti trovati rileggendo il codice: l'avviso di sessione Google scaduta restava coperto dal resto dell'app; Non presente non liberava il tempo dell'evento; testi solo in italiano in Partecipi, nella conferma delle automazioni e negli errori di accesso. Divisi `DesktopGoogleSignIn.kt` e `AutomationEngine.kt`. Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §38.

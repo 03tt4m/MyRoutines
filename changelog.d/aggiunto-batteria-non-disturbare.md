@@ -1,0 +1,1 @@
+- Android: in Impostazioni > Promemoria e notifiche vedi se la batteria limita l'app, con la guida per toglierlo, e puoi attivare Non disturbare mentre il timer è in corso.

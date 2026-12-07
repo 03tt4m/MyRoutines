@@ -538,6 +538,8 @@ Le impostazioni dei promemoria sono in Impostazioni > Promemoria e notifiche (ve
 
 Il numero di notifiche non lette si vede accanto a Notifiche (sul telefono anche sulla voce Menu).
 
+Solo Android: in Impostazioni > Promemoria e notifiche, il riquadro Sistema dice se la batteria limita l'app e apre le impostazioni per toglierlo. Da lì puoi anche attivare Non disturbare mentre il timer è in corso (serve consentire l'accesso); durante le pause si spegne.
+
 ### 5.2 Impostazioni
 
 Percorso: Strumenti > Impostazioni.
@@ -833,7 +835,6 @@ Percorso: Impostazioni > Diagnostica.
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
 - Modelli: cambiare un modello di attività o di progetto non aggiorna ciò che è già stato creato.
 - Planner: propone il piano a mano o ogni mattina, ma non ha livelli di automazione che applichino le modifiche da soli.
-- Android: l'app non controlla le restrizioni della batteria e non ti guida a toglierle; non c'è l'integrazione con Non disturbare.
 - Integrazioni con GitHub, Notion e Health Connect: non ci sono.
 - Timer su più dispositivi: l'altro dispositivo si aggiorna subito solo con l'app aperta; altrimenti alla sincronizzazione successiva.
 - Revoca di un dispositivo: blocca l'accesso al cloud di quell'accesso Google, ma chi sa rifare l'accesso con il tuo account rientra; se l'account è compromesso cambia la password Google.

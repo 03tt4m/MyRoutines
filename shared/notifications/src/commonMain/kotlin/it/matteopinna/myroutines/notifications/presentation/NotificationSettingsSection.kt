@@ -66,6 +66,7 @@ fun NotificationSettingsSection(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         QuietHoursCard(periods, viewModel, onEdit = { editing = it })
+        SystemRestrictionsCard()
     }
 
     NotificationDialogs(
