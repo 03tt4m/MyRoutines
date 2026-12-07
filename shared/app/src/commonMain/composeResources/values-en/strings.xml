@@ -294,7 +294,7 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="privacy_retention_title">How long it is kept</string>
     <string name="privacy_retention_text">Trash: %1$d days, then deleted for good. Automatic copies: the latest 7 and one per week for the 4 weeks before. Copies and files you export stay where you save them until you delete them.</string>
     <string name="privacy_remove_title">Removing everything</string>
-    <string name="privacy_remove_text">Disconnecting an account leaves the data on this device and in the cloud. Local data is removed by uninstalling the app on Android or deleting the data folder on Windows. Deleting cloud data cannot be done from the app yet.</string>
+    <string name="privacy_remove_text">Disconnecting an account leaves the data on this device and in the cloud. Local data is removed by uninstalling the app on Android or deleting the data folder on Windows. Below you can delete the cloud data or erase this device.</string>
     <string name="privacy_permissions">Permissions in system settings</string>
     <string name="settings_timer_sound">Timer audio</string>
     <string name="settings_group_timer_sound">Alert sound and volume on this device</string>
@@ -306,4 +306,21 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="timer_sound_remove">Remove the file</string>
     <string name="timer_sound_try">Try it</string>
     <string name="timer_sound_rejected">This file cannot be used. It must be under 5 MB and a readable audio format (WAV or AIFF on Windows).</string>
+    <string name="reset_title">Delete and start over</string>
+    <string name="reset_cloud">Delete the data in the cloud</string>
+    <string name="reset_device">Erase this device</string>
+    <string name="reset_hint">A copy is saved in the app first. Google Calendar, Google Tasks and the backups on Drive are not touched. To delete in the cloud you must be signed in.</string>
+    <string name="reset_start">Delete...</string>
+    <string name="reset_confirm_title">Do you really want to delete?</string>
+    <string name="reset_confirm_cloud">In the cloud: all synced data and the device list. The other devices disconnect and keep their data.</string>
+    <string name="reset_confirm_device">On this device: tasks, calendar, routines, goals, log and shared settings. Google Calendar and Google Tasks are only disconnected.</string>
+    <string name="reset_continue">Continue</string>
+    <string name="reset_type_title">Last confirmation</string>
+    <string name="reset_type_hint">Type %1$s to confirm. It can only be undone by restoring the backup.</string>
+    <string name="reset_word">DELETE</string>
+    <string name="reset_final">Delete now</string>
+    <string name="reset_running">Deleting...</string>
+    <string name="reset_done">Done. The previous copy is under Backup.</string>
+    <string name="reset_backup_failed">The copy could not be saved, so nothing was deleted.</string>
+    <string name="reset_cloud_failed">The cloud deletion did not finish. This device was not touched: check the network and try again.</string>
 </resources>

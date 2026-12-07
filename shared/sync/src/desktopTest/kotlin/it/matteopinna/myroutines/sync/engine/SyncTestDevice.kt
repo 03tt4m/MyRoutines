@@ -79,6 +79,11 @@ class FakeCloud : CloudStore {
         )
     }
 
+    override suspend fun delete(uid: String, token: String, rows: List<SyncRow>) {
+        check(token)
+        rows.forEach { documents.remove("${it.table}~${it.id}") }
+    }
+
     override suspend fun registerDevice(uid: String, token: String, device: CloudDevice) {
         check(token)
         devices[device.id] = device

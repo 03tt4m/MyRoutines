@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.app.di
 
+import it.matteopinna.myroutines.app.privacy.ResetViewModel
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
 import it.matteopinna.myroutines.app.settings.HomeSettingsRepository
@@ -42,6 +43,7 @@ private val appModule =
         viewModelOf(::LedgerExchangeViewModel)
         viewModelOf(::DiagnosticsViewModel)
         viewModelOf(::TrashViewModel)
+        viewModelOf(::ResetViewModel)
         viewModelOf(::InboxConversionViewModel)
     }
 

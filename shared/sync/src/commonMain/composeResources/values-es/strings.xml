@@ -199,4 +199,5 @@
     <string name="tasks_clash_keep">Dejar como está</string>
     <string name="tasks_disconnect_title">¿Desconectar Google Tasks?</string>
     <string name="tasks_disconnect_text">La app pierde el acceso. Las tareas se quedan en la app y en Google, y las elecciones sobre las listas se conservan.</string>
+    <string name="sync_problem_reset">Los datos de la nube se borraron desde otro dispositivo, así que este se ha desconectado. Sus datos siguen aquí: si vuelves a iniciar sesión regresan a la nube. Para empezar de cero también aquí usa Ajustes, Privacidad.</string>
 </resources>

@@ -108,9 +108,14 @@ private fun TasksStatusLines(status: TasksStatus) {
     status.lastReport?.takeIf { it.active }?.let { Hint(stringResource(Res.string.tasks_report, it.sent, it.received)) }
     when (status.problem) {
         SyncProblem.OFFLINE -> Problem(stringResource(Res.string.sync_problem_offline))
+
         SyncProblem.SIGNED_OUT -> Problem(stringResource(Res.string.tasks_expired))
+
         SyncProblem.SERVER, SyncProblem.QUOTA -> Problem(stringResource(Res.string.sync_problem_server))
+
         SyncProblem.LOCAL -> Problem(stringResource(Res.string.sync_problem_local))
-        null -> Unit
+
+        // Only the cloud sync can be reset.
+        SyncProblem.CLOUD_RESET, null -> Unit
     }
 }

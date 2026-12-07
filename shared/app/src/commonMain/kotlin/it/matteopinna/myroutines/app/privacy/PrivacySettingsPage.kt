@@ -43,6 +43,7 @@ internal class PrivacySettingsPage : SettingsPage {
             StoredContentCard()
             ActionsCard()
             RetentionCard()
+            ResetCard()
         }
     }
 }

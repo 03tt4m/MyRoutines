@@ -199,4 +199,5 @@
     <string name="tasks_clash_keep">Lascia com'è</string>
     <string name="tasks_disconnect_title">Scollegare Google Tasks?</string>
     <string name="tasks_disconnect_text">L'app perde l'accesso. Le attività restano nell'app e su Google, e le scelte sulle liste vengono conservate.</string>
+    <string name="sync_problem_reset">I dati nel cloud sono stati cancellati da un altro dispositivo, quindi questo è stato scollegato. I suoi dati sono ancora qui: se accedi di nuovo tornano nel cloud. Per ripartire da zero anche qui usa Impostazioni, Privacy.</string>
 </resources>

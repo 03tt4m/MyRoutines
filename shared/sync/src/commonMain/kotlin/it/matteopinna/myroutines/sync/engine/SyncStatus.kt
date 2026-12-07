@@ -2,7 +2,7 @@ package it.matteopinna.myroutines.sync.engine
 
 import it.matteopinna.myroutines.sync.auth.Account
 
-enum class SyncProblem { OFFLINE, QUOTA, SIGNED_OUT, SERVER, LOCAL }
+enum class SyncProblem { OFFLINE, QUOTA, SIGNED_OUT, SERVER, LOCAL, CLOUD_RESET }
 
 data class SyncStatus(
     val configured: Boolean,

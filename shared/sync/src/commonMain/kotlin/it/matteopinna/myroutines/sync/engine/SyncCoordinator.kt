@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Clock
 
 /** When to sync (spec §17): at start, after local changes, periodically and on demand, backing off on failures. */
@@ -83,28 +82,23 @@ class SyncCoordinator(
     }
 
     /** Ends the session here. Local data stays; the next sign-in merges it with the cloud. */
-    suspend fun signOut(): Boolean =
-        mutex.withLock {
-            val deviceRemoved = auth.account.value == null || removeThisDevice()
-            if (!deviceRemoved) logger.warn(TAG, "Device directory cleanup did not finish before sign out")
-            auth.signOut()
-            rows.forget()
-            _status.update { SyncStatus(configured = config.isComplete) }
-            deviceRemoved
-        }
+    suspend fun signOut(): Boolean = mutex.withLock { endSession() }
 
-    private suspend fun removeThisDevice(): Boolean =
-        try {
-            withTimeoutOrNull(DEVICE_DIRECTORY_CLEANUP_TIMEOUT_MS) {
-                engine.removeDevice(rows.deviceId())
-                true
-            } == true
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            logger.warn(TAG, "Could not remove this device from the cloud list: ${error.message}")
-            false
+    /** Deletes this account's data in the cloud, then ends the session here (ADR 0034). */
+    suspend fun deleteCloudData() {
+        mutex.withLock {
+            engine.deleteCloudData()
+            endSession()
         }
+    }
+
+    private suspend fun endSession(): Boolean {
+        val deviceRemoved = auth.account.value == null || engine.removeOwnDevice(rows.deviceId(), logger)
+        auth.signOut()
+        rows.forget()
+        _status.update { SyncStatus(configured = config.isComplete) }
+        return deviceRemoved
+    }
 
     suspend fun devices(): List<CloudDevice> = engine.devices()
 
@@ -167,11 +161,12 @@ class SyncCoordinator(
 
     private suspend fun fail(error: Exception): SyncProblem {
         val problem = syncProblemOf(error)
-        if (error is CloudException.AccessDenied) {
-            // This session was revoked from another device: end it here as if it had expired. Local data stays.
+        if (error is CloudException.AccessDenied || error is CloudException.WasReset) {
+            // Revoked, or the cloud was emptied, from another device: end the session here. Local data stays.
             auth.signOut()
             rows.forget()
-            _status.update { SyncStatus(configured = config.isComplete, problem = SyncProblem.SIGNED_OUT) }
+            val shown = if (error is CloudException.WasReset) problem else SyncProblem.SIGNED_OUT
+            _status.update { SyncStatus(configured = config.isComplete, problem = shown) }
             return problem
         }
         val pausedUntil = if (problem == SyncProblem.QUOTA) nextQuotaReset(clock) else null
@@ -192,6 +187,5 @@ class SyncCoordinator(
 
     private companion object {
         const val TAG = "Sync"
-        const val DEVICE_DIRECTORY_CLEANUP_TIMEOUT_MS = 5_000L
     }
 }

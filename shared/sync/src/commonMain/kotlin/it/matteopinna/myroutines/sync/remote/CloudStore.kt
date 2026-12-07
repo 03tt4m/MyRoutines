@@ -30,6 +30,9 @@ interface CloudStore {
     /** Rows changed after [after], oldest first. [CloudPage.next] is null when nothing was returned. */
     suspend fun pull(uid: String, token: String, after: CloudCursor?, limit: Int): CloudPage
 
+    /** Removes the documents of [rows] from the cloud for good. */
+    suspend fun delete(uid: String, token: String, rows: List<SyncRow>)
+
     suspend fun registerDevice(uid: String, token: String, device: CloudDevice)
 
     suspend fun devices(uid: String, token: String): List<CloudDevice>

@@ -667,6 +667,10 @@ I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifi
 
 Impostazioni > Privacy riassume dove stanno i dati, i servizi collegati, quanti elementi ci sono e per quanto restano. Da lì si arriva a backup ed esportazione, cestino, blocco dell'app, diagnostica e, su Android, ai permessi di sistema.
 
+### Cancellare e ricominciare
+
+In Impostazioni > Privacy puoi cancellare i dati nel cloud, azzerare il dispositivo o entrambe le cose. Servono due conferme, e prima viene salvata una copia nell'app. Google Calendar, Google Tasks e i backup su Drive non vengono toccati. Gli altri dispositivi si scollegano e tengono i loro dati: aggiornali tutti prima di cancellare.
+
 ### Lingua
 
 L'app è in italiano, inglese e spagnolo e segue la lingua del sistema. In Impostazioni > Aspetto puoi sceglierne un'altra per quel dispositivo: sul telefono vale subito, sul PC dopo aver chiuso e riaperto MyRoutines. Le date scritte a parole nell'Inbox si riconoscono solo in italiano.
@@ -779,7 +783,6 @@ Percorso: Impostazioni > Diagnostica.
 - Google Tasks: cambiare il padre di un'attività già su Google o spostarla di lista non si riporta su Google.
 - Intelligenza artificiale: il Planner funziona solo con le sue regole, senza assistente.
 - Timer: manca il suono ambientale; l'audio personale vale per il dispositivo, non per singolo preset.
-- Dati nel cloud: non si cancellano dall'app.
 - Lingue: le date scritte a parole nell'Inbox si riconoscono solo in italiano.
 - Luoghi e spostamenti non entrano ancora nel calcolo del Planner.
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.

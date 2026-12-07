@@ -16,9 +16,14 @@ class CalendarWorker(
     KoinComponent {
     override suspend fun doWork(): Result =
         when (get<CalendarCoordinator>().syncOnce()) {
-            SyncProblem.OFFLINE, SyncProblem.SERVER -> Result.retry()
+            SyncProblem.OFFLINE, SyncProblem.SERVER -> {
+                Result.retry()
+            }
 
             // Consent to give again waits for the user; quota and local errors would repeat themselves.
-            null, SyncProblem.QUOTA, SyncProblem.SIGNED_OUT, SyncProblem.LOCAL -> Result.success()
+            null, SyncProblem.QUOTA, SyncProblem.SIGNED_OUT, SyncProblem.LOCAL, SyncProblem.CLOUD_RESET -> {
+                Result
+                    .success()
+            }
         }
 }

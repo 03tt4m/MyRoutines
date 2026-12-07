@@ -399,7 +399,6 @@ Mai provato su Windows reale.
 ## 14. Scorciatoie da tastiera W (§9) e accessibilità (step 19)
 
 - [ ] Ctrl+N, Ctrl+K, Ctrl+1..9, Ctrl+Z, Ctrl+/, Ctrl+A, Canc, Esc, Alt+frecce.
-- [ ] TalkBack (A) e Narrator (W) su schermate principali.
 - [ ] Dopo l'ADR 0028: le righe che si toccano sono annunciate come pulsanti, i passi delle routine come caselle, i colori delle etichette come "Colore N"; l'ordine di lettura ha senso (A e W); le righe di testo diventate alte almeno 48 dp (modelli, etichette, dipendenze, sotto-progetti, registro) non hanno il testo fuori posto.
 - [ ] Riduci movimento attivo: niente animazioni di scorrimento.
 - [ ] Contrasto tema chiaro/scuro/AMOLED a vista.
@@ -491,3 +490,10 @@ Mai provato su Windows reale.
 - [ ] Android: a volume 100% e senza file gli avvisi sono come prima.
 - [ ] Windows: scegli un WAV, premi Prova, cambia volume; un MP3 viene rifiutato con il messaggio.
 - [ ] Intervalli brevi con un file lungo: ogni cambio di fase avvisa.
+
+## 27. Cancellare i dati (ADR 0034)
+
+- [ ] Con un account di prova e due dispositivi aggiornati: cancella nel cloud dal PC; il telefono si scollega con l'avviso e tiene i suoi dati.
+- [ ] Azzera il dispositivo: le liste sono vuote, tema e lingua restano, il backup di prima si ripristina.
+- [ ] Google Calendar e Google Tasks sul web sono identici a prima.
+- [ ] Senza rete: la cancellazione nel cloud fallisce e il dispositivo non viene toccato.

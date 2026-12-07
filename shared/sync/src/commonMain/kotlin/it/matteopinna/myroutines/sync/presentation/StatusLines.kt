@@ -47,6 +47,7 @@ import it.matteopinna.myroutines.sync.resources.sync_pending
 import it.matteopinna.myroutines.sync.resources.sync_problem_local
 import it.matteopinna.myroutines.sync.resources.sync_problem_offline
 import it.matteopinna.myroutines.sync.resources.sync_problem_quota
+import it.matteopinna.myroutines.sync.resources.sync_problem_reset
 import it.matteopinna.myroutines.sync.resources.sync_problem_server
 import it.matteopinna.myroutines.sync.resources.sync_restore
 import it.matteopinna.myroutines.sync.resources.sync_running
@@ -96,6 +97,10 @@ internal fun StatusLines(status: SyncStatus, pending: Long) {
 
             SyncProblem.LOCAL -> {
                 Problem(stringResource(Res.string.sync_problem_local))
+            }
+
+            SyncProblem.CLOUD_RESET -> {
+                Problem(stringResource(Res.string.sync_problem_reset))
             }
 
             SyncProblem.SIGNED_OUT, null -> {
