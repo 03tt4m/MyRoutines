@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-07 17:45 (Europe/Rome), Claude:** corretti tre difetti trovati rileggendo il codice: l'avviso di sessione Google scaduta restava coperto dal resto dell'app; Non presente non liberava il tempo dell'evento; testi solo in italiano in Partecipi, nella conferma delle automazioni e negli errori di accesso. Divisi `DesktopGoogleSignIn.kt` e `AutomationEngine.kt`. Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §38.
 - **2026-12-07 16:52 (Europe/Rome), Claude:** la chiave openrouteservice si può mettere in `local.properties` o nei secrets (ADR 0041). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §37.
 - **2026-12-07 16:51 (Europe/Rome), Claude:** criteri di completamento delle attività e regole per modello ([ADR 0043](adr/0043-criteri-delle-attivita-e-regole-per-modello.md), `47.sqm`, payload attività 11). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §36.
 - **2026-12-07 15:10 (Europe/Rome), Claude:** merge per campo della sync e revoca anche sui segnali ([ADR 0042](adr/0042-merge-per-campo-e-revoca-segnali.md), `46.sqm`). Controlli: comando completo di REGOLE §6.1 verde, test con cloud finto. Regole Realtime Database da pubblicare e provare: QA-manuale §35.

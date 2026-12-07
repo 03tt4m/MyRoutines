@@ -10,7 +10,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
-import it.matteopinna.myroutines.feature.calendar.domain.PLAN_BUSY_TYPES
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerScoring
@@ -160,7 +159,7 @@ private fun replanning(
 }
 
 internal fun busyOn(day: LocalDate, items: List<CalendarItem>): List<IntRange> =
-    items.filter { !it.allDay && it.type in PLAN_BUSY_TYPES && it.touches(day) }.map { it.minutesOn(day) }
+    items.filter { it.takesPlanTime && it.touches(day) }.map { it.minutesOn(day) }
 
 /** Today the plan starts from now, rounded up; a past day has nothing left to plan. */
 internal fun plannerStartMinute(day: LocalDate, now: LocalDateTime): Int =

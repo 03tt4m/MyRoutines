@@ -26,6 +26,9 @@ import androidx.compose.ui.zIndex
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.Presence
+import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.event_presence_absent
+import org.jetbrains.compose.resources.stringResource
 
 private const val DRAG_ALPHA = 0.85f
 
@@ -73,7 +76,7 @@ internal fun TimedItem(
         )
         if (item.presence == Presence.ABSENT) {
             Text(
-                text = "Non presente",
+                text = stringResource(Res.string.event_presence_absent),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

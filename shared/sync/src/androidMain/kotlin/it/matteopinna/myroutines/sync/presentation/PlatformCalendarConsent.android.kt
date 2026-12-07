@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
+import it.matteopinna.myroutines.core.i18n.AppLanguage
 import it.matteopinna.myroutines.sync.auth.AppNotRegistered
 import it.matteopinna.myroutines.sync.auth.ScopesNotGranted
 import it.matteopinna.myroutines.sync.auth.SignInCancelled
@@ -78,7 +79,17 @@ private fun rememberGoogleConsent(scopes: List<String>): suspend () -> Unit {
                     }
                 }
             if (result.resultCode != Activity.RESULT_OK && granted.accessToken == null) throw SignInCancelled()
-            if (granted.accessToken == null) throw SignInFailed("Google non ha concesso l'accesso")
+            if (granted.accessToken ==
+                null
+            ) {
+                throw SignInFailed(
+                    AppLanguage.current().pick(
+                        "Google non ha concesso l'accesso",
+                        "Google did not grant access",
+                        "Google no ha concedido el acceso",
+                    ),
+                )
+            }
             if (!granted.grantedScopes.containsAll(scopes)) throw ScopesNotGranted()
         }
         grant

@@ -1,0 +1,3 @@
+- L'avviso di sessione Google scaduta ora si vede in cima a tutte le schermate, nella lingua scelta, e toccandolo si aprono le Impostazioni.
+- La scelta "Partecipi" degli eventi, la richiesta di conferma delle automazioni e gli errori di accesso a Google sono tradotti in inglese e spagnolo.
+- Un evento segnato Non presente non occupa più tempo nel Planner, nella Settimana e nelle sovrapposizioni.

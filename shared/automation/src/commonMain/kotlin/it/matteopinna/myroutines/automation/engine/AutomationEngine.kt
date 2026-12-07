@@ -18,7 +18,6 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.notifications.data.NewNotification
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
-import it.matteopinna.myroutines.notifications.domain.NotificationKind
 import it.matteopinna.myroutines.notifications.engine.NotificationPoster
 import it.matteopinna.myroutines.notifications.engine.PassOutcome
 import it.matteopinna.myroutines.notifications.engine.PassParticipant
@@ -160,22 +159,6 @@ class AutomationEngine internal constructor(
     private fun setStatus(runId: String, status: RunStatus, detail: String) =
         runs.setStatus(status = status.name, detail = detail, id = runId)
 
-    private fun notice(rule: AutomationRule, action: AutomationAction, key: String, now: Instant) =
-        NewNotification(
-            kind = NotificationKind.AUTOMATION,
-            title = rule.name,
-            body = action.text,
-            dueAt = now,
-            link = null,
-            targetId = null,
-            silent = false,
-            important = action.important,
-            occurrenceKey = key,
-        )
-
-    private fun asking(rule: AutomationRule, key: String, now: Instant) =
-        notice(rule, AutomationAction(AutomationActionType.NOTIFY, ASKING), "$key#ask", now)
-
     private fun context(now: Instant): RuleContext {
         val local = now.toLocalDateTime(zones.current())
         val day = local.date.toString()
@@ -199,6 +182,5 @@ class AutomationEngine internal constructor(
     private companion object {
         val WINDOW = 1.days
         val RETENTION = 60.days
-        const val ASKING = "Vuole eseguire delle azioni: apri Automazioni per confermare."
     }
 }

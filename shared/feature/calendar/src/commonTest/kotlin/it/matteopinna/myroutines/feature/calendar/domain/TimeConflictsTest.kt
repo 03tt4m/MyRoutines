@@ -55,6 +55,15 @@ class TimeConflictsTest {
     }
 
     @Test
+    fun anEventTheUserSkipsTakesNoTimeWhileAnUnsureOneDoes() {
+        val meeting = item("Riunione", ItemType.EVENT, at(day, 10), at(day, 11))
+        val skipped = listOf(meeting.copy(presence = Presence.ABSENT))
+        assertEquals(ConflictCheck.NONE, TimeConflicts.check(at(day, 10), at(day, 11), skipped, window))
+        val unsure = listOf(meeting.copy(presence = Presence.UNSURE))
+        assertTrue(TimeConflicts.check(at(day, 10), at(day, 11), unsure, window).serious)
+    }
+
+    @Test
     fun deadlinesActivityAndAllDayItemsNeverClash() {
         val items =
             listOf(

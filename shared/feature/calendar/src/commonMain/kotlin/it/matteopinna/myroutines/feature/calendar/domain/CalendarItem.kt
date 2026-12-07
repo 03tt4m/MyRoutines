@@ -93,6 +93,9 @@ data class CalendarItem(
     /** Whether the user takes part in this event (calendar events only). */
     val presence: Presence = Presence.PRESENT,
 ) {
+    /** Whether a plan has to go around it: not all day, a commitment, and the user takes part. */
+    val takesPlanTime: Boolean get() = !allDay && type in PLAN_BUSY_TYPES && presence != Presence.ABSENT
+
     fun touches(day: LocalDate): Boolean {
         if (allDay) return day in start.date..end.date
         val dayStart = day.atTime(0, 0)

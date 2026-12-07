@@ -5,7 +5,6 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
-import it.matteopinna.myroutines.feature.calendar.domain.PLAN_BUSY_TYPES
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
@@ -94,7 +93,7 @@ internal class WeekPlanBuilder(
         val availability = data.availability[profile] ?: profile.defaults
         val busy =
             commitments
-                .filter { !it.allDay && it.type in PLAN_BUSY_TYPES && it.touches(day) }
+                .filter { it.takesPlanTime && it.touches(day) }
                 .map { it.minutesOn(day) }
         val fromMinute =
             when {
