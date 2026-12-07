@@ -1,6 +1,6 @@
 # ADR 0022: Attività e routine avanzate
 
-Stato: proposto (2026-12-06, Claude). Matteo ha delegato le scelte di dettaglio; diventa accettato con il suo ok al merge della PR.
+Stato: accettato (2026-12-07, unito su `main` da Matteo); proposto (2026-12-06, Claude). Matteo ha delegato le scelte di dettaglio; diventa accettato con il suo ok al merge della PR.
 
 Completa ciò che l'[ADR 0019](0019-campi-attivita.md) e l'[ADR 0010](0010-routine-engine.md) avevano rimandato (spec §3 Dates/scheduling e Duration/time, §4 Mandatory steps e Reference/copy).
 

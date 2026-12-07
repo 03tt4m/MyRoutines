@@ -1,6 +1,6 @@
 # Mappa di implementazione rispetto alla specifica v0.3
 
-Aggiornata: 2026-12-07 14:05 (Europe/Rome), Claude: lacune e righe superate allineate alle funzioni fino alla #236 (database 44, `43.sqm`). La storia per funzione è in `docs/REGISTRO_ATTIVITA.md`.
+Aggiornata: 2026-12-07 18:00 (Europe/Rome), Claude: verificata sul codice dopo la #247 (database 48, `47.sqm`). La storia per funzione è in `docs/REGISTRO_ATTIVITA.md`.
 
 ## Come leggere questo documento
 
@@ -29,15 +29,16 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operativ
 
 Verificate leggendo il codice il 2026-12-03 e aggiornate il 2026-12-07 con le funzioni successive. Sono lavoro da pianificare, non difetti da correggere in silenzio. Il piano è in `docs/PIANO.md`.
 
-- §2 Inbox: la conversione verso attività, progetto, evento, routine e obiettivo, con suggerimenti locali di giorno, ora e progetto, è su main (B6, #172 e #173). I tipi idea, nota, link e riferimento (scheda Appunti) e i suggerimenti di priorità, categoria, tag, posto e durata sono su `main` ([ADR 0024](../adr/0024-inbox-appunti-suggerimenti.md)); resta fuori il parsing libero del titolo.
+- §2 Inbox: conversione verso attività, progetto, evento, routine e obiettivo, tipi idea, nota, link e riferimento, suggerimenti locali e titolo ripulito (ADR 0024 e 0040). La dettatura è quella della tastiera.
 - §3 Attività: date di inizio e preferita, stime minima e massima, attività opportunistiche e difficoltà ci sono (B5, ADR 0019); data "non prima del", tempo registrato e rimanente sono nell'ADR 0022. Stati personalizzati sostituiti dai campi personalizzati (decisione S14). Cestino, completamento configurabile del padre e conversione tra sottoattività e attività sono su `main`.
 - §5 Registro: quantità, qualità, energia, attribuzione con pesi e import/export CSV e JSON fatti (ADR 0020, B7), non provati a mano. Scelta delle colonne all'importazione e tempo sovrapposto contato una volta nelle Statistiche (ADR 0038).
-- §7 Planner: stile e pesi del punteggio sono su `main` (A2). La durata appresa e "proponi ogni mattina" si usano dall'interfaccia (#164); l'IA non c'è (B3 parte 2).
-- §12 Impostazioni: italiano, inglese e spagnolo (ADR 0032); mancano feature flag, export della configurazione e precedenze per modulo/categoria/progetto.
+- §7 Planner: stile e pesi del punteggio, durata appresa, Revisione, Settimana e "proponi ogni mattina" ci sono; mancano i livelli di automazione e l'IA (B3 parte 2, esclusa).
+- §12 Impostazioni: italiano, inglese e spagnolo (ADR 0032); aree disattivabili, file delle impostazioni, precedenza per progetto e punti (ADR 0039). Mancano precedenze per modulo e categoria e i suggerimenti basati sull'uso.
 - §19 Sicurezza: blocco app con la protezione del dispositivo fatto (ADR 0030, da provare); Privacy Center e cancellazione dei dati fatti (ADR 0034, da provare); cifratura locale scartata per ora da Matteo.
 - §10 e §20: export Excel, PDF e ICS e ripristino selettivo fatti (ADR 0031, da provare).
 - §6 Timer: intervalli, progressivo e profili audio fatti ([ADR 0027](../adr/0027-timer-intervalli-progressivi.md)); audio personale e volume fatti ([ADR 0033](../adr/0033-audio-del-timer.md), da provare); suono ambientale fatto (ADR 0035, da provare).
-- §8 Calendario: manca la stima punto-punto del tragitto; serve una sorgente di routing esterna non disponibile offline, quindi è una decisione di prodotto prima che di codice (restano buffer tra blocchi, luoghi e spostamenti tipici con durata).
+- §8 Calendario: tempo di tragitto con openrouteservice e chiave propria (ADR 0041), da provare; gli spostamenti tipici non entrano da soli nel Planner.
+- §13, §14, §22: mancano innesco da luogo o evento nelle automazioni, Non disturbare, guida alle restrizioni di batteria, GitHub, Notion e Health Connect; il contatore delle notifiche non lette non è mostrato.
 
 ## Scostamenti o decisioni già implementate da preservare
 

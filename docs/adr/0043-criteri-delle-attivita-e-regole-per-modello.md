@@ -1,6 +1,6 @@
 # ADR 0043: Criteri di completamento delle attività e regole per modello
 
-Stato: proposto (2026-12-07, Claude). Diventa accettato con l'ok di Matteo al merge della PR.
+Stato: accettato (2026-12-07, unito su `main` da Matteo); proposto (2026-12-07, Claude). Diventa accettato con l'ok di Matteo al merge della PR.
 
 ## Criteri (spec §3)
 

@@ -1,6 +1,6 @@
 # ADR 0042: Merge per campo e revoca anche sui segnali
 
-Stato: proposto (2026-12-07, Claude). Matteo ha chiesto di farlo (2026-12-07); diventa accettato con il suo ok al merge della PR. Aggiorna l'[ADR 0007](0007-sync.md) e chiude un limite dell'[ADR 0026](0026-revoca-dispositivi.md).
+Stato: accettato (2026-12-07, unito su `main` da Matteo); proposto (2026-12-07, Claude). Matteo ha chiesto di farlo (2026-12-07); diventa accettato con il suo ok al merge della PR. Aggiorna l'[ADR 0007](0007-sync.md) e chiude un limite dell'[ADR 0026](0026-revoca-dispositivi.md).
 
 ## Merge per campo
 
