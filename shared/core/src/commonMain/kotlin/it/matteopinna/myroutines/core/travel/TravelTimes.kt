@@ -24,6 +24,9 @@ sealed interface TravelResult {
 interface TravelTimes {
     fun hasKey(): Boolean
 
+    /** The key in use came with the build: there is nothing to remove. */
+    val hasBuiltInKey: Boolean get() = false
+
     /** A blank key removes it. It stays on this device. */
     fun setKey(key: String)
 

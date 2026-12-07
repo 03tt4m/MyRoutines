@@ -821,7 +821,7 @@ In Luoghi, quando aggiungi uno spostamento fra due luoghi che hanno un indirizzo
 2. entra e copia la chiave API dalla tua pagina;
 3. in MyRoutines apri Luoghi, incolla la chiave in Chiave openrouteservice e tocca Salva la chiave.
 
-La chiave resta su quel dispositivo (va messa su ognuno). Al calcolo vengono inviati solo i due indirizzi.
+La chiave incollata resta su quel dispositivo. In alternativa si mette una volta sola in `local.properties` come `MYROUTINES_OPENROUTESERVICE_KEY` (setup-account.md): le app compilate da lì la hanno già. Al calcolo vengono inviati solo i due indirizzi.
 
 ### Modifiche fatte su due dispositivi
 

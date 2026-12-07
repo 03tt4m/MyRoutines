@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.sync.calendar.DesktopDriveTokens
 import it.matteopinna.myroutines.sync.calendar.DesktopGoogleTokens
 import it.matteopinna.myroutines.sync.calendar.DesktopTasksTokens
 import it.matteopinna.myroutines.sync.config.DeviceDescription
+import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.drive.DriveConsent
 import it.matteopinna.myroutines.sync.drive.DriveTokens
 import it.matteopinna.myroutines.sync.tasks.TasksConsent
@@ -22,7 +23,10 @@ import java.net.InetAddress
 fun desktopSyncModule(dataDirectory: File) =
     module {
         single<SessionStore> { DpapiSessionStore(File(dataDirectory, "session.bin")) }
-        single<TravelTimes> { OpenRouteService(get(), DpapiSessionStore(File(dataDirectory, "travel.bin"))) }
+        single<TravelTimes> {
+            val store = DpapiSessionStore(File(dataDirectory, "travel.bin"))
+            OpenRouteService(get(), store, get<SyncConfig>().travelKey)
+        }
         single {
             DesktopGoogleTokens(get(), get(), DpapiSessionStore(File(dataDirectory, "calendar.bin")), get())
         } binds arrayOf(CalendarTokens::class, CalendarConsent::class)

@@ -21,6 +21,7 @@ Stato verifica: i passi sono controllati sulle documentazioni ufficiali di Googl
 | `MYROUTINES_GOOGLE_WEB_CLIENT_SECRET` | secret del client Web (non è realmente riservato); serve al login Firebase su Windows, che usa il client Web come audience dell'ID token |
 | `MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID` | client OAuth Desktop |
 | `MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET` | secret del client Desktop |
+| `MYROUTINES_OPENROUTESERVICE_KEY` | facoltativa: chiave gratuita di openrouteservice (account.heigit.org) per il tempo di tragitto; con questa non serve incollarla in ogni dispositivo |
 
 - Dove vanno i valori `MYROUTINES_*`: nel clone locale, in `local.properties` ignorato da Git, oppure nell'ambiente del processo di build. Non salvarli nel repository. Le password e il percorso JKS vanno solo nell'ambiente locale quando firmi un APK release; non metterli in `local.properties` condivisi o nelle impostazioni GitHub Actions.
 - A Claude basta scrivere in chat "fatto" con i nomi creati. Non servono `google-services.json` né file simili: Firestore e Realtime Database usano le API REST, non l'SDK Firebase.

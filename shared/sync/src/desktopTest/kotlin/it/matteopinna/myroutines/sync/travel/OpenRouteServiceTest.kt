@@ -54,6 +54,15 @@ class OpenRouteServiceTest {
         }
 
     @Test
+    fun theKeyOfTheBuildIsUsedUntilOneIsTyped() {
+        val service = OpenRouteService(HttpClient(MockEngine { respond("") }), MemoryStore(), "build")
+        assertEquals(true, service.hasKey())
+        assertEquals(true, service.hasBuiltInKey)
+        service.setKey("mine")
+        assertEquals(false, service.hasBuiltInKey)
+    }
+
+    @Test
     fun refusedAndEmptyAnswersAreTold() =
         runTest {
             val store = MemoryStore()

@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-07 16:52 (Europe/Rome), Claude:** la chiave openrouteservice si può mettere in `local.properties` o nei secrets (ADR 0041). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §37.
 - **2026-12-07 16:51 (Europe/Rome), Claude:** criteri di completamento delle attività e regole per modello ([ADR 0043](adr/0043-criteri-delle-attivita-e-regole-per-modello.md), `47.sqm`, payload attività 11). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §36.
 - **2026-12-07 15:10 (Europe/Rome), Claude:** merge per campo della sync e revoca anche sui segnali ([ADR 0042](adr/0042-merge-per-campo-e-revoca-segnali.md), `46.sqm`). Controlli: comando completo di REGOLE §6.1 verde, test con cloud finto. Regole Realtime Database da pubblicare e provare: QA-manuale §35.
 - **2026-12-07 15:06 (Europe/Rome), Claude:** tempo di tragitto con openrouteservice in Luoghi ([ADR 0041](adr/0041-tempo-di-tragitto.md)). Controlli: comando completo di REGOLE §6.1 verde, servizio finto nei test. Da provare con la chiave vera: QA-manuale §34.
