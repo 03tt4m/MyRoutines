@@ -188,6 +188,8 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 - Spec §5: scelta delle colonne CSV e sovrapposizioni nelle Statistiche fatte (2026-12-07, Claude, ADR 0038).
 
+- Spec §2: titolo ripulito dalle proposte dell'Inbox fatto (2026-12-07, Claude, ADR 0040).
+
 ## Note tecniche aperte
 
 - Serie Google, "Tutti" con solo un nuovo orario: le righe EXDATE della serie tengono il vecchio orario, quindi una data esclusa così potrebbe ricomparire (visto leggendo `GoogleSeriesPush`, non riprodotto). "Questo e i successivi" le sposta.

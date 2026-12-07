@@ -526,3 +526,7 @@ Mai provato su Windows reale.
 - [ ] Esporta le impostazioni, cambiane una, importa il file.
 - [ ] Accendi i punti e confrontali con quello che hai fatto.
 - [ ] In un progetto scegli di completare le sotto-attività e prova.
+
+## 33. Titolo ricavato dall'Inbox (ADR 0040)
+
+- [ ] Scrivi "Chiamare Marco domani al telefono" e applica la proposta: titolo, data e luogo.

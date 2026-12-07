@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-07 15:02 (Europe/Rome), Claude:** le proposte dell'Inbox ripuliscono il titolo ([ADR 0040](adr/0040-titolo-pulito-dall-inbox.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §33.
 - **2026-12-07 14:59 (Europe/Rome), Claude:** aree disattivabili, file delle impostazioni, precedenza per progetto e punti ([ADR 0039](adr/0039-funzioni-configurazione-punti.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §32.
 - **2026-12-07 14:53 (Europe/Rome), Claude:** scelta delle colonne CSV all'importazione del registro e tempo sovrapposto contato una volta nelle Statistiche ([ADR 0038](adr/0038-sovrapposizioni-e-colonne-csv.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §31.
 - **2026-12-07 14:48 (Europe/Rome), Claude:** obiettivi collegati a un modello e tappe che si aprono dopo un'altra ([ADR 0037](adr/0037-modelli-e-tappe-condizionali.md), `45.sqm`, payload attività 10). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §30.

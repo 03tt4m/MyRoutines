@@ -132,7 +132,7 @@ class InboxViewModelTest : InboxViewModelFixture() {
             viewModel.openTaskEvents.first()
 
             val task = tasks.observeTopLevel().first().single()
-            assertEquals("Comprare i toner domani", task.title)
+            assertEquals("Comprare i toner", task.title)
             assertEquals(LocalDate(2026, 12, 5), task.plannedDate)
             assertEquals(emptyList(), inbox.observeOpen().first())
         }

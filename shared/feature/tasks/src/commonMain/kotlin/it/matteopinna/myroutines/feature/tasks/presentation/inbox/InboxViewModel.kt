@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.InboxHint
 import it.matteopinna.myroutines.feature.tasks.domain.InboxHints
 import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
+import it.matteopinna.myroutines.feature.tasks.domain.InboxTitle
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.NoteKind
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -108,9 +110,10 @@ class InboxViewModel(
 
     fun convertToTask(item: InboxItem, hint: InboxHint? = null) {
         viewModelScope.launch {
+            val title = hint?.let { InboxTitle.clean(item.rawText, it, tagNames(it.tagIds)) } ?: item.rawText
             val details =
                 TaskDetails(
-                    title = item.rawText,
+                    title = title,
                     plannedDate = hint?.date,
                     projectId = hint?.projectId,
                     priority = hint?.priority ?: Priority.NONE,
@@ -128,6 +131,13 @@ class InboxViewModel(
             }
         }
     }
+
+    private suspend fun tagNames(ids: Set<String>): Set<String> =
+        labels
+            .observeTags()
+            .first()
+            .filter { it.id in ids }
+            .mapTo(mutableSetOf()) { it.name }
 
     /** Keeps the capture as an idea, a note, a link or a reference. */
     fun convertToNote(item: InboxItem, kind: NoteKind) {
@@ -151,7 +161,8 @@ class InboxViewModel(
     /** Asks for the editor of a non-task type; the capture is converted only when that element is saved. */
     fun convertTo(item: InboxItem, type: ConversionType, hint: InboxHint? = null) {
         if (item.rawText.isBlank()) return
-        val draft = InboxDraft.of(item.id, type, item.rawText)
+        val text = hint?.let { InboxTitle.clean(item.rawText, it, emptySet()) } ?: item.rawText
+        val draft = InboxDraft.of(item.id, type, text)
         _conversionEvents.trySend(draft.copy(date = hint?.date, time = hint?.time, projectId = hint?.projectId))
     }
 
@@ -179,12 +190,3 @@ class InboxViewModel(
 }
 
 const val STOP_TIMEOUT_MS = 5_000L
-
-/** A proposal with what its label needs; [today] is the day the proposal was computed on. */
-data class InboxSuggestion(
-    val hint: InboxHint,
-    val projectName: String?,
-    val today: LocalDate,
-    /** Category and tags the proposal names, in this order. */
-    val names: List<String> = emptyList(),
-)
