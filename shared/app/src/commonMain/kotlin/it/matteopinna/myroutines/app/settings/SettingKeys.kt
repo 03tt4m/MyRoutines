@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.app.settings
 
+import it.matteopinna.myroutines.core.lock.AppLockRepository
 import it.matteopinna.myroutines.core.storage.SettingDefinition
 import it.matteopinna.myroutines.core.storage.SettingScope
 import it.matteopinna.myroutines.feature.analytics.data.StoreStatisticsLayout
@@ -46,6 +47,10 @@ internal object SettingKeys {
     // Android only, per device: background jobs wait for Wi-Fi (ADR 0007/0008).
     val syncWifiOnly = SettingDefinition(SyncKeys.WIFI_ONLY, SettingScope.DEVICE)
 
+    // App lock with the device protection (ADR 0030): each device chooses for itself.
+    val lockEnabled = SettingDefinition(AppLockRepository.ENABLED_KEY, SettingScope.DEVICE)
+    val lockDelay = SettingDefinition(AppLockRepository.DELAY_KEY, SettingScope.DEVICE)
+
     // Written by feature modules; listed here so the sync knows they are shared.
     val overduePolicy = SettingDefinition("tasks.overdue_policy", SettingScope.SHARED)
     val parentCompletion = SettingDefinition("tasks.parent_completion", SettingScope.SHARED)
@@ -86,6 +91,8 @@ internal object SettingKeys {
             windowsMiniWindow,
             windowsTrayItems,
             syncWifiOnly,
+            lockEnabled,
+            lockDelay,
             overduePolicy,
             parentCompletion,
             insightsEnabled,

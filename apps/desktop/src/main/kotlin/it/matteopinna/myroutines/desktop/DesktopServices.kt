@@ -22,7 +22,7 @@ internal fun startServices(): Koin {
         startKoin {
             modules(
                 sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule() +
-                    desktopNotificationsModule() + desktopSyncModule(dataDirectory),
+                    desktopNotificationsModule(WindowsSession::isLocked) + desktopSyncModule(dataDirectory),
             )
         }.koin
     CrashLogging.install(koin.get<Logger>())

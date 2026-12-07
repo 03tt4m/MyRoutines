@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import it.matteopinna.myroutines.core.lock.LockScreenPrivacy
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
@@ -19,6 +20,7 @@ import it.matteopinna.myroutines.feature.timer.resources.resume
 import it.matteopinna.myroutines.feature.timer.resources.start_break
 import it.matteopinna.myroutines.feature.timer.resources.stop
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
+import it.matteopinna.myroutines.notifications.platform.hideOnLockScreen
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 
@@ -38,6 +40,7 @@ class AndroidTimerSurface(
     private val clock: Clock,
     private val zones: ZoneProvider,
     private val center: NotificationCenter,
+    private val privacy: LockScreenPrivacy,
 ) : TimerSurface {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val alarms = context.getSystemService(AlarmManager::class.java)
@@ -80,6 +83,7 @@ class AndroidTimerSurface(
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setContentIntent(openApp())
                 .setAutoCancel(true)
+                .apply { hideIfPrivate(channels.alertChannel(request.sound)) }
                 .build()
         notifications.notify(ALERT_ID, notification)
     }
@@ -117,8 +121,13 @@ class AndroidTimerSurface(
         if (session.kind == TimerKind.POMODORO_WORK) {
             builder.addAction(action(TimerActionReceiver.START_BREAK, session.id, getString(Res.string.start_break)))
         }
+        builder.hideIfPrivate(TimerChannels.ONGOING)
         builder.addAction(action(TimerActionReceiver.FINISH, session.id, getString(Res.string.stop)))
         return builder.build()
+    }
+
+    private suspend fun Notification.Builder.hideIfPrivate(channel: String) {
+        if (privacy.hideContent()) hideOnLockScreen(context, channel, config.smallIcon)
     }
 
     private fun scheduleAlarm(session: TimerSession) {

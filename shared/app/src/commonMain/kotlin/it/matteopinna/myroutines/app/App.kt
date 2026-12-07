@@ -8,6 +8,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.app.lock.LocalDeviceAuthenticator
+import it.matteopinna.myroutines.app.lock.LockGate
 import it.matteopinna.myroutines.app.platform.FileTransfer
 import it.matteopinna.myroutines.app.platform.HomeShortcuts
 import it.matteopinna.myroutines.app.platform.LocalFileTransfer
@@ -18,6 +20,7 @@ import it.matteopinna.myroutines.app.settings.rememberScheduledDark
 import it.matteopinna.myroutines.app.shell.AppShell
 import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsIntegration
+import it.matteopinna.myroutines.core.lock.DeviceAuthenticator
 import it.matteopinna.myroutines.designsystem.theme.MyRoutinesTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import org.koin.compose.viewmodel.koinViewModel
@@ -30,6 +33,7 @@ fun App(
     fileTransfer: FileTransfer,
     windows: WindowsIntegration? = null,
     homeShortcuts: HomeShortcuts? = null,
+    authenticator: DeviceAuthenticator? = null,
 ) {
     val viewModel = koinViewModel<AppViewModel>()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -50,11 +54,15 @@ fun App(
             LocalFileTransfer provides fileTransfer,
             LocalWindowsIntegration provides windows,
             LocalHomeShortcuts provides homeShortcuts,
+            LocalDeviceAuthenticator provides authenticator,
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 // The start page depends on stored settings, so the shell waits for them (a few milliseconds).
                 settings?.let { loaded ->
-                    AppShell(appInfo = appInfo, settings = loaded, actions = viewModel)
+                    // Only a phone asks at once: on Windows the app may start hidden in the tray.
+                    LockGate(promptAtOnce = style == PlatformStyle.MOBILE) {
+                        AppShell(appInfo = appInfo, settings = loaded, actions = viewModel)
+                    }
                 }
             }
         }

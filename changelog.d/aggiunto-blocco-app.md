@@ -1,0 +1,1 @@
+- Puoi bloccare MyRoutines con la protezione del dispositivo (impronta, volto, codice o Windows Hello), scegliendolo su ogni dispositivo in Impostazioni > Sicurezza. Con il blocco acceso gli avvisi possono nascondere il contenuto a schermo bloccato.

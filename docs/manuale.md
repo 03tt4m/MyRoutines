@@ -655,6 +655,12 @@ Solo Windows. L'elenco completo si apre con Ctrl+/.
 
 I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifica viene salvata subito e l'app funziona senza connessione.
 
+### Blocco dell'app
+
+In Impostazioni > Sicurezza puoi chiedere la protezione del dispositivo per entrare in MyRoutines: impronta, volto o codice sul telefono, Windows Hello sul PC. Vale solo per il dispositivo su cui lo accendi. L'app si blocca all'avvio e quando resti fuori per il tempo che scegli (1, 5, 15 o 60 minuti).
+
+Con il blocco acceso gli avvisi possono non mostrare il contenuto: sul telefono a schermo bloccato, se in Android hai scelto di nascondere le notifiche sensibili; sul PC quando Windows è bloccato. Il blocco non cifra i dati salvati sul dispositivo. Cattura rapida e condivisione verso l'app restano disponibili.
+
 ### Sincronizzazione
 
 Percorso: Impostazioni > Account e sincronizzazione.

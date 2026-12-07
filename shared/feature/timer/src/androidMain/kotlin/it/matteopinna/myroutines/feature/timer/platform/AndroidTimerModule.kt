@@ -4,6 +4,6 @@ import org.koin.dsl.module
 
 fun androidTimerModule(config: AndroidTimerConfig) =
     module {
-        single { AndroidTimerSurface(get(), config, get(), get(), get()) }
+        single { AndroidTimerSurface(get(), config, get(), get(), get(), get()) }
         single<TimerSurface> { get<AndroidTimerSurface>() }
     }

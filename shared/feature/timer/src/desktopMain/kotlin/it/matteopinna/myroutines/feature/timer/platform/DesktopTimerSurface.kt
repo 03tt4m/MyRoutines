@@ -1,10 +1,13 @@
 package it.matteopinna.myroutines.feature.timer.platform
 
+import it.matteopinna.myroutines.core.lock.LockScreenPrivacy
 import it.matteopinna.myroutines.feature.timer.domain.AlertPoint
 import it.matteopinna.myroutines.feature.timer.domain.PlanPosition
 import it.matteopinna.myroutines.feature.timer.domain.SoundProfile
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.domain.alertPoints
+import it.matteopinna.myroutines.feature.timer.resources.Res
+import it.matteopinna.myroutines.feature.timer.resources.hidden_timer_alert
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
 import it.matteopinna.myroutines.notifications.platform.Chime
 import kotlinx.coroutines.CoroutineScope
@@ -18,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 
 data class TimerAlert(
@@ -29,6 +33,7 @@ data class TimerAlert(
 class DesktopTimerSurface(
     private val clock: Clock,
     private val center: NotificationCenter,
+    private val privacy: LockScreenPrivacy,
 ) : TimerSurface {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val activeState = MutableStateFlow<TimerSession?>(null)
@@ -67,9 +72,11 @@ class DesktopTimerSurface(
                 TimerTexts.alert(session.kind, minutes, session.plan?.rounds ?: 0)
             }
         val alert = TimerAlert(if (session.title.isBlank()) headline else "$headline: ${session.title}", text)
-        alertEvents.emit(alert)
+        alertEvents.emit(if (privacy.hideContent()) hidden() else alert)
         if (entering == null) center.record(timerNotification(alert.title, alert.text, clock.now()))
     }
+
+    private suspend fun hidden() = TimerAlert("MyRoutines", getString(Res.string.hidden_timer_alert))
 
     private fun chime(sound: SoundProfile) {
         when (sound) {

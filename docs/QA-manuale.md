@@ -451,3 +451,13 @@ Mai provato su Windows reale.
 - [ ] Obiettivo con Bonus e Massimo: barra con le tacche, Bonus raggiunto, avviso oltre il Massimo; riquadro Livelli.
 - [ ] Collegamento Parola: attività e sessioni con la parola contano; riquadro Ritmo con e senza scadenza.
 - [ ] Due dispositivi aggiornati: i nuovi livelli e collegamenti arrivano con la sincronizzazione.
+
+## 21. Blocco dell'app (ADR 0030)
+
+- [ ] Windows: accendi il blocco; la finestra di Windows Hello compare in primo piano (non dietro l'app) e annullando il blocco resta spento.
+- [ ] Windows: chiudi nel tray, aspetta oltre il tempo scelto e riapri: l'app chiede di sbloccare. Dalla scorciatoia del timer non si apre la mini finestra.
+- [ ] Windows: blocca la sessione (Win+L) con un promemoria in arrivo: l'avviso è generico.
+- [ ] Android: sblocca con impronta e con il codice; ruotare lo schermo non richiede di nuovo lo sblocco; le app recenti non mostrano il contenuto.
+- [ ] Android: con le notifiche sensibili nascoste, a schermo bloccato l'avviso è generico e da sbloccato è completo.
+- [ ] Android: con l'app bloccata tocca un promemoria: dopo lo sblocco si apre l'elemento.
+- [ ] Dispositivo senza blocco di sistema: l'interruttore spiega cosa impostare.

@@ -3,6 +3,7 @@
 
     <!-- Timer notification, its end-of-target alert, reminders. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Exact alarms at the timer target and at each reminder; granted at install. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Shows a running timer again and sets the reminder alarm after a reboot. -->

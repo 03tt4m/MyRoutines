@@ -40,6 +40,7 @@ fun main(args: Array<String>) {
     val windowsSettings = koin.get<WindowsSettingsRepository>()
     val shortcuts = startShortcuts(koin, windowsSettings)
     val startInTray = LaunchOptions.startsInTray(args)
+    val authenticator = WindowsHelloAuthenticator()
 
     application {
         val windowState = rememberWindowState(width = 1280.dp, height = 820.dp)
@@ -52,26 +53,24 @@ fun main(args: Array<String>) {
         val settings by windowsSettings.observe().collectAsState(WindowsSettings())
         val currentSettings by rememberUpdatedState(settings)
 
-        // Capture and timer go to the mini window when it is on; everything else brings the main window up.
+        val raise = {
+            visible = true
+            windowState.isMinimized = false
+            raiseTick++
+        }
+        val openMini: (MiniMode) -> Unit = { mode ->
+            scope.launch { if (miniAllowed(koin, mode)) mini = mode else raise() }
+        }
         val dispatch: (ShortcutAction) -> Unit = { action ->
-            val useMini = currentSettings.miniWindow
-            when {
-                useMini && action == ShortcutAction.CAPTURE -> {
-                    mini = MiniMode.CAPTURE
-                }
-
-                useMini && action == ShortcutAction.TIMER -> {
-                    mini = MiniMode.TIMER
-                }
-
-                else -> {
-                    visible = true
-                    raiseTick++
-                    shortcuts.commands.tryEmit(action)
-                }
+            val mode = miniModeFor(action, currentSettings.miniWindow)
+            if (mode != null) {
+                openMini(mode)
+            } else {
+                raise()
+                shortcuts.commands.tryEmit(action)
             }
         }
-
+        FollowAbsence(koin.get(), windowHidden = !visible || windowState.isMinimized)
         LaunchedEffect(Unit) { shortcuts.hotkeys.triggers.collect { dispatch(it) } }
         LaunchedEffect(settings.startup) { withContext(Dispatchers.IO) { WindowsStartup.apply(settings.startup) } }
 
@@ -79,13 +78,10 @@ fun main(args: Array<String>) {
             AppTray(
                 koin = koin,
                 trayState = trayState,
-                onOpen = {
-                    visible = true
-                    raiseTick++
-                },
+                onOpen = { raise() },
                 onExit = ::exitApplication,
                 shown = settings.trayItems,
-                commands = TrayCommands(shortcut = dispatch, openMini = { mini = it }),
+                commands = TrayCommands(shortcut = dispatch, openMini = openMini),
             )
         }
 
@@ -114,12 +110,22 @@ fun main(args: Array<String>) {
                 appInfo = appInfo,
                 fileTransfer = fileTransfer,
                 windows = shortcuts.integration,
+                authenticator = authenticator,
             )
         }
 
         mini?.let { mode -> MiniWindow(mode, onClose = { mini = null }) }
     }
 }
+
+/** Capture and timer go to the mini window when it is on; everything else brings the main window up. */
+private fun miniModeFor(action: ShortcutAction, useMini: Boolean): MiniMode? =
+    when {
+        !useMini -> null
+        action == ShortcutAction.CAPTURE -> MiniMode.CAPTURE
+        action == ShortcutAction.TIMER -> MiniMode.TIMER
+        else -> null
+    }
 
 private const val MIN_WIDTH_PX = 480
 

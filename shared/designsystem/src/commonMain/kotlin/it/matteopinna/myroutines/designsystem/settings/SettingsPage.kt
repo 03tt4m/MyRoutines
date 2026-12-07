@@ -14,6 +14,7 @@ enum class SettingsSection {
     REMINDERS,
     WINDOWS,
     SHORTCUTS,
+    SECURITY,
     LABELS,
     TEMPLATES,
     BACKUP,

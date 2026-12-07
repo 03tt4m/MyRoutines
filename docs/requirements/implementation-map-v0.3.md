@@ -34,7 +34,7 @@ Verificate leggendo il codice il 2026-12-03. Sono lavoro da pianificare, non dif
 - §5 Registro: quantità, qualità, energia, attribuzione con pesi e import/export CSV e JSON fatti (ADR 0020, B7), non provati a mano. Restano mappatura libera delle colonne all'importazione e gestione configurabile delle sovrapposizioni.
 - §7 Planner: stile e pesi del punteggio sono su `main` (A2). La durata appresa e "proponi ogni mattina" si usano dall'interfaccia (#164); l'IA non c'è (B3 parte 2).
 - §12 Impostazioni: solo italiano; mancano feature flag, export della configurazione, precedenze per modulo/categoria/progetto, controlli della sync per rete.
-- §19 Sicurezza: mancano blocco app con PIN o biometria e Privacy Center.
+- §19 Sicurezza: blocco app con la protezione del dispositivo fatto (ADR 0030, da provare); mancano Privacy Center e cifratura locale (scartata per ora da Matteo).
 - §10 e §20: mancano export Excel, PDF e ICS e il ripristino selettivo.
 - §6 Timer: intervalli, progressivo e profili audio fatti ([ADR 0027](../adr/0027-timer-intervalli-progressivi.md)); mancano audio personale importato, volume proprio e suono ambientale.
 - §8 Calendario: manca la stima punto-punto del tragitto; serve una sorgente di routing esterna non disponibile offline, quindi è una decisione di prodotto prima che di codice (restano buffer tra blocchi, luoghi e spostamenti tipici con durata).
@@ -67,7 +67,7 @@ S1 (sync per riga intera LWW invece di merge per campo, §17) resta com'è: ADR 
 | S7 | Lingue italiano, inglese, spagnolo (§12) contro solo italiano | Altre lingue in una release successiva | Spec: lingue dopo l'italiano |
 | S9 | Modalità di automazione del Planner (§7, E2) | Più automazione nel Planner, anche con un modello di IA via OpenRouter (limite 1000 richieste al giorno, al massimo 200 per l'app) | ADR su modelli gratuiti, privacy, chiave e limite giornaliero prima del codice |
 | S10 | Cestino ed eliminazione definitiva (§3, §20, E5) | Cestino necessario | Fatto (#146) |
-| S11 | Sicurezza locale: PIN o biometria, Privacy Center, cifratura del DB (§12, §19) | Importante ma non prioritario | Più avanti |
+| S11 | Sicurezza locale: PIN o biometria, Privacy Center, cifratura del DB (§12, §19) | 2026-12-07: solo protezione del dispositivo, nessun PIN proprio, database in chiaro | Blocco fatto (ADR 0030); Privacy Center più avanti |
 | S12 | Motore generico Trigger → Azioni (§13) | Motore di regole Trigger → Azioni rimandato, da fare tutto insieme in una release successiva | Fatto con l'[ADR 0023](../adr/0023-automazioni-escalation.md): regole con innesco, condizioni e azioni, ripetizione ed escalation dei promemoria. Restano innesco da luogo e da eventi del calendario e le azioni che modificano contenuti esistenti |
 | S13 | Ripristino selettivo, backup su cloud, Excel e PDF (§10, §20) | Backup su Google Drive; export selettivi ICS, Excel e PDF in release successive | Backup su Drive fatto (#147); export più avanti |
 | S14 | Stati personalizzati delle attività (§3) | Al posto degli stati personalizzati, i campi personalizzati (già presenti, step 5d). Aggiungere un campo direttamente dalla scheda dell'attività: da valutare in futuro | Nessuna task ora |

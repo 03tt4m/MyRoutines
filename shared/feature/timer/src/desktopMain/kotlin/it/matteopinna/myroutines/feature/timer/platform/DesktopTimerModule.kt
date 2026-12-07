@@ -4,6 +4,6 @@ import org.koin.dsl.module
 
 fun desktopTimerModule() =
     module {
-        single { DesktopTimerSurface(get(), get()) }
+        single { DesktopTimerSurface(get(), get(), get()) }
         single<TimerSurface> { get<DesktopTimerSurface>() }
     }
