@@ -91,5 +91,8 @@
     <string name="toast_timer_busy">C\'e gia un timer attivo</string>
     <string name="toast_failed">Non sono riuscito a salvare</string>
     <string name="toast_share_empty">Niente da salvare</string>
-    <string name="toast_share_unreadable">Non riesco a leggere questo file come testo</string>
+    <string name="toast_share_unreadable">Non riesco a leggere questo file</string>
+    <string name="toast_share_too_big">Il file supera 25 MB: caricalo tu su Drive</string>
+    <string name="share_file_waiting">%1$s\nIn attesa di caricamento su Google Drive</string>
+    <string name="share_file_not_connected">%1$s\nPer caricarlo collega Google Drive in Impostazioni &gt; Backup</string>
 </resources>

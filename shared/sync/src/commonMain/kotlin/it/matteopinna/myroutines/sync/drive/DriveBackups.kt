@@ -62,6 +62,8 @@ class DriveBackups internal constructor(
         }
         settings.put(CONNECTED, FALSE)
         settings.put(FOLDER, "")
+        // Another account may be connected next: its Inbox folder is not this one.
+        settings.put(DriveFileStore.FOLDER_KEY, "")
     }
 
     suspend fun setAutomatic(enabled: Boolean) = settings.put(AUTOMATIC, if (enabled) TRUE else FALSE)
