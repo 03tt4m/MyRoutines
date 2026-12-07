@@ -53,6 +53,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompl
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.TaskBehaviourSettingsPage
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.TemplatesSettingsPage
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.DuplicateViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplatesViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayViewModel
 import it.matteopinna.myroutines.notifications.domain.OverdueSource
@@ -102,6 +103,7 @@ val tasksModule =
         viewModelOf(::OverdueSettingsViewModel)
         viewModelOf(::ParentCompletionSettingsViewModel)
         viewModelOf(::TemplatesViewModel)
+        viewModelOf(::DuplicateViewModel)
         single { standaloneChecklistRepository(get(), get(), get(), get(), get()) }
         single { placeRepository(get(), get(), get(), get(), get()) }
         viewModelOf(::StandaloneChecklistViewModel)

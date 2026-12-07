@@ -33,6 +33,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.places.PlaceViewMode
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.OverdueSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.settings.ParentCompletionSettingsViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.DuplicateViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplatesViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayViewModel
 import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
@@ -90,7 +91,7 @@ class KoinGraphTest {
         val koin =
             startKoin {
                 modules(
-                    sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule() +
+                    sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule(dataDirectory) +
                         desktopNotificationsModule() + desktopSyncModule(dataDirectory),
                 )
             }.koin
@@ -151,6 +152,7 @@ class KoinGraphTest {
                 ProjectsViewModel::class,
                 LabelsViewModel::class,
                 TemplatesViewModel::class,
+                DuplicateViewModel::class,
                 PlaceViewModel::class,
                 StandaloneChecklistViewModel::class,
                 OverdueSettingsViewModel::class,

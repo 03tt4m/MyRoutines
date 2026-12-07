@@ -18,12 +18,15 @@ import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.cancel
 import it.matteopinna.myroutines.feature.projects.resources.close
 import it.matteopinna.myroutines.feature.projects.resources.delete
+import it.matteopinna.myroutines.feature.projects.resources.duplicate_project_hint
+import it.matteopinna.myroutines.feature.projects.resources.duplicate_title
 import it.matteopinna.myroutines.feature.projects.resources.project_delete_text
 import it.matteopinna.myroutines.feature.projects.resources.project_delete_title
 import it.matteopinna.myroutines.feature.projects.resources.project_save
 import it.matteopinna.myroutines.feature.projects.resources.template_save
 import it.matteopinna.myroutines.feature.projects.resources.template_save_project_hint
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.MoreMenu
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.DuplicateDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import org.jetbrains.compose.resources.stringResource
 
@@ -34,6 +37,7 @@ internal fun ProjectEditorBar(
     onDelete: () -> Unit,
     onSave: () -> Unit,
     onSaveTemplate: () -> Unit,
+    onDuplicate: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) {
@@ -47,7 +51,11 @@ internal fun ProjectEditorBar(
         }
         Button(onClick = onSave) { Text(stringResource(Res.string.project_save)) }
         if (!isNew) {
-            MoreMenu(stringResource(Res.string.template_save), onSelect = onSaveTemplate)
+            MoreMenu(
+                stringResource(Res.string.template_save),
+                onSelect = onSaveTemplate,
+                extraItems = listOf(stringResource(Res.string.duplicate_title) to onDuplicate),
+            )
         }
     }
 }
@@ -78,5 +86,16 @@ internal fun DeleteProjectDialog(
         text = { Text(stringResource(Res.string.project_delete_text)) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(Res.string.delete)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
+}
+
+@Composable
+internal fun DuplicateProjectDialog(open: Boolean, projectId: String, projectName: String, onDismiss: () -> Unit) {
+    DuplicateDialog(
+        open = open,
+        initialName = projectName,
+        hint = stringResource(Res.string.duplicate_project_hint),
+        onDismiss = onDismiss,
+        onDuplicate = { name, date -> project(projectId, name, date) },
     )
 }

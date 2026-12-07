@@ -44,6 +44,7 @@ class SqlTemplateRepository(
     private val taskBuilder = TemplateTaskBuilder(database, parts, clock, zones)
     private val projectBuilder = TemplateProjectBuilder(database, parts, clock, taskBuilder)
     private val templates = store.templates
+    private val duplicator = ItemDuplicator(database, capture, taskBuilder, projectBuilder)
 
     override fun observe(kind: TemplateKind): Flow<List<ItemTemplate>> =
         templates.selectAll().asFlow().mapToList(dispatchers.io).map { rows ->
@@ -113,6 +114,25 @@ class SqlTemplateRepository(
     }
 
     override suspend fun delete(id: String): Outcome<Unit> = database.write(dispatchers) { store.delete(id) }
+
+    override suspend fun duplicateTask(taskId: String, title: String, date: LocalDate): Outcome<String> {
+        if (title.isBlank()) return blankName()
+        val reminders = capture.remindersOf(taskId).getValue(taskId)
+        return database
+            .write(dispatchers) { duplicator.task(taskId, title, date, reminders) }
+            .unwrapValidation()
+            .afterReminders()
+    }
+
+    override suspend fun duplicateProject(projectId: String, name: String, start: LocalDate): Outcome<String> {
+        if (name.isBlank()) return blankName()
+        val open = withContext(dispatchers.io) { capture.openTasksOf(projectId) }
+        val reminders = capture.remindersOf(*open.map { it.id }.toTypedArray())
+        return database
+            .write(dispatchers) { duplicator.project(projectId, name, start, open, reminders) }
+            .unwrapValidation()
+            .afterReminders()
+    }
 
     override suspend fun createTask(templateId: String, projectId: String?): Outcome<String> {
         val created =

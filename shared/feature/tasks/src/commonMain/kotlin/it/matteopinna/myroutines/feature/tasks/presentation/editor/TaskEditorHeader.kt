@@ -18,9 +18,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.DuplicateDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.close
+import it.matteopinna.myroutines.feature.tasks.resources.duplicate_task_hint
+import it.matteopinna.myroutines.feature.tasks.resources.duplicate_title
 import it.matteopinna.myroutines.feature.tasks.resources.editor_delete
 import it.matteopinna.myroutines.feature.tasks.resources.editor_start_timer
 import it.matteopinna.myroutines.feature.tasks.resources.task_make_independent
@@ -41,6 +44,7 @@ internal fun TaskEditorHeader(
     onStartTimer: (String) -> Unit,
 ) {
     var savingTemplate by rememberSaveable { mutableStateOf(false) }
+    var duplicating by rememberSaveable { mutableStateOf(false) }
     var pickingParent by rememberSaveable { mutableStateOf(false) }
     val parentCandidates by viewModel.parentCandidates.collectAsStateWithLifecycle()
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -62,6 +66,12 @@ internal fun TaskEditorHeader(
             onSelect = { savingTemplate = true },
             extraItems =
                 buildList {
+                    add(
+                        stringResource(Res.string.duplicate_title) to {
+                            viewModel.flush()
+                            duplicating = true
+                        },
+                    )
                     if (task.parentId != null) {
                         add(stringResource(Res.string.task_make_independent) to { viewModel.makeIndependent() })
                     }
@@ -71,6 +81,13 @@ internal fun TaskEditorHeader(
                 },
         )
     }
+    DuplicateDialog(
+        open = duplicating,
+        initialName = title,
+        hint = stringResource(Res.string.duplicate_task_hint),
+        onDismiss = { duplicating = false },
+        onDuplicate = { name, date -> task(viewModel.taskId, name, date) },
+    )
     if (savingTemplate) {
         TemplateNameDialog(
             title = stringResource(Res.string.template_save),

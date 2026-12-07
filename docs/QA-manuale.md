@@ -475,3 +475,19 @@ Mai provato su Windows reale.
 - [ ] Android: cambia lingua dall'app e dalle impostazioni di sistema; schermate, widget, riquadri e notifiche seguono.
 - [ ] Windows: scegli English, chiudi dal tray e riapri: finestra, tray, mini finestra e avvisi sono in inglese; "Come il sistema" torna indietro.
 - [ ] Scorri le schermate principali in spagnolo cercando testi tagliati o rimasti in italiano.
+
+## 24. Privacy Center
+
+- [ ] Impostazioni > Privacy: lo stato dei servizi collegati è giusto e i pulsanti portano alla sezione indicata.
+- [ ] Android: "Permessi nelle impostazioni di sistema" apre la pagina di MyRoutines.
+
+## 25. Duplica con nuove date
+
+- [ ] Dal menu di un'attività e di un progetto, "Duplica con nuove date": la copia ha le date spostate, promemoria compresi, e l'originale non cambia.
+
+## 26. Audio del timer (ADR 0033)
+
+- [ ] Android: scegli un file, fai scadere un countdown con l'app chiusa: si sente il tuo suono al volume scelto; col telefono in silenzioso non suona.
+- [ ] Android: a volume 100% e senza file gli avvisi sono come prima.
+- [ ] Windows: scegli un WAV, premi Prova, cambia volume; un MP3 viene rifiutato con il messaggio.
+- [ ] Intervalli brevi con un file lungo: ogni cambio di fase avvisa.

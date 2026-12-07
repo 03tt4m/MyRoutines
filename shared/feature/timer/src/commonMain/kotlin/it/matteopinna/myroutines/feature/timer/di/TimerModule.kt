@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.feature.timer.domain.AttributionOptions
 import it.matteopinna.myroutines.feature.timer.domain.PresetRepository
 import it.matteopinna.myroutines.feature.timer.domain.TaskOptions
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
+import it.matteopinna.myroutines.feature.timer.domain.TimerVolume
 import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
 import it.matteopinna.myroutines.feature.timer.presentation.ActivityLogViewModel
 import it.matteopinna.myroutines.feature.timer.presentation.TimerViewModel
@@ -23,6 +24,7 @@ import org.koin.dsl.module
 val timerModule =
     module {
         single { LedgerWriter(get()) }
+        single { TimerVolume(get()) }
         single { SqlPresetRepository(get(), get(), get(), get(), get()) }
         single<PresetRepository> { get<SqlPresetRepository>() }
         single { SqlTimerRepository(get(), get(), get(), get<SqlPresetRepository>(), get(), get(), get()) }

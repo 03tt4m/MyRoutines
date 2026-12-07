@@ -7,6 +7,8 @@ import android.media.RingtoneManager
 import it.matteopinna.myroutines.feature.timer.domain.SoundProfile
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.channel_alerts
+import it.matteopinna.myroutines.feature.timer.resources.channel_alerts_app
+import it.matteopinna.myroutines.feature.timer.resources.channel_alerts_app_still
 import it.matteopinna.myroutines.feature.timer.resources.channel_alerts_silent
 import it.matteopinna.myroutines.feature.timer.resources.channel_alerts_soft
 import it.matteopinna.myroutines.feature.timer.resources.channel_alerts_strong
@@ -24,7 +26,15 @@ internal class TimerChannels(
 ) {
     private var ready = false
 
-    fun alertChannel(sound: SoundProfile): String =
+    /** With [byApp] the channel makes no sound of its own, only the vibration of the profile. */
+    fun alertChannel(sound: SoundProfile, byApp: Boolean = false): String =
+        if (byApp) {
+            if (sound.vibrates) ALERT_APP else ALERT_APP_STILL
+        } else {
+            systemChannel(sound)
+        }
+
+    private fun systemChannel(sound: SoundProfile): String =
         when (sound) {
             SoundProfile.STANDARD -> ALERT_STANDARD
             SoundProfile.SOFT -> ALERT_SOFT
@@ -72,8 +82,20 @@ internal class TimerChannels(
                 enableVibration(false)
             }
         notifications.createNotificationChannels(listOf(running, standard, soft, strong, vibration, silent))
+        notifications.createNotificationChannels(
+            listOf(
+                appPlayed(ALERT_APP, getString(Res.string.channel_alerts_app), vibrate = true),
+                appPlayed(ALERT_APP_STILL, getString(Res.string.channel_alerts_app_still), vibrate = false),
+            ),
+        )
         ready = true
     }
+
+    private fun appPlayed(id: String, name: String, vibrate: Boolean) =
+        alert(id, name).apply {
+            setSound(null, null)
+            enableVibration(vibrate)
+        }
 
     private fun alert(id: String, name: String, importance: Int = NotificationManager.IMPORTANCE_HIGH) =
         NotificationChannel(id, name, importance)
@@ -85,6 +107,8 @@ internal class TimerChannels(
         const val ALERT_STRONG = "timer_alerts_strong"
         const val ALERT_VIBRATION = "timer_alerts_vibration"
         const val ALERT_SILENT = "timer_alerts_silent"
+        const val ALERT_APP = "timer_alerts_app"
+        const val ALERT_APP_STILL = "timer_alerts_app_still"
         private val STRONG_PATTERN = longArrayOf(0, 500, 200, 500, 200, 500)
     }
 }

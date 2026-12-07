@@ -1,0 +1,1 @@
+- Puoi duplicare un'attività o un progetto scegliendo nome e giorno di partenza: le date si spostano di conseguenza.

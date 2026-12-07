@@ -11,6 +11,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.app.AppInfo
+import it.matteopinna.myroutines.app.privacy.LocalOpenSettings
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.settings_back
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
@@ -31,7 +33,6 @@ import org.koin.compose.getKoin
 /** Settings hub: a short list of categories, each opening its own page; search looks across all of them. */
 @Composable
 internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: SettingsActions) {
-    val spacing = AppTheme.spacing
     var query by rememberSaveable { mutableStateOf("") }
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
     var openName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -46,14 +47,34 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
         pages.flatMap { page ->
             page.items().map { SettingsEntry(it.id, page.section, it.title, it.keywords, it.advanced) }
         }
-    val searching = query.isNotBlank()
+    val openSection: (SettingsSection) -> Unit = {
+        query = ""
+        openName = it.name
+    }
+    CompositionLocalProvider(LocalOpenSettings provides openSection) {
+        HubContent(pages, entries, open, query, showAdvanced, { query = it }, { showAdvanced = it }) { openName = it }
+    }
+}
 
+@Composable
+private fun HubContent(
+    pages: List<SettingsPage>,
+    entries: List<SettingsEntry>,
+    open: SettingsSection?,
+    query: String,
+    showAdvanced: Boolean,
+    onQuery: (String) -> Unit,
+    onShowAdvanced: (Boolean) -> Unit,
+    onOpenName: (String?) -> Unit,
+) {
+    val spacing = AppTheme.spacing
+    val searching = query.isNotBlank()
     Column(
         modifier = Modifier.widthIn(max = LayoutWidths.contentMax),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         if (open != null && !searching) {
-            BackButton(onBack = { openName = null })
+            BackButton(onBack = { onOpenName(null) })
             SectionPages(
                 pages = pages.filter { it.section == open },
                 visibleIds =
@@ -65,7 +86,7 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
             return@Column
         }
 
-        SettingsSearchField(query) { query = it }
+        SettingsSearchField(query, onQuery)
 
         if (searching) {
             SettingsSearchResults(pages, filterEntries(entries, query, showAdvanced))
@@ -74,8 +95,8 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
                 pages = pages,
                 entries = entries,
                 showAdvanced = showAdvanced,
-                onShowAdvanced = { showAdvanced = it },
-                onOpen = { openName = it.name },
+                onShowAdvanced = onShowAdvanced,
+                onOpen = { onOpenName(it.name) },
             )
         }
     }

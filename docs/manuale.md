@@ -283,6 +283,10 @@ Scorrimento rapido (Android): trascina una riga per completarla o riaprirla, nel
 
 Con [Google Tasks](#google-tasks) collegato, le attività aperte senza durata delle liste scelte si trovano anche su Google.
 
+### Duplicare con nuove date
+
+Dal menu di un'attività o di un progetto scegli "Duplica con nuove date", dai un nome e un giorno: la prima data cade lì e le altre mantengono le distanze. Checklist e sottoattività ripartono da fare; di un progetto si copiano solo le attività ancora aperte. Un'attività senza date viene pianificata nel giorno scelto.
+
 ### 4.5 Progetti
 
 Percorso: Pianificazione > Progetti.
@@ -402,6 +406,10 @@ Dettagli di una sessione. In Dettagli puoi aggiungere, se vuoi, quantità con un
 Avvisi. Alla fine del lavoro o della pausa arriva una notifica (Obiettivo raggiunto, Pausa finita, Tempo scaduto). Il prossimo Pomodoro parte quando vuoi tu, a meno che tu non abbia attivato Ripresa automatica. Con Intervalli e Progressivo l'avviso arriva a ogni cambio di fase (Lavoro, Riposo) e uno finale (Schema finito): solo quello finale resta nel centro notifiche.
 
 Android: il timer in corso ha una notifica con i comandi. Windows: il timer continua anche con la finestra chiusa, se il pulsante di chiusura è impostato su Resta nel tray (vedi [sezione 8](#8-windows-tray-scorciatoie-e-mini-finestra)).
+
+### Audio del timer
+
+In Impostazioni > Audio del timer scegli il volume degli avvisi, rispetto a quello di sistema, e se vuoi un tuo file al posto del suono (meno di 5 MB; su Windows WAV o AIFF). Vale solo per quel dispositivo e si sentono al massimo i primi 8 secondi.
 
 ### 4.9 Routine
 
@@ -655,6 +663,10 @@ Solo Windows. L'elenco completo si apre con Ctrl+/.
 
 I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifica viene salvata subito e l'app funziona senza connessione.
 
+### Privacy
+
+Impostazioni > Privacy riassume dove stanno i dati, i servizi collegati, quanti elementi ci sono e per quanto restano. Da lì si arriva a backup ed esportazione, cestino, blocco dell'app, diagnostica e, su Android, ai permessi di sistema.
+
 ### Lingua
 
 L'app è in italiano, inglese e spagnolo e segue la lingua del sistema. In Impostazioni > Aspetto puoi sceglierne un'altra per quel dispositivo: sul telefono vale subito, sul PC dopo aver chiuso e riaperto MyRoutines. Le date scritte a parole nell'Inbox si riconoscono solo in italiano.
@@ -766,18 +778,15 @@ Percorso: Impostazioni > Diagnostica.
 
 - Google Tasks: cambiare il padre di un'attività già su Google o spostarla di lista non si riporta su Google.
 - Intelligenza artificiale: il Planner funziona solo con le sue regole, senza assistente.
-- Campi delle attività: mancano la data più anticipata e le stime effettiva e rimanente.
-- Inbox: mancano i tipi idea, nota, link e riferimento.
-- Blocco dell'app con PIN o biometria.
-- Esportazione in ICS, Excel o PDF e ripristino di una sola parte dei dati (ci sono il backup completo e l'esportazione in CSV).
-- Altre lingue oltre all'italiano.
-- Timer: manca la scelta di un suono tuo da importare, il volume dell'app (vale quello del telefono o del PC) e il suono ambientale.
+- Timer: manca il suono ambientale; l'audio personale vale per il dispositivo, non per singolo preset.
+- Dati nel cloud: non si cancellano dall'app.
+- Lingue: le date scritte a parole nell'Inbox si riconoscono solo in italiano.
 - Luoghi e spostamenti non entrano ancora nel calcolo del Planner.
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
-- Obiettivi: restano per dopo i livelli bonus e massimo, i criteri annidati su più livelli, i collegamenti per modelli e le regole automatiche di collegamento.
+- Obiettivi: restano per dopo le tappe condizionali e i collegamenti per modelli.
 - Attività: le dipendenze si possono annidare in gruppi AND/OR e far valere solo a certe condizioni (stato o campo di un'altra attività, luogo, evento in calendario), e una ripetizione può creare una volta solo se una condizione è vera. Restano per dopo gli stati personalizzati.
 - Modelli: i modelli di attività da zero possono contenere i dettagli principali, checklist, sotto-attività e valori dei campi personalizzati; quelli di progetto possono includere obiettivo, note, priorità, valori dei campi personalizzati, scadenza relativa, tappe e attività iniziali. Non ci sono regole automatiche né criteri di completamento composti, e cambiare un modello non aggiorna le attività o i progetti già creati.
-- Timer su più dispositivi in tempo reale: le sessioni si sincronizzano, ma un timer avviato sul telefono compare sul PC solo alla sincronizzazione successiva, non subito.
+- Timer su più dispositivi: l'altro dispositivo si aggiorna subito solo con l'app aperta; altrimenti alla sincronizzazione successiva.
 - Revoca di un dispositivo: blocca l'accesso al cloud di quell'accesso Google, ma chi sa rifare l'accesso con il tuo account rientra; se l'account è compromesso cambia la password Google.
 
 Lo stato aggiornato del progetto è in `docs/STATO.md`.

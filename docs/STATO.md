@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-07 13:38 (Europe/Rome), Claude: i tre punti del 2026-12-07 sono pronti per la revisione.
+Aggiornato: 2026-12-07 14:05 (Europe/Rome), Claude: Privacy Center, Duplica con nuove date e audio del timer pronti per la revisione; documenti riallineati.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,19 +13,20 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #231 (blocco dell'app).
+- **`main`:** PR fino alla #233 (lingue, export e ripristino selettivo).
 - **Database:** versione 44 su `main` (`43.sqm`).
 - **Ultima pre-release:** `0.2.0-alpha.2` (`v0.2.0-alpha.2`, 2026-12-01; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
-- **Fase:** quattro funzioni posticipate del 2026-12-06 fatte ([PIANO.md](PIANO.md)); revoca dei dispositivi unita, da provare con le regole pubblicate.
+- **Fase:** funzioni chieste il 2026-12-07 fatte; restano le prove manuali e i punti di [PIANO.md](PIANO.md) "Più avanti".
 
 ## In corso
 
-- **Chi e dove:** nessun lavoro aperto. Da unire: #233, che porta su `main` le lingue e anche export e ripristino selettivo (la #232 è finita solo nel branch della #231).
+- **Chi e dove:** nessun lavoro aperto. Da unire: #234, #235, #236 (la #236 contiene anche le altre due).
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- **Pubblicare le regole** (Matteo ha detto il 2026-12-07 che lo sta facendo) `firebase/firestore.rules` ([setup-account.md](setup-account.md) §2.4) e fare le prove di [QA-manuale.md](QA-manuale.md) §10. Senza le regole "Revoca accesso" non blocca nessuno.
+- Prove della revoca ([QA-manuale.md](QA-manuale.md) §10): le regole `firebase/firestore.rules` sono pubblicate (detto da Matteo il 2026-12-07).
+- Decidere se l'app deve poter cancellare i dati nel cloud (Privacy Center).
 - Posticipati su sua indicazione (2026-12-06): B3 parte 2 (IA nel Planner) e le prove manuali ([QA-manuale.md](QA-manuale.md)), che farà alla fine.
 - Abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3).
 - Il resto delle cose a suo carico è in fondo a [PIANO.md](PIANO.md).

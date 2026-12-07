@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.app.platform.FileTransfer
 import it.matteopinna.myroutines.app.platform.HomeShortcuts
 import it.matteopinna.myroutines.app.platform.LocalFileTransfer
 import it.matteopinna.myroutines.app.platform.LocalHomeShortcuts
+import it.matteopinna.myroutines.app.privacy.LocalSystemPermissions
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettings
 import it.matteopinna.myroutines.app.settings.LocalLanguageSwitcher
@@ -37,6 +38,7 @@ fun App(
     homeShortcuts: HomeShortcuts? = null,
     authenticator: DeviceAuthenticator? = null,
     language: LanguageSwitcher? = null,
+    systemPermissions: (() -> Unit)? = null,
 ) {
     val viewModel = koinViewModel<AppViewModel>()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -59,6 +61,7 @@ fun App(
             LocalHomeShortcuts provides homeShortcuts,
             LocalDeviceAuthenticator provides authenticator,
             LocalLanguageSwitcher provides language,
+            LocalSystemPermissions provides systemPermissions,
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 // The start page depends on stored settings, so the shell waits for them (a few milliseconds).

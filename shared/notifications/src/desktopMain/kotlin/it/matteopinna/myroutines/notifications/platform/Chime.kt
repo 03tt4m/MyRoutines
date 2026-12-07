@@ -8,6 +8,7 @@ import kotlin.math.sin
 
 private const val LOW_BYTE = 0xFF
 private const val BITS_PER_BYTE = 8
+private const val PERCENT = 100.0
 
 /**
  * A short two-note chime, synthesized so the app ships no audio file. Silent if the PC has no
@@ -21,10 +22,10 @@ object Chime {
     /** How loud and long the signal is: a single quiet note, the usual two notes, or the two notes three times. */
     enum class Style { SOFT, STANDARD, STRONG }
 
-    fun play(style: Style = Style.STANDARD) {
+    fun play(style: Style = Style.STANDARD, volumePercent: Int = 100) {
         runCatching {
             val format = AudioFormat(SAMPLE_RATE, 16, 1, true, false)
-            val samples = synthesize(style)
+            val samples = synthesize(style, volumePercent / PERCENT)
             AudioSystem.getSourceDataLine(format).use { line ->
                 line.open(format)
                 line.start()
@@ -34,7 +35,7 @@ object Chime {
         }
     }
 
-    private fun synthesize(style: Style): ByteArray {
+    private fun synthesize(style: Style, share: Double): ByteArray {
         val out = ArrayList<Byte>()
         val notes =
             when (style) {
@@ -42,7 +43,7 @@ object Chime {
                 Style.STANDARD -> NOTES
                 Style.STRONG -> List(STRONG_REPEATS) { NOTES }.flatten()
             }
-        val gain = if (style == Style.SOFT) 0.2 else 0.35
+        val gain = share * if (style == Style.SOFT) 0.2 else 0.35
         for ((frequency, seconds) in notes) {
             val count = (SAMPLE_RATE * seconds).toInt()
             for (i in 0 until count) {

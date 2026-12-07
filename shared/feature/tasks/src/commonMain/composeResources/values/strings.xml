@@ -704,5 +704,11 @@
     <string name="movements_delete">Elimina spostamento</string>
     <string name="movements_value">%1$s → %2$s</string>
     <string name="movements_need_places">Per aggiungere uno spostamento servono almeno due luoghi.</string>
+    <string name="duplicate_title">Duplica con nuove date</string>
+    <string name="duplicate_name">Nome della copia</string>
+    <string name="duplicate_date">Dal %1$s</string>
+    <string name="duplicate_confirm">Duplica</string>
+    <string name="duplicate_done">Copia creata</string>
+    <string name="duplicate_task_hint">Nasce una nuova attività da fare. La prima data cade nel giorno scelto e le altre si spostano di conseguenza.</string>
 </resources>
 

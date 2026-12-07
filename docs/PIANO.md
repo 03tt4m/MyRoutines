@@ -177,9 +177,9 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 ## Più avanti
 
 - Spec §22, §23 e accessibilità: prove con TalkBack e Narrator (ordine del focus compreso) e quello che ne esce.
-- Privacy Center (S11): il blocco dell'app è fatto (2026-12-07, Claude, ADR 0030); la cifratura locale è scartata per ora.
-- Decisioni di Matteo del 2026-12-01: Duplica con nuove date per i modelli (S6), export selettivi ICS, Excel e PDF e ripristino selettivo (S13, fatti il 2026-12-07, Claude, ADR 0031), altre lingue (S7, fatte il 2026-12-07, Claude, ADR 0032), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
-- Spec §6: audio personale importato, volume proprio del timer e suono ambientale. Spec §12: feature flag, export della configurazione, precedenze per modulo; gamification.
+- Privacy Center (S11): fatto (2026-12-07, Claude). Da decidere con Matteo la cancellazione dei dati nel cloud dall'app; la cifratura locale è scartata per ora.
+- Decisioni di Matteo del 2026-12-01: Duplica con nuove date (S6, fatto il 2026-12-07, Claude), export selettivi ICS, Excel e PDF e ripristino selettivo (S13, fatti il 2026-12-07, Claude, ADR 0031), altre lingue (S7, fatte il 2026-12-07, Claude, ADR 0032), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
+- Spec §6: suono ambientale (audio personale e volume fatti il 2026-12-07, Claude, ADR 0033). Spec §12: feature flag, export della configurazione, precedenze per modulo; gamification.
 - Spec §8: tragitto punto-punto, decisione di prodotto aperta (richiede una fonte di routing esterna non disponibile offline).
 - Spec §9 rimandata: collegamenti per modelli (servono attività che ricordino il modello), tappe condizionali.
 - Spec §3 rimandata: occorrenze in anticipo per le serie dal completamento; nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).
@@ -201,7 +201,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 ## A carico di Matteo
 
-- Posticipate alla fine dello sviluppo (Matteo, 2026-12-06): prove manuali su dispositivi e installazioni reali ([QA-manuale.md](QA-manuale.md)): sync su due dispositivi, notifiche, Google Calendar reale, timer multi-dispositivo, widget, funzioni Windows, Drive, Cestino, A1-A9, B6.
+- Posticipate alla fine dello sviluppo (Matteo, 2026-12-06): prove manuali su dispositivi e installazioni reali ([QA-manuale.md](QA-manuale.md)): sync su due dispositivi, notifiche, Google Calendar reale, timer multi-dispositivo, widget, funzioni Windows, Drive, Cestino, A1-A9, B6, e le funzioni del 2026-12-07 (QA §21-§26).
 - Rivedere le tre scelte sui dati dell'ADR 0016, approvare la parte IA.
 - Backup su Drive: abilitare la Drive API e lo scope `drive.file`, se non già fatto ([setup-account.md](setup-account.md) §3).
 - Abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3); inserire la chiave OpenRouter (parte IA).

@@ -2,7 +2,6 @@ package it.matteopinna.myroutines.feature.timer.platform
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -41,19 +40,20 @@ class AndroidTimerSurface(
     private val zones: ZoneProvider,
     private val center: NotificationCenter,
     private val privacy: LockScreenPrivacy,
+    private val sound: TimerAlertSound,
 ) : TimerSurface {
     private val notifications = context.getSystemService(NotificationManager::class.java)
-    private val alarms = context.getSystemService(AlarmManager::class.java)
+    private val alarms = TimerAlarms(context, clock)
     private val channels = TimerChannels(notifications)
 
     override suspend fun show(session: TimerSession?) {
         channels.ensure()
         if (session == null) {
             notifications.cancel(ONGOING_ID)
-            alarms.cancel(alarmIntent(null))
+            alarms.cancel()
             return
         }
-        scheduleAlarm(session)
+        alarms.schedule(session)
         if (!canNotify()) return
         notifications.notify(ONGOING_ID, ongoing(session))
     }
@@ -61,8 +61,9 @@ class AndroidTimerSurface(
     /**
      * Called from the alarm, also when the process was not running. [phase] is where a plan is now: a change of
      * phase replaces the last alert and stays out of the notification center, only the end is recorded there.
+     * True when the app has to play the sound itself.
      */
-    suspend fun alert(request: TimerAlertRequest) {
+    suspend fun alert(request: TimerAlertRequest): Boolean {
         channels.ensure()
         val phase = request.phase?.takeIf { request.kind.isPlan && !it.finished }
         val (headline, text) =
@@ -73,19 +74,22 @@ class AndroidTimerSurface(
             }
         val title = if (request.title.isBlank()) headline else "$headline: ${request.title}"
         if (phase == null) center.record(timerNotification(title, text, clock.now()))
-        if (!canNotify()) return
+        if (!canNotify()) return false
+        val byApp = sound.playedByApp(request.sound)
+        val channel = channels.alertChannel(request.sound, byApp)
         val notification =
             Notification
-                .Builder(context, channels.alertChannel(request.sound))
+                .Builder(context, channel)
                 .setSmallIcon(config.smallIcon)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setContentIntent(openApp())
                 .setAutoCancel(true)
-                .apply { hideIfPrivate(channels.alertChannel(request.sound)) }
+                .apply { hideIfPrivate(channel) }
                 .build()
         notifications.notify(ALERT_ID, notification)
+        return byApp
     }
 
     private suspend fun ongoing(session: TimerSession): Notification {
@@ -130,41 +134,6 @@ class AndroidTimerSurface(
         if (privacy.hideContent()) hideOnLockScreen(context, channel, config.smallIcon)
     }
 
-    private fun scheduleAlarm(session: TimerSession) {
-        val next = session.alertPoints(clock.now()).firstOrNull()
-        if (next == null || session.target == null) {
-            alarms.cancel(alarmIntent(null))
-            return
-        }
-        val intent = alarmIntent(session.copy(events = emptyList()))
-        val at = next.at.toEpochMilliseconds()
-        if (alarms.canScheduleExactAlarms()) {
-            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
-        } else {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
-        }
-    }
-
-    /** One alarm at a time: the same request code replaces the previous one. */
-    private fun alarmIntent(session: TimerSession?): PendingIntent {
-        val intent =
-            Intent(context, TimerAlarmReceiver::class.java).apply {
-                if (session != null) {
-                    putExtra(TimerAlarmReceiver.EXTRA_KIND, session.kind.name)
-                    putExtra(TimerAlarmReceiver.EXTRA_TITLE, session.title)
-                    putExtra(TimerAlarmReceiver.EXTRA_TARGET_MINUTES, session.target?.inWholeMinutes ?: 0L)
-                    putExtra(TimerAlarmReceiver.EXTRA_SOUND, session.sound.name)
-                    putExtra(TimerAlarmReceiver.EXTRA_ROUNDS, session.plan?.rounds ?: 0)
-                }
-            }
-        return PendingIntent.getBroadcast(
-            context,
-            ALARM_REQUEST,
-            intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-    }
-
     private fun action(command: String, sessionId: String, label: String): Notification.Action {
         val intent =
             Intent(context, TimerActionReceiver::class.java)
@@ -194,6 +163,5 @@ class AndroidTimerSurface(
     private companion object {
         const val ONGOING_ID = 1001
         const val ALERT_ID = 1002
-        const val ALARM_REQUEST = 2001
     }
 }
