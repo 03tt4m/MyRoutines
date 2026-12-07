@@ -91,22 +91,12 @@ class PlannerViewModel(
         ) { state, dismissed -> if (dismissed) state.copy(replanning = emptyList()) else state }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-    /**
-     * Whether to put today's proposal in front of the user (spec §7): switched on, not answered yet
-     * today, looking at today, and with something to add to the calendar.
-     */
-    val shouldProposeMorningPlan: StateFlow<Boolean> =
-        combine(
-            source.observeProposeEveryMorning(),
-            source.observeLastProposeDate(),
-            state,
-        ) { enabled, answeredOn, current ->
-            enabled && current != null && current.day == current.today && answeredOn != current.today &&
-                current.plan.blocks.isNotEmpty() && !current.saved
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
-
     private val routineCommands = PlannerRoutineCommands(source, routines, state, queue, viewModelScope)
     private val writer = PlanWriter(events, zones, state, queue, viewModelScope)
+    private val morning = MorningPlan(events, source, zones, state, writer, queue, viewModelScope)
+
+    /** Whether to put today's proposal in front of the user (spec §7). */
+    val shouldProposeMorningPlan: StateFlow<Boolean> = morning.shouldPropose
 
     /** Drag, keyboard or screen-reader move of a stored event or block (proposals are not stored yet). */
     fun moveItem(item: CalendarItem, days: Int, minutes: Int) = mover.move(item, days, minutes)
@@ -178,12 +168,9 @@ class PlannerViewModel(
     /** Writes the proposal to the calendar, replacing the Planner's earlier blocks from now on. */
     fun apply() = writer.write()
 
-    /** Applies the morning proposal; it counts as answered only once the blocks are stored. */
-    fun applyMorningProposal() = writer.write { source.setLastProposeDate(it) }
+    fun applyMorningProposal() = morning.apply()
 
-    /** Hides the morning proposal until tomorrow. */
     fun dismissMorningProposal() {
-        val today = state.value?.today ?: return
-        viewModelScope.launch { source.setLastProposeDate(today) }
+        state.value?.today?.let(morning::dismiss)
     }
 }

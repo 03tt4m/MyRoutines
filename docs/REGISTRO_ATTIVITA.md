@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-07 20:00 (Europe/Rome), Claude:** livelli di automazione del Planner ([ADR 0045](adr/0045-livelli-di-automazione-del-planner.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §42.
 - **2026-12-07 19:35 (Europe/Rome), Claude:** automazioni che partono all'inizio di un evento e quando si segna un luogo ([ADR 0044](adr/0044-inneschi-evento-e-luogo.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §41.
 - **2026-12-07 19:10 (Europe/Rome), Claude:** Android, riquadro Sistema in Promemoria e notifiche (restrizioni della batteria, Non disturbare durante il timer, permesso `ACCESS_NOTIFICATION_POLICY`). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §40.
 - **2026-12-07 18:50 (Europe/Rome), Claude:** contatore delle notifiche non lette, avviso per le modifiche ferme su un calendario non più modificabile, testi rimasti in italiano. Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §39.

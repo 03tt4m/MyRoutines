@@ -7,12 +7,14 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
+import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerAutomation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.review.LoggedActivity
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewKind
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewTask
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 
@@ -115,6 +117,11 @@ interface PlannerSource {
     suspend fun setWeights(weights: ScoreWeights)
 
     /** B3 part 1: whether to propose a plan every morning (device-local). */
+    fun observeAutomation(): Flow<PlannerAutomation> =
+        observeProposeEveryMorning().map { PlannerAutomation.of(null, it) }
+
+    suspend fun setAutomation(level: PlannerAutomation) = setProposeEveryMorning(level != PlannerAutomation.MANUAL)
+
     fun observeProposeEveryMorning(): Flow<Boolean>
 
     suspend fun setProposeEveryMorning(enabled: Boolean)

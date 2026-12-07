@@ -302,8 +302,6 @@
 
     <string name="planner_style_title">Estilo de puntuación</string>
     <string name="planner_style_hint">Elige cuánto pesa cada grupo de factores en la puntuación del Planner.</string>
-    <string name="planner_morning_setting">Proponer el plan cada mañana</string>
-    <string name="planner_morning_setting_hint">Una vez al día el Planner te muestra el plan de hoy para que lo confirmes. Solo vale en este dispositivo.</string>
     <string name="planner_morning_title">Plan propuesto para hoy</string>
     <string name="planner_morning_body">Bloques propuestos: %1$d, en total %2$s. En el calendario no entra nada hasta que confirmes.</string>
     <string name="planner_morning_apply">Aplicar</string>
@@ -320,4 +318,15 @@
     <string name="settings_planner">Planner</string>
     <string name="settings_planner_keywords">planner proponer plan mañana puntuación estilo pesos factores vencimientos objetivos prioridad contexto energía equilibrado personalizado</string>
     <string name="settings_group_planner">Plan de la mañana, estilo de puntuación y pesos de los factores.</string>
+    <string name="planner_auto_title">Cuánto hace por sí solo</string>
+    <string name="planner_auto_manual">Manual</string>
+    <string name="planner_auto_assisted">Asistido</string>
+    <string name="planner_auto_semi">Semiautomático</string>
+    <string name="planner_auto_full">Automático</string>
+    <string name="planner_auto_manual_hint">El plan entra en el calendario solo cuando lo aplicas.</string>
+    <string name="planner_auto_assisted_hint">Una vez al día el Planner muestra el plan de hoy para confirmar.</string>
+    <string name="planner_auto_semi_hint">Si todo cabe, el plan de hoy entra solo; si algo queda fuera, pregunta.</string>
+    <string name="planner_auto_full_hint">El plan de hoy entra solo aunque algo quede fuera. Puedes deshacer.</string>
+    <string name="planner_auto_note">Ocurre al abrir el Planner por primera vez en el día, solo si no hay bloques suyos. Nunca mueve fechas límite ni eventos. Solo este dispositivo.</string>
+    <string name="planner_auto_applied">El Planner puso el plan de hoy en el calendario</string>
 </resources>

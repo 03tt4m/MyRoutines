@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlanTier
+import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerAutomation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -123,6 +124,14 @@ internal class SqlPlannerSource(
 
     override suspend fun setWeights(weights: ScoreWeights) = settings.put(weightsKey, weights.encode())
 
+    override fun observeAutomation(): Flow<PlannerAutomation> =
+        combine(settings.observe(automationKey), observeProposeEveryMorning(), PlannerAutomation::of)
+
+    override suspend fun setAutomation(level: PlannerAutomation) {
+        settings.put(automationKey, level.name)
+        setProposeEveryMorning(level != PlannerAutomation.MANUAL)
+    }
+
     override fun observeProposeEveryMorning(): Flow<Boolean> =
         settings.observe(proposeEveryMorningKey).map { it == "true" }
 
@@ -138,6 +147,7 @@ internal class SqlPlannerSource(
     override suspend fun setLastProposeDate(date: LocalDate?) =
         settings.put(lastProposeDateKey, date?.toString().orEmpty())
 
+    private val automationKey = "planner.automation"
     private val proposeEveryMorningKey = "planner.propose_every_morning"
     private val lastProposeDateKey = "planner.last_propose_date"
 
