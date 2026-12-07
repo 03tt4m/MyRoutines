@@ -733,5 +733,6 @@
     <string name="criteria_any">One is enough</string>
     <string name="bypass_title_criteria">Not everything is done yet</string>
     <string name="bypass_unmet">Still missing: %1$s.</string>
+    <string name="parent_completion_category">By category (the project\'s choice wins)</string>
 </resources>
 

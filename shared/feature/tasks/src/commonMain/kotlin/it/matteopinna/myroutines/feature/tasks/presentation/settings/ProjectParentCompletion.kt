@@ -25,7 +25,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 /** In a project: follow the general choice about subtasks, or have its own. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProjectParentCompletion(projectId: String) {
     val settings = koinInject<ParentCompletionSettings>()
@@ -33,6 +32,13 @@ fun ProjectParentCompletion(projectId: String) {
     val chosen by
         remember(projectId) { settings.observeProject(projectId) }.collectAsStateWithLifecycle(null)
     Hint(stringResource(Res.string.parent_completion_project))
+    CompletionChips(chosen) { scope.launch { settings.setProject(projectId, it) } }
+}
+
+/** Null stands for "follow the more general choice". */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CompletionChips(chosen: ParentCompletion?, onChoose: (ParentCompletion?) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         (listOf<ParentCompletion?>(null) + ParentCompletion.entries).forEach { value ->
             val label =
@@ -44,7 +50,7 @@ fun ProjectParentCompletion(projectId: String) {
                 }
             FilterChip(
                 selected = chosen == value,
-                onClick = { scope.launch { settings.setProject(projectId, value) } },
+                onClick = { onChoose(value) },
                 label = { Text(stringResource(label)) },
             )
         }

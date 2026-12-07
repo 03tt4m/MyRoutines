@@ -350,4 +350,9 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="config_preview">Ajustes que aplicar: %1$d</string>
     <string name="config_apply">Aplicar</string>
     <string name="config_close">Cancelar</string>
+    <string name="suggestion_title">Sugerencias</string>
+    <string name="suggestion_planner">Usas a menudo el plan del Planner: ¿quieres que te lo proponga cada día?</string>
+    <string name="suggestion_hide">Nunca has usado %1$s: ¿quieres ocultarlo? Se reactiva en Funciones.</string>
+    <string name="suggestion_yes">Sí</string>
+    <string name="suggestion_no">No, gracias</string>
 </resources>

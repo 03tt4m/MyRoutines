@@ -350,4 +350,9 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="config_preview">Settings to apply: %1$d</string>
     <string name="config_apply">Apply</string>
     <string name="config_close">Cancel</string>
+    <string name="suggestion_title">Suggestions</string>
+    <string name="suggestion_planner">You often use the Planner\'s plan: should it offer it every day?</string>
+    <string name="suggestion_hide">You have never used %1$s: hide it? You can turn it back on in Features.</string>
+    <string name="suggestion_yes">Yes</string>
+    <string name="suggestion_no">No, thanks</string>
 </resources>

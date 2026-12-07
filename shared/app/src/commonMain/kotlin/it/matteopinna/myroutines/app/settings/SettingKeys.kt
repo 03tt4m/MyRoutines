@@ -75,6 +75,8 @@ internal object SettingKeys {
     val statisticsHidden = SettingDefinition(StoreStatisticsLayout.HIDDEN, SettingScope.SHARED)
     val featuresOff = SettingDefinition(FeatureFlags.OFF, SettingScope.SHARED)
     val gamification = SettingDefinition(StoreStatisticsLayout.GAMIFICATION, SettingScope.SHARED)
+    val categoryParentCompletion = SettingDefinition(ParentCompletionSettings.CATEGORIES_KEY, SettingScope.SHARED)
+    val dismissedSuggestions = SettingDefinition("suggestions.dismissed", SettingScope.SHARED)
     val projectParentCompletion = SettingDefinition(ParentCompletionSettings.PROJECTS_KEY, SettingScope.SHARED)
     val statisticsOverlap = SettingDefinition(StoreStatisticsLayout.COUNT_ONCE, SettingScope.SHARED)
     val taskSavedViews = SettingDefinition(SavedViewStore.KEY, SettingScope.SHARED)
@@ -116,6 +118,8 @@ internal object SettingKeys {
             ambientVolume,
             overduePolicy,
             parentCompletion,
+            categoryParentCompletion,
+            dismissedSuggestions,
             insightsEnabled,
             insightsMuted,
             insightsDismissed,
