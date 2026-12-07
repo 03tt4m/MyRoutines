@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-07 18:05 (Europe/Rome), Claude: pre-release 0.9.0-alpha.1 pubblicata; geofencing messo nel piano.
+Aggiornato: 2026-12-07 18:15 (Europe/Rome), Claude: pre-release 0.9.0-alpha.2 con il Realtime Database configurato.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,10 +13,10 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #255.
+- **`main`:** PR fino alla #257.
 - **Database:** versione 48 (`47.sqm`).
-- **Ultima pre-release:** `0.9.0-alpha.1` (`v0.9.0-alpha.1`, 2026-12-07; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
-- **Fase:** prove manuali di Matteo sulla 0.9.0-alpha.1.
+- **Ultima pre-release:** `0.9.0-alpha.2` (`v0.9.0-alpha.2`, 2026-12-07; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
+- **Fase:** prove manuali di Matteo sulla 0.9.0-alpha.2.
 
 ## In corso
 
@@ -25,7 +25,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
-- Provare la 0.9.0-alpha.1 ([QA-manuale.md](QA-manuale.md)), dopo un backup.
+- Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).
 - Pubblicare `firebase/database.rules.json` nel Realtime Database (ADR 0042).
 - Creare la chiave openrouteservice (manuale, Tempo di tragitto).
 - Prove della revoca ([QA-manuale.md](QA-manuale.md) §10): le regole `firebase/firestore.rules` sono pubblicate (detto da Matteo il 2026-12-07).

@@ -6,6 +6,11 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.9.0-alpha.2] - 2026-12-07
+
+### Corretto
+- La build distribuita ha ora l'indirizzo del Realtime Database: con l'app aperta, l'altro dispositivo si aggiorna subito dopo una modifica.
+
 ## [0.9.0-alpha.1] - 2026-12-07
 
 ### Aggiunto
