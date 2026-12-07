@@ -1,0 +1,2 @@
+- Routine: criteri di completamento per quantità e risultato, anche combinati (tutti o uno solo), e fino a quattro varianti con il nome che vuoi.
+- Attività ricorrenti: "Crea in anticipo" si può scegliere anche per le serie contate da quando finisci.

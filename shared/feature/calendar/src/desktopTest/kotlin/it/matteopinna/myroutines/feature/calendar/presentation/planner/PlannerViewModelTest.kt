@@ -53,6 +53,10 @@ class PlannerViewModelTest : PlannerViewModelFixture() {
                 streak_grace = 0,
                 trigger_mode = "ALL",
                 trigger_conditions = "",
+                target_quantity = null,
+                quantity_unit = "",
+                result_goal = "",
+                variant_names = "",
             )
             database.routineStepQueries.insert(
                 id = "s1",

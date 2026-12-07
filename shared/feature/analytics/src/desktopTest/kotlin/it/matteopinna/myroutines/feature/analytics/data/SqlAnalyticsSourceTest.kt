@@ -139,6 +139,10 @@ class SqlAnalyticsSourceTest : SqlAnalyticsSourceFixture() {
                 0,
                 "ALL",
                 "",
+                null,
+                "",
+                "",
+                "",
             )
             database.routineRunQueries.insert(
                 "run1",

@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.routines.data
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.ledger.EntryDetails
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -12,6 +13,7 @@ import it.matteopinna.myroutines.database.ledger.ActivityLedger
 import it.matteopinna.myroutines.database.ledger.LedgerEntry
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
+import it.matteopinna.myroutines.feature.routines.domain.RunDeclaration
 import it.matteopinna.myroutines.feature.routines.domain.RunSource
 import it.matteopinna.myroutines.feature.routines.domain.RunState
 import it.matteopinna.myroutines.feature.routines.domain.Variant
@@ -86,13 +88,18 @@ internal class RunLifecycle(
             rows.recordRun(runId)
         }
 
-    suspend fun finish(runId: String, notes: String): Outcome<RunState> =
+    suspend fun finish(
+        runId: String,
+        notes: String,
+        declaration: RunDeclaration,
+    ): Outcome<RunState> =
         rows.writingOutcome {
             val row =
                 rows.activeRow(runId) ?: return@writingOutcome Outcome.Failure(AppError.NotFound("routine_run", runId))
             val run = row.toDomain(runSteps.selectForRun(runId).executeAsList())
-            val state = run.verdict(rows.loadRoutine(row.routine_id), clock.now()).state
-            end(row, run, state, notes)
+            val routine = rows.loadRoutine(row.routine_id)
+            val state = run.verdict(routine, clock.now(), declaration).state
+            end(row, run.copy(declared = declaration), state, notes, routine?.quantityUnit)
             Outcome.Success(state)
         }
 
@@ -135,7 +142,13 @@ internal class RunLifecycle(
         }
 
     /** Closes the run; time actually spent goes to the Activity Ledger (spec §4 Spontaneous routine). */
-    private fun end(row: Routine_run, run: RoutineRun, state: RunState, notes: String) {
+    private fun end(
+        row: Routine_run,
+        run: RoutineRun,
+        state: RunState,
+        notes: String,
+        unit: String? = null,
+    ) {
         val now = clock.now()
         val pauseMs = row.pauseUntil(now.toEpochMilliseconds())
         val spent = run.copy(pause = pauseMs.milliseconds, pausedAt = null).activeTimeAt(now)
@@ -152,6 +165,11 @@ internal class RunLifecycle(
                         outcome = state.name,
                         notes = notes,
                         routineId = run.routineId,
+                        details =
+                            EntryDetails(
+                                quantity = run.declared.quantity?.toDouble(),
+                                quantityUnit = unit?.takeIf { it.isNotBlank() && run.declared.quantity != null },
+                            ),
                     ),
                 )
             } else {
@@ -163,6 +181,8 @@ internal class RunLifecycle(
             pauseMs = pauseMs,
             activityId = activityId,
             notes = notes,
+            quantity = run.declared.quantity?.toLong(),
+            resultReached = run.declared.resultReached?.let { if (it) 1L else 0L },
             updatedAt = now.toEpochMilliseconds(),
             id = row.id,
         )

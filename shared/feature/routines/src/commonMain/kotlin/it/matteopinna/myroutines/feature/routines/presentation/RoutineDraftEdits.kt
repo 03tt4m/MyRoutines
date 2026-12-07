@@ -6,11 +6,13 @@ import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.error_condition
 import it.matteopinna.myroutines.feature.routines.resources.error_interval
+import it.matteopinna.myroutines.feature.routines.resources.error_quantity
 import it.matteopinna.myroutines.feature.routines.resources.error_step_title
 import it.matteopinna.myroutines.feature.routines.resources.error_step_variants
 import it.matteopinna.myroutines.feature.routines.resources.error_streak
 import it.matteopinna.myroutines.feature.routines.resources.error_target
 import it.matteopinna.myroutines.feature.routines.resources.error_title
+import it.matteopinna.myroutines.feature.routines.resources.error_variant_name
 import org.jetbrains.compose.resources.StringResource
 
 // Changes to the draft of the routine editor that do not need the repository.
@@ -51,6 +53,8 @@ internal fun AppError.routineMessage(): StringResource? {
     return when (field) {
         "title" -> Res.string.error_title
         "variants" -> Res.string.error_step_variants
+        "variantName" -> Res.string.error_variant_name
+        "quantity" -> Res.string.error_quantity
         "interval" -> Res.string.error_interval
         "target" -> Res.string.error_target
         "streak" -> Res.string.error_streak

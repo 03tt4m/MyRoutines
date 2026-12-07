@@ -22,17 +22,31 @@ enum class RoutineKind {
     }
 }
 
-/** Spec §4 Variants. Each step says in which variants it appears. */
+/**
+ * Spec §4 Variants. Each step says in which variants it appears. The CUSTOM ones exist only in the
+ * routines that give them a name (ADR 0036).
+ */
 enum class Variant(
     internal val bit: Int,
 ) {
     SHORT(1),
     STANDARD(2),
     FULL(4),
+    CUSTOM_1(8),
+    CUSTOM_2(16),
+    CUSTOM_3(32),
+    CUSTOM_4(64),
     ;
+
+    val isCustom: Boolean get() = this > FULL
 
     companion object {
         val ALL: Set<Variant> = entries.toSet()
+
+        /** The variants every routine has. */
+        val BASE: List<Variant> = listOf(SHORT, STANDARD, FULL)
+
+        val CUSTOM: List<Variant> = entries - BASE.toSet()
 
         fun fromStorage(value: String): Variant = entries.firstOrNull { it.name == value } ?: STANDARD
 
@@ -59,26 +73,6 @@ enum class Requirement {
 
     companion object {
         fun fromStorage(value: String): Requirement = entries.firstOrNull { it.name == value } ?: MANDATORY
-    }
-}
-
-/** Spec §4 Completion criteria: when finishing a run counts it as completed rather than partial. */
-enum class CompletionRule {
-    /** Every mandatory step done (the rule before step 4b). */
-    STEPS,
-
-    /** At least the target minutes of active time. */
-    TIME,
-    STEPS_AND_TIME,
-
-    /** Finishing is enough. */
-    MANUAL,
-    ;
-
-    val needsMinutes: Boolean get() = this == TIME || this == STEPS_AND_TIME
-
-    companion object {
-        fun fromStorage(value: String): CompletionRule = entries.firstOrNull { it.name == value } ?: STEPS
     }
 }
 

@@ -1,5 +1,5 @@
 -- Steps of a routine template. A phase is a heading that groups the steps after it.
--- requirement: MANDATORY, RECOMMENDED, OPTIONAL, CONDITIONAL. variants: bitmask SHORT = 1, STANDARD = 2, FULL = 4.
+-- requirement: MANDATORY, RECOMMENDED, OPTIONAL, CONDITIONAL. variants: bitmask SHORT = 1, STANDARD = 2, FULL = 4, CUSTOM_1..4 = 8..64.
 -- condition: serialized rule tree of a conditional step; source_step_id: the step of the source routine it
 -- came from, in a linked copy (ADR 0022).
 CREATE TABLE routine_step (

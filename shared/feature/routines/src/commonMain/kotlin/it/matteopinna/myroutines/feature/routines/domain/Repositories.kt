@@ -66,7 +66,11 @@ interface RunRepository {
     suspend fun resume(runId: String): Outcome<Unit>
 
     /** Ends the run and writes it in the Activity Ledger. Returns the final state. */
-    suspend fun finish(runId: String, notes: String): Outcome<RunState>
+    suspend fun finish(
+        runId: String,
+        notes: String,
+        declaration: RunDeclaration = RunDeclaration(),
+    ): Outcome<RunState>
 
     suspend fun abandon(runId: String): Outcome<Unit>
 

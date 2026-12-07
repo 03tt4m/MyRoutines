@@ -46,12 +46,12 @@ internal fun StartButton(routine: Routine, onStart: (Variant) -> Unit) {
             Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
         }
         DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
-            Variant.entries.forEach { variant ->
+            routine.variants.forEach { variant ->
                 val minutes = routine.minutesFor(variant)
                 DropdownMenuItem(
                     text = {
                         Text(
-                            stringResource(variant.label()) + (minutes?.let { " · ${minutesText(it)}" } ?: ""),
+                            variantName(variant, routine) + (minutes?.let { " · ${minutesText(it)}" } ?: ""),
                         )
                     },
                     onClick = {

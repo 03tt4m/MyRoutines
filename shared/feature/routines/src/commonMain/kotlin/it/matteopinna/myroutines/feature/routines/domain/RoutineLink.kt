@@ -59,11 +59,18 @@ object LinkedSteps {
     /** True when the source moved on since the copy last looked, and updating would change something. */
     fun isPending(source: Routine, copy: Routine): Boolean {
         val link = copy.link ?: return false
-        return source.version > link.sourceVersion && merge(source, copy) != copy.steps
+        val updated = update(source, copy)
+        return source.version > link.sourceVersion &&
+            (updated.steps != copy.steps || updated.variantNames != copy.variantNames)
     }
 
+    /** The names of the custom variants travel with the steps that are in them. */
     fun update(source: Routine, copy: Routine): Routine =
-        copy.copy(steps = merge(source, copy), link = copy.link?.copy(sourceVersion = source.version))
+        copy.copy(
+            steps = merge(source, copy),
+            variantNames = copy.variantNames + source.variantNames,
+            link = copy.link?.copy(sourceVersion = source.version),
+        )
 
     /** Leaves this version of the source out. */
     fun keep(source: Routine, copy: Routine): Routine =
