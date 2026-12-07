@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.encodeURLParameter
+import it.matteopinna.myroutines.core.i18n.AppLanguage
 import it.matteopinna.myroutines.sync.auth.LoopbackAuthorization
 import it.matteopinna.myroutines.sync.auth.ScopesNotGranted
 import it.matteopinna.myroutines.sync.auth.SessionStore
@@ -55,7 +56,15 @@ internal open class DesktopGoogleTokens(
             )
         val granted = result.field("scope").orEmpty().split(' ')
         if (!granted.containsAll(scopes)) throw ScopesNotGranted()
-        val refresh = result.field("refresh_token") ?: throw SignInFailed("Google non ha restituito l'accesso")
+        val refresh =
+            result.field("refresh_token")
+                ?: throw SignInFailed(
+                    AppLanguage.current().pick(
+                        "Google non ha restituito l'accesso",
+                        "Google did not return access",
+                        "Google no ha devuelto el acceso",
+                    ),
+                )
         mutex.withLock {
             store.save(StoredSession(uid = "", email = "", refreshToken = refresh))
             cache(result)

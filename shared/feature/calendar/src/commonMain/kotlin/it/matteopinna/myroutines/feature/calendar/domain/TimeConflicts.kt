@@ -53,7 +53,7 @@ data class ConflictCheck(
 /**
  * Finds what a timed draft overlaps and, when it overlaps something, up to three free times of the same
  * length: the first one later that day, the closest one earlier that day, and the same time the next day
- * (or the first free time of that day). Only what takes time in a plan counts ([PLAN_BUSY_TYPES]).
+ * (or the first free time of that day). Only what takes time in a plan counts ([CalendarItem.takesPlanTime]).
  */
 object TimeConflicts {
     /** An overlap this short is LIGHT whatever it touches. */
@@ -72,7 +72,7 @@ object TimeConflicts {
         window: (LocalDate) -> DayWindow,
     ): ConflictCheck {
         if (end <= start) return ConflictCheck.NONE
-        val busy = items.filter { !it.allDay && it.type in PLAN_BUSY_TYPES }
+        val busy = items.filter { it.takesPlanTime }
         val conflicts =
             busy
                 .filter { it.start < end && it.end > start }

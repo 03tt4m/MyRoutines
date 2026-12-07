@@ -553,3 +553,9 @@ Mai provato su Windows reale.
 ## 37. Chiave openrouteservice dalla compilazione
 
 - [ ] Con MYROUTINES_OPENROUTESERVICE_KEY in local.properties, la build calcola il tragitto senza chiedere la chiave.
+
+## 38. Correzioni della verifica del 2026-12-07
+
+- [ ] Con la sessione Google scaduta (o dopo aver revocato questo dispositivo dall'altro) riapri l'app: in cima c'è l'avviso, non copre il resto, e toccandolo si aprono le Impostazioni. A: controlla anche che non finisca sotto la barra di stato.
+- [ ] Un evento segnato Non presente: si vede più chiaro, il Planner e la Settimana usano quell'orario, un altro evento sopra non chiede conferma.
+- [ ] Con la lingua in inglese o spagnolo: la scelta Partecipi è tradotta.

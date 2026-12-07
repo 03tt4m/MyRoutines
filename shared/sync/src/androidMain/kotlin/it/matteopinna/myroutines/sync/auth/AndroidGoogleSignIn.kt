@@ -9,6 +9,7 @@ import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import it.matteopinna.myroutines.core.i18n.AppLanguage
 import it.matteopinna.myroutines.sync.config.SyncConfig
 
 /**
@@ -32,7 +33,14 @@ internal class AndroidGoogleSignIn(
             } catch (_: GetCredentialCancellationException) {
                 throw SignInCancelled()
             } catch (error: NoCredentialException) {
-                throw SignInFailed("nessun account Google disponibile su questo dispositivo", error)
+                throw SignInFailed(
+                    AppLanguage.current().pick(
+                        "nessun account Google disponibile su questo dispositivo",
+                        "no Google account available on this device",
+                        "no hay ninguna cuenta de Google en este dispositivo",
+                    ),
+                    error,
+                )
             } catch (error: GetCredentialException) {
                 // "[28444] Developer console is not set up correctly": package and key not registered at Google.
                 if (DEVELOPER_ERROR in error.message.orEmpty()) throw AppNotRegistered(error)
@@ -43,7 +51,13 @@ internal class AndroidGoogleSignIn(
         ) {
             return GoogleIdTokenCredential.createFrom(credential.data).idToken
         }
-        throw SignInFailed("risposta inattesa da Google")
+        throw SignInFailed(
+            AppLanguage.current().pick(
+                "risposta inattesa da Google",
+                "unexpected answer from Google",
+                "respuesta inesperada de Google",
+            ),
+        )
     }
 }
 

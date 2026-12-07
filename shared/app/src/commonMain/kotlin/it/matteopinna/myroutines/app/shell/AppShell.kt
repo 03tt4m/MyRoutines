@@ -1,5 +1,10 @@
 package it.matteopinna.myroutines.app.shell
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -67,12 +72,17 @@ internal fun AppShell(
     )
 
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
-        if (syncStatus.problem == SyncProblem.SIGNED_OUT) {
-            SessionExpiredBanner()
-        }
         QuickCaptureMessages()
         ShowMessages(conversions.messages)
         ShellOverlays(shell)
-        ShellFrame(current, shell, snackbarHostState, content)
+        val expired = syncStatus.problem == SyncProblem.SIGNED_OUT
+        // A column, not two siblings: the shell fills the window and would paint over the banner.
+        Column {
+            if (expired) SessionExpiredBanner { navigate(Destination.SETTINGS) }
+            val insets = if (expired) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier
+            Box(Modifier.weight(1f).then(insets)) {
+                ShellFrame(current, shell, snackbarHostState, content)
+            }
+        }
     }
 }

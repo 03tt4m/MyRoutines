@@ -25,6 +25,10 @@ import it.matteopinna.myroutines.feature.calendar.domain.Presence
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.event_open_task
+import it.matteopinna.myroutines.feature.calendar.resources.event_presence_absent
+import it.matteopinna.myroutines.feature.calendar.resources.event_presence_label
+import it.matteopinna.myroutines.feature.calendar.resources.event_presence_present
+import it.matteopinna.myroutines.feature.calendar.resources.event_presence_unsure
 import it.matteopinna.myroutines.feature.calendar.resources.event_task
 import it.matteopinna.myroutines.feature.calendar.resources.event_task_none
 import kotlinx.datetime.LocalDate
@@ -33,14 +37,14 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun PresenceSelector(presence: Presence, onSelected: (Presence) -> Unit) {
-    Text(text = "Partecipi", style = MaterialTheme.typography.bodyLarge)
+    Text(text = stringResource(Res.string.event_presence_label), style = MaterialTheme.typography.bodyLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Presence.entries.forEach { option ->
             val label =
                 when (option) {
-                    Presence.PRESENT -> "Presente"
-                    Presence.ABSENT -> "Non presente"
-                    Presence.UNSURE -> "Non sicuro"
+                    Presence.PRESENT -> stringResource(Res.string.event_presence_present)
+                    Presence.ABSENT -> stringResource(Res.string.event_presence_absent)
+                    Presence.UNSURE -> stringResource(Res.string.event_presence_unsure)
                 }
             FilterChip(
                 selected = option == presence,

@@ -1,22 +1,32 @@
 package it.matteopinna.myroutines.app.shell
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import it.matteopinna.myroutines.app.navigation.Destination
+import it.matteopinna.myroutines.app.resources.Res
+import it.matteopinna.myroutines.app.resources.sync_session_expired
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureDialog
+import org.jetbrains.compose.resources.stringResource
 
-/** Banner mostrato in tutte le schermate quando la sessione Google è scaduta all'apertura. */
+/** Shown above every page while the Google session is expired; a tap leads to Settings. */
 @Composable
-internal fun SessionExpiredBanner() {
-    Text(
-        text = "La sessione Google è scaduta. Accedi di nuovo per sincronizzare.",
-        color = Color.Red,
-    )
+internal fun SessionExpiredBanner(onClick: () -> Unit) {
+    Surface(onClick = onClick, color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(Res.string.sync_session_expired),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.statusBarsPadding().padding(AppTheme.spacing.item),
+        )
+    }
 }
 
 /** Quick capture, shortcuts help and command palette, whichever is open. */
