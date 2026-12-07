@@ -36,6 +36,7 @@ import it.matteopinna.myroutines.feature.analytics.resources.layout_preset_essen
 import it.matteopinna.myroutines.feature.analytics.resources.layout_preset_full
 import it.matteopinna.myroutines.feature.analytics.resources.layout_title
 import it.matteopinna.myroutines.feature.analytics.resources.overlap_once
+import it.matteopinna.myroutines.feature.analytics.resources.points_line
 import it.matteopinna.myroutines.feature.analytics.resources.section_breakdown
 import it.matteopinna.myroutines.feature.analytics.resources.section_focus
 import it.matteopinna.myroutines.feature.analytics.resources.section_goals
@@ -79,6 +80,9 @@ fun StatisticsScreen(title: String, modifier: Modifier = Modifier) {
                 onClick = { viewModel.setCountOnce(!current.countOnce) },
                 label = { Text(stringResource(Res.string.overlap_once)) },
             )
+            current.points?.let {
+                Text(stringResource(Res.string.points_line, it.level, it.total, it.toNextLevel, it.days))
+            }
             LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 96.dp)) {
                 if (current.report.isEmpty) {
                     item(key = "empty") { EmptyState(stringResource(Res.string.empty)) }

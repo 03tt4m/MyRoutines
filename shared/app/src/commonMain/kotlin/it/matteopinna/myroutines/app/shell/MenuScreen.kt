@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.app.features.visibleDestinations
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -25,7 +26,7 @@ internal fun MenuScreen(onNavigate: (Destination) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.cardGap)) {
         // Le voci già presenti nella barra inferiore (inMobileBar) non si ripetono nel menu:
         // evitano i doppioni tra barra e menu laterale.
-        Destination.entries.filter { it.onDesktop && !it.inMobileBar }.forEach { destination ->
+        visibleDestinations().filter { it.onDesktop && !it.inMobileBar }.forEach { destination ->
             ListItem(
                 headlineContent = { Text(stringResource(destination.label)) },
                 leadingContent = { Icon(destination.icon, contentDescription = null) },

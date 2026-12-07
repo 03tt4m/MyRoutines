@@ -26,7 +26,10 @@ class StoreStatisticsLayout(
 
     override suspend fun setCountOnce(value: Boolean) = store.put(COUNT_ONCE, value.toString())
 
+    override fun observeGamification(): Flow<Boolean> = store.observe(GAMIFICATION).map { it == "true" }
+
     companion object {
+        const val GAMIFICATION = "features.gamification"
         const val COUNT_ONCE = "analytics.overlap.once"
         const val ORDER = "analytics.layout.order"
         const val HIDDEN = "analytics.layout.hidden"

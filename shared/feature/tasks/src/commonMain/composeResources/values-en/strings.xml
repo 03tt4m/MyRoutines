@@ -710,5 +710,7 @@
     <string name="duplicate_confirm">Duplicate</string>
     <string name="duplicate_done">Copy created</string>
     <string name="duplicate_task_hint">A new task to do is created. Its earliest date falls on the chosen day and the others move with it.</string>
+    <string name="parent_completion_general">As in settings</string>
+    <string name="parent_completion_project">When you complete a task with subtasks, in this project</string>
 </resources>
 

@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.feature.analytics.domain.InsightType
 import it.matteopinna.myroutines.feature.analytics.domain.Overlap
 import it.matteopinna.myroutines.feature.analytics.domain.Period
 import it.matteopinna.myroutines.feature.analytics.domain.PeriodKind
+import it.matteopinna.myroutines.feature.analytics.domain.Points
 import it.matteopinna.myroutines.feature.analytics.domain.Report
 import it.matteopinna.myroutines.feature.analytics.domain.Slice
 import it.matteopinna.myroutines.feature.analytics.domain.Statistics
@@ -29,13 +30,16 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
 private const val STOP_TIMEOUT_MS = 5_000L
+private val FIRST_DAY = LocalDate(2020, 1, 1)
 
 data class StatisticsUiState(
     val period: Period,
@@ -48,6 +52,7 @@ data class StatisticsUiState(
     val settings: InsightSettings,
     val layout: SectionLayout<StatisticsSection>,
     val countOnce: Boolean = false,
+    val points: Points? = null,
 ) {
     /** Moving past today would only show empty periods. */
     val canGoForward: Boolean get() = period.end < today
@@ -86,8 +91,26 @@ class StatisticsViewModel(
                 }
             }.flowOn(dispatchers.default)
 
+    /** Over everything ever recorded; read only while the points are on. */
+    private val points =
+        layoutStore.observeGamification().flatMapLatest { on ->
+            if (!on) {
+                flowOf(null)
+            } else {
+                val zone = zones.current()
+                val today = clock.today(zone)
+                source.observe(Period.custom(FIRST_DAY, today), zone).map { Points.of(it, today) }
+            }
+        }
+
     val state: StateFlow<StatisticsUiState?> =
-        combine(computed, path, preferences.observe(), layoutStore.observe()) { data, drill, settings, layout ->
+        combine(
+            computed,
+            path,
+            preferences.observe(),
+            layoutStore.observe(),
+            points,
+        ) { data, drill, settings, layout, score ->
             StatisticsUiState(
                 period = data.period,
                 today = data.today,
@@ -99,6 +122,7 @@ class StatisticsViewModel(
                 settings = settings,
                 layout = layout,
                 countOnce = data.countOnce,
+                points = score,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 

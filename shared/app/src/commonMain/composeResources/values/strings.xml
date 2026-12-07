@@ -337,4 +337,17 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="ledger_column_notes">Note</string>
     <string name="ledger_column_quantity">Quantità</string>
     <string name="ledger_column_none">nessuna colonna</string>
+    <string name="settings_features">Funzioni</string>
+    <string name="settings_group_features">Aree attive, punti e file delle impostazioni</string>
+    <string name="settings_features_keywords">funzioni aree attiva disattiva punti livelli gamification configurazione esporta importa</string>
+    <string name="features_hint">Un\'area spenta sparisce dai menu; i dati restano.</string>
+    <string name="features_gamification">Punti e livelli</string>
+    <string name="config_title">File delle impostazioni</string>
+    <string name="config_hint">Salva le impostazioni in un file, o caricale da un file. Il blocco dell\'app non è compreso.</string>
+    <string name="config_export">Esporta impostazioni</string>
+    <string name="config_import">Importa impostazioni</string>
+    <string name="config_unreadable">Il file non è una configurazione di MyRoutines.</string>
+    <string name="config_preview">Impostazioni da applicare: %1$d</string>
+    <string name="config_apply">Applica</string>
+    <string name="config_close">Annulla</string>
 </resources>

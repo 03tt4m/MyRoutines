@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.app.AppInfo
+import it.matteopinna.myroutines.app.features.FeaturesSection
 import it.matteopinna.myroutines.app.lock.LocalDeviceAuthenticator
 import it.matteopinna.myroutines.app.lock.SecuritySettingsPage
 import it.matteopinna.myroutines.app.platform.LocalHomeShortcuts
@@ -16,9 +17,12 @@ import it.matteopinna.myroutines.app.resources.diagnostics_title
 import it.matteopinna.myroutines.app.resources.settings_about
 import it.matteopinna.myroutines.app.resources.settings_backup_keywords
 import it.matteopinna.myroutines.app.resources.settings_diagnostics_keywords
+import it.matteopinna.myroutines.app.resources.settings_features
+import it.matteopinna.myroutines.app.resources.settings_features_keywords
 import it.matteopinna.myroutines.app.resources.settings_group_about
 import it.matteopinna.myroutines.app.resources.settings_group_backup
 import it.matteopinna.myroutines.app.resources.settings_group_diagnostics
+import it.matteopinna.myroutines.app.resources.settings_group_features
 import it.matteopinna.myroutines.app.resources.settings_group_sync
 import it.matteopinna.myroutines.app.resources.settings_group_trash
 import it.matteopinna.myroutines.app.resources.settings_group_windows
@@ -66,6 +70,13 @@ internal fun appSettingsPages(appInfo: AppInfo, settings: AppSettings, actions: 
         AppearanceSettingsPage(settings, actions),
         LanguageSettingsPage(LocalLanguageSwitcher.current),
         HomeSettingsPage(settings, actions),
+        SingleItemSettingsPage(
+            SettingsSection.FEATURES,
+            "features",
+            Res.string.settings_features,
+            Res.string.settings_group_features,
+            Res.string.settings_features_keywords,
+        ) { FeaturesSection() },
         WindowsSettingsPage(windows),
         ShortcutsSettingsPage(LocalHomeShortcuts.current),
         SecuritySettingsPage(LocalDeviceAuthenticator.current != null),

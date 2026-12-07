@@ -126,5 +126,6 @@
     <string name="layout_preset_full">Completa</string>
     <string name="layout_preset_essential">Essenziale</string>
     <string name="overlap_once">Tempo sovrapposto contato una volta</string>
+    <string name="points_line">Livello %1$d · %2$d punti · %3$d al prossimo · giorni di fila: %4$d</string>
 </resources>
 

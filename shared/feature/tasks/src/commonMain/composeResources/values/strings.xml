@@ -710,5 +710,7 @@
     <string name="duplicate_confirm">Duplica</string>
     <string name="duplicate_done">Copia creata</string>
     <string name="duplicate_task_hint">Nasce una nuova attività da fare. La prima data cade nel giorno scelto e le altre si spostano di conseguenza.</string>
+    <string name="parent_completion_general">Come nelle impostazioni</string>
+    <string name="parent_completion_project">Quando completi un\'attività con sotto-attività, in questo progetto</string>
 </resources>
 

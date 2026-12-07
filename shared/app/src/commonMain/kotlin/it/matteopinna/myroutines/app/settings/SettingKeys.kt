@@ -1,11 +1,13 @@
 package it.matteopinna.myroutines.app.settings
 
+import it.matteopinna.myroutines.app.features.FeatureFlags
 import it.matteopinna.myroutines.core.lock.AppLockRepository
 import it.matteopinna.myroutines.core.storage.SettingDefinition
 import it.matteopinna.myroutines.core.storage.SettingScope
 import it.matteopinna.myroutines.feature.analytics.data.StoreStatisticsLayout
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.goals.data.StoreGoalDashboard
+import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.feature.timer.domain.AmbientSettings
 import it.matteopinna.myroutines.feature.timer.domain.TimerVolume
@@ -70,6 +72,9 @@ internal object SettingKeys {
     val goalDashboardHidden = SettingDefinition(StoreGoalDashboard.HIDDEN, SettingScope.SHARED)
     val statisticsOrder = SettingDefinition(StoreStatisticsLayout.ORDER, SettingScope.SHARED)
     val statisticsHidden = SettingDefinition(StoreStatisticsLayout.HIDDEN, SettingScope.SHARED)
+    val featuresOff = SettingDefinition(FeatureFlags.OFF, SettingScope.SHARED)
+    val gamification = SettingDefinition(StoreStatisticsLayout.GAMIFICATION, SettingScope.SHARED)
+    val projectParentCompletion = SettingDefinition(ParentCompletionSettings.PROJECTS_KEY, SettingScope.SHARED)
     val statisticsOverlap = SettingDefinition(StoreStatisticsLayout.COUNT_ONCE, SettingScope.SHARED)
     val taskSavedViews = SettingDefinition(SavedViewStore.KEY, SettingScope.SHARED)
     val calendarConflictConfirmation = SettingDefinition(ConflictConfirmationSettings.KEY, SettingScope.SHARED)
@@ -117,6 +122,9 @@ internal object SettingKeys {
             statisticsOrder,
             statisticsHidden,
             statisticsOverlap,
+            featuresOff,
+            gamification,
+            projectParentCompletion,
             taskSavedViews,
             calendarConflictConfirmation,
         ) + googleCopy + googleTasks

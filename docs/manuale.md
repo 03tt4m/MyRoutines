@@ -670,6 +670,16 @@ Solo Windows. L'elenco completo si apre con Ctrl+/.
 
 I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifica viene salvata subito e l'app funziona senza connessione.
 
+### Funzioni, file delle impostazioni e punti
+
+In Impostazioni > Funzioni:
+
+- spegni le aree che non usi (Planner, Progetti, Obiettivi, Calendario, Timer, Routine, Statistiche, Checklist, Luoghi): escono dai menu, i dati restano;
+- accendi Punti e livelli per vedere in Statistiche livello, punti e giorni di fila (10 punti per attività, 15 per routine completata, 5 se in parte, 5 ogni 25 minuti di Focus);
+- Esporta o Importa impostazioni salva e ripristina le tue scelte in un file (senza dati e senza blocco dell'app).
+
+In un progetto, in Panoramica, scegli cosa succede alle sotto-attività quando completi un'attività: se non scegli, vale l'impostazione generale.
+
 ### Privacy
 
 Impostazioni > Privacy riassume dove stanno i dati, i servizi collegati, quanti elementi ci sono e per quanto restano. Da lì si arriva a backup ed esportazione, cestino, blocco dell'app, diagnostica e, su Android, ai permessi di sistema.

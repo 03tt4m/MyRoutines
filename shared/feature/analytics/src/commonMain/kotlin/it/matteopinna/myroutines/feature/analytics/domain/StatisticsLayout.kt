@@ -51,6 +51,9 @@ interface StatisticsLayoutStore {
 
     suspend fun setCountOnce(value: Boolean) {}
 
+    /** Whether the points are shown; off unless switched on. */
+    fun observeGamification(): Flow<Boolean> = flowOf(false)
+
     fun observe(): Flow<SectionLayout<StatisticsSection>>
 
     suspend fun save(layout: SectionLayout<StatisticsSection>)

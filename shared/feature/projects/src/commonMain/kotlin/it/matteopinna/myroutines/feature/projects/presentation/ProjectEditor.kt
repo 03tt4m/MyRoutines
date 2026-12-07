@@ -30,6 +30,7 @@ import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.delete
 import it.matteopinna.myroutines.feature.projects.resources.project_name
 import it.matteopinna.myroutines.feature.projects.resources.project_sections_after_save
+import it.matteopinna.myroutines.feature.tasks.presentation.settings.ProjectParentCompletion
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.ParentCompletionDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.StateReasonDialog
@@ -99,6 +100,7 @@ internal fun ProjectEditor(
         } else {
             ProjectSectionTabs(section) { section = it }
         }
+        if (!viewModel.isNew && section == ProjectSection.OVERVIEW) ProjectParentCompletion(project.id)
         ProjectSectionContent(
             section = if (viewModel.isNew) ProjectSection.OVERVIEW else section,
             project = project,

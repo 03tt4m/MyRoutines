@@ -9,6 +9,7 @@ enum class SettingsSection {
     GOOGLE_TASKS,
     APPEARANCE,
     HOME,
+    FEATURES,
     TASKS,
     PLANNER,
     REMINDERS,

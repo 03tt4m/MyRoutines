@@ -519,3 +519,10 @@ Mai provato su Windows reale.
 
 - [ ] Importa un CSV con colonne chiamate in altro modo, scegliendole nell'anteprima.
 - [ ] Due voci sovrapposte: con l'opzione accesa il totale delle Statistiche scende.
+
+## 32. Funzioni, configurazione e punti (ADR 0039)
+
+- [ ] Spegni un'area e controlla barra, menu e Ctrl+K su telefono e PC.
+- [ ] Esporta le impostazioni, cambiane una, importa il file.
+- [ ] Accendi i punti e confrontali con quello che hai fatto.
+- [ ] In un progetto scegli di completare le sotto-attività e prova.

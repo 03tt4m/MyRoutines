@@ -126,5 +126,6 @@
     <string name="layout_preset_full">Full</string>
     <string name="layout_preset_essential">Essential</string>
     <string name="overlap_once">Count overlapping time once</string>
+    <string name="points_line">Level %1$d · %2$d points · %3$d to the next · days in a row: %4$d</string>
 </resources>
 

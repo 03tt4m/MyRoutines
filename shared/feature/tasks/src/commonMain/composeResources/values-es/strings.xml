@@ -710,4 +710,6 @@
     <string name="duplicate_confirm">Duplicar</string>
     <string name="duplicate_done">Copia creada</string>
     <string name="duplicate_task_hint">Se crea una tarea nueva por hacer. La primera fecha cae en el día elegido y las demás se mueven con ella.</string>
+    <string name="parent_completion_general">Como en los ajustes</string>
+    <string name="parent_completion_project">Al completar una tarea con subtareas, en este proyecto</string>
 </resources>
