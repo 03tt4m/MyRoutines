@@ -10,14 +10,14 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 
 ## 0. Prerequisiti
 
-- [x] A: installa l'APK **firmato di release** (accesso Google e Calendar non funzionano con APK debug/CI: firma diversa).
-- [x] W: installa MSI (o zip portatile). SmartScreen: Maggiori informazioni, Esegui comunque.
-- [x] Firebase: progetto Spark pronto (`docs/setup-account.md` §2).
-- [x] Realtime DB (§2.5): regole di `firebase/database.rules.json` pubblicate e URL in `MYROUTINES_FIREBASE_DATABASE_URL` **prima** di compilare la build usata per le prove RTDB.
-- [x] Google Calendar: API abilitata nel progetto; consenso OAuth "In production" (§3.3), altrimenti il permesso scade dopo 7 giorni. Un account di prova con 2 calendari modificabili e uno di sola lettura.
-- [x] Due dispositivi con lo stesso account Google (telefono + PC).
-- [x] A: permesso notifiche concesso; allarmi esatti consentiti.
-- [x] Prima di iniziare: Impostazioni > Backup > Salva un backup su file.
+- [ ] A: installa l'APK **firmato di release** (accesso Google e Calendar non funzionano con APK debug/CI: firma diversa).
+- [ ] W: installa MSI (o zip portatile). SmartScreen: Maggiori informazioni, Esegui comunque.
+- [ ] Firebase: progetto Spark pronto (`docs/setup-account.md` §2).
+- [ ] Realtime DB (§2.5): regole di `firebase/database.rules.json` pubblicate e URL in `MYROUTINES_FIREBASE_DATABASE_URL` **prima** di compilare la build usata per le prove RTDB.
+- [ ] Google Calendar: API abilitata nel progetto; consenso OAuth "In production" (§3.3), altrimenti il permesso scade dopo 7 giorni. Un account di prova con 2 calendari modificabili e uno di sola lettura.
+- [ ] Due dispositivi con lo stesso account Google (telefono + PC).
+- [ ] A: permesso notifiche concesso; allarmi esatti consentiti.
+- [ ] Prima di iniziare: Impostazioni > Backup > Salva un backup su file.
 
 ## 1. Installazione e primo avvio (manuale §1)
 
@@ -27,9 +27,9 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 
 ## 2. Navigazione (§2)
 
-- [x] A: barra in basso con 5 voci; Menu evidenziato nelle sezioni fuori barra; indietro torna alla sezione precedente.
+- [ ] A: barra in basso con 5 voci; Menu evidenziato nelle sezioni fuori barra; indietro torna alla sezione precedente.
 - [ ] A: pulsanti Cerca e Annota visibili, spariscono in Focus.
-- [x] W: barra laterale; sotto 1200 px solo icone; Esc indietro; Ctrl+1..9.
+- [ ] W: barra laterale; sotto 1200 px solo icone; Esc indietro; Ctrl+1..9.
 - [ ] Azione di gruppo distruttiva → avviso con Annulla (W anche Ctrl+Z).
 - [ ] R3 (#180-#184): la shell non cambia: stesse sezioni, scorciatoie da tastiera e globali, palette, apertura da notifica e Focus come prima (A e W).
 
@@ -461,3 +461,17 @@ Mai provato su Windows reale.
 - [ ] Android: con le notifiche sensibili nascoste, a schermo bloccato l'avviso è generico e da sbloccato è completo.
 - [ ] Android: con l'app bloccata tocca un promemoria: dopo lo sblocco si apre l'elemento.
 - [ ] Dispositivo senza blocco di sistema: l'interruttore spiega cosa impostare.
+
+## 22. Export e ripristino selettivo (ADR 0031)
+
+- [ ] Il file Excel si apre in Excel senza avvisi di riparazione, con un foglio per tabella.
+- [ ] Il PDF si apre e le lettere accentate sono giuste.
+- [ ] Il file ICS si importa in Google Calendar con orari, ripetizioni e giorni interi corretti.
+- [ ] Elimina un'attività, apri un backup, "Solo alcune parti" > Attività: l'attività torna, quelle nuove restano, e arriva anche sull'altro dispositivo.
+- [ ] Android: gli stessi salvataggi dal selettore file di sistema.
+
+## 23. Lingue (ADR 0032)
+
+- [ ] Android: cambia lingua dall'app e dalle impostazioni di sistema; schermate, widget, riquadri e notifiche seguono.
+- [ ] Windows: scegli English, chiudi dal tray e riapri: finestra, tray, mini finestra e avvisi sono in inglese; "Come il sistema" torna indietro.
+- [ ] Scorri le schermate principali in spagnolo cercando testi tagliati o rimasti in italiano.

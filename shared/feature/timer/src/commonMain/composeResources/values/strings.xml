@@ -29,7 +29,7 @@
     <string name="timer_discarded">Timer scartato. Non finisce nel registro.</string>
     <string name="timer_saved">Salvato nel registro</string>
     <string name="conflict_title">C'è già un timer attivo</string>
-    <string name="conflict_text">Per avviarne uno nuovo devo fermare \"%1$s\". Il tempo fatto finisce nel registro.</string>
+    <string name="conflict_text">Per avviarne uno nuovo devo fermare "%1$s". Il tempo fatto finisce nel registro.</string>
     <string name="conflict_stop_and_start">Ferma e avvia</string>
     <string name="conflict_busy">C'è già un timer attivo. Fermalo prima di avviarne un altro.</string>
     <string name="cancel">Annulla</string>

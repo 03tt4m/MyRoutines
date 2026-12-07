@@ -47,6 +47,9 @@ internal object SettingKeys {
     // Android only, per device: background jobs wait for Wi-Fi (ADR 0007/0008).
     val syncWifiOnly = SettingDefinition(SyncKeys.WIFI_ONLY, SettingScope.DEVICE)
 
+    // The language of this PC; Android keeps its own per-app choice.
+    val language = SettingDefinition("appearance.language", SettingScope.DEVICE)
+
     // App lock with the device protection (ADR 0030): each device chooses for itself.
     val lockEnabled = SettingDefinition(AppLockRepository.ENABLED_KEY, SettingScope.DEVICE)
     val lockDelay = SettingDefinition(AppLockRepository.DELAY_KEY, SettingScope.DEVICE)
@@ -91,6 +94,7 @@ internal object SettingKeys {
             windowsMiniWindow,
             windowsTrayItems,
             syncWifiOnly,
+            language,
             lockEnabled,
             lockDelay,
             overduePolicy,

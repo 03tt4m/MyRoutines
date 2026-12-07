@@ -26,6 +26,8 @@ internal fun startServices(): Koin {
             )
         }.koin
     CrashLogging.install(koin.get<Logger>())
+    // Before the supervisors: they may post a notification at once.
+    DesktopLanguage(koin.get()).applyAtStartup()
     koin.get<TimerSupervisor>().start()
     koin.get<ReminderSupervisor>().start()
     koin.get<SyncCoordinator>().start()

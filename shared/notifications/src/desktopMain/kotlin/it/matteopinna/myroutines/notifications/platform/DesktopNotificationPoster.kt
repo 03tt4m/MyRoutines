@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.notifications.platform
 
+import it.matteopinna.myroutines.core.i18n.AppLanguage
 import it.matteopinna.myroutines.core.lock.LockScreenPrivacy
 import it.matteopinna.myroutines.notifications.domain.NotificationEntry
 import it.matteopinna.myroutines.notifications.engine.NotificationPoster
@@ -42,11 +43,14 @@ class DesktopNotificationPoster(
             } else if (loud.size == 1) {
                 DesktopToast(loud[0].title, loud[0].body)
             } else {
-                DesktopToast("${loud.size} promemoria", loud.joinToString(", ") { it.title })
+                DesktopToast(severalTitle(loud.size), loud.joinToString(", ") { it.title })
             }
         toastEvents.emit(toast)
         withContext(Dispatchers.IO) { Chime.play() }
     }
+
+    private fun severalTitle(count: Int): String =
+        AppLanguage.current().pick("$count promemoria", "$count reminders", "$count recordatorios")
 
     override suspend fun cancel(id: String) = Unit
 

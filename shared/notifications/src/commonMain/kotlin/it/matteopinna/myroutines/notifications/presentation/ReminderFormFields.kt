@@ -76,7 +76,7 @@ internal fun PresetChips(
             FilterChip(
                 selected = selected == value,
                 onClick = { onSelect(value) },
-                label = { Text(if (isTimed) label else label.substringBefore(" alle ")) },
+                label = { Text(if (isTimed) label else ReminderLabels.day(spec)) },
             )
         }
         FilterChip(

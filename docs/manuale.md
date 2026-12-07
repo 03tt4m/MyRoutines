@@ -655,6 +655,10 @@ Solo Windows. L'elenco completo si apre con Ctrl+/.
 
 I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifica viene salvata subito e l'app funziona senza connessione.
 
+### Lingua
+
+L'app è in italiano, inglese e spagnolo e segue la lingua del sistema. In Impostazioni > Aspetto puoi sceglierne un'altra per quel dispositivo: sul telefono vale subito, sul PC dopo aver chiuso e riaperto MyRoutines. Le date scritte a parole nell'Inbox si riconoscono solo in italiano.
+
 ### Blocco dell'app
 
 In Impostazioni > Sicurezza puoi chiedere la protezione del dispositivo per entrare in MyRoutines: impronta, volto o codice sul telefono, Windows Hello sul PC. Vale solo per il dispositivo su cui lo accendi. L'app si blocca all'avvio e quando resti fuori per il tempo che scegli (1, 5, 15 o 60 minuti).
@@ -725,6 +729,12 @@ Percorso: Impostazioni > Backup e esportazione.
 - Google Drive: Collega Google Drive chiede il permesso a Google su questo dispositivo (ogni dispositivo si collega da sé, anche senza account di sincronizzazione). L'app vede solo i file che crea lei, nella cartella MyRoutines del tuo Drive. Salva ora su Drive carica subito una copia completa; con Copia automatica ogni giorno l'app ne carica una all'avvio, al massimo una al giorno. Su Drive restano le ultime 10 copie di ogni dispositivo. Backup su Drive mostra le copie di tutti i dispositivi: Ripristina passa dalla stessa anteprima e conferma di un file. Scollega toglie il permesso e lascia i file su Drive. I file non sono cifrati dall'app: li protegge il tuo account Google.
 
 Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su file.
+
+### Recuperare solo alcune parti ed esportare
+
+Quando apri un backup puoi scegliere "Solo alcune parti" invece di ripristinare tutto. Scegli le aree (attività, progetti, calendario e così via): gli elementi mancanti tornano e quelli cambiati riprendono la versione del backup, senza cancellare niente. Quelli eliminati definitivamente restano eliminati.
+
+In "Esporta i dati" puoi salvare le tabelle scelte in CSV, Excel o PDF. "Calendario in ICS" salva gli eventi in un file che le altre app di calendario sanno leggere.
 
 ### Esportare e importare il registro
 

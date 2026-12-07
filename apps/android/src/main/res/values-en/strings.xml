@@ -1,0 +1,98 @@
+<resources>
+    <string name="app_name">MyRoutines</string>
+    <string name="share_label">Capture in MyRoutines</string>
+
+    <string name="widget_today_title">Today</string>
+    <string name="widget_today_empty">Nothing planned for today</string>
+    <string name="widget_today_description">Today\'s tasks, ready to check off.</string>
+    <string name="widget_today_count">%1$d to do</string>
+    <string name="widget_complete">Mark as done</string>
+    <string name="widget_routines_title">Today\'s routines</string>
+    <string name="widget_routines_empty">Nothing to do for today</string>
+    <string name="widget_routines_description">Today\'s routines still to do.</string>
+    <string name="widget_routine_running">Running</string>
+    <string name="widget_routine_done">Done</string>
+    <string name="widget_calendar_title">Coming up</string>
+    <string name="widget_calendar_empty">Nothing on the calendar in the next few days</string>
+    <string name="widget_calendar_description">Your next calendar events.</string>
+    <string name="widget_calendar_today">today</string>
+    <string name="widget_capture_label">Capture</string>
+    <string name="widget_capture_description">One tap to capture into the Inbox.</string>
+    <string name="widget_timer_description">The running timer, with pause and stop.</string>
+    <string name="widget_timer_idle">No timer</string>
+    <string name="widget_timer_idle_hint">Start a Focus or a stopwatch</string>
+    <string name="widget_timer_pause">Pause</string>
+    <string name="widget_timer_resume">Resume</string>
+    <string name="widget_timer_stop">Stop</string>
+    <string name="widget_timer_start_focus">Start Focus</string>
+    <string name="widget_timer_start_stopwatch">Stopwatch</string>
+
+    <string name="tile_timer_label">Timer</string>
+    <string name="tile_timer_start">Start</string>
+    <string name="tile_timer_running">Running</string>
+    <string name="tile_timer_paused">Paused</string>
+    <string name="tile_focus_label">Focus</string>
+    <string name="tile_focus_active">Stop</string>
+    <string name="tile_focus_break">Paused</string>
+    <string name="tile_focus_busy">Another timer is running</string>
+    <string name="tile_capture_label">Capture</string>
+    <string name="tile_capture_subtitle">To Inbox</string>
+
+    <string name="tile_sync_label">Sync</string>
+    <string name="tile_sync_idle">Tap to sync</string>
+    <string name="tile_sync_running">Syncing…</string>
+    <string name="tile_sync_done">All up to date</string>
+    <string name="tile_sync_offline">Offline</string>
+    <string name="tile_sync_quota">Today\'s limit reached</string>
+    <string name="tile_sync_signed_out">Not connected</string>
+    <string name="tile_sync_server">Server error</string>
+    <string name="tile_sync_local">Local error</string>
+    <string name="tile_sync_not_linked">Not connected</string>
+    <string name="tile_tasks_label">Tasks</string>
+    <string name="tile_tasks_subtitle">Open your tasks</string>
+
+    <string name="shortcut_capture_short">Capture</string>
+    <string name="shortcut_capture_long">Capture into Inbox</string>
+    <string name="shortcut_timer_short">Stopwatch</string>
+    <string name="shortcut_timer_long">Start or pause the stopwatch</string>
+    <string name="shortcut_focus_short">Focus %1$s</string>
+    <string name="shortcut_focus_long">Start Focus %1$s</string>
+
+    <string name="shortcut_countdown">Countdown %1$d min</string>
+    <string name="shortcut_open_tasks">Tasks</string>
+    <string name="shortcut_open_routines">Routines</string>
+    <string name="shortcut_open_calendar">Calendar</string>
+    <string name="shortcut_new_title">New shortcut</string>
+    <string name="shortcut_new_name">Name</string>
+    <string name="shortcut_new_add">Add</string>
+    <string name="shortcut_new_unsupported">This phone\'s Home screen doesn\'t allow adding them</string>
+    <string name="toast_countdown_started">Countdown started</string>
+
+    <string name="config_today_title">What to show in Today</string>
+    <string name="config_filter_all">Everything</string>
+    <string name="config_filter_overdue">Overdue only</string>
+    <string name="config_filter_without_overdue">Without overdue ones</string>
+    <string name="config_calendar_title">How far ahead to look</string>
+    <string name="config_days_today">Today only</string>
+    <string name="config_days">%1$d days</string>
+    <string name="config_routines_title">Routines to show</string>
+    <string name="config_routines_todo">To do only</string>
+    <string name="config_routines_all">Done ones too</string>
+    <string name="config_preset_title">Focus button preset</string>
+    <string name="config_preset_last">Last used</string>
+
+    <string name="capture_title">Capture</string>
+    <string name="capture_placeholder">What do you want to remember?</string>
+    <string name="capture_save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="toast_capture_saved">Saved to Inbox</string>
+    <string name="toast_focus_started">Focus started</string>
+    <string name="toast_timer_busy">A timer is already running</string>
+    <string name="toast_failed">Couldn\'t save</string>
+    <string name="toast_share_empty">Nothing to save</string>
+    <string name="toast_share_unreadable">Can\'t read this file</string>
+    <string name="toast_share_too_big">The file is over 25 MB: upload it to Drive yourself</string>
+    <string name="share_file_waiting">%1$s\nWaiting to upload to Google Drive</string>
+    <string name="share_file_not_connected">%1$s\nTo upload it, connect Google Drive in Settings &gt; Backup</string>
+</resources>

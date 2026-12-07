@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
                 fileTransfer = fileTransfer,
                 homeShortcuts = { startActivity(Intent(this, ShortcutBuilderActivity::class.java)) },
                 authenticator = authenticator,
+                language = AndroidLanguageSwitcher(this),
             )
         }
     }

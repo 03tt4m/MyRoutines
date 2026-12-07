@@ -1,0 +1,98 @@
+<resources>
+    <string name="app_name">MyRoutines</string>
+    <string name="share_label">Anotar en MyRoutines</string>
+
+    <string name="widget_today_title">Hoy</string>
+    <string name="widget_today_empty">Nada previsto para hoy</string>
+    <string name="widget_today_description">Las tareas de hoy, para marcarlas al momento.</string>
+    <string name="widget_today_count">%1$d por hacer</string>
+    <string name="widget_complete">Marcar como hecha</string>
+    <string name="widget_routines_title">Rutinas de hoy</string>
+    <string name="widget_routines_empty">Nada que hacer hoy</string>
+    <string name="widget_routines_description">Las rutinas de hoy que quedan por hacer.</string>
+    <string name="widget_routine_running">En curso</string>
+    <string name="widget_routine_done">Hecha</string>
+    <string name="widget_calendar_title">Próximamente</string>
+    <string name="widget_calendar_empty">Nada en el calendario en los próximos días</string>
+    <string name="widget_calendar_description">Tus próximas citas del calendario.</string>
+    <string name="widget_calendar_today">hoy</string>
+    <string name="widget_capture_label">Anotar</string>
+    <string name="widget_capture_description">Un toque para anotar en la Bandeja de entrada.</string>
+    <string name="widget_timer_description">El temporizador en curso, con pausa y parada.</string>
+    <string name="widget_timer_idle">Sin temporizador</string>
+    <string name="widget_timer_idle_hint">Inicia un Focus o un cronómetro</string>
+    <string name="widget_timer_pause">Pausa</string>
+    <string name="widget_timer_resume">Reanudar</string>
+    <string name="widget_timer_stop">Parar</string>
+    <string name="widget_timer_start_focus">Iniciar Focus</string>
+    <string name="widget_timer_start_stopwatch">Cronómetro</string>
+
+    <string name="tile_timer_label">Temporizador</string>
+    <string name="tile_timer_start">Iniciar</string>
+    <string name="tile_timer_running">En curso</string>
+    <string name="tile_timer_paused">En pausa</string>
+    <string name="tile_focus_label">Focus</string>
+    <string name="tile_focus_active">Parar</string>
+    <string name="tile_focus_break">En pausa</string>
+    <string name="tile_focus_busy">Hay otro temporizador activo</string>
+    <string name="tile_capture_label">Anotar</string>
+    <string name="tile_capture_subtitle">En la Bandeja de entrada</string>
+
+    <string name="tile_sync_label">Sincronizar</string>
+    <string name="tile_sync_idle">Toca para sincronizar</string>
+    <string name="tile_sync_running">Sincronizando…</string>
+    <string name="tile_sync_done">Todo al día</string>
+    <string name="tile_sync_offline">Sin conexión</string>
+    <string name="tile_sync_quota">Límite de hoy alcanzado</string>
+    <string name="tile_sync_signed_out">No conectado</string>
+    <string name="tile_sync_server">Error del servidor</string>
+    <string name="tile_sync_local">Error local</string>
+    <string name="tile_sync_not_linked">No conectado</string>
+    <string name="tile_tasks_label">Tareas</string>
+    <string name="tile_tasks_subtitle">Abrir las tareas</string>
+
+    <string name="shortcut_capture_short">Anotar</string>
+    <string name="shortcut_capture_long">Anotar en la Bandeja de entrada</string>
+    <string name="shortcut_timer_short">Cronómetro</string>
+    <string name="shortcut_timer_long">Iniciar o pausar el cronómetro</string>
+    <string name="shortcut_focus_short">Focus %1$s</string>
+    <string name="shortcut_focus_long">Iniciar el Focus %1$s</string>
+
+    <string name="shortcut_countdown">Cuenta atrás %1$d min</string>
+    <string name="shortcut_open_tasks">Tareas</string>
+    <string name="shortcut_open_routines">Rutinas</string>
+    <string name="shortcut_open_calendar">Calendario</string>
+    <string name="shortcut_new_title">Nuevo acceso directo</string>
+    <string name="shortcut_new_name">Nombre</string>
+    <string name="shortcut_new_add">Añadir</string>
+    <string name="shortcut_new_unsupported">La pantalla de inicio de este teléfono no permite añadirlos</string>
+    <string name="toast_countdown_started">Cuenta atrás iniciada</string>
+
+    <string name="config_today_title">Qué mostrar en Hoy</string>
+    <string name="config_filter_all">Todo</string>
+    <string name="config_filter_overdue">Solo atrasadas</string>
+    <string name="config_filter_without_overdue">Sin las atrasadas</string>
+    <string name="config_calendar_title">Con cuánta antelación mirar</string>
+    <string name="config_days_today">Solo hoy</string>
+    <string name="config_days">%1$d días</string>
+    <string name="config_routines_title">Rutinas que mostrar</string>
+    <string name="config_routines_todo">Solo pendientes</string>
+    <string name="config_routines_all">También las hechas</string>
+    <string name="config_preset_title">Preajuste del botón Focus</string>
+    <string name="config_preset_last">El último usado</string>
+
+    <string name="capture_title">Anotar</string>
+    <string name="capture_placeholder">¿Qué quieres recordar?</string>
+    <string name="capture_save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+
+    <string name="toast_capture_saved">Guardado en la Bandeja de entrada</string>
+    <string name="toast_focus_started">Focus iniciado</string>
+    <string name="toast_timer_busy">Ya hay un temporizador activo</string>
+    <string name="toast_failed">No he podido guardar</string>
+    <string name="toast_share_empty">Nada que guardar</string>
+    <string name="toast_share_unreadable">No puedo leer este archivo</string>
+    <string name="toast_share_too_big">El archivo supera los 25 MB: súbelo tú a Drive</string>
+    <string name="share_file_waiting">%1$s\nPendiente de subir a Google Drive</string>
+    <string name="share_file_not_connected">%1$s\nPara subirlo, conecta Google Drive en Ajustes &gt; Copia de seguridad</string>
+</resources>

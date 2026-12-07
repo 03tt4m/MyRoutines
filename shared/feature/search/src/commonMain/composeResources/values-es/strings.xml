@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Busca o escribe un comando</string>
+    <string name="palette_placeholder">Busca o escribe un comando</string>
+    <string name="palette_clear">Borrar</string>
+    <string name="palette_command">Comando</string>
+    <string name="palette_no_results">No encuentro nada para «%1$s».</string>
+    <string name="palette_no_results_archive">Prueba a incluir el archivo.</string>
+    <string name="palette_min_chars">Escribe al menos dos letras para buscar en tus datos.</string>
+    <string name="palette_hint_desktop">Flechas para elegir, Intro para abrir, Esc para cerrar</string>
+
+    <string name="filter_all">Todo</string>
+    <string name="filter_archive">También archivo</string>
+
+    <string name="kind_task">Tarea</string>
+    <string name="kind_project">Proyecto</string>
+    <string name="kind_routine">Rutina</string>
+    <string name="kind_event">Evento</string>
+    <string name="kind_goal">Objetivo</string>
+    <string name="kind_activity">Registro</string>
+    <string name="kind_inbox">Bandeja de entrada</string>
+
+    <string name="detail_due">Vence el %1$s</string>
+    <string name="detail_closed">Cerrada</string>
+    <string name="detail_archived">Archivado</string>
+</resources>

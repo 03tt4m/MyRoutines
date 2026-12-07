@@ -51,7 +51,7 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
             busy = state.busy,
             onToggleAllTables = viewModel::toggleAllTables,
             onToggleTable = viewModel::toggleTable,
-            onExportCsv = { viewModel.exportCsv(transfer) },
+            onExport = { viewModel.export(transfer, it) },
         )
     }
 
@@ -60,6 +60,7 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
             preview = preview,
             onDismiss = viewModel::dismiss,
             onConfirmRestore = viewModel::confirmRestore,
+            onRecover = viewModel::confirmSelective,
         )
     }
 

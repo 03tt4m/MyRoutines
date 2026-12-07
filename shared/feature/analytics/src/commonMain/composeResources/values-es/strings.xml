@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="period_day">Día</string>
+    <string name="period_week">Semana</string>
+    <string name="period_month">Mes</string>
+    <string name="period_quarter">Trimestre</string>
+    <string name="period_year">Año</string>
+    <string name="period_custom">Personalizado</string>
+    <string name="period_kind">Periodo</string>
+    <string name="go_today">Hoy</string>
+    <string name="go_previous">Periodo anterior</string>
+    <string name="go_next">Periodo siguiente</string>
+    <string name="custom_from">Del %1$s</string>
+    <string name="custom_to">al %1$s</string>
+
+    <string name="empty">Todavía no hay nada en este periodo. Las estadísticas se van llenando a medida que usas el temporizador, las tareas y las rutinas.</string>
+
+    <string name="tile_tracked">Tiempo registrado</string>
+    <string name="tile_focus">Focus</string>
+    <string name="tile_daily">Media diaria</string>
+    <string name="tile_daily_median">mediana %1$s</string>
+    <string name="tile_tasks">Tareas completadas</string>
+    <string name="tile_interruptions">Interrupciones</string>
+    <string name="tile_active_days">Días activos</string>
+    <string name="tile_active_days_value">%1$d de %2$d</string>
+    <string name="delta_more">%1$s más</string>
+    <string name="delta_less">%1$s menos</string>
+    <string name="delta_same">como antes</string>
+    <string name="compared_with">Comparación con %1$s</string>
+    <string name="compared_with_partial">Comparación con los mismos días de %1$s</string>
+
+    <string name="section_insights">Qué se ve</string>
+    <string name="section_timeline">Evolución</string>
+    <string name="section_breakdown">En qué se va el tiempo</string>
+    <string name="section_heatmap">Cuándo trabajas</string>
+    <string name="section_focus">Focus e interrupciones</string>
+    <string name="section_plan">Plan y realidad</string>
+    <string name="section_routines">Rutinas</string>
+    <string name="section_goals">Objetivos</string>
+    <string name="section_reviews">Revisiones del día</string>
+
+    <string name="insights_hidden">Has ocultado las sugerencias.</string>
+    <string name="insights_show">Mostrar las sugerencias</string>
+    <string name="insights_hide">Ocultar las sugerencias</string>
+    <string name="insights_none">Por ahora nada que señalar: hacen falta algunos datos más.</string>
+    <string name="insights_muted">%1$d tipos ocultos</string>
+    <string name="insights_unmute">Volver a mostrarlos</string>
+    <string name="insight_dismiss">Ocultar en este periodo</string>
+    <string name="insight_mute">No mostrar más este tipo</string>
+    <string name="insight_why">Por qué</string>
+    <string name="nature_fact">Dato</string>
+    <string name="nature_hypothesis">Hipótesis</string>
+    <string name="nature_suggestion">Sugerencia</string>
+    <string name="confidence_low">fiabilidad baja</string>
+    <string name="confidence_medium">fiabilidad media</string>
+    <string name="confidence_high">fiabilidad alta</string>
+    <string name="insight_time_up">Has registrado un %1$d% más de tiempo que en el periodo anterior.</string>
+    <string name="insight_time_down">Has registrado un %1$d% menos de tiempo que en el periodo anterior.</string>
+    <string name="insight_best_hours">Parece que te concentras mejor entre las %1$d y las %2$d: ahí cae el %3$d% de tu Focus.</string>
+    <string name="insight_estimates_low">Tus estimaciones se quedan cortas: en mediana tardas un %1$d% más de lo previsto. Prueba a dejar un margen.</string>
+    <string name="insight_estimates_high">Tus estimaciones son holgadas: en mediana tardas un %1$d% menos de lo previsto. Puedes planificar algo más.</string>
+    <string name="insight_interruption_cause">Lo que más te interrumpe: %1$s, %2$d veces de %3$d.</string>
+    <string name="insight_plan_too_full">En los días planificados has hecho el %1$d% del tiempo previsto. Prueba a planificar menos.</string>
+    <string name="insight_routine_slipping">%1$s: completada %2$d veces de %3$d.</string>
+    <string name="why_time">Comparación entre el tiempo del registro de actividades de este periodo y del anterior, en los mismos días.</string>
+    <string name="why_best_hours">Calculado sobre %1$d sesiones con temporizador: es la franja de dos horas con más tiempo de Focus. Con más datos es más fiable.</string>
+    <string name="why_estimates">Calculado sobre %1$d tareas completadas con una estimación y tiempo registrado. Uso la mediana, así un caso aislado pesa poco.</string>
+    <string name="why_interruption_cause">Cuenta las interrupciones a las que has dado un motivo durante el temporizador, %1$d en este periodo.</string>
+    <string name="why_plan_too_full">Comparación entre los bloques del Planner y el tiempo registrado en los mismos %1$d días.</string>
+    <string name="why_routine_slipping">Cuenta las %1$d ejecuciones terminadas de esta rutina en el periodo.</string>
+
+    <string name="legend_focus">Focus</string>
+    <string name="legend_other">Otro tiempo</string>
+    <string name="chart_timeline_description">Tiempo registrado en el periodo, el máximo es %1$s</string>
+    <string name="chart_heatmap_description">Tiempo registrado por día de la semana y hora</string>
+    <string name="heatmap_less">menos</string>
+    <string name="heatmap_more">más</string>
+
+    <string name="breakdown_all">Todo</string>
+    <string name="breakdown_back">Subir un nivel</string>
+    <string name="breakdown_no_category">Sin categoría</string>
+    <string name="breakdown_no_project">Sin proyecto</string>
+    <string name="breakdown_sessions">%1$d sesiones</string>
+    <string name="breakdown_empty">No hay actividad registrada en el periodo.</string>
+
+    <string name="focus_sessions">%1$d sesiones con temporizador</string>
+    <string name="focus_median">duración típica %1$s</string>
+    <string name="focus_longest">la más larga %1$s</string>
+    <string name="focus_rate">%1$s interrupciones por hora de Focus</string>
+    <string name="focus_causes">Causas de las interrupciones</string>
+    <string name="focus_outcomes">Cómo terminaron</string>
+    <string name="focus_none">Ninguna sesión con temporizador en el periodo.</string>
+    <string name="outcome_completed">Completadas</string>
+    <string name="outcome_partial">Parciales</string>
+    <string name="outcome_interrupted">Interrumpidas</string>
+    <string name="outcome_abandoned">Abandonadas</string>
+    <string name="cause_people">Personas</string>
+    <string name="cause_phone">Teléfono</string>
+    <string name="cause_notifications">Notificaciones</string>
+    <string name="cause_personal">Pausa personal</string>
+    <string name="cause_other">Otro</string>
+    <string name="cause_row">%1$d veces, %2$s</string>
+
+    <string name="plan_time">Planificado %1$s, registrado %2$s en %3$d días</string>
+    <string name="plan_realism">Has hecho el %1$d% del tiempo planificado</string>
+    <string name="plan_tasks">Tareas planificadas hechas: %1$d de %2$d</string>
+    <string name="plan_missed">Se quedaron atrás: %1$d</string>
+    <string name="plan_late">Terminadas después del vencimiento: %1$d</string>
+    <string name="plan_estimates">Estimaciones: en mediana tardas el %1$d% de lo previsto (%2$d tareas)</string>
+    <string name="plan_overruns">Donde más te has pasado</string>
+    <string name="plan_overrun_row">estimadas %1$s, hechas en %2$s</string>
+    <string name="plan_none">Nada planificado en el periodo. Usa el Planner para comparar plan y realidad.</string>
+
+    <string name="routine_row">%1$d de %2$d</string>
+    <string name="routine_detail">parciales %1$d, omitidas %2$d</string>
+
+    <string name="reviews_row">Días cerrados %1$d, omitidos %2$d</string>
+    <string name="reviews_rating">Nota media %1$s de 5</string>
+
+    <string name="goals_row">Activos %1$d, logrados en el periodo %2$d, abandonados %3$d</string>
+    <string name="goals_completed">logrado</string>
+    <string name="goals_changes">Reducidos %1$d, pausados %2$d</string>
+    <string name="layout_customize">Personalizar</string>
+    <string name="layout_title">Secciones de las estadísticas</string>
+    <string name="layout_hint">Los recuadros del resumen se quedan siempre arriba; una sección sin datos en el periodo no aparece de todos modos.</string>
+    <string name="layout_preset_full">Completa</string>
+    <string name="layout_preset_essential">Esencial</string>
+</resources>
