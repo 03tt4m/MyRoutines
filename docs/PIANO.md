@@ -194,7 +194,6 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 Dalla verifica del codice del 2026-12-07 (da pianificare, non urgenti):
 
-- Planner: mancano i livelli di automazione della spec §7 (resta "proponi ogni mattina").
 - Impostazioni (spec §12): precedenze solo per progetto; niente suggerimenti basati sull'uso.
 - Stringhe non più usate nei `strings.xml` di diversi moduli, da togliere.
 

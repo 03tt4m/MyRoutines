@@ -4,6 +4,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -79,6 +80,21 @@ class PlannerMorningProposalTest : PlannerMorningProposalFixture() {
             viewModel.shouldProposeMorningPlan.first { !it }
             assertEquals(day, source.observeLastProposeDate().first())
             assertEquals(listOf("t1"), events.observeBetween(day, day).first().map { it.taskId })
+        }
+
+    @Test
+    fun theAutomaticLevelWritesTheBlocksByItselfAndOffersNothing() =
+        runTest {
+            insertTask()
+            settings.put("planner.automation", "AUTOMATIC")
+            val viewModel = planner()
+            backgroundScope.launch { viewModel.shouldProposeMorningPlan.collect {} }
+
+            val written = events.observeBetween(day, day).first { it.isNotEmpty() }
+
+            assertEquals(listOf("t1"), written.map { it.taskId })
+            assertEquals(day, source.observeLastProposeDate().first { it != null })
+            assertFalse(viewModel.shouldProposeMorningPlan.value)
         }
 
     @Test

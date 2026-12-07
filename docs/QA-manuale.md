@@ -577,3 +577,10 @@ Mai provato su Windows reale.
 
 - [ ] Regola "Inizia un evento" con una parola: all'ora di un evento che la contiene arriva l'avviso, per gli altri no. Prova con un evento di MyRoutines e uno Google, anche con l'app chiusa (A).
 - [ ] Regola "Segno un luogo": segnando il luogo nel Planner parte una volta sola nella giornata.
+
+## 42. Livelli di automazione del Planner (ADR 0045)
+
+- [ ] Chi aveva "proponi ogni mattina" acceso si ritrova Assistito.
+- [ ] Semiautomatico: con poche attività il piano entra da solo con Annulla; con troppe compare la proposta.
+- [ ] Automatico: entra da solo; Annulla toglie i blocchi; riaprendo il Planner nello stesso giorno non li rimette.
+- [ ] Con blocchi del Planner già presenti oggi (dalla Settimana) non li sostituisce da solo.

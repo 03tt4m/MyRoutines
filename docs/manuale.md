@@ -149,6 +149,10 @@ Comandi principali:
 - Un giorno passato non si ripianifica: il piano resta com'era.
 - Proponi il piano ogni mattina (da Impostazioni > Planner, spento all'inizio): quando guardi il piano di oggi e c'è qualcosa da mettere in calendario, in alto compare il riquadro Piano proposto per oggi. Applica fa quello che fa Metti nel calendario; Non ora lo chiude. In entrambi i casi non riappare fino a domani. Nel calendario non entra niente senza la tua conferma. Se l'app resta aperta oltre la mezzanotte, tocca Oggi per passare al giorno nuovo.
 
+### Quanto fa da solo
+
+In Impostazioni > Planner scegli: Manuale (applichi tu), Assistito (una volta al giorno ti propone il piano di oggi), Semiautomatico (lo mette nel calendario da solo se tutto ci sta, altrimenti te lo chiede), Automatico (lo mette sempre). Agisce alla prima apertura del Planner nella giornata, solo se oggi non ci sono già suoi blocchi, non sposta mai scadenze o eventi e puoi annullare. Vale per il dispositivo.
+
 ### Stile del punteggio
 
 In Impostazioni > Planner scegli quanto pesa ogni gruppo di fattori nel punteggio che ordina le attività. Tre stili pronti:
@@ -836,7 +840,6 @@ Percorso: Impostazioni > Diagnostica.
 - Gli spostamenti tipici di Luoghi non entrano da soli nel calcolo del Planner: metti nel calendario un elemento di tipo Spostamento.
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
 - Modelli: cambiare un modello di attività o di progetto non aggiorna ciò che è già stato creato.
-- Planner: propone il piano a mano o ogni mattina, ma non ha livelli di automazione che applichino le modifiche da soli.
 - Integrazioni con GitHub, Notion e Health Connect: non ci sono.
 - Timer su più dispositivi: l'altro dispositivo si aggiorna subito solo con l'app aperta; altrimenti alla sincronizzazione successiva.
 - Revoca di un dispositivo: blocca l'accesso al cloud di quell'accesso Google, ma chi sa rifare l'accesso con il tuo account rientra; se l'account è compromesso cambia la password Google.

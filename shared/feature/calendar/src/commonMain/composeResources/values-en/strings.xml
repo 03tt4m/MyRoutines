@@ -302,8 +302,6 @@
 
     <string name="planner_style_title">Scoring style</string>
     <string name="planner_style_hint">Choose how much each group of factors weighs in the Planner score.</string>
-    <string name="planner_morning_setting">Suggest a plan every morning</string>
-    <string name="planner_morning_setting_hint">Once a day the Planner shows you today\'s plan to confirm. Applies to this device only.</string>
     <string name="planner_morning_title">Suggested plan for today</string>
     <string name="planner_morning_body">Suggested blocks: %1$d, %2$s in total. Nothing goes on the calendar until you confirm.</string>
     <string name="planner_morning_apply">Apply</string>
@@ -320,4 +318,15 @@
     <string name="settings_planner">Planner</string>
     <string name="settings_planner_keywords">planner suggest plan morning score style weights factors due dates goals priority context energy balanced custom</string>
     <string name="settings_group_planner">Morning plan, scoring style and factor weights.</string>
+    <string name="planner_auto_title">How much it does by itself</string>
+    <string name="planner_auto_manual">Manual</string>
+    <string name="planner_auto_assisted">Assisted</string>
+    <string name="planner_auto_semi">Semi-automatic</string>
+    <string name="planner_auto_full">Automatic</string>
+    <string name="planner_auto_manual_hint">The plan enters the calendar only when you apply it.</string>
+    <string name="planner_auto_assisted_hint">Once a day the Planner shows today\'s plan for you to confirm.</string>
+    <string name="planner_auto_semi_hint">If everything fits, today\'s plan goes in by itself; if something is left out it asks.</string>
+    <string name="planner_auto_full_hint">Today\'s plan goes in by itself even if something is left out. You can undo.</string>
+    <string name="planner_auto_note">It happens when you first open the Planner each day, only if it has no blocks there yet. It never moves deadlines or events. This device only.</string>
+    <string name="planner_auto_applied">The Planner put today\'s plan in the calendar</string>
 </resources>

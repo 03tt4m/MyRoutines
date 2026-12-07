@@ -36,6 +36,7 @@ internal object SettingKeys {
 
     // B3 part 1: "proponi ogni mattina" planner proposal (device-local).
     val plannerProposeEveryMorning = SettingDefinition("planner.propose_every_morning", SettingScope.DEVICE)
+    val plannerAutomation = SettingDefinition("planner.automation", SettingScope.DEVICE)
     val plannerLastProposeDate = SettingDefinition("planner.last_propose_date", SettingScope.DEVICE)
 
     val startPage = SettingDefinition("home.start_page", SettingScope.SHARED)
@@ -96,6 +97,7 @@ internal object SettingKeys {
             lightTo,
             plannerDurationLearning,
             plannerProposeEveryMorning,
+            plannerAutomation,
             plannerLastProposeDate,
             startPage,
             todayOrder,
