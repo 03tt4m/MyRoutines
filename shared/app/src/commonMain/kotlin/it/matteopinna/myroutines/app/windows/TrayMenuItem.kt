@@ -12,6 +12,7 @@ enum class TrayMenuItem {
     TODAY,
     PLANNER,
     MINI_TODAY,
+    MINI_FULL,
     ;
 
     companion object {

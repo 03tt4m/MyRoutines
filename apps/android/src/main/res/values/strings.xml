@@ -91,4 +91,5 @@
     <string name="toast_timer_busy">C\'e gia un timer attivo</string>
     <string name="toast_failed">Non sono riuscito a salvare</string>
     <string name="toast_share_empty">Niente da salvare</string>
+    <string name="toast_share_unreadable">Non riesco a leggere questo file come testo</string>
 </resources>

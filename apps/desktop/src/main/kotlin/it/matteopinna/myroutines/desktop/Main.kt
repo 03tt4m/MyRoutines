@@ -85,7 +85,7 @@ fun main(args: Array<String>) {
                 },
                 onExit = ::exitApplication,
                 shown = settings.trayItems,
-                commands = TrayCommands(shortcut = dispatch, miniToday = { mini = MiniMode.TODAY }),
+                commands = TrayCommands(shortcut = dispatch, openMini = { mini = it }),
             )
         }
 

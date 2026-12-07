@@ -54,7 +54,7 @@ fun QuickCaptureDialog(onDismiss: () -> Unit) {
     )
 }
 
-/** Capture without a dialog, for the Windows mini window: Enter saves and closes. */
+/** Capture without a dialog, for the Windows mini window: Enter saves, then [onDone] may close it. */
 @Composable
 fun QuickCapturePanel(onDone: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<QuickCaptureViewModel>()
@@ -70,6 +70,8 @@ fun QuickCapturePanel(onDone: () -> Unit, modifier: Modifier = Modifier) {
             onDone = {
                 if (text.isNotBlank()) {
                     viewModel.capture(text)
+                    // The full mini window stays open: the field must be ready for the next note.
+                    text = ""
                     onDone()
                 }
             },

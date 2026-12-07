@@ -28,7 +28,8 @@ fun MenuScope.TrayMenu(
             TrayMenuItem.FOCUS -> Entry(item) { commands.shortcut(ShortcutAction.FOCUS) }
             TrayMenuItem.TODAY -> Entry(item) { commands.shortcut(ShortcutAction.TODAY) }
             TrayMenuItem.PLANNER -> Entry(item) { commands.shortcut(ShortcutAction.PLANNER) }
-            TrayMenuItem.MINI_TODAY -> Entry(item, commands.miniToday)
+            TrayMenuItem.MINI_TODAY -> Entry(item) { commands.openMini(MiniMode.TODAY) }
+            TrayMenuItem.MINI_FULL -> Entry(item) { commands.openMini(MiniMode.FULL) }
         }
     }
 }
