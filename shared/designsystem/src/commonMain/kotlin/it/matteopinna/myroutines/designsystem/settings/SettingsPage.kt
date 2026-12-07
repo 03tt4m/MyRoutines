@@ -13,6 +13,7 @@ enum class SettingsSection {
     PLANNER,
     REMINDERS,
     WINDOWS,
+    SHORTCUTS,
     LABELS,
     TEMPLATES,
     BACKUP,

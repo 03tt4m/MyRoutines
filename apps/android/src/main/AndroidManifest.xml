@@ -59,6 +59,35 @@
             android:exported="false"
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- Options of a widget or of the Focus tile; the system starts it. -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.MyRoutines.Dialog">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Shortcuts the user makes: from the app settings or from the launcher's list. -->
+        <activity
+            android:name=".shortcut.ShortcutBuilderActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:icon="@drawable/ic_shortcut_focus"
+            android:label="@string/shortcut_new_title"
+            android:theme="@style/Theme.MyRoutines.Dialog">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".quick.QuickActionReceiver"
             android:exported="false" />

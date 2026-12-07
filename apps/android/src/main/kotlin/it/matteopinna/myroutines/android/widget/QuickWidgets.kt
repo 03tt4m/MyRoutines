@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.plus
 import org.koin.mp.KoinPlatform
 import kotlin.time.Clock
 
@@ -46,6 +48,10 @@ abstract class QuickWidgetProvider : AppWidgetProvider() {
         newOptions: android.os.Bundle,
     ) = refresh()
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        KoinPlatform.getKoin().get<WidgetOptions>().forget(appWidgetIds)
+    }
+
     private fun refresh() {
         val pending = goAsync()
         KoinPlatform.getKoin().get<WidgetRefresher>().refreshOnce { pending.finish() }
@@ -64,6 +70,7 @@ class WidgetRefresher(
     private val zones: ZoneProvider,
     private val dayAhead: DayAhead,
     private val scope: CoroutineScope,
+    private val options: WidgetOptions,
 ) {
     private val manager = AppWidgetManager.getInstance(context)
 
@@ -108,16 +115,14 @@ class WidgetRefresher(
 
     private suspend fun draw(snapshot: Snapshot) {
         val now = clock.now()
-        val agenda = todayAgenda(snapshot.tasks, clock.today(zones.current()))
+        val today = clock.today(zones.current())
         for (id in idsOf<TodayWidgetProvider>()) {
+            val agenda = todayAgenda(snapshot.tasks, today, options.agendaFilter(id))
             manager.updateAppWidget(id, TodayWidget.views(context, agenda, rowsFor(id)))
         }
-        val timerIds = idsOf<TimerWidgetProvider>()
-        if (timerIds.isNotEmpty()) {
-            manager.updateAppWidget(
-                timerIds,
-                TimerWidget.views(context, snapshot.timer, now, zones.current()),
-            )
+        for (id in idsOf<TimerWidgetProvider>()) {
+            val preset = options.timerPreset(id)
+            manager.updateAppWidget(id, TimerWidget.views(context, snapshot.timer, now, zones.current(), preset))
         }
         val captureIds = idsOf<CaptureWidgetProvider>()
         if (captureIds.isNotEmpty()) manager.updateAppWidget(captureIds, CaptureWidget.views(context))
@@ -125,10 +130,14 @@ class WidgetRefresher(
 
     private fun drawAhead(ahead: Ahead) {
         for (id in idsOf<RoutinesWidgetProvider>()) {
-            manager.updateAppWidget(id, ListWidgets.routines(context, ahead.routines, rowsFor(id)))
+            val showDone = options.showDoneRoutines(id)
+            val routines = ahead.routines.filter { showDone || !it.doneOnDay }
+            manager.updateAppWidget(id, ListWidgets.routines(context, routines, rowsFor(id)))
         }
         for (id in idsOf<CalendarWidgetProvider>()) {
-            manager.updateAppWidget(id, ListWidgets.calendar(context, ahead, rowsFor(id)))
+            val last = ahead.today.plus(DatePeriod(days = options.calendarDays(id) - 1))
+            val near = ahead.copy(events = ahead.events.filter { it.start.date <= last })
+            manager.updateAppWidget(id, ListWidgets.calendar(context, near, rowsFor(id)))
         }
     }
 

@@ -11,6 +11,7 @@
     <string name="widget_routines_empty">Niente da fare per oggi</string>
     <string name="widget_routines_description">Le routine di oggi ancora da fare.</string>
     <string name="widget_routine_running">In corso</string>
+    <string name="widget_routine_done">Fatta</string>
     <string name="widget_calendar_title">In arrivo</string>
     <string name="widget_calendar_empty">Niente in calendario nei prossimi giorni</string>
     <string name="widget_calendar_description">I prossimi impegni del calendario.</string>
@@ -56,6 +57,29 @@
     <string name="shortcut_timer_long">Avvia o metti in pausa il cronometro</string>
     <string name="shortcut_focus_short">Focus %1$s</string>
     <string name="shortcut_focus_long">Avvia il Focus %1$s</string>
+
+    <string name="shortcut_countdown">Countdown %1$d min</string>
+    <string name="shortcut_open_tasks">Attività</string>
+    <string name="shortcut_open_routines">Routine</string>
+    <string name="shortcut_open_calendar">Calendario</string>
+    <string name="shortcut_new_title">Nuova scorciatoia</string>
+    <string name="shortcut_new_name">Nome</string>
+    <string name="shortcut_new_add">Aggiungi</string>
+    <string name="shortcut_new_unsupported">La schermata Home di questo telefono non permette di aggiungerle</string>
+    <string name="toast_countdown_started">Countdown avviato</string>
+
+    <string name="config_today_title">Cosa mostrare in Oggi</string>
+    <string name="config_filter_all">Tutto</string>
+    <string name="config_filter_overdue">Solo in ritardo</string>
+    <string name="config_filter_without_overdue">Senza quelle in ritardo</string>
+    <string name="config_calendar_title">Quanto avanti guardare</string>
+    <string name="config_days_today">Solo oggi</string>
+    <string name="config_days">%1$d giorni</string>
+    <string name="config_routines_title">Routine da mostrare</string>
+    <string name="config_routines_todo">Solo da fare</string>
+    <string name="config_routines_all">Anche quelle fatte</string>
+    <string name="config_preset_title">Preset del pulsante Focus</string>
+    <string name="config_preset_last">L\'ultimo usato</string>
 
     <string name="capture_title">Annota</string>
     <string name="capture_placeholder">Cosa vuoi ricordare?</string>

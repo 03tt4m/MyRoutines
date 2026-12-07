@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -44,7 +45,7 @@ internal fun AdvancedSection(
     val open = opened || details.startsAfterDue || details.earliestAfterDue || details.plannedTooEarly
     EditorCard {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { opened = !open },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { opened = !open },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

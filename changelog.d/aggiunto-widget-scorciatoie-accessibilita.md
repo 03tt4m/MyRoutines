@@ -1,0 +1,3 @@
+- Su Android i widget Oggi, In arrivo, Routine di oggi e Timer e il riquadro Focus si possono configurare tenendoli premuti.
+- Su Android puoi creare scorciatoie tue sulla schermata Home (Impostazioni > Scorciatoie): preset, countdown, cronometro, annota, sezioni.
+- Le righe che si toccano sono annunciate meglio dai lettori di schermo e sono più facili da premere; i colori delle etichette hanno un nome e un'area più grande.

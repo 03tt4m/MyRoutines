@@ -370,6 +370,9 @@ Prima: abilita la Tasks API e aggiungi lo scope (setup-account §3).
 - [ ] Widget Oggi: spunta attività; numero di righe al ridimensionamento.
 - [ ] Widget Timer: avvia Focus e Cronometro, Pausa, Riprendi, Ferma, tempo che scorre.
 - [ ] Widget Annota.
+- [ ] Widget configurabili (ADR 0028): aggiungendo Oggi, In arrivo, Routine e Timer il widget funziona subito; tenendolo premuto si apre la scelta; due copie con scelte diverse restano diverse; dopo un riavvio le scelte restano.
+- [ ] Riquadro Focus tenuto premuto: scegli un preset a Intervalli, il tocco avvia quello; gli altri riquadri tenuti premuti aprono l'app.
+- [ ] Impostazioni > Scorciatoie: crea una scorciatoia per ogni azione e usale ad app chiusa; prova anche dall'elenco widget del launcher; due nomi diversi per la stessa azione danno due icone.
 - [ ] Riquadri Impostazioni rapide: Timer, Focus, Annota.
 - [ ] Riquadro Sincronizza: senza account è disattivato e mostra "Non collegato"; con account collegato un tocco avvia la sync e il sottotitolo mostra l'esito (In corso, Tutto aggiornato, Offline, Errore).
 - [ ] Riquadro Attività: un tocco apre la sezione Attività.
@@ -394,6 +397,7 @@ Mai provato su Windows reale.
 
 - [ ] Ctrl+N, Ctrl+K, Ctrl+1..9, Ctrl+Z, Ctrl+/, Ctrl+A, Canc, Esc, Alt+frecce.
 - [ ] TalkBack (A) e Narrator (W) su schermate principali.
+- [ ] Dopo l'ADR 0028: le righe che si toccano sono annunciate come pulsanti, i passi delle routine come caselle, i colori delle etichette come "Colore N"; l'ordine di lettura ha senso (A e W); le righe di testo diventate alte almeno 48 dp (modelli, etichette, dipendenze, sotto-progetti, registro) non hanno il testo fuori posto.
 - [ ] Riduci movimento attivo: niente animazioni di scorrimento.
 - [ ] Contrasto tema chiaro/scuro/AMOLED a vista.
 

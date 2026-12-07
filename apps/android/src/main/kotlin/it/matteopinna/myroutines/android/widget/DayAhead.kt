@@ -33,7 +33,7 @@ data class Ahead(
     val events: List<CalendarItem>,
 )
 
-/** Today's routines still to do and the next items of the calendar, followed across midnight. */
+/** Today's routines and the next items of the calendar, followed across midnight. */
 class DayAhead(
     private val routines: RoutineSignals,
     private val calendar: CalendarFeed,
@@ -66,7 +66,8 @@ class DayAhead(
         ) { planned, items, now ->
             Ahead(
                 today = today,
-                routines = planned.filter { !it.doneOnDay }.sortedBy { it.preferredMinute ?: Int.MAX_VALUE },
+                // Done ones last: a widget set to show them lists what is still to do first.
+                routines = planned.sortedWith(compareBy({ it.doneOnDay }, { it.preferredMinute ?: Int.MAX_VALUE })),
                 events = upcomingItems(items, now, MAX_ROWS),
             )
         }.distinctUntilChanged()

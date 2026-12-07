@@ -6,6 +6,7 @@ import android.service.quicksettings.TileService
 import it.matteopinna.myroutines.android.R
 import it.matteopinna.myroutines.android.quick.QuickActions
 import it.matteopinna.myroutines.android.quick.QuickIntents
+import it.matteopinna.myroutines.android.widget.WidgetOptions
 import it.matteopinna.myroutines.feature.tasks.domain.InboxSource
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
@@ -84,9 +85,13 @@ class TimerTileService : QuickTileService() {
 class FocusTileService : QuickTileService() {
     override val iconRes = R.drawable.ic_focus
 
+    private val options: WidgetOptions get() = KoinPlatform.getKoin().get()
+
     override fun model(): Flow<TileModel> =
-        combine(actions.observeActiveTimer(), actions.observePresets(limit = 1)) { session, presets ->
-            focusModel(session, presets.firstOrNull())
+        combine(actions.observeActiveTimer(), actions.observePresets(limit = Int.MAX_VALUE)) { session, presets ->
+            // The preset chosen for the tile, or the one used last.
+            val chosen = options.tilePreset()
+            focusModel(session, presets.firstOrNull { it.id == chosen } ?: presets.firstOrNull())
         }
 
     private fun focusModel(session: TimerSession?, next: TimerPreset?): TileModel {
@@ -121,7 +126,7 @@ class FocusTileService : QuickTileService() {
             if (active != null && active.isFocusSession()) {
                 finishTimer()
             } else {
-                startFocus()
+                startFocus(options.tilePreset())
             }
         }
 }

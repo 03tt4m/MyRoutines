@@ -34,4 +34,5 @@
     <string name="energy_low">Poca energia</string>
     <string name="energy_medium">Energia media</string>
     <string name="energy_high">Molta energia</string>
+    <string name="label_color_name">Colore %1$d</string>
 </resources>

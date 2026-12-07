@@ -14,18 +14,24 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 internal object TimerWidget {
-    suspend fun views(context: Context, session: TimerSession?, now: Instant, zone: TimeZone): RemoteViews {
+    suspend fun views(
+        context: Context,
+        session: TimerSession?,
+        now: Instant,
+        zone: TimeZone,
+        presetId: String?,
+    ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_timer)
         views.setOnClickPendingIntent(R.id.widget_root, QuickIntents.openApp(context))
         if (session == null) {
-            idle(context, views)
+            idle(context, views, presetId)
         } else {
             active(context, views, session, now, zone)
         }
         return views
     }
 
-    private fun idle(context: Context, views: RemoteViews) {
+    private fun idle(context: Context, views: RemoteViews, presetId: String?) {
         views.setTextViewText(R.id.timer_title, context.getString(R.string.widget_timer_idle))
         views.setViewVisibility(R.id.timer_clock, View.GONE)
         views.setTextViewText(R.id.timer_status, context.getString(R.string.widget_timer_idle_hint))
@@ -33,7 +39,12 @@ internal object TimerWidget {
         views.setTextViewText(R.id.timer_secondary, context.getString(R.string.widget_timer_start_stopwatch))
         views.setOnClickPendingIntent(
             R.id.timer_primary,
-            QuickIntents.broadcast(context, QuickActionReceiver.START_FOCUS),
+            QuickIntents.broadcast(
+                context,
+                QuickActionReceiver.START_FOCUS,
+                QuickActionReceiver.EXTRA_PRESET_ID,
+                presetId,
+            ),
         )
         views.setOnClickPendingIntent(
             R.id.timer_secondary,

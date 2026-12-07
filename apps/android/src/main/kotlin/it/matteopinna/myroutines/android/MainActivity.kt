@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.lifecycleScope
 import it.matteopinna.myroutines.android.quick.QuickIntents
+import it.matteopinna.myroutines.android.shortcut.ShortcutBuilderActivity
 import it.matteopinna.myroutines.app.App
 import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
@@ -46,7 +47,12 @@ class MainActivity : ComponentActivity() {
         openRequestedSection(intent)
         setContent {
             NotificationPermission()
-            App(style = PlatformStyle.MOBILE, appInfo = AppInfo(versionName), fileTransfer = fileTransfer)
+            App(
+                style = PlatformStyle.MOBILE,
+                appInfo = AppInfo(versionName),
+                fileTransfer = fileTransfer,
+                homeShortcuts = { startActivity(Intent(this, ShortcutBuilderActivity::class.java)) },
+            )
         }
     }
 

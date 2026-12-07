@@ -27,11 +27,18 @@ fun sectionOf(task: Task, today: LocalDate): TaskSection {
     }
 }
 
-/** What Today shows: overdue, due or planned today, and ASAP, ordered by urgency. */
-fun todayAgenda(tasks: List<Task>, today: LocalDate): List<Task> {
-    val relevant = setOf(TaskSection.OVERDUE, TaskSection.TODAY, TaskSection.ASAP)
-    return groupTasks(tasks, today).filterKeys { it in relevant }.values.flatten()
+/** Which part of today a narrow view shows (the Today widget can be set to one of them). */
+enum class AgendaFilter(
+    val sections: Set<TaskSection>,
+) {
+    ALL(setOf(TaskSection.OVERDUE, TaskSection.TODAY, TaskSection.ASAP)),
+    OVERDUE_ONLY(setOf(TaskSection.OVERDUE)),
+    WITHOUT_OVERDUE(setOf(TaskSection.TODAY, TaskSection.ASAP)),
 }
+
+/** What Today shows: overdue, due or planned today, and ASAP, ordered by urgency. */
+fun todayAgenda(tasks: List<Task>, today: LocalDate, filter: AgendaFilter = AgendaFilter.ALL): List<Task> =
+    groupTasks(tasks, today).filterKeys { it in filter.sections }.values.flatten()
 
 private fun comparatorFor(section: TaskSection): Comparator<Task> =
     when (section) {

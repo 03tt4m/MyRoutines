@@ -94,4 +94,22 @@ class TaskSectionsTest {
         assertEquals(Progress(3, 5), Progress(1, 2) + Progress(2, 3))
         assertEquals(0f, Progress.NONE.fraction)
     }
+
+    @Test
+    fun todayAgendaCanBeNarrowed() {
+        val tasks =
+            listOf(
+                task("late", due = LocalDate(2026, 11, 20)),
+                task("due-today", due = today),
+                task("asap", asap = true),
+                task("later", due = LocalDate(2026, 12, 3)),
+            )
+        assertEquals(listOf("late", "due-today", "asap"), todayAgenda(tasks, today).map { it.id })
+        assertEquals(listOf("late"), todayAgenda(tasks, today, AgendaFilter.OVERDUE_ONLY).map { it.id })
+        assertEquals(
+            listOf("due-today", "asap"),
+            todayAgenda(tasks, today, AgendaFilter.WITHOUT_OVERDUE).map { it.id },
+        )
+        assertEquals(emptyList(), todayAgenda(emptyList(), today, AgendaFilter.OVERDUE_ONLY))
+    }
 }

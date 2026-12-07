@@ -1,6 +1,5 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.checklists
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,7 +73,7 @@ fun StandaloneChecklistDetailScreen(
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.fillMaxWidth().clickable { },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

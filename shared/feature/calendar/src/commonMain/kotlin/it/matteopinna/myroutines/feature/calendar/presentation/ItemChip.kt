@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,7 +31,7 @@ internal fun ItemChip(item: CalendarItem, onClick: (CalendarItem) -> Unit, modif
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.extraSmall)
                 .background(colors.container)
-                .clickable { onClick(item) }
+                .clickable(role = Role.Button) { onClick(item) }
                 .padding(horizontal = 4.dp, vertical = 1.dp),
     )
 }

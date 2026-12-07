@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
@@ -91,7 +92,7 @@ private fun MonthCell(
         modifier
             .border(0.5.dp, colors.outlineVariant)
             .clipToBounds()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(2.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {

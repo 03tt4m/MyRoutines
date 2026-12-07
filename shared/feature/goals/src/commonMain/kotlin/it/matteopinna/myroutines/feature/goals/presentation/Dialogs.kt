@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.Hint
@@ -166,7 +167,8 @@ internal fun LinkDialog(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .clickable { onPick(option) }
+                                        .heightIn(min = 48.dp)
+                                        .clickable(role = Role.Button) { onPick(option) }
                                         .padding(vertical = 12.dp),
                             )
                         }

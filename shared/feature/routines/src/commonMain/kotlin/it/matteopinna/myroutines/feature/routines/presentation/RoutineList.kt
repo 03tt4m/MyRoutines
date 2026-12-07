@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.EmptyState
@@ -111,7 +113,8 @@ internal fun RoutineCard(
                 .clip(MaterialTheme.shapes.medium)
                 .background(colors.surfaceContainerLow)
                 .then(if (selected) Modifier.border(2.dp, colors.primary, MaterialTheme.shapes.medium) else Modifier)
-                .clickable(onClick = onOpen)
+                .heightIn(min = 48.dp)
+                .clickable(role = Role.Button, onClick = onOpen)
                 .padding(AppTheme.spacing.cardPadding),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap),
     ) {

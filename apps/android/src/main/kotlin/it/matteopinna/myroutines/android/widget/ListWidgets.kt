@@ -42,6 +42,7 @@ internal object ListWidgets {
 
     private fun routineDetail(context: Context, routine: RoutinePlanCandidate): String {
         if (routine.activeRunId != null) return context.getString(R.string.widget_routine_running)
+        if (routine.doneOnDay) return context.getString(R.string.widget_routine_done)
         val minute = routine.preferredMinute ?: return ""
         return "%02d:%02d".format(Locale.ITALY, minute / MINUTES_PER_HOUR, minute % MINUTES_PER_HOUR)
     }

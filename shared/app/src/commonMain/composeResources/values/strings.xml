@@ -102,6 +102,11 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="today_section_routines">Routine</string>
     <string name="today_section_goals">Obiettivi</string>
     <string name="today_section_agenda">Attività</string>
+    <string name="settings_shortcuts">Scorciatoie</string>
+    <string name="settings_group_shortcuts">Scorciatoie tue sulla schermata Home.</string>
+    <string name="settings_shortcuts_keywords">scorciatoie home widget icona avvia focus countdown cronometro annota</string>
+    <string name="settings_shortcuts_text">Crea una scorciatoia sulla schermata Home per avviare un preset, un countdown, il cronometro, per annotare o per aprire una sezione. Le opzioni dei widget si cambiano tenendo premuto il widget.</string>
+    <string name="settings_shortcuts_new">Nuova scorciatoia</string>
     <string name="settings_windows">Windows</string>
     <string name="settings_windows_keywords">scorciatoie tasti globali avvio sistema chiusura tray mini finestra annota timer</string>
     <string name="windows_shortcuts">Scorciatoie globali</string>

@@ -9,7 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.app.platform.FileTransfer
+import it.matteopinna.myroutines.app.platform.HomeShortcuts
 import it.matteopinna.myroutines.app.platform.LocalFileTransfer
+import it.matteopinna.myroutines.app.platform.LocalHomeShortcuts
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettings
 import it.matteopinna.myroutines.app.settings.rememberScheduledDark
@@ -27,6 +29,7 @@ fun App(
     appInfo: AppInfo,
     fileTransfer: FileTransfer,
     windows: WindowsIntegration? = null,
+    homeShortcuts: HomeShortcuts? = null,
 ) {
     val viewModel = koinViewModel<AppViewModel>()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -46,6 +49,7 @@ fun App(
         CompositionLocalProvider(
             LocalFileTransfer provides fileTransfer,
             LocalWindowsIntegration provides windows,
+            LocalHomeShortcuts provides homeShortcuts,
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 // The start page depends on stored settings, so the shell waits for them (a few milliseconds).
