@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.app.di.sharedModules
 import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.database.di.androidDatabaseModule
 import it.matteopinna.myroutines.database.logging.CrashLogging
+import it.matteopinna.myroutines.feature.timer.platform.AmbientSupervisor
 import it.matteopinna.myroutines.feature.timer.platform.AndroidTimerConfig
 import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
 import it.matteopinna.myroutines.feature.timer.platform.androidTimerModule
@@ -52,6 +53,7 @@ class MyRoutinesApplication : Application() {
         // Every process start (app, alarm, notification button, reboot) resumes the timer and the
         // reminders outside the UI.
         koin.get<TimerSupervisor>().start()
+        koin.get<AmbientSupervisor>().start()
         koin.get<ReminderSupervisor>().start()
         // Cloud sync runs while the process lives; local data never waits for it (ADR 0007).
         koin.get<SyncCoordinator>().start()

@@ -323,4 +323,11 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="reset_done">Fatto. La copia di prima è in Backup.</string>
     <string name="reset_backup_failed">Non sono riuscito a salvare la copia, quindi non ho cancellato niente.</string>
     <string name="reset_cloud_failed">La cancellazione nel cloud non è finita. Questo dispositivo non è stato toccato: controlla la rete e riprova.</string>
+    <string name="ambient_title">Suono ambientale durante il timer</string>
+    <string name="ambient_off">Nessuno</string>
+    <string name="ambient_white">Rumore bianco</string>
+    <string name="ambient_brown">Rumore marrone</string>
+    <string name="ambient_rain">Pioggia</string>
+    <string name="ambient_volume">Volume ambientale: %1$d%%</string>
+    <string name="ambient_hint">Si ferma nelle pause e quando il timer finisce.</string>
 </resources>

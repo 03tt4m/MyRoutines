@@ -411,6 +411,10 @@ Android: il timer in corso ha una notifica con i comandi. Windows: il timer cont
 
 In Impostazioni > Audio del timer scegli il volume degli avvisi, rispetto a quello di sistema, e se vuoi un tuo file al posto del suono (meno di 5 MB; su Windows WAV o AIFF). Vale solo per quel dispositivo e si sentono al massimo i primi 8 secondi.
 
+### Suono ambientale
+
+Sempre in Impostazioni > Audio del timer puoi scegliere un sottofondo (rumore bianco, marrone o pioggia) che suona mentre il timer è in corso. Sul telefono parte quando l'app è aperta.
+
 ### 4.9 Routine
 
 Percorso: Pianificazione > Routine.
@@ -782,7 +786,7 @@ Percorso: Impostazioni > Diagnostica.
 
 - Google Tasks: cambiare il padre di un'attività già su Google o spostarla di lista non si riporta su Google.
 - Intelligenza artificiale: il Planner funziona solo con le sue regole, senza assistente.
-- Timer: manca il suono ambientale; l'audio personale vale per il dispositivo, non per singolo preset.
+- Timer: l'audio personale vale per il dispositivo, non per singolo preset.
 - Lingue: le date scritte a parole nell'Inbox si riconoscono solo in italiano.
 - Luoghi e spostamenti non entrano ancora nel calcolo del Planner.
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.

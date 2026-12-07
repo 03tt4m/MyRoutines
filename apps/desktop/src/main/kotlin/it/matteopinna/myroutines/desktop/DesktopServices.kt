@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.app.di.sharedModules
 import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.database.di.desktopDatabaseModule
 import it.matteopinna.myroutines.database.logging.CrashLogging
+import it.matteopinna.myroutines.feature.timer.platform.AmbientSupervisor
 import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
 import it.matteopinna.myroutines.feature.timer.platform.desktopTimerModule
 import it.matteopinna.myroutines.notifications.engine.ReminderSupervisor
@@ -29,6 +30,7 @@ internal fun startServices(): Koin {
     // Before the supervisors: they may post a notification at once.
     DesktopLanguage(koin.get()).applyAtStartup()
     koin.get<TimerSupervisor>().start()
+    koin.get<AmbientSupervisor>().start()
     koin.get<ReminderSupervisor>().start()
     koin.get<SyncCoordinator>().start()
     koin.get<CalendarCoordinator>().start()

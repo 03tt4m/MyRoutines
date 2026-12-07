@@ -192,4 +192,5 @@
     <string name="hidden_timer_alert">Un temporizador te está avisando. Desbloquea para leerlo.</string>
     <string name="channel_alerts_app">Temporizador: sonido elegido en la app</string>
     <string name="channel_alerts_app_still">Temporizador: sonido de la app, sin vibración</string>
+    <string name="ambient_playing">Sonido ambiental</string>
 </resources>

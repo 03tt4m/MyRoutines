@@ -70,6 +70,7 @@ internal class TimerSoundSettingsPage : SettingsPage {
         SectionCard {
             VolumeSlider()
             SoundFileRow()
+            AmbientSoundSection()
         }
     }
 }

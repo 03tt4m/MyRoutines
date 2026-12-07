@@ -497,3 +497,8 @@ Mai provato su Windows reale.
 - [ ] Azzera il dispositivo: le liste sono vuote, tema e lingua restano, il backup di prima si ripristina.
 - [ ] Google Calendar e Google Tasks sul web sono identici a prima.
 - [ ] Senza rete: la cancellazione nel cloud fallisce e il dispositivo non viene toccato.
+
+## 28. Suono ambientale (ADR 0035)
+
+- [ ] Android: avvia un timer con la pioggia, spegni lo schermo: continua; pausa e fine lo fermano.
+- [ ] Windows: continua con la finestra nel tray e si ferma nelle pause del Pomodoro.

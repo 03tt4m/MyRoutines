@@ -192,5 +192,6 @@
     <string name="hidden_timer_alert">A timer is alerting you. Unlock to read.</string>
     <string name="channel_alerts_app">Timer: sound chosen in the app</string>
     <string name="channel_alerts_app_still">Timer: app sound, no vibration</string>
+    <string name="ambient_playing">Ambient sound</string>
 </resources>
 
