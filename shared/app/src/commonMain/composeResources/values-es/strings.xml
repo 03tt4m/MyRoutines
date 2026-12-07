@@ -294,7 +294,7 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="privacy_retention_title">Cuánto se conserva</string>
     <string name="privacy_retention_text">Papelera: %1$d días, después se elimina definitivamente. Copias automáticas: las últimas 7 y una por semana de las 4 semanas anteriores. Las copias y archivos que exportas se quedan donde los guardes hasta que los borres.</string>
     <string name="privacy_remove_title">Quitarlo todo</string>
-    <string name="privacy_remove_text">Desconectar una cuenta deja los datos en este dispositivo y en la nube. Los datos locales se borran desinstalando la app en Android o eliminando la carpeta de datos en Windows. Los datos en la nube aún no se pueden borrar desde la app.</string>
+    <string name="privacy_remove_text">Desconectar una cuenta deja los datos en este dispositivo y en la nube. Los datos locales se borran desinstalando la app en Android o eliminando la carpeta de datos en Windows. Abajo puedes borrar los datos de la nube o vaciar este dispositivo.</string>
     <string name="privacy_permissions">Permisos en los ajustes del sistema</string>
     <string name="settings_timer_sound">Audio del temporizador</string>
     <string name="settings_group_timer_sound">Sonido y volumen de los avisos en este dispositivo</string>
@@ -306,4 +306,21 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="timer_sound_remove">Quitar el archivo</string>
     <string name="timer_sound_try">Probar</string>
     <string name="timer_sound_rejected">Este archivo no se puede usar. Debe pesar menos de 5 MB y ser un audio legible (WAV o AIFF en Windows).</string>
+    <string name="reset_title">Borrar y empezar de cero</string>
+    <string name="reset_cloud">Borrar los datos de la nube</string>
+    <string name="reset_device">Vaciar este dispositivo</string>
+    <string name="reset_hint">Antes se guarda una copia en la app. Google Calendar, Google Tasks y las copias en Drive no se tocan. Para borrar en la nube debes haber iniciado sesión.</string>
+    <string name="reset_start">Borrar...</string>
+    <string name="reset_confirm_title">¿Seguro que quieres borrar?</string>
+    <string name="reset_confirm_cloud">En la nube: todos los datos sincronizados y la lista de dispositivos. Los demás dispositivos se desconectan y conservan sus datos.</string>
+    <string name="reset_confirm_device">En este dispositivo: tareas, calendario, rutinas, objetivos, registro y ajustes compartidos. Google Calendar y Google Tasks solo se desconectan.</string>
+    <string name="reset_continue">Continuar</string>
+    <string name="reset_type_title">Última confirmación</string>
+    <string name="reset_type_hint">Escribe %1$s para confirmar. Solo se puede deshacer restaurando la copia.</string>
+    <string name="reset_word">BORRAR</string>
+    <string name="reset_final">Borrar ahora</string>
+    <string name="reset_running">Borrando...</string>
+    <string name="reset_done">Hecho. La copia anterior está en Copias de seguridad.</string>
+    <string name="reset_backup_failed">No se pudo guardar la copia, así que no se ha borrado nada.</string>
+    <string name="reset_cloud_failed">El borrado en la nube no terminó. Este dispositivo no se ha tocado: revisa la red y vuelve a intentarlo.</string>
 </resources>

@@ -46,6 +46,8 @@ class SyncCoordinatorTest {
 
         override suspend fun pull(uid: String, token: String, after: CloudCursor?, limit: Int): CloudPage = throw error
 
+        override suspend fun delete(uid: String, token: String, rows: List<SyncRow>) = throw error
+
         override suspend fun registerDevice(uid: String, token: String, device: CloudDevice) = throw error
 
         override suspend fun devices(uid: String, token: String): List<CloudDevice> = throw error

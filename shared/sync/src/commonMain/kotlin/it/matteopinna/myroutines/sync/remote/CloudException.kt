@@ -27,6 +27,9 @@ sealed class CloudException(
         cause: Throwable? = null,
     ) : CloudException(detail, cause)
 
+    /** The cloud data was deleted from another device after this one last synced (ADR 0034). */
+    class WasReset : CloudException("Cloud data was deleted")
+
     class Server(
         val status: Int,
         detail: String,

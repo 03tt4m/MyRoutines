@@ -46,6 +46,7 @@ class SyncEngine(
         // Before the download, so a column this update added is in its row before anything is merged or sent.
         io { rows.extraColumns.adopt() }
         val download = download(account.uid, token, if (full) null else state)
+        io { stopIfReset(download, joined = state != null && state.accountId == account.uid) }
         val seen = if (full) mutableMapOf<String, SyncRow>() else null
         val report = io { rows.apply(download.changes, seen, upgraded) }
         // Progress is saved only after a successful merge: an interrupted first sync starts over next time.
@@ -62,6 +63,42 @@ class SyncEngine(
         io { rows.markSuccess() }
         registerDevice(account.uid, token)
         return SyncReport(download.changes.size, report.applied, uploaded, report.conflicts)
+    }
+
+    /**
+     * Deletes every synced row and the device list of this account. The marker goes first, so that a deletion
+     * cut short already stops the other devices. Revoked sessions stay revoked.
+     */
+    suspend fun deleteCloudData() {
+        val account = auth.account.value ?: throw CloudException.SignedOut("No account")
+        val token = auth.idToken()
+        val now = clock.now().toEpochMilliseconds()
+        cloud.push(account.uid, token, rows.deviceId(), rows.schemaVersion, listOf(CloudResetMarker.at(now)))
+        io { rows.resetNotice.mark(now) }
+        deleteRows(account.uid, token)
+        cloud.devices(account.uid, token).forEach { cloud.removeDevice(account.uid, token, it.id) }
+    }
+
+    private suspend fun deleteRows(uid: String, token: String) {
+        var cursor: CloudCursor? = null
+        repeat(MAX_PAGES) {
+            val page = cloud.pull(uid, token, cursor, BATCH_SIZE)
+            cloud.delete(uid, token, page.changes.map { it.row }.filter { it.table != CloudResetMarker.TABLE })
+            if (page.next != null) cursor = page.next
+            if (page.changes.size < BATCH_SIZE) return
+        }
+    }
+
+    private fun stopIfReset(download: Download, joined: Boolean) {
+        val reset =
+            download.changes
+                .firstOrNull { it.row.table == CloudResetMarker.TABLE }
+                ?.row
+                ?.updatedAt ?: return
+        val seen = rows.resetNotice.seen()
+        rows.resetNotice.mark(reset)
+        // A device signing in now has nothing to be warned about: its data joins the cloud as usual.
+        if (joined && seen != reset) throw CloudException.WasReset()
     }
 
     suspend fun devices(): List<CloudDevice> {

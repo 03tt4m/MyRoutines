@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.app.di
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.app.privacy.ResetViewModel
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
 import it.matteopinna.myroutines.app.settings.backup.LedgerExchangeViewModel
@@ -177,6 +178,7 @@ class KoinGraphTest {
                 GoogleCopyViewModel::class,
                 TasksCoordinator::class,
                 TasksAccountViewModel::class,
+                ResetViewModel::class,
             )
     }
 }

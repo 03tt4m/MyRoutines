@@ -131,6 +131,9 @@ class SyncRows internal constructor(
 
     fun clearFullResync() = progress.clearFullResync()
 
+    /** The latest deletion of the cloud data this device knows about. */
+    val resetNotice = CloudResetNotice(database, clock)
+
     // --- Conflicts -----------------------------------------------------------------------------
 
     fun observeConflicts(): Flow<List<SyncConflict>> = conflicts.observeConflicts()

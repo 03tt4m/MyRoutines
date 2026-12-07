@@ -16,9 +16,14 @@ class SyncWorker(
     KoinComponent {
     override suspend fun doWork(): Result =
         when (get<SyncCoordinator>().syncOnce()) {
-            SyncProblem.OFFLINE, SyncProblem.SERVER -> Result.retry()
+            SyncProblem.OFFLINE, SyncProblem.SERVER -> {
+                Result.retry()
+            }
 
             // Quota and sign-out wait for the user or the daily reset; a local error would repeat itself.
-            null, SyncProblem.QUOTA, SyncProblem.SIGNED_OUT, SyncProblem.LOCAL -> Result.success()
+            null, SyncProblem.QUOTA, SyncProblem.SIGNED_OUT, SyncProblem.LOCAL, SyncProblem.CLOUD_RESET -> {
+                Result
+                    .success()
+            }
         }
 }

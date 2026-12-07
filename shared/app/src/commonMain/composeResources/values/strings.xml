@@ -294,7 +294,7 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="privacy_retention_title">Quanto restano</string>
     <string name="privacy_retention_text">Cestino: %1$d giorni, poi eliminazione definitiva. Copie automatiche: le ultime 7 e una a settimana per le 4 settimane precedenti. Le copie e i file che esporti tu restano dove li salvi finché non li cancelli.</string>
     <string name="privacy_remove_title">Togliere tutto</string>
-    <string name="privacy_remove_text">Disconnettere un account lascia i dati su questo dispositivo e nel cloud. I dati locali spariscono disinstallando l'app su Android o cancellando la cartella dei dati su Windows. La cancellazione dei dati nel cloud non si fa ancora dall'app.</string>
+    <string name="privacy_remove_text">Disconnettere un account lascia i dati su questo dispositivo e nel cloud. I dati locali spariscono disinstallando l'app su Android o cancellando la cartella dei dati su Windows. Qui sotto puoi cancellare i dati nel cloud o azzerare questo dispositivo.</string>
     <string name="privacy_permissions">Permessi nelle impostazioni di sistema</string>
     <string name="settings_timer_sound">Audio del timer</string>
     <string name="settings_group_timer_sound">Suono e volume degli avvisi su questo dispositivo</string>
@@ -306,4 +306,21 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="timer_sound_remove">Togli il file</string>
     <string name="timer_sound_try">Prova</string>
     <string name="timer_sound_rejected">Questo file non si può usare. Servono meno di 5 MB e un formato audio leggibile (su Windows WAV o AIFF).</string>
+    <string name="reset_title">Cancella e ricomincia</string>
+    <string name="reset_cloud">Cancella i dati nel cloud</string>
+    <string name="reset_device">Azzera questo dispositivo</string>
+    <string name="reset_hint">Prima viene salvata una copia automatica nell'app. Google Calendar, Google Tasks e i backup su Drive non vengono toccati. Per cancellare nel cloud devi essere collegato.</string>
+    <string name="reset_start">Cancella...</string>
+    <string name="reset_confirm_title">Vuoi davvero cancellare?</string>
+    <string name="reset_confirm_cloud">Nel cloud: tutti i dati sincronizzati e l'elenco dei dispositivi. Gli altri dispositivi si scollegano e tengono i loro dati.</string>
+    <string name="reset_confirm_device">Su questo dispositivo: attività, calendario, routine, obiettivi, registro e impostazioni condivise. Google Calendar e Google Tasks vengono solo scollegati.</string>
+    <string name="reset_continue">Continua</string>
+    <string name="reset_type_title">Ultima conferma</string>
+    <string name="reset_type_hint">Scrivi %1$s per confermare. Non si può annullare se non ripristinando il backup.</string>
+    <string name="reset_word">CANCELLA</string>
+    <string name="reset_final">Cancella adesso</string>
+    <string name="reset_running">Sto cancellando...</string>
+    <string name="reset_done">Fatto. La copia di prima è in Backup.</string>
+    <string name="reset_backup_failed">Non sono riuscito a salvare la copia, quindi non ho cancellato niente.</string>
+    <string name="reset_cloud_failed">La cancellazione nel cloud non è finita. Questo dispositivo non è stato toccato: controlla la rete e riprova.</string>
 </resources>

@@ -116,6 +116,26 @@ class FirestoreCloudStore(
         return CloudPage(changes, next)
     }
 
+    override suspend fun delete(uid: String, token: String, rows: List<SyncRow>) {
+        if (rows.isEmpty()) return
+        val body =
+            buildJsonObject {
+                putJsonArray("writes") {
+                    rows.forEach { row ->
+                        val document = FirestoreDocuments.documentId(row)
+                        addJsonObject { put("delete", "$root/users/$uid/${FirestoreDocuments.ROWS}/$document") }
+                    }
+                }
+            }
+        deniedAsRevoked {
+            http.jsonCall(
+                HttpMethod.Post,
+                "${FirestoreDocuments.API}/$root:commit",
+                body.toString(),
+            ) { bearerAuth(token) }
+        }
+    }
+
     override suspend fun registerDevice(uid: String, token: String, device: CloudDevice) =
         directory.register(uid, token, device)
 

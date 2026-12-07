@@ -30,6 +30,7 @@ import it.matteopinna.myroutines.sync.remote.FirestoreCloudStore
 import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.createHttpClient
 import it.matteopinna.myroutines.sync.remote.createRealtimeHttpClient
+import it.matteopinna.myroutines.sync.reset.DataReset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -55,6 +56,7 @@ val syncModule =
         single<CloudStore> { FirestoreCloudStore(get(), get()) }
         single<RealtimeSyncSignal> { FirebaseRealtimeSyncSignal(get(named(REALTIME_HTTP)), get(), get(), get()) }
         single { SyncEngine(get(), get(), get(), get(), get(), get()) }
+        single { DataReset(get(), get(), get(), get(), get(), get()) }
         single {
             SyncCoordinator(
                 get(),
