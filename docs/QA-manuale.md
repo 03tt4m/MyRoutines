@@ -530,3 +530,9 @@ Mai provato su Windows reale.
 ## 33. Titolo ricavato dall'Inbox (ADR 0040)
 
 - [ ] Scrivi "Chiamare Marco domani al telefono" e applica la proposta: titolo, data e luogo.
+
+## 34. Tempo di tragitto (ADR 0041)
+
+- [ ] Crea la chiave su account.heigit.org e salvala in Luoghi su PC e telefono.
+- [ ] Calcola uno spostamento tra due indirizzi veri in auto e a piedi.
+- [ ] Senza rete il pulsante avvisa e i minuti si scrivono a mano.

@@ -812,3 +812,13 @@ Percorso: Impostazioni > Diagnostica.
 - Revoca di un dispositivo: blocca l'accesso al cloud di quell'accesso Google, ma chi sa rifare l'accesso con il tuo account rientra; se l'account è compromesso cambia la password Google.
 
 Lo stato aggiornato del progetto è in `docs/STATO.md`.
+
+### Tempo di tragitto
+
+In Luoghi, quando aggiungi uno spostamento fra due luoghi che hanno un indirizzo, puoi far calcolare i minuti (Auto, Bici o A piedi) con Calcola il tempo. Serve una chiave gratuita di openrouteservice:
+
+1. apri account.heigit.org e registrati con la tua email, poi conferma dal messaggio che ricevi (guarda anche lo spam);
+2. entra e copia la chiave API dalla tua pagina;
+3. in MyRoutines apri Luoghi, incolla la chiave in Chiave openrouteservice e tocca Salva la chiave.
+
+La chiave resta su quel dispositivo (va messa su ognuno). Al calcolo vengono inviati solo i due indirizzi.

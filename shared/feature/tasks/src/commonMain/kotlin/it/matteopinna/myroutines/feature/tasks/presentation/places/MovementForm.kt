@@ -131,6 +131,7 @@ internal fun MovementForm(places: List<Place>, onAdd: (String, String, Int) -> U
     ) {
         PlaceChoice(stringResource(Res.string.movements_from), places, from, onSelected = { fromId = it })
         PlaceChoice(stringResource(Res.string.movements_to), places, to, onSelected = { toId = it })
+        TravelSection(from, to) { minutes = it.toString() }
         OutlinedTextField(
             value = minutes,
             onValueChange = { text -> minutes = text.filter(Char::isDigit).take(4) },

@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.sync.di
 
 import android.os.Build
+import it.matteopinna.myroutines.core.travel.TravelTimes
 import it.matteopinna.myroutines.sync.auth.KeystoreSessionStore
 import it.matteopinna.myroutines.sync.auth.SessionStore
 import it.matteopinna.myroutines.sync.background.CalendarScheduler
@@ -13,12 +14,14 @@ import it.matteopinna.myroutines.sync.drive.DRIVE_SCOPES
 import it.matteopinna.myroutines.sync.drive.DriveTokens
 import it.matteopinna.myroutines.sync.tasks.TASKS_SCOPES
 import it.matteopinna.myroutines.sync.tasks.TasksTokens
+import it.matteopinna.myroutines.sync.travel.OpenRouteService
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val androidSyncModule =
     module {
         single<SessionStore> { KeystoreSessionStore(androidContext()) }
+        single<TravelTimes> { OpenRouteService(get(), KeystoreSessionStore(androidContext(), "travel_key")) }
         single<CalendarTokens> { AndroidGoogleTokens(androidContext()) }
         single<DriveTokens> { AndroidGoogleTokens(androidContext(), DRIVE_SCOPES) }
         single<TasksTokens> { AndroidGoogleTokens(androidContext(), TASKS_SCOPES) }

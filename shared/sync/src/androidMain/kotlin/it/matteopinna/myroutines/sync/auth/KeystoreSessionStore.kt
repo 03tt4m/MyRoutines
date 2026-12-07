@@ -17,8 +17,9 @@ import javax.crypto.spec.GCMParameterSpec
  */
 internal class KeystoreSessionStore(
     context: Context,
+    file: String = FILE,
 ) : SessionStore {
-    private val preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    private val preferences = context.getSharedPreferences(file, Context.MODE_PRIVATE)
 
     override fun load(): StoredSession? {
         val stored = preferences.getString(KEY, null) ?: return null

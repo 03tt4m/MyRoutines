@@ -712,4 +712,17 @@
     <string name="duplicate_task_hint">Se crea una tarea nueva por hacer. La primera fecha cae en el día elegido y las demás se mueven con ella.</string>
     <string name="parent_completion_general">Como en los ajustes</string>
     <string name="parent_completion_project">Al completar una tarea con subtareas, en este proyecto</string>
+    <string name="travel_car">Coche</string>
+    <string name="travel_bike">Bici</string>
+    <string name="travel_foot">A pie</string>
+    <string name="travel_calculate">Calcular el tiempo</string>
+    <string name="travel_address_missing">Los dos lugares necesitan una dirección para calcular el tiempo.</string>
+    <string name="travel_found">%1$d minutos, de %2$s a %3$s. Compruébalo y añade.</string>
+    <string name="travel_not_found">No se ha encontrado una de las dos direcciones.</string>
+    <string name="travel_refused">La clave ha sido rechazada o se han agotado las peticiones de hoy.</string>
+    <string name="travel_unavailable">Servicio no disponible: inténtalo más tarde o escribe los minutos.</string>
+    <string name="travel_key">Clave de openrouteservice</string>
+    <string name="travel_key_hint">Para calcular tiempos hace falta una clave gratuita: regístrate en account.heigit.org, copia la clave y pégala aquí. Se queda en este dispositivo; solo se envían las dos direcciones.</string>
+    <string name="travel_key_save">Guardar la clave</string>
+    <string name="travel_key_remove">Quitar la clave</string>
 </resources>
