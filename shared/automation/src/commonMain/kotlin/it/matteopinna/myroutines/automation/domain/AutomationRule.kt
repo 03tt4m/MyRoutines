@@ -11,6 +11,12 @@ enum class TriggerType {
     TASK_COMPLETED,
     ROUTINE_COMPLETED,
     TIMER_FINISHED,
+
+    /** A calendar event starts; the target is a word its title must contain. */
+    EVENT_STARTED,
+
+    /** The user marks a place for today in the Planner; the target is the place. */
+    PLACE_SELECTED,
     ;
 
     companion object {
@@ -22,7 +28,8 @@ data class AutomationTrigger(
     val type: TriggerType = TriggerType.AT_TIME,
     /**
      * The routine for [TriggerType.ROUTINE_COMPLETED], the template the task was made from for
-     * [TriggerType.TASK_COMPLETED] (ADR 0043); empty for any.
+     * [TriggerType.TASK_COMPLETED] (ADR 0043), the word for [TriggerType.EVENT_STARTED], the place for
+     * [TriggerType.PLACE_SELECTED]; empty for any, except for the place.
      */
     val targetId: String = "",
     /** Minutes after midnight, for [TriggerType.AT_TIME]. */
@@ -61,6 +68,10 @@ data class AutomationRule(
                 RuleProblem.NO_TIME
             }
 
+            trigger.type == TriggerType.PLACE_SELECTED && trigger.targetId.isEmpty() -> {
+                RuleProblem.NO_PLACE
+            }
+
             else -> {
                 null
             }
@@ -74,7 +85,7 @@ data class AutomationRule(
     }
 }
 
-enum class RuleProblem { NO_NAME, NO_ACTION, NO_TIME }
+enum class RuleProblem { NO_NAME, NO_ACTION, NO_TIME, NO_PLACE }
 
 enum class RunStatus {
     DONE,

@@ -572,3 +572,8 @@ Mai provato su Windows reale.
 - [ ] Consenti l'accesso a Non disturbare e accendi l'interruttore: avviando il timer si attiva, in pausa e a fine timer si spegne.
 - [ ] Il Non disturbare che avevi acceso a mano resta com'era dopo la fine del timer.
 - [ ] Con l'app chiusa, alla fine di un conto alla rovescia l'avviso suona o resta silenzioso come previsto dalle eccezioni di Non disturbare.
+
+## 41. Inneschi da evento e da luogo (ADR 0044)
+
+- [ ] Regola "Inizia un evento" con una parola: all'ora di un evento che la contiene arriva l'avviso, per gli altri no. Prova con un evento di MyRoutines e uno Google, anche con l'app chiusa (A).
+- [ ] Regola "Segno un luogo": segnando il luogo nel Planner parte una volta sola nella giornata.

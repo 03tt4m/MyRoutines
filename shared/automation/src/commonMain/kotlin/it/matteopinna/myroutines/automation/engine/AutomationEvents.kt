@@ -2,6 +2,9 @@ package it.matteopinna.myroutines.automation.engine
 
 import it.matteopinna.myroutines.automation.domain.AutomationRule
 import it.matteopinna.myroutines.automation.domain.TriggerType
+import it.matteopinna.myroutines.core.rule.EmptyRuleContextProvider
+import it.matteopinna.myroutines.core.rule.EventStart
+import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import kotlinx.datetime.DateTimeUnit
@@ -24,6 +27,7 @@ internal data class AutomationEvent(
 internal class AutomationEvents(
     database: MyRoutinesDatabase,
     private val zones: ZoneProvider,
+    private val signals: RuleContextProvider = EmptyRuleContextProvider,
 ) {
     private val queries = database.automationEventQueries
 
@@ -60,12 +64,32 @@ internal class AutomationEvents(
                     AutomationEvent("timer:${it.id}", it.title)
                 }
             }
+
+            TriggerType.EVENT_STARTED -> {
+                eventsOf(rule)
+                    .filter { it.at > from && it.at <= to }
+                    .map { AutomationEvent("event:${it.key}@${it.at.toEpochMilliseconds()}", it.title) }
+            }
+
+            TriggerType.PLACE_SELECTED -> {
+                // Once a day: the places are the ones marked for today.
+                val today = to.toLocalDateTime(zones.current()).date
+                listOfNotNull(rule.trigger.targetId.takeIf { it in signals.places() })
+                    .map { AutomationEvent("place:$it@$today", rule.name) }
+            }
         }
     }
 
-    /** When an [TriggerType.AT_TIME] rule rings after [after], within a week. */
+    /** When a rule tied to a moment (a time or an event) rings after [after], within a week. */
     fun nextTime(rule: AutomationRule, after: Instant): Instant? =
-        timesBetween(rule, after, after.plusDays(WEEK_DAYS)).firstOrNull { it > after }
+        when (rule.trigger.type) {
+            TriggerType.AT_TIME -> timesBetween(rule, after, after.plusDays(WEEK_DAYS)).firstOrNull { it > after }
+            TriggerType.EVENT_STARTED -> eventsOf(rule).firstOrNull { it.at > after }?.at
+            else -> null
+        }
+
+    private fun eventsOf(rule: AutomationRule): List<EventStart> =
+        signals.eventStarts().filter { it.title.contains(rule.trigger.targetId.trim(), ignoreCase = true) }
 
     private fun timesBetween(rule: AutomationRule, from: Instant, to: Instant): List<Instant> {
         val minute = rule.trigger.minute ?: return emptyList()

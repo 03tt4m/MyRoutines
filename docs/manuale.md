@@ -540,6 +540,8 @@ Il numero di notifiche non lette si vede accanto a Notifiche (sul telefono anche
 
 Solo Android: in Impostazioni > Promemoria e notifiche, il riquadro Sistema dice se la batteria limita l'app e apre le impostazioni per toglierlo. Da lì puoi anche attivare Non disturbare mentre il timer è in corso (serve consentire l'accesso); durante le pause si spegne.
 
+Le automazioni possono partire anche quando inizia un evento del calendario (con una parola del titolo, se vuoi filtrare) e quando nel Planner segni un luogo per oggi: in questo caso non si usa il GPS.
+
 ### 5.2 Impostazioni
 
 Percorso: Strumenti > Impostazioni.

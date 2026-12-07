@@ -57,6 +57,7 @@ class AutomationEngine internal constructor(
     override fun observeChanges(): Flow<Unit> =
         merge(
             repository.observeRules().map { },
+            signals.changes(),
             database.taskQueries
                 .selectTopLevel()
                 .asFlow()

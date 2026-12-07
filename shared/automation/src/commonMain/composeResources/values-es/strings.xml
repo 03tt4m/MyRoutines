@@ -62,4 +62,8 @@
     <string name="status_skipped">Omitida</string>
     <string name="status_failed">Fallida</string>
     <string name="automation_any_task">Cualquier tarea</string>
+    <string name="trigger_event">Empieza un evento</string>
+    <string name="trigger_place">Marco un lugar</string>
+    <string name="automation_event_word">Palabra en el título (vacío: todos)</string>
+    <string name="automation_place_hint">Se activa cuando marcas este lugar para hoy en el Planner, como máximo una vez al día.</string>
 </resources>

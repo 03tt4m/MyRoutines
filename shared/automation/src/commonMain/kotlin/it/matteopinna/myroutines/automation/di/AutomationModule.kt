@@ -17,7 +17,7 @@ val automationModule =
     module {
         single { AutomationSettingsPage() } bind SettingsPage::class
         single { SqlAutomationRepository(get(), get(), get(), get(), get()) }
-        single { AutomationEvents(get(), get()) }
+        single { AutomationEvents(get(), get(), get()) }
         single {
             AutomationEngine(
                 database = get(),

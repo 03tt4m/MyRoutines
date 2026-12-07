@@ -62,4 +62,8 @@
     <string name="status_skipped">Saltata</string>
     <string name="status_failed">Non riuscita</string>
     <string name="automation_any_task">Qualunque attività</string>
+    <string name="trigger_event">Inizia un evento</string>
+    <string name="trigger_place">Segno un luogo</string>
+    <string name="automation_event_word">Parola nel titolo (vuoto: tutti)</string>
+    <string name="automation_place_hint">Scatta quando nel Planner segni questo luogo per oggi, al massimo una volta al giorno.</string>
 </resources>

@@ -25,6 +25,8 @@ import it.matteopinna.myroutines.automation.resources.status_ignored
 import it.matteopinna.myroutines.automation.resources.status_pending
 import it.matteopinna.myroutines.automation.resources.status_skipped
 import it.matteopinna.myroutines.automation.resources.trigger_at_time
+import it.matteopinna.myroutines.automation.resources.trigger_event
+import it.matteopinna.myroutines.automation.resources.trigger_place
 import it.matteopinna.myroutines.automation.resources.trigger_routine
 import it.matteopinna.myroutines.automation.resources.trigger_task
 import it.matteopinna.myroutines.automation.resources.trigger_timer
@@ -39,6 +41,8 @@ internal fun TriggerType.label(): StringResource =
         TriggerType.TASK_COMPLETED -> Res.string.trigger_task
         TriggerType.ROUTINE_COMPLETED -> Res.string.trigger_routine
         TriggerType.TIMER_FINISHED -> Res.string.trigger_timer
+        TriggerType.EVENT_STARTED -> Res.string.trigger_event
+        TriggerType.PLACE_SELECTED -> Res.string.trigger_place
     }
 
 internal fun AutomationActionType.label(): StringResource =

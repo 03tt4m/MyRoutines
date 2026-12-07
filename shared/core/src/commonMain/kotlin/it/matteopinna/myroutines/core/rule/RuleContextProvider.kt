@@ -1,7 +1,10 @@
 package it.matteopinna.myroutines.core.rule
 
 import it.matteopinna.myroutines.core.work.Energy
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
 /**
  * Supplies the day-scoped signals a [RuleContext] needs but a background consumer cannot know on its own
@@ -23,7 +26,20 @@ interface RuleContextProvider {
 
     /** Today's day profile, by name. */
     fun profile(): String? = null
+
+    /** The timed events starting around today: from yesterday to a week ahead. */
+    fun eventStarts(): List<EventStart> = emptyList()
+
+    /** Emits whenever one of the signals changes. */
+    fun changes(): Flow<Unit> = emptyFlow()
 }
+
+/** An event the user takes part in; [key] names this occurrence. */
+data class EventStart(
+    val key: String,
+    val title: String,
+    val at: Instant,
+)
 
 /** The default provider: no places and no events, so place/calendar conditions never hold. */
 object EmptyRuleContextProvider : RuleContextProvider

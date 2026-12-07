@@ -38,7 +38,7 @@ Verificate leggendo il codice il 2026-12-03 e aggiornate il 2026-12-07 con le fu
 - §10 e §20: export Excel, PDF e ICS e ripristino selettivo fatti (ADR 0031, da provare).
 - §6 Timer: intervalli, progressivo e profili audio fatti ([ADR 0027](../adr/0027-timer-intervalli-progressivi.md)); audio personale e volume fatti ([ADR 0033](../adr/0033-audio-del-timer.md), da provare); suono ambientale fatto (ADR 0035, da provare).
 - §8 Calendario: tempo di tragitto con openrouteservice e chiave propria (ADR 0041), da provare; gli spostamenti tipici non entrano da soli nel Planner.
-- §13, §14, §22: mancano innesco da luogo o evento nelle automazioni, Non disturbare, guida alle restrizioni di batteria, GitHub, Notion e Health Connect; il contatore delle notifiche non lette non è mostrato.
+- §13, §14, §22: mancano GitHub, Notion e Health Connect; l'innesco da luogo usa il luogo segnato nel Planner, non il GPS (ADR 0044).
 
 ## Scostamenti o decisioni già implementate da preservare
 

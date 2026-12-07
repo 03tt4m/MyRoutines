@@ -52,6 +52,8 @@ internal fun TriggerFields(
         TriggerType.ROUTINE_COMPLETED -> RoutineChoice(trigger, viewModel, onChange)
         TriggerType.TASK_COMPLETED -> TemplateChoice(trigger, viewModel, onChange)
         TriggerType.TIMER_FINISHED -> Unit
+        TriggerType.EVENT_STARTED -> EventWord(trigger, onChange)
+        TriggerType.PLACE_SELECTED -> PlaceChoice(trigger, onChange)
     }
 }
 
