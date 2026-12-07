@@ -1,1 +1,0 @@
-- Le automazioni possono partire quando inizia un evento del calendario (anche solo con una parola nel titolo) e quando nel Planner segni un luogo per oggi.

@@ -1,1 +1,0 @@
-- Sincronizzazione tra versioni diverse: un dispositivo rimasto indietro o appena aggiornato non cancella più i campi nuovi. Vale da questa versione in poi: aggiorna tutti i dispositivi e, dopo l'aggiornamento, sincronizza prima di modificare.

@@ -1,1 +1,0 @@
-- MyRoutines è disponibile anche in inglese e in spagnolo: segue la lingua del sistema oppure quella che scegli in Impostazioni > Aspetto.

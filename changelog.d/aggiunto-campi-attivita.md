@@ -1,3 +1,0 @@
-- Attività: nella nuova sezione Avanzate dell'editor ci sono giorno di inizio, giorno preferito, Opportunistica e difficoltà da 1 a 5; la stima si può indicare fissa o come intervallo tra minima e massima.
-- Attività: nuovi filtri Opportunistiche, Non ancora iniziate e Difficoltà, conservati anche nelle viste salvate.
-- Planner e Settimana: un'attività non viene proposta prima del suo inizio, nel giorno preferito sale di punteggio, le opportunistiche riempiono solo il tempo che avanza. Aggiorna tutti i dispositivi prima di usare i nuovi campi.

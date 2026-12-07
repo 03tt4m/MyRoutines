@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-07 20:45 (Europe/Rome), Claude:** preparata la pre-release 0.9.0-alpha.1: versione, CHANGELOG dai frammenti, QA-manuale controllata (§44). Il workflow `Release` non è ancora partito: serve il merge su `main`.
 - **2026-12-07 20:25 (Europe/Rome), Claude:** precedenza per categoria sulle sotto-attività e suggerimenti di impostazioni basati sull'uso. Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §43.
 - **2026-12-07 20:00 (Europe/Rome), Claude:** livelli di automazione del Planner ([ADR 0045](adr/0045-livelli-di-automazione-del-planner.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §42.
 - **2026-12-07 19:35 (Europe/Rome), Claude:** automazioni che partono all'inizio di un evento e quando si segna un luogo ([ADR 0044](adr/0044-inneschi-evento-e-luogo.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §41.

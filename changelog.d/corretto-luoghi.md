@@ -1,3 +1,0 @@
-- La scelta di Luogo e Luogo successivo in un'attività ora viene salvata, e si può togliere con Nessuno.
-- In Luoghi puoi modificare un luogo e aggiungere gli spostamenti tipici con la loro durata.
-- Eliminando un luogo, le attività e gli spostamenti che lo usavano si aggiornano anche sugli altri dispositivi.

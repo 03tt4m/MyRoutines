@@ -1,1 +1,0 @@
-- Impostazioni > Planner: scegli quanto fa da solo (Manuale, Assistito, Semiautomatico, Automatico). Sostituisce "Proponi il piano ogni mattina".

@@ -1,1 +1,0 @@
-- Windows: dal menu nella tray puoi avviare il cronometro, aprire Focus, Oggi e Planner e la nuova mini finestra Oggi; in Impostazioni scegli quali voci tenere.

@@ -1,2 +1,0 @@
-- Sincronizzazione: se modifichi cose diverse della stessa attività, progetto, obiettivo, appunto o luogo su due dispositivi, restano entrambe.
-- La revoca di un dispositivo vale anche per i segnali di sincronizzazione (con le regole del Realtime Database pubblicate).

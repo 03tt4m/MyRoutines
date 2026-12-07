@@ -1,2 +1,0 @@
-- Il timer ha due modalità nuove, Intervalli e Progressivo: giri di lavoro e riposo (per esempio 40 secondi e 20 secondi per 8 giri, oppure un lavoro che cresce a ogni giro), con tre schemi pronti (Intervalli 40/20, Tabata, Progressivo) e schemi tuoi. L'app avvisa a ogni cambio di fase e alla fine, e nel registro entra una voce sola.
-- Gli avvisi del timer hanno un profilo audio a scelta per ogni preset e per il Countdown: Standard, Delicato, Deciso, Solo vibrazione, Silenzioso.

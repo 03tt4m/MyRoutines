@@ -1,2 +1,0 @@
-- Inbox: Tieni come mette una voce tra gli appunti come idea, nota, link o riferimento; la scheda Appunti li elenca per tipo, li modifica, li elimina (con Annulla) e apre i link. L'Inbox propone il tipo quando c'è un indirizzo web o una parola come "idea:", "nota:", "rif.".
-- Inbox: le proposte leggono anche priorità (urgente, quando puoi), durata (per 30 minuti, per mezz'ora), categoria, #tag esistenti e posto (a casa, in palestra), e li usano quando crei l'attività con un tocco. Aggiorna tutti i dispositivi prima di usare gli appunti.

@@ -1,2 +1,0 @@
-- Il comportamento delle sotto-attività si può scegliere anche per categoria; vince il progetto, poi la categoria, poi la scelta generale.
-- In cima alle Impostazioni compaiono suggerimenti in base a come usi l'app: niente cambia senza il tuo sì.

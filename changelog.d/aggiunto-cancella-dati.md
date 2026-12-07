@@ -1,1 +1,0 @@
-- Da Impostazioni > Privacy puoi cancellare i tuoi dati nel cloud o azzerare un dispositivo per ricominciare, con una copia salvata prima. Google Calendar e Google Tasks non vengono toccati.

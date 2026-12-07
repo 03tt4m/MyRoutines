@@ -1,1 +1,0 @@
-- Eliminando una lista di Checklist, anche le sue voci ora vengono eliminate sugli altri dispositivi.

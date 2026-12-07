@@ -1,1 +1,0 @@
-- Quando trasformi una voce dell'Inbox in attività, l'editor si apre subito nella sezione Attività per completarla (data, durata, progetto…) senza doverla cercare.

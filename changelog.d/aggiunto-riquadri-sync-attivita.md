@@ -1,1 +1,0 @@
-- Su Android, due nuovi riquadri nelle Impostazioni rapide: "Sincronizza" avvia un passaggio di sync e mostra l'esito nel sottotitolo (senza account è disattivato e indica "Non collegato"); "Attività" apre la sezione Attività.

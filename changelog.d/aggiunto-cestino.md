@@ -1,1 +1,0 @@
-- Nuovo Cestino in Impostazioni: ritrovi attività, progetti, eventi, routine, obiettivi e voci dell'Inbox eliminati, puoi ripristinarli o eliminarli definitivamente. Dopo 30 giorni si cancellano da soli, e l'eliminazione definitiva vale su tutti i dispositivi.

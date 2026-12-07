@@ -1,1 +1,0 @@
-- Luoghi: calcola il tempo di uno spostamento (auto, bici, a piedi) con openrouteservice e la tua chiave gratuita.

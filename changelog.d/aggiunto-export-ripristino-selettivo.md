@@ -1,2 +1,0 @@
-- Puoi esportare i dati in Excel e PDF e il calendario in formato ICS.
-- Da un backup puoi recuperare solo alcune parti, senza cancellare quello che hai adesso.

@@ -6,6 +6,99 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.9.0-alpha.1] - 2026-12-07
+
+### Aggiunto
+- Nell'editor di un'attività, con almeno due voci completate nel Registro per la stessa attività o per lo stesso titolo, compare "Di solito ci metti N min" con il pulsante Usa.
+- Attività: giorno "Non prima del", che il Planner rispetta. L'editor mostra il tempo già registrato e quello rimanente, che puoi anche scrivere a mano; Planner e panoramica dei progetti usano il rimanente.
+- Routine: passi condizionali, richiesti solo quando valgono le condizioni scelte (tipo di giornata, energia, orario, luogo, evento, un'altra routine completata).
+- Routine: copie collegate, che seguono i passi della routine di origine chiedendo prima oppure da sole. Aggiorna tutti i dispositivi e sincronizza prima di usare queste novità.
+- Puoi usare un tuo file audio per gli avvisi del timer e regolarne il volume, in Impostazioni > Audio del timer.
+- Promemoria: puoi farli ripetere ogni 5, 15, 30 o 60 minuti finché non rispondi; con l'opzione dedicata l'ultima volta suona anche nelle ore di silenzio.
+- Automazioni: in Impostazioni > Promemoria e notifiche crei regole che partono a un orario, quando completi un'attività o una routine o quando finisce un timer, con condizioni (tipo di giornata, energia, orario) e azioni (avviso, nuova attività, attività nel piano di oggi, avvio di una routine, tipo di giornata). Le regole che cambiano dati chiedono prima. Aggiorna tutti i dispositivi e sincronizza prima di usarle.
+- Backup su Google Drive in Impostazioni > Backup: colleghi Drive su ciascun dispositivo, salvi una copia quando vuoi o lasci che l'app ne faccia una al giorno, e ripristini da qualunque copia. Su Drive restano le ultime 10 copie di ogni dispositivo.
+- Android: in Impostazioni > Promemoria e notifiche vedi se la batteria limita l'app, con la guida per toglierlo, e puoi attivare Non disturbare mentre il timer è in corso.
+- Puoi bloccare MyRoutines con la protezione del dispositivo (impronta, volto, codice o Windows Hello), scegliendolo su ogni dispositivo in Impostazioni > Sicurezza. Con il blocco acceso gli avvisi possono nascondere il contenuto a schermo bloccato.
+- Attività: nella nuova sezione Avanzate dell'editor ci sono giorno di inizio, giorno preferito, Opportunistica e difficoltà da 1 a 5; la stima si può indicare fissa o come intervallo tra minima e massima.
+- Attività: nuovi filtri Opportunistiche, Non ancora iniziate e Difficoltà, conservati anche nelle viste salvate.
+- Planner e Settimana: un'attività non viene proposta prima del suo inizio, nel giorno preferito sale di punteggio, le opportunistiche riempiono solo il tempo che avanza. Aggiorna tutti i dispositivi prima di usare i nuovi campi.
+- Da Impostazioni > Privacy puoi cancellare i tuoi dati nel cloud o azzerare un dispositivo per ricominciare, con una copia salvata prima. Google Calendar e Google Tasks non vengono toccati.
+- Nuovo Cestino in Impostazioni: ritrovi attività, progetti, eventi, routine, obiettivi e voci dell'Inbox eliminati, puoi ripristinarli o eliminarli definitivamente. Dopo 30 giorni si cancellano da soli, e l'eliminazione definitiva vale su tutti i dispositivi.
+- In Impostazioni > Attività puoi scegliere cosa succede quando completi un'attività con sottoattività aperte: Chiedi, Completa anche le sottoattività, oppure Lascia aperte le sottoattività.
+- Il numero di notifiche non lette si vede accanto a Notifiche (su telefono anche sul Menu).
+- Impostazioni > Google Calendar avvisa quando delle modifiche aspettano perché il loro calendario non è più modificabile.
+- Nomi dei preset del timer iniziali, errori di accesso e pagina del browser dopo l'accesso seguono la lingua dell'app.
+- Dal menu di un'attività puoi trasformare una sotto-attività in attività indipendente o spostare un'attività sotto un'altra, mantenendo checklist, storico e tempo nel Registro.
+- Attività: puoi chiedere che checklist, sotto-attività o tempo stimato siano a posto prima di completarla (altrimenti chiede conferma).
+- Automazioni: "attività completata" si può limitare alle attività create da un modello.
+- Routine: criteri di completamento per quantità e risultato, anche combinati (tutti o uno solo), e fino a quattro varianti con il nome che vuoi.
+- Attività ricorrenti: "Crea in anticipo" si può scegliere anche per le serie contate da quando finisci.
+- Impostazioni > Aspetto: puoi scegliere la dimensione del testo (Normale, Grande, Molto grande).
+- Puoi duplicare un'attività o un progetto scegliendo nome e giorno di partenza: le date si spostano di conseguenza.
+- Puoi esportare i dati in Excel e PDF e il calendario in formato ICS.
+- Da un backup puoi recuperare solo alcune parti, senza cancellare quello che hai adesso.
+- Su Android puoi condividere foto, PDF e altri file verso l'Inbox: vanno sul tuo Google Drive, nella cartella MyRoutines Inbox, e nell'Inbox resta il collegamento.
+- Impostazioni > Funzioni: spegni le aree che non usi, esporta e importa le impostazioni, attiva punti e livelli (spenti all'inizio).
+- Un progetto può avere la sua scelta sulle sotto-attività quando completi un'attività.
+- Google Tasks, nei due versi (Impostazioni > Google Tasks): le attività senza durata delle liste scelte vanno su Google con titolo, note e scadenza; i task di Google si importano, con conferma; completamenti ed eliminazioni passano nei due versi.
+- Dall'Inbox, Trasforma in porta una voce anche in un progetto, un evento, una routine o un obiettivo, con il modulo già compilato e Annulla dopo il salvataggio.
+- Sotto le voci dell'Inbox compare una proposta quando il testo contiene un giorno, un'ora o il nome di un progetto; si applica con un tocco.
+- Inbox: Tieni come mette una voce tra gli appunti come idea, nota, link o riferimento; la scheda Appunti li elenca per tipo, li modifica, li elimina (con Annulla) e apre i link. L'Inbox propone il tipo quando c'è un indirizzo web o una parola come "idea:", "nota:", "rif.".
+- Inbox: le proposte leggono anche priorità (urgente, quando puoi), durata (per 30 minuti, per mezz'ora), categoria, #tag esistenti e posto (a casa, in palestra), e li usano quando crei l'attività con un tocco. Aggiorna tutti i dispositivi prima di usare gli appunti.
+- Quando trasformi una voce dell'Inbox in attività, l'editor si apre subito nella sezione Attività per completarla (data, durata, progetto…) senza doverla cercare.
+- Inbox: applicando una proposta, data, durata, urgenza, luogo e tag diventano campi ed escono dal titolo.
+- Le automazioni possono partire quando inizia un evento del calendario (anche solo con una parola nel titolo) e quando nel Planner segni un luogo per oggi.
+- MyRoutines è disponibile anche in inglese e in spagnolo: segue la lingua del sistema oppure quella che scegli in Impostazioni > Aspetto.
+- Impostazioni > Planner: scegli quanto fa da solo (Manuale, Assistito, Semiautomatico, Automatico). Sostituisce "Proponi il piano ogni mattina".
+- Su Windows il menu nella tray ha la Mini finestra: completa, con annotazione, timer e attività di oggi insieme.
+- Su Android puoi condividere un file di testo verso l'Inbox: entrano il nome e il testo.
+- Obiettivi: puoi collegare un modello (contano le attività create da quel modello) e creare tappe che si aprono solo dopo un'altra.
+- Quando passi un'attivita in Annullata, In pausa o Archiviata puoi scrivere un motivo facoltativo: lo ritrovi nello storico degli stati, in fondo all'editor. Puoi anche saltarlo con Salta.
+- Obiettivi: gli insiemi possono stare dentro altri insiemi (fino a quattro livelli); nuovi livelli Bonus e Massimo; collegamento con una parola nel titolo di attività e sessioni; riquadri Ritmo e Livelli nella scheda. Aggiorna tutti i dispositivi prima di usarli.
+- Il comportamento delle sotto-attività si può scegliere anche per categoria; vince il progetto, poi la categoria, poi la scelta generale.
+- In cima alle Impostazioni compaiono suggerimenti in base a come usi l'app: niente cambia senza il tuo sì.
+- In Impostazioni > Privacy vedi dove stanno i tuoi dati, quali servizi sono collegati, cosa è salvato e per quanto, con i collegamenti per esportare, recuperare o cancellare.
+- Importazione del registro: per un CSV scegli quale colonna è titolo, inizio, fine, note e quantità.
+- Statistiche: puoi contare una volta sola il tempo coperto da due attività.
+- Registro delle attività più ricco: quantità, qualità, energia e Conta per (una sessione divisa in percentuale tra attività, progetti, routine e obiettivi, senza contare il tempo due volte).
+- Esportazione e importazione del registro in CSV e JSON, con anteprima, doppioni saltati e annullamento (Impostazioni > Backup e esportazione).
+- Su Android, due nuovi riquadri nelle Impostazioni rapide: "Sincronizza" avvia un passaggio di sync e mostra l'esito nel sottotitolo (senza account è disattivato e indica "Non collegato"); "Attività" apre la sezione Attività.
+- Eventi Google che si ripetono: oltre a Solo questo e Tutti, al salvataggio puoi scegliere Questo e i successivi. La serie si divide su Google; le modifiche fatte a singole volte successive si perdono, quelle eliminate restano eliminate.
+- In Impostazioni > Planner puoi scegliere lo stile del punteggio (Bilanciato, Prima le scadenze, Prima gli obiettivi) e, in Avanzate, regolare il peso di ogni gruppo di fattori con quattro cursori da 0% a 200%.
+- Mentre il timer è in corso puoi ascoltare rumore bianco, rumore marrone o pioggia, con il suo volume.
+- Su Android, in Impostazioni > Account e sincronizzazione, un interruttore "Sincronizza in background solo con Wi-Fi" (per dispositivo): attivo, i lavori in background aspettano il Wi-Fi e non partono con i soli dati mobili; la sincronizzazione manuale e quella all'apertura dell'app funzionano comunque.
+- In Impostazioni > Aspetto, nuova voce di tema "Programmato": chiaro tra due orari (predefiniti dalle 7 alle 20) e scuro nel resto del giorno. Gli orari si scelgono con "Chiaro dalle" e "Chiaro fino alle"; il tema cambia da solo all'orario, anche con l'app aperta. Per chi usa Sistema non cambia nulla.
+- Luoghi: calcola il tempo di uno spostamento (auto, bici, a piedi) con openrouteservice e la tua chiave gratuita.
+- Il timer ha due modalità nuove, Intervalli e Progressivo: giri di lavoro e riposo (per esempio 40 secondi e 20 secondi per 8 giri, oppure un lavoro che cresce a ogni giro), con tre schemi pronti (Intervalli 40/20, Tabata, Progressivo) e schemi tuoi. L'app avvisa a ogni cambio di fase e alla fine, e nel registro entra una voce sola.
+- Gli avvisi del timer hanno un profilo audio a scelta per ogni preset e per il Countdown: Standard, Delicato, Deciso, Solo vibrazione, Silenzioso.
+- Windows: dal menu nella tray puoi avviare il cronometro, aprire Focus, Oggi e Planner e la nuova mini finestra Oggi; in Impostazioni scegli quali voci tenere.
+- Android: due nuovi widget, Routine di oggi e In arrivo (i prossimi impegni del calendario).
+- Su Android i widget Oggi, In arrivo, Routine di oggi e Timer e il riquadro Focus si possono configurare tenendoli premuti.
+- Su Android puoi creare scorciatoie tue sulla schermata Home (Impostazioni > Scorciatoie): preset, countdown, cronometro, annota, sezioni.
+- Le righe che si toccano sono annunciate meglio dai lettori di schermo e sono più facili da premere; i colori delle etichette hanno un nome e un'area più grande.
+
+### Modificato
+- Revoca accesso per i dispositivi collegati: da un altro dispositivo puoi togliere a un telefono perso la possibilità di leggere e scrivere nel cloud. Il dispositivo revocato chiede di accedere di nuovo con Google e tiene i suoi dati locali. Serve aggiornare le regole di Firestore del progetto.
+- Un evento Google che si ripete si modifica come in Google Calendar: fai le modifiche e al salvataggio scegli se valgono solo per quello o per tutti. Cambiare scelta non cancella più date e ripetizione già impostate.
+- Sincronizzazione: se modifichi cose diverse della stessa attività, progetto, obiettivo, appunto o luogo su due dispositivi, restano entrambe.
+- La revoca di un dispositivo vale anche per i segnali di sincronizzazione (con le regole del Realtime Database pubblicate).
+
+### Corretto
+- Android: un errore in un'azione di widget, riquadri o scorciatoie non chiude più l'app.
+- Nelle Checklist il titolo della pagina e il campo per il nome ora hanno la larghezza giusta, le liste lunghe non spingono più il campo fuori dallo schermo e le voci si spuntano con una casella.
+- In Impostazioni > Google Calendar i conflitti degli eventi importati si vedono anche quando non ci sono altri conflitti, e non si ripetono più sotto ciascuno di essi.
+- Eliminando una lista di Checklist, anche le sue voci ora vengono eliminate sugli altri dispositivi.
+- La scelta di Luogo e Luogo successivo in un'attività ora viene salvata, e si può togliere con Nessuno.
+- In Luoghi puoi modificare un luogo e aggiungere gli spostamenti tipici con la loro durata.
+- Eliminando un luogo, le attività e gli spostamenti che lo usavano si aggiornano anche sugli altri dispositivi.
+- La sincronizzazione di Google Calendar non reagisce più ai segnali del dispositivo stesso: meno passate inutili.
+- L'avviso di sessione Google scaduta ora si vede in cima a tutte le schermate, nella lingua scelta, e toccandolo si aprono le Impostazioni.
+- La scelta "Partecipi" degli eventi, la richiesta di conferma delle automazioni e gli errori di accesso a Google sono tradotti in inglese e spagnolo.
+- Un evento segnato Non presente non occupa più tempo nel Planner, nella Settimana e nelle sovrapposizioni.
+- Sincronizzazione tra versioni diverse: un dispositivo rimasto indietro o appena aggiornato non cancella più i campi nuovi. Vale da questa versione in poi: aggiorna tutti i dispositivi e, dopo l'aggiornamento, sincronizza prima di modificare.
+- Android: quando cambi "Sincronizza in background solo con Wi-Fi", anche un invio già in attesa rispetta subito la nuova scelta.
+- Corretti i tre test del calendario (`CalendarCoordinatorTest`, `GoogleCalendarSyncTest`, `GoogleCopierTest`) che non compilavano dopo l'aggiunta dei parametri `presence`, `place_id`, `next_place_id` e `auth`.
+
 ## [0.2.0-alpha.2] - 2026-12-01
 
 ### Corretto
