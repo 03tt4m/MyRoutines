@@ -61,4 +61,5 @@
     <string name="status_ignored">Ignored</string>
     <string name="status_skipped">Skipped</string>
     <string name="status_failed">Failed</string>
+    <string name="automation_any_task">Any task</string>
 </resources>

@@ -182,7 +182,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 - Spec §6: tutto fatto, suono ambientale compreso il 2026-12-07 (ADR 0035; audio personale e volume fatti il 2026-12-07, Claude, ADR 0033). Spec §12: aree disattivabili, file delle impostazioni, precedenza per progetto e punti fatti (2026-12-07, Claude, ADR 0039).
 - Spec §8: tragitto con openrouteservice fatto (2026-12-07, Claude, ADR 0041); Matteo deve creare la sua chiave.
 - Spec §9: collegamenti per modelli e tappe condizionali fatti (2026-12-07, Claude, ADR 0037).
-- Spec §3: occorrenze in anticipo per le serie dal completamento fatte (2026-12-07, Claude). Rimandati: nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).
+- Spec §3: occorrenze in anticipo per le serie dal completamento fatte (2026-12-07, Claude). Fatti anche (2026-12-07, Claude, ADR 0043): nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).
 - Spec §4: varianti personalizzate e criteri per quantità, risultato o composti fatti (2026-12-07, Claude, ADR 0036).
 - Sync: merge per campo e revoca sui segnali fatti (2026-12-07, Claude, ADR 0042); Matteo deve pubblicare `firebase/database.rules.json`. Cifratura end-to-end da valutare.
 

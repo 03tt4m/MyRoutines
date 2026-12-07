@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
 import it.matteopinna.myroutines.feature.tasks.domain.StateHistoryEntry
 import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskCriteriaRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
@@ -30,7 +31,13 @@ class SqlTaskRepository(
     private val reminders: ReminderCopier,
     private val fieldValues: TaskFieldValuesProvider? = null,
     private val signals: RuleContextProvider = EmptyRuleContextProvider,
-) : TaskRepository {
+) : TaskRepository,
+    TaskCriteriaRepository by SqlTaskCriteria(
+        database,
+        TaskWriter(database, outbox, ids, clock, zones),
+        clock,
+        dispatchers,
+    ) {
     private val tasks = database.taskQueries
 
     /** Reads a custom field value of a task, or null when no provider is wired. */

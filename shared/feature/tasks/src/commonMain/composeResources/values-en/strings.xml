@@ -725,5 +725,13 @@
     <string name="travel_key_hint">Calculating times needs a free key: sign up at account.heigit.org, copy the key and paste it here. It stays on this device; only the two addresses are sent.</string>
     <string name="travel_key_save">Save the key</string>
     <string name="travel_key_remove">Remove the key</string>
+    <string name="criteria_title">To complete it you need</string>
+    <string name="criteria_checklist">Checklist done</string>
+    <string name="criteria_subtasks">Subtasks closed</string>
+    <string name="criteria_time">Estimated time reached</string>
+    <string name="criteria_all">All of them</string>
+    <string name="criteria_any">One is enough</string>
+    <string name="bypass_title_criteria">Not everything is done yet</string>
+    <string name="bypass_unmet">Still missing: %1$s.</string>
 </resources>
 

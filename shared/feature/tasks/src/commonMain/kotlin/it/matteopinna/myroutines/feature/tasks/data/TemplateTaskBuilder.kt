@@ -43,6 +43,10 @@ internal class TemplateTaskBuilder(
         blueprint.subtasks.filter { it.isNotBlank() }.forEach {
             parts.tasks.shared.insertTask(TaskDetails(title = it), taskId)
         }
+        if (blueprint.completionRule.isNotEmpty()) {
+            database.taskQueries.copyCompletionRule(rule = blueprint.completionRule, id = taskId)
+            parts.tasks.shared.recordTask(taskId)
+        }
         templateId?.let {
             database.taskQueries.setTemplate(templateId = it, id = taskId)
             parts.tasks.shared.recordTask(taskId)

@@ -16,12 +16,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.label
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.bypass_confirm
 import it.matteopinna.myroutines.feature.tasks.resources.bypass_reason
 import it.matteopinna.myroutines.feature.tasks.resources.bypass_text
+import it.matteopinna.myroutines.feature.tasks.resources.bypass_title_criteria
 import it.matteopinna.myroutines.feature.tasks.resources.bypass_title_recommended
 import it.matteopinna.myroutines.feature.tasks.resources.bypass_title_strict
+import it.matteopinna.myroutines.feature.tasks.resources.bypass_unmet
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import org.jetbrains.compose.resources.stringResource
 
@@ -36,13 +39,23 @@ fun BypassDialog(actions: TaskActions) {
         title = {
             Text(
                 stringResource(
-                    if (current.strict) Res.string.bypass_title_strict else Res.string.bypass_title_recommended,
+                    when {
+                        current.strict -> Res.string.bypass_title_strict
+                        current.unmet.isNotEmpty() -> Res.string.bypass_title_criteria
+                        else -> Res.string.bypass_title_recommended
+                    },
                 ),
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
-                Text(stringResource(Res.string.bypass_text, current.waitingFor.joinToString(", ")))
+                if (current.waitingFor.isNotEmpty()) {
+                    Text(stringResource(Res.string.bypass_text, current.waitingFor.joinToString(", ")))
+                }
+                if (current.unmet.isNotEmpty()) {
+                    val names = current.unmet.map { stringResource(it.label()) }
+                    Text(stringResource(Res.string.bypass_unmet, names.joinToString(", ")))
+                }
                 OutlinedTextField(
                     value = reason,
                     onValueChange = { reason = it.take(MAX_REASON) },

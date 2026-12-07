@@ -1,0 +1,2 @@
+- Attività: puoi chiedere che checklist, sotto-attività o tempo stimato siano a posto prima di completarla (altrimenti chiede conferma).
+- Automazioni: "attività completata" si può limitare alle attività create da un modello.

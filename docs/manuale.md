@@ -826,3 +826,9 @@ La chiave resta su quel dispositivo (va messa su ognuno). Al calcolo vengono inv
 ### Modifiche fatte su due dispositivi
 
 Se prima di sincronizzare cambi cose diverse della stessa attività, progetto, obiettivo, appunto o luogo su due dispositivi (per esempio il titolo sul telefono e la data sul PC), restano entrambe. Se cambi la stessa cosa, vince la modifica più recente e l'altra resta tra i conflitti.
+
+### Criteri di completamento delle attività e regole per modello
+
+Nell'editor di un'attività, in Per completarla serve, scegli Checklist finita, Sotto-attività chiuse o Tempo stimato raggiunto (tutti oppure ne basta uno). Se la completi prima, l'app chiede conferma. I criteri restano nei modelli salvati da quell'attività e nelle volte successive di una serie.
+
+Nelle automazioni, quando l'inizio è un'attività completata, puoi scegliere un modello: la regola scatta solo per le attività create da quel modello.

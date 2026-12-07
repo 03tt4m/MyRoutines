@@ -33,6 +33,7 @@ internal fun TaskChecklistBlock(
     viewModel: TaskEditorViewModel,
     items: List<ChecklistItem>,
 ) {
+    CompletionCriteriaSection(viewModel.taskId)
     ChecklistSection(
         items = items,
         onAdd = viewModel::addChecklistItem,
