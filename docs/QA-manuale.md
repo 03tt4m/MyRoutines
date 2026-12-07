@@ -549,3 +549,7 @@ Mai provato su Windows reale.
 - [ ] Attività con checklist richiesta: completala con una voce aperta e controlla la conferma.
 - [ ] Salva come modello, crea un'attività e controlla i criteri.
 - [ ] Automazione limitata a un modello: scatta solo per le attività di quel modello.
+
+## 37. Chiave openrouteservice dalla compilazione
+
+- [ ] Con MYROUTINES_OPENROUTESERVICE_KEY in local.properties, la build calcola il tragitto senza chiedere la chiave.

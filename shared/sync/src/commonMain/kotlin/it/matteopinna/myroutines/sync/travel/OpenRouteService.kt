@@ -45,6 +45,7 @@ private data class Spot(
 class OpenRouteService(
     private val http: HttpClient,
     private val store: SessionStore,
+    private val builtInKey: String = "",
 ) : TravelTimes {
     override fun hasKey(): Boolean = key() != null
 
@@ -52,7 +53,11 @@ class OpenRouteService(
         if (key.isBlank()) store.clear() else store.save(StoredSession(OWNER, "", key.trim()))
     }
 
-    private fun key(): String? = store.load()?.takeIf { it.uid == OWNER }?.refreshToken
+    override val hasBuiltInKey: Boolean get() = builtInKey.isNotBlank() && typedKey() == null
+
+    private fun typedKey(): String? = store.load()?.takeIf { it.uid == OWNER }?.refreshToken
+
+    private fun key(): String? = typedKey() ?: builtInKey.trim().takeIf { it.isNotEmpty() }
 
     override suspend fun between(from: String, to: String, mode: TravelMode): TravelResult {
         val key = key() ?: return TravelResult.NoKey

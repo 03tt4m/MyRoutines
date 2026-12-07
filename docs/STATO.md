@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-07 16:51 (Europe/Rome), Claude: criteri delle attività e regole per modello pronti per la revisione.
+Aggiornato: 2026-12-07 16:52 (Europe/Rome), Claude: chiave openrouteservice anche dalla compilazione, pronta per la revisione.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -20,12 +20,12 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In corso
 
-- **Chi e dove:** Claude, branch `claude/project-thread-0qr00r-criteri`; poi gli altri punti rimandati, una PR per blocco.
+- **Chi e dove:** Claude, branch `claude/project-thread-0qr00r-chiave`; poi gli altri punti rimandati, una PR per blocco.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Unire in ordine le PR #238-#246.
+- Unire in ordine le PR #238-#247.
 - Pubblicare `firebase/database.rules.json` nel Realtime Database (ADR 0042).
 - Creare la chiave openrouteservice (manuale, Tempo di tragitto).
 - Prove della revoca ([QA-manuale.md](QA-manuale.md) §10): le regole `firebase/firestore.rules` sono pubblicate (detto da Matteo il 2026-12-07).

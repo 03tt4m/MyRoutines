@@ -61,6 +61,7 @@ internal fun TravelSection(from: Place?, to: Place?, onMinutes: (Int) -> Unit) {
         return
     }
     TravelCalculator(travel, from, to, onMinutes)
+    if (travel.hasBuiltInKey) return
     TextButton(onClick = {
         travel.setKey("")
         hasKey = false

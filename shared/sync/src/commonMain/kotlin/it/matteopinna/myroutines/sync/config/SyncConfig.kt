@@ -11,6 +11,8 @@ data class SyncConfig(
     // Secret of the Web client (not really confidential): the desktop sign-in uses the Web client as the
     // ID token audience, which is what Firebase Authentication accepts (docs/setup-account.md §3.4).
     val webClientSecret: String = "",
+    // openrouteservice key of this build (ADR 0041); the one typed in the app wins over it.
+    val travelKey: String = "",
 ) {
     val realtimeDatabaseEnabled: Boolean get() = realtimeDatabaseUrl.startsWith("https://", ignoreCase = true)
 
