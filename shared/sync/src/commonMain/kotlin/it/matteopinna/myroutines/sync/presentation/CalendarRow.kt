@@ -41,6 +41,7 @@ import it.matteopinna.myroutines.sync.resources.calendar_all_sent
 import it.matteopinna.myroutines.sync.resources.calendar_disconnect
 import it.matteopinna.myroutines.sync.resources.calendar_expired
 import it.matteopinna.myroutines.sync.resources.calendar_pending
+import it.matteopinna.myroutines.sync.resources.calendar_pending_read_only
 import it.matteopinna.myroutines.sync.resources.calendar_planner
 import it.matteopinna.myroutines.sync.resources.calendar_primary
 import it.matteopinna.myroutines.sync.resources.calendar_privacy_busy
@@ -64,7 +65,7 @@ internal fun Title(text: String) {
 }
 
 @Composable
-internal fun StatusLines(status: CalendarStatus, pending: Long) {
+internal fun StatusLines(status: CalendarStatus, pending: Long, blocked: Long) {
     Column(
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
@@ -84,6 +85,7 @@ internal fun StatusLines(status: CalendarStatus, pending: Long) {
                 stringResource(Res.string.calendar_all_sent)
             },
         )
+        if (blocked > 0) Problem(stringResource(Res.string.calendar_pending_read_only))
         when (status.problem) {
             SyncProblem.OFFLINE -> Problem(stringResource(Res.string.sync_problem_offline))
 

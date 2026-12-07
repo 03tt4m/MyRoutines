@@ -68,7 +68,7 @@ internal class LoopbackAuthorization(
         server.createContext("/") { exchange ->
             val params = parseQuery(exchange.requestURI.rawQuery)
             val done = "code" in params || "error" in params
-            val page = if (done) PAGE_DONE else PAGE_WAIT
+            val page = if (done) donePage() else PAGE_WAIT
             val bytes = page.encodeToByteArray()
             exchange.responseHeaders.add("Content-Type", "text/html; charset=utf-8")
             exchange.sendResponseHeaders(if (done) HTTP_OK else HTTP_NOT_FOUND, bytes.size.toLong())
@@ -161,13 +161,22 @@ internal class LoopbackAuthorization(
         private const val HTTP_OK = 200
         private const val HTTP_NOT_FOUND = 404
         private const val TOKEN_BYTES = 32
-        private const val PAGE_DONE =
-            "<!doctype html><html lang=\"it\"><meta charset=\"utf-8\"><title>MyRoutines</title>" +
-                "<body style=\"font-family:system-ui;margin:48px\"><h2>Fatto</h2>" +
-                "<p>Puoi chiudere questa scheda e tornare a MyRoutines.</p></body></html>"
         private const val PAGE_WAIT = "<!doctype html><title>MyRoutines</title>"
 
         private val random = SecureRandom()
+
+        private fun donePage(): String {
+            val language = AppLanguage.current()
+            val title = language.pick("Fatto", "Done", "Listo")
+            val body =
+                language.pick(
+                    "Puoi chiudere questa scheda e tornare a MyRoutines.",
+                    "You can close this tab and go back to MyRoutines.",
+                    "Puedes cerrar esta pestaña y volver a MyRoutines.",
+                )
+            return "<!doctype html><meta charset=\"utf-8\"><title>MyRoutines</title>" +
+                "<body style=\"font-family:system-ui;margin:48px\"><h2>$title</h2><p>$body</p></body>"
+        }
 
         private fun randomToken(): String = base64Url(ByteArray(TOKEN_BYTES).also(random::nextBytes))
 

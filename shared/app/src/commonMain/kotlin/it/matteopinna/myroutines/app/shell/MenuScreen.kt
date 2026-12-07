@@ -30,6 +30,7 @@ internal fun MenuScreen(onNavigate: (Destination) -> Unit) {
             ListItem(
                 headlineContent = { Text(stringResource(destination.label)) },
                 leadingContent = { Icon(destination.icon, contentDescription = null) },
+                trailingContent = { if (destination == Destination.NOTIFICATIONS) UnreadBadge(unreadNotifications()) },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 modifier =
                     Modifier.clip(RoundedCornerShape(0.dp)).heightIn(min = 48.dp).clickable(role = Role.Button) {

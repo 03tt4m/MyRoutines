@@ -33,6 +33,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.InterruptionCategory
 import it.matteopinna.myroutines.feature.timer.domain.TaskOption
 import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
+import it.matteopinna.myroutines.feature.timer.domain.displayName
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.interruption_notifications
 import it.matteopinna.myroutines.feature.timer.resources.interruption_other
@@ -110,7 +111,7 @@ internal fun PresetPicker(
             FilterChip(
                 selected = preset.id == selected?.id,
                 onClick = { onSelected(preset) },
-                label = { Text(preset.name) },
+                label = { Text(preset.displayName) },
             )
         }
         if (selected != null) {

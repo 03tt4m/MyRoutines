@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -130,7 +131,12 @@ private fun MobileBottomBar(current: Destination, onSelect: (Destination) -> Uni
             NavigationBarItem(
                 selected = destination == selected,
                 onClick = { onSelect(destination) },
-                icon = { Icon(destination.icon, contentDescription = null) },
+                icon = {
+                    // Notifications live in the Menu on a phone, so the Menu carries their count.
+                    BadgedBox(badge = { if (destination == Destination.MENU) UnreadBadge(unreadNotifications()) }) {
+                        Icon(destination.icon, contentDescription = null)
+                    }
+                },
                 label = { Text(stringResource(destination.label)) },
             )
         }

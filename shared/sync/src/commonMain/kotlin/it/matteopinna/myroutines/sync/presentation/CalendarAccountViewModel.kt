@@ -41,6 +41,9 @@ class CalendarAccountViewModel(
     val pending: StateFlow<Long> =
         store.observePending().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), 0)
 
+    val blocked: StateFlow<Long> =
+        store.observeBlockedPending().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), 0)
+
     val conflicts: StateFlow<List<CalendarConflict>> =
         store.observeConflicts().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptyList())
 

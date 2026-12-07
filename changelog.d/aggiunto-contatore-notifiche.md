@@ -1,0 +1,3 @@
+- Il numero di notifiche non lette si vede accanto a Notifiche (su telefono anche sul Menu).
+- Impostazioni > Google Calendar avvisa quando delle modifiche aspettano perché il loro calendario non è più modificabile.
+- Nomi dei preset del timer iniziali, errori di accesso e pagina del browser dopo l'accesso seguono la lingua dell'app.

@@ -150,10 +150,11 @@ internal class GooglePush(
         }
     }
 
-    private companion object {
-        val PUSH_ROLES = setOf("owner", "writer")
+    companion object {
+        /** The access roles a change can be written with. */
+        internal val PUSH_ROLES = setOf("owner", "writer")
 
         /** google_event.series: 1 the whole series, 2 this occurrence and the following ones. */
-        const val SERIES_FOLLOWING = 2L
+        private const val SERIES_FOLLOWING = 2L
     }
 }

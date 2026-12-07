@@ -54,6 +54,14 @@ class GoogleCalendarSettingsStore(
 
     fun observePending(): Flow<Long> = queries.countPending().asFlow().mapToOne(dispatchers.io)
 
+    /** Changes that cannot leave because their calendar is no longer writable from the app. */
+    fun observeBlockedPending(): Flow<Long> =
+        queries
+            .selectGooglePending()
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.count { it.writable != 1L || it.access_role !in GooglePush.PUSH_ROLES }.toLong() }
+
     fun observeConflicts(): Flow<List<CalendarConflict>> =
         queries
             .selectGoogleConflicts()
