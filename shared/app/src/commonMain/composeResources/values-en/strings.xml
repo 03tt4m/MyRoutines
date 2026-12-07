@@ -273,4 +273,27 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="settings_language_keywords">language lingua idioma italiano english español</string>
     <string name="settings_language_system">Same as system</string>
     <string name="settings_language_restart">The new language shows after you close and reopen MyRoutines (also from the tray icon).</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_group_privacy">Your data: where it is, who sees it, how to remove it</string>
+    <string name="settings_privacy_keywords">privacy data account permissions delete retention export</string>
+    <string name="privacy_local_title">Where your data is</string>
+    <string name="privacy_local_text">Your data is on this device. It only goes to the services you connect. MyRoutines sends no usage statistics.</string>
+    <string name="privacy_services_title">Connected services</string>
+    <string name="privacy_sync">Sync</string>
+    <string name="privacy_drive">Backup to Google Drive</string>
+    <string name="privacy_not_connected">Not connected</string>
+    <string name="privacy_connected">Connected</string>
+    <string name="privacy_connected_as">Connected as %1$s</string>
+    <string name="privacy_manage">Manage</string>
+    <string name="privacy_content_title">What is stored</string>
+    <string name="privacy_actions_title">Export, restore, delete</string>
+    <string name="privacy_open_backup">Backup, export and restore</string>
+    <string name="privacy_open_trash">Trash</string>
+    <string name="privacy_open_lock">App lock</string>
+    <string name="privacy_open_diagnostics">Diagnostics</string>
+    <string name="privacy_retention_title">How long it is kept</string>
+    <string name="privacy_retention_text">Trash: %1$d days, then deleted for good. Automatic copies: the latest 7 and one per week for the 4 weeks before. Copies and files you export stay where you save them until you delete them.</string>
+    <string name="privacy_remove_title">Removing everything</string>
+    <string name="privacy_remove_text">Disconnecting an account leaves the data on this device and in the cloud. Local data is removed by uninstalling the app on Android or deleting the data folder on Windows. Deleting cloud data cannot be done from the app yet.</string>
+    <string name="privacy_permissions">Permissions in system settings</string>
 </resources>

@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.app.lock.LocalDeviceAuthenticator
 import it.matteopinna.myroutines.app.lock.SecuritySettingsPage
 import it.matteopinna.myroutines.app.platform.LocalHomeShortcuts
+import it.matteopinna.myroutines.app.privacy.PrivacySettingsPage
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.backup_title
 import it.matteopinna.myroutines.app.resources.diagnostics_title
@@ -68,6 +69,7 @@ internal fun appSettingsPages(appInfo: AppInfo, settings: AppSettings, actions: 
         WindowsSettingsPage(windows),
         ShortcutsSettingsPage(LocalHomeShortcuts.current),
         SecuritySettingsPage(LocalDeviceAuthenticator.current != null),
+        PrivacySettingsPage(),
         SingleItemSettingsPage(
             SettingsSection.BACKUP,
             "backup",

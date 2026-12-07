@@ -475,3 +475,8 @@ Mai provato su Windows reale.
 - [ ] Android: cambia lingua dall'app e dalle impostazioni di sistema; schermate, widget, riquadri e notifiche seguono.
 - [ ] Windows: scegli English, chiudi dal tray e riapri: finestra, tray, mini finestra e avvisi sono in inglese; "Come il sistema" torna indietro.
 - [ ] Scorri le schermate principali in spagnolo cercando testi tagliati o rimasti in italiano.
+
+## 24. Privacy Center
+
+- [ ] Impostazioni > Privacy: lo stato dei servizi collegati è giusto e i pulsanti portano alla sezione indicata.
+- [ ] Android: "Permessi nelle impostazioni di sistema" apre la pagina di MyRoutines.

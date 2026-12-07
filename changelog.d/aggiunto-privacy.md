@@ -1,0 +1,1 @@
+- In Impostazioni > Privacy vedi dove stanno i tuoi dati, quali servizi sono collegati, cosa è salvato e per quanto, con i collegamenti per esportare, recuperare o cancellare.

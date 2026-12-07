@@ -3,7 +3,9 @@ package it.matteopinna.myroutines.android
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -60,6 +62,7 @@ class MainActivity : ComponentActivity() {
                 homeShortcuts = { startActivity(Intent(this, ShortcutBuilderActivity::class.java)) },
                 authenticator = authenticator,
                 language = AndroidLanguageSwitcher(this),
+                systemPermissions = ::openSystemSettings,
             )
         }
     }
@@ -82,6 +85,11 @@ class MainActivity : ComponentActivity() {
                 setRecentsScreenshotEnabled(!it.enabled)
             }
         }
+    }
+
+    private fun openSystemSettings() {
+        val app = Uri.fromParts("package", packageName, null)
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
     }
 
     /** Coming back to the app picks up what other devices changed meanwhile. */

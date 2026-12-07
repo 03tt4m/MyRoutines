@@ -34,7 +34,7 @@ Verificate leggendo il codice il 2026-12-03. Sono lavoro da pianificare, non dif
 - §5 Registro: quantità, qualità, energia, attribuzione con pesi e import/export CSV e JSON fatti (ADR 0020, B7), non provati a mano. Restano mappatura libera delle colonne all'importazione e gestione configurabile delle sovrapposizioni.
 - §7 Planner: stile e pesi del punteggio sono su `main` (A2). La durata appresa e "proponi ogni mattina" si usano dall'interfaccia (#164); l'IA non c'è (B3 parte 2).
 - §12 Impostazioni: solo italiano; mancano feature flag, export della configurazione, precedenze per modulo/categoria/progetto, controlli della sync per rete.
-- §19 Sicurezza: blocco app con la protezione del dispositivo fatto (ADR 0030, da provare); mancano Privacy Center e cifratura locale (scartata per ora da Matteo).
+- §19 Sicurezza: blocco app con la protezione del dispositivo fatto (ADR 0030, da provare); Privacy Center fatto (da provare), senza cancellazione dei dati nel cloud; cifratura locale scartata per ora da Matteo.
 - §10 e §20: mancano export Excel, PDF e ICS e il ripristino selettivo.
 - §6 Timer: intervalli, progressivo e profili audio fatti ([ADR 0027](../adr/0027-timer-intervalli-progressivi.md)); mancano audio personale importato, volume proprio e suono ambientale.
 - §8 Calendario: manca la stima punto-punto del tragitto; serve una sorgente di routing esterna non disponibile offline, quindi è una decisione di prodotto prima che di codice (restano buffer tra blocchi, luoghi e spostamenti tipici con durata).

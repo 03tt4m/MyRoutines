@@ -273,4 +273,27 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="settings_language_keywords">lingua language idioma italiano english español</string>
     <string name="settings_language_system">Come il sistema</string>
     <string name="settings_language_restart">La nuova lingua si vede dopo aver chiuso e riaperto MyRoutines (anche dall\'icona nel tray).</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_group_privacy">I tuoi dati: dove sono, chi li vede, come toglierli</string>
+    <string name="settings_privacy_keywords">privacy dati account permessi cancella conservazione esporta</string>
+    <string name="privacy_local_title">Dove stanno i dati</string>
+    <string name="privacy_local_text">I dati sono su questo dispositivo. Escono solo verso i servizi che colleghi tu. MyRoutines non invia statistiche di utilizzo.</string>
+    <string name="privacy_services_title">Servizi collegati</string>
+    <string name="privacy_sync">Sincronizzazione</string>
+    <string name="privacy_drive">Backup su Google Drive</string>
+    <string name="privacy_not_connected">Non collegato</string>
+    <string name="privacy_connected">Collegato</string>
+    <string name="privacy_connected_as">Collegato come %1$s</string>
+    <string name="privacy_manage">Gestisci</string>
+    <string name="privacy_content_title">Cosa c'è salvato</string>
+    <string name="privacy_actions_title">Esporta, recupera, cancella</string>
+    <string name="privacy_open_backup">Backup, esporta e ripristina</string>
+    <string name="privacy_open_trash">Cestino</string>
+    <string name="privacy_open_lock">Blocco dell'app</string>
+    <string name="privacy_open_diagnostics">Diagnostica</string>
+    <string name="privacy_retention_title">Quanto restano</string>
+    <string name="privacy_retention_text">Cestino: %1$d giorni, poi eliminazione definitiva. Copie automatiche: le ultime 7 e una a settimana per le 4 settimane precedenti. Le copie e i file che esporti tu restano dove li salvi finché non li cancelli.</string>
+    <string name="privacy_remove_title">Togliere tutto</string>
+    <string name="privacy_remove_text">Disconnettere un account lascia i dati su questo dispositivo e nel cloud. I dati locali spariscono disinstallando l'app su Android o cancellando la cartella dei dati su Windows. La cancellazione dei dati nel cloud non si fa ancora dall'app.</string>
+    <string name="privacy_permissions">Permessi nelle impostazioni di sistema</string>
 </resources>

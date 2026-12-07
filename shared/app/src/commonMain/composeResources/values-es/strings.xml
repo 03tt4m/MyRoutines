@@ -273,4 +273,27 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="settings_language_keywords">idioma lengua language lingua italiano english español</string>
     <string name="settings_language_system">Como el sistema</string>
     <string name="settings_language_restart">El nuevo idioma se ve después de cerrar y volver a abrir MyRoutines (también desde el icono de la bandeja).</string>
+    <string name="settings_privacy">Privacidad</string>
+    <string name="settings_group_privacy">Tus datos: dónde están, quién los ve y cómo quitarlos</string>
+    <string name="settings_privacy_keywords">privacidad datos cuenta permisos borrar conservación exportar</string>
+    <string name="privacy_local_title">Dónde están tus datos</string>
+    <string name="privacy_local_text">Tus datos están en este dispositivo. Solo salen hacia los servicios que conectas tú. MyRoutines no envía estadísticas de uso.</string>
+    <string name="privacy_services_title">Servicios conectados</string>
+    <string name="privacy_sync">Sincronización</string>
+    <string name="privacy_drive">Copia de seguridad en Google Drive</string>
+    <string name="privacy_not_connected">Sin conectar</string>
+    <string name="privacy_connected">Conectado</string>
+    <string name="privacy_connected_as">Conectado como %1$s</string>
+    <string name="privacy_manage">Gestionar</string>
+    <string name="privacy_content_title">Qué hay guardado</string>
+    <string name="privacy_actions_title">Exportar, recuperar, borrar</string>
+    <string name="privacy_open_backup">Copias, exportar y restaurar</string>
+    <string name="privacy_open_trash">Papelera</string>
+    <string name="privacy_open_lock">Bloqueo de la app</string>
+    <string name="privacy_open_diagnostics">Diagnóstico</string>
+    <string name="privacy_retention_title">Cuánto se conserva</string>
+    <string name="privacy_retention_text">Papelera: %1$d días, después se elimina definitivamente. Copias automáticas: las últimas 7 y una por semana de las 4 semanas anteriores. Las copias y archivos que exportas se quedan donde los guardes hasta que los borres.</string>
+    <string name="privacy_remove_title">Quitarlo todo</string>
+    <string name="privacy_remove_text">Desconectar una cuenta deja los datos en este dispositivo y en la nube. Los datos locales se borran desinstalando la app en Android o eliminando la carpeta de datos en Windows. Los datos en la nube aún no se pueden borrar desde la app.</string>
+    <string name="privacy_permissions">Permisos en los ajustes del sistema</string>
 </resources>
