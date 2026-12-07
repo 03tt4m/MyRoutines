@@ -15,6 +15,9 @@ interface RealtimeSyncSignal {
 
     /** Publishes after this device has committed local changes to Firestore. */
     suspend fun publish(uid: String, deviceId: String)
+
+    /** Shuts the sign-in [session] out of the signals too (ADR 0042). */
+    suspend fun revoke(uid: String, session: Long) {}
 }
 
 object DisabledRealtimeSyncSignal : RealtimeSyncSignal {

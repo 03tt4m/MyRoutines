@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-07 15:10 (Europe/Rome), Claude:** merge per campo della sync e revoca anche sui segnali ([ADR 0042](adr/0042-merge-per-campo-e-revoca-segnali.md), `46.sqm`). Controlli: comando completo di REGOLE §6.1 verde, test con cloud finto. Regole Realtime Database da pubblicare e provare: QA-manuale §35.
 - **2026-12-07 15:06 (Europe/Rome), Claude:** tempo di tragitto con openrouteservice in Luoghi ([ADR 0041](adr/0041-tempo-di-tragitto.md)). Controlli: comando completo di REGOLE §6.1 verde, servizio finto nei test. Da provare con la chiave vera: QA-manuale §34.
 - **2026-12-07 15:02 (Europe/Rome), Claude:** le proposte dell'Inbox ripuliscono il titolo ([ADR 0040](adr/0040-titolo-pulito-dall-inbox.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §33.
 - **2026-12-07 14:59 (Europe/Rome), Claude:** aree disattivabili, file delle impostazioni, precedenza per progetto e punti ([ADR 0039](adr/0039-funzioni-configurazione-punti.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §32.

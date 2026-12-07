@@ -1,0 +1,7 @@
+-- ADR 0042: field by field merge. A new device-local table only.
+CREATE TABLE sync_base (
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    row TEXT NOT NULL,
+    PRIMARY KEY (entity_type, entity_id)
+);

@@ -36,6 +36,7 @@ class SyncRows internal constructor(
     /** Columns of newer versions, kept aside until this one knows them (ADR 0021). */
     val extraColumns = SyncExtraStore(database, driver, rows)
     private val merger = SyncMerger(database, driver, rows, ids, clock, { deviceId }, reconcilers, extraColumns)
+    private val bases = SyncBaseStore(database)
     private val conflicts = SyncConflictStore(database, driver, rows, clock, dispatchers)
     private val progress = SyncProgressStore(database, clock)
 
@@ -65,8 +66,11 @@ class SyncRows internal constructor(
         }
 
     /** Removes uploaded entries. Newer entries for the same rows stay and go next time. */
-    fun markSent(outboxIds: List<Long>) {
-        database.transaction { outboxIds.forEach { database.syncOutboxQueries.deleteById(it) } }
+    fun markSent(outboxIds: List<Long>, sent: List<SyncRow> = emptyList()) {
+        database.transaction {
+            outboxIds.forEach { database.syncOutboxQueries.deleteById(it) }
+            sent.forEach(bases::save)
+        }
     }
 
     fun markFailed(outboxIds: List<Long>, error: String) {
@@ -124,7 +128,10 @@ class SyncRows internal constructor(
 
     fun markSuccess() = progress.markSuccess()
 
-    fun forget() = progress.forget()
+    fun forget() {
+        bases.clear()
+        progress.forget()
+    }
 
     /** Set by a restore from backup: the restored rows must all be uploaded again. */
     fun fullResyncRequested(): Boolean = progress.fullResyncRequested()

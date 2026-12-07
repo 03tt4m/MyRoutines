@@ -12,6 +12,9 @@ import it.matteopinna.myroutines.sync.remote.CloudCursor
 import it.matteopinna.myroutines.sync.remote.CloudDevice
 import it.matteopinna.myroutines.sync.remote.CloudException
 import it.matteopinna.myroutines.sync.remote.CloudStore
+import it.matteopinna.myroutines.sync.remote.DisabledRealtimeSyncSignal
+import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
@@ -33,6 +36,7 @@ class SyncEngine(
     private val device: DeviceDescription,
     private val dispatchers: AppDispatchers,
     private val clock: Clock,
+    private val signal: RealtimeSyncSignal = DisabledRealtimeSyncSignal,
 ) {
     private var lastDeviceUpdate: Long? = null
 
@@ -125,6 +129,14 @@ class SyncEngine(
             return false
         }
         cloud.revokeDevice(account.uid, token, device, session, clock.now().toEpochMilliseconds())
+        // The Realtime Database cannot read Firestore, so it keeps its own copy. The block that matters is done.
+        try {
+            signal.revoke(account.uid, session)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // Without it the device can still see the "something changed" signal, never the data.
+        }
         return true
     }
 
@@ -157,7 +169,7 @@ class SyncEngine(
                 io { rows.markFailed(batch.outboxIds, error.message.orEmpty()) }
                 throw error
             }
-            io { rows.markSent(batch.outboxIds) }
+            io { rows.markSent(batch.outboxIds, batch.rows) }
             uploaded += batch.rows.size
         }
         return uploaded

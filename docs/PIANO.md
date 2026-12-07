@@ -184,7 +184,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 - Spec §9: collegamenti per modelli e tappe condizionali fatti (2026-12-07, Claude, ADR 0037).
 - Spec §3: occorrenze in anticipo per le serie dal completamento fatte (2026-12-07, Claude). Rimandati: nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).
 - Spec §4: varianti personalizzate e criteri per quantità, risultato o composti fatti (2026-12-07, Claude, ADR 0036).
-- Sync (ADR 0007): merge per campo e cifratura end-to-end da valutare. La revoca vera dei dispositivi è fatta con le regole Firestore (ADR 0026); restano da valutare i segnali del Realtime Database, che non controllano ancora la revoca.
+- Sync: merge per campo e revoca sui segnali fatti (2026-12-07, Claude, ADR 0042); Matteo deve pubblicare `firebase/database.rules.json`. Cifratura end-to-end da valutare.
 
 - Spec §5: scelta delle colonne CSV e sovrapposizioni nelle Statistiche fatte (2026-12-07, Claude, ADR 0038).
 

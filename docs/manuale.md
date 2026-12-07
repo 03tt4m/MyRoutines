@@ -822,3 +822,7 @@ In Luoghi, quando aggiungi uno spostamento fra due luoghi che hanno un indirizzo
 3. in MyRoutines apri Luoghi, incolla la chiave in Chiave openrouteservice e tocca Salva la chiave.
 
 La chiave resta su quel dispositivo (va messa su ognuno). Al calcolo vengono inviati solo i due indirizzi.
+
+### Modifiche fatte su due dispositivi
+
+Se prima di sincronizzare cambi cose diverse della stessa attività, progetto, obiettivo, appunto o luogo su due dispositivi (per esempio il titolo sul telefono e la data sul PC), restano entrambe. Se cambi la stessa cosa, vince la modifica più recente e l'altra resta tra i conflitti.

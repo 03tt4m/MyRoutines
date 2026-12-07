@@ -131,6 +131,7 @@ internal class SqliteTables(
                 "sync_state",
                 "sync_conflict",
                 "sync_extra",
+                "sync_base",
                 "google_calendar",
                 "google_event",
                 "google_event_import",

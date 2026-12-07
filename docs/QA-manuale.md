@@ -536,3 +536,10 @@ Mai provato su Windows reale.
 - [ ] Crea la chiave su account.heigit.org e salvala in Luoghi su PC e telefono.
 - [ ] Calcola uno spostamento tra due indirizzi veri in auto e a piedi.
 - [ ] Senza rete il pulsante avvisa e i minuti si scrivono a mano.
+
+## 35. Merge per campo e revoca sui segnali (ADR 0042)
+
+- [ ] Pubblica firebase/database.rules.json e controlla nel simulatore delle regole che un accesso presente in revoked non legga syncSignal.
+- [ ] Senza rete, cambia il titolo sul telefono e la data sul PC: dopo la sync restano entrambi.
+- [ ] Cambia lo stesso titolo su entrambi: vince il più recente e compare il conflitto.
+- [ ] Revoca un dispositivo: la sync degli altri continua a ricevere i segnali.
