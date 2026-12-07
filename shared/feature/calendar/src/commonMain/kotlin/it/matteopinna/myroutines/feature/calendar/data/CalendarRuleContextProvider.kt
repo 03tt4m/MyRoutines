@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.data
 
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.rule.EventStart
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.ZoneProvider
@@ -8,6 +9,7 @@ import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.feature.calendar.domain.EventDays
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.EventStartList
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -55,6 +58,7 @@ internal class CalendarRuleContextProvider(
         val eventDays: Set<LocalDate> = emptySet(),
         val energy: Energy? = null,
         val profile: String? = null,
+        val starts: List<EventStart> = emptyList(),
     )
 
     private val state = MutableStateFlow(Snapshot())
@@ -76,32 +80,36 @@ internal class CalendarRuleContextProvider(
 
     override fun calendarDays(): Set<LocalDate> = state.value.eventDays
 
+    override fun eventStarts(): List<EventStart> = state.value.starts
+
+    override fun changes(): Flow<Unit> = state.map { }
+
     /** The snapshot, only when it is about today. */
     private fun current(): Snapshot? = state.value.takeIf { it.day == today() }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun snapshotsFor(start: LocalDate): Flow<Snapshot> =
         days(start).flatMapLatest { day ->
+            val zone = zones.current()
+            val yesterday = day.minus(1, DateTimeUnit.DAY)
+            val situation =
+                combine(
+                    settings.observe(PlannerKeys.contexts(day)),
+                    settings.observe(PlannerKeys.energy(day)),
+                    settings.observe(PlannerKeys.profile(day)),
+                ) { contexts, energy, profile ->
+                    Snapshot(
+                        day = day,
+                        places = WorkContext.decodeSet(contexts).mapTo(mutableSetOf()) { it.name },
+                        energy = Energy.fromStorage(energy),
+                        profile = DayProfile.fromStorage(profile).name,
+                    )
+                }
             combine(
-                settings.observe(PlannerKeys.contexts(day)),
-                settings.observe(PlannerKeys.energy(day)),
-                settings.observe(PlannerKeys.profile(day)),
-                EventDays.observe(
-                    events,
-                    google,
-                    day.minus(1, DateTimeUnit.DAY),
-                    day.plus(WINDOW_DAYS, DateTimeUnit.DAY),
-                    zones.current(),
-                ),
-            ) { contexts, energy, profile, eventDays ->
-                Snapshot(
-                    day = day,
-                    places = WorkContext.decodeSet(contexts).mapTo(mutableSetOf()) { it.name },
-                    eventDays = eventDays,
-                    energy = Energy.fromStorage(energy),
-                    profile = DayProfile.fromStorage(profile).name,
-                )
-            }
+                situation,
+                EventDays.observe(events, google, yesterday, day.plus(WINDOW_DAYS, DateTimeUnit.DAY), zone),
+                EventStartList.observe(events, google, yesterday, day.plus(STARTS_DAYS, DateTimeUnit.DAY), zone),
+            ) { snapshot, eventDays, starts -> snapshot.copy(eventDays = eventDays, starts = starts) }
         }
 
     /** Today, then the new day after each midnight. */
@@ -122,5 +130,6 @@ internal class CalendarRuleContextProvider(
     private companion object {
         /** How far ahead an event still counts for a series' horizon. */
         const val WINDOW_DAYS = 90
+        const val STARTS_DAYS = 8
     }
 }

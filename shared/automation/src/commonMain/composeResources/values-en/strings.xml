@@ -62,4 +62,8 @@
     <string name="status_skipped">Skipped</string>
     <string name="status_failed">Failed</string>
     <string name="automation_any_task">Any task</string>
+    <string name="trigger_event">An event starts</string>
+    <string name="trigger_place">I mark a place</string>
+    <string name="automation_event_word">Word in the title (empty: all)</string>
+    <string name="automation_place_hint">Runs when you mark this place for today in the Planner, at most once a day.</string>
 </resources>
