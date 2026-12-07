@@ -111,7 +111,6 @@
     <string name="finish">Terminar</string>
     <string name="finish_title">¿Terminar la rutina?</string>
     <string name="finish_complete">Todos los pasos obligatorios están hechos: la rutina cuenta como completada.</string>
-    <string name="finish_partial">Faltan %1$d pasos obligatorios: la rutina cuenta como hecha en parte.</string>
     <string name="abandon">Interrumpir</string>
     <string name="abandon_title">¿Interrumpir la rutina?</string>
     <string name="abandon_text">El tiempo ya dedicado va al registro como interrumpido. La racha de hoy no cuenta.</string>
@@ -144,7 +143,6 @@
     <string name="completion_title">Cuándo cuenta como hecha</string>
     <string name="completion_steps">Pasos obligatorios</string>
     <string name="completion_time">Tiempo</string>
-    <string name="completion_steps_time">Pasos y tiempo</string>
     <string name="completion_manual">Cuando la termine</string>
     <string name="completion_target">Al menos %1$s</string>
     <string name="error_target">Indica durante cuánto tiempo hay que hacerla.</string>
@@ -171,9 +169,6 @@
     <string name="run_template_keep">Dejar como está</string>
     <string name="run_template_hint">Los pasos ya hechos o saltados se quedan como están.</string>
     <string name="finish_manual">La rutina cuenta como completada cuando la termines.</string>
-    <string name="finish_time_missing">Faltan %1$s para el tiempo mínimo: la rutina cuenta como hecha en parte.</string>
-    <string name="finish_steps_and_time_missing">Faltan %1$d pasos obligatorios y %2$s de tiempo: la rutina cuenta como hecha en parte.</string>
-    <string name="finish_time_complete">Has alcanzado el tiempo mínimo: la rutina cuenta como completada.</string>
 
     <string name="history_title">Historial de %1$s</string>
     <string name="history_empty">Todavía no hay ejecuciones.</string>
@@ -213,4 +208,28 @@
     <string name="link_update">Actualizar los pasos</string>
     <string name="link_keep">Dejar como está</string>
     <string name="link_unlink">Desvincular</string>
+
+    <string name="variant_custom">Personalizada</string>
+    <string name="variants_title">Otras variantes</string>
+    <string name="variant_add">Añadir una variante</string>
+    <string name="variant_name">Nombre de la variante</string>
+    <string name="variant_new">Nueva variante</string>
+    <string name="error_variant_name">Pon un nombre a cada variante.</string>
+    <string name="completion_quantity">Cantidad</string>
+    <string name="completion_result">Resultado</string>
+    <string name="completion_all">Todos</string>
+    <string name="completion_any">Basta uno</string>
+    <string name="completion_quantity_target">Cantidad que alcanzar</string>
+    <string name="completion_quantity_unit">Unidad (páginas, repeticiones)</string>
+    <string name="completion_result_goal">Resultado que alcanzar</string>
+    <string name="completion_result_reached">Resultado alcanzado</string>
+    <string name="error_quantity">Indica la cantidad que alcanzar.</string>
+    <string name="finish_quantity">Cuánto has hecho %1$s</string>
+    <string name="finish_reached">Objetivo alcanzado: la rutina cuenta como completada.</string>
+    <string name="finish_missing">Faltan: %1$s. La rutina cuenta como hecha en parte.</string>
+    <string name="finish_missing_steps">%1$d pasos obligatorios</string>
+    <string name="finish_missing_time">%1$s de tiempo</string>
+    <string name="finish_missing_result">el resultado</string>
+    <string name="finish_one_is_enough">Basta uno.</string>
+    <string name="history_result">Resultado alcanzado</string>
 </resources>

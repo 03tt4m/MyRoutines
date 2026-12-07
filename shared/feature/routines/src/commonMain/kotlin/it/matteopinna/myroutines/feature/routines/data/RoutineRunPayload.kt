@@ -22,6 +22,8 @@ internal data class RoutineRunPayload(
     val deletedAt: Long?,
     val version: Long,
     val templateVersion: Long? = null,
+    val quantity: Long? = null,
+    val resultReached: Long? = null,
 )
 
 @Serializable

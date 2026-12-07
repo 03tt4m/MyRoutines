@@ -5,7 +5,6 @@ import it.matteopinna.myroutines.database.Routine_run_step
 import it.matteopinna.myroutines.database.Routine_step
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import it.matteopinna.myroutines.database.Routine as RoutineRow
 
@@ -46,6 +45,10 @@ internal class RoutinePayloads(
                     row.source_id,
                     row.source_version,
                     row.link_mode,
+                    row.target_quantity,
+                    row.quantity_unit,
+                    row.result_goal,
+                    row.variant_names,
                 ),
             ),
             VERSION,
@@ -103,6 +106,8 @@ internal class RoutinePayloads(
                     row.deleted_at,
                     row.version,
                     row.template_version,
+                    row.quantity,
+                    row.result_reached,
                 ),
             ),
             VERSION,
@@ -143,53 +148,8 @@ internal class RoutinePayloads(
         // 2: step 4b fields (schedule, completion, streak rules, template version, removed run steps).
         // 3: routine trigger (mode + serialized conditions, ADR 0011).
         // 4: conditional steps and linked copies (ADR 0022).
-        const val VERSION = 4L
+        // 5: quantity and result criteria, custom variants (ADR 0036).
+        const val VERSION = 5L
         val json = Json { encodeDefaults = true }
     }
 }
-
-@Serializable
-private data class RoutinePayload(
-    val id: String,
-    val title: String,
-    val kind: String,
-    val notes: String,
-    val days: Long,
-    val preferredMinute: Long?,
-    val defaultVariant: String,
-    val position: Long,
-    val createdAt: Long,
-    val updatedAt: Long,
-    val deletedAt: Long?,
-    val version: Long,
-    val repeatUnit: String = "WEEK",
-    val repeatInterval: Long = 1,
-    val anchorDay: String? = null,
-    val excludedDates: String = "",
-    val completion: String = "STEPS",
-    val targetMinutes: Long? = null,
-    val weeklyTarget: Long? = null,
-    val streakGrace: Long = 0,
-    val triggerMode: String = "ALL",
-    val triggerConditions: String = "",
-    val sourceId: String? = null,
-    val sourceVersion: Long? = null,
-    val linkMode: String = "",
-)
-
-@Serializable
-private data class RoutineStepPayload(
-    val id: String,
-    val routineId: String,
-    val title: String,
-    val isPhase: Boolean,
-    val requirement: String,
-    val minutes: Long?,
-    val variants: Long,
-    val position: Long,
-    val updatedAt: Long,
-    val deletedAt: Long?,
-    val version: Long,
-    val sourceStepId: String? = null,
-    val condition: String = "",
-)

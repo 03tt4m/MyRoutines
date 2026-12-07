@@ -90,7 +90,7 @@ internal fun RoutineEditor(
             )
         }
         RoutineStepsList(
-            steps = routine.steps,
+            routine = routine,
             others = others,
             onChange = viewModel::updateStep,
             onMove = viewModel::moveStep,

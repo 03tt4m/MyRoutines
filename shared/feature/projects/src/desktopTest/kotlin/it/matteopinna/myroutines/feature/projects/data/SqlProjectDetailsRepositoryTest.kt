@@ -121,6 +121,10 @@ class SqlProjectDetailsRepositoryTest : SqlProjectDetailsRepositoryFixture() {
                 0,
                 "ALL",
                 "",
+                null,
+                "",
+                "",
+                "",
             )
             val drive = ok(details.addUrl(projectId, "Cartella", "https://drive.google.com/drive/folders/x"))
             ok(details.addRoutine(projectId, "r1"))

@@ -1,0 +1,7 @@
+-- ADR 0036: quantity and result completion criteria, custom routine variants. New columns only.
+ALTER TABLE routine ADD COLUMN target_quantity INTEGER;
+ALTER TABLE routine ADD COLUMN quantity_unit TEXT NOT NULL DEFAULT '';
+ALTER TABLE routine ADD COLUMN result_goal TEXT NOT NULL DEFAULT '';
+ALTER TABLE routine ADD COLUMN variant_names TEXT NOT NULL DEFAULT '';
+ALTER TABLE routine_run ADD COLUMN quantity INTEGER;
+ALTER TABLE routine_run ADD COLUMN result_reached INTEGER;

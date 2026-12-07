@@ -81,7 +81,7 @@ internal class RoutineLinks(
         val copies = routines.selectLinkedTo(before.id).executeAsList()
         if (copies.isEmpty()) return
         val after = load(before.id) ?: return
-        val stepsChanged = after.steps != before.steps
+        val stepsChanged = after.steps != before.steps || after.variantNames != before.variantNames
         copies.forEach { row ->
             val copy = load(row.id) ?: return@forEach
             val link = copy.link ?: return@forEach

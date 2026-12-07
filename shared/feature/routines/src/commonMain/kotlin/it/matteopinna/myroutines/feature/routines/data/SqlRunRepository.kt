@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.database.Routine_run
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
+import it.matteopinna.myroutines.feature.routines.domain.RunDeclaration
 import it.matteopinna.myroutines.feature.routines.domain.RunRepository
 import it.matteopinna.myroutines.feature.routines.domain.RunState
 import it.matteopinna.myroutines.feature.routines.domain.StepState
@@ -112,8 +113,11 @@ internal class SqlRunRepository(
     override suspend fun resume(runId: String): Outcome<Unit> =
         lifecycle.resume(runId)
 
-    override suspend fun finish(runId: String, notes: String): Outcome<RunState> =
-        lifecycle.finish(runId, notes)
+    override suspend fun finish(
+        runId: String,
+        notes: String,
+        declaration: RunDeclaration,
+    ): Outcome<RunState> = lifecycle.finish(runId, notes, declaration)
 
     override suspend fun abandon(runId: String): Outcome<Unit> =
         lifecycle.abandon(runId)

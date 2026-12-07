@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.database.Routine_run
 import it.matteopinna.myroutines.database.Routine_run_step
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
+import it.matteopinna.myroutines.feature.routines.domain.RunDeclaration
 import it.matteopinna.myroutines.feature.routines.domain.RunSource
 import it.matteopinna.myroutines.feature.routines.domain.RunState
 import it.matteopinna.myroutines.feature.routines.domain.RunStep
@@ -36,6 +37,7 @@ internal fun Routine_run.toDomain(stepRows: List<Routine_run_step>): RoutineRun 
         steps = live.map { it.toDomain() },
         templateVersion = template_version,
         removed = removed.map { it.toDomain() },
+        declared = RunDeclaration(quantity?.toInt(), result_reached?.let { it != 0L }),
     )
 }
 

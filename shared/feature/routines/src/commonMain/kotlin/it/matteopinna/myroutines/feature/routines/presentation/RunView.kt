@@ -1,7 +1,6 @@
 package it.matteopinna.myroutines.feature.routines.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,14 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,14 +21,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.routines.domain.CompletionRule
 import it.matteopinna.myroutines.feature.routines.domain.RunState
-import it.matteopinna.myroutines.feature.routines.domain.Variant
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.abandon
 import it.matteopinna.myroutines.feature.routines.resources.finish
 import it.matteopinna.myroutines.feature.routines.resources.run_ended
-import it.matteopinna.myroutines.feature.routines.resources.run_variant_change
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -93,12 +83,12 @@ internal fun RunView(runId: String, onClose: () -> Unit) {
     if (finishing) {
         FinishDialog(
             run = run,
-            verdict = run.verdict(state.routine, viewModel.now()),
-            rule = state.routine?.completion ?: CompletionRule.STEPS,
+            routine = state.routine,
+            verdict = { run.verdict(state.routine, viewModel.now(), it) },
             onDismiss = { finishing = false },
-            onConfirm = { notes ->
+            onConfirm = { notes, declaration ->
                 finishing = false
-                viewModel.finish(notes) { onClose() }
+                viewModel.finish(notes, declaration) { onClose() }
             },
         )
     }
@@ -112,29 +102,6 @@ internal fun RunView(runId: String, onClose: () -> Unit) {
         SaveTemplateDialog(onDismiss = { savingTemplate = false }) {
             savingTemplate = false
             viewModel.saveToTemplate()
-        }
-    }
-}
-
-@Composable
-internal fun VariantMenu(variant: Variant, onSelected: (Variant) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        TextButton(onClick = { open = true }) {
-            Text(stringResource(variant.label()) + " · " + stringResource(Res.string.run_variant_change))
-            Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Variant.entries.forEach { entry ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(entry.label())) },
-                    enabled = entry != variant,
-                    onClick = {
-                        open = false
-                        onSelected(entry)
-                    },
-                )
-            }
         }
     }
 }

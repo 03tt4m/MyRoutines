@@ -104,7 +104,7 @@ internal fun TimeRow(time: LocalTime?, onChange: (LocalTime?) -> Unit) {
 internal fun VariantSelector(routine: Routine, onSelected: (Variant) -> Unit) {
     FieldLabel(stringResource(Res.string.editor_default_variant))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        Variant.entries.forEach { variant ->
+        Variant.BASE.forEach { variant ->
             val minutes = routine.minutesFor(variant)
             FilterChip(
                 selected = variant == routine.defaultVariant,

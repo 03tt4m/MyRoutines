@@ -39,10 +39,10 @@ internal fun RunHeader(
         Column(Modifier.weight(1f)) {
             Text(run.title, style = MaterialTheme.typography.titleLarge)
             if (run.state.isActive && state.routine != null) {
-                VariantMenu(run.variant, onSelected = onChangeVariant)
+                VariantMenu(run.variant, state.routine, onSelected = onChangeVariant)
             } else {
                 Text(
-                    stringResource(run.variant.label()) + " · " + stringResource(run.state.label()),
+                    variantName(run.variant, state.routine) + " · " + stringResource(run.state.label()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

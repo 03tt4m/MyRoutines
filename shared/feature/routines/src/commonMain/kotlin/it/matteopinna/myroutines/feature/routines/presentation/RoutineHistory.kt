@@ -133,7 +133,7 @@ internal fun RoutineHistory(routineId: String, onClose: () -> Unit, onOpenRun: (
         item { Metrics(state) }
         item { SectionHeader(stringResource(Res.string.history_runs)) }
         if (state.runs.isEmpty()) item { EmptyState(stringResource(Res.string.history_empty)) }
-        items(state.runs, key = { it.id }) { run -> RunRow(run, state.today) { onOpenRun(run.id) } }
+        items(state.runs, key = { it.id }) { run -> RunRow(run, state.routine, state.today) { onOpenRun(run.id) } }
         item { Spacer(Modifier.height(48.dp)) }
     }
 }
@@ -180,7 +180,7 @@ private fun Metrics(state: RoutineHistoryState) {
             stringResource(Res.string.history_interruptions_value, stats.interruptions),
         )
         if (stats.variants.isNotEmpty()) {
-            val names = Variant.entries.associateWith { stringResource(it.label()) }
+            val names = Variant.entries.associateWith { variantName(it, state.routine) }
             Metric(
                 stringResource(Res.string.history_variants),
                 stats.variants.entries

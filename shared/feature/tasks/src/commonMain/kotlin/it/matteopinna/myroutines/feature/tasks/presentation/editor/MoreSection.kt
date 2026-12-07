@@ -40,24 +40,24 @@ internal fun MoreSection(
         )
     }
     if (showMore) {
+        Labeled(stringResource(Res.string.repeat_horizon)) {
+            ChipChoice(
+                options = HORIZON_CHOICES,
+                selected = rule.horizonDays,
+                label = {
+                    if (it ==
+                        0
+                    ) {
+                        stringResource(Res.string.repeat_horizon_none)
+                    } else {
+                        stringResource(Res.string.repeat_horizon_days, it)
+                    }
+                },
+                onSelected = { onRule(rule.copy(horizonDays = it)) },
+            )
+            RecurrenceHint(stringResource(Res.string.repeat_horizon_hint))
+        }
         if (rule.anchor == RepeatAnchor.SCHEDULE) {
-            Labeled(stringResource(Res.string.repeat_horizon)) {
-                ChipChoice(
-                    options = HORIZON_CHOICES,
-                    selected = rule.horizonDays,
-                    label = {
-                        if (it ==
-                            0
-                        ) {
-                            stringResource(Res.string.repeat_horizon_none)
-                        } else {
-                            stringResource(Res.string.repeat_horizon_days, it)
-                        }
-                    },
-                    onSelected = { onRule(rule.copy(horizonDays = it)) },
-                )
-                RecurrenceHint(stringResource(Res.string.repeat_horizon_hint))
-            }
             Labeled(stringResource(Res.string.repeat_missed)) {
                 Segmented(
                     options = MissedOccurrences.entries,

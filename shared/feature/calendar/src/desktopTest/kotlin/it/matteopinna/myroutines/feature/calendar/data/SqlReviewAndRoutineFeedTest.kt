@@ -89,6 +89,10 @@ class SqlReviewAndRoutineFeedTest : SqlCalendarRepositoriesFixture() {
                 0,
                 "ALL",
                 "LT00:00",
+                null,
+                "",
+                "",
+                "",
             )
             database.routineQueries.insert(
                 "r-late",
@@ -111,6 +115,10 @@ class SqlReviewAndRoutineFeedTest : SqlCalendarRepositoriesFixture() {
                 0,
                 "ALL",
                 "LT23:00",
+                null,
+                "",
+                "",
+                "",
             )
             val titles =
                 feed

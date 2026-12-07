@@ -28,7 +28,6 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
-import it.matteopinna.myroutines.feature.routines.domain.Variant
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.delete
 import it.matteopinna.myroutines.feature.routines.resources.move_down
@@ -42,6 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun StepEditor(
     step: RoutineStep,
+    routine: Routine,
     others: List<Routine>,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
@@ -96,7 +96,7 @@ internal fun StepEditor(
             ) {
                 RequirementChips(step.requirement) { onChange(step.copy(requirement = it)) }
                 MinutesStepper(step.minutes) { onChange(step.copy(minutes = it)) }
-                Variant.entries.forEach { variant ->
+                routine.variants.forEach { variant ->
                     FilterChip(
                         selected = variant in step.variants,
                         onClick = {
@@ -110,7 +110,7 @@ internal fun StepEditor(
                                 }
                             onChange(step.copy(variants = variants))
                         },
-                        label = { Text(stringResource(variant.label())) },
+                        label = { Text(variantName(variant, routine)) },
                     )
                 }
             }

@@ -182,8 +182,8 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 - Spec §6: tutto fatto, suono ambientale compreso il 2026-12-07 (ADR 0035; audio personale e volume fatti il 2026-12-07, Claude, ADR 0033). Spec §12: feature flag, export della configurazione, precedenze per modulo; gamification.
 - Spec §8: tragitto punto-punto, decisione di prodotto aperta (richiede una fonte di routing esterna non disponibile offline).
 - Spec §9 rimandata: collegamenti per modelli (servono attività che ricordino il modello), tappe condizionali.
-- Spec §3 rimandata: occorrenze in anticipo per le serie dal completamento; nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).
-- Spec §4 rimandata: varianti personalizzate; criteri di completamento per quantità, risultato o composti.
+- Spec §3: occorrenze in anticipo per le serie dal completamento fatte (2026-12-07, Claude). Rimandati: nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).
+- Spec §4: varianti personalizzate e criteri per quantità, risultato o composti fatti (2026-12-07, Claude, ADR 0036).
 - Sync (ADR 0007): merge per campo e cifratura end-to-end da valutare. La revoca vera dei dispositivi è fatta con le regole Firestore (ADR 0026); restano da valutare i segnali del Realtime Database, che non controllano ancora la revoca.
 
 ## Note tecniche aperte

@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRepository
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
+import it.matteopinna.myroutines.feature.routines.domain.RunDeclaration
 import it.matteopinna.myroutines.feature.routines.domain.RunRepository
 import it.matteopinna.myroutines.feature.routines.domain.RunReshaper
 import it.matteopinna.myroutines.feature.routines.domain.RunState
@@ -92,9 +93,13 @@ class RunViewModel(
 
     fun resume() = perform { runs.resume(runId) }
 
-    fun finish(notes: String, onDone: (RunState) -> Unit) =
+    fun finish(
+        notes: String,
+        declaration: RunDeclaration = RunDeclaration(),
+        onDone: (RunState) -> Unit,
+    ) =
         viewModelScope.launch {
-            when (val outcome = runs.finish(runId, notes)) {
+            when (val outcome = runs.finish(runId, notes, declaration)) {
                 is Outcome.Success -> onDone(outcome.value)
                 is Outcome.Failure -> queue.reportFailure(outcome)
             }

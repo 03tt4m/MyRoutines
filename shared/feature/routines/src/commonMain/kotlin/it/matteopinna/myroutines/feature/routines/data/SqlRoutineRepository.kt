@@ -106,6 +106,7 @@ internal class SqlRoutineRepository(
         val before = existing?.toDomain(steps.selectForRoutine(id).executeAsList())
         val schedule = routine.schedule.normalized()
         val target = routine.targetMinutes?.takeIf { routine.completion.needsMinutes }?.toLong()
+        val quantity = routine.targetQuantity?.takeIf { routine.completion.needsQuantity }?.toLong()
         if (existing == null) {
             routines.insert(
                 id = id,
@@ -122,12 +123,16 @@ internal class SqlRoutineRepository(
                 repeat_interval = schedule.interval.toLong(),
                 anchor_day = schedule.anchor?.toString(),
                 excluded_dates = schedule.storedExcluded(),
-                completion = routine.completion.name,
+                completion = routine.completion.storage,
                 target_minutes = target,
                 weekly_target = routine.streakRules.weeklyTarget?.toLong(),
                 streak_grace = routine.streakRules.grace.toLong(),
                 trigger_mode = routine.trigger.storedMode(),
                 trigger_conditions = routine.trigger.storedConditions(),
+                target_quantity = quantity,
+                quantity_unit = routine.quantityUnit.trim(),
+                result_goal = routine.resultGoal.trim(),
+                variant_names = VariantNames.encode(routine.variantNames),
             )
         } else {
             routines.update(
@@ -141,12 +146,16 @@ internal class SqlRoutineRepository(
                 repeatInterval = schedule.interval.toLong(),
                 anchorDay = schedule.anchor?.toString(),
                 excludedDates = schedule.storedExcluded(),
-                completion = routine.completion.name,
+                completion = routine.completion.storage,
                 targetMinutes = target,
                 weeklyTarget = routine.streakRules.weeklyTarget?.toLong(),
                 streakGrace = routine.streakRules.grace.toLong(),
                 triggerMode = routine.trigger.storedMode(),
                 triggerConditions = routine.trigger.storedConditions(),
+                targetQuantity = quantity,
+                quantityUnit = routine.quantityUnit.trim(),
+                resultGoal = routine.resultGoal.trim(),
+                variantNames = VariantNames.encode(routine.variantNames),
                 updatedAt = now,
                 id = id,
             )

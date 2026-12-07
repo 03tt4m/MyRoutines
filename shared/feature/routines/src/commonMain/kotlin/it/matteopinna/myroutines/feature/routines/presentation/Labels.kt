@@ -4,16 +4,12 @@ import androidx.compose.runtime.Composable
 import it.matteopinna.myroutines.core.routine.RepeatUnit
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.work.Energy
-import it.matteopinna.myroutines.feature.routines.domain.CompletionRule
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
+import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineKind
 import it.matteopinna.myroutines.feature.routines.domain.RunState
 import it.matteopinna.myroutines.feature.routines.domain.Variant
 import it.matteopinna.myroutines.feature.routines.resources.Res
-import it.matteopinna.myroutines.feature.routines.resources.completion_manual
-import it.matteopinna.myroutines.feature.routines.resources.completion_steps
-import it.matteopinna.myroutines.feature.routines.resources.completion_steps_time
-import it.matteopinna.myroutines.feature.routines.resources.completion_time
 import it.matteopinna.myroutines.feature.routines.resources.days_every
 import it.matteopinna.myroutines.feature.routines.resources.days_none
 import it.matteopinna.myroutines.feature.routines.resources.days_weekdays
@@ -50,6 +46,7 @@ import it.matteopinna.myroutines.feature.routines.resources.step_conditional
 import it.matteopinna.myroutines.feature.routines.resources.step_mandatory
 import it.matteopinna.myroutines.feature.routines.resources.step_optional
 import it.matteopinna.myroutines.feature.routines.resources.step_recommended
+import it.matteopinna.myroutines.feature.routines.resources.variant_custom
 import it.matteopinna.myroutines.feature.routines.resources.variant_full
 import it.matteopinna.myroutines.feature.routines.resources.variant_short
 import it.matteopinna.myroutines.feature.routines.resources.variant_standard
@@ -85,7 +82,13 @@ internal fun Variant.label(): StringResource =
         Variant.SHORT -> Res.string.variant_short
         Variant.STANDARD -> Res.string.variant_standard
         Variant.FULL -> Res.string.variant_full
+        else -> Res.string.variant_custom
     }
+
+/** The name the routine gives a custom variant, or the common label. */
+@Composable
+internal fun variantName(variant: Variant, routine: Routine?): String =
+    routine?.variantNames?.get(variant) ?: stringResource(variant.label())
 
 /** Label for a day-profile name stored in a trigger; null for an unknown name. */
 internal fun String.profileLabel(): StringResource? =
@@ -169,14 +172,6 @@ internal fun Requirement.label(): StringResource =
         Requirement.RECOMMENDED -> Res.string.step_recommended
         Requirement.OPTIONAL -> Res.string.step_optional
         Requirement.CONDITIONAL -> Res.string.step_conditional
-    }
-
-internal fun CompletionRule.label(): StringResource =
-    when (this) {
-        CompletionRule.STEPS -> Res.string.completion_steps
-        CompletionRule.TIME -> Res.string.completion_time
-        CompletionRule.STEPS_AND_TIME -> Res.string.completion_steps_time
-        CompletionRule.MANUAL -> Res.string.completion_manual
     }
 
 internal fun RunState.label(): StringResource =

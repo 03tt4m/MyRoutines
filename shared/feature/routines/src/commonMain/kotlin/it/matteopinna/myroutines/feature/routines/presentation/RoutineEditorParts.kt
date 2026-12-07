@@ -72,6 +72,7 @@ internal fun RoutineScheduleCard(
         ScheduleSection(routine.schedule, today) { schedule -> onUpdate { it.copy(schedule = schedule) } }
         TimeRow(routine.preferredTime) { time -> onUpdate { it.copy(preferredTime = time) } }
         VariantSelector(routine) { variant -> onUpdate { it.copy(defaultVariant = variant) } }
+        VariantsSection(routine, onUpdate)
     }
 }
 
@@ -99,9 +100,7 @@ internal fun RoutineRulesCards(
     onUpdate: ((Routine) -> Routine) -> Unit,
 ) {
     EditorCard {
-        CompletionSection(routine) { rule, minutes ->
-            onUpdate { it.copy(completion = rule, targetMinutes = minutes) }
-        }
+        CompletionSection(routine, onUpdate)
     }
     EditorCard {
         StreakSection(routine.streakRules) { rules -> onUpdate { it.copy(streakRules = rules) } }
@@ -111,13 +110,14 @@ internal fun RoutineRulesCards(
 /** Header, hint, one editor per step and the row that adds one, as siblings of the editor column. */
 @Composable
 internal fun RoutineStepsList(
-    steps: List<RoutineStep>,
+    routine: Routine,
     others: List<Routine>,
     onChange: (RoutineStep) -> Unit,
     onMove: (RoutineStep, Int) -> Unit,
     onRemove: (RoutineStep) -> Unit,
     onAdd: (String, Boolean) -> Unit,
 ) {
+    val steps = routine.steps
     SectionHeader(stringResource(Res.string.editor_steps))
     Text(
         stringResource(Res.string.editor_steps_hint),
@@ -127,6 +127,7 @@ internal fun RoutineStepsList(
     steps.forEachIndexed { index, step ->
         StepEditor(
             step = step,
+            routine = routine,
             others = others,
             canMoveUp = index > 0,
             canMoveDown = index < steps.lastIndex,

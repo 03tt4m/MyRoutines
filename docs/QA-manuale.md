@@ -502,3 +502,10 @@ Mai provato su Windows reale.
 
 - [ ] Android: avvia un timer con la pioggia, spegni lo schermo: continua; pausa e fine lo fermano.
 - [ ] Windows: continua con la finestra nel tray e si ferma nelle pause del Pomodoro.
+
+## 29. Criteri e varianti delle routine (ADR 0036)
+
+- [ ] Routine con Quantità e Risultato, "Ne basta uno": termina indicando solo la quantità e controlla esito, storico e Registro.
+- [ ] Aggiungi una variante, togli qualche passo, avviala e cambia variante a metà.
+- [ ] Serie contata da quando finisci con "Crea in anticipo": compaiono le prossime volte.
+- [ ] Dopo la sync, nomi delle varianti e criteri sono uguali su telefono e PC.

@@ -24,6 +24,13 @@ data class Routine(
     val completion: CompletionRule = CompletionRule.STEPS,
     /** Minutes for [CompletionRule.TIME] and [CompletionRule.STEPS_AND_TIME]. */
     val targetMinutes: Int? = null,
+    /** Amount for [Criterion.QUANTITY], counted in [quantityUnit]. */
+    val targetQuantity: Int? = null,
+    val quantityUnit: String = "",
+    /** What counts as reached for [Criterion.RESULT], in the user's words. */
+    val resultGoal: String = "",
+    /** Names of the custom variants this routine has (ADR 0036). */
+    val variantNames: Map<Variant, String> = emptyMap(),
     val streakRules: StreakRules = StreakRules(),
     /** Extra "due" conditions beyond the schedule (spec §4 Scheduling/triggers, ADR 0011). */
     val trigger: RoutineTrigger = RoutineTrigger(),
@@ -34,6 +41,18 @@ data class Routine(
 ) {
     /** The weekdays of a weekly schedule; kept as a shortcut for labels. */
     val days: Set<DayOfWeek> get() = schedule.days
+
+    /** The variants a run can take: the three of every routine and the named ones. */
+    val variants: List<Variant> get() = Variant.BASE + Variant.CUSTOM.filter { it in variantNames }
+
+    /** A new custom variant with every step in it; null when there is no room for another. */
+    fun addingVariant(name: String): Routine? {
+        val variant = Variant.CUSTOM.firstOrNull { it !in variantNames } ?: return null
+        return copy(
+            variantNames = variantNames + (variant to name),
+            steps = steps.map { it.copy(variants = it.variants + variant) },
+        )
+    }
 
     fun isPlannedOn(day: LocalDate): Boolean = schedule.isPlannedOn(day)
 
@@ -79,7 +98,11 @@ data class Routine(
                 invalid("minutes", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
-            steps.any { !it.isPhase && it.variants.isEmpty() } -> {
+            variantNames.values.any { it.isBlank() } -> {
+                invalid("variantName", "A variant has no name", AppError.Validation.Reason.MISSING_TEXT)
+            }
+
+            steps.any { step -> !step.isPhase && variants.none { it in step.variants } } -> {
                 invalid("variants", "Step in no variant", AppError.Validation.Reason.INVALID)
             }
 
@@ -111,6 +134,10 @@ data class Routine(
                 invalid("target", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
             }
 
+            completion.needsQuantity && (targetQuantity ?: 0) !in 1..MAX_TARGET_QUANTITY -> {
+                invalid("quantity", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
+            }
+
             streakRules.grace !in 0..StreakRules.MAX_GRACE ||
                 (streakRules.weeklyTarget ?: 1) !in 1..StreakRules.MAX_WEEKLY -> {
                 invalid("streak", "Out of range", AppError.Validation.Reason.OUT_OF_RANGE)
@@ -130,5 +157,6 @@ data class Routine(
     companion object {
         const val MAX_STEP_MINUTES = 600
         const val MAX_TARGET_MINUTES = 600
+        const val MAX_TARGET_QUANTITY = 1_000_000
     }
 }

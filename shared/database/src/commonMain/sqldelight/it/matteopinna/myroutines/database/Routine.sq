@@ -3,7 +3,9 @@
 -- default_variant: SHORT, STANDARD, FULL. preferred_minute: minutes after midnight, local time.
 -- Step 4b: repeat_unit WEEK (on days, every repeat_interval weeks from the week of anchor_day) or DAY
 -- (every repeat_interval days from anchor_day; days then holds 127 for older apps). excluded_dates: ISO
--- dates, comma separated. completion: STEPS, TIME, STEPS_AND_TIME, MANUAL; target_minutes for TIME.
+-- dates, comma separated. completion: STEPS, TIME, STEPS_AND_TIME, MANUAL, or ALL:/ANY: followed by
+-- STEPS, TIME, QUANTITY, RESULT joined by + (ADR 0036); target_minutes for TIME, target_quantity for
+-- QUANTITY. variant_names: JSON object of the custom variants (CUSTOM_1..CUSTOM_4), empty for none.
 -- weekly_target: runs per week for the weekly streak, null = none. streak_grace: missed planned days in a
 -- row that do not break the streak. trigger_mode (ALL/ANY) and trigger_conditions (serialized list, empty =
 -- no trigger) let a routine also be due when a trigger fires (ADR 0011). source_id, source_version and
@@ -33,7 +35,11 @@ CREATE TABLE routine (
     trigger_conditions TEXT NOT NULL DEFAULT '',
     source_id TEXT,
     source_version INTEGER,
-    link_mode TEXT NOT NULL DEFAULT ''
+    link_mode TEXT NOT NULL DEFAULT '',
+    target_quantity INTEGER,
+    quantity_unit TEXT NOT NULL DEFAULT '',
+    result_goal TEXT NOT NULL DEFAULT '',
+    variant_names TEXT NOT NULL DEFAULT ''
 );
 
 selectAll:
@@ -46,9 +52,9 @@ insert:
 INSERT INTO routine(
     id, title, kind, notes, days, preferred_minute, default_variant, position, created_at, updated_at,
     repeat_unit, repeat_interval, anchor_day, excluded_dates, completion, target_minutes, weekly_target, streak_grace,
-    trigger_mode, trigger_conditions
+    trigger_mode, trigger_conditions, target_quantity, quantity_unit, result_goal, variant_names
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 update:
 UPDATE routine SET
@@ -56,7 +62,8 @@ UPDATE routine SET
     default_variant = :defaultVariant, repeat_unit = :repeatUnit, repeat_interval = :repeatInterval,
     anchor_day = :anchorDay, excluded_dates = :excludedDates, completion = :completion,
     target_minutes = :targetMinutes, weekly_target = :weeklyTarget, streak_grace = :streakGrace,
-    trigger_mode = :triggerMode, trigger_conditions = :triggerConditions,
+    trigger_mode = :triggerMode, trigger_conditions = :triggerConditions, target_quantity = :targetQuantity,
+    quantity_unit = :quantityUnit, result_goal = :resultGoal, variant_names = :variantNames,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 

@@ -80,6 +80,8 @@ data class RoutineRun(
     /** Template version the steps were taken from; null for runs started before step 4b. */
     val templateVersion: Long? = null,
     val removed: List<RunStep> = emptyList(),
+    /** What was declared when finishing. */
+    val declared: RunDeclaration = RunDeclaration(),
 ) {
     private val actualSteps: List<RunStep> get() = steps.filterNot { it.isPhase }
 
@@ -104,27 +106,45 @@ data class RoutineRun(
         get() = actualSteps.count { it.isMissing }
 
     /** What finishing at [now] records under [routine]'s completion rule (spec §4 Completion criteria). */
-    fun verdict(routine: Routine?, now: Instant): RunVerdict {
+    fun verdict(
+        routine: Routine?,
+        now: Instant,
+        declaration: RunDeclaration = declared,
+    ): RunVerdict {
         val rule = routine?.completion ?: CompletionRule.STEPS
+        val missingSteps = if (Criterion.STEPS in rule.criteria) missingMandatory else 0
         val target = routine?.targetTime
-        val missingSteps =
-            if (rule == CompletionRule.STEPS ||
-                rule == CompletionRule.STEPS_AND_TIME
-            ) {
-                missingMandatory
-            } else {
-                0
-            }
         val missingTime =
             if (target == null) Duration.ZERO else (target - activeTimeAt(now)).coerceAtLeast(Duration.ZERO)
-        val complete = missingSteps == 0 && missingTime == Duration.ZERO
-        return RunVerdict(if (complete) RunState.COMPLETED else RunState.PARTIAL, missingSteps, missingTime)
+        val wanted = routine?.targetQuantity?.takeIf { rule.needsQuantity } ?: 0
+        val missingQuantity = (wanted - (declaration.quantity ?: 0)).coerceAtLeast(0)
+        val missingResult = rule.needsResult && declaration.resultReached != true
+        val met =
+            rule.criteria.map {
+                when (it) {
+                    Criterion.STEPS -> missingSteps == 0
+                    Criterion.TIME -> missingTime == Duration.ZERO
+                    Criterion.QUANTITY -> missingQuantity == 0
+                    Criterion.RESULT -> !missingResult
+                }
+            }
+        val complete = met.isEmpty() || if (rule.anyOf) met.any { it } else met.all { it }
+        val state = if (complete) RunState.COMPLETED else RunState.PARTIAL
+        return RunVerdict(state, missingSteps, missingTime, missingQuantity, missingResult)
     }
 }
+
+/** What the user says when finishing a run; null when not asked or not answered. */
+data class RunDeclaration(
+    val quantity: Int? = null,
+    val resultReached: Boolean? = null,
+)
 
 /** The outcome of finishing a run, with what is missing for it to count as completed. */
 data class RunVerdict(
     val state: RunState,
     val missingSteps: Int,
     val missingTime: Duration,
+    val missingQuantity: Int = 0,
+    val missingResult: Boolean = false,
 )

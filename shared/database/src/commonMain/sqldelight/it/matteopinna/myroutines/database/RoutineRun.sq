@@ -20,7 +20,10 @@ CREATE TABLE routine_run (
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
     version INTEGER NOT NULL DEFAULT 1,
-    template_version INTEGER
+    template_version INTEGER,
+    -- Declared when finishing (ADR 0036); result_reached is 0 or 1, null when not asked.
+    quantity INTEGER,
+    result_reached INTEGER
 );
 
 CREATE INDEX routine_run_routine ON routine_run(routine_id, day);
@@ -53,7 +56,8 @@ WHERE id = :id;
 setEnded:
 UPDATE routine_run SET
     state = :state, ended_at = :endedAt, paused_at = NULL, pause_ms = :pauseMs, activity_id = :activityId,
-    notes = :notes, updated_at = :updatedAt, version = version + 1
+    notes = :notes, quantity = :quantity, result_reached = :resultReached, updated_at = :updatedAt,
+    version = version + 1
 WHERE id = :id;
 
 touch:

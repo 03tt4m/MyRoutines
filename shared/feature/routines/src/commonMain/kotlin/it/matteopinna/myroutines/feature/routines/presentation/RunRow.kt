@@ -16,16 +16,23 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
 import it.matteopinna.myroutines.feature.routines.domain.RunSource
 import it.matteopinna.myroutines.feature.routines.resources.Res
+import it.matteopinna.myroutines.feature.routines.resources.history_result
 import it.matteopinna.myroutines.feature.routines.resources.history_spontaneous
 import it.matteopinna.myroutines.feature.routines.resources.history_steps
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun RunRow(run: RoutineRun, today: LocalDate, onOpen: () -> Unit) {
+internal fun RunRow(
+    run: RoutineRun,
+    routine: Routine?,
+    today: LocalDate,
+    onOpen: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Column(
         Modifier
@@ -43,7 +50,9 @@ internal fun RunRow(run: RoutineRun, today: LocalDate, onOpen: () -> Unit) {
         )
         val details =
             buildList {
-                add(stringResource(run.variant.label()))
+                add(variantName(run.variant, routine))
+                run.declared.quantity?.let { add("$it ${routine?.quantityUnit.orEmpty()}".trim()) }
+                if (run.declared.resultReached == true) add(stringResource(Res.string.history_result))
                 run.endedAt?.let { add(clockText(run.activeTimeAt(it))) }
                 if (run.stepCount > 0) add(stringResource(Res.string.history_steps, run.doneCount, run.stepCount))
                 if (run.source == RunSource.SPONTANEOUS) add(stringResource(Res.string.history_spontaneous))

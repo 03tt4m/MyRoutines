@@ -23,13 +23,10 @@ import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.routines.domain.CompletionRule
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.StreakRules
 import it.matteopinna.myroutines.feature.routines.resources.Res
-import it.matteopinna.myroutines.feature.routines.resources.completion_target
-import it.matteopinna.myroutines.feature.routines.resources.completion_title
 import it.matteopinna.myroutines.feature.routines.resources.schedule_add_exception
 import it.matteopinna.myroutines.feature.routines.resources.schedule_exceptions
 import it.matteopinna.myroutines.feature.routines.resources.schedule_exceptions_hint
@@ -42,10 +39,6 @@ import it.matteopinna.myroutines.feature.routines.resources.streak_weekly_none
 import it.matteopinna.myroutines.feature.routines.resources.streak_weekly_value
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
-
-private const val DEFAULT_TARGET = 15
-
-private const val TARGET_STEP = 5
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -82,40 +75,6 @@ internal fun ExceptionsRow(schedule: RoutineSchedule, today: LocalDate, onChange
             picking = false
             onChange(schedule.copy(excluded = schedule.excluded + it))
         }
-    }
-}
-
-/** Spec §4 Completion criteria. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun CompletionSection(routine: Routine, onChange: (CompletionRule, Int?) -> Unit) {
-    FieldLabel(stringResource(Res.string.completion_title))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        CompletionRule.entries.forEach { rule ->
-            FilterChip(
-                selected = routine.completion == rule,
-                onClick = {
-                    val minutes =
-                        if (rule.needsMinutes) {
-                            routine.targetMinutes ?: routine.minutesFor(routine.defaultVariant) ?: DEFAULT_TARGET
-                        } else {
-                            routine.targetMinutes
-                        }
-                    onChange(rule, minutes)
-                },
-                label = { Text(stringResource(rule.label())) },
-            )
-        }
-    }
-    if (routine.completion.needsMinutes) {
-        val minutes = routine.targetMinutes ?: DEFAULT_TARGET
-        Stepper(
-            text = stringResource(Res.string.completion_target, minutesText(minutes)),
-            value = minutes,
-            range = 1..Routine.MAX_TARGET_MINUTES,
-            step = TARGET_STEP,
-            onChange = { onChange(routine.completion, it) },
-        )
     }
 }
 

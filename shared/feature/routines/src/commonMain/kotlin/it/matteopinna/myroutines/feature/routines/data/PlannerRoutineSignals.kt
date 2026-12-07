@@ -66,7 +66,7 @@ internal class PlannerRoutineSignals(
                         dayOutcome == RunState.SKIPPED
                 val variants =
                     buildMap {
-                        Variant.entries.forEach { variant ->
+                        Variant.BASE.forEach { variant ->
                             if (routine.stepsFor(variant).any { !it.isPhase }) {
                                 val minutes = RoutineInsights.usualMinutes(past, variant) ?: routine.minutesFor(variant)
                                 put(variant.toCore(), minutes)
@@ -81,7 +81,8 @@ internal class PlannerRoutineSignals(
                     defaultVariant = routine.defaultVariant.toCore(),
                     variants = variants,
                     activeRunId = activeRun?.id,
-                    activeVariant = activeRun?.variant?.toCore(),
+                    // The Planner knows only the three base versions; a custom one shows as none of them.
+                    activeVariant = activeRun?.variant?.takeUnless { it.isCustom }?.toCore(),
                     doneOnDay = doneOnDay,
                 )
             }
@@ -96,6 +97,7 @@ internal class PlannerRoutineSignals(
             Variant.SHORT -> RoutineVariant.SHORT
             Variant.STANDARD -> RoutineVariant.STANDARD
             Variant.FULL -> RoutineVariant.FULL
+            else -> RoutineVariant.STANDARD
         }
 
     private fun RoutineVariant.toDomain(): Variant =
