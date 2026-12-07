@@ -269,4 +269,8 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="restore_area_reminders">Promemoria e automazioni</string>
     <string name="restore_area_templates">Modelli</string>
     <string name="restore_area_settings">Impostazioni condivise</string>
+    <string name="settings_language">Lingua</string>
+    <string name="settings_language_keywords">lingua language idioma italiano english español</string>
+    <string name="settings_language_system">Come il sistema</string>
+    <string name="settings_language_restart">La nuova lingua si vede dopo aver chiuso e riaperto MyRoutines (anche dall\'icona nel tray).</string>
 </resources>

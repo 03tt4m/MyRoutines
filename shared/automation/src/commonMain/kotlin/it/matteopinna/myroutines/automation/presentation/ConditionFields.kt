@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.automation.resources.energy_low
 import it.matteopinna.myroutines.automation.resources.energy_medium
 import it.matteopinna.myroutines.automation.resources.mode_all
 import it.matteopinna.myroutines.automation.resources.mode_any
+import it.matteopinna.myroutines.core.i18n.AppLanguage
 import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import it.matteopinna.myroutines.core.routine.RoutineTriggerProfiles
 import it.matteopinna.myroutines.core.routine.TriggerMode
@@ -34,16 +35,19 @@ import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val PROFILE_NAMES =
-    mapOf(
-        "NORMAL" to "Normale",
-        "STUDY" to "Studio",
-        "WORKOUT" to "Allenamento",
-        "FREE" to "Libera",
-        "RECOVERY" to "Recupero",
-        "LOW_TIME" to "Poco tempo",
-        "TRAVEL" to "In viaggio",
-    )
+private val PROFILE_NAMES: Map<String, String>
+    get() {
+        val language = AppLanguage.current()
+        return mapOf(
+            "NORMAL" to language.pick("Normale", "Normal", "Normal"),
+            "STUDY" to language.pick("Studio", "Study", "Estudio"),
+            "WORKOUT" to language.pick("Allenamento", "Workout", "Entrenamiento"),
+            "FREE" to language.pick("Libera", "Day off", "Libre"),
+            "RECOVERY" to language.pick("Recupero", "Recovery", "Recuperación"),
+            "LOW_TIME" to language.pick("Poco tempo", "Short on time", "Poco tiempo"),
+            "TRAVEL" to language.pick("In viaggio", "Travelling", "De viaje"),
+        )
+    }
 
 private fun Energy.label(): StringResource =
     when (this) {

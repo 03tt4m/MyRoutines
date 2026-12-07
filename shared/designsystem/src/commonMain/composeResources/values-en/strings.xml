@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="undo">Undo</string>
+    <string name="accent_mint">Mint</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_red">Red</string>
+    <string name="accent_brown">Brown</string>
+    <string name="accent_amber">Amber</string>
+    <string name="accent_teal">Teal</string>
+    <string name="accent_slate">Slate</string>
+    <string name="error_missing_text">Not saved: the title or name is missing.</string>
+    <string name="error_end_before_start">Not saved: the end comes before the start.</string>
+    <string name="error_out_of_range">Not saved: a value is out of range. Check numbers and durations.</string>
+    <string name="error_cycle">Not saved: this would create a loop, with an item waiting on itself.</string>
+    <string name="error_duplicate_name">Not saved: there\'s already an item with this name.</string>
+    <string name="error_not_found">Not found: maybe it was deleted, possibly from another device.</string>
+    <string name="error_conflict">Not saved: it changed in the meantime. Reopen it and try again.</string>
+    <string name="error_invalid">Not saved: check the values you entered.</string>
+    <string name="error_save">Couldn\'t save. Try again.</string>
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_close">Close</string>
+    <string name="layout_move_up">Move up</string>
+    <string name="layout_move_down">Move down</string>
+    <string name="context_home">Home</string>
+    <string name="context_university">University</string>
+    <string name="context_gym">Gym</string>
+    <string name="context_library">Library</string>
+    <string name="context_computer">At the computer</string>
+    <string name="context_phone">On the phone</string>
+    <string name="context_online">Online</string>
+    <string name="context_offline">Offline</string>
+    <string name="energy_low">Low energy</string>
+    <string name="energy_medium">Medium energy</string>
+    <string name="energy_high">High energy</string>
+    <string name="label_color_name">Color %1$d</string>
+</resources>

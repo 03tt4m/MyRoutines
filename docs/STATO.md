@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-07 13:25 (Europe/Rome), Claude: export e ripristino selettivo pronti per la revisione; seguono le lingue.
+Aggiornato: 2026-12-07 13:38 (Europe/Rome), Claude: i tre punti del 2026-12-07 sono pronti per la revisione.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -20,7 +20,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In corso
 
-- **Chi e dove:** Claude: blocco dell'app (#231) e, sopra, export e ripristino selettivo su `claude/project-thread-4f3h9y-export`, in attesa di merge in quest'ordine; poi inglese e spagnolo.
+- **Chi e dove:** nessun lavoro aperto. Da unire in quest'ordine: blocco dell'app (#231), export e ripristino selettivo (#232), lingue (`claude/project-thread-4f3h9y-lingue`).
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo

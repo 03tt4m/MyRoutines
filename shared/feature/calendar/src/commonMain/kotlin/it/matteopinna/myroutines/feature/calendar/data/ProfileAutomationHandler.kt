@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.automation.AutomationActionHandler
 import it.matteopinna.myroutines.core.automation.AutomationActionType
 import it.matteopinna.myroutines.core.automation.AutomationChoice
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.i18n.AppLanguage
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
@@ -30,15 +31,21 @@ internal class ProfileAutomationHandler(
     }
 
     private companion object {
-        val PROFILES =
-            listOf(
-                AutomationChoice(DayProfile.NORMAL.name, "Normale"),
-                AutomationChoice(DayProfile.STUDY.name, "Studio"),
-                AutomationChoice(DayProfile.WORKOUT.name, "Allenamento"),
-                AutomationChoice(DayProfile.FREE.name, "Libera"),
-                AutomationChoice(DayProfile.RECOVERY.name, "Recupero"),
-                AutomationChoice(DayProfile.LOW_TIME.name, "Poco tempo"),
-                AutomationChoice(DayProfile.TRAVEL.name, "In viaggio"),
-            )
+        val PROFILES: List<AutomationChoice>
+            get() {
+                val language = AppLanguage.current()
+                return listOf(
+                    AutomationChoice(DayProfile.NORMAL.name, language.pick("Normale", "Normal", "Normal")),
+                    AutomationChoice(DayProfile.STUDY.name, language.pick("Studio", "Study", "Estudio")),
+                    AutomationChoice(DayProfile.WORKOUT.name, language.pick("Allenamento", "Workout", "Entrenamiento")),
+                    AutomationChoice(DayProfile.FREE.name, language.pick("Libera", "Day off", "Libre")),
+                    AutomationChoice(DayProfile.RECOVERY.name, language.pick("Recupero", "Recovery", "Recuperación")),
+                    AutomationChoice(
+                        DayProfile.LOW_TIME.name,
+                        language.pick("Poco tempo", "Short on time", "Poco tiempo"),
+                    ),
+                    AutomationChoice(DayProfile.TRAVEL.name, language.pick("In viaggio", "Travelling", "De viaje")),
+                )
+            }
     }
 }

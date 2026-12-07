@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="undo">Deshacer</string>
+    <string name="accent_mint">Menta</string>
+    <string name="accent_blue">Azul</string>
+    <string name="accent_green">Verde</string>
+    <string name="accent_red">Rojo</string>
+    <string name="accent_brown">Marrón</string>
+    <string name="accent_amber">Ámbar</string>
+    <string name="accent_teal">Verde azulado</string>
+    <string name="accent_slate">Pizarra</string>
+    <string name="error_missing_text">No se ha guardado: falta el título o el nombre.</string>
+    <string name="error_end_before_start">No se ha guardado: el fin es anterior al inicio.</string>
+    <string name="error_out_of_range">No se ha guardado: un valor está fuera de los límites. Revisa números y duraciones.</string>
+    <string name="error_cycle">No se ha guardado: así se crearía un círculo cerrado, con un elemento que se espera a sí mismo.</string>
+    <string name="error_duplicate_name">No se ha guardado: ya hay un elemento con este nombre.</string>
+    <string name="error_not_found">No encontrado: quizá se ha eliminado, también desde otro dispositivo.</string>
+    <string name="error_conflict">No se ha guardado: ha cambiado mientras tanto. Vuelve a abrirlo e inténtalo de nuevo.</string>
+    <string name="error_invalid">No se ha guardado: revisa los valores introducidos.</string>
+    <string name="error_save">No he podido guardar. Vuelve a intentarlo.</string>
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancelar</string>
+    <string name="dialog_close">Cerrar</string>
+    <string name="layout_move_up">Subir</string>
+    <string name="layout_move_down">Bajar</string>
+    <string name="context_home">Casa</string>
+    <string name="context_university">Universidad</string>
+    <string name="context_gym">Gimnasio</string>
+    <string name="context_library">Biblioteca</string>
+    <string name="context_computer">En el ordenador</string>
+    <string name="context_phone">Al teléfono</string>
+    <string name="context_online">En línea</string>
+    <string name="context_offline">Sin conexión</string>
+    <string name="energy_low">Poca energía</string>
+    <string name="energy_medium">Energía media</string>
+    <string name="energy_high">Mucha energía</string>
+    <string name="label_color_name">Color %1$d</string>
+</resources>

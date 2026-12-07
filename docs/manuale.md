@@ -655,6 +655,10 @@ Solo Windows. L'elenco completo si apre con Ctrl+/.
 
 I dati stanno prima di tutto sul dispositivo, in un database locale. Ogni modifica viene salvata subito e l'app funziona senza connessione.
 
+### Lingua
+
+L'app è in italiano, inglese e spagnolo e segue la lingua del sistema. In Impostazioni > Aspetto puoi sceglierne un'altra per quel dispositivo: sul telefono vale subito, sul PC dopo aver chiuso e riaperto MyRoutines. Le date scritte a parole nell'Inbox si riconoscono solo in italiano.
+
 ### Blocco dell'app
 
 In Impostazioni > Sicurezza puoi chiedere la protezione del dispositivo per entrare in MyRoutines: impronta, volto o codice sul telefono, Windows Hello sul PC. Vale solo per il dispositivo su cui lo accendi. L'app si blocca all'avvio e quando resti fuori per il tempo che scegli (1, 5, 15 o 60 minuti).

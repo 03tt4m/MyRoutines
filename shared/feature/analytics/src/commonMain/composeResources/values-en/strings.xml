@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="period_day">Day</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_quarter">Quarter</string>
+    <string name="period_year">Year</string>
+    <string name="period_custom">Custom</string>
+    <string name="period_kind">Period</string>
+    <string name="go_today">Today</string>
+    <string name="go_previous">Previous period</string>
+    <string name="go_next">Next period</string>
+    <string name="custom_from">From %1$s</string>
+    <string name="custom_to">to %1$s</string>
+
+    <string name="empty">There\'s nothing in this period yet. Statistics fill up as you use timers, tasks and routines.</string>
+
+    <string name="tile_tracked">Tracked time</string>
+    <string name="tile_focus">Focus</string>
+    <string name="tile_daily">Daily average</string>
+    <string name="tile_daily_median">median %1$s</string>
+    <string name="tile_tasks">Completed tasks</string>
+    <string name="tile_interruptions">Interruptions</string>
+    <string name="tile_active_days">Active days</string>
+    <string name="tile_active_days_value">%1$d of %2$d</string>
+    <string name="delta_more">%1$s more</string>
+    <string name="delta_less">%1$s less</string>
+    <string name="delta_same">same as before</string>
+    <string name="compared_with">Compared with %1$s</string>
+    <string name="compared_with_partial">Compared with the same days of %1$s</string>
+
+    <string name="section_insights">What stands out</string>
+    <string name="section_timeline">Trend</string>
+    <string name="section_breakdown">Where time goes</string>
+    <string name="section_heatmap">When you work</string>
+    <string name="section_focus">Focus and interruptions</string>
+    <string name="section_plan">Plan vs. reality</string>
+    <string name="section_routines">Routines</string>
+    <string name="section_goals">Goals</string>
+    <string name="section_reviews">Daily reviews</string>
+
+    <string name="insights_hidden">You\'ve hidden the insights.</string>
+    <string name="insights_show">Show insights</string>
+    <string name="insights_hide">Hide insights</string>
+    <string name="insights_none">Nothing to report for now: a bit more data is needed.</string>
+    <string name="insights_muted">%1$d types hidden</string>
+    <string name="insights_unmute">Show them again</string>
+    <string name="insight_dismiss">Hide for this period</string>
+    <string name="insight_mute">Don\'t show this type again</string>
+    <string name="insight_why">Why</string>
+    <string name="nature_fact">Fact</string>
+    <string name="nature_hypothesis">Hypothesis</string>
+    <string name="nature_suggestion">Suggestion</string>
+    <string name="confidence_low">low confidence</string>
+    <string name="confidence_medium">medium confidence</string>
+    <string name="confidence_high">high confidence</string>
+    <string name="insight_time_up">You tracked %1$d% more time than in the previous period.</string>
+    <string name="insight_time_down">You tracked %1$d% less time than in the previous period.</string>
+    <string name="insight_best_hours">You seem to focus best between %1$d and %2$d: that\'s where %3$d% of your Focus falls.</string>
+    <string name="insight_estimates_low">Your estimates are tight: the median is %1$d% longer than expected. Try leaving some margin.</string>
+    <string name="insight_estimates_high">Your estimates are generous: the median is %1$d% shorter than expected. You can plan a bit more.</string>
+    <string name="insight_interruption_cause">What interrupts you most: %1$s, %2$d times out of %3$d.</string>
+    <string name="insight_plan_too_full">On planned days you did %1$d% of the planned time. Try planning less.</string>
+    <string name="insight_routine_slipping">%1$s: completed %2$d times out of %3$d.</string>
+    <string name="why_time">Compares the time in the activity log for this period and the previous one, over the same days.</string>
+    <string name="why_best_hours">Based on %1$d timer sessions: it\'s the two-hour window with the most Focus time. It gets more reliable with more data.</string>
+    <string name="why_estimates">Based on %1$d completed tasks with an estimate and tracked time. I use the median, so a one-off case weighs little.</string>
+    <string name="why_interruption_cause">Counts the interruptions you gave a reason for during the timer, %1$d in this period.</string>
+    <string name="why_plan_too_full">Compares the Planner blocks with the time tracked on the same %1$d days.</string>
+    <string name="why_routine_slipping">Counts the %1$d finished runs of this routine in the period.</string>
+
+    <string name="legend_focus">Focus</string>
+    <string name="legend_other">Other time</string>
+    <string name="chart_timeline_description">Tracked time in the period, the maximum is %1$s</string>
+    <string name="chart_heatmap_description">Tracked time by weekday and hour</string>
+    <string name="heatmap_less">less</string>
+    <string name="heatmap_more">more</string>
+
+    <string name="breakdown_all">All</string>
+    <string name="breakdown_back">Go up</string>
+    <string name="breakdown_no_category">No category</string>
+    <string name="breakdown_no_project">No project</string>
+    <string name="breakdown_sessions">%1$d sessions</string>
+    <string name="breakdown_empty">No activity tracked in this period.</string>
+
+    <string name="focus_sessions">%1$d timer sessions</string>
+    <string name="focus_median">typical length %1$s</string>
+    <string name="focus_longest">longest %1$s</string>
+    <string name="focus_rate">%1$s interruptions per hour of Focus</string>
+    <string name="focus_causes">Causes of interruptions</string>
+    <string name="focus_outcomes">How they ended</string>
+    <string name="focus_none">No timer sessions in this period.</string>
+    <string name="outcome_completed">Completed</string>
+    <string name="outcome_partial">Partial</string>
+    <string name="outcome_interrupted">Interrupted</string>
+    <string name="outcome_abandoned">Abandoned</string>
+    <string name="cause_people">People</string>
+    <string name="cause_phone">Phone</string>
+    <string name="cause_notifications">Notifications</string>
+    <string name="cause_personal">Personal break</string>
+    <string name="cause_other">Other</string>
+    <string name="cause_row">%1$d times, %2$s</string>
+
+    <string name="plan_time">Planned %1$s, tracked %2$s over %3$d days</string>
+    <string name="plan_realism">You did %1$d% of the planned time</string>
+    <string name="plan_tasks">Planned tasks done: %1$d of %2$d</string>
+    <string name="plan_missed">Left behind: %1$d</string>
+    <string name="plan_late">Finished after the due date: %1$d</string>
+    <string name="plan_estimates">Estimates: the median is %1$d% of the expected time (%2$d tasks)</string>
+    <string name="plan_overruns">Where you overran the most</string>
+    <string name="plan_overrun_row">estimated %1$s, done in %2$s</string>
+    <string name="plan_none">Nothing planned in this period. Use the Planner to compare plan and reality.</string>
+
+    <string name="routine_row">%1$d of %2$d</string>
+    <string name="routine_detail">partial %1$d, skipped %2$d</string>
+
+    <string name="reviews_row">Days closed %1$d, skipped %2$d</string>
+    <string name="reviews_rating">Average rating %1$s out of 5</string>
+
+    <string name="goals_row">Active %1$d, reached in the period %2$d, dropped %3$d</string>
+    <string name="goals_completed">reached</string>
+    <string name="goals_changes">Scaled down %1$d, paused %2$d</string>
+    <string name="layout_customize">Customize</string>
+    <string name="layout_title">Statistics sections</string>
+    <string name="layout_hint">The summary tiles always stay on top; a section with no data in the period doesn\'t show anyway.</string>
+    <string name="layout_preset_full">Full</string>
+    <string name="layout_preset_essential">Essential</string>
+</resources>
+

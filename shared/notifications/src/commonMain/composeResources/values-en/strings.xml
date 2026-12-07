@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reminders on tasks, events and routines -->
+    <string name="reminders_title">Reminders</string>
+    <string name="reminder_add">Add reminder</string>
+    <string name="reminder_remove">Remove reminder</string>
+    <string name="reminder_important">Important</string>
+    <string name="reminder_important_hint">Plays a sound even during quiet hours</string>
+    <string name="reminder_dialog_title">New reminder</string>
+    <string name="reminder_custom">Other</string>
+    <string name="reminder_amount">How long before</string>
+    <string name="reminder_unit_minutes">Minutes</string>
+    <string name="reminder_unit_hours">Hours</string>
+    <string name="reminder_unit_days">Days</string>
+    <string name="reminder_days_before">Days before</string>
+    <string name="reminder_at">At %1$s</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_no_date">no date, won\'t ring for now</string>
+    <string name="reminder_hint_task">Add a due date or a planned day to set a reminder.</string>
+    <string name="reminder_hint_routine">Choose at least one day to get a reminder.</string>
+    <string name="reminders_disabled">Reminders are turned off on this device: turn them back on in Settings.</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+
+    <!-- Notification center -->
+    <string name="center_empty">Reminders and timer alerts arrive here. Nothing for now.</string>
+    <string name="center_empty_filter">No notifications here.</string>
+    <string name="filter_all">All</string>
+    <string name="filter_unread">Unread</string>
+    <string name="filter_snoozed">Snoozed</string>
+    <string name="upcoming">Coming up</string>
+    <string name="upcoming_at">%1$s, %2$s</string>
+    <string name="action_complete">Complete</string>
+    <string name="action_snooze">Snooze</string>
+    <string name="action_open">Open</string>
+    <string name="action_read">Mark as read</string>
+    <string name="mark_all_read">Mark all as read</string>
+    <string name="delete_read">Delete read</string>
+    <string name="snoozed_until">Snoozed until %1$s</string>
+    <string name="silent">No sound</string>
+    <string name="completed">Done</string>
+    <string name="snooze_in">In %1$s</string>
+    <string name="snooze_tomorrow">Tomorrow at %1$s</string>
+    <string name="more_actions">More actions</string>
+
+    <!-- Settings -->
+    <string name="settings_reminders">Reminders and notifications</string>
+    <string name="settings_enabled">Reminders on</string>
+    <string name="settings_enabled_hint">Applies to this device</string>
+    <string name="settings_default_time">Time for reminders without one</string>
+    <string name="settings_default_time_hint">For due dates and all-day events</string>
+    <string name="settings_snooze">Snooze length</string>
+    <string name="settings_event_default">Reminder for new events</string>
+    <string name="settings_none">None</string>
+    <string name="settings_overdue">Overdue tasks</string>
+    <string name="settings_overdue_hint">Only if something is overdue, at the time you choose</string>
+    <string name="settings_overdue_format">How to receive them</string>
+    <string name="settings_overdue_summary">One summary</string>
+    <string name="settings_overdue_individual">One per task</string>
+    <string name="settings_quiet">Quiet hours</string>
+    <string name="settings_quiet_hint">During these hours reminders arrive without sound, except important ones.</string>
+    <string name="quiet_add">Add time slot</string>
+    <string name="quiet_dialog_title">Quiet time slot</string>
+    <string name="quiet_from">From</string>
+    <string name="quiet_to">To</string>
+    <string name="quiet_days">Days</string>
+    <string name="quiet_every_day">every day</string>
+    <string name="quiet_next_day">until the next day</string>
+    <string name="error_days">Choose at least one day.</string>
+
+    <!-- System notifications -->
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_reminders_quiet">Silent reminders</string>
+    <string name="settings_reminders_keywords">reminders notifications alerts quiet hours do not disturb snooze wake alarm</string>
+    <string name="settings_group_reminders">Reminders, sounds and quiet hours.</string>
+    <string name="repeat_title">Repeat if I don\'t respond</string>
+    <string name="repeat_never">No</string>
+    <string name="repeat_every">Every %1$d min</string>
+    <string name="repeat_every_hour">Every hour</string>
+    <string name="repeat_times">%1$d times</string>
+    <string name="repeat_escalate">The last one plays a sound even during quiet hours</string>
+    <string name="repeat_summary">repeats every %1$d min, %2$d times at most</string>
+    <string name="hidden_notification">You have an alert. Unlock to read it.</string>
+</resources>
+

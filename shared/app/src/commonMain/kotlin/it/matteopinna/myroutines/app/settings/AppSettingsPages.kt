@@ -63,6 +63,7 @@ internal fun appSettingsPages(appInfo: AppInfo, settings: AppSettings, actions: 
             Res.string.settings_sync_keywords,
         ) { SyncSection(tableLabel = TableLabels::of) },
         AppearanceSettingsPage(settings, actions),
+        LanguageSettingsPage(LocalLanguageSwitcher.current),
         HomeSettingsPage(settings, actions),
         WindowsSettingsPage(windows),
         ShortcutsSettingsPage(LocalHomeShortcuts.current),

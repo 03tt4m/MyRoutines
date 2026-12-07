@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Search or type a command</string>
+    <string name="palette_placeholder">Search or type a command</string>
+    <string name="palette_clear">Clear</string>
+    <string name="palette_command">Command</string>
+    <string name="palette_no_results">Nothing found for «%1$s».</string>
+    <string name="palette_no_results_archive">Try including the archive.</string>
+    <string name="palette_min_chars">Type at least two letters to search your data.</string>
+    <string name="palette_hint_desktop">Arrows to choose, Enter to open, Esc to close</string>
+
+    <string name="filter_all">All</string>
+    <string name="filter_archive">Archive too</string>
+
+    <string name="kind_task">Task</string>
+    <string name="kind_project">Project</string>
+    <string name="kind_routine">Routine</string>
+    <string name="kind_event">Event</string>
+    <string name="kind_goal">Goal</string>
+    <string name="kind_activity">Log</string>
+    <string name="kind_inbox">Inbox</string>
+
+    <string name="detail_due">Due %1$s</string>
+    <string name="detail_closed">Closed</string>
+    <string name="detail_archived">Archived</string>
+</resources>
+

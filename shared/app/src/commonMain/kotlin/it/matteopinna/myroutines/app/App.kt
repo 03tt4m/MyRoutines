@@ -16,10 +16,12 @@ import it.matteopinna.myroutines.app.platform.LocalFileTransfer
 import it.matteopinna.myroutines.app.platform.LocalHomeShortcuts
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettings
+import it.matteopinna.myroutines.app.settings.LocalLanguageSwitcher
 import it.matteopinna.myroutines.app.settings.rememberScheduledDark
 import it.matteopinna.myroutines.app.shell.AppShell
 import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsIntegration
+import it.matteopinna.myroutines.core.i18n.LanguageSwitcher
 import it.matteopinna.myroutines.core.lock.DeviceAuthenticator
 import it.matteopinna.myroutines.designsystem.theme.MyRoutinesTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
@@ -34,6 +36,7 @@ fun App(
     windows: WindowsIntegration? = null,
     homeShortcuts: HomeShortcuts? = null,
     authenticator: DeviceAuthenticator? = null,
+    language: LanguageSwitcher? = null,
 ) {
     val viewModel = koinViewModel<AppViewModel>()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -55,6 +58,7 @@ fun App(
             LocalWindowsIntegration provides windows,
             LocalHomeShortcuts provides homeShortcuts,
             LocalDeviceAuthenticator provides authenticator,
+            LocalLanguageSwitcher provides language,
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 // The start page depends on stored settings, so the shell waits for them (a few milliseconds).

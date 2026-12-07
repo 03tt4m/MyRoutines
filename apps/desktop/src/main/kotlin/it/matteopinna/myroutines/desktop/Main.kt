@@ -41,6 +41,7 @@ fun main(args: Array<String>) {
     val shortcuts = startShortcuts(koin, windowsSettings)
     val startInTray = LaunchOptions.startsInTray(args)
     val authenticator = WindowsHelloAuthenticator()
+    val language = DesktopLanguage(koin.get())
 
     application {
         val windowState = rememberWindowState(width = 1280.dp, height = 820.dp)
@@ -111,6 +112,7 @@ fun main(args: Array<String>) {
                 fileTransfer = fileTransfer,
                 windows = shortcuts.integration,
                 authenticator = authenticator,
+                language = language,
             )
         }
 

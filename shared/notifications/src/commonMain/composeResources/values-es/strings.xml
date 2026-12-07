@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reminders on tasks, events and routines -->
+    <string name="reminders_title">Recordatorios</string>
+    <string name="reminder_add">Añadir recordatorio</string>
+    <string name="reminder_remove">Quitar recordatorio</string>
+    <string name="reminder_important">Importante</string>
+    <string name="reminder_important_hint">Suena también en las horas de silencio</string>
+    <string name="reminder_dialog_title">Nuevo recordatorio</string>
+    <string name="reminder_custom">Otro</string>
+    <string name="reminder_amount">Cuánto antes</string>
+    <string name="reminder_unit_minutes">Minutos</string>
+    <string name="reminder_unit_hours">Horas</string>
+    <string name="reminder_unit_days">Días</string>
+    <string name="reminder_days_before">Días antes</string>
+    <string name="reminder_at">A las %1$s</string>
+    <string name="reminder_time">Hora del recordatorio</string>
+    <string name="reminder_no_date">sin fecha, por ahora no suena</string>
+    <string name="reminder_hint_task">Añade un vencimiento o un día planificado para poner un recordatorio.</string>
+    <string name="reminder_hint_routine">Elige al menos un día para recibir un recordatorio.</string>
+    <string name="reminders_disabled">Los recordatorios están desactivados en este dispositivo: actívalos en Ajustes.</string>
+    <string name="add">Añadir</string>
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="delete">Eliminar</string>
+
+    <!-- Notification center -->
+    <string name="center_empty">Aquí llegan los recordatorios y los avisos del temporizador. Por ahora no hay nada.</string>
+    <string name="center_empty_filter">No hay notificaciones aquí.</string>
+    <string name="filter_all">Todas</string>
+    <string name="filter_unread">Sin leer</string>
+    <string name="filter_snoozed">Pospuestas</string>
+    <string name="upcoming">Próximamente</string>
+    <string name="upcoming_at">%1$s, %2$s</string>
+    <string name="action_complete">Completar</string>
+    <string name="action_snooze">Posponer</string>
+    <string name="action_open">Abrir</string>
+    <string name="action_read">Marcar como leída</string>
+    <string name="mark_all_read">Marcar todas como leídas</string>
+    <string name="delete_read">Eliminar las leídas</string>
+    <string name="snoozed_until">Pospuesta a %1$s</string>
+    <string name="silent">Sin sonido</string>
+    <string name="completed">Hecho</string>
+    <string name="snooze_in">Dentro de %1$s</string>
+    <string name="snooze_tomorrow">Mañana a las %1$s</string>
+    <string name="more_actions">Más acciones</string>
+
+    <!-- Settings -->
+    <string name="settings_reminders">Recordatorios y notificaciones</string>
+    <string name="settings_enabled">Recordatorios activos</string>
+    <string name="settings_enabled_hint">Vale para este dispositivo</string>
+    <string name="settings_default_time">Hora de los recordatorios sin horario</string>
+    <string name="settings_default_time_hint">Para vencimientos y eventos de todo el día</string>
+    <string name="settings_snooze">Duración del aplazamiento</string>
+    <string name="settings_event_default">Recordatorio para los eventos nuevos</string>
+    <string name="settings_none">Ninguno</string>
+    <string name="settings_overdue">Tareas atrasadas</string>
+    <string name="settings_overdue_hint">Solo si algo va atrasado, a la hora que elijas</string>
+    <string name="settings_overdue_format">Cómo recibirlas</string>
+    <string name="settings_overdue_summary">Un resumen</string>
+    <string name="settings_overdue_individual">Una por tarea</string>
+    <string name="settings_quiet">Horas de silencio</string>
+    <string name="settings_quiet_hint">En estas franjas los recordatorios llegan sin sonido, salvo los importantes.</string>
+    <string name="quiet_add">Añadir franja</string>
+    <string name="quiet_dialog_title">Franja de silencio</string>
+    <string name="quiet_from">Desde las</string>
+    <string name="quiet_to">Hasta las</string>
+    <string name="quiet_days">Días</string>
+    <string name="quiet_every_day">todos los días</string>
+    <string name="quiet_next_day">hasta el día siguiente</string>
+    <string name="error_days">Elige al menos un día.</string>
+
+    <!-- System notifications -->
+    <string name="channel_reminders">Recordatorios</string>
+    <string name="channel_reminders_quiet">Recordatorios sin sonido</string>
+    <string name="settings_reminders_keywords">recordatorios notificaciones avisos horas de silencio no molestar posponer despertador alarma</string>
+    <string name="settings_group_reminders">Recordatorios, sonidos y horas de silencio.</string>
+    <string name="repeat_title">Repetir si no respondo</string>
+    <string name="repeat_never">No</string>
+    <string name="repeat_every">Cada %1$d min</string>
+    <string name="repeat_every_hour">Cada hora</string>
+    <string name="repeat_times">%1$d veces</string>
+    <string name="repeat_escalate">La última suena también en las horas de silencio</string>
+    <string name="repeat_summary">se repite cada %1$d min, %2$d veces como máximo</string>
+    <string name="hidden_notification">Tienes un aviso. Desbloquea para leerlo.</string>
+</resources>
