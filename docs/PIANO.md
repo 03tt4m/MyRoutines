@@ -201,7 +201,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 ## A carico di Matteo
 
-- Posticipate alla fine dello sviluppo (Matteo, 2026-12-06): prove manuali su dispositivi e installazioni reali ([QA-manuale.md](QA-manuale.md)): sync su due dispositivi, notifiche, Google Calendar reale, timer multi-dispositivo, widget, funzioni Windows, Drive, Cestino, A1-A9, B6.
+- Posticipate alla fine dello sviluppo (Matteo, 2026-12-06): prove manuali su dispositivi e installazioni reali ([QA-manuale.md](QA-manuale.md)): sync su due dispositivi, notifiche, Google Calendar reale, timer multi-dispositivo, widget, funzioni Windows, Drive, Cestino, A1-A9, B6, e le funzioni del 2026-12-07 (QA §21-§26).
 - Rivedere le tre scelte sui dati dell'ADR 0016, approvare la parte IA.
 - Backup su Drive: abilitare la Drive API e lo scope `drive.file`, se non già fatto ([setup-account.md](setup-account.md) §3).
 - Abilitare la Tasks API e aggiungere lo scope ([setup-account.md](setup-account.md) §3); inserire la chiave OpenRouter (parte IA).

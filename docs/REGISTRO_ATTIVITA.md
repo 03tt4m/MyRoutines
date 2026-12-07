@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-07 14:05 (Europe/Rome), Claude:** documenti riallineati a codice e stato: manuale §11, mappa di implementazione, STATO, PIANO. Controlli: `git diff --check` e `desktopTest` di `shared/app`. Non rivisti riga per riga il manuale e le sezioni storiche della QA.
 - **2026-12-07 14:04 (Europe/Rome), Claude:** audio personale e volume del timer ([ADR 0033](adr/0033-audio-del-timer.md)), in Impostazioni > Audio del timer; programmazione degli allarmi Android spostata in `TimerAlarms`. Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §26.
 - **2026-12-07 13:59 (Europe/Rome), Claude:** "Duplica con nuove date" per attività e progetti (S6): nuovo nome e primo giorno, le altre date si spostano; riusa la logica dei modelli senza salvarne uno. Controlli: spotlessApply detekt desktopTest assembleDebug verdi, con test sulle date. Da provare: QA-manuale §25.
 - **2026-12-07 13:54 (Europe/Rome), Claude:** Privacy Center in Impostazioni > Privacy (spec §19): servizi collegati, cosa è salvato, conservazione, scorciatoie a export, cestino, blocco, diagnostica e permessi Android. Nessuna cancellazione nuova: quella dei dati nel cloud è da decidere. Controlli: spotlessApply detekt desktopTest assembleDebug verdi. Da provare: QA-manuale §24.

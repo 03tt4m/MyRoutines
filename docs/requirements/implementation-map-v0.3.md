@@ -1,6 +1,6 @@
 # Mappa di implementazione rispetto alla specifica v0.3
 
-Aggiornata: 2026-12-04 22:16 (Europe/Rome), Claude. Riferimento di codice: `main` a `fa278b7` (database 33, ultima migrazione `32.sqm`), PR fino alla #174. La storia per funzione è in `docs/REGISTRO_ATTIVITA.md`.
+Aggiornata: 2026-12-07 14:05 (Europe/Rome), Claude: lacune e righe superate allineate alle funzioni fino alla #236 (database 44, `43.sqm`). La storia per funzione è in `docs/REGISTRO_ATTIVITA.md`.
 
 ## Come leggere questo documento
 
@@ -23,19 +23,19 @@ La [specifica v0.3](spec_v0.3.md) è la baseline di prodotto. Le regole operativ
 | Layout e aspetto | Implementati su main | PR #123: spaziature che seguono la densità, larghezze condivise, Oggi e editor eventi a due colonne su finestre larghe e scelta del colore principale. Prove manuali ancora da fare (vedi `docs/QA-manuale.md`). |
 | Quick Settings, widget, scorciatoie, tray Windows, accessibilità | Implementati in parte (widget configurabili, scorciatoie create dall'utente e ruoli: [ADR 0028](../adr/0028-widget-scorciatoie-accessibilita.md)) | Step 17–19 e M3 (widget Routine e In arrivo, tray configurabile, mini finestra Oggi, dimensione del testo); restano le voci in PIANO "Più avanti" e prove manuali elencate in `docs/QA-manuale.md`; i gate v0.3 richiedono evidenze sulle piattaforme, non solo il codice. |
 | Google Calendar | Implementato su main (#47, #50, #52, #54, #56, #65, #66, #69, #71, #83, #84, #85), da provare manualmente | Step 22, ADR 0008, DB 20: serie intera per titolo e note (22d), orari (22f), ripetizione (22g), data (22h); lettura incrementale, scrittura per calendari abilitati, privacy, Planner e conflitti. PR #83 aggiunge COUNT e alcune regole mensili ordinali/BYSETPOS, copia manuale di un'occorrenza Google come evento locale indipendente e copia facoltativa delle routine in serie settimanali. PR #84 e #85 aggiungono collegamenti agli eventi dei progetti, regole di copia per categoria/progetto, importazione aggiornabile di un'occorrenza e conferme configurabili dei conflitti. Default prudente come da E2-E3: nessun calendario modificabile finché l'utente non lo abilita. Prove con account reale pendenti. Aggiornamento ad app chiusa su Android (22i, #71). |
-| Integrazioni esterne, automazioni avanzate, viste personalizzate | Parziali o differiti | Backup su Google Drive implementato (ADR 0015, #147). Google Tasks bidirezionale con più liste (ADR 0016, B2): liste legate a progetti o categorie, importazione con conferma, fusione per campo; non provato con un account reale. Automazione del Planner con IA: ADR 0017 accettato come quadro, parte 1 (senza IA) su main (#164), parte 2 non iniziata. Motore generico Trigger→Condizioni→Azioni per le notifiche (spec §13) non presente, rimandato. |
+| Integrazioni esterne, automazioni avanzate, viste personalizzate | Parziali o differiti | Backup su Google Drive implementato (ADR 0015, #147). Google Tasks bidirezionale con più liste (ADR 0016, B2): liste legate a progetti o categorie, importazione con conferma, fusione per campo; non provato con un account reale. Automazione del Planner con IA: ADR 0017 accettato come quadro, parte 1 (senza IA) su main (#164), parte 2 non iniziata. Motore Trigger, Condizioni, Azioni ed escalation dei promemoria su `main` ([ADR 0023](../adr/0023-automazioni-escalation.md)). |
 
 ## Lacune note rispetto alla v0.3
 
-Verificate leggendo il codice il 2026-12-03. Sono lavoro da pianificare, non difetti da correggere in silenzio. Il piano è in `docs/PIANO.md`.
+Verificate leggendo il codice il 2026-12-03 e aggiornate il 2026-12-07 con le funzioni successive. Sono lavoro da pianificare, non difetti da correggere in silenzio. Il piano è in `docs/PIANO.md`.
 
 - §2 Inbox: la conversione verso attività, progetto, evento, routine e obiettivo, con suggerimenti locali di giorno, ora e progetto, è su main (B6, #172 e #173). I tipi idea, nota, link e riferimento (scheda Appunti) e i suggerimenti di priorità, categoria, tag, posto e durata sono su `main` ([ADR 0024](../adr/0024-inbox-appunti-suggerimenti.md)); resta fuori il parsing libero del titolo.
 - §3 Attività: date di inizio e preferita, stime minima e massima, attività opportunistiche e difficoltà ci sono (B5, ADR 0019); data "non prima del", tempo registrato e rimanente sono nell'ADR 0022. Stati personalizzati sostituiti dai campi personalizzati (decisione S14). Cestino, completamento configurabile del padre e conversione tra sottoattività e attività sono su `main`.
 - §5 Registro: quantità, qualità, energia, attribuzione con pesi e import/export CSV e JSON fatti (ADR 0020, B7), non provati a mano. Restano mappatura libera delle colonne all'importazione e gestione configurabile delle sovrapposizioni.
 - §7 Planner: stile e pesi del punteggio sono su `main` (A2). La durata appresa e "proponi ogni mattina" si usano dall'interfaccia (#164); l'IA non c'è (B3 parte 2).
-- §12 Impostazioni: solo italiano; mancano feature flag, export della configurazione, precedenze per modulo/categoria/progetto, controlli della sync per rete.
+- §12 Impostazioni: italiano, inglese e spagnolo (ADR 0032); mancano feature flag, export della configurazione e precedenze per modulo/categoria/progetto.
 - §19 Sicurezza: blocco app con la protezione del dispositivo fatto (ADR 0030, da provare); Privacy Center fatto (da provare), senza cancellazione dei dati nel cloud; cifratura locale scartata per ora da Matteo.
-- §10 e §20: mancano export Excel, PDF e ICS e il ripristino selettivo.
+- §10 e §20: export Excel, PDF e ICS e ripristino selettivo fatti (ADR 0031, da provare).
 - §6 Timer: intervalli, progressivo e profili audio fatti ([ADR 0027](../adr/0027-timer-intervalli-progressivi.md)); audio personale e volume fatti ([ADR 0033](../adr/0033-audio-del-timer.md), da provare); manca il suono ambientale.
 - §8 Calendario: manca la stima punto-punto del tragitto; serve una sorgente di routing esterna non disponibile offline, quindi è una decisione di prodotto prima che di codice (restano buffer tra blocchi, luoghi e spostamenti tipici con durata).
 
