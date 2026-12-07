@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.database.SqlKeyValueStore
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.backup.AutomaticBackups
 import it.matteopinna.myroutines.database.backup.BackupService
+import it.matteopinna.myroutines.database.backup.SelectiveRestore
 import it.matteopinna.myroutines.database.export.ActivityExchange
 import it.matteopinna.myroutines.database.export.CsvExporter
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
@@ -32,7 +33,8 @@ val databaseModule =
         single { TaskSync(get(), get(), get()) }
         single { BackupService(get(), get(), get(), get(), get(), get(), get()) }
         single { AutomaticBackups(get(), get(), get(), get(), get()) }
-        single { CsvExporter(get(), get(), get()) }
+        single { CsvExporter(get(), get(), get(), get()) }
+        single { SelectiveRestore(get(), get(), get(), get(), get(), get(), sharedSettings()) }
         single { ActivityExchange(get(), get(), get(), get()) }
         single { SyncRows(get(), get(), get(), get(), get(), get(), get(), sharedSettings(), reconcilers()) }
         single { Trash(get(), get(), get(), get(), get()) }
