@@ -24,6 +24,8 @@ private const val MINI_TIMER_HEIGHT_DP = 230
 
 private const val MINI_TODAY_HEIGHT_DP = 360
 
+private const val MINI_FULL_HEIGHT_DP = 640
+
 /** The small floating window for quick capture, the timer and today's tasks. */
 @Composable
 internal fun ApplicationScope.MiniWindow(
@@ -67,4 +69,5 @@ private val MiniMode.height: Int
             MiniMode.CAPTURE -> MINI_CAPTURE_HEIGHT_DP
             MiniMode.TIMER -> MINI_TIMER_HEIGHT_DP
             MiniMode.TODAY -> MINI_TODAY_HEIGHT_DP
+            MiniMode.FULL -> MINI_FULL_HEIGHT_DP
         }

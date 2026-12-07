@@ -17,6 +17,7 @@ import it.matteopinna.myroutines.app.resources.tray_capture
 import it.matteopinna.myroutines.app.resources.tray_focus
 import it.matteopinna.myroutines.app.resources.tray_menu
 import it.matteopinna.myroutines.app.resources.tray_menu_hint
+import it.matteopinna.myroutines.app.resources.tray_mini_full
 import it.matteopinna.myroutines.app.resources.tray_mini_today
 import it.matteopinna.myroutines.app.resources.tray_planner
 import it.matteopinna.myroutines.app.resources.tray_timer
@@ -34,6 +35,7 @@ internal val TrayMenuItem.label: StringResource
             TrayMenuItem.TODAY -> Res.string.tray_today
             TrayMenuItem.PLANNER -> Res.string.tray_planner
             TrayMenuItem.MINI_TODAY -> Res.string.tray_mini_today
+            TrayMenuItem.MINI_FULL -> Res.string.tray_mini_full
         }
 
 /** Which entries the tray menu has. */

@@ -145,6 +145,7 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="tray_today">Oggi</string>
     <string name="tray_planner">Planner</string>
     <string name="tray_mini_today">Mini finestra: Oggi</string>
+    <string name="tray_mini_full">Mini finestra: completa</string>
     <string name="mini_today_title">Oggi</string>
     <string name="mini_today_empty">Niente da fare per oggi.</string>
     <string name="mini_today_failed">Non si può completare da qui: apri MyRoutines.</string>

@@ -610,17 +610,17 @@ Scorciatoie dall'icona dell'app (tocco prolungato):
 
 Scorciatoie tue sulla schermata Home: Impostazioni > Scorciatoie > Nuova scorciatoia (oppure dall'elenco di widget e scorciatoie del telefono). Scegli cosa fa (avviare un preset, un countdown da 5 a 60 minuti, il cronometro, annotare, aprire Attività, Routine o Calendario), dalle un nome e premi Aggiungi. Per toglierla la elimini dalla Home.
 
-Condividere verso l'Inbox: da un'altra app, Condividi e scegli Annota in MyRoutines. Il testo o il link finisce nell'Inbox, con l'oggetto prima del link.
+Condividere verso l'Inbox: da un'altra app, Condividi e scegli Annota in MyRoutines. Il testo o il link finisce nell'Inbox, con l'oggetto prima del link. Anche un file di testo (per esempio .txt o .csv) si può condividere: nell'Inbox entrano il nome e il testo, fino a 2000 caratteri. Foto, PDF e altri file non si possono ancora mettere nell'Inbox.
 
 ## 8. Windows: tray, scorciatoie e mini finestra
 
 Funzioni solo Windows. Le opzioni si impostano in Impostazioni > Windows.
 
-- Tray: l'icona nell'area di notifica. Il menu ha Apri MyRoutines, Annota al volo, Avvia cronometro (a timer attivo: pausa, ripresa, pausa Pomodoro e Ferma), Focus, Oggi, Planner, Mini finestra: Oggi ed Esci. In Impostazioni > Windows > Voci del menu nella tray (tra le opzioni avanzate) scegli quali tenere; Apri ed Esci ci sono sempre. Con l'icona nel tray, il timer e le scorciatoie restano attivi anche con la finestra chiusa.
+- Tray: l'icona nell'area di notifica. Il menu ha Apri MyRoutines, Annota al volo, Avvia cronometro (a timer attivo: pausa, ripresa, pausa Pomodoro e Ferma), Focus, Oggi, Planner, Mini finestra: Oggi, Mini finestra: completa ed Esci. In Impostazioni > Windows > Voci del menu nella tray (tra le opzioni avanzate) scegli quali tenere; Apri ed Esci ci sono sempre. Con l'icona nel tray, il timer e le scorciatoie restano attivi anche con la finestra chiusa.
 - Chiusura: Impostazioni > Windows > Pulsante di chiusura. Con Resta nel tray la X nasconde l'app e una notifica ricorda che resta nel tray; per chiuderla davvero usa Esci dal menu del tray.
 - Avvio con Windows: Impostazioni > Windows > Avvio con Windows.
 - Una sola istanza: se l'app è già aperta, un secondo avvio non apre una copia ma riporta in primo piano la finestra esistente, anche se era minimizzata o nascosta nel tray.
-- Mini finestra: una finestrella sempre sopra le altre per annotare, usare il timer o spuntare le attività di oggi (dal menu nella tray), senza portare in primo piano l'app.
+- Mini finestra: una finestrella sempre sopra le altre per annotare, usare il timer o spuntare le attività di oggi (dal menu nella tray), senza portare in primo piano l'app. Mini finestra: completa mette insieme annotazione, timer e attività di oggi, e dopo un'annotazione resta aperta. Se avevi già scelto le voci della tray, la nuova voce va accesa in Impostazioni > Windows > Voci del menu nella tray.
 - Sincronizzazione rapida: nella barra laterale c'è il pulsante Sincronizza. Parte subito una sincronizzazione e il pulsante dice com'è finita (tutto sincronizzato, senza rete, quota del giorno esaurita, sessione scaduta, cloud non raggiungibile, errore). Per i dettagli resta Impostazioni > Account e sincronizzazione.
 - Scorciatoie globali di serie (si cambiano in Impostazioni > Windows > Scorciatoie globali):
 

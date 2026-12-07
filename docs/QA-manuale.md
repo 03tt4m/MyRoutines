@@ -377,6 +377,7 @@ Prima: abilita la Tasks API e aggiungi lo scope (setup-account §3).
 - [ ] Riquadro Sincronizza: senza account è disattivato e mostra "Non collegato"; con account collegato un tocco avvia la sync e il sottotitolo mostra l'esito (In corso, Tutto aggiornato, Offline, Errore).
 - [ ] Riquadro Attività: un tocco apre la sezione Attività.
 - [ ] Scorciatoie dall'icona: Annota, Cronometro, un Focus per preset (anche su build debug).
+- [ ] Condividi un file .txt e un .csv da Drive e da un gestore file: nell'Inbox nome e testo; un file lunghissimo si taglia; un file di testo non UTF-8 dà "Non riesco a leggere questo file come testo"; condividere testo e link funziona come prima.
 - [ ] Condividi testo/link da un'altra app → Inbox (oggetto prima del link).
 
 ## 13. Windows: tray, scorciatoie, mini finestra (step 18)
@@ -386,6 +387,7 @@ Mai provato su Windows reale.
 - [ ] Tray: menu Apri / Annota al volo / Esci.
 - [ ] Chiusura: Resta nel tray (X nasconde, notifica) e Chiudi l'app.
 - [ ] Avvio con Windows: Non avviare, Solo nel tray, Finestra aperta (riavvia il PC per provare).
+- [ ] W: Mini finestra: completa dal menu nella tray: si annota (il campo si svuota e la finestra resta), si usa il timer, si spunta un'attività; con testo ingrandito l'elenco resta raggiungibile; clic fuori ed Esc la chiudono.
 - [ ] Scorciatoie globali di serie (Ctrl+Alt+Spazio/T/F/D/P/K); conflitto con altro programma segnalato; Scorciatoie predefinite.
 - [ ] Mini finestra: annota e timer, sempre sopra le altre.
 - [ ] Tray: a timer fermo Avvia cronometro; a timer attivo i comandi; Focus, Oggi, Planner; Mini finestra: Oggi con spunta; togli e rimetti voci in Impostazioni > Windows.

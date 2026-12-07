@@ -29,7 +29,9 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | # | Funzione | Stato |
 |---|---|---|
 | 9 | Timer a intervalli e progressivi, profili audio ([ADR 0027](adr/0027-timer-intervalli-progressivi.md)) | [x] (2026-12-07, Claude, #227) |
-| 10 | Widget configurabili, scorciatoie Android personalizzate e resto dell'accessibilità ([ADR 0028](adr/0028-widget-scorciatoie-accessibilita.md)) | [x] (2026-12-07, Claude, branch `claude/project-thread-6vkeyz`), in attesa del merge |
+| 10 | Widget configurabili, scorciatoie Android personalizzate e resto dell'accessibilità ([ADR 0028](adr/0028-widget-scorciatoie-accessibilita.md)) | [x] (2026-12-07, Claude, #228) |
+| 11 | Mini finestra Windows completa e file di testo verso l'Inbox | [x] (2026-12-07, Claude, branch `claude/project-thread-6vkeyz`), in attesa del merge |
+| 12 | File non di testo verso l'Inbox ([ADR 0029](adr/0029-file-allegati-inbox.md), proposto) | [ ] serve la scelta di Matteo |
 
 **In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. P3, P5 e lo smaltimento della baseline detekt (R8) sono completi (2026-12-06).
 
@@ -174,7 +176,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 ## Più avanti
 
-- Spec §22, §23 e accessibilità, rimasto dopo la funzione 10: preset "completo" della mini finestra, condivisione di file verso l'Inbox, prove con TalkBack e Narrator (ordine del focus compreso) e quello che ne esce.
+- Spec §22, §23 e accessibilità: prove con TalkBack e Narrator (ordine del focus compreso) e quello che ne esce.
 - Decisioni di Matteo del 2026-12-01: PIN o biometria (S11, poi Privacy Center e cifratura con ADR), Duplica con nuove date per i modelli (S6), export selettivi ICS, Excel e PDF e ripristino selettivo (S13), altre lingue (S7), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
 - Spec §6: audio personale importato, volume proprio del timer e suono ambientale. Spec §12: feature flag, export della configurazione, precedenze per modulo; gamification.
 - Spec §8: tragitto punto-punto, decisione di prodotto aperta (richiede una fonte di routing esterna non disponibile offline).

@@ -1,3 +1,4 @@
 package it.matteopinna.myroutines.app.windows
 
-enum class MiniMode { CAPTURE, TIMER, TODAY }
+/** What the small floating window shows; [FULL] is capture, timer and today together (spec §22). */
+enum class MiniMode { CAPTURE, TIMER, TODAY, FULL }

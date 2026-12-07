@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -26,7 +27,17 @@ import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCapture
 import it.matteopinna.myroutines.feature.timer.presentation.MiniTimer
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Content of the small floating window: quick capture, the timer or today's tasks. Esc closes it. */
+/** Capture, timer and today in one window; saving a note keeps the window open. */
+@Composable
+private fun MiniFull() {
+    QuickCapturePanel(onDone = {})
+    HorizontalDivider(Modifier.padding(vertical = 12.dp))
+    MiniTimer()
+    HorizontalDivider(Modifier.padding(vertical = 12.dp))
+    MiniToday()
+}
+
+/** Content of the small floating window: quick capture, the timer, today's tasks or all three. Esc closes it. */
 @Composable
 fun MiniWindowContent(mode: MiniMode, onClose: () -> Unit) {
     val settings by koinViewModel<AppViewModel>().settings.collectAsStateWithLifecycle()
@@ -54,19 +65,15 @@ fun MiniWindowContent(mode: MiniMode, onClose: () -> Unit) {
             val scroll = rememberScrollState()
             Column(
                 Modifier.padding(16.dp).then(
-                    if (mode ==
-                        MiniMode.TODAY
-                    ) {
-                        Modifier
-                    } else {
-                        Modifier.verticalScroll(scroll)
-                    },
+                    // The task list scrolls by itself, so the column around it must not.
+                    if (mode == MiniMode.TODAY || mode == MiniMode.FULL) Modifier else Modifier.verticalScroll(scroll),
                 ),
             ) {
                 when (mode) {
                     MiniMode.CAPTURE -> QuickCapturePanel(onDone = onClose)
                     MiniMode.TIMER -> MiniTimer()
                     MiniMode.TODAY -> MiniToday()
+                    MiniMode.FULL -> MiniFull()
                 }
             }
         }

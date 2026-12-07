@@ -35,4 +35,27 @@ class SharedContentTest {
     fun `very long text is cut`() {
         assertEquals(2000, sharedCaptureText(null, "a".repeat(5000))?.length)
     }
+
+    @Test
+    fun aTextFileBecomesItsNameAndItsText() {
+        assertEquals("spesa.txt\nlatte\nuova", sharedFileCapture("spesa.txt", "latte\nuova".encodeToByteArray()))
+        assertEquals("ciao", sharedFileCapture(null, "\uFEFFciao".encodeToByteArray()))
+    }
+
+    @Test
+    fun anEmptyOrBinaryFileIsNotCaptured() {
+        assertNull(sharedFileCapture("vuoto.txt", ByteArray(0)))
+        assertNull(sharedFileCapture("spazi.txt", "   \n ".encodeToByteArray()))
+        assertNull(sharedFileCapture("foto.jpg", byteArrayOf(-1, -40, -1, -32)))
+        assertNull(sharedFileCapture("zeri.bin", ByteArray(16)))
+    }
+
+    @Test
+    fun aLongFileCutInsideACharacterKeepsWhatCameBefore() {
+        // Two bytes per letter after one single-byte one: the last letter read is cut in half.
+        val bytes = ("a" + "\u00e8".repeat(SHARED_FILE_BYTES)).encodeToByteArray().copyOf(SHARED_FILE_BYTES)
+        val capture = sharedFileCapture(null, bytes)!!
+        assertEquals(2000, capture.length)
+        assertEquals('a', capture.first())
+    }
 }

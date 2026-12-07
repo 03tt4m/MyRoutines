@@ -1,0 +1,2 @@
+- Su Windows il menu nella tray ha la Mini finestra: completa, con annotazione, timer e attività di oggi insieme.
+- Su Android puoi condividere un file di testo verso l'Inbox: entrano il nome e il testo.
