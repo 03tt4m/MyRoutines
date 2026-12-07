@@ -1,6 +1,6 @@
 # ADR 0029: File non di testo condivisi verso l'Inbox
 
-Stato: proposto (2026-12-07). Nessun codice finché Matteo non sceglie.
+Stato: accettato (2026-12-07): Matteo ha scelto la strada A, Google Drive con una cartella dedicata ("Assolutamente Google Drive. Magari una cartella dedicata").
 
 ## Contesto
 
@@ -27,6 +27,19 @@ L'app accetta solo testo, link e file di testo.
 - A favore: nessun lavoro e nessun dato in più. È quello che c'è dopo questa PR.
 - Contro: una foto o un PDF non si possono mettere nell'Inbox.
 
-## Proposta
+## Decisione
 
-A, se i file servono davvero nell'uso quotidiano; altrimenti C.
+A.
+
+## Come è fatta
+
+- Cartella "MyRoutines Inbox" nel Drive dell'utente, separata da quella dei backup. Stesso accesso del backup (`drive.file`): si collega da Impostazioni > Backup, nessuno scope nuovo.
+- La voce dell'Inbox nasce subito, con il nome del file e "In attesa di caricamento"; il file si copia nella memoria privata dell'app (`inbox-uploads`, fuori da sync e backup).
+- La coda (`InboxUploads`) carica, scrive nell'Inbox nome e collegamento e cancella la copia. Parte alla condivisione, all'avvio, quando si collega Drive e con WorkManager quando torna la rete. Se la voce è stata cambiata o usata nel frattempo, il collegamento entra come voce nuova.
+- Caricamento "resumable" in due richieste; l'indirizzo di caricamento è accettato solo se è di Google. Limite 25 MB.
+- I file di testo restano come prima: il testo entra nell'Inbox e non va su Drive.
+- Si accettano solo indirizzi `content:` di altre app.
+
+## Limiti
+
+Solo Android. Su due telefoni ogni file parte da quello che lo ha condiviso. Se l'app viene disinstallata prima del caricamento la copia si perde, e resta la voce "In attesa". Il caricamento può usare la rete mobile.

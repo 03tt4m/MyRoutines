@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.feature.tasks.domain.InboxItem
 import it.matteopinna.myroutines.feature.tasks.domain.InboxRepository
 import it.matteopinna.myroutines.feature.tasks.domain.InboxSource
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
@@ -92,7 +93,7 @@ class QuickActions(
             timer.start(TimerRequest(TimerKind.COUNTDOWN, title = "", taskId = null, target = minutes.minutes))
         }
 
-    suspend fun capture(text: String, source: InboxSource = InboxSource.QUICK_CAPTURE): Outcome<*> =
+    suspend fun capture(text: String, source: InboxSource = InboxSource.QUICK_CAPTURE): Outcome<InboxItem> =
         inbox.capture(
             text,
             source,

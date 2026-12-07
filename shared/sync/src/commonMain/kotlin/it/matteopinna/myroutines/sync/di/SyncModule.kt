@@ -14,6 +14,8 @@ import it.matteopinna.myroutines.sync.calendar.GoogleCopyOverview
 import it.matteopinna.myroutines.sync.calendar.GoogleEventImportSync
 import it.matteopinna.myroutines.sync.config.SyncConfig
 import it.matteopinna.myroutines.sync.drive.DriveBackups
+import it.matteopinna.myroutines.sync.drive.DriveFileStore
+import it.matteopinna.myroutines.sync.drive.DriveUploads
 import it.matteopinna.myroutines.sync.drive.GoogleDriveApi
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.engine.SyncEngine
@@ -31,6 +33,7 @@ import it.matteopinna.myroutines.sync.remote.createRealtimeHttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
@@ -97,6 +100,10 @@ val syncModule =
             DriveBackups(get(), get(), { backups.exportJson() }, get(), { identity.deviceId() }, get(), get(), get())
         }
         viewModelOf(::DriveBackupViewModel)
+        single<DriveUploads> {
+            val backups = get<DriveBackups>()
+            DriveFileStore(get(), get(), get(), get()) { backups.observe().first().connected }
+        }
     }
 
 private const val REALTIME_HTTP = "realtimeHttp"

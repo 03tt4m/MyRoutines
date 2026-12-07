@@ -1,4 +1,4 @@
-| `https://www.googleapis.com/auth/drive.file` | backup su Google Drive: solo i file creati dall'app (ADR 0015); non è uno scope "sensitive" |
+| `https://www.googleapis.com/auth/drive.file` | backup su Google Drive e file condivisi verso l'Inbox: solo i file creati dall'app (ADR 0015 e 0029); non è uno scope "sensitive" |
 # Setup degli account (Matteo)
 
 Attività manuali di Matteo: predisporre il Realtime Database per i segnali sync, creare i client OAuth (Google Calendar) e conservare/configurare la chiave di firma per i rilasci. Il progetto resta sul piano Firebase Spark: niente carta, mai Blaze.

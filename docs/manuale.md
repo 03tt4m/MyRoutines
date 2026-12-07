@@ -610,7 +610,7 @@ Scorciatoie dall'icona dell'app (tocco prolungato):
 
 Scorciatoie tue sulla schermata Home: Impostazioni > Scorciatoie > Nuova scorciatoia (oppure dall'elenco di widget e scorciatoie del telefono). Scegli cosa fa (avviare un preset, un countdown da 5 a 60 minuti, il cronometro, annotare, aprire Attività, Routine o Calendario), dalle un nome e premi Aggiungi. Per toglierla la elimini dalla Home.
 
-Condividere verso l'Inbox: da un'altra app, Condividi e scegli Annota in MyRoutines. Il testo o il link finisce nell'Inbox, con l'oggetto prima del link. Anche un file di testo (per esempio .txt o .csv) si può condividere: nell'Inbox entrano il nome e il testo, fino a 2000 caratteri. Foto, PDF e altri file non si possono ancora mettere nell'Inbox.
+Condividere verso l'Inbox: da un'altra app, Condividi e scegli Annota in MyRoutines. Il testo o il link finisce nell'Inbox, con l'oggetto prima del link. Anche un file di testo (per esempio .txt o .csv) si può condividere: nell'Inbox entrano il nome e il testo, fino a 2000 caratteri. Foto, PDF e gli altri file (fino a 25 MB) vengono caricati sul tuo Google Drive, nella cartella MyRoutines Inbox: nell'Inbox compare subito il nome del file e, a caricamento finito, il collegamento (per aprirlo, Tieni come e poi Link). Serve Drive collegato da Impostazioni > Backup; senza rete il file aspetta sul telefono e parte da solo. Le didascalie mandate insieme al file diventano una voce a parte.
 
 ## 8. Windows: tray, scorciatoie e mini finestra
 

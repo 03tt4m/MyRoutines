@@ -30,8 +30,8 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 |---|---|---|
 | 9 | Timer a intervalli e progressivi, profili audio ([ADR 0027](adr/0027-timer-intervalli-progressivi.md)) | [x] (2026-12-07, Claude, #227) |
 | 10 | Widget configurabili, scorciatoie Android personalizzate e resto dell'accessibilità ([ADR 0028](adr/0028-widget-scorciatoie-accessibilita.md)) | [x] (2026-12-07, Claude, #228) |
-| 11 | Mini finestra Windows completa e file di testo verso l'Inbox | [x] (2026-12-07, Claude, branch `claude/project-thread-6vkeyz`), in attesa del merge |
-| 12 | File non di testo verso l'Inbox ([ADR 0029](adr/0029-file-allegati-inbox.md), proposto) | [ ] serve la scelta di Matteo |
+| 11 | Mini finestra Windows completa e file di testo verso l'Inbox | [x] (2026-12-07, Claude, #229) |
+| 12 | File non di testo verso l'Inbox, su Google Drive ([ADR 0029](adr/0029-file-allegati-inbox.md)) | [x] (2026-12-07, Claude, branch `claude/project-thread-6vkeyz`), in attesa del merge |
 
 **In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. P3, P5 e lo smaltimento della baseline detekt (R8) sono completi (2026-12-06).
 

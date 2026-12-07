@@ -38,7 +38,7 @@
             android:theme="@style/Theme.MyRoutines.Dialog"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
-        <!-- Text, links and text files shared from other apps go to the Inbox. -->
+        <!-- What other apps share goes to the Inbox; files that are not text are uploaded to Drive. -->
         <activity
             android:name=".quick.ShareActivity"
             android:excludeFromRecents="true"
@@ -48,7 +48,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/*" />
+                <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
 

@@ -14,15 +14,21 @@ import it.matteopinna.myroutines.notifications.engine.ReminderSupervisor
 import it.matteopinna.myroutines.notifications.platform.AndroidNotificationsConfig
 import it.matteopinna.myroutines.notifications.platform.androidNotificationsModule
 import it.matteopinna.myroutines.sync.background.CalendarScheduler
+import it.matteopinna.myroutines.sync.background.InboxUploadWorker
 import it.matteopinna.myroutines.sync.background.SyncScheduler
 import it.matteopinna.myroutines.sync.background.TasksScheduler
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.di.androidSyncModule
+import it.matteopinna.myroutines.sync.drive.DriveBackups
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
 import it.matteopinna.myroutines.sync.tasks.TasksCoordinator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -58,5 +64,15 @@ class MyRoutinesApplication : Application() {
         // Widgets and dynamic shortcuts follow the database for as long as the process lives.
         koin.get<WidgetRefresher>().follow()
         koin.get<FocusShortcuts>().follow(appScope)
+        // Files shared to the Inbox that still wait for Drive: at every start and as soon as Drive is connected.
+        val drive = koin.get<DriveBackups>()
+        appScope.launch {
+            drive
+                .observe()
+                .map { it.connected }
+                .distinctUntilChanged()
+                .filter { it }
+                .collect { InboxUploadWorker.schedule(this@MyRoutinesApplication) }
+        }
     }
 }

@@ -377,6 +377,7 @@ Prima: abilita la Tasks API e aggiungi lo scope (setup-account §3).
 - [ ] Riquadro Sincronizza: senza account è disattivato e mostra "Non collegato"; con account collegato un tocco avvia la sync e il sottotitolo mostra l'esito (In corso, Tutto aggiornato, Offline, Errore).
 - [ ] Riquadro Attività: un tocco apre la sezione Attività.
 - [ ] Scorciatoie dall'icona: Annota, Cronometro, un Focus per preset (anche su build debug).
+- [ ] File su Drive (ADR 0029): con Drive collegato condividi una foto e un PDF: compaiono "In attesa", poi nome e collegamento; il file è in MyRoutines Inbox e si apre. In modalità aereo il file aspetta e parte tornando la rete, anche ad app chiusa. Senza Drive collegato compare l'avviso e il file parte dopo il collegamento. Oltre 25 MB dà l'avviso. Una voce modificata prima del caricamento non viene sovrascritta.
 - [ ] Condividi un file .txt e un .csv da Drive e da un gestore file: nell'Inbox nome e testo; un file lunghissimo si taglia; un file di testo non UTF-8 dà "Non riesco a leggere questo file come testo"; condividere testo e link funziona come prima.
 - [ ] Condividi testo/link da un'altra app → Inbox (oggetto prima del link).
 
