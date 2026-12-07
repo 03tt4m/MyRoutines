@@ -1,1 +1,0 @@
-- Google Tasks, nei due versi (Impostazioni > Google Tasks): le attività senza durata delle liste scelte vanno su Google con titolo, note e scadenza; i task di Google si importano, con conferma; completamenti ed eliminazioni passano nei due versi.

@@ -1,1 +1,0 @@
-- Corretti i tre test del calendario (`CalendarCoordinatorTest`, `GoogleCalendarSyncTest`, `GoogleCopierTest`) che non compilavano dopo l'aggiunta dei parametri `presence`, `place_id`, `next_place_id` e `auth`.

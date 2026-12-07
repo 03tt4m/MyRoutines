@@ -1,1 +1,0 @@
-- In Impostazioni > Google Calendar i conflitti degli eventi importati si vedono anche quando non ci sono altri conflitti, e non si ripetono più sotto ciascuno di essi.

@@ -1,1 +1,0 @@
-- La sincronizzazione di Google Calendar non reagisce più ai segnali del dispositivo stesso: meno passate inutili.

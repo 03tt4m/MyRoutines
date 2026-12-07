@@ -1,2 +1,0 @@
-- Impostazioni > Funzioni: spegni le aree che non usi, esporta e importa le impostazioni, attiva punti e livelli (spenti all'inizio).
-- Un progetto può avere la sua scelta sulle sotto-attività quando completi un'attività.

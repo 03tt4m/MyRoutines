@@ -1,1 +1,0 @@
-- Dal menu di un'attività puoi trasformare una sotto-attività in attività indipendente o spostare un'attività sotto un'altra, mantenendo checklist, storico e tempo nel Registro.

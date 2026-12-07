@@ -1,2 +1,0 @@
-- Nell'editor di un'attività, con almeno due voci completate nel Registro per la stessa attività o per lo stesso titolo, compare "Di solito ci metti N min" con il pulsante Usa.
-- In Impostazioni > Planner puoi attivare "Proponi il piano ogni mattina": una volta al giorno il Planner ti mostra il piano di oggi, da applicare o rimandare. Nel calendario non entra niente senza conferma.

@@ -590,3 +590,10 @@ Mai provato su Windows reale.
 - [ ] Dai a una categoria "completa le sotto-attività" e al progetto "chiedi": vince il progetto; togliendo la scelta del progetto vale la categoria.
 - [ ] Dopo qualche giorno di blocchi del Planner in Manuale compare il suggerimento; Sì passa ad Assistito, No non lo ripropone.
 - [ ] Il suggerimento di nascondere un'area la toglie dal menu e si riaccende da Funzioni.
+
+## 44. Aggiornamento alla 0.9.0 alpha e casi non coperti sopra
+
+- [ ] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.2.0-alpha.2: dati, impostazioni e promemoria restano (il database passa alla versione 48).
+- [ ] La versione mostrata in Impostazioni > Informazioni è 0.9.0-alpha.1.
+- [ ] A: crea una scorciatoia personalizzata (ADR 0028), mettila sulla schermata Home e aprila ad app chiusa.
+- [ ] Due dispositivi, uno ancora sulla 0.2.0-alpha.2: modifica la stessa attività prima sul nuovo e poi sul vecchio; i campi nuovi restano (ADR 0021). Poi aggiorna anche il secondo.

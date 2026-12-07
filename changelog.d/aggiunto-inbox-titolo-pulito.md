@@ -1,1 +1,0 @@
-- Inbox: applicando una proposta, data, durata, urgenza, luogo e tag diventano campi ed escono dal titolo.

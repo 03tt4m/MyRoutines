@@ -1,1 +1,0 @@
-- Su Android puoi condividere foto, PDF e altri file verso l'Inbox: vanno sul tuo Google Drive, nella cartella MyRoutines Inbox, e nell'Inbox resta il collegamento.

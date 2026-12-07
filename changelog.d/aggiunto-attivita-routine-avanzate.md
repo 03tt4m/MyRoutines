@@ -1,3 +1,0 @@
-- Attività: giorno "Non prima del", che il Planner rispetta. L'editor mostra il tempo già registrato e quello rimanente, che puoi anche scrivere a mano; Planner e panoramica dei progetti usano il rimanente.
-- Routine: passi condizionali, richiesti solo quando valgono le condizioni scelte (tipo di giornata, energia, orario, luogo, evento, un'altra routine completata).
-- Routine: copie collegate, che seguono i passi della routine di origine chiedendo prima oppure da sole. Aggiorna tutti i dispositivi e sincronizza prima di usare queste novità.

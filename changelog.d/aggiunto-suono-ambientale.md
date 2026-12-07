@@ -1,1 +1,0 @@
-- Mentre il timer è in corso puoi ascoltare rumore bianco, rumore marrone o pioggia, con il suo volume.
