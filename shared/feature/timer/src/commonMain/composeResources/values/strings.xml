@@ -189,5 +189,6 @@
     <string name="channel_alerts_strong">Avvisi del timer, decisi</string>
     <string name="channel_alerts_vibration">Avvisi del timer, solo vibrazione</string>
     <string name="channel_alerts_silent">Avvisi del timer, silenziosi</string>
+    <string name="hidden_timer_alert">Un timer ti sta avvisando. Sblocca per leggere.</string>
 </resources>
 

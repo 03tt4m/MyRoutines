@@ -21,6 +21,8 @@ import it.matteopinna.myroutines.android.quick.QuickIntents
 import it.matteopinna.myroutines.android.shortcut.ShortcutBuilderActivity
 import it.matteopinna.myroutines.app.App
 import it.matteopinna.myroutines.app.AppInfo
+import it.matteopinna.myroutines.core.lock.AppLockController
+import it.matteopinna.myroutines.core.lock.AppLockRepository
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.platform.TimerSurface
@@ -38,6 +40,8 @@ import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
 
 class MainActivity : ComponentActivity() {
+    private val lock by lazy { KoinPlatform.getKoin().get<AppLockController>() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -45,6 +49,8 @@ class MainActivity : ComponentActivity() {
         val fileTransfer = AndroidFileTransfer(this)
         openTappedNotification(intent)
         openRequestedSection(intent)
+        hidePreviewWhenLocked()
+        val authenticator = AndroidDeviceAuthenticator(this)
         setContent {
             NotificationPermission()
             App(
@@ -52,7 +58,28 @@ class MainActivity : ComponentActivity() {
                 appInfo = AppInfo(versionName),
                 fileTransfer = fileTransfer,
                 homeShortcuts = { startActivity(Intent(this, ShortcutBuilderActivity::class.java)) },
+                authenticator = authenticator,
             )
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        lock.returned()
+    }
+
+    override fun onStop() {
+        // A rotation is not leaving the app.
+        if (!isChangingConfigurations) lock.left()
+        super.onStop()
+    }
+
+    /** With the lock on, the list of recent apps does not show a picture of the screen. */
+    private fun hidePreviewWhenLocked() {
+        lifecycleScope.launch {
+            KoinPlatform.getKoin().get<AppLockRepository>().observe().collect {
+                setRecentsScreenshotEnabled(!it.enabled)
+            }
         }
     }
 

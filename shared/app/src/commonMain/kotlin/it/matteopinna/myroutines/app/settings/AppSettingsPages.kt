@@ -6,6 +6,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.app.AppInfo
+import it.matteopinna.myroutines.app.lock.LocalDeviceAuthenticator
+import it.matteopinna.myroutines.app.lock.SecuritySettingsPage
 import it.matteopinna.myroutines.app.platform.LocalHomeShortcuts
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.backup_title
@@ -64,6 +66,7 @@ internal fun appSettingsPages(appInfo: AppInfo, settings: AppSettings, actions: 
         HomeSettingsPage(settings, actions),
         WindowsSettingsPage(windows),
         ShortcutsSettingsPage(LocalHomeShortcuts.current),
+        SecuritySettingsPage(LocalDeviceAuthenticator.current != null),
         SingleItemSettingsPage(
             SettingsSection.BACKUP,
             "backup",

@@ -10,6 +10,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import it.matteopinna.myroutines.core.lock.LockScreenPrivacy
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
 import it.matteopinna.myroutines.notifications.domain.NotificationEntry
 import it.matteopinna.myroutines.notifications.domain.NotificationKind
@@ -37,6 +38,7 @@ class AndroidNotificationPoster(
     private val context: Context,
     private val config: AndroidNotificationsConfig,
     private val settings: ReminderSettings,
+    private val privacy: LockScreenPrivacy,
 ) : NotificationPoster {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val alarms = context.getSystemService(AlarmManager::class.java)
@@ -86,6 +88,7 @@ class AndroidNotificationPoster(
                 .setAutoCancel(true)
                 .setContentIntent(openIntent(entry.id))
                 .setDeleteIntent(actionIntent(ReminderActionReceiver.READ, entry.id))
+        if (privacy.hideContent()) builder.hideOnLockScreen(context, channel, config.smallIcon)
         if (entry.canComplete) {
             builder.addAction(action(ReminderActionReceiver.COMPLETE, entry.id, getString(Res.string.action_complete)))
         }

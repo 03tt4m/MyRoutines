@@ -82,5 +82,6 @@
     <string name="repeat_times">%1$d volte</string>
     <string name="repeat_escalate">L\'ultima suona anche nelle ore di silenzio</string>
     <string name="repeat_summary">si ripete ogni %1$d min, %2$d volte al massimo</string>
+    <string name="hidden_notification">Hai un avviso. Sblocca per leggerlo.</string>
 </resources>
 

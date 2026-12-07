@@ -1,13 +1,19 @@
 package it.matteopinna.myroutines.notifications.platform
 
+import it.matteopinna.myroutines.core.lock.LockScreenPrivacy
 import it.matteopinna.myroutines.notifications.domain.NotificationEntry
 import it.matteopinna.myroutines.notifications.engine.NotificationPoster
+import it.matteopinna.myroutines.notifications.resources.Res
+import it.matteopinna.myroutines.notifications.resources.hidden_notification
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Instant
+
+private const val APP_NAME = "MyRoutines"
 
 data class DesktopToast(
     val title: String,
@@ -19,7 +25,9 @@ data class DesktopToast(
  * replaces an alarm. Silent reminders go only to the center. Toasts have no buttons: actions are in
  * the center.
  */
-class DesktopNotificationPoster : NotificationPoster {
+class DesktopNotificationPoster(
+    private val privacy: LockScreenPrivacy,
+) : NotificationPoster {
     private val toastEvents =
         MutableSharedFlow<DesktopToast>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val toasts: SharedFlow<DesktopToast> = toastEvents
@@ -29,7 +37,9 @@ class DesktopNotificationPoster : NotificationPoster {
         if (loud.isEmpty()) return
         // Several at once (the PC woke up): one toast says how many, so the tray is not flooded.
         val toast =
-            if (loud.size == 1) {
+            if (privacy.hideContent()) {
+                DesktopToast(APP_NAME, getString(Res.string.hidden_notification))
+            } else if (loud.size == 1) {
                 DesktopToast(loud[0].title, loud[0].body)
             } else {
                 DesktopToast("${loud.size} promemoria", loud.joinToString(", ") { it.title })

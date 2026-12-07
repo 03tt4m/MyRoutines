@@ -236,4 +236,17 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="ledger_problem_duration">durata o pausa non valide</string>
     <string name="ledger_problem_outcome">esito sconosciuto</string>
     <string name="ledger_problem_details">quantità, qualità o energia non valide</string>
+    <string name="settings_security">Sicurezza</string>
+    <string name="settings_group_security">Blocco dell\'app su questo dispositivo</string>
+    <string name="settings_security_keywords">blocco impronta volto windows hello pin password privacy</string>
+    <string name="lock_setting">Blocca MyRoutines</string>
+    <string name="lock_setting_hint">Per entrare serve il blocco del dispositivo: impronta, volto o codice sul telefono, Windows Hello sul PC. Gli avvisi non mostrano il contenuto a schermo bloccato.</string>
+    <string name="lock_delay">Blocca di nuovo se resti fuori dall\'app per</string>
+    <string name="lock_delay_minutes">%1$d min</string>
+    <string name="lock_title">MyRoutines è bloccata</string>
+    <string name="lock_unlock">Sblocca</string>
+    <string name="lock_reason">Sblocca MyRoutines</string>
+    <string name="lock_reason_change">Conferma per cambiare il blocco di MyRoutines</string>
+    <string name="lock_failed">Non è stato possibile verificare chi sei. Riprova.</string>
+    <string name="lock_no_protection">Questo dispositivo non ha un blocco. Impostalo nelle impostazioni di sistema (blocco schermo o Windows Hello).</string>
 </resources>
