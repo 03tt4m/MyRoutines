@@ -1,6 +1,6 @@
 # ADR 0039: Aree disattivabili, file delle impostazioni, precedenze e punti
 
-Stato: proposto (2026-12-07, Claude). Diventa accettato con l'ok di Matteo al merge della PR.
+Stato: accettato (2026-12-07, unito su `main` da Matteo); proposto (2026-12-07, Claude). Diventa accettato con l'ok di Matteo al merge della PR.
 
 ## Aree disattivabili (spec §12)
 

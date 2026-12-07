@@ -1,6 +1,6 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-06 02:05 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-07 18:00 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
@@ -56,8 +56,8 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 
 ## Fatti da conoscere prima di lavorare
 
-- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/42.sqm` (ADR 0025): il database è alla versione 43. Una nuova migrazione si chiama `43.sqm` e porta il database a 44.
-- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 9`), routine in `shared/feature/routines/.../data/RoutinePayloads.kt` (`VERSION = 4`), promemoria in `NotificationPayloads` (`REMINDER_VERSION = 2`), regole in `AutomationPayloads` (`VERSION = 1`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
+- Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/47.sqm`: il database è alla versione 48. Una nuova migrazione si chiama `48.sqm` e porta il database a 49.
+- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 11`), routine in `shared/feature/routines/.../data/RoutinePayloads.kt` (`VERSION = 5`), promemoria in `NotificationPayloads` (`REMINDER_VERSION = 2`), regole in `AutomationPayloads` (`VERSION = 1`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
 - Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
 - Test del grafo DI: `shared/app/src/desktopTest/.../app/di/KoinGraphTest.kt`. Ingresso delle impostazioni: `shared/app/src/commonMain/.../app/settings/SettingsHub.kt`.
@@ -191,6 +191,16 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 - Spec §2: titolo ripulito dalle proposte dell'Inbox fatto (2026-12-07, Claude, ADR 0040).
 
 ## Note tecniche aperte
+
+Dalla verifica del codice del 2026-12-07 (da pianificare, non urgenti):
+
+- Centro notifiche: il numero di notifiche non lette è calcolato (`observeUnreadCount`) ma non si vede da nessuna parte.
+- Google Calendar: le modifiche in attesa su un calendario diventato di sola lettura non hanno il loro avviso (la stringa `calendar_pending_read_only` non è usata).
+- Planner: mancano i livelli di automazione della spec §7 (resta "proponi ogni mattina").
+- Impostazioni (spec §12): precedenze solo per progetto; niente suggerimenti basati sull'uso.
+- Android (spec §22): niente rilevazione delle restrizioni di batteria; (spec §13) niente Non disturbare.
+- Testi ancora solo in italiano: nomi dei preset del timer iniziali, errori di configurazione di Firebase, pagina del browser dopo l'accesso su Windows.
+- Stringhe non più usate nei `strings.xml` di diversi moduli, da togliere.
 
 - Serie Google, "Tutti" con solo un nuovo orario: le righe EXDATE della serie tengono il vecchio orario, quindi una data esclusa così potrebbe ricomparire (visto leggendo `GoogleSeriesPush`, non riprodotto). "Questo e i successivi" le sposta.
 - Serie Google: eliminare vale solo per la singola occorrenza; "Questo e i successivi" e "Tutti" in eliminazione non ci sono.

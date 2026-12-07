@@ -1,6 +1,6 @@
 # ADR 0024: Appunti nell'Inbox e suggerimenti locali
 
-Stato: proposto (2026-12-06, Claude). Matteo ha delegato le scelte di dettaglio; diventa accettato con il suo ok al merge della PR.
+Stato: accettato (2026-12-07, unito su `main` da Matteo); proposto (2026-12-06, Claude). Matteo ha delegato le scelte di dettaglio; diventa accettato con il suo ok al merge della PR.
 
 Completa la spec §2 (Inbox universale: idee, note, link, riferimenti; suggerimenti di tipo, titolo, data, scadenza, priorità, categoria, tag, progetto, contesto e durata).
 

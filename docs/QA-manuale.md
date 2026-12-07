@@ -1,8 +1,8 @@
 # QA manuale (Matteo)
 
-Aggiornato: 2026-12-06. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
+Aggiornato: 2026-12-07. Lista unica delle prove manuali; `docs/STATO.md` rimanda qui per i dettagli.
 
-**Posticipate** (Matteo, 2026-12-06): le prove manuali si fanno alla fine dello sviluppo. Le PR non le aspettano.
+Dal 2026-12-07 Matteo inizia le prove. Le PR non le aspettano.
 
 Segna una prova solo dopo averla eseguita (`[x]` ok, `[!]` problema) e annota sotto dispositivo, versione e risultato. Le caselle vuote indicano che l'esito non è registrato qui.
 

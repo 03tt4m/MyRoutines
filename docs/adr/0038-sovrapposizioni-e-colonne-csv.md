@@ -1,6 +1,6 @@
 # ADR 0038: Tempo sovrapposto e colonne dell'importazione
 
-Stato: proposto (2026-12-07, Claude). Diventa accettato con l'ok di Matteo al merge della PR.
+Stato: accettato (2026-12-07, unito su `main` da Matteo); proposto (2026-12-07, Claude). Diventa accettato con l'ok di Matteo al merge della PR.
 
 ## Tempo sovrapposto (spec §5)
 

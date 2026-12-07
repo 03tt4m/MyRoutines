@@ -284,6 +284,12 @@ Scorrimento rapido (Android): trascina una riga per completarla o riaprirla, nel
 
 Con [Google Tasks](#google-tasks) collegato, le attività aperte senza durata delle liste scelte si trovano anche su Google.
 
+### Criteri di completamento delle attività e regole per modello
+
+Nell'editor di un'attività, in Per completarla serve, scegli Checklist finita, Sotto-attività chiuse o Tempo stimato raggiunto (tutti oppure ne basta uno). Se la completi prima, l'app chiede conferma. I criteri restano nei modelli salvati da quell'attività e nelle volte successive di una serie.
+
+Nelle automazioni, quando l'inizio è un'attività completata, puoi scegliere un modello: la regola scatta solo per le attività create da quel modello.
+
 ### Duplicare con nuove date
 
 Dal menu di un'attività o di un progetto scegli "Duplica con nuove date", dai un nome e un giorno: la prima data cade lì e le altre mantengono le distanze. Checklist e sottoattività ripartono da fare; di un progetto si copiano solo le attività ancora aperte. Un'attività senza date viene pianificata nel giorno scelto.
@@ -496,6 +502,16 @@ Un luogo è un posto tuo, con un nome e un indirizzo facoltativo, per esempio la
 Nell'editor di un'attività scegli Luogo e Luogo successivo dai menu; Nessuno toglie la scelta senza eliminare il luogo. La scelta resta nelle volte successive di un'attività che si ripete e nei modelli. I luoghi e gli spostamenti passano sugli altri dispositivi con la sincronizzazione, ma non influiscono ancora sul Planner.
 
 ---
+
+### Tempo di tragitto
+
+In Luoghi, quando aggiungi uno spostamento fra due luoghi che hanno un indirizzo, puoi far calcolare i minuti (Auto, Bici o A piedi) con Calcola il tempo. Serve una chiave gratuita di openrouteservice:
+
+1. apri account.heigit.org e registrati con la tua email, poi conferma dal messaggio che ricevi (guarda anche lo spam);
+2. entra e copia la chiave API dalla tua pagina;
+3. in MyRoutines apri Luoghi, incolla la chiave in Chiave openrouteservice e tocca Salva la chiave.
+
+La chiave incollata resta su quel dispositivo. In alternativa si mette una volta sola in `local.properties` come `MYROUTINES_OPENROUTESERVICE_KEY` (setup-account.md): le app compilate da lì la hanno già. Al calcolo vengono inviati solo i due indirizzi.
 
 ## 5. Strumenti
 
@@ -719,6 +735,10 @@ Percorso: Impostazioni > Account e sincronizzazione.
 - Dopo un ripristino da backup, alla sincronizzazione successiva i dati ripristinati vengono inviati di nuovo; dove il cloud ha una versione più recente vince quella.
 - Dispositivi con versioni diverse: i campi che una versione non conosce vengono conservati e rimandati insieme al resto. La protezione vale da questa versione in poi: aggiorna tutti i dispositivi e, dopo il primo aggiornamento, sincronizza prima di modificare.
 
+### Modifiche fatte su due dispositivi
+
+Se prima di sincronizzare cambi cose diverse della stessa attività, progetto, obiettivo, appunto o luogo su due dispositivi (per esempio il titolo sul telefono e la data sul PC), restano entrambe. Se cambi la stessa cosa, vince la modifica più recente e l'altra resta tra i conflitti.
+
 ### Google Calendar
 
 Percorso: Impostazioni > Google Calendar.
@@ -805,32 +825,13 @@ Percorso: Impostazioni > Diagnostica.
 - Intelligenza artificiale: il Planner funziona solo con le sue regole, senza assistente.
 - Timer: l'audio personale vale per il dispositivo, non per singolo preset.
 - Lingue: le date scritte a parole nell'Inbox si riconoscono solo in italiano.
-- Luoghi e spostamenti non entrano ancora nel calcolo del Planner.
+- Gli spostamenti tipici di Luoghi non entrano da soli nel calcolo del Planner: metti nel calendario un elemento di tipo Spostamento.
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
-- Obiettivi: restano per dopo le tappe condizionali e i collegamenti per modelli.
-- Attività: le dipendenze si possono annidare in gruppi AND/OR e far valere solo a certe condizioni (stato o campo di un'altra attività, luogo, evento in calendario), e una ripetizione può creare una volta solo se una condizione è vera. Restano per dopo gli stati personalizzati.
-- Modelli: i modelli di attività da zero possono contenere i dettagli principali, checklist, sotto-attività e valori dei campi personalizzati; quelli di progetto possono includere obiettivo, note, priorità, valori dei campi personalizzati, scadenza relativa, tappe e attività iniziali. Non ci sono regole automatiche né criteri di completamento composti, e cambiare un modello non aggiorna le attività o i progetti già creati.
+- Modelli: cambiare un modello di attività o di progetto non aggiorna ciò che è già stato creato.
+- Planner: propone il piano a mano o ogni mattina, ma non ha livelli di automazione che applichino le modifiche da soli.
+- Android: l'app non controlla le restrizioni della batteria e non ti guida a toglierle; non c'è l'integrazione con Non disturbare.
+- Integrazioni con GitHub, Notion e Health Connect: non ci sono.
 - Timer su più dispositivi: l'altro dispositivo si aggiorna subito solo con l'app aperta; altrimenti alla sincronizzazione successiva.
 - Revoca di un dispositivo: blocca l'accesso al cloud di quell'accesso Google, ma chi sa rifare l'accesso con il tuo account rientra; se l'account è compromesso cambia la password Google.
 
 Lo stato aggiornato del progetto è in `docs/STATO.md`.
-
-### Tempo di tragitto
-
-In Luoghi, quando aggiungi uno spostamento fra due luoghi che hanno un indirizzo, puoi far calcolare i minuti (Auto, Bici o A piedi) con Calcola il tempo. Serve una chiave gratuita di openrouteservice:
-
-1. apri account.heigit.org e registrati con la tua email, poi conferma dal messaggio che ricevi (guarda anche lo spam);
-2. entra e copia la chiave API dalla tua pagina;
-3. in MyRoutines apri Luoghi, incolla la chiave in Chiave openrouteservice e tocca Salva la chiave.
-
-La chiave incollata resta su quel dispositivo. In alternativa si mette una volta sola in `local.properties` come `MYROUTINES_OPENROUTESERVICE_KEY` (setup-account.md): le app compilate da lì la hanno già. Al calcolo vengono inviati solo i due indirizzi.
-
-### Modifiche fatte su due dispositivi
-
-Se prima di sincronizzare cambi cose diverse della stessa attività, progetto, obiettivo, appunto o luogo su due dispositivi (per esempio il titolo sul telefono e la data sul PC), restano entrambe. Se cambi la stessa cosa, vince la modifica più recente e l'altra resta tra i conflitti.
-
-### Criteri di completamento delle attività e regole per modello
-
-Nell'editor di un'attività, in Per completarla serve, scegli Checklist finita, Sotto-attività chiuse o Tempo stimato raggiunto (tutti oppure ne basta uno). Se la completi prima, l'app chiede conferma. I criteri restano nei modelli salvati da quell'attività e nelle volte successive di una serie.
-
-Nelle automazioni, quando l'inizio è un'attività completata, puoi scegliere un modello: la regola scatta solo per le attività create da quel modello.

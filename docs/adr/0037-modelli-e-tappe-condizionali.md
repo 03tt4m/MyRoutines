@@ -1,6 +1,6 @@
 # ADR 0037: Collegamenti per modello e tappe condizionali
 
-Stato: proposto (2026-12-07, Claude). Diventa accettato con l'ok di Matteo al merge della PR. Completa ciò che l'[ADR 0025](0025-obiettivi-avanzati.md) aveva rimandato.
+Stato: accettato (2026-12-07, unito su `main` da Matteo); proposto (2026-12-07, Claude). Diventa accettato con l'ok di Matteo al merge della PR. Completa ciò che l'[ADR 0025](0025-obiettivi-avanzati.md) aveva rimandato.
 
 ## Collegamento per modello
 
