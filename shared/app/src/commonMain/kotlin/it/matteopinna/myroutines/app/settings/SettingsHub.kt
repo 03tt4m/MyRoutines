@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.app.privacy.LocalOpenSettings
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.settings_back
+import it.matteopinna.myroutines.app.suggestions.SuggestionsCard
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.designsystem.settings.SettingsSection
@@ -91,6 +92,7 @@ private fun HubContent(
         if (searching) {
             SettingsSearchResults(pages, filterEntries(entries, query, showAdvanced))
         } else {
+            SuggestionsCard()
             SettingsCategories(
                 pages = pages,
                 entries = entries,

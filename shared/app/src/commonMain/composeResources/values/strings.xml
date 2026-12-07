@@ -350,4 +350,9 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="config_preview">Impostazioni da applicare: %1$d</string>
     <string name="config_apply">Applica</string>
     <string name="config_close">Annulla</string>
+    <string name="suggestion_title">Suggerimenti</string>
+    <string name="suggestion_planner">Usi spesso il piano del Planner: vuoi che te lo proponga ogni giorno?</string>
+    <string name="suggestion_hide">Non hai mai usato %1$s: vuoi nasconderla? Si riaccende da Funzioni.</string>
+    <string name="suggestion_yes">Sì</string>
+    <string name="suggestion_no">No, grazie</string>
 </resources>

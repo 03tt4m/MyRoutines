@@ -733,5 +733,6 @@
     <string name="criteria_any">Ne basta uno</string>
     <string name="bypass_title_criteria">Non è ancora tutto fatto</string>
     <string name="bypass_unmet">Manca: %1$s.</string>
+    <string name="parent_completion_category">Per categoria (la scelta del progetto vince)</string>
 </resources>
 

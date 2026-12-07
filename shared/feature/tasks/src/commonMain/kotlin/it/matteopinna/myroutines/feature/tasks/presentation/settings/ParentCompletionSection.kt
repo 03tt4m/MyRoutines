@@ -82,6 +82,7 @@ fun ParentCompletionSection(modifier: Modifier = Modifier) {
                 }
             }
         }
+        CategoryParentCompletion()
     }
 }
 

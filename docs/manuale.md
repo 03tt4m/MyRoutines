@@ -606,6 +606,10 @@ Le categorie, nell'ordine in cui compaiono:
 
 ---
 
+Suggerimenti: in cima alle Impostazioni l'app può proporre il Planner assistito (se usi spesso il suo piano) o di nascondere Obiettivi, Routine o Progetti se dopo due settimane non li hai mai usati. Niente cambia senza il tuo sì e un no viene ricordato.
+
+Sotto-attività per categoria: nella pagina delle Impostazioni sul completamento del padre puoi dare a una categoria una scelta sua; la scelta del progetto vince.
+
 ## 6. Annotare, cercare, comandi
 
 Annota al volo

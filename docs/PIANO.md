@@ -194,7 +194,6 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 Dalla verifica del codice del 2026-12-07 (da pianificare, non urgenti):
 
-- Impostazioni (spec §12): precedenze solo per progetto; niente suggerimenti basati sull'uso.
 - Stringhe non più usate nei `strings.xml` di diversi moduli, da togliere.
 
 - Serie Google, "Tutti" con solo un nuovo orario: le righe EXDATE della serie tengono il vecchio orario, quindi una data esclusa così potrebbe ricomparire (visto leggendo `GoogleSeriesPush`, non riprodotto). "Questo e i successivi" le sposta.

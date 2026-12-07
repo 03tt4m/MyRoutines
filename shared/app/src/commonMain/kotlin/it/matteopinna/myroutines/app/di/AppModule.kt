@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.app.settings.backup.LedgerExchangeViewModel
 import it.matteopinna.myroutines.app.settings.diagnostics.DiagnosticsViewModel
 import it.matteopinna.myroutines.app.settings.trash.TrashViewModel
 import it.matteopinna.myroutines.app.shell.InboxConversionViewModel
+import it.matteopinna.myroutines.app.suggestions.SuggestionSource
 import it.matteopinna.myroutines.app.windows.MiniTodayViewModel
 import it.matteopinna.myroutines.app.windows.WindowsSettingsRepository
 import it.matteopinna.myroutines.app.windows.WindowsSettingsViewModel
@@ -35,6 +36,7 @@ import org.koin.dsl.module
 private val appModule =
     module {
         single { FeatureFlags(get()) }
+        single { SuggestionSource(get(), get(), get(), get(), get(), get(), get(), get()) }
         // The app lock stays out of the file: importing it could lock a device that has no protection.
         single {
             val keys = SettingKeys.all.filterNot { it == SettingKeys.lockEnabled || it == SettingKeys.lockDelay }

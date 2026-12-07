@@ -584,3 +584,9 @@ Mai provato su Windows reale.
 - [ ] Semiautomatico: con poche attività il piano entra da solo con Annulla; con troppe compare la proposta.
 - [ ] Automatico: entra da solo; Annulla toglie i blocchi; riaprendo il Planner nello stesso giorno non li rimette.
 - [ ] Con blocchi del Planner già presenti oggi (dalla Settimana) non li sostituisce da solo.
+
+## 43. Precedenze e suggerimenti
+
+- [ ] Dai a una categoria "completa le sotto-attività" e al progetto "chiedi": vince il progetto; togliendo la scelta del progetto vale la categoria.
+- [ ] Dopo qualche giorno di blocchi del Planner in Manuale compare il suggerimento; Sì passa ad Assistito, No non lo ripropone.
+- [ ] Il suggerimento di nascondere un'area la toglie dal menu e si riaccende da Funzioni.
