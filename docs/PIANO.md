@@ -194,12 +194,9 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 Dalla verifica del codice del 2026-12-07 (da pianificare, non urgenti):
 
-- Centro notifiche: il numero di notifiche non lette è calcolato (`observeUnreadCount`) ma non si vede da nessuna parte.
-- Google Calendar: le modifiche in attesa su un calendario diventato di sola lettura non hanno il loro avviso (la stringa `calendar_pending_read_only` non è usata).
 - Planner: mancano i livelli di automazione della spec §7 (resta "proponi ogni mattina").
 - Impostazioni (spec §12): precedenze solo per progetto; niente suggerimenti basati sull'uso.
 - Android (spec §22): niente rilevazione delle restrizioni di batteria; (spec §13) niente Non disturbare.
-- Testi ancora solo in italiano: nomi dei preset del timer iniziali, errori di configurazione di Firebase, pagina del browser dopo l'accesso su Windows.
 - Stringhe non più usate nei `strings.xml` di diversi moduli, da togliere.
 
 - Serie Google, "Tutti" con solo un nuovo orario: le righe EXDATE della serie tengono il vecchio orario, quindi una data esclusa così potrebbe ricomparire (visto leggendo `GoogleSeriesPush`, non riprodotto). "Questo e i successivi" le sposta.

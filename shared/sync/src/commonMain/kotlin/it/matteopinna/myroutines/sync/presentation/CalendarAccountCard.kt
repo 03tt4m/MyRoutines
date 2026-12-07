@@ -39,6 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun CalendarAccountCard(
     status: CalendarStatus,
     pending: Long,
+    blocked: Long,
     connecting: Boolean,
     onConnect: () -> Unit,
     onRefresh: () -> Unit,
@@ -69,7 +70,7 @@ internal fun CalendarAccountCard(
                     stringResource(Res.string.calendar_connected_as, email),
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                StatusLines(status, pending)
+                StatusLines(status, pending, blocked)
                 if (status.problem == SyncProblem.SIGNED_OUT) {
                     Button(onClick = onConnect, enabled = !connecting) {
                         Text(stringResource(Res.string.calendar_connect))

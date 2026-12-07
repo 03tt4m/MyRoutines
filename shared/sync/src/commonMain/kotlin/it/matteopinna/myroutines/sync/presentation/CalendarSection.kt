@@ -32,6 +32,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
     val status by viewModel.status.collectAsStateWithLifecycle()
     val calendars by viewModel.calendars.collectAsStateWithLifecycle()
     val pending by viewModel.pending.collectAsStateWithLifecycle()
+    val blocked by viewModel.blocked.collectAsStateWithLifecycle()
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
     val importedConflicts by viewModel.importedConflicts.collectAsStateWithLifecycle()
     val connecting by viewModel.connecting.collectAsStateWithLifecycle()
@@ -48,6 +49,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
         CalendarAccountCard(
             status,
             pending,
+            blocked,
             connecting,
             onConnect = { viewModel.connect(consent) },
             viewModel::refresh,

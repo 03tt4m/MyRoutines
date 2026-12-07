@@ -108,7 +108,9 @@ internal fun SidebarItem(destination: Destination, selected: Boolean, compact: B
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
             )
         }
+        if (destination == Destination.NOTIFICATIONS) UnreadBadge(unreadNotifications())
     }
 }

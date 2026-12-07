@@ -536,6 +536,8 @@ Automazioni (Impostazioni > Promemoria e notifiche). Una regola ha un innesco (a
 
 Le impostazioni dei promemoria sono in Impostazioni > Promemoria e notifiche (vedi sotto).
 
+Il numero di notifiche non lette si vede accanto a Notifiche (sul telefono anche sulla voce Menu).
+
 ### 5.2 Impostazioni
 
 Percorso: Strumenti > Impostazioni.
@@ -755,6 +757,8 @@ Percorso: Impostazioni > Google Calendar.
 - Copia routine programmate: attiva l'opzione per pubblicare su Google una serie settimanale per ogni routine con giorni, ora preferita e stime complete dei passi della variante predefinita. Se mancano orario o stime, la routine non viene copiata. Le modifiche e le eliminazioni si riflettono al passaggio successivo; la copia è unidirezionale.
 - Finché il progetto Google dell'app è in modalità di prova, Google fa scadere il permesso dopo sette giorni e bisogna ricollegare. Su Android serve l'APK delle release, come per l'accesso.
 - Se il collegamento non riesce, l'app dice perché quando lo riconosce: nella pagina di Google hai tolto la spunta all'accesso al calendario (riprova e lasciale spuntate), Google non riconosce questa installazione (su Android succede con gli APK di prova, serve quello delle release), la Google Calendar API non è attiva nel progetto Google dell'app, oppure manca la connessione. Lo stesso vale per Accedi con Google in Account e sincronizzazione. Se togli l'accesso al calendario dopo il collegamento, Impostazioni > Google Calendar chiede di collegarlo di nuovo invece di riprovare all'infinito.
+
+Se un calendario non è più modificabile dall'app, in Impostazioni > Google Calendar un avviso dice che alcune modifiche stanno aspettando.
 
 ### Google Tasks
 

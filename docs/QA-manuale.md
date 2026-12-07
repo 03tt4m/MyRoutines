@@ -559,3 +559,9 @@ Mai provato su Windows reale.
 - [ ] Con la sessione Google scaduta (o dopo aver revocato questo dispositivo dall'altro) riapri l'app: in cima c'è l'avviso, non copre il resto, e toccandolo si aprono le Impostazioni. A: controlla anche che non finisca sotto la barra di stato.
 - [ ] Un evento segnato Non presente: si vede più chiaro, il Planner e la Settimana usano quell'orario, un altro evento sopra non chiede conferma.
 - [ ] Con la lingua in inglese o spagnolo: la scelta Partecipi è tradotta.
+
+## 39. Notifiche non lette, avviso calendario e lingue
+
+- [ ] Con una notifica non letta il numero compare accanto a Notifiche (W) e sul Menu (A); sparisce dopo averla segnata come letta.
+- [ ] Togli il permesso di modifica a un calendario con una modifica in coda: Impostazioni > Google Calendar mostra l'avviso.
+- [ ] Con la lingua in inglese: i preset del timer non rinominati sono tradotti; la pagina del browser dopo l'accesso (W) è in inglese.
