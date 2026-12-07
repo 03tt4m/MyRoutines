@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -19,6 +20,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
@@ -91,7 +93,12 @@ internal fun FieldRow(
     onMove: (Int) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onEdit).padding(vertical = 4.dp),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(
+                min = 48.dp,
+            ).clickable(role = Role.Button, onClick = onEdit)
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -114,7 +121,12 @@ internal fun FieldRow(
 @Composable
 internal fun TemplateRow(template: ItemTemplate, onEdit: () -> Unit, onDelete: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onEdit).padding(vertical = 4.dp),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(
+                min = 48.dp,
+            ).clickable(role = Role.Button, onClick = onEdit)
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

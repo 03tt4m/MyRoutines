@@ -22,14 +22,22 @@ class QuickStartActivity : Activity() {
         val context = applicationContext
         val presetId = intent.getStringExtra(QuickActionReceiver.EXTRA_PRESET_ID)
         val action = intent.action
+        val minutes = intent.getIntExtra(EXTRA_MINUTES, 0)
         KoinPlatform.getKoin().get<QuickActions>().launch {
             val outcome =
                 when (action) {
                     ACTION_TOGGLE_TIMER -> toggleTimer()
                     ACTION_START_FOCUS -> startFocus(presetId)
+                    ACTION_COUNTDOWN -> startCountdown(minutes)
                     else -> return@launch
                 }
-            context.toast(outcome, if (action == ACTION_START_FOCUS) R.string.toast_focus_started else null)
+            val started =
+                when (action) {
+                    ACTION_START_FOCUS -> R.string.toast_focus_started
+                    ACTION_COUNTDOWN -> R.string.toast_countdown_started
+                    else -> null
+                }
+            context.toast(outcome, started)
         }
         finish()
     }
@@ -37,6 +45,13 @@ class QuickStartActivity : Activity() {
     companion object {
         const val ACTION_TOGGLE_TIMER = "it.matteopinna.myroutines.shortcut.TOGGLE_TIMER"
         const val ACTION_START_FOCUS = "it.matteopinna.myroutines.shortcut.START_FOCUS"
+        const val ACTION_COUNTDOWN = "it.matteopinna.myroutines.shortcut.COUNTDOWN"
+        private const val EXTRA_MINUTES = "minutes"
+
+        fun countdownIntent(context: Context, minutes: Int): Intent =
+            Intent(context, QuickStartActivity::class.java)
+                .setAction(ACTION_COUNTDOWN)
+                .putExtra(EXTRA_MINUTES, minutes)
 
         fun focusIntent(context: Context, presetId: String): Intent =
             Intent(context, QuickStartActivity::class.java)

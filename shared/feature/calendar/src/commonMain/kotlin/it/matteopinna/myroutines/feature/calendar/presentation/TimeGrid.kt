@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -73,7 +74,12 @@ internal fun TimeGrid(
         Row(Modifier.fillMaxWidth()) {
             Box(Modifier.width(GUTTER))
             days.forEach { day ->
-                DayHeader(day, today, days.size == 1, Modifier.weight(1f).clickable { onDayClick(day) })
+                DayHeader(
+                    day,
+                    today,
+                    days.size == 1,
+                    Modifier.weight(1f).clickable(role = Role.Button) { onDayClick(day) },
+                )
             }
         }
         val allDay = items.filter { it.allDay }
@@ -154,7 +160,7 @@ private fun AllDayCell(
                 stringResource(Res.string.more_items, hidden),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable(onClick = onMoreClick).padding(horizontal = 4.dp),
+                modifier = Modifier.clickable(role = Role.Button, onClick = onMoreClick).padding(horizontal = 4.dp),
             )
         }
     }

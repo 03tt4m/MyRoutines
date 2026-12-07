@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,7 +58,7 @@ internal fun TimedItem(
                 alpha = if (drag.dragging) DRAG_ALPHA else 1f
             }.clip(MaterialTheme.shapes.extraSmall)
             .background(if (item.presence == Presence.ABSENT) colors.container.copy(alpha = 0.4f) else colors.container)
-            .clickable { onClick(item) }
+            .clickable(role = Role.Button) { onClick(item) }
             .then(movable)
             .padding(horizontal = 4.dp, vertical = 2.dp),
     ) {

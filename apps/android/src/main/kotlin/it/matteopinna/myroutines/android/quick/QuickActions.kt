@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * What widgets, tiles and shortcuts can do without opening the app. Everything goes through the same
@@ -82,6 +83,14 @@ class QuickActions(
         if (outcome is Outcome.Success) settings.put(KEY_LAST_PRESET, preset.id)
         return outcome
     }
+
+    /** A countdown of [minutes], for a shortcut the user made; nothing happens below one minute. */
+    suspend fun startCountdown(minutes: Int): Outcome<*> =
+        if (minutes < 1) {
+            Outcome.Success(Unit)
+        } else {
+            timer.start(TimerRequest(TimerKind.COUNTDOWN, title = "", taskId = null, target = minutes.minutes))
+        }
 
     suspend fun capture(text: String, source: InboxSource = InboxSource.QUICK_CAPTURE): Outcome<*> =
         inbox.capture(

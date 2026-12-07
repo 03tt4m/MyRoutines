@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.search.domain.SearchKind
 import it.matteopinna.myroutines.feature.search.domain.SearchResult
@@ -75,7 +76,7 @@ internal fun EntryRow(entry: Entry, selected: Boolean, onClick: () -> Unit) {
                 leadingContent = { Icon(entry.command.icon, contentDescription = null) },
                 trailingContent = { TrailingLabel(stringResource(Res.string.palette_command)) },
                 colors = colors,
-                modifier = Modifier.clickable(onClick = onClick),
+                modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
             )
         }
 
@@ -87,7 +88,7 @@ internal fun EntryRow(entry: Entry, selected: Boolean, onClick: () -> Unit) {
                 leadingContent = { Icon(entry.result.kind.icon(), contentDescription = null) },
                 trailingContent = { TrailingLabel(stringResource(entry.result.kind.label())) },
                 colors = colors,
-                modifier = Modifier.clickable(onClick = onClick),
+                modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
             )
         }
     }

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -62,6 +63,7 @@ fun TaskRow(
                     onClick = { if (selecting || ctrlDown) onPick() else onOpen() },
                     onLongClick = onPick,
                     onLongClickLabel = pickLabel,
+                    role = Role.Button,
                 ).semantics {
                     customActions = taskRowActions(pickLabel, onPick, deleteLabel, onDelete)
                 }.padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),

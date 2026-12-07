@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -46,8 +48,15 @@ internal fun SliceRow(slice: Slice, level: Level, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
-            .then(if (level == Level.SESSION) Modifier else Modifier.clickable(onClick = onClick))
-            .padding(vertical = 4.dp),
+            .then(
+                if (level ==
+                    Level.SESSION
+                ) {
+                    Modifier
+                } else {
+                    Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick)
+                },
+            ).padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         Row(

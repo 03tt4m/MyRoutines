@@ -581,7 +581,7 @@ Cerca e comandi
 
 ## 7. Android: widget, riquadri e condivisione
 
-Funzioni solo Android. Non servono impostazioni: si aggiungono dal sistema.
+Funzioni solo Android: widget e riquadri si aggiungono dal sistema.
 
 Widget (tieni premuta la schermata Home, Widget, MyRoutines):
 - Oggi: le attività di oggi, spuntabili con un tocco. Il numero di righe segue l'altezza del widget.
@@ -591,9 +591,15 @@ Widget (tieni premuta la schermata Home, Widget, MyRoutines):
 - In arrivo: i prossimi impegni del calendario nei sette giorni successivi; un tocco apre il Calendario.
 I widget si aggiornano da soli ogni 30 minuti e seguono i dati finché l'app è in vita.
 
+Opzioni dei widget (tieni premuto il widget e scegli di configurarlo; ogni copia ha le sue, solo su quel telefono):
+- Oggi: Tutto, Solo in ritardo, Senza quelle in ritardo.
+- In arrivo: Solo oggi, 3 giorni, 7 giorni.
+- Routine di oggi: Solo da fare o Anche quelle fatte.
+- Timer: quale preset avvia il pulsante Avvia Focus (di serie l'ultimo usato).
+
 Riquadri delle Impostazioni rapide (scorri dall'alto, modifica i riquadri e aggiungili):
 - Timer: avvia, mette in pausa o riprende il timer.
-- Focus: ferma il Pomodoro in corso, altrimenti avvia l'ultimo preset usato. Se c'è un altro timer lo segnala.
+- Focus: ferma il Pomodoro o lo schema a intervalli in corso, altrimenti avvia il preset scelto per il riquadro (tenendolo premuto), di serie l'ultimo usato. Se c'è un altro timer lo segnala.
 - Annota: apre la finestra di annotazione.
 - Sincronizza: avvia un passaggio di sync e mostra l'esito nel sottotitolo (In corso, Tutto aggiornato, Offline, Errore). Senza account collegato il riquadro è disattivato e mostra "Non collegato".
 - Attività: apre la sezione Attività.
@@ -601,6 +607,8 @@ Riquadri delle Impostazioni rapide (scorri dall'alto, modifica i riquadri e aggi
 Scorciatoie dall'icona dell'app (tocco prolungato):
 - Annota e Cronometro, sempre presenti.
 - Un Focus per ogni preset, con l'ultimo usato per primo.
+
+Scorciatoie tue sulla schermata Home: Impostazioni > Scorciatoie > Nuova scorciatoia (oppure dall'elenco di widget e scorciatoie del telefono). Scegli cosa fa (avviare un preset, un countdown da 5 a 60 minuti, il cronometro, annotare, aprire Attività, Routine o Calendario), dalle un nome e premi Aggiungi. Per toglierla la elimini dalla Home.
 
 Condividere verso l'Inbox: da un'altra app, Condividi e scegli Annota in MyRoutines. Il testo o il link finisce nell'Inbox, con l'oggetto prima del link.
 
