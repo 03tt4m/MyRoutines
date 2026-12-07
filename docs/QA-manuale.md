@@ -509,3 +509,8 @@ Mai provato su Windows reale.
 - [ ] Aggiungi una variante, togli qualche passo, avviala e cambia variante a metà.
 - [ ] Serie contata da quando finisci con "Crea in anticipo": compaiono le prossime volte.
 - [ ] Dopo la sync, nomi delle varianti e criteri sono uguali su telefono e PC.
+
+## 30. Modelli e tappe condizionali (ADR 0037)
+
+- [ ] Obiettivo collegato a un modello: crea un'attività dal modello, registra tempo e controlla l'avanzamento.
+- [ ] Tappa che si apre dopo un'altra: non si spunta finché la prima non è raggiunta.

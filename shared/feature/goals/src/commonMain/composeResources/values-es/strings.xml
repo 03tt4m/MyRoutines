@@ -252,4 +252,7 @@
     <string name="dashboard_apply_all">Aplicar a todos los objetivos</string>
     <string name="dashboard_reset">Restaurar la predeterminada</string>
     <string name="section_notes">Notas</string>
+    <string name="link_template">Plantilla</string>
+    <string name="milestone_after">Se abre después de</string>
+    <string name="milestone_waiting">Se abre después de %1$s</string>
 </resources>

@@ -34,6 +34,7 @@ import it.matteopinna.myroutines.feature.goals.resources.link_project
 import it.matteopinna.myroutines.feature.goals.resources.link_routine
 import it.matteopinna.myroutines.feature.goals.resources.link_tag
 import it.matteopinna.myroutines.feature.goals.resources.link_task
+import it.matteopinna.myroutines.feature.goals.resources.link_template
 import it.matteopinna.myroutines.feature.goals.resources.period_day
 import it.matteopinna.myroutines.feature.goals.resources.period_month
 import it.matteopinna.myroutines.feature.goals.resources.period_none
@@ -178,6 +179,7 @@ fun LinkType.label(): StringResource =
         LinkType.CATEGORY -> Res.string.link_category
         LinkType.TAG -> Res.string.link_tag
         LinkType.KEYWORD -> Res.string.link_keyword
+        LinkType.TEMPLATE -> Res.string.link_template
     }
 
 fun Confidence.label(): StringResource =

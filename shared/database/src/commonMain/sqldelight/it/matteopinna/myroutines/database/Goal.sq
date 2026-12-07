@@ -98,6 +98,7 @@ FROM (
         (l.target_type = 'KEYWORD' AND (instr(lower(e.title), lower(l.target_id)) > 0 OR instr(lower(coalesce(t.title, '')), lower(l.target_id)) > 0)) OR
         (l.target_type = 'TASK' AND (l.target_id = a.task_id OR l.target_id = t.parent_id)) OR
         (l.target_type = 'PROJECT' AND l.target_id = p.id) OR
+        (l.target_type = 'TEMPLATE' AND (l.target_id = t.template_id OR l.target_id = (SELECT up.template_id FROM task up WHERE up.id = t.parent_id))) OR
         (l.target_type = 'CATEGORY' AND (l.target_id = t.category_id OR l.target_id = p.category_id)) OR
         (l.target_type = 'ROUTINE' AND l.target_id = a.routine_id) OR
         (l.target_type = 'TAG' AND EXISTS (
@@ -117,6 +118,7 @@ WHERE l.deleted_at IS NULL AND l.target_type != 'ROUTINE' AND (
     (l.target_type = 'KEYWORD' AND instr(lower(t.title), lower(l.target_id)) > 0) OR
     (l.target_type = 'TASK' AND (l.target_id = t.id OR l.target_id = t.parent_id)) OR
     (l.target_type = 'PROJECT' AND l.target_id = t.project_id) OR
+    (l.target_type = 'TEMPLATE' AND (l.target_id = t.template_id OR l.target_id = (SELECT up.template_id FROM task up WHERE up.id = t.parent_id))) OR
     (l.target_type = 'CATEGORY' AND (l.target_id = t.category_id OR l.target_id = p.category_id)) OR
     (l.target_type = 'TAG' AND EXISTS (
         SELECT 1 FROM task_tag g WHERE g.tag_id = l.target_id AND g.deleted_at IS NULL AND g.task_id IN (t.id, t.parent_id)
@@ -133,6 +135,8 @@ UNION ALL
 SELECT 'ROUTINE', id, title FROM routine WHERE deleted_at IS NULL
 UNION ALL
 SELECT 'TAG', id, name FROM tag WHERE deleted_at IS NULL
+UNION ALL
+SELECT 'TEMPLATE', id, name FROM item_template WHERE deleted_at IS NULL
 UNION ALL
 SELECT 'TASK', id, title FROM task
 WHERE deleted_at IS NULL AND parent_id IS NULL AND completed_at IS NULL AND state != 'CANCELLED';

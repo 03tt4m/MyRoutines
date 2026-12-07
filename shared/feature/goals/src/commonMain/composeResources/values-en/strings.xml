@@ -252,5 +252,8 @@
     <string name="dashboard_apply_all">Apply to all goals</string>
     <string name="dashboard_reset">Restore default</string>
     <string name="section_notes">Notes</string>
+    <string name="link_template">Template</string>
+    <string name="milestone_after">Opens after</string>
+    <string name="milestone_waiting">Opens after %1$s</string>
 </resources>
 

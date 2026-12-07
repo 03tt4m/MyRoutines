@@ -11,6 +11,8 @@ data class Milestone(
     val threshold: Double? = null,
     val dueDate: LocalDate? = null,
     val reachedAt: Instant? = null,
+    /** The milestone that has to be reached before this one counts (ADR 0037). */
+    val afterId: String? = null,
 )
 
 /** Progress added by hand, or a correction (negative too) of the automatic one. */

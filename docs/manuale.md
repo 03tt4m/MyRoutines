@@ -339,6 +339,8 @@ Nella scheda di un obiettivo:
 - Proposte quando sei indietro: abbassare l'obiettivo, spostare la scadenza, segnarlo come completato, collegare qualcosa. Il valore iniziale e ogni cambio restano nello storico.
 - Tappe: passi intermedi, che si raggiungono da soli a una soglia oppure si spuntano a mano. Negli obiettivi che si ripetono si spuntano a mano.
 - Collegato a: progetti, attività, routine, categorie, tag (contano le attività con quel tag e il tempo registrato su di esse) e Parola: conta ogni attività e ogni sessione del registro con quella parola nel titolo (senza maiuscole), anche quelle future.
+- Puoi collegare anche un Modello: contano le attività create da quel modello (anche dentro un progetto creato da un modello di progetto) e il tempo registrato su di esse. Valgono quelle create da questa versione in poi.
+- Una nuova tappa può avere Si apre dopo: finché la tappa scelta non è raggiunta, questa non si spunta e non risulta raggiunta nemmeno per soglia.
 - Riquadri Ritmo (tempo trascorso contro avanzamento) e Livelli (ogni livello con quello raggiunto), da accendere e riordinare dal pulsante dei riquadri.
 - Obiettivi a rischio e Planner: Quando l'obiettivo è A rischio o Fuori strada, il Planner dà più spazio alle attività aperte collegate; se non ce ne sono e l'obiettivo si misura in tempo, volte o giorni di fila, gli riserva un blocco. Il tempo dei blocchi segnati come fatti conta per l'obiettivo.
 - Sotto-obiettivi (solo negli insiemi): ognuno con il suo stato; toccarlo apre la sua scheda. L'insieme è A rischio se uno dei sotto-obiettivi lo è.

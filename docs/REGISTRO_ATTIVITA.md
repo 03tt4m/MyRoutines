@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-07 14:48 (Europe/Rome), Claude:** obiettivi collegati a un modello e tappe che si aprono dopo un'altra ([ADR 0037](adr/0037-modelli-e-tappe-condizionali.md), `45.sqm`, payload attività 10). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §30.
 - **2026-12-07 14:42 (Europe/Rome), Claude:** criteri di completamento per quantità, risultato e combinati, varianti personalizzate delle routine ([ADR 0036](adr/0036-criteri-e-varianti-delle-routine.md), `44.sqm`, database 45, payload routine 5) e "Crea in anticipo" per le serie dal completamento. Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §29.
 - **2026-12-07 14:31 (Europe/Rome), Claude:** suono ambientale del timer ([ADR 0035](adr/0035-suono-ambientale.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §28.
 - **2026-12-07 14:28 (Europe/Rome), Claude:** cancellazione dei dati nel cloud e ripartenza da zero ([ADR 0034](adr/0034-cancellare-i-dati.md)) in Impostazioni > Privacy; tolte le prove TalkBack e Narrator su richiesta di Matteo. Controlli: comando completo di REGOLE §6.1 verde, con test su cloud finto. Mai eseguita sul cloud vero: QA-manuale §27.

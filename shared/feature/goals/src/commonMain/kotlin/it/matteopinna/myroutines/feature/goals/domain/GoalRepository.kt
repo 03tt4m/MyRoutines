@@ -41,6 +41,7 @@ interface GoalRepository {
         title: String,
         threshold: Double?,
         dueDate: LocalDate?,
+        afterId: String? = null,
     ): Outcome<String>
 
     suspend fun setMilestoneReached(milestoneId: String, reached: Boolean): Outcome<Unit>
@@ -70,6 +71,9 @@ enum class LinkType {
 
     /** Every task and activity whose title contains the word: a rule, not a single item (ADR 0025). */
     KEYWORD,
+
+    /** Every task made from a template (ADR 0037). */
+    TEMPLATE,
     ;
 
     companion object {
