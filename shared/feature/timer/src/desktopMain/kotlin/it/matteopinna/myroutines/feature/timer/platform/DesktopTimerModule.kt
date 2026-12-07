@@ -1,9 +1,12 @@
 package it.matteopinna.myroutines.feature.timer.platform
 
+import it.matteopinna.myroutines.feature.timer.domain.TimerSoundPlayer
 import org.koin.dsl.module
+import java.io.File
 
-fun desktopTimerModule() =
+fun desktopTimerModule(dataDirectory: File) =
     module {
-        single { DesktopTimerSurface(get(), get(), get()) }
+        single { DesktopTimerSurface(get(), get(), get(), get(), get()) }
+        single<TimerSoundPlayer> { DesktopTimerSoundPlayer(dataDirectory) }
         single<TimerSurface> { get<DesktopTimerSurface>() }
     }

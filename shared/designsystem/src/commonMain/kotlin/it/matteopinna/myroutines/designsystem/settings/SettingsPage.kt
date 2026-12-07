@@ -12,6 +12,7 @@ enum class SettingsSection {
     TASKS,
     PLANNER,
     REMINDERS,
+    TIMER_SOUND,
     WINDOWS,
     SHORTCUTS,
     SECURITY,

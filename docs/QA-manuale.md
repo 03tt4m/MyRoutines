@@ -484,3 +484,10 @@ Mai provato su Windows reale.
 ## 25. Duplica con nuove date
 
 - [ ] Dal menu di un'attività e di un progetto, "Duplica con nuove date": la copia ha le date spostate, promemoria compresi, e l'originale non cambia.
+
+## 26. Audio del timer (ADR 0033)
+
+- [ ] Android: scegli un file, fai scadere un countdown con l'app chiusa: si sente il tuo suono al volume scelto; col telefono in silenzioso non suona.
+- [ ] Android: a volume 100% e senza file gli avvisi sono come prima.
+- [ ] Windows: scegli un WAV, premi Prova, cambia volume; un MP3 viene rifiutato con il messaggio.
+- [ ] Intervalli brevi con un file lungo: ogni cambio di fase avvisa.

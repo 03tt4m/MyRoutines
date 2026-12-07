@@ -190,5 +190,7 @@
     <string name="channel_alerts_vibration">Timer alerts, vibration only</string>
     <string name="channel_alerts_silent">Timer alerts, silent</string>
     <string name="hidden_timer_alert">A timer is alerting you. Unlock to read.</string>
+    <string name="channel_alerts_app">Timer: sound chosen in the app</string>
+    <string name="channel_alerts_app_still">Timer: app sound, no vibration</string>
 </resources>
 

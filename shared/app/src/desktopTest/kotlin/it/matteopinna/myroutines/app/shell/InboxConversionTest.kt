@@ -62,7 +62,7 @@ class InboxConversionTest {
         koin =
             startKoin {
                 modules(
-                    sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule() +
+                    sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule(dataDirectory) +
                         desktopNotificationsModule() + desktopSyncModule(dataDirectory) +
                         // The real one watches Google events and reads app strings, which need the native UI
                         // libraries that this module's tests do not have.

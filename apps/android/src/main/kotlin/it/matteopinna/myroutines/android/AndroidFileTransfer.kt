@@ -34,9 +34,16 @@ internal class AndroidFileTransfer(
         return true
     }
 
-    override suspend fun open(): ByteArray? {
+    override suspend fun open(): ByteArray? =
+        pick(
+            arrayOf("application/json", "text/plain", "application/octet-stream"),
+        )
+
+    override suspend fun openAudio(): ByteArray? = pick(arrayOf("audio/*"))
+
+    private suspend fun pick(types: Array<String>): ByteArray? {
         val result = CompletableDeferred<Uri?>().also { pendingOpen = it }
-        opener.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+        opener.launch(types)
         val uri = result.await() ?: return null
         return withContext(Dispatchers.IO) { activity.contentResolver.openInputStream(uri)?.use { it.readBytes() } }
     }

@@ -91,7 +91,7 @@ class KoinGraphTest {
         val koin =
             startKoin {
                 modules(
-                    sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule() +
+                    sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule(dataDirectory) +
                         desktopNotificationsModule() + desktopSyncModule(dataDirectory),
                 )
             }.koin

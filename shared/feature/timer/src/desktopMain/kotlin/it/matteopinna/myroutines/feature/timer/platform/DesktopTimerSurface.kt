@@ -5,11 +5,12 @@ import it.matteopinna.myroutines.feature.timer.domain.AlertPoint
 import it.matteopinna.myroutines.feature.timer.domain.PlanPosition
 import it.matteopinna.myroutines.feature.timer.domain.SoundProfile
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
+import it.matteopinna.myroutines.feature.timer.domain.TimerSoundPlayer
+import it.matteopinna.myroutines.feature.timer.domain.TimerVolume
 import it.matteopinna.myroutines.feature.timer.domain.alertPoints
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.hidden_timer_alert
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
-import it.matteopinna.myroutines.notifications.platform.Chime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,6 +35,8 @@ class DesktopTimerSurface(
     private val clock: Clock,
     private val center: NotificationCenter,
     private val privacy: LockScreenPrivacy,
+    private val player: TimerSoundPlayer,
+    private val volume: TimerVolume,
 ) : TimerSurface {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val activeState = MutableStateFlow<TimerSession?>(null)
@@ -78,12 +81,7 @@ class DesktopTimerSurface(
 
     private suspend fun hidden() = TimerAlert("MyRoutines", getString(Res.string.hidden_timer_alert))
 
-    private fun chime(sound: SoundProfile) {
-        when (sound) {
-            SoundProfile.STANDARD -> Chime.play(Chime.Style.STANDARD)
-            SoundProfile.SOFT -> Chime.play(Chime.Style.SOFT)
-            SoundProfile.STRONG -> Chime.play(Chime.Style.STRONG)
-            SoundProfile.VIBRATION, SoundProfile.SILENT -> Unit
-        }
+    private suspend fun chime(sound: SoundProfile) {
+        if (sound.plays) player.play(sound, volume.current())
     }
 }

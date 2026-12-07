@@ -407,6 +407,10 @@ Avvisi. Alla fine del lavoro o della pausa arriva una notifica (Obiettivo raggiu
 
 Android: il timer in corso ha una notifica con i comandi. Windows: il timer continua anche con la finestra chiusa, se il pulsante di chiusura è impostato su Resta nel tray (vedi [sezione 8](#8-windows-tray-scorciatoie-e-mini-finestra)).
 
+### Audio del timer
+
+In Impostazioni > Audio del timer scegli il volume degli avvisi, rispetto a quello di sistema, e se vuoi un tuo file al posto del suono (meno di 5 MB; su Windows WAV o AIFF). Vale solo per quel dispositivo e si sentono al massimo i primi 8 secondi.
+
 ### 4.9 Routine
 
 Percorso: Pianificazione > Routine.

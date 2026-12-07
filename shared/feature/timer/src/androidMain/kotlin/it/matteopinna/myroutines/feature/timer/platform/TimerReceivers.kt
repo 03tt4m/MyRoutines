@@ -42,9 +42,11 @@ class TimerAlarmReceiver : BroadcastReceiver() {
             // A plan still running has reached a change of phase; an ended one has reached its end.
             val active = timer.observeActive().first()
             val phase = active?.takeIf { it.kind == kind }?.planPositionAt(now)
-            surface.alert(TimerAlertRequest(kind, title, minutes, sound, rounds, phase))
+            val playHere = surface.alert(TimerAlertRequest(kind, title, minutes, sound, rounds, phase))
             // A Pomodoro past its target keeps running (overtime) and a plan has a next phase: redraw them.
             surface.show(active)
+            // Last, so that a long sound never delays the next alarm.
+            if (playHere) koin.get<TimerAlertSound>().play(sound)
         }
     }
 

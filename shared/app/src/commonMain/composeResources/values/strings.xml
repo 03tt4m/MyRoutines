@@ -296,4 +296,14 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="privacy_remove_title">Togliere tutto</string>
     <string name="privacy_remove_text">Disconnettere un account lascia i dati su questo dispositivo e nel cloud. I dati locali spariscono disinstallando l'app su Android o cancellando la cartella dei dati su Windows. La cancellazione dei dati nel cloud non si fa ancora dall'app.</string>
     <string name="privacy_permissions">Permessi nelle impostazioni di sistema</string>
+    <string name="settings_timer_sound">Audio del timer</string>
+    <string name="settings_group_timer_sound">Suono e volume degli avvisi su questo dispositivo</string>
+    <string name="settings_timer_sound_keywords">audio suono volume timer avvisi file</string>
+    <string name="timer_sound_volume">Volume: %1$d%% di quello di sistema</string>
+    <string name="timer_sound_default">Suono: quello del profilo</string>
+    <string name="timer_sound_custom">Suono: il tuo file</string>
+    <string name="timer_sound_choose">Scegli un file</string>
+    <string name="timer_sound_remove">Togli il file</string>
+    <string name="timer_sound_try">Prova</string>
+    <string name="timer_sound_rejected">Questo file non si può usare. Servono meno di 5 MB e un formato audio leggibile (su Windows WAV o AIFF).</string>
 </resources>

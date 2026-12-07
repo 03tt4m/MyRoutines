@@ -21,7 +21,7 @@ internal fun startServices(): Koin {
     val koin =
         startKoin {
             modules(
-                sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule() +
+                sharedModules + desktopDatabaseModule(dataDirectory) + desktopTimerModule(dataDirectory) +
                     desktopNotificationsModule(WindowsSession::isLocked) + desktopSyncModule(dataDirectory),
             )
         }.koin

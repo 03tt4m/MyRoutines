@@ -12,6 +12,9 @@ interface FileTransfer {
 
     /** Asks for a file and returns its content; null if the user cancelled. */
     suspend fun open(): ByteArray?
+
+    /** Like [open], for an audio file. */
+    suspend fun openAudio(): ByteArray? = open()
 }
 
 val LocalFileTransfer =

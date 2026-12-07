@@ -70,6 +70,7 @@ internal fun appSettingsPages(appInfo: AppInfo, settings: AppSettings, actions: 
         ShortcutsSettingsPage(LocalHomeShortcuts.current),
         SecuritySettingsPage(LocalDeviceAuthenticator.current != null),
         PrivacySettingsPage(),
+        TimerSoundSettingsPage(),
         SingleItemSettingsPage(
             SettingsSection.BACKUP,
             "backup",

@@ -296,4 +296,14 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="privacy_remove_title">Quitarlo todo</string>
     <string name="privacy_remove_text">Desconectar una cuenta deja los datos en este dispositivo y en la nube. Los datos locales se borran desinstalando la app en Android o eliminando la carpeta de datos en Windows. Los datos en la nube aún no se pueden borrar desde la app.</string>
     <string name="privacy_permissions">Permisos en los ajustes del sistema</string>
+    <string name="settings_timer_sound">Audio del temporizador</string>
+    <string name="settings_group_timer_sound">Sonido y volumen de los avisos en este dispositivo</string>
+    <string name="settings_timer_sound_keywords">audio sonido volumen temporizador avisos archivo</string>
+    <string name="timer_sound_volume">Volumen: %1$d%% del volumen del sistema</string>
+    <string name="timer_sound_default">Sonido: el del perfil</string>
+    <string name="timer_sound_custom">Sonido: tu archivo</string>
+    <string name="timer_sound_choose">Elegir un archivo</string>
+    <string name="timer_sound_remove">Quitar el archivo</string>
+    <string name="timer_sound_try">Probar</string>
+    <string name="timer_sound_rejected">Este archivo no se puede usar. Debe pesar menos de 5 MB y ser un audio legible (WAV o AIFF en Windows).</string>
 </resources>

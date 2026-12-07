@@ -1,0 +1,1 @@
+- Puoi usare un tuo file audio per gli avvisi del timer e regolarne il volume, in Impostazioni > Audio del timer.

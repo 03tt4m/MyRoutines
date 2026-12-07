@@ -296,4 +296,14 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="privacy_remove_title">Removing everything</string>
     <string name="privacy_remove_text">Disconnecting an account leaves the data on this device and in the cloud. Local data is removed by uninstalling the app on Android or deleting the data folder on Windows. Deleting cloud data cannot be done from the app yet.</string>
     <string name="privacy_permissions">Permissions in system settings</string>
+    <string name="settings_timer_sound">Timer audio</string>
+    <string name="settings_group_timer_sound">Alert sound and volume on this device</string>
+    <string name="settings_timer_sound_keywords">audio sound volume timer alerts file</string>
+    <string name="timer_sound_volume">Volume: %1$d%% of the system volume</string>
+    <string name="timer_sound_default">Sound: the one of the profile</string>
+    <string name="timer_sound_custom">Sound: your file</string>
+    <string name="timer_sound_choose">Choose a file</string>
+    <string name="timer_sound_remove">Remove the file</string>
+    <string name="timer_sound_try">Try it</string>
+    <string name="timer_sound_rejected">This file cannot be used. It must be under 5 MB and a readable audio format (WAV or AIFF on Windows).</string>
 </resources>
