@@ -37,6 +37,7 @@ import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.DuplicateViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplatesViewModel
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayViewModel
+import it.matteopinna.myroutines.feature.timer.platform.AmbientSupervisor
 import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
 import it.matteopinna.myroutines.feature.timer.platform.desktopTimerModule
 import it.matteopinna.myroutines.feature.timer.presentation.ActivityLogViewModel
@@ -138,6 +139,7 @@ class KoinGraphTest {
                 DiagnosticLog::class,
                 RuleContextProvider::class,
                 TimerSupervisor::class,
+                AmbientSupervisor::class,
                 ReminderSupervisor::class,
                 SyncCoordinator::class,
                 CalendarCoordinator::class,

@@ -36,7 +36,7 @@ Verificate leggendo il codice il 2026-12-03 e aggiornate il 2026-12-07 con le fu
 - §12 Impostazioni: italiano, inglese e spagnolo (ADR 0032); mancano feature flag, export della configurazione e precedenze per modulo/categoria/progetto.
 - §19 Sicurezza: blocco app con la protezione del dispositivo fatto (ADR 0030, da provare); Privacy Center e cancellazione dei dati fatti (ADR 0034, da provare); cifratura locale scartata per ora da Matteo.
 - §10 e §20: export Excel, PDF e ICS e ripristino selettivo fatti (ADR 0031, da provare).
-- §6 Timer: intervalli, progressivo e profili audio fatti ([ADR 0027](../adr/0027-timer-intervalli-progressivi.md)); audio personale e volume fatti ([ADR 0033](../adr/0033-audio-del-timer.md), da provare); manca il suono ambientale.
+- §6 Timer: intervalli, progressivo e profili audio fatti ([ADR 0027](../adr/0027-timer-intervalli-progressivi.md)); audio personale e volume fatti ([ADR 0033](../adr/0033-audio-del-timer.md), da provare); suono ambientale fatto (ADR 0035, da provare).
 - §8 Calendario: manca la stima punto-punto del tragitto; serve una sorgente di routing esterna non disponibile offline, quindi è una decisione di prodotto prima che di codice (restano buffer tra blocchi, luoghi e spostamenti tipici con durata).
 
 ## Scostamenti o decisioni già implementate da preservare

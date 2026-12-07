@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.feature.analytics.data.StoreStatisticsLayout
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.goals.data.StoreGoalDashboard
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
+import it.matteopinna.myroutines.feature.timer.domain.AmbientSettings
 import it.matteopinna.myroutines.feature.timer.domain.TimerVolume
 import it.matteopinna.myroutines.sync.calendar.CopySettings
 import it.matteopinna.myroutines.sync.presentation.SyncKeys
@@ -56,6 +57,8 @@ internal object SettingKeys {
     val lockDelay = SettingDefinition(AppLockRepository.DELAY_KEY, SettingScope.DEVICE)
 
     val timerVolume = SettingDefinition(TimerVolume.KEY, SettingScope.DEVICE)
+    val ambientSound = SettingDefinition(AmbientSettings.SOUND_KEY, SettingScope.DEVICE)
+    val ambientVolume = SettingDefinition(AmbientSettings.VOLUME_KEY, SettingScope.DEVICE)
 
     // Written by feature modules; listed here so the sync knows they are shared.
     val overduePolicy = SettingDefinition("tasks.overdue_policy", SettingScope.SHARED)
@@ -101,6 +104,8 @@ internal object SettingKeys {
             lockEnabled,
             lockDelay,
             timerVolume,
+            ambientSound,
+            ambientVolume,
             overduePolicy,
             parentCompletion,
             insightsEnabled,

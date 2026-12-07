@@ -323,4 +323,11 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="reset_done">Done. The previous copy is under Backup.</string>
     <string name="reset_backup_failed">The copy could not be saved, so nothing was deleted.</string>
     <string name="reset_cloud_failed">The cloud deletion did not finish. This device was not touched: check the network and try again.</string>
+    <string name="ambient_title">Ambient sound while the timer runs</string>
+    <string name="ambient_off">None</string>
+    <string name="ambient_white">White noise</string>
+    <string name="ambient_brown">Brown noise</string>
+    <string name="ambient_rain">Rain</string>
+    <string name="ambient_volume">Ambient volume: %1$d%%</string>
+    <string name="ambient_hint">It stops during breaks and when the timer ends.</string>
 </resources>

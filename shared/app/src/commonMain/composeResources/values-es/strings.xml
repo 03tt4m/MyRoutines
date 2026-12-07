@@ -323,4 +323,11 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="reset_done">Hecho. La copia anterior está en Copias de seguridad.</string>
     <string name="reset_backup_failed">No se pudo guardar la copia, así que no se ha borrado nada.</string>
     <string name="reset_cloud_failed">El borrado en la nube no terminó. Este dispositivo no se ha tocado: revisa la red y vuelve a intentarlo.</string>
+    <string name="ambient_title">Sonido ambiental durante el temporizador</string>
+    <string name="ambient_off">Ninguno</string>
+    <string name="ambient_white">Ruido blanco</string>
+    <string name="ambient_brown">Ruido marrón</string>
+    <string name="ambient_rain">Lluvia</string>
+    <string name="ambient_volume">Volumen ambiental: %1$d%%</string>
+    <string name="ambient_hint">Se detiene en las pausas y cuando termina el temporizador.</string>
 </resources>

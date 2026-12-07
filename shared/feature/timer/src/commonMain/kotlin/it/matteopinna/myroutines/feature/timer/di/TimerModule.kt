@@ -9,11 +9,13 @@ import it.matteopinna.myroutines.feature.timer.data.SqlTaskOptions
 import it.matteopinna.myroutines.feature.timer.data.SqlTimerRepository
 import it.matteopinna.myroutines.feature.timer.data.TimerReconciler
 import it.matteopinna.myroutines.feature.timer.domain.ActivityRepository
+import it.matteopinna.myroutines.feature.timer.domain.AmbientSettings
 import it.matteopinna.myroutines.feature.timer.domain.AttributionOptions
 import it.matteopinna.myroutines.feature.timer.domain.PresetRepository
 import it.matteopinna.myroutines.feature.timer.domain.TaskOptions
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.domain.TimerVolume
+import it.matteopinna.myroutines.feature.timer.platform.AmbientSupervisor
 import it.matteopinna.myroutines.feature.timer.platform.TimerSupervisor
 import it.matteopinna.myroutines.feature.timer.presentation.ActivityLogViewModel
 import it.matteopinna.myroutines.feature.timer.presentation.TimerViewModel
@@ -25,6 +27,8 @@ val timerModule =
     module {
         single { LedgerWriter(get()) }
         single { TimerVolume(get()) }
+        single { AmbientSettings(get()) }
+        single { AmbientSupervisor(get(), get(), get()) }
         single { SqlPresetRepository(get(), get(), get(), get(), get()) }
         single<PresetRepository> { get<SqlPresetRepository>() }
         single { SqlTimerRepository(get(), get(), get(), get<SqlPresetRepository>(), get(), get(), get()) }
