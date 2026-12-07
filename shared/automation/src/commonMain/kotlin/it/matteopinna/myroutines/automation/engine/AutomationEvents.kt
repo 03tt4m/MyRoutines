@@ -40,9 +40,11 @@ internal class AutomationEvents(
             }
 
             TriggerType.TASK_COMPLETED -> {
-                queries.selectTasksCompleted(low, high).executeAsList().map {
-                    AutomationEvent("task:${it.id}@${it.completed_at}", it.title)
-                }
+                queries
+                    .selectTasksCompleted(low, high)
+                    .executeAsList()
+                    .filter { rule.trigger.targetId.isEmpty() || it.template_id == rule.trigger.targetId }
+                    .map { AutomationEvent("task:${it.id}@${it.completed_at}", it.title) }
             }
 
             TriggerType.ROUTINE_COMPLETED -> {

@@ -17,6 +17,7 @@ import it.matteopinna.myroutines.automation.domain.AutomationTrigger
 import it.matteopinna.myroutines.automation.domain.TriggerType
 import it.matteopinna.myroutines.automation.resources.Res
 import it.matteopinna.myroutines.automation.resources.automation_any_routine
+import it.matteopinna.myroutines.automation.resources.automation_any_task
 import it.matteopinna.myroutines.core.automation.AutomationActionType
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -37,7 +38,10 @@ internal fun TriggerFields(
             FilterChip(
                 selected = type == trigger.type,
                 onClick = {
-                    onChange(trigger.copy(type = type, minute = trigger.minute ?: AutomationRule.DEFAULT_MINUTE))
+                    val minute = trigger.minute ?: AutomationRule.DEFAULT_MINUTE
+                    // A routine or a template picked for another trigger means nothing here.
+                    val target = if (type == trigger.type) trigger.targetId else ""
+                    onChange(trigger.copy(type = type, minute = minute, targetId = target))
                 },
                 label = { Text(stringResource(type.label())) },
             )
@@ -46,7 +50,8 @@ internal fun TriggerFields(
     when (trigger.type) {
         TriggerType.AT_TIME -> TimeAndDays(trigger, onChange)
         TriggerType.ROUTINE_COMPLETED -> RoutineChoice(trigger, viewModel, onChange)
-        TriggerType.TASK_COMPLETED, TriggerType.TIMER_FINISHED -> Unit
+        TriggerType.TASK_COMPLETED -> TemplateChoice(trigger, viewModel, onChange)
+        TriggerType.TIMER_FINISHED -> Unit
     }
 }
 
@@ -112,6 +117,30 @@ private fun RoutineChoice(
                 selected = trigger.targetId == routine.id,
                 onClick = { onChange(trigger.copy(targetId = routine.id)) },
                 label = { Text(routine.title) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TemplateChoice(
+    trigger: AutomationTrigger,
+    viewModel: AutomationViewModel,
+    onChange: (AutomationTrigger) -> Unit,
+) {
+    val templates by remember { viewModel.templates() }.collectAsState(emptyList())
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        FilterChip(
+            selected = trigger.targetId.isEmpty(),
+            onClick = { onChange(trigger.copy(targetId = "")) },
+            label = { Text(stringResource(Res.string.automation_any_task)) },
+        )
+        templates.forEach { template ->
+            FilterChip(
+                selected = trigger.targetId == template.id,
+                onClick = { onChange(trigger.copy(targetId = template.id)) },
+                label = { Text(template.title) },
             )
         }
     }

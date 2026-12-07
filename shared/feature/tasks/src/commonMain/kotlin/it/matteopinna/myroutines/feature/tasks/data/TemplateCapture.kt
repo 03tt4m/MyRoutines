@@ -78,6 +78,7 @@ internal class TemplateCapture(
         return TaskBlueprint(
             title = row.title,
             notes = row.notes,
+            completionRule = row.completion_rule,
             priority = row.priority.toInt(),
             asap = row.asap != 0L,
             tier = row.tier,

@@ -61,4 +61,5 @@
     <string name="status_ignored">Ignorada</string>
     <string name="status_skipped">Omitida</string>
     <string name="status_failed">Fallida</string>
+    <string name="automation_any_task">Cualquier tarea</string>
 </resources>

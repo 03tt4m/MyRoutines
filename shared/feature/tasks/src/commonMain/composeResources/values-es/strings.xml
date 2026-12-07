@@ -725,4 +725,12 @@
     <string name="travel_key_hint">Para calcular tiempos hace falta una clave gratuita: regístrate en account.heigit.org, copia la clave y pégala aquí. Se queda en este dispositivo; solo se envían las dos direcciones.</string>
     <string name="travel_key_save">Guardar la clave</string>
     <string name="travel_key_remove">Quitar la clave</string>
+    <string name="criteria_title">Para completarla hace falta</string>
+    <string name="criteria_checklist">Lista terminada</string>
+    <string name="criteria_subtasks">Subtareas cerradas</string>
+    <string name="criteria_time">Tiempo estimado alcanzado</string>
+    <string name="criteria_all">Todos</string>
+    <string name="criteria_any">Basta uno</string>
+    <string name="bypass_title_criteria">Todavía no está todo hecho</string>
+    <string name="bypass_unmet">Falta: %1$s.</string>
 </resources>

@@ -50,6 +50,8 @@ internal class AutomationViewModel(
             list.map { run -> RunItem(run, all.firstOrNull { it.id == run.ruleId }?.name.orEmpty()) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
+    fun templates(): Flow<List<AutomationChoice>> = repository.observeTemplates()
+
     fun choices(type: AutomationActionType): Flow<List<AutomationChoice>> =
         handlers.firstOrNull { type in it.types }?.choices(type) ?: flowOf(emptyList())
 

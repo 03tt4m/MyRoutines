@@ -34,18 +34,26 @@ internal class TaskCompletionFlow(
     private val _parentCompletionRequest = MutableStateFlow<ParentCompletionRequest?>(null)
     val parentCompletionRequest: StateFlow<ParentCompletionRequest?> = _parentCompletionRequest.asStateFlow()
 
-    /** Completes the task, asking first when it still waits for strict or recommended prerequisites. */
+    /** Completes the task, asking first when it waits for prerequisites or does not meet its own criteria. */
     fun complete(task: Task) {
-        if (!task.needsBypass()) return completeWithSetting(task, reason = null)
         scope.launch {
+            val unmet = repository.unmetCriteria(task.id)
+            if (!task.needsBypass() && unmet.isEmpty()) {
+                completeWithSetting(task, reason = null)
+                return@launch
+            }
             val waiting =
-                dependencies
-                    .observe(task.id)
-                    .first()
-                    .prerequisites
-                    .filter { it.state.isOpen && it.kind != DependencyKind.OPTIONAL }
-                    .map { it.title }
-            _bypass.value = BypassRequest(task, strict = task.openStrict > 0, waitingFor = waiting)
+                if (task.needsBypass()) {
+                    dependencies
+                        .observe(task.id)
+                        .first()
+                        .prerequisites
+                        .filter { it.state.isOpen && it.kind != DependencyKind.OPTIONAL }
+                        .map { it.title }
+                } else {
+                    emptyList()
+                }
+            _bypass.value = BypassRequest(task, strict = task.openStrict > 0, waiting, unmet)
         }
     }
 

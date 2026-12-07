@@ -20,7 +20,10 @@ enum class TriggerType {
 
 data class AutomationTrigger(
     val type: TriggerType = TriggerType.AT_TIME,
-    /** The routine for [TriggerType.ROUTINE_COMPLETED]; empty for any. */
+    /**
+     * The routine for [TriggerType.ROUTINE_COMPLETED], the template the task was made from for
+     * [TriggerType.TASK_COMPLETED] (ADR 0043); empty for any.
+     */
     val targetId: String = "",
     /** Minutes after midnight, for [TriggerType.AT_TIME]. */
     val minute: Int? = null,

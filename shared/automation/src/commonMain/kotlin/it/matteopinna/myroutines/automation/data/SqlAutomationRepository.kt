@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.automation.domain.AutomationRule
 import it.matteopinna.myroutines.automation.domain.AutomationRun
+import it.matteopinna.myroutines.core.automation.AutomationChoice
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
@@ -34,6 +35,14 @@ class SqlAutomationRepository internal constructor(
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toDomain() } }
+
+    /** The task templates a "task completed" rule can be narrowed to (ADR 0043). */
+    fun observeTemplates(): Flow<List<AutomationChoice>> =
+        database.itemTemplateQueries
+            .selectAll()
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.map { AutomationChoice(it.id, it.name) } }
 
     /** The live rules as they are now, for the engine's pass. */
     suspend fun rulesNow(): List<AutomationRule> =

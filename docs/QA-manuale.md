@@ -543,3 +543,9 @@ Mai provato su Windows reale.
 - [ ] Senza rete, cambia il titolo sul telefono e la data sul PC: dopo la sync restano entrambi.
 - [ ] Cambia lo stesso titolo su entrambi: vince il più recente e compare il conflitto.
 - [ ] Revoca un dispositivo: la sync degli altri continua a ricevere i segnali.
+
+## 36. Criteri delle attività e regole per modello (ADR 0043)
+
+- [ ] Attività con checklist richiesta: completala con una voce aperta e controlla la conferma.
+- [ ] Salva come modello, crea un'attività e controlla i criteri.
+- [ ] Automazione limitata a un modello: scatta solo per le attività di quel modello.

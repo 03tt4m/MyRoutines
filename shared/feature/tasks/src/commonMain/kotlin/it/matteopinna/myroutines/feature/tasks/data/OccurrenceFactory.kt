@@ -50,6 +50,7 @@ internal class OccurrenceFactory(
         tasks.setContextEnergy(context = template.context, energy = template.energy, id = id)
         template.milestone_id?.let { tasks.setMilestone(milestoneId = it, id = id) }
         template.template_id?.let { tasks.setTemplate(templateId = it, id = id) }
+        tasks.copyCompletionRule(rule = template.completion_rule, id = id)
         tasks.setPlaces(placeId = template.place_id, nextPlaceId = template.next_place_id, id = id)
         copySchedule(template, id, day, usesPlanned)
         database.taskStateChangeQueries.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
