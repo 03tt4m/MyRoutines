@@ -17,9 +17,17 @@ enum class TimerKind(
     POMODORO_WORK(endsAtTarget = false, logsActivity = true),
     POMODORO_BREAK(endsAtTarget = true, logsActivity = false),
     POMODORO_LONG_BREAK(endsAtTarget = true, logsActivity = false),
+
+    /** Rounds of work and rest of fixed length; ends with the last round (ADR 0027). */
+    INTERVALS(endsAtTarget = true, logsActivity = true),
+
+    /** Like [INTERVALS], with each work stretch longer than the one before. */
+    PROGRESSIVE(endsAtTarget = true, logsActivity = true),
     ;
 
     val isBreak: Boolean get() = this == POMODORO_BREAK || this == POMODORO_LONG_BREAK
+
+    val isPlan: Boolean get() = this == INTERVALS || this == PROGRESSIVE
 
     companion object {
         fun fromStorage(value: String): TimerKind = entries.firstOrNull { it.name == value } ?: STOPWATCH
@@ -55,11 +63,21 @@ data class TimerSession(
     val interruptions: List<Interruption> = emptyList(),
     /** The device that started it: automatic phases after it are written as if from there (ADR 0009). */
     val deviceId: String = "",
+    /** The scheme of an interval or progressive timer; null for every other kind. */
+    val plan: IntervalPlan? = null,
+    val sound: SoundProfile = SoundProfile.STANDARD,
 ) {
     fun elapsedAt(now: Instant): Duration = TimerMath.runningTime(events, now)
 
-    /** Negative once the target is passed: that is overtime. */
-    fun remainingAt(now: Instant): Duration? = target?.let { it - elapsedAt(now) }
+    /** The stretch of the plan [now] falls in, for interval and progressive timers. */
+    fun planPositionAt(now: Instant): PlanPosition? = plan?.positionAt(elapsedAt(now))
+
+    /**
+     * Negative once the target is passed: that is overtime. For a plan it is the time left in the
+     * current stretch, never negative.
+     */
+    fun remainingAt(now: Instant): Duration? =
+        planPositionAt(now)?.remaining ?: target?.let { it - elapsedAt(now) }
 
     /** When a self-ending timer reaches its target, if it is running. May be in the future. */
     fun targetReachedAt(): Instant? = if (autoEnd) targetAt() else null
@@ -128,4 +146,6 @@ data class TimerRequest(
     val presetId: String? = null,
     val autoEnd: Boolean = kind.endsAtTarget,
     val autoNext: Boolean = false,
+    val plan: IntervalPlan? = null,
+    val sound: SoundProfile = SoundProfile.STANDARD,
 )

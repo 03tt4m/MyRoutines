@@ -78,6 +78,7 @@ internal class TimerPhases(
                 presetId = work.presetId,
                 autoEnd = true,
                 autoNext = settings.autoStartWork,
+                sound = work.sound,
             ),
             startedAt = at,
             after = if (automatic) work else null,
@@ -97,6 +98,7 @@ internal class TimerPhases(
                 cycle = sessions.countWorkInSeries(seriesId).executeAsOne().toInt() + 1,
                 presetId = pause.presetId,
                 autoEnd = settings.autoStartBreak,
+                sound = pause.sound,
             ),
             startedAt = at,
             after = pause,
@@ -127,6 +129,8 @@ internal class TimerPhases(
             preset_id = request.presetId,
             auto_end = if (request.autoEnd) 1L else 0L,
             auto_next = if (request.autoNext) 1L else 0L,
+            plan = request.plan?.encode(),
+            sound_profile = request.sound.name,
         )
         val automaticFor =
             if (after !=

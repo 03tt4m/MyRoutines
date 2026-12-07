@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.FocusMode
+import it.matteopinna.myroutines.feature.timer.domain.IntervalPlan
 import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.cancel
@@ -71,13 +72,14 @@ internal fun FocusMode.label(): StringResource =
 @Composable
 internal fun PresetDialog(
     initial: TimerPreset?,
+    startAsPlan: Boolean,
     canDelete: Boolean,
     onDismiss: () -> Unit,
     onSave: (TimerPreset) -> Unit,
     onDelete: (TimerPreset) -> Unit,
 ) {
     var preset by remember {
-        mutableStateOf(initial ?: TimerPreset("", "", FocusMode.CUSTOM, 25, 5, 15, 4))
+        mutableStateOf(initial ?: newPreset(startAsPlan))
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -107,22 +109,13 @@ internal fun PresetDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 ModeSelector(preset.mode) { preset = preset.copy(mode = it) }
-                Stepper(Res.string.preset_work, preset.workMinutes, step = 5) { preset = preset.copy(workMinutes = it) }
-                Stepper(Res.string.preset_short_break, preset.shortBreakMinutes, step = 1) {
-                    preset = preset.copy(shortBreakMinutes = it)
+                val plan = preset.plan
+                if (plan != null) {
+                    PlanFields(plan) { preset = preset.copy(plan = it) }
+                } else {
+                    PomodoroPresetFields(preset) { preset = it }
                 }
-                Stepper(Res.string.preset_long_break, preset.longBreakMinutes, step = 5) {
-                    preset = preset.copy(longBreakMinutes = it)
-                }
-                Stepper(Res.string.preset_cycles, preset.cycles, step = 1, max = TimerPreset.MAX_CYCLES, unit = false) {
-                    preset = preset.copy(cycles = it)
-                }
-                ToggleRow(Res.string.preset_auto_break, Res.string.preset_auto_break_hint, preset.autoStartBreak) {
-                    preset = preset.copy(autoStartBreak = it)
-                }
-                ToggleRow(Res.string.preset_auto_work, Res.string.preset_auto_work_hint, preset.autoStartWork) {
-                    preset = preset.copy(autoStartWork = it)
-                }
+                SoundSelector(preset.sound) { preset = preset.copy(sound = it) }
             }
         },
         confirmButton = {
@@ -141,6 +134,38 @@ internal fun PresetDialog(
             }
         },
     )
+}
+
+private const val DEFAULT_WORK = 40
+private const val DEFAULT_REST = 20
+private const val DEFAULT_ROUNDS = 8
+
+private fun newPreset(plan: Boolean): TimerPreset =
+    if (plan) {
+        val scheme = IntervalPlan(DEFAULT_WORK, DEFAULT_REST, DEFAULT_ROUNDS)
+        TimerPreset.blank(FocusMode.GYM).copy(plan = scheme)
+    } else {
+        TimerPreset.blank(FocusMode.CUSTOM)
+    }
+
+@Composable
+private fun PomodoroPresetFields(preset: TimerPreset, onChange: (TimerPreset) -> Unit) {
+    Stepper(Res.string.preset_work, preset.workMinutes, step = 5) { onChange(preset.copy(workMinutes = it)) }
+    Stepper(Res.string.preset_short_break, preset.shortBreakMinutes, step = 1) {
+        onChange(preset.copy(shortBreakMinutes = it))
+    }
+    Stepper(Res.string.preset_long_break, preset.longBreakMinutes, step = 5) {
+        onChange(preset.copy(longBreakMinutes = it))
+    }
+    Stepper(Res.string.preset_cycles, preset.cycles, step = 1, max = TimerPreset.MAX_CYCLES, unit = false) {
+        onChange(preset.copy(cycles = it))
+    }
+    ToggleRow(Res.string.preset_auto_break, Res.string.preset_auto_break_hint, preset.autoStartBreak) {
+        onChange(preset.copy(autoStartBreak = it))
+    }
+    ToggleRow(Res.string.preset_auto_work, Res.string.preset_auto_work_hint, preset.autoStartWork) {
+        onChange(preset.copy(autoStartWork = it))
+    }
 }
 
 @Composable

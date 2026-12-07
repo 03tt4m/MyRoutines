@@ -1,9 +1,11 @@
 -- Timer sessions (spec §6). The running time is never stored as a counter: it is derived from
 -- timer_event timestamps, so a closed app, a restart or a slow UI cannot change it.
--- kind: STOPWATCH, COUNTDOWN, POMODORO_WORK, POMODORO_BREAK, POMODORO_LONG_BREAK.
+-- kind: STOPWATCH, COUNTDOWN, POMODORO_WORK, POMODORO_BREAK, POMODORO_LONG_BREAK, INTERVALS, PROGRESSIVE.
 -- outcome when ENDED: COMPLETED, PARTIAL, DISCARDED.
 -- auto_end: ends by itself at the target (countdowns, breaks, Pomodoro with automatic break).
 -- auto_next: when it ends, the next Pomodoro phase starts by itself. Both are copied from the preset at start.
+-- plan: "work,rest,rounds,step" in seconds, for INTERVALS and PROGRESSIVE sessions (ADR 0027); null otherwise.
+-- sound_profile: how the alerts sound (STANDARD, SOFT, STRONG, VIBRATION, SILENT), copied at start.
 CREATE TABLE timer_session (
     id TEXT NOT NULL PRIMARY KEY,
     kind TEXT NOT NULL,
@@ -25,7 +27,9 @@ CREATE TABLE timer_session (
     preset_id TEXT,
     auto_end INTEGER NOT NULL DEFAULT 0,
     auto_next INTEGER NOT NULL DEFAULT 0,
-    notes TEXT NOT NULL DEFAULT ''
+    notes TEXT NOT NULL DEFAULT '',
+    plan TEXT,
+    sound_profile TEXT NOT NULL DEFAULT 'STANDARD'
 );
 
 CREATE INDEX timer_session_state ON timer_session(state, deleted_at);
@@ -47,8 +51,8 @@ WHERE series_id = ? AND kind = 'POMODORO_WORK' AND coalesce(outcome, '') != 'DIS
 insert:
 INSERT INTO timer_session(
     id, kind, title, task_id, target_ms, series_id, cycle, state, started_at, device_id, created_at, updated_at,
-    preset_id, auto_end, auto_next
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    preset_id, auto_end, auto_next, plan, sound_profile
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateNotes:
 UPDATE timer_session SET notes = :notes, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

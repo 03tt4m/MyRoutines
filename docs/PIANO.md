@@ -24,6 +24,13 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | 6 | Obiettivi avanzati: insiemi annidati, bonus e massimo, collegamenti con parola, riquadri ([ADR 0025](adr/0025-obiettivi-avanzati.md)) | [x] (2026-12-06, Claude, branch `claude/project-thread-aom4xz`), in attesa del merge |
 | 8 | Inbox: tipi idea, nota, link e riferimento, più i suggerimenti ([ADR 0024](adr/0024-inbox-appunti-suggerimenti.md)) | [x] (2026-12-06, Claude, #222) |
 
+**Richiesta di Matteo del 2026-12-07:** due funzioni posticipate, una alla volta e con una PR ciascuna, nell'ordine.
+
+| # | Funzione | Stato |
+|---|---|---|
+| 9 | Timer a intervalli e progressivi, profili audio ([ADR 0027](adr/0027-timer-intervalli-progressivi.md)) | [x] (2026-12-07, Claude, branch `claude/project-thread-6vkeyz`), in attesa del merge |
+| 10 | Widget configurabili, scorciatoie Android personalizzate e resto dell'accessibilità (rimasti fuori da #218, vedi "Più avanti") | [ ] dopo la 9 |
+
 **In corso (richiesta di Matteo del 2026-12-05):** pulizia del codice, task per task in [piano/pulizia-codice.md](piano/pulizia-codice.md), insieme alla divisione dei file lunghi di produzione e di test. P1, P2, P4, P5.1-P5.3, P5.5 e la divisione di tutti i file oltre le 200 righe fatti. P3, P5 e lo smaltimento della baseline detekt (R8) sono completi (2026-12-06).
 
 Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incrementale approvata da Matteo il 2026-12-04 (analisi del codice dello stesso giorno, tra i file di progetto, fuori dal repository): nessuna riscrittura, comportamento invariato, test prima e dopo.
@@ -169,7 +176,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 - Spec §22, §23 e accessibilità, rimasto dopo M3: widget e riquadri configurabili, scorciatoie Android create dall'utente, preset "completo" della mini finestra, condivisione di file verso l'Inbox, passata sui ruoli per i lettori di schermo nelle righe cliccabili, verifica di ordine del focus e bersagli di tocco (servono le prove con TalkBack e Narrator).
 - Decisioni di Matteo del 2026-12-01: PIN o biometria (S11, poi Privacy Center e cifratura con ADR), Duplica con nuove date per i modelli (S6), export selettivi ICS, Excel e PDF e ripristino selettivo (S13), altre lingue (S7), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
-- Spec §6: timer a intervalli e progressivi e profili audio. Spec §12: feature flag, export della configurazione, precedenze per modulo; gamification.
+- Spec §6: audio personale importato, volume proprio del timer e suono ambientale. Spec §12: feature flag, export della configurazione, precedenze per modulo; gamification.
 - Spec §8: tragitto punto-punto, decisione di prodotto aperta (richiede una fonte di routing esterna non disponibile offline).
 - Spec §9 rimandata: collegamenti per modelli (servono attività che ricordino il modello), tappe condizionali.
 - Spec §3 rimandata: occorrenze in anticipo per le serie dal completamento; nei modelli, regole automatiche e criteri di completamento composti (le copie già create restano indipendenti per decisione di Matteo).

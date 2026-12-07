@@ -13,8 +13,10 @@ import it.matteopinna.myroutines.database.Timer_preset
 import it.matteopinna.myroutines.database.toLong
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.timer.domain.FocusMode
+import it.matteopinna.myroutines.feature.timer.domain.IntervalPlan
 import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
 import it.matteopinna.myroutines.feature.timer.domain.PresetRepository
+import it.matteopinna.myroutines.feature.timer.domain.SoundProfile
 import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -47,7 +49,7 @@ internal class SqlPresetRepository(
                 ?: presets
                     .selectAll()
                     .executeAsList()
-                    .firstOrNull()
+                    .firstOrNull { it.plan == null }
                     ?.toDomain()
                 ?: TimerPreset.BUILT_IN.first()
         }
@@ -71,6 +73,8 @@ internal class SqlPresetRepository(
                         cycles = preset.cycles.toLong(),
                         autoStartBreak = preset.autoStartBreak.toLong(),
                         autoStartWork = preset.autoStartWork.toLong(),
+                        plan = preset.plan?.encode(),
+                        soundProfile = preset.sound.name,
                         updatedAt = now,
                         id = existing.id,
                     )
@@ -88,8 +92,9 @@ internal class SqlPresetRepository(
     override suspend fun delete(id: String): Outcome<Unit> =
         database
             .write(dispatchers) {
-                if (presets.selectAll().executeAsList().size <= 1) {
-                    throw IllegalStateException("At least one preset must remain")
+                val row = presets.selectById(id).executeAsOneOrNull() ?: return@write
+                if (row.plan == null && presets.countPomodoro().executeAsOne() <= 1) {
+                    throw IllegalStateException("At least one Pomodoro preset must remain")
                 }
                 presets.setDeleted(
                     deletedAt = clock.now().toEpochMilliseconds(),
@@ -105,12 +110,31 @@ internal class SqlPresetRepository(
                 }
             }
 
-    /** First run on this device: the shipped presets, with the same ids everywhere. */
+    /**
+     * The shipped presets, with the same ids everywhere. First run: all of them. Later: only the ones this
+     * device has never had (a version that ships new ones), so one the user deleted does not come back.
+     */
     private fun ensureBuiltIns() {
-        if (presets.countAll().executeAsOne() > 0) return
+        val firstRun = presets.countAll().executeAsOne() == 0L
+        val missing =
+            if (firstRun) {
+                TimerPreset.BUILT_IN
+            } else {
+                TimerPreset.BUILT_IN.filter { presets.selectById(it.id).executeAsOneOrNull() == null }
+            }
+        if (missing.isEmpty()) return
         val now = clock.now().toEpochMilliseconds()
         database.transaction {
-            TimerPreset.BUILT_IN.forEachIndexed { index, preset -> insert(preset, index.toLong(), now) }
+            missing.forEach { preset ->
+                val position =
+                    if (firstRun) {
+                        TimerPreset.BUILT_IN.indexOf(preset).toLong()
+                    } else {
+                        presets.maxPosition().executeAsOne() +
+                            1
+                    }
+                insert(preset, position, now)
+            }
         }
     }
 
@@ -128,6 +152,8 @@ internal class SqlPresetRepository(
             position = position,
             created_at = now,
             updated_at = now,
+            plan = preset.plan?.encode(),
+            sound_profile = preset.sound.name,
         )
     }
 
@@ -155,4 +181,6 @@ private fun Timer_preset.toDomain() =
         cycles = cycles.toInt(),
         autoStartBreak = auto_start_break != 0L,
         autoStartWork = auto_start_work != 0L,
+        plan = IntervalPlan.decode(plan),
+        sound = SoundProfile.fromStorage(sound_profile),
     )

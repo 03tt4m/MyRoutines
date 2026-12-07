@@ -1,18 +1,20 @@
 package it.matteopinna.myroutines.feature.timer.presentation
 
 import it.matteopinna.myroutines.feature.timer.domain.NextPomodoro
+import it.matteopinna.myroutines.feature.timer.domain.SoundProfile
 import it.matteopinna.myroutines.feature.timer.domain.TaskOption
 import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 
 const val KEY_LAST_PRESET = "timer.last_preset"
 
-enum class TimerMode { STOPWATCH, COUNTDOWN, POMODORO }
+enum class TimerMode { STOPWATCH, COUNTDOWN, POMODORO, INTERVALS }
 
 /** What the user is setting up before pressing "Avvia". */
 data class TimerSetup(
     val mode: TimerMode = TimerMode.POMODORO,
     val countdownMinutes: Int = 25,
+    val countdownSound: SoundProfile = SoundProfile.STANDARD,
     val title: String = "",
     val task: TaskOption? = null,
     val presetId: String? = null,
@@ -43,7 +45,13 @@ data class TimerUiState(
     val forgottenDismissed: Boolean,
     /** Other sessions still open, after offline starts on two devices (ADR 0009): the user decides about each. */
     val others: List<TimerSession> = emptyList(),
+    /** The presets of the chosen mode: Pomodoro ones, or interval and progressive ones. [preset] is one of them. */
+    val modePresets: List<TimerPreset> = presets,
 ) {
     /** The preset of the Pomodoro offered in [next]. */
-    val nextPreset: TimerPreset? get() = presets.firstOrNull { it.id == next?.presetId } ?: preset
+    val nextPreset: TimerPreset?
+        get() =
+            presets.firstOrNull { it.id == next?.presetId }
+                ?: preset?.takeIf { it.plan == null }
+                ?: presets.firstOrNull { it.plan == null }
 }

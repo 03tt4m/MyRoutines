@@ -931,9 +931,11 @@ La descrizione di barra laterale, barra in basso, menu, ricerca e annotazione ra
 - **Dove si trova**: nella schermata Timer quando nessun timer è attivo.
 - **Scopo**: scegliere modalità, durata, titolo e attività collegata e avviare.
 - **Contenuto** (scheda grigia, dall'alto):
-  - Selettore a segmenti con tre voci: "Pomodoro", "Cronometro", "Countdown".
+  - Selettore a segmenti con quattro voci: "Pomodoro", "Intervalli", "Cronometro", "Countdown".
   - Con Pomodoro: fila di chip dei preset (di serie "Studio", "Programmazione", "Lettura", "Scrittura", "Lavoro"; quello scelto è evidenziato), pulsante testuale "Modifica" (sul preset scelto), pulsante testuale con più "Nuovo preset"; sotto un riepilogo grigio, per esempio "25 min di lavoro e 5 di pausa. Ogni 4 giri una pausa lunga di 15 min."
   - Con Countdown: riga con pulsante tondo tonale "−" ("Meno 5 minuti"), durata in carattere grande ("25 min"), pulsante tondo tonale con più ("Più 5 minuti"); sotto chip rapidi "5 min", "10 min", "15 min", "25 min", "45 min", "60 min".
+  - Con Intervalli: fila di chip dei preset a schema (di serie "Intervalli 40/20", "Tabata", "Progressivo"), "Modifica" e "Nuovo preset" come per il Pomodoro; sotto un riepilogo grigio, per esempio "Giri: 8. Lavoro 40 s, riposo 20 s. In tutto 7 min 40 s." (nel Progressivo "Giri: 5. Lavoro da 1 min, con 30 s in più a ogni giro, riposo 30 s."). "Avvia" è spento se non c'è nessun preset a schema.
+  - Con Countdown, in fondo ai campi: pulsante a tendina "Suono: Standard" con menu "Standard", "Delicato", "Deciso", "Solo vibrazione", "Silenzioso".
   - Con Cronometro: nessun campo extra.
   - Campo di testo "Su cosa lavori?" (una riga).
   - Pulsante a tendina "Collega a un'attività" (mostra il titolo dell'attività scelta): menu con "Nessuna attività collegata" e l'elenco delle attività; le sotto-attività sono rientrate.
@@ -956,7 +958,7 @@ La descrizione di barra laterale, barra in basso, menu, ricerca e annotazione ra
 - **Dove si trova**: nella schermata Timer al posto della scheda di impostazione, quando una sessione è in corso o in pausa.
 - **Scopo**: vedere il tempo che scorre e controllare la sessione.
 - **Contenuto** (scheda grigia):
-  - Etichetta di tipo in colore principale: "Cronometro", "Countdown", "Pomodoro 2 di 4", "Pausa", "Pausa lunga".
+  - Etichetta di tipo in colore principale: "Cronometro", "Countdown", "Pomodoro 2 di 4", "Pausa", "Pausa lunga", "Lavoro: giro 3 di 8", "Riposo: dopo il giro 3 di 8" (Intervalli e Progressivo; l'orologio scende fino alla fine della fase e la barra mostra l'intero schema).
   - Titolo della sessione (massimo due righe).
   - Orologio gigante: cronometro sale (per esempio "4:05"), countdown e Pomodoro scendono; oltre l'obiettivo mostra "+0:35" in colore di avviso.
   - Barra di avanzamento orizzontale quando c'è un obiettivo.
@@ -985,11 +987,12 @@ La descrizione di barra laterale, barra in basso, menu, ricerca e annotazione ra
 
 ### Modifica preset / Nuovo preset
 - **Dove si trova**: dalla scheda di impostazione con Pomodoro, pulsanti "Modifica" e "Nuovo preset".
-- **Scopo**: creare o cambiare i preset del Pomodoro.
+- **Scopo**: creare o cambiare i preset del Pomodoro e quelli a Intervalli o Progressivo (si apre il tipo giusto dalla modalità scelta).
 - **Contenuto** (dialog scorrevole): titolo "Nuovo preset" o "Modifica preset"; campo "Nome"; pulsante a tendina "Tipo di attività: Personalizzato" con menu "Studio", "Programmazione", "Lettura", "Scrittura", "Lavoro", "Palestra", "Routine", "Personalizzato"; righe con "−" e "+" tondi tonali per "Lavoro" (passi di 5 min), "Pausa breve" (passi di 1 min), "Pausa lunga" (passi di 5 min), "Pomodori prima della pausa lunga" (passi di 1, senza unità); due interruttori con testo guida: "Pausa automatica" ("Allo scadere del lavoro la pausa parte da sola.") e "Ripresa automatica" ("Finita la pausa, il Pomodoro successivo parte da solo.").
-- **Azioni**: "Salva" (spento se i valori non sono validi), "Annulla"; in modifica, se c'è più di un preset, anche "Elimina" in colore di errore.
+- **Preset a Intervalli**: al posto delle righe del Pomodoro, selettore a segmenti "Intervalli" / "Progressivo", righe con "−" e "+" per "Lavoro" ("Lavoro del primo giro" nel Progressivo), "Aumento a ogni giro" (solo Progressivo), "Riposo" e "Giri"; i passi sono di 5 secondi sotto il minuto, 15 secondi fino a 5 minuti, un minuto oltre; riga "In tutto: 7 min 40 s" (in colore di errore con "Lo schema è troppo lungo: riduci i giri o le durate."). In fondo a ogni preset il pulsante a tendina "Suono: Standard" con le cinque voci.
+- **Azioni**: "Salva" (spento se i valori non sono validi), "Annulla"; in modifica anche "Elimina" in colore di errore (per il Pomodoro solo se ce n'è più di uno).
 - **Dialog e fogli collegati**: nessuno.
-- **Stati**: l'ultimo preset non si elimina ("Serve almeno un preset: creane un altro prima di eliminare questo.").
+- **Stati**: l'ultimo preset Pomodoro non si elimina ("Serve almeno un preset: creane un altro prima di eliminare questo."); quelli a Intervalli si possono eliminare tutti.
 - **Android e Windows**: identico, dialog centrato.
 
 ### "C'è già un timer attivo" (conflitto)

@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.domain.TimerRequest
+import it.matteopinna.myroutines.feature.timer.domain.startRequest
 import it.matteopinna.myroutines.feature.timer.resources.Res
 import it.matteopinna.myroutines.feature.timer.resources.conflict_busy
 import kotlinx.coroutines.CoroutineScope
@@ -43,12 +44,23 @@ internal class TimerStarts(
                 }
 
                 TimerMode.COUNTDOWN -> {
-                    TimerRequest(TimerKind.COUNTDOWN, setup.title, setup.task?.id, setup.countdownMinutes.minutes)
+                    TimerRequest(
+                        TimerKind.COUNTDOWN,
+                        setup.title,
+                        setup.task?.id,
+                        setup.countdownMinutes.minutes,
+                        sound = setup.countdownSound,
+                    )
                 }
 
                 TimerMode.POMODORO -> {
                     val preset = current.preset ?: TimerPreset.BUILT_IN.first()
-                    workRequest(setup.title, setup.task?.id, preset, seriesId = ids.newId(), cycle = 1)
+                    preset.startRequest(setup.title, setup.task?.id, seriesId = ids.newId())
+                }
+
+                TimerMode.INTERVALS -> {
+                    val preset = current.preset ?: return
+                    preset.startRequest(setup.title, setup.task?.id, seriesId = ids.newId())
                 }
             }
         launchStart(request)
@@ -58,20 +70,8 @@ internal class TimerStarts(
         val current = state.value ?: return
         val next = current.next ?: return
         val preset = current.nextPreset ?: TimerPreset.BUILT_IN.first()
-        launchStart(workRequest(next.title, next.taskId, preset, next.seriesId, current.nextCycle))
+        launchStart(preset.startRequest(next.title, next.taskId, next.seriesId, current.nextCycle))
     }
-
-    private fun workRequest(title: String, taskId: String?, preset: TimerPreset, seriesId: String, cycle: Int) =
-        TimerRequest(
-            kind = TimerKind.POMODORO_WORK,
-            title = title,
-            taskId = taskId,
-            target = preset.settings.work,
-            seriesId = seriesId,
-            cycle = cycle,
-            presetId = preset.id,
-            autoEnd = preset.autoStartBreak,
-        )
 
     /** Called when the user asks to time a task from elsewhere in the app. */
     fun prepareForTask(taskId: String): Job =

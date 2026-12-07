@@ -99,6 +99,8 @@ class SqlAnalyticsSourceTest : SqlAnalyticsSourceFixture() {
                 null,
                 0,
                 0,
+                null,
+                "STANDARD",
             )
             database.timerInterruptionQueries.insert("i1", "s1", "PHONE", null, at(23, 9, 10), "dev", 0)
             database.timerInterruptionQueries.closeOpen(at(23, 9, 15), "s1")

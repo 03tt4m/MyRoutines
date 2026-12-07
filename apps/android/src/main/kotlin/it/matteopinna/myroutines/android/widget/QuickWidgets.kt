@@ -11,10 +11,15 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.todayAgenda
 import it.matteopinna.myroutines.feature.timer.domain.TimerRepository
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
+import it.matteopinna.myroutines.feature.timer.domain.alertPoints
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
 import kotlin.time.Clock
@@ -65,7 +70,22 @@ class WidgetRefresher(
     fun follow(): Job =
         scope.launch {
             launch { dayAhead.observe().collect(::drawAhead) }
-            combine(tasks.observeTopLevel(), timer.observeActive(), ::Snapshot).collect { draw(it) }
+            combine(tasks.observeTopLevel(), activeWithPhases(), ::Snapshot).collect { draw(it) }
+        }
+
+    /**
+     * The active timer, again at every change of phase and at its target: those moments change nothing in the
+     * database, but the widget shows the phase and counts down to the end of it.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun activeWithPhases(): Flow<TimerSession?> =
+        timer.observeActive().transformLatest { session ->
+            emit(session)
+            session?.alertPoints(clock.now())?.forEach { point ->
+                val wait = point.at - clock.now()
+                if (wait.isPositive()) delay(wait)
+                emit(session)
+            }
         }
 
     fun refreshOnce(onDone: () -> Unit) {

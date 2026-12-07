@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.timer.domain.PresetRepository
+import it.matteopinna.myroutines.feature.timer.domain.SoundProfile
 import it.matteopinna.myroutines.feature.timer.domain.TaskOption
 import it.matteopinna.myroutines.feature.timer.domain.TimerPreset
 import it.matteopinna.myroutines.feature.timer.resources.Res
@@ -31,6 +32,8 @@ internal class TimerSetupEdits(
 
     override fun setCountdownMinutes(minutes: Int) =
         update { it.copy(countdownMinutes = minutes.coerceIn(MIN_COUNTDOWN_MINUTES, MAX_COUNTDOWN_MINUTES)) }
+
+    override fun setCountdownSound(sound: SoundProfile) = update { it.copy(countdownSound = sound) }
 
     override fun setTitle(title: String) = update { it.copy(title = title) }
 

@@ -96,7 +96,7 @@ class FocusTileService : QuickTileService() {
                 TileModel(Tile.STATE_INACTIVE, label, next?.name)
             }
 
-            session.kind == TimerKind.POMODORO_WORK -> {
+            session.kind == TimerKind.POMODORO_WORK || session.kind.isPlan -> {
                 TileModel(
                     Tile.STATE_ACTIVE,
                     label,
@@ -114,17 +114,21 @@ class FocusTileService : QuickTileService() {
         }
     }
 
-    /** A running Pomodoro (work or break) is stopped; otherwise one starts with the last preset. */
+    /** A running Pomodoro (work or break) or interval timer is stopped; otherwise one starts with the last preset. */
     override fun onClick() =
         actions.launch {
             val active = observeActiveTimer().firstOrNull()
-            if (active != null && (active.kind == TimerKind.POMODORO_WORK || active.kind.isBreak)) {
+            if (active != null && active.isFocusSession()) {
                 finishTimer()
             } else {
                 startFocus()
             }
         }
 }
+
+/** A Pomodoro (work or break) or an interval timer: what the Focus tile starts and stops. */
+private fun TimerSession.isFocusSession(): Boolean =
+    kind == TimerKind.POMODORO_WORK || kind.isBreak || kind.isPlan
 
 class CaptureTileService : QuickTileService() {
     override val iconRes = R.drawable.ic_edit

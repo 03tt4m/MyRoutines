@@ -3,9 +3,11 @@ package it.matteopinna.myroutines.feature.timer.presentation
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val SECONDS_PER_MINUTE = 60
+private const val SECONDS_PER_HOUR = 3600
 
 /** "4:05", "25:00", "1:02:03". Seconds are whole: remaining time rounds up, so a countdown never shows 0:00 early. */
 fun clockText(duration: Duration, roundUp: Boolean = false): String {
@@ -30,6 +32,20 @@ fun durationText(duration: Duration): String {
         else -> "$hours h $minutes min"
     }
 }
+
+/** "45 s", "1 min 30 s", "25 min", "1 h 5 min": like [durationText] but keeps the seconds under an hour. */
+fun shortDurationText(seconds: Int): String {
+    val total = seconds.coerceAtLeast(0)
+    return when {
+        total < SECONDS_PER_MINUTE -> "$total s"
+        total < SECONDS_PER_HOUR -> "${total / SECONDS_PER_MINUTE} min".withSeconds(total % SECONDS_PER_MINUTE)
+        else -> durationText(total.seconds)
+    }
+}
+
+fun shortDurationText(duration: Duration): String = shortDurationText(duration.inWholeSeconds.toInt())
+
+private fun String.withSeconds(seconds: Int): String = if (seconds == 0) this else "$this $seconds s"
 
 /** "09:05" in the device time zone. */
 fun timeText(instant: Instant, timeZone: TimeZone): String {

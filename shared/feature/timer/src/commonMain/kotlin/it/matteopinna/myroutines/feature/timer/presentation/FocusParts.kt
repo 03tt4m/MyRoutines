@@ -118,7 +118,7 @@ internal fun FocusControls(
                 OutlinedButton(onClick = onFinish) { Text(stringResource(Res.string.skip_break)) }
             }
 
-            TimerKind.STOPWATCH, TimerKind.COUNTDOWN -> {
+            TimerKind.STOPWATCH, TimerKind.COUNTDOWN, TimerKind.INTERVALS, TimerKind.PROGRESSIVE -> {
                 OutlinedButton(onClick = onFinish) {
                     Icon(TimerIcons.Stop, contentDescription = null)
                     Text(stringResource(Res.string.stop), Modifier.padding(start = 8.dp))

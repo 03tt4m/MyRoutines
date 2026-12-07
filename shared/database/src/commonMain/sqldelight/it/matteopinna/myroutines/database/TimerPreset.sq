@@ -1,6 +1,8 @@
 -- Pomodoro presets per mode (spec §6 Modes). Built-in presets have fixed ids so every device
 -- creates the same rows and sync never duplicates them.
 -- mode: STUDY, PROGRAMMING, READING, WRITING, WORK, GYM, ROUTINE, CUSTOM.
+-- plan: "work,rest,rounds,step" in seconds for interval and progressive presets (ADR 0027); null for a Pomodoro.
+-- sound_profile: STANDARD, SOFT, STRONG, VIBRATION, SILENT.
 CREATE TABLE timer_preset (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
@@ -15,7 +17,9 @@ CREATE TABLE timer_preset (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    plan TEXT,
+    sound_profile TEXT NOT NULL DEFAULT 'STANDARD'
 );
 
 selectAll:
@@ -27,17 +31,21 @@ SELECT * FROM timer_preset WHERE id = ?;
 countAll:
 SELECT count(*) FROM timer_preset;
 
+countPomodoro:
+SELECT count(*) FROM timer_preset WHERE plan IS NULL AND deleted_at IS NULL;
+
 insertOrIgnore:
 INSERT OR IGNORE INTO timer_preset(
     id, name, mode, work_minutes, short_break_minutes, long_break_minutes, cycles, auto_start_break,
-    auto_start_work, position, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    auto_start_work, position, created_at, updated_at, plan, sound_profile
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 update:
 UPDATE timer_preset SET
     name = :name, mode = :mode, work_minutes = :workMinutes, short_break_minutes = :shortBreakMinutes,
     long_break_minutes = :longBreakMinutes, cycles = :cycles, auto_start_break = :autoStartBreak,
-    auto_start_work = :autoStartWork, updated_at = :updatedAt, version = version + 1
+    auto_start_work = :autoStartWork, plan = :plan, sound_profile = :soundProfile, updated_at = :updatedAt,
+    version = version + 1
 WHERE id = :id;
 
 setDeleted:

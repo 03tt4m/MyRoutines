@@ -61,7 +61,10 @@ fun ApplicationScope.TimerTray(
             if (current == null) {
                 idle
             } else {
-                "${TimerTexts.headline(current)} · ${TimerTexts.status(current, clock.now(), zones.current())}"
+                "${TimerTexts.headline(
+                    current,
+                    clock.now(),
+                )} · ${TimerTexts.status(current, clock.now(), zones.current())}"
             }
     }
 

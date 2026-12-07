@@ -51,7 +51,11 @@ fun MiniTimer(modifier: Modifier = Modifier) {
                 overtime -> "+" + clockText(-remaining)
                 else -> clockText(remaining, roundUp = true)
             }
-        Text(kindLabel(session), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(
+            kindLabel(session, now),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
         if (session.title.isNotBlank()) {
             Text(
                 session.title,

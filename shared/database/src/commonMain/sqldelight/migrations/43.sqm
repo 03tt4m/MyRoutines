@@ -1,0 +1,5 @@
+-- ADR 0027: interval and progressive timers, sound profiles. New columns only, with defaults.
+ALTER TABLE timer_preset ADD COLUMN plan TEXT;
+ALTER TABLE timer_preset ADD COLUMN sound_profile TEXT NOT NULL DEFAULT 'STANDARD';
+ALTER TABLE timer_session ADD COLUMN plan TEXT;
+ALTER TABLE timer_session ADD COLUMN sound_profile TEXT NOT NULL DEFAULT 'STANDARD';

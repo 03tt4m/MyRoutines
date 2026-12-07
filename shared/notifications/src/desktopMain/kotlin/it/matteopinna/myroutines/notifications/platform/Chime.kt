@@ -16,11 +16,15 @@ private const val BITS_PER_BYTE = 8
 object Chime {
     private const val SAMPLE_RATE = 44_100f
     private val NOTES = listOf(880.0 to 0.18, 1318.5 to 0.42)
+    private const val STRONG_REPEATS = 3
 
-    fun play() {
+    /** How loud and long the signal is: a single quiet note, the usual two notes, or the two notes three times. */
+    enum class Style { SOFT, STANDARD, STRONG }
+
+    fun play(style: Style = Style.STANDARD) {
         runCatching {
             val format = AudioFormat(SAMPLE_RATE, 16, 1, true, false)
-            val samples = synthesize()
+            val samples = synthesize(style)
             AudioSystem.getSourceDataLine(format).use { line ->
                 line.open(format)
                 line.start()
@@ -30,14 +34,21 @@ object Chime {
         }
     }
 
-    private fun synthesize(): ByteArray {
+    private fun synthesize(style: Style): ByteArray {
         val out = ArrayList<Byte>()
-        for ((frequency, seconds) in NOTES) {
+        val notes =
+            when (style) {
+                Style.SOFT -> listOf(NOTES.last())
+                Style.STANDARD -> NOTES
+                Style.STRONG -> List(STRONG_REPEATS) { NOTES }.flatten()
+            }
+        val gain = if (style == Style.SOFT) 0.2 else 0.35
+        for ((frequency, seconds) in notes) {
             val count = (SAMPLE_RATE * seconds).toInt()
             for (i in 0 until count) {
                 val t = i / SAMPLE_RATE
                 val envelope = exp(-4.0 * t / seconds) * minOf(1.0, i / 200.0)
-                val value = (sin(2 * PI * frequency * t) * envelope * 0.35 * Short.MAX_VALUE).toInt()
+                val value = (sin(2 * PI * frequency * t) * envelope * gain * Short.MAX_VALUE).toInt()
                 out += (value and LOW_BYTE).toByte()
                 out += (value shr BITS_PER_BYTE and LOW_BYTE).toByte()
             }

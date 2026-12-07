@@ -22,6 +22,7 @@ internal suspend fun buildTimerState(
     val next =
         nextPomodoro(last, now)?.takeIf { it.seriesId != ui.dismissedSeries && active == null }
     val chosenId = ui.setup.presetId ?: lastPresetId
+    val inMode = allPresets.filter { (it.plan != null) == (ui.setup.mode == TimerMode.INTERVALS) }
     return TimerUiState(
         active = active,
         next = next,
@@ -30,8 +31,9 @@ internal suspend fun buildTimerState(
         tasks = openTasks,
         conflict = ui.conflict,
         presets = allPresets,
-        preset = allPresets.firstOrNull { it.id == chosenId } ?: allPresets.firstOrNull(),
+        preset = inMode.firstOrNull { it.id == chosenId } ?: inMode.firstOrNull(),
         forgottenDismissed = active != null && active.id == ui.dismissedForgotten,
         others = others,
+        modePresets = inMode,
     )
 }

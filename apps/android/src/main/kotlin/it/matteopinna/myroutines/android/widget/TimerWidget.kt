@@ -48,7 +48,7 @@ internal object TimerWidget {
         now: Instant,
         zone: TimeZone,
     ) {
-        views.setTextViewText(R.id.timer_title, TimerTexts.headline(session))
+        views.setTextViewText(R.id.timer_title, TimerTexts.headline(session, now))
         views.setTextViewText(R.id.timer_status, TimerTexts.status(session, now, zone))
         views.setViewVisibility(R.id.timer_clock, View.VISIBLE)
         showClock(views, session, now)

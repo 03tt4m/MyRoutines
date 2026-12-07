@@ -92,7 +92,7 @@ fun TimerScreen(
                 state = state,
                 now = now,
                 viewModel = timerViewModel,
-                onEditPreset = { presetEditing = PresetEditing(it) },
+                onEditPreset = { presetEditing = PresetEditing(it, newPlan = state.setup.mode == TimerMode.INTERVALS) },
                 onFocus = { focusRequested = true },
             )
         }

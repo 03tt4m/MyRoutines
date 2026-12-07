@@ -36,7 +36,7 @@ Verificate leggendo il codice il 2026-12-03. Sono lavoro da pianificare, non dif
 - §12 Impostazioni: solo italiano; mancano feature flag, export della configurazione, precedenze per modulo/categoria/progetto, controlli della sync per rete.
 - §19 Sicurezza: mancano blocco app con PIN o biometria e Privacy Center.
 - §10 e §20: mancano export Excel, PDF e ICS e il ripristino selettivo.
-- §6 Timer: mancano timer a intervalli e progressivi e i profili audio.
+- §6 Timer: intervalli, progressivo e profili audio fatti ([ADR 0027](../adr/0027-timer-intervalli-progressivi.md)); mancano audio personale importato, volume proprio e suono ambientale.
 - §8 Calendario: manca la stima punto-punto del tragitto; serve una sorgente di routing esterna non disponibile offline, quindi è una decisione di prodotto prima che di codice (restano buffer tra blocchi, luoghi e spostamenti tipici con durata).
 
 ## Scostamenti o decisioni già implementate da preservare
