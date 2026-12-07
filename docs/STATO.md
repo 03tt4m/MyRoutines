@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-07 13:45 (Europe/Rome), Claude: export e ripristino selettivo pronti per la revisione; seguono le lingue.
+Aggiornato: 2026-12-07 13:25 (Europe/Rome), Claude: export e ripristino selettivo pronti per la revisione; seguono le lingue.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
