@@ -726,6 +726,12 @@ Percorso: Impostazioni > Backup e esportazione.
 
 Prima di reinstallare l'app o cambiare telefono o computer, salva un backup su file.
 
+### Recuperare solo alcune parti ed esportare
+
+Quando apri un backup puoi scegliere "Solo alcune parti" invece di ripristinare tutto. Scegli le aree (attività, progetti, calendario e così via): gli elementi mancanti tornano e quelli cambiati riprendono la versione del backup, senza cancellare niente. Quelli eliminati definitivamente restano eliminati.
+
+In "Esporta i dati" puoi salvare le tabelle scelte in CSV, Excel o PDF. "Calendario in ICS" salva gli eventi in un file che le altre app di calendario sanno leggere.
+
 ### Esportare e importare il registro
 
 Percorso: Impostazioni > Backup e esportazione > Registro delle attività.

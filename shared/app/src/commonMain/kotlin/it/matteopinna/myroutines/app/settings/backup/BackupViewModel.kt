@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.app.platform.FileTransfer
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.backup_done
 import it.matteopinna.myroutines.app.resources.backup_failed
+import it.matteopinna.myroutines.app.resources.backup_recovered
 import it.matteopinna.myroutines.app.resources.backup_restored
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.database.backup.BackupInspection
@@ -13,9 +14,12 @@ import it.matteopinna.myroutines.database.backup.BackupPreview
 import it.matteopinna.myroutines.database.backup.BackupReason
 import it.matteopinna.myroutines.database.backup.BackupService
 import it.matteopinna.myroutines.database.backup.RejectReason
+import it.matteopinna.myroutines.database.backup.RestoreArea
+import it.matteopinna.myroutines.database.backup.SelectiveRestore
 import it.matteopinna.myroutines.database.backup.StoredBackup
 import it.matteopinna.myroutines.database.export.CsvExporter
 import it.matteopinna.myroutines.database.export.ExportFile
+import it.matteopinna.myroutines.database.export.ExportFormat
 import it.matteopinna.myroutines.database.export.ExportableTable
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
@@ -37,6 +41,7 @@ data class BackupUiState(
 class BackupViewModel(
     private val backups: BackupService,
     private val csv: CsvExporter,
+    private val selective: SelectiveRestore,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -130,17 +135,12 @@ class BackupViewModel(
             it.copy(selectedTables = if (it.selectedTables == all) emptySet() else all)
         }
 
-    fun exportCsv(transfer: FileTransfer) =
+    fun export(transfer: FileTransfer, format: ExportFormat) =
         work {
-            when (val result = csv.export(state.value.selectedTables)) {
+            when (val result = csv.export(state.value.selectedTables, format, TableLabels::of)) {
                 is Outcome.Success -> {
                     val file: ExportFile = result.value
-                    if (transfer.save(
-                            file.name,
-                            file.mimeType,
-                            file.bytes,
-                        )
-                    ) {
+                    if (transfer.save(file.name, file.mimeType, file.bytes)) {
                         queue.send(UserMessage(Res.string.backup_done))
                     }
                 }
@@ -150,6 +150,19 @@ class BackupViewModel(
                 }
             }
         }
+
+    /** Brings back only [areas] of the previewed backup, without removing anything. */
+    fun confirmSelective(areas: Set<RestoreArea>) {
+        val preview = state.value.preview ?: return
+        mutableState.update { it.copy(preview = null) }
+        work {
+            when (val result = selective.restore(preview, areas)) {
+                is Outcome.Success -> queue.send(UserMessage(Res.string.backup_recovered, listOf(result.value)))
+                is Outcome.Failure -> queue.send(UserMessage(Res.string.backup_failed))
+            }
+            refresh()
+        }
+    }
 
     /** A backup downloaded from elsewhere (Google Drive): same checks and confirmation as a file. */
     fun restoreFrom(bytes: ByteArray) = work { inspect(bytes) }

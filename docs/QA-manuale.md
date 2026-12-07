@@ -461,3 +461,11 @@ Mai provato su Windows reale.
 - [ ] Android: con le notifiche sensibili nascoste, a schermo bloccato l'avviso è generico e da sbloccato è completo.
 - [ ] Android: con l'app bloccata tocca un promemoria: dopo lo sblocco si apre l'elemento.
 - [ ] Dispositivo senza blocco di sistema: l'interruttore spiega cosa impostare.
+
+## 22. Export e ripristino selettivo (ADR 0031)
+
+- [ ] Il file Excel si apre in Excel senza avvisi di riparazione, con un foglio per tabella.
+- [ ] Il PDF si apre e le lettere accentate sono giuste.
+- [ ] Il file ICS si importa in Google Calendar con orari, ripetizioni e giorni interi corretti.
+- [ ] Elimina un'attività, apri un backup, "Solo alcune parti" > Attività: l'attività torna, quelle nuove restano, e arriva anche sull'altro dispositivo.
+- [ ] Android: gli stessi salvataggi dal selettore file di sistema.
