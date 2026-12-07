@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.feature.timer.resources.resume
 import it.matteopinna.myroutines.feature.timer.resources.start_break
 import it.matteopinna.myroutines.feature.timer.resources.stop
 import it.matteopinna.myroutines.notifications.data.NotificationCenter
+import it.matteopinna.myroutines.notifications.platform.TimerDoNotDisturb
 import it.matteopinna.myroutines.notifications.platform.hideOnLockScreen
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
@@ -41,6 +42,7 @@ class AndroidTimerSurface(
     private val center: NotificationCenter,
     private val privacy: LockScreenPrivacy,
     private val sound: TimerAlertSound,
+    private val doNotDisturb: TimerDoNotDisturb,
 ) : TimerSurface {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val alarms = TimerAlarms(context, clock)
@@ -48,6 +50,7 @@ class AndroidTimerSurface(
 
     override suspend fun show(session: TimerSession?) {
         channels.ensure()
+        doNotDisturb.apply(working = session != null && !session.isPaused && !session.kind.isBreak)
         if (session == null) {
             notifications.cancel(ONGOING_ID)
             alarms.cancel()

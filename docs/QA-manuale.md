@@ -565,3 +565,10 @@ Mai provato su Windows reale.
 - [ ] Con una notifica non letta il numero compare accanto a Notifiche (W) e sul Menu (A); sparisce dopo averla segnata come letta.
 - [ ] Togli il permesso di modifica a un calendario con una modifica in coda: Impostazioni > Google Calendar mostra l'avviso.
 - [ ] Con la lingua in inglese: i preset del timer non rinominati sono tradotti; la pagina del browser dopo l'accesso (W) è in inglese.
+
+## 40. Android: batteria e Non disturbare
+
+- [ ] Con l'ottimizzazione batteria attiva il riquadro Sistema lo dice; dopo averla tolta, tornando nell'app il testo cambia.
+- [ ] Consenti l'accesso a Non disturbare e accendi l'interruttore: avviando il timer si attiva, in pausa e a fine timer si spegne.
+- [ ] Il Non disturbare che avevi acceso a mano resta com'era dopo la fine del timer.
+- [ ] Con l'app chiusa, alla fine di un conto alla rovescia l'avviso suona o resta silenzioso come previsto dalle eccezioni di Non disturbare.

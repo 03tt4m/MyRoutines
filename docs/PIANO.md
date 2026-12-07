@@ -196,7 +196,6 @@ Dalla verifica del codice del 2026-12-07 (da pianificare, non urgenti):
 
 - Planner: mancano i livelli di automazione della spec §7 (resta "proponi ogni mattina").
 - Impostazioni (spec §12): precedenze solo per progetto; niente suggerimenti basati sull'uso.
-- Android (spec §22): niente rilevazione delle restrizioni di batteria; (spec §13) niente Non disturbare.
 - Stringhe non più usate nei `strings.xml` di diversi moduli, da togliere.
 
 - Serie Google, "Tutti" con solo un nuovo orario: le righe EXDATE della serie tengono il vecchio orario, quindi una data esclusa così potrebbe ricomparire (visto leggendo `GoogleSeriesPush`, non riprodotto). "Questo e i successivi" le sposta.
