@@ -480,3 +480,7 @@ Mai provato su Windows reale.
 
 - [ ] Impostazioni > Privacy: lo stato dei servizi collegati è giusto e i pulsanti portano alla sezione indicata.
 - [ ] Android: "Permessi nelle impostazioni di sistema" apre la pagina di MyRoutines.
+
+## 25. Duplica con nuove date
+
+- [ ] Dal menu di un'attività e di un progetto, "Duplica con nuove date": la copia ha le date spostate, promemoria compresi, e l'originale non cambia.

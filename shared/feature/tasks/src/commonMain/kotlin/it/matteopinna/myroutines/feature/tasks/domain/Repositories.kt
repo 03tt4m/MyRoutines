@@ -149,6 +149,15 @@ interface TemplateRepository {
 
     suspend fun delete(id: String): Outcome<Unit>
 
+    /**
+     * A new task like [taskId], with its dates moved so that the earliest one falls on [date]. Checklist and
+     * subtasks start again as not done.
+     */
+    suspend fun duplicateTask(taskId: String, title: String, date: LocalDate): Outcome<String>
+
+    /** A new project like [projectId] with its open tasks, all dates moved so that it starts on [start]. */
+    suspend fun duplicateProject(projectId: String, name: String, start: LocalDate): Outcome<String>
+
     /** A new task from the template; [projectId] overrides the template's project. Returns its id. */
     suspend fun createTask(templateId: String, projectId: String? = null): Outcome<String>
 

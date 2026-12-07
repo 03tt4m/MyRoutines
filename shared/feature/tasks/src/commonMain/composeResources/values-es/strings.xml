@@ -704,4 +704,10 @@
     <string name="movements_delete">Eliminar desplazamiento</string>
     <string name="movements_value">%1$s → %2$s</string>
     <string name="movements_need_places">Para añadir un desplazamiento hacen falta al menos dos lugares.</string>
+    <string name="duplicate_title">Duplicar con nuevas fechas</string>
+    <string name="duplicate_name">Nombre de la copia</string>
+    <string name="duplicate_date">Desde: %1$s</string>
+    <string name="duplicate_confirm">Duplicar</string>
+    <string name="duplicate_done">Copia creada</string>
+    <string name="duplicate_task_hint">Se crea una tarea nueva por hacer. La primera fecha cae en el día elegido y las demás se mueven con ella.</string>
 </resources>

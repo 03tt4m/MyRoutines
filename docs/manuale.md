@@ -283,6 +283,10 @@ Scorrimento rapido (Android): trascina una riga per completarla o riaprirla, nel
 
 Con [Google Tasks](#google-tasks) collegato, le attività aperte senza durata delle liste scelte si trovano anche su Google.
 
+### Duplicare con nuove date
+
+Dal menu di un'attività o di un progetto scegli "Duplica con nuove date", dai un nome e un giorno: la prima data cade lì e le altre mantengono le distanze. Checklist e sottoattività ripartono da fare; di un progetto si copiano solo le attività ancora aperte. Un'attività senza date viene pianificata nel giorno scelto.
+
 ### 4.5 Progetti
 
 Percorso: Pianificazione > Progetti.

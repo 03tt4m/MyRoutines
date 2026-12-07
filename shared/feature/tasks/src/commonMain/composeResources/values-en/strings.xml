@@ -704,5 +704,11 @@
     <string name="movements_delete">Delete trip</string>
     <string name="movements_value">%1$s → %2$s</string>
     <string name="movements_need_places">You need at least two places to add a trip.</string>
+    <string name="duplicate_title">Duplicate with new dates</string>
+    <string name="duplicate_name">Name of the copy</string>
+    <string name="duplicate_date">From %1$s</string>
+    <string name="duplicate_confirm">Duplicate</string>
+    <string name="duplicate_done">Copy created</string>
+    <string name="duplicate_task_hint">A new task to do is created. Its earliest date falls on the chosen day and the others move with it.</string>
 </resources>
 

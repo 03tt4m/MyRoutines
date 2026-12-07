@@ -178,7 +178,7 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 
 - Spec §22, §23 e accessibilità: prove con TalkBack e Narrator (ordine del focus compreso) e quello che ne esce.
 - Privacy Center (S11): fatto (2026-12-07, Claude). Da decidere con Matteo la cancellazione dei dati nel cloud dall'app; la cifratura locale è scartata per ora.
-- Decisioni di Matteo del 2026-12-01: Duplica con nuove date per i modelli (S6), export selettivi ICS, Excel e PDF e ripristino selettivo (S13, fatti il 2026-12-07, Claude, ADR 0031), altre lingue (S7, fatte il 2026-12-07, Claude, ADR 0032), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
+- Decisioni di Matteo del 2026-12-01: Duplica con nuove date (S6, fatto il 2026-12-07, Claude), export selettivi ICS, Excel e PDF e ripristino selettivo (S13, fatti il 2026-12-07, Claude, ADR 0031), altre lingue (S7, fatte il 2026-12-07, Claude, ADR 0032), motore Trigger, Condizioni, Azioni ed escalation dei promemoria (S12, fatto, ADR 0023; B3 parte 2 resta posticipata).
 - Spec §6: audio personale importato, volume proprio del timer e suono ambientale. Spec §12: feature flag, export della configurazione, precedenze per modulo; gamification.
 - Spec §8: tragitto punto-punto, decisione di prodotto aperta (richiede una fonte di routing esterna non disponibile offline).
 - Spec §9 rimandata: collegamenti per modelli (servono attività che ricordino il modello), tappe condizionali.

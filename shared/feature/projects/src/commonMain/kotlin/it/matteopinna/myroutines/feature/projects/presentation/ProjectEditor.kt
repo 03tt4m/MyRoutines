@@ -61,6 +61,7 @@ internal fun ProjectEditor(
     StateReasonDialog(viewModel.actions)
     var confirmDelete by remember { mutableStateOf(false) }
     var savingTemplate by rememberSaveable { mutableStateOf(false) }
+    var duplicating by rememberSaveable { mutableStateOf(false) }
     DisposableEffect(viewModel) { onDispose { viewModel.customValues.flush() } }
     val project = loaded ?: return
     val spacing = AppTheme.spacing
@@ -79,6 +80,7 @@ internal fun ProjectEditor(
             onDelete = { confirmDelete = true },
             onSave = { viewModel.save(onSaved) },
             onSaveTemplate = { savingTemplate = true },
+            onDuplicate = { duplicating = true },
         )
         OutlinedTextField(
             value = project.name,
@@ -109,6 +111,7 @@ internal fun ProjectEditor(
         Spacer(Modifier.height(48.dp))
     }
 
+    DuplicateProjectDialog(duplicating, project.id, project.name) { duplicating = false }
     if (savingTemplate) {
         SaveProjectTemplateDialog(project.name, onDismiss = { savingTemplate = false }) { name, description ->
             savingTemplate = false

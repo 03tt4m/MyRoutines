@@ -603,5 +603,7 @@
     <string name="state_history_title">Historial de estados</string>
     <string name="state_history_change">%1$s → %2$s</string>
     <string name="state_history_reason">Motivo: %1$s</string>
+    <string name="duplicate_title">Duplicar con nuevas fechas</string>
+    <string name="duplicate_project_hint">Se crea un proyecto nuevo con hitos, enlaces y las tareas aún abiertas, a partir del día elegido.</string>
 </resources>
 

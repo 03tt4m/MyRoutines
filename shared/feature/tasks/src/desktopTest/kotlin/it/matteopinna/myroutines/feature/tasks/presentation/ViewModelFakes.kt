@@ -51,4 +51,8 @@ internal object NoTemplates : TemplateRepository {
     override suspend fun delete(id: String) = error("unused")
 
     override suspend fun createProject(templateId: String, name: String, start: LocalDate) = error("unused")
+
+    override suspend fun duplicateTask(taskId: String, title: String, date: LocalDate) = error("unused")
+
+    override suspend fun duplicateProject(projectId: String, name: String, start: LocalDate) = error("unused")
 }

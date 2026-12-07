@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-07 13:54 (Europe/Rome), Claude: Privacy Center pronto per la revisione.
+Aggiornato: 2026-12-07 13:59 (Europe/Rome), Claude: Duplica con nuove date pronto per la revisione.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -20,7 +20,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In corso
 
-- **Chi e dove:** Claude, branch `claude/project-thread-4f3h9y-privacy`.
+- **Chi e dove:** Claude, branch `claude/project-thread-4f3h9y-duplica`.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo

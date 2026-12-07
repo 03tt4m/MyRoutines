@@ -63,7 +63,7 @@ S1 (sync per riga intera LWW invece di merge per campo, §17) resta com'è: ADR 
 | S4 | Moduli diversi da quelli suggeriti (§16) | Moduli separati e fatti bene nel codice (progetti distinti dalle attività); nella UI le attività di progetto e quelle libere restano insieme come oggi | Fatto (ADR 0018, #169 e #170); il seguito è il passo R2 del piano |
 | S3 | Google Tasks rimandato (§14, MVP+) | Google Tasks va reintegrato, bidirezionale: import e classificazione dei task, attività inviate come task, gestione delle diverse liste | Fatto (ADR 0016, B2); prova con account reale da fare |
 | S5 | Revoca dei dispositivi come rimozione dalla lista (§17) | "Rimuovi dalla lista" e data dell'ultima sincronizzazione di ogni dispositivo | Superata il 2026-12-06: revoca vera con le regole Firestore (ADR 0026), da provare con le regole pubblicate |
-| S6 | Modelli di attività e progetto come copie indipendenti (§3, §4) | Priorità bassa. Utile Duplica con nuove date e parametri; i modelli restano | Task di codice, più avanti |
+| S6 | Modelli di attività e progetto come copie indipendenti (§3, §4) | Priorità bassa. Utile Duplica con nuove date e parametri; i modelli restano | Duplica con nuove date fatto (da provare) |
 | S7 | Lingue italiano, inglese, spagnolo (§12) contro solo italiano | Altre lingue in una release successiva | Inglese e spagnolo fatti (ADR 0032, da rileggere e provare) |
 | S9 | Modalità di automazione del Planner (§7, E2) | Più automazione nel Planner, anche con un modello di IA via OpenRouter (limite 1000 richieste al giorno, al massimo 200 per l'app) | ADR su modelli gratuiti, privacy, chiave e limite giornaliero prima del codice |
 | S10 | Cestino ed eliminazione definitiva (§3, §20, E5) | Cestino necessario | Fatto (#146) |

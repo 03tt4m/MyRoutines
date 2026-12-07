@@ -17,7 +17,7 @@ internal class TemplateProjectBuilder(
     private val clock: Clock,
     private val tasks: TemplateTaskBuilder,
 ) {
-    fun build(blueprint: ProjectBlueprint, templateName: String, name: String, start: LocalDate): Built {
+    fun build(blueprint: ProjectBlueprint, templateName: String?, name: String, start: LocalDate): Built {
         val now = clock.now().toEpochMilliseconds()
         val projectId = insertProject(blueprint, templateName, name, start, now)
         parts.labels.linkProjectTags(projectId, blueprint.tagIds.toSet(), now)
@@ -40,7 +40,7 @@ internal class TemplateProjectBuilder(
 
     private fun insertProject(
         blueprint: ProjectBlueprint,
-        templateName: String,
+        templateName: String?,
         name: String,
         start: LocalDate,
         now: Long,
