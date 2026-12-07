@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-07 14:53 (Europe/Rome), Claude:** scelta delle colonne CSV all'importazione del registro e tempo sovrapposto contato una volta nelle Statistiche ([ADR 0038](adr/0038-sovrapposizioni-e-colonne-csv.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §31.
 - **2026-12-07 14:48 (Europe/Rome), Claude:** obiettivi collegati a un modello e tappe che si aprono dopo un'altra ([ADR 0037](adr/0037-modelli-e-tappe-condizionali.md), `45.sqm`, payload attività 10). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §30.
 - **2026-12-07 14:42 (Europe/Rome), Claude:** criteri di completamento per quantità, risultato e combinati, varianti personalizzate delle routine ([ADR 0036](adr/0036-criteri-e-varianti-delle-routine.md), `44.sqm`, database 45, payload routine 5) e "Crea in anticipo" per le serie dal completamento. Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §29.
 - **2026-12-07 14:31 (Europe/Rome), Claude:** suono ambientale del timer ([ADR 0035](adr/0035-suono-ambientale.md)). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §28.

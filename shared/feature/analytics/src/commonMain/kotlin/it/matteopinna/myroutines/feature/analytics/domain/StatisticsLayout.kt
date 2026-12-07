@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.analytics.domain
 
 import it.matteopinna.myroutines.core.layout.SectionLayout
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * Blocks of the Statistics page below the summary tiles (spec §10, modular dashboard). The tiles stay on top:
@@ -45,6 +46,11 @@ enum class StatisticsPreset(
 
 /** Where the layout is kept; shared across devices like the other page layouts. */
 interface StatisticsLayoutStore {
+    /** Whether time covered by two activities counts once. */
+    fun observeCountOnce(): Flow<Boolean> = flowOf(false)
+
+    suspend fun setCountOnce(value: Boolean) {}
+
     fun observe(): Flow<SectionLayout<StatisticsSection>>
 
     suspend fun save(layout: SectionLayout<StatisticsSection>)

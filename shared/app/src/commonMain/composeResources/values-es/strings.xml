@@ -330,4 +330,11 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="ambient_rain">Lluvia</string>
     <string name="ambient_volume">Volumen ambiental: %1$d%%</string>
     <string name="ambient_hint">Se detiene en las pausas y cuando termina el temporizador.</string>
+    <string name="ledger_column">%1$s: %2$s</string>
+    <string name="ledger_column_title">Título</string>
+    <string name="ledger_column_start">Inicio</string>
+    <string name="ledger_column_end">Fin</string>
+    <string name="ledger_column_notes">Notas</string>
+    <string name="ledger_column_quantity">Cantidad</string>
+    <string name="ledger_column_none">ninguna columna</string>
 </resources>

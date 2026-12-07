@@ -4,7 +4,7 @@
 -- Ledger entries in a range, with the task, project and category they count for. A task without its own
 -- category takes the one of its project.
 activityInRange:
-SELECT a.id, a.source, a.title, a.task_id, a.routine_id, a.started_at, a.duration_ms, a.interruptions, a.outcome,
+SELECT a.id, a.source, a.title, a.task_id, a.routine_id, a.started_at, a.ended_at, a.duration_ms, a.interruptions, a.outcome,
     t.title AS task_title,
     p.id AS project_id, p.name AS project_name, p.color AS project_color,
     c.id AS category_id, c.name AS category_name, c.color AS category_color

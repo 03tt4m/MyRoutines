@@ -764,7 +764,8 @@ In "Esporta i dati" puoi salvare le tabelle scelte in CSV, Excel o PDF. "Calenda
 Percorso: Impostazioni > Backup e esportazione > Registro delle attività.
 
 - Esporta CSV o Esporta JSON salva le voci con inizio, fine (ora universale), titolo, durata e pausa in millisecondi, esito, note, quantità, unità, qualità ed energia. Conta per e il legame con le attività non vengono esportati.
-- Importa registro legge un CSV (virgola o punto e virgola) o un JSON con quei nomi di colonna. Bastano inizio, fine e titolo. Prima di scrivere vedi quante voci si aggiungono, quante ci sono già (stessi inizio, fine e titolo) e le righe scartate con il motivo. Le voci importate sono sessioni aggiunte a mano; subito dopo puoi annullare l'importazione.
+- Importa registro legge un CSV (virgola o punto e virgola) o un JSON con quei nomi di colonna. Bastano inizio, fine e titolo. Per un CSV con altri nomi, nell'anteprima scegli quale colonna è Titolo, Inizio, Fine, Note e Quantità (date e ore restano nel formato 2026-01-31T09:00:00Z).
+- In Statistiche, Tempo sovrapposto contato una volta evita di sommare due volte i momenti coperti da due attività: li tiene quella iniziata per prima. Spento, si somma tutto. Prima di scrivere vedi quante voci si aggiungono, quante ci sono già (stessi inizio, fine e titolo) e le righe scartate con il motivo. Le voci importate sono sessioni aggiunte a mano; subito dopo puoi annullare l'importazione.
 
 ### Cestino
 

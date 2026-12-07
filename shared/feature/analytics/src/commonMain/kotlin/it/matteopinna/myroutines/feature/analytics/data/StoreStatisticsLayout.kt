@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.feature.analytics.domain.StatisticsLayoutStore
 import it.matteopinna.myroutines.feature.analytics.domain.StatisticsSection
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 
 /** Keeps the Statistics layout in the settings table; the keys are shared (see the app's SettingKeys). */
 class StoreStatisticsLayout(
@@ -21,7 +22,12 @@ class StoreStatisticsLayout(
         store.put(HIDDEN, layout.encodeHidden())
     }
 
+    override fun observeCountOnce(): Flow<Boolean> = store.observe(COUNT_ONCE).map { it == "true" }
+
+    override suspend fun setCountOnce(value: Boolean) = store.put(COUNT_ONCE, value.toString())
+
     companion object {
+        const val COUNT_ONCE = "analytics.overlap.once"
         const val ORDER = "analytics.layout.order"
         const val HIDDEN = "analytics.layout.hidden"
     }

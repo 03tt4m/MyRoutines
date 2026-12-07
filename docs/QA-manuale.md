@@ -514,3 +514,8 @@ Mai provato su Windows reale.
 
 - [ ] Obiettivo collegato a un modello: crea un'attività dal modello, registra tempo e controlla l'avanzamento.
 - [ ] Tappa che si apre dopo un'altra: non si spunta finché la prima non è raggiunta.
+
+## 31. Colonne CSV e sovrapposizioni (ADR 0038)
+
+- [ ] Importa un CSV con colonne chiamate in altro modo, scegliendole nell'anteprima.
+- [ ] Due voci sovrapposte: con l'opzione accesa il totale delle Statistiche scende.

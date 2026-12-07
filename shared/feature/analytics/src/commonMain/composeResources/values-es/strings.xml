@@ -125,4 +125,5 @@
     <string name="layout_hint">Los recuadros del resumen se quedan siempre arriba; una sección sin datos en el periodo no aparece de todos modos.</string>
     <string name="layout_preset_full">Completa</string>
     <string name="layout_preset_essential">Esencial</string>
+    <string name="overlap_once">Contar una vez el tiempo solapado</string>
 </resources>

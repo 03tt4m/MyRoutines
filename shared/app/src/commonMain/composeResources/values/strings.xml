@@ -330,4 +330,11 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="ambient_rain">Pioggia</string>
     <string name="ambient_volume">Volume ambientale: %1$d%%</string>
     <string name="ambient_hint">Si ferma nelle pause e quando il timer finisce.</string>
+    <string name="ledger_column">%1$s: %2$s</string>
+    <string name="ledger_column_title">Titolo</string>
+    <string name="ledger_column_start">Inizio</string>
+    <string name="ledger_column_end">Fine</string>
+    <string name="ledger_column_notes">Note</string>
+    <string name="ledger_column_quantity">Quantità</string>
+    <string name="ledger_column_none">nessuna colonna</string>
 </resources>

@@ -41,6 +41,9 @@ data class ActivityRecord(
     val routineId: String? = null,
     /** What the entry counts for when it has attributions (ADR 0020); empty means the fields above. */
     val shares: List<Share> = emptyList(),
+    /** The span the entry covers on the clock, to find overlaps; both zero when unknown. */
+    val startMs: Long = 0,
+    val endMs: Long = 0,
 ) {
     /** The entry as the breakdown sees it: one part per share, each with its slice of the duration. */
     fun parts(): List<ActivityRecord> =

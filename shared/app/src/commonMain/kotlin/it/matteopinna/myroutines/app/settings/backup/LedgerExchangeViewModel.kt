@@ -31,6 +31,7 @@ data class LedgerExchangeState(
 class LedgerExchangeViewModel(
     private val exchange: ActivityExchange,
 ) : ViewModel() {
+    private var file: ByteArray = ByteArray(0)
     private val queue = MessageQueue()
     val messages = queue.messages
 
@@ -46,9 +47,20 @@ class LedgerExchangeViewModel(
     fun chooseFile(transfer: FileTransfer) =
         work {
             val bytes = transfer.open() ?: return@work
+            file = bytes
             val preview = exchange.preview(bytes)
             if (preview == null) queue.send(UserMessage(Res.string.ledger_unreadable))
             mutableState.update { it.copy(preview = preview) }
+        }
+
+    /** Reads the same file again taking [field] from [column]. */
+    fun map(field: String, column: String) =
+        work {
+            val chosen =
+                mutableState.value.preview
+                    ?.mapping
+                    .orEmpty() + (field to column)
+            mutableState.update { it.copy(preview = exchange.preview(file, chosen)) }
         }
 
     fun cancel() = mutableState.update { it.copy(preview = null) }

@@ -1,0 +1,2 @@
+- Importazione del registro: per un CSV scegli quale colonna è titolo, inizio, fine, note e quantità.
+- Statistiche: puoi contare una volta sola il tempo coperto da due attività.

@@ -186,6 +186,8 @@ Segui [release.md](release.md) e l'[ADR 0003](adr/0003-versioning.md). L'agente 
 - Spec §4: varianti personalizzate e criteri per quantità, risultato o composti fatti (2026-12-07, Claude, ADR 0036).
 - Sync (ADR 0007): merge per campo e cifratura end-to-end da valutare. La revoca vera dei dispositivi è fatta con le regole Firestore (ADR 0026); restano da valutare i segnali del Realtime Database, che non controllano ancora la revoca.
 
+- Spec §5: scelta delle colonne CSV e sovrapposizioni nelle Statistiche fatte (2026-12-07, Claude, ADR 0038).
+
 ## Note tecniche aperte
 
 - Serie Google, "Tutti" con solo un nuovo orario: le righe EXDATE della serie tengono il vecchio orario, quindi una data esclusa così potrebbe ricomparire (visto leggendo `GoogleSeriesPush`, non riprodotto). "Questo e i successivi" le sposta.

@@ -330,4 +330,11 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="ambient_rain">Rain</string>
     <string name="ambient_volume">Ambient volume: %1$d%%</string>
     <string name="ambient_hint">It stops during breaks and when the timer ends.</string>
+    <string name="ledger_column">%1$s: %2$s</string>
+    <string name="ledger_column_title">Title</string>
+    <string name="ledger_column_start">Start</string>
+    <string name="ledger_column_end">End</string>
+    <string name="ledger_column_notes">Notes</string>
+    <string name="ledger_column_quantity">Quantity</string>
+    <string name="ledger_column_none">no column</string>
 </resources>

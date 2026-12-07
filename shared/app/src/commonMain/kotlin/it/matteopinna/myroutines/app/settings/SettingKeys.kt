@@ -70,6 +70,7 @@ internal object SettingKeys {
     val goalDashboardHidden = SettingDefinition(StoreGoalDashboard.HIDDEN, SettingScope.SHARED)
     val statisticsOrder = SettingDefinition(StoreStatisticsLayout.ORDER, SettingScope.SHARED)
     val statisticsHidden = SettingDefinition(StoreStatisticsLayout.HIDDEN, SettingScope.SHARED)
+    val statisticsOverlap = SettingDefinition(StoreStatisticsLayout.COUNT_ONCE, SettingScope.SHARED)
     val taskSavedViews = SettingDefinition(SavedViewStore.KEY, SettingScope.SHARED)
     val calendarConflictConfirmation = SettingDefinition(ConflictConfirmationSettings.KEY, SettingScope.SHARED)
 
@@ -115,6 +116,7 @@ internal object SettingKeys {
             goalDashboardHidden,
             statisticsOrder,
             statisticsHidden,
+            statisticsOverlap,
             taskSavedViews,
             calendarConflictConfirmation,
         ) + googleCopy + googleTasks

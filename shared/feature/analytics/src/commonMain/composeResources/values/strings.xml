@@ -125,5 +125,6 @@
     <string name="layout_hint">I riquadri del riepilogo restano sempre in cima; una sezione senza dati nel periodo non compare comunque.</string>
     <string name="layout_preset_full">Completa</string>
     <string name="layout_preset_essential">Essenziale</string>
+    <string name="overlap_once">Tempo sovrapposto contato una volta</string>
 </resources>
 
