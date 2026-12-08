@@ -53,6 +53,11 @@ class RoutineEditorViewModel(
     private val mutableDraft = MutableStateFlow<Routine?>(null)
     val draft: StateFlow<Routine?> = mutableDraft
     private var newSteps = 0
+    private var stored: Routine? = null
+
+    /** The days the new frequency can start from, while the choice is being asked. */
+    private val mutableFirstDays = MutableStateFlow<List<LocalDate>>(emptyList())
+    val firstDays: StateFlow<List<LocalDate>> = mutableFirstDays
 
     val isNew: Boolean get() = routineId.isBlank()
 
@@ -95,6 +100,7 @@ class RoutineEditorViewModel(
         val specs = if (isNew) emptyList() else reminderRepository.observe(target(routineId)).first()
         mutableReminders.value = specs
         mutableDraft.value = routine
+        stored = routine.takeUnless { isNew }
         tracker.mark(routine?.to(specs))
     }
 
@@ -120,8 +126,20 @@ class RoutineEditorViewModel(
 
     fun removeStep(step: RoutineStep) = update { it.withoutStep(step) }
 
-    fun save(onSaved: (String) -> Unit) {
-        val current = mutableDraft.value ?: return
+    fun cancelFirstDay() {
+        mutableFirstDays.value = emptyList()
+    }
+
+    /** [first] answers the question of when a changed frequency starts. */
+    fun save(first: LocalDate? = null, onSaved: (String) -> Unit) {
+        val draft = mutableDraft.value ?: return
+        val change = FrequencyChange(draft, stored, today)
+        if (first == null && change.options.size > 1) {
+            mutableFirstDays.value = change.options
+            return
+        }
+        mutableFirstDays.value = emptyList()
+        val current = change.apply(first)
         viewModelScope.launch {
             when (val outcome = routines.save(current)) {
                 is Outcome.Success -> {

@@ -93,6 +93,7 @@ class SqlReviewAndRoutineFeedTest : SqlCalendarRepositoriesFixture() {
                 "",
                 "",
                 "",
+                "",
             )
             database.routineQueries.insert(
                 "r-late",
@@ -116,6 +117,7 @@ class SqlReviewAndRoutineFeedTest : SqlCalendarRepositoriesFixture() {
                 "ALL",
                 "LT23:00",
                 null,
+                "",
                 "",
                 "",
                 "",

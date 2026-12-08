@@ -233,4 +233,6 @@
     <string name="open_history">Historial</string>
     <string name="quick_done">Hecha hoy</string>
     <string name="history_add">Añadir un día hecho</string>
+    <string name="first_day_title">¿A partir de qué día?</string>
+    <string name="first_day_text">Los días pasados quedan como estaban. Elige el primer día de la nueva frecuencia.</string>
 </resources>

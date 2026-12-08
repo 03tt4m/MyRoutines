@@ -33,7 +33,15 @@ internal fun Routine.toRoutineItems(
     zone: TimeZone,
     now: LocalTime,
 ): List<CalendarItem> {
-    val schedule = RoutineSchedule.fromStorage(days, repeat_unit, repeat_interval, anchor_day, excluded_dates)
+    val schedule =
+        RoutineSchedule.fromStorage(
+            days,
+            repeat_unit,
+            repeat_interval,
+            anchor_day,
+            excluded_dates,
+            schedule_history,
+        )
     val trigger = RoutineTrigger.fromStorage(trigger_mode, trigger_conditions)
     if (!schedule.isScheduled && trigger.isEmpty) return emptyList()
     // Routines show from the day they were created, not on days before they existed.

@@ -33,6 +33,7 @@ internal data class RoutinePayload(
     val quantityUnit: String = "",
     val resultGoal: String = "",
     val variantNames: String = "",
+    val scheduleHistory: String = "",
 )
 
 @Serializable

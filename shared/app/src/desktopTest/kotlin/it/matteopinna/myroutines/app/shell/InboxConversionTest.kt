@@ -132,7 +132,7 @@ class InboxConversionTest {
             val routine = requireNotNull(editor.draft.first { it != null })
             assertEquals("Stretching", routine.title)
             assertEquals("dopo la corsa", routine.notes)
-            roundTrip(draft) { editor.save(it) }
+            roundTrip(draft) { editor.save(onSaved = it) }
         }
 
     @Test

@@ -64,6 +64,7 @@ class SqlSearchSourceTest {
                 "",
                 "",
                 "",
+                "",
             )
             sql(
                 "INSERT INTO calendar_event(id, title, location, start_date, end_date, time_zone, created_at, updated_at) VALUES ('e1', 'Esame', 'Aula analisi', '2026-12-10', '2026-12-10', 'UTC', 0, 0)",

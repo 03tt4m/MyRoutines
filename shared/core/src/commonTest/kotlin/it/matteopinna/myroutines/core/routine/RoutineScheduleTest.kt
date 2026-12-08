@@ -88,4 +88,23 @@ class RoutineScheduleTest {
             RoutineSchedule(unit = RepeatUnit.DAY, interval = 999).normalized().interval,
         )
     }
+
+    @Test
+    fun aChangeOfFrequencyLeavesTheDaysGoneByAsTheyWere() {
+        val today = LocalDate(2026, 12, 8)
+        val daily = RoutineSchedule(unit = RepeatUnit.DAY, anchor = LocalDate(2026, 12, 1))
+        val every3 = RoutineSchedule(unit = RepeatUnit.DAY, interval = 3)
+        val options = every3.firstDayOptions(today)
+        assertEquals(listOf(today, LocalDate(2026, 12, 9), LocalDate(2026, 12, 10)), options)
+
+        val changed = every3.replacing(daily, today, options.last())
+        assertTrue(changed.isPlannedOn(LocalDate(2026, 12, 7)))
+        assertFalse(changed.isPlannedOn(today))
+        assertTrue(changed.isPlannedOn(LocalDate(2026, 12, 10)))
+        assertFalse(changed.isPlannedOn(LocalDate(2026, 12, 11)))
+        assertTrue(changed.isPlannedOn(LocalDate(2026, 12, 13)))
+
+        val stored = RoutineSchedule.fromStorage(127, "DAY", 3, "2026-12-10", "", changed.storedPast())
+        assertEquals(changed.past, stored.past)
+    }
 }

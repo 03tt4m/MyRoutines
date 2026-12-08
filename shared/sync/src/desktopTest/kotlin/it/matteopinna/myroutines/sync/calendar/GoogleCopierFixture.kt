@@ -125,6 +125,7 @@ abstract class GoogleCopierFixture {
             "",
             "",
             "",
+            "",
         )
         database.routineStepQueries.insert("s-$id", id, "Doccia", 0, "MANDATORY", 15, 7, 0, 0, 0, null, "")
     }

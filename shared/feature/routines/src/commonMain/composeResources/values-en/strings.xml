@@ -233,5 +233,7 @@
     <string name="open_history">History</string>
     <string name="quick_done">Done today</string>
     <string name="history_add">Add a day you did it</string>
+    <string name="first_day_title">Starting which day?</string>
+    <string name="first_day_text">Past days stay as they were. Pick the first day of the new frequency.</string>
 </resources>
 

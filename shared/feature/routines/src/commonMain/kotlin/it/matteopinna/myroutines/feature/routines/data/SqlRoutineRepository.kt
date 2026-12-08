@@ -133,6 +133,7 @@ internal class SqlRoutineRepository(
                 quantity_unit = routine.quantityUnit.trim(),
                 result_goal = routine.resultGoal.trim(),
                 variant_names = VariantNames.encode(routine.variantNames),
+                schedule_history = schedule.storedPast(),
             )
         } else {
             routines.update(
@@ -156,6 +157,7 @@ internal class SqlRoutineRepository(
                 quantityUnit = routine.quantityUnit.trim(),
                 resultGoal = routine.resultGoal.trim(),
                 variantNames = VariantNames.encode(routine.variantNames),
+                scheduleHistory = schedule.storedPast(),
                 updatedAt = now,
                 id = id,
             )

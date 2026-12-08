@@ -57,6 +57,7 @@ class PlannerViewModelTest : PlannerViewModelFixture() {
                 quantity_unit = "",
                 result_goal = "",
                 variant_names = "",
+                schedule_history = "",
             )
             database.routineStepQueries.insert(
                 id = "s1",
