@@ -1,0 +1,2 @@
+- Toccando un'attività, un evento, una routine o un progetto vedi i dettagli; per cambiarli tocchi Modifica.
+- Ogni modulo ha Salva e Annulla: nelle attività non si salva più niente mentre scrivi, e uscendo con modifiche non salvate l'app chiede conferma.

@@ -18,10 +18,9 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_planned_time
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
-import it.matteopinna.myroutines.notifications.presentation.LiveRemindersField
 import org.jetbrains.compose.resources.stringResource
 
-/** Dates, estimate and reminders. */
+/** Dates and estimate. */
 @Composable
 internal fun SchedulingCard(
     viewModel: TaskEditorViewModel,
@@ -75,17 +74,7 @@ internal fun SchedulingCard(
         }
         SizeSelector(current, update)
         val suggested by viewModel.suggestedEstimateMinutes.collectAsStateWithLifecycle()
-        EstimateBlock(viewModel.taskId, current, suggested, onChange = viewModel::update)
+        EstimateBlock(viewModel.taskId, current, suggested, onChange = { details, _ -> update(details) })
         TimeLeftBlock(task, current, update)
-        LiveRemindersField(
-            target = ReminderTarget(ReminderTargetType.TASK, viewModel.taskId),
-            anchors =
-                listOfNotNull(
-                    ReminderAnchor.DUE.takeIf { current.dueDate != null },
-                    ReminderAnchor.PLANNED.takeIf { current.plannedDate != null },
-                ),
-            // Task dates are days: reminders are "the day before at 9:00", never "10 minutes before".
-            timed = { false },
-        )
     }
 }

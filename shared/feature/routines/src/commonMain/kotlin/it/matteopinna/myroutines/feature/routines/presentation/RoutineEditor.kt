@@ -4,15 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,17 +19,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.editorMode
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.delete
 import it.matteopinna.myroutines.feature.routines.resources.duplicate
-import it.matteopinna.myroutines.feature.routines.resources.editor_title
 import it.matteopinna.myroutines.feature.routines.resources.save
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** Template editor (spec §4). [routineId] blank creates a new routine. */
+/** A routine (spec §4): its page and the form saved with "Salva". [routineId] blank creates one. */
 @Composable
 internal fun RoutineEditor(
     routineId: String,
@@ -50,6 +45,8 @@ internal fun RoutineEditor(
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var confirmDelete by remember { mutableStateOf(false) }
+    val dirty by viewModel.dirty.collectAsStateWithLifecycle()
+    val mode = editorMode(routineId, viewModel.isNew, dirty, viewModel::discard, onClose)
     val routine = draft ?: return
     val spacing = AppTheme.spacing
 
@@ -63,41 +60,24 @@ internal fun RoutineEditor(
     ) {
         RoutineEditorHeader(
             isNew = viewModel.isNew,
-            onClose = onClose,
+            onClose = mode.leave,
             onHistory = { onHistory(routineId) },
             onDuplicate = { viewModel.duplicate(onDuplicated) },
             onDelete = { confirmDelete = true },
-            onSave = { viewModel.save(onSaved) },
+            onEdit = mode.edit.takeIf { !mode.editing },
+            onSave =
+                {
+                    viewModel.save {
+                        mode.done()
+                        onSaved(it)
+                    }
+                }.takeIf { mode.editing },
         )
-        OutlinedTextField(
-            value = routine.title,
-            onValueChange = { title -> viewModel.update { it.copy(title = title) } },
-            label = { Text(stringResource(Res.string.editor_title)) },
-            textStyle = MaterialTheme.typography.titleLarge,
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        RoutineScheduleCard(routine, viewModel.today, viewModel::update)
-        val reminders by viewModel.reminders.collectAsStateWithLifecycle()
-        RoutineRemindersCard(routine, reminders, viewModel::setReminders)
-        RoutineRulesCards(routine, viewModel::update)
-        val others by viewModel.others.collectAsStateWithLifecycle()
-        EditorCard {
-            TriggerSection(
-                trigger = routine.trigger,
-                others = others,
-                onChange = { trigger -> viewModel.update { it.copy(trigger = trigger) } },
-            )
+        if (!mode.editing) {
+            RoutinePage(routine)
+        } else {
+            RoutineFormFields(routine, viewModel, onDuplicated)
         }
-        RoutineStepsList(
-            routine = routine,
-            others = others,
-            onChange = viewModel::updateStep,
-            onMove = viewModel::moveStep,
-            onRemove = viewModel::removeStep,
-            onAdd = viewModel::addStep,
-        )
-        RoutineEditorFooter(routine, others, viewModel, onDuplicated)
         Spacer(Modifier.height(48.dp))
     }
 

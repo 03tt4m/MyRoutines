@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,6 +27,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.duplicate_task_hint
 import it.matteopinna.myroutines.feature.tasks.resources.duplicate_title
 import it.matteopinna.myroutines.feature.tasks.resources.editor_delete
 import it.matteopinna.myroutines.feature.tasks.resources.editor_start_timer
+import it.matteopinna.myroutines.feature.tasks.resources.label_edit
 import it.matteopinna.myroutines.feature.tasks.resources.task_make_independent
 import it.matteopinna.myroutines.feature.tasks.resources.task_move_under
 import it.matteopinna.myroutines.feature.tasks.resources.task_move_under_hint
@@ -58,6 +60,10 @@ internal fun TaskEditorHeader(
                 Text(stringResource(Res.string.editor_start_timer))
             }
         }
+        TextButton(onClick = viewModel::startEdit) {
+            Icon(Icons.Rounded.Edit, contentDescription = null)
+            Text(stringResource(Res.string.label_edit))
+        }
         IconButton(onClick = { viewModel.delete(onDeleted = onClose) }) {
             Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.editor_delete))
         }
@@ -68,7 +74,6 @@ internal fun TaskEditorHeader(
                 buildList {
                     add(
                         stringResource(Res.string.duplicate_title) to {
-                            viewModel.flush()
                             duplicating = true
                         },
                     )

@@ -2,25 +2,16 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.inbox.InboxDraft
@@ -28,11 +19,11 @@ import it.matteopinna.myroutines.designsystem.component.ItemCalendarPicker
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TwoColumnForm
+import it.matteopinna.myroutines.designsystem.component.editorMode
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.close
 import it.matteopinna.myroutines.feature.calendar.resources.delete
 import it.matteopinna.myroutines.feature.calendar.resources.editor_google_calendar
 import it.matteopinna.myroutines.feature.calendar.resources.editor_google_calendar_auto
@@ -45,7 +36,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** Event editor. Saved with "Salva"; for a series it asks which occurrences change. */
+/** An event: its page, and the form saved with "Salva". For a series it asks which occurrences change. */
 @Composable
 internal fun EventEditor(
     target: EditorTarget,
@@ -70,6 +61,8 @@ internal fun EventEditor(
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
     val conflictConfirmationPolicy by viewModel.conflictConfirmationPolicy.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
+    val dirty by viewModel.dirty.collectAsStateWithLifecycle()
+    val mode = editorMode(target.encode(), viewModel.isNew, dirty, viewModel::discard, onClose)
     var pending by remember { mutableStateOf<PendingAction?>(null) }
     var confirming by remember { mutableStateOf(false) }
     val save = { scope: EditScope ->
@@ -92,22 +85,19 @@ internal fun EventEditor(
             .widthIn(max = LayoutWidths.contentMax + LayoutWidths.sideMax + spacing.sectionGap),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        val delete = {
-            if (viewModel.isRecurring) pending = PendingAction.DELETE else viewModel.delete(EditScope.ALL, onClose)
-        }
         EventEditorHeader(
-            onClose = onClose,
-            onDelete = delete.takeIf { !viewModel.isNew },
-            saveEnabled = current != null,
+            mode = mode,
+            canDelete = !viewModel.isNew,
+            loaded = current != null,
+            onDelete = {
+                if (viewModel.isRecurring) pending = PendingAction.DELETE else viewModel.delete(EditScope.ALL, onClose)
+            },
             onSave = {
-                if (conflictConfirmationPolicy.requiresConfirmation(conflicts)) {
-                    confirming = true
-                } else {
-                    saveOrAskScope()
-                }
+                val ask = conflictConfirmationPolicy.requiresConfirmation(conflicts)
+                if (ask) confirming = true else saveOrAskScope()
             },
         )
-        if (current != null) {
+        if (current != null && mode.editing) {
             // A draft from the Inbox stays an internal event: the conversion can only be undone for those.
             if (viewModel.isNew && prefill == null) {
                 CalendarChoice(googleCalendars, selected = null) { onSwitchCalendar(it, current.startDateTime()) }
@@ -116,10 +106,13 @@ internal fun EventEditor(
                 primary = { MainFields(current, viewModel, tasks, conflicts, onOpenTask) },
                 secondary = {
                     DetailFields(current, viewModel)
-                    CopyCalendar(target.eventId)
                     ProjectSelector(projects, projectId, viewModel::setProject)
                 },
             )
+        } else if (current != null) {
+            EventPage(current, viewModel.today, projects.firstOrNull { it.id == projectId }?.title)
+            EventPageActions(current, onOpenTask, viewModel::markGoalBlockDone)
+            CopyCalendar(target.eventId)
         }
     }
 
@@ -135,27 +128,6 @@ internal fun EventEditor(
             pending = null
             if (action == PendingAction.SAVE) save(scope) else viewModel.delete(scope, onClose)
         }
-    }
-}
-
-@Composable
-private fun EventEditorHeader(
-    onClose: () -> Unit,
-    onDelete: (() -> Unit)?,
-    saveEnabled: Boolean,
-    onSave: () -> Unit,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onClose) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
-        }
-        Row(Modifier.weight(1f)) {}
-        if (onDelete != null) {
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
-            }
-        }
-        Button(onClick = onSave, enabled = saveEnabled) { Text(stringResource(Res.string.save)) }
     }
 }
 

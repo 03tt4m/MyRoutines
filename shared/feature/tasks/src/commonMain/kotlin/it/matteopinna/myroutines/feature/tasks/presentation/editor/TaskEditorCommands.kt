@@ -57,8 +57,3 @@ fun TaskEditorViewModel.moveChecklistItem(item: ChecklistItem, offset: Int) =
 fun TaskEditorViewModel.addSubtask(title: String) = contentActions.addSubtask(title)
 
 fun TaskEditorViewModel.toggleSubtask(subtask: Task) = actions.toggleCompleted(subtask)
-
-fun TaskEditorViewModel.toggleTag(tag: Label) = contentActions.toggleTag(tag)
-
-/** Links the tag with this name, creating it when it does not exist yet. */
-fun TaskEditorViewModel.addTag(name: String) = contentActions.addTag(name)

@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.project.ProjectCalendarProject
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.designsystem.component.EditTracker
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
@@ -24,7 +25,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.event_goal_logged
 import it.matteopinna.myroutines.notifications.data.ReminderSettings
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
@@ -32,9 +32,11 @@ import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -74,11 +76,7 @@ class EventEditorViewModel(
     val conflictConfirmationPolicy: StateFlow<ConflictConfirmationPolicy> =
         conflictConfirmationSettings
             .observe()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-                ConflictConfirmationPolicy.DEFAULT,
-            )
+            .whileShown(ConflictConfirmationPolicy.DEFAULT)
     private val occurrenceDay: LocalDate? = occurrence.takeIf { it.isNotBlank() }?.let(LocalDate::parse)
 
     /** The stored series, kept to undo a delete and to know whether to ask which occurrences change. */
@@ -92,16 +90,12 @@ class EventEditorViewModel(
     private val mutableReminders = MutableStateFlow<List<ReminderSpec>>(emptyList())
     val reminders: StateFlow<List<ReminderSpec>> = mutableReminders
     val projects: StateFlow<List<ProjectCalendarProject>> =
-        projectLinks.observeProjects().stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-            emptyList(),
-        )
+        projectLinks.observeProjects().whileShown(emptyList())
     private val mutableProjectId = MutableStateFlow(prefill?.projectId)
     val projectId: StateFlow<String?> = mutableProjectId
 
     val tasks: StateFlow<List<TaskTarget>> =
-        targets.observeOpen().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+        targets.observeOpen().whileShown(emptyList())
 
     /**
      * What the draft overlaps (events, Google events, blocks, routines), how much it matters and free times
@@ -114,33 +108,39 @@ class EventEditorViewModel(
                 it.copy(title = "x", recurrence = it.recurrence.copy(frequency = Frequency.NONE))
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
 
-    /** Moves the draft to a proposed free time, keeping everything else. */
     fun moveTo(slot: TimeSlot) = update { it.movedTo(slot, zones.current()) }
 
+    private val loader = EventFormLoader(events, projectLinks, reminderRepository, reminderSettings, drafts)
+    private val tracker =
+        EditTracker(
+            combine(mutableDraft, mutableReminders, mutableProjectId) { event, specs, project ->
+                event?.let { EventForm(it, specs, project) }
+            },
+            viewModelScope,
+        )
+
+    /** True when leaving the form would lose something. */
+    val dirty: StateFlow<Boolean> = tracker.dirty
+
     init {
-        viewModelScope.launch {
-            val stored = if (isNew) null else events.observe(eventId).first()
-            series = stored
-            if (stored != null) {
-                mutableProjectId.value =
-                    projectLinks.observeProjectId(ProjectCalendarEventReference.internal(eventId)).first()
-            }
-            mutableDraft.value =
-                if (isNew) drafts.new(newStart) else stored?.let { with(drafts) { it.atOccurrence(occurrenceDay) } }
-            mutableReminders.value =
-                if (isNew) {
-                    reminderSettings
-                        .current()
-                        .eventDefaultMinutes
-                        ?.let {
-                            listOf(
-                                ReminderSpec(ReminderAnchor.START, it),
-                            )
-                        }.orEmpty()
-                } else {
-                    reminderRepository.observe(ReminderTarget(ReminderTargetType.EVENT, eventId)).first()
-                }
-        }
+        viewModelScope.launch { load(newStart, prefill?.projectId) }
+    }
+
+    private val newStartText = newStart
+    private val prefillProject = prefill?.projectId
+
+    /** "Annulla", and after a save: the form goes back to what is stored. */
+    fun discard() {
+        viewModelScope.launch { load(newStartText, prefillProject) }
+    }
+
+    private suspend fun load(newStart: String, newProject: String?) {
+        val loaded = loader.load(eventId, newStart, occurrenceDay, newProject)
+        series = loaded.series
+        mutableReminders.value = loaded.reminders
+        mutableProjectId.value = loaded.projectId
+        mutableDraft.value = loaded.event
+        tracker.mark(loaded.event?.let { EventForm(it, loaded.reminders, loaded.projectId) })
     }
 
     fun update(transform: (CalendarEvent) -> CalendarEvent) = mutableDraft.update { it?.let(transform) }
@@ -164,6 +164,7 @@ class EventEditorViewModel(
                     val referenceId = if (isNew) outcome.value else eventId
                     val project = mutableProjectId.value
                     if (writes.attach(referenceId, outcome.value, project, reminders.value, !current.allDay)) {
+                        load(newStartText, prefillProject)
                         onSaved(outcome.value)
                     }
                 }
@@ -190,10 +191,9 @@ class EventEditorViewModel(
     fun markGoalBlockDone() {
         if (isNew || series?.goalId == null) return
         val day = occurrenceDay ?: series?.startDate ?: return
-        viewModelScope.launch {
-            val outcome = events.logGoalBlock(eventId, day)
-            if (outcome is Outcome.Failure) return@launch queue.reportFailure(outcome)
-            queue.send(UserMessage(Res.string.event_goal_logged))
-        }
+        viewModelScope.launch { writes.logGoalBlock(eventId, day) }
     }
+
+    private fun <T> Flow<T>.whileShown(initial: T): StateFlow<T> =
+        stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initial)
 }

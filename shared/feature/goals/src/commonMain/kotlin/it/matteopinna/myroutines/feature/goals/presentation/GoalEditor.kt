@@ -27,8 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.designsystem.component.CancelButton
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.unsavedChangesGuard
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.resources.Res
@@ -56,6 +58,12 @@ fun GoalEditor(
         }
     val loaded by viewModel.form.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
+    val dirty by viewModel.dirty.collectAsStateWithLifecycle()
+    val leave =
+        unsavedChangesGuard(dirty) {
+            viewModel.discard()
+            onClose()
+        }
     val form = loaded ?: return
     val spacing = AppTheme.spacing
 
@@ -68,10 +76,11 @@ fun GoalEditor(
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) {
+            IconButton(onClick = leave) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
             }
             Spacer(Modifier.weight(1f))
+            CancelButton(leave)
             Button(onClick = { viewModel.save(onSaved) }) { Text(stringResource(Res.string.editor_save)) }
         }
         OutlinedTextField(

@@ -14,6 +14,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.CancelButton
+import it.matteopinna.myroutines.designsystem.component.EditButton
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.cancel
 import it.matteopinna.myroutines.feature.projects.resources.close
@@ -35,7 +37,8 @@ internal fun ProjectEditorBar(
     isNew: Boolean,
     onClose: () -> Unit,
     onDelete: () -> Unit,
-    onSave: () -> Unit,
+    onEdit: (() -> Unit)?,
+    onSave: (() -> Unit)?,
     onSaveTemplate: () -> Unit,
     onDuplicate: () -> Unit,
 ) {
@@ -44,13 +47,17 @@ internal fun ProjectEditorBar(
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
         }
         Spacer(Modifier.weight(1f))
-        if (!isNew) {
+        if (onEdit != null) EditButton(onEdit)
+        if (!isNew && onSave == null) {
             IconButton(onClick = onDelete) {
                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
             }
         }
-        Button(onClick = onSave) { Text(stringResource(Res.string.project_save)) }
-        if (!isNew) {
+        if (onSave != null) {
+            CancelButton(onClose)
+            Button(onClick = onSave) { Text(stringResource(Res.string.project_save)) }
+        }
+        if (!isNew && onSave == null) {
             MoreMenu(
                 stringResource(Res.string.template_save),
                 onSelect = onSaveTemplate,

@@ -70,27 +70,32 @@ class ProjectEditorLinksTest : ProjectViewModelsFixture() {
     fun tagsAndCategoriesAreCreatedFromTheirNames() =
         runTest {
             val viewModel = editor(project("Tesi"))
+            viewModel.draft.await { it != null }
 
             viewModel.addTag("studio")
-            val tag =
-                viewModel.stored
-                    .await { it!!.tags.isNotEmpty() }!!
-                    .tags
-                    .single()
-            assertEquals("studio", tag.name)
             viewModel.addTag("urgente")
-            viewModel.stored.await { it!!.tags.size == 2 }
+            val studio =
+                viewModel.draft
+                    .await { it!!.tags.size == 2 }!!
+                    .tags
+                    .first { it.name == "studio" }
+            viewModel.toggleTag(studio)
+            assertTrue(viewModel.dirty.await { it })
+            assertTrue(
+                viewModel.stored
+                    .await { it != null }!!
+                    .tags
+                    .isEmpty(),
+            )
+            viewModel.save {}
 
-            viewModel.toggleTag(tag)
             assertEquals(
                 listOf("urgente"),
                 viewModel.stored
-                    .await { it!!.tags.size == 1 }!!
+                    .await { it!!.tags.isNotEmpty() }!!
                     .tags
                     .map { it.name },
             )
-            viewModel.toggleTag(tag)
-            viewModel.stored.await { it!!.tags.size == 2 }
 
             viewModel.addCategory("Lavoro")
             viewModel.addCategory(" ")

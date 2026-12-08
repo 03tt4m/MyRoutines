@@ -62,10 +62,6 @@ internal fun GoogleFields(
         modifier = Modifier.fillMaxWidth(),
     )
     event?.link?.let { OpenInGoogle(it) }
-    if (event != null && !event.masked) {
-        CopyToAppButton(viewModel)
-        if (event.projectReference != null) KeepUpdatedButton(viewModel)
-    }
 }
 
 /** Step 22g: how the series repeats, when the app can show its rule. A new rule applies to the whole series. */

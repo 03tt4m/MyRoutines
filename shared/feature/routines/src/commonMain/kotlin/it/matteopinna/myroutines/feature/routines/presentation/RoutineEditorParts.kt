@@ -15,6 +15,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.CancelButton
+import it.matteopinna.myroutines.designsystem.component.EditButton
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
@@ -43,21 +45,26 @@ internal fun RoutineEditorHeader(
     onHistory: () -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
-    onSave: () -> Unit,
+    onEdit: (() -> Unit)?,
+    onSave: (() -> Unit)?,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
         }
         Spacer(Modifier.weight(1f))
-        if (!isNew) {
+        if (onEdit != null) EditButton(onEdit)
+        if (!isNew && onSave == null) {
             TextButton(onClick = onHistory) { Text(stringResource(Res.string.history)) }
             TextButton(onClick = onDuplicate) { Text(stringResource(Res.string.duplicate)) }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
             }
         }
-        Button(onClick = onSave) { Text(stringResource(Res.string.save)) }
+        if (onSave != null) {
+            CancelButton(onClose)
+            Button(onClick = onSave) { Text(stringResource(Res.string.save)) }
+        }
     }
 }
 

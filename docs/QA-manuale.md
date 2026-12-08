@@ -649,3 +649,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Scegli un calendario per un'attività con giorno e ora e per un evento: la copia si sposta lì; "automatico" la riporta.
 - [ ] Aggiorna da una versione precedente: l'app si apre e i dati ci sono (database 50).
 
+## 50. Dettaglio, Modifica, Salva e Annulla (2026-12-08)
+
+- [ ] Attività: toccala, vedi i dettagli; Modifica, cambia titolo, scadenza, tag e un campo personalizzato, Salva: tutto c'è anche dopo il riavvio.
+- [ ] Attività: Modifica, cambia qualcosa, poi Annulla, freccia e Indietro (Esc sul PC): ogni volta chiede conferma; "Non salvare" lascia tutto com'era. Senza modifiche esce subito.
+- [ ] Evento interno, evento Google, evento che si ripete, routine, progetto e obiettivo: stesse prove.
+- [ ] Elemento nuovo (anche dall'Inbox): Annulla non crea niente e la voce resta nell'Inbox.
+- [ ] A e W: con un modulo aperto cambia sezione e torna: il testo scritto c'è ancora.

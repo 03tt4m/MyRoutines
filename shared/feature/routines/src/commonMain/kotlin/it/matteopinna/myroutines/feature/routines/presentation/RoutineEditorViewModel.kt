@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.designsystem.component.EditTracker
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.routines.domain.Routine
@@ -22,6 +23,7 @@ import it.matteopinna.myroutines.notifications.domain.fitTo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -65,16 +67,35 @@ class RoutineEditorViewModel(
     private val mutableReminders = MutableStateFlow<List<ReminderSpec>>(emptyList())
     val reminders: StateFlow<List<ReminderSpec>> = mutableReminders
 
+    private val tracker =
+        EditTracker(
+            combine(mutableDraft, mutableReminders) { routine, specs -> routine?.to(specs) },
+            viewModelScope,
+        )
+
+    /** True when leaving the form would lose something. */
+    val dirty: StateFlow<Boolean> = tracker.dirty
+
     init {
-        viewModelScope.launch {
-            mutableDraft.value =
-                if (isNew) {
-                    Routine(id = "", title = prefill?.title.orEmpty(), notes = prefill?.notes.orEmpty())
-                } else {
-                    routines.observe(routineId).first()
-                }
-            if (!isNew) mutableReminders.value = reminderRepository.observe(target(routineId)).first()
-        }
+        viewModelScope.launch { load() }
+    }
+
+    /** "Annulla": the form goes back to what is stored. */
+    fun discard() {
+        viewModelScope.launch { load() }
+    }
+
+    private suspend fun load() {
+        val routine =
+            if (isNew) {
+                Routine(id = "", title = prefill?.title.orEmpty(), notes = prefill?.notes.orEmpty())
+            } else {
+                routines.observe(routineId).first()
+            }
+        val specs = if (isNew) emptyList() else reminderRepository.observe(target(routineId)).first()
+        mutableReminders.value = specs
+        mutableDraft.value = routine
+        tracker.mark(routine?.to(specs))
     }
 
     fun update(transform: (Routine) -> Routine) = mutableDraft.update { it?.let(transform) }
@@ -108,9 +129,14 @@ class RoutineEditorViewModel(
                     queue.reportFailure(
                         reminderRepository.replace(target(outcome.value), reminders.value.map { it.fitTo(timed) }),
                     )
-                    if (isNew) mutableReminders.value = emptyList()
                     // The "new" editor is reused for the next new routine: start it empty again.
-                    if (isNew) mutableDraft.value = Routine(id = "", title = "")
+                    if (isNew) {
+                        mutableReminders.value = emptyList()
+                        mutableDraft.value = Routine(id = "", title = "")
+                        tracker.mark(mutableDraft.value?.to(emptyList()))
+                    } else {
+                        load()
+                    }
                     onSaved(outcome.value)
                 }
 

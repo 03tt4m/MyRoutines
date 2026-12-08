@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.editorMode
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.data.canBecomeTask
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
@@ -52,12 +53,12 @@ internal fun GoogleEventEditor(
     val stored by viewModel.stored.collectAsStateWithLifecycle()
     val calendars by viewModel.calendars.collectAsStateWithLifecycle()
     val targetCalendar by viewModel.targetCalendar.collectAsStateWithLifecycle()
-    val projects by viewModel.projects.collectAsStateWithLifecycle()
-    val projectId by viewModel.projectId.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
     val conflictConfirmationPolicy by viewModel.conflictConfirmationPolicy.collectAsStateWithLifecycle()
     val questions = remember { GoogleEditorQuestions() }
+    val dirty by viewModel.dirty.collectAsStateWithLifecycle()
+    val mode = editorMode(target.encode(), viewModel.isNew, dirty, viewModel::discard, onClose)
     val current = draft
     val event = stored
     val editable = viewModel.isNew || event?.editable == true
@@ -82,15 +83,15 @@ internal fun GoogleEventEditor(
             .widthIn(max = 640.dp),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        val delete = { deleting = true }
         val save = {
             val ask = conflictConfirmationPolicy.requiresConfirmation(conflicts)
             if (ask) questions.confirming = true else askScopeOrSave()
         }
         GoogleEditorHeader(
-            onClose = onClose,
-            onDelete = delete.takeIf { editable && !viewModel.isNew },
-            onSave = save.takeIf { editable },
+            onClose = mode.leave,
+            onDelete = { deleting = true }.takeIf { editable && !viewModel.isNew },
+            onEdit = mode.edit.takeIf { editable && !mode.editing && current != null },
+            onSave = save.takeIf { mode.editing },
             saveEnabled = current != null,
         )
 
@@ -99,19 +100,17 @@ internal fun GoogleEventEditor(
             selectedNewCalendar = target.googleNewCalendar,
             onSwitchCalendar = onSwitchCalendar,
             event = event,
-            editable = editable,
+            editable = editable && mode.editing,
             calendars = calendars,
             targetCalendar = targetCalendar,
             onMove = viewModel::setTargetCalendar,
         )
 
-        if (event?.projectReference != null) {
-            ProjectSelector(projects, projectId, viewModel::setProject)
+        if (mode.editing) {
+            current?.let { GoogleFields(it, event, conflicts, viewModel) }
+        } else {
+            GoogleEventPage(current, event, editable, viewModel, onClose)
         }
-
-        GoogleEventDetails(current, event, editable, conflicts, viewModel)
-
-        ConvertButton(event) { viewModel.toTask(onClose) }
     }
 
     if (deleting) DeleteCommitmentDialog(guests, { deleting = false }) { viewModel.delete(onClose) }
@@ -128,19 +127,29 @@ internal fun GoogleEventEditor(
     )
 }
 
+/** Linking to a project, copying and turning into a task act at once, so they live on the page, not in the form. */
 @Composable
-private fun GoogleEventDetails(
+private fun GoogleEventPage(
     current: CalendarEvent?,
     event: GoogleEvent?,
     editable: Boolean,
-    conflicts: ConflictCheck,
     viewModel: GoogleEventEditorViewModel,
+    onClose: () -> Unit,
 ) {
+    val projects by viewModel.projects.collectAsStateWithLifecycle()
+    val projectId by viewModel.projectId.collectAsStateWithLifecycle()
+    if (event?.projectReference != null) ProjectSelector(projects, projectId, viewModel::setProject)
     when {
         current == null -> Unit
-        editable -> GoogleFields(current, event, conflicts, viewModel)
+        editable -> EventPage(current, viewModel.today, projectName = null)
         event != null -> ReadOnlyCard(event, current, viewModel.today, viewModel)
     }
+    // The read-only card already carries its own copy buttons.
+    if (editable && event != null && !event.masked) {
+        CopyToAppButton(viewModel)
+        if (event.projectReference != null) KeepUpdatedButton(viewModel)
+    }
+    ConvertButton(event) { viewModel.toTask(onClose) }
 }
 
 /** "Turn into a task", offered only where the commitment can become one (ADR 0046). */

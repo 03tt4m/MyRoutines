@@ -36,7 +36,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
 import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomValues
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -44,7 +43,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
-/** One project: its fields in a draft saved with "Salva", its tasks saved as they change. */
+/** One project: its fields and tags in a form saved with "Salva", its tasks saved as they change. */
 class ProjectEditorViewModel(
     private val projectId: String,
     private val projects: ProjectRepository,
@@ -64,8 +63,14 @@ class ProjectEditorViewModel(
     val messages = queue.messages
     internal val actions = TaskActions(tasks, dependencies, parentCompletion, queue, viewModelScope)
     internal val customValues = CustomValues(fields, projectId, FieldScope.PROJECT, queue, viewModelScope)
-    private val mutableDraft = MutableStateFlow<Project?>(null)
-    val draft: StateFlow<Project?> = mutableDraft
+    private val form =
+        ProjectForm(projectId, projects, labels, customValues, queue, viewModelScope, prefill)
+
+    /** The fields being edited; what is stored is in [stored]. */
+    val draft: StateFlow<Project?> = form.draft
+
+    /** True when leaving the form would lose something. */
+    val dirty: StateFlow<Boolean> = form.dirty
     val today: LocalDate = clock.today(zones.current())
     val isNew: Boolean get() = projectId.isBlank()
 
@@ -78,16 +83,14 @@ class ProjectEditorViewModel(
             zones,
             details,
             calendarLinks,
-            mutableDraft,
+            form.draft,
             today,
             viewModelScope,
         )
     internal val linkActions = ProjectLinkActions(projectId, details, calendarLinks, queue, viewModelScope)
     private val milestoneActions = ProjectMilestoneActions(projectId, tasks, details, queue, viewModelScope)
     internal val tagActions =
-        ProjectTagActions(projectId, labels, streams.stored, queue, viewModelScope) { id ->
-            update { it.copy(categoryId = id) }
-        }
+        ProjectTagActions(labels, queue, viewModelScope, form::update)
 
     val projectTasks: StateFlow<List<Task>> = streams.projectTasks
 
@@ -118,40 +121,18 @@ class ProjectEditorViewModel(
     /** The last weeks of Ledger time and completed tasks, oldest first. */
     val weeks: StateFlow<List<ProjectWeek>> = streams.weeks
 
-    init {
-        viewModelScope.launch {
-            mutableDraft.value =
-                if (isNew) {
-                    Project(id = "", name = prefill?.title.orEmpty(), notes = prefill?.notes.orEmpty())
-                } else {
-                    projects.observe(projectId).first()
-                }
-        }
-    }
+    /** "Modifica": the form starts from what is stored now. */
+    fun startEdit() = form.load()
 
-    fun update(transform: (Project) -> Project) = mutableDraft.update { it?.let(transform) }
+    /** "Annulla". */
+    fun discard() = form.load()
 
-    fun save(onSaved: (String) -> Unit) {
-        val current = mutableDraft.value ?: return
-        viewModelScope.launch {
-            when (val outcome = projects.save(current)) {
-                is Outcome.Success<String> -> {
-                    if (isNew) mutableDraft.value = Project(id = "", name = "")
-                    onSaved(outcome.value)
-                }
+    fun update(transform: (Project) -> Project) = form.update(transform)
 
-                is Outcome.Failure -> {
-                    queue.reportProjectFailure(outcome)
-                }
-            }
-        }
-    }
+    fun save(onSaved: (String) -> Unit) = form.save(onSaved)
 
     /** Changing the state is saved at once, like closing a task. */
-    fun setState(state: ProjectState) {
-        update { it.copy(state = state) }
-        if (!isNew) save {}
-    }
+    fun setState(state: ProjectState) = form.setState(state)
 
     fun delete(onDeleted: () -> Unit) {
         if (isNew) return onDeleted()
@@ -176,7 +157,6 @@ class ProjectEditorViewModel(
     /** Copies the project as it is saved now into a new template. */
     fun saveAsTemplate(name: String, description: String) {
         if (isNew) return
-        customValues.flush()
         viewModelScope.launch {
             queue.saveProjectTemplate(templates, projectId, name, description)
         }

@@ -29,7 +29,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_estimate_range_h
 import it.matteopinna.myroutines.feature.tasks.resources.editor_estimate_title
 import org.jetbrains.compose.resources.stringResource
 
-/** A single estimate or a minimum and maximum; the flag of [onChange] asks to wait before saving. */
+/** A single estimate or a minimum and maximum; the flag of [onChange] marks typed text. */
 @Composable
 internal fun EstimateBlock(
     taskId: String,

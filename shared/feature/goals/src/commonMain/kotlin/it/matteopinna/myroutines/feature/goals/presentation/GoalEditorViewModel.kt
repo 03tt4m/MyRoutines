@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.designsystem.component.EditTracker
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.goals.domain.Goal
@@ -62,28 +63,41 @@ class GoalEditorViewModel(
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
+    private val tracker = EditTracker(mutableForm, viewModelScope)
+
+    /** True when leaving the form would lose something. */
+    val dirty: StateFlow<Boolean> = tracker.dirty
+
     init {
-        viewModelScope.launch {
-            mutableForm.value =
-                if (isNew) {
-                    GoalForm(
-                        title = prefill?.title.orEmpty(),
-                        kind = GoalKind.TIME,
-                        period = GoalPeriod.WEEK,
-                        startDate = today,
-                        notes = prefill?.notes.orEmpty(),
-                    )
-                } else {
-                    val goal =
-                        repository
-                            .observeAll(zones.current())
-                            .first()
-                            .firstOrNull { it.goal.id == goalId }
-                            ?.goal ?: return@launch
-                    stored = goal
-                    goal.toForm()
-                }
-        }
+        viewModelScope.launch { load() }
+    }
+
+    /** "Annulla": the form goes back to what is stored. */
+    fun discard() {
+        viewModelScope.launch { load() }
+    }
+
+    private suspend fun load() {
+        mutableForm.value =
+            if (isNew) {
+                GoalForm(
+                    title = prefill?.title.orEmpty(),
+                    kind = GoalKind.TIME,
+                    period = GoalPeriod.WEEK,
+                    startDate = today,
+                    notes = prefill?.notes.orEmpty(),
+                )
+            } else {
+                val goal =
+                    repository
+                        .observeAll(zones.current())
+                        .first()
+                        .firstOrNull { it.goal.id == goalId }
+                        ?.goal ?: return
+                stored = goal
+                goal.toForm()
+            }
+        tracker.mark(mutableForm.value)
     }
 
     /** True when saving will record a change of levels or deadline, so the editor asks why. */
@@ -145,6 +159,7 @@ class GoalEditorViewModel(
             when (outcome) {
                 is Outcome.Success -> {
                     queue.send(UserMessage(Res.string.editor_saved))
+                    load()
                     onSaved(outcome.value)
                 }
 
@@ -178,14 +193,4 @@ class GoalEditorViewModel(
             }
         if (message != null) queue.send(UserMessage(message)) else queue.reportFailure(Outcome.Failure(error))
     }
-}
-
-/** The goals below [id], at any depth: a compound goal cannot be put inside them. */
-internal fun descendantsOf(id: String, goals: List<Goal>): Set<String> {
-    val found = mutableSetOf<String>()
-    var frontier = listOf(id)
-    while (frontier.isNotEmpty()) {
-        frontier = goals.filter { it.parentId in frontier && found.add(it.id) }.map { it.id }
-    }
-    return found
 }

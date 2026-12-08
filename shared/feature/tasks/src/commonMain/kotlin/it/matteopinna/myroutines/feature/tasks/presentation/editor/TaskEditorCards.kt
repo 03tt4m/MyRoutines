@@ -20,16 +20,13 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_no_milestone
 import it.matteopinna.myroutines.feature.tasks.resources.editor_notes
 import org.jetbrains.compose.resources.stringResource
 
-/** How far the task is and how much it matters. */
+/** How much the task matters. */
 @Composable
-internal fun StateAndPriorityCard(
-    state: TaskState,
+internal fun PriorityCard(
     current: TaskDetails,
-    onState: (TaskState) -> Unit,
     update: (TaskDetails) -> Unit,
 ) {
     EditorCard {
-        StateSelector(state, onSelected = onState)
         PrioritySelector(current.priority, onSelected = { update(current.copy(priority = it)) })
         TierSelector(current.tier, onSelected = { update(current.copy(tier = it)) })
         SwitchRow(
@@ -79,10 +76,10 @@ internal fun PlaceCard(
 @Composable
 internal fun OrganisationCard(
     viewModel: TaskEditorViewModel,
-    task: Task,
-    current: TaskDetails,
+    draft: TaskDraft,
     update: (TaskDetails) -> Unit,
 ) {
+    val current = draft.details
     val projects by viewModel.projects.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val tags by viewModel.tags.collectAsStateWithLifecycle()
@@ -107,7 +104,15 @@ internal fun OrganisationCard(
                 onSelected = { update(current.copy(milestoneId = it?.id)) },
             )
         }
-        TagsEditor(linked = task.tags, all = tags, onToggle = viewModel::toggleTag, onAdd = viewModel::addTag)
+        TagsEditor(
+            linked =
+                tags.filter {
+                    it.id in draft.tagIds
+                },
+            all = tags,
+            onToggle = viewModel::toggleTag,
+            onAdd = viewModel::addTag,
+        )
     }
 }
 
