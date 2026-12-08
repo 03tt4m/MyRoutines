@@ -114,6 +114,12 @@ class RoutinesViewModel(
 
     fun skipToday(routine: Routine) = viewModelScope.launch { queue.reportFailure(runs.skipToday(routine.id)) }
 
+    fun tick(routine: Routine, done: Boolean) =
+        viewModelScope.launch {
+            val outcome = if (done) runs.recordDone(routine.id, today) else runs.undoToday(routine.id)
+            queue.reportFailure(outcome)
+        }
+
     fun delete(routine: Routine) =
         viewModelScope.launch {
             val outcome = routines.delete(routine.id)

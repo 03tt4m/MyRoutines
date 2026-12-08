@@ -64,8 +64,9 @@ class TaskSync(
          * 11: completionRule (ADR 0043).
          * 12: size, plannedMinute, dueMinute and originEvent (ADR 0046).
          * 13: canAnticipate.
+         * 14: seriesBase.
          */
-        const val PAYLOAD_VERSION = 13L
+        const val PAYLOAD_VERSION = 14L
 
         private val json =
             Json {
@@ -119,6 +120,7 @@ class TaskSync(
                     dueMinute = row.due_minute,
                     originEvent = row.origin_event,
                     canAnticipate = row.can_anticipate != 0L,
+                    seriesBase = row.series_base,
                 ),
             )
     }
@@ -169,4 +171,5 @@ internal data class TaskPayload(
     val dueMinute: Long? = null,
     val originEvent: String? = null,
     val canAnticipate: Boolean = false,
+    val seriesBase: String = "",
 )

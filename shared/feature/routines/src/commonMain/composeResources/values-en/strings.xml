@@ -106,8 +106,6 @@
     <string name="step_over">Planned %1$s: take the time you need</string>
     <string name="next_step">Then: %1$s</string>
     <string name="all_done">You've done all the steps.</string>
-    <string name="run_new_step">Add a step just for this time</string>
-    <string name="run_ended">This run is closed.</string>
     <string name="finish">Finish</string>
     <string name="finish_title">Finish the routine?</string>
     <string name="finish_complete">All mandatory steps are done: the routine counts as completed.</string>
@@ -159,11 +157,6 @@
 
     <string name="run_variant_change">Change variant</string>
     <string name="run_variant_changed">Variant changed: steps already done stay.</string>
-    <string name="run_save_template">Save to template</string>
-    <string name="run_save_template_title">Save to template?</string>
-    <string name="run_save_template_text">The order, names and steps added or removed in this run become the template for next time. Added steps go into all variants; those of other variants stay as they are.</string>
-    <string name="run_template_saved">Template updated.</string>
-    <string name="run_remove_step">Remove step</string>
     <string name="run_template_changed">This routine's template changed while it was running.</string>
     <string name="run_template_apply">Update steps to do</string>
     <string name="run_template_keep">Keep as is</string>
@@ -232,5 +225,15 @@
     <string name="finish_missing_result">the result</string>
     <string name="finish_one_is_enough">One is enough.</string>
     <string name="history_result">Result reached</string>
+    <string name="finish_left_out">You did not do these steps: %1$s</string>
+    <string name="past_hint">You can correct the outcome and the steps done.</string>
+    <string name="past_delete">Delete this run</string>
+    <string name="past_delete_title">Delete this run?</string>
+    <string name="past_delete_text">It leaves the history and the Activity log.</string>
+    <string name="open_history">History</string>
+    <string name="quick_done">Done today</string>
+    <string name="history_add">Add a day you did it</string>
+    <string name="first_day_title">Starting which day?</string>
+    <string name="first_day_text">Past days stay as they were. Pick the first day of the new frequency.</string>
 </resources>
 

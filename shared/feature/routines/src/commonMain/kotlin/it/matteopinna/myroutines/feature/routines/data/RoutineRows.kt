@@ -35,7 +35,15 @@ internal fun RoutineRow.toDomain(stepRows: List<Routine_step>, dropped: Set<Stri
         title = title,
         kind = RoutineKind.fromStorage(kind),
         notes = notes,
-        schedule = RoutineSchedule.fromStorage(days, repeat_unit, repeat_interval, anchor_day, excluded_dates),
+        schedule =
+            RoutineSchedule.fromStorage(
+                days,
+                repeat_unit,
+                repeat_interval,
+                anchor_day,
+                excluded_dates,
+                schedule_history,
+            ),
         preferredTime =
             preferred_minute?.let {
                 LocalTime(

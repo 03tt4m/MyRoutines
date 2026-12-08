@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
@@ -67,6 +68,12 @@ class SqlRecurrenceRepository(
             }
         return outcome.unwrapValidation().map { created -> created.forEach { reminders.copy(it.templateId, it.id) } }
     }
+
+    override suspend fun snapshot(taskId: String): String? =
+        withContext(dispatchers.io) { recurrences.snapshot(taskId) }
+
+    override suspend fun applyEdit(taskId: String, before: String, following: Boolean): Outcome<Unit> =
+        database.write(dispatchers) { recurrences.applyEdit(taskId, before, following) }
 
     override suspend fun stop(taskId: String): Outcome<Unit> =
         database.write(dispatchers) {

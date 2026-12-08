@@ -106,8 +106,6 @@
     <string name="step_over">Previsto: %1$s. Tómate el tiempo que necesites</string>
     <string name="next_step">Después: %1$s</string>
     <string name="all_done">Has hecho todos los pasos.</string>
-    <string name="run_new_step">Añade un paso solo para esta vez</string>
-    <string name="run_ended">Esta ejecución está cerrada.</string>
     <string name="finish">Terminar</string>
     <string name="finish_title">¿Terminar la rutina?</string>
     <string name="finish_complete">Todos los pasos obligatorios están hechos: la rutina cuenta como completada.</string>
@@ -159,11 +157,6 @@
 
     <string name="run_variant_change">Cambiar variante</string>
     <string name="run_variant_changed">Variante cambiada: los pasos ya hechos se conservan.</string>
-    <string name="run_save_template">Guardar en la plantilla</string>
-    <string name="run_save_template_title">¿Guardar en la plantilla?</string>
-    <string name="run_save_template_text">El orden, los nombres y los pasos añadidos o quitados en esta ejecución pasan a ser la plantilla para las próximas veces. Los pasos añadidos entran en todas las variantes; los de las otras variantes se quedan como están.</string>
-    <string name="run_template_saved">Plantilla actualizada.</string>
-    <string name="run_remove_step">Quitar el paso</string>
     <string name="run_template_changed">La plantilla de esta rutina ha cambiado mientras estaba en curso.</string>
     <string name="run_template_apply">Actualizar los pasos pendientes</string>
     <string name="run_template_keep">Dejar como está</string>
@@ -232,4 +225,14 @@
     <string name="finish_missing_result">el resultado</string>
     <string name="finish_one_is_enough">Basta uno.</string>
     <string name="history_result">Resultado alcanzado</string>
+    <string name="finish_left_out">No has hecho estos pasos: %1$s</string>
+    <string name="past_hint">Puedes corregir el resultado y los pasos hechos.</string>
+    <string name="past_delete">Eliminar esta vez</string>
+    <string name="past_delete_title">¿Eliminar esta vez?</string>
+    <string name="past_delete_text">Desaparece del historial y del Registro de actividad.</string>
+    <string name="open_history">Historial</string>
+    <string name="quick_done">Hecha hoy</string>
+    <string name="history_add">Añadir un día hecho</string>
+    <string name="first_day_title">¿A partir de qué día?</string>
+    <string name="first_day_text">Los días pasados quedan como estaban. Elige el primer día de la nueva frecuencia.</string>
 </resources>

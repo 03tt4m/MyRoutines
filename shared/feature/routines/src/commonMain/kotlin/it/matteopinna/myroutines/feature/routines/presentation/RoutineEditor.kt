@@ -25,6 +25,7 @@ import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.delete
 import it.matteopinna.myroutines.feature.routines.resources.duplicate
 import it.matteopinna.myroutines.feature.routines.resources.save
+import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -49,6 +50,13 @@ internal fun RoutineEditor(
     val mode = editorMode(routineId, viewModel.isNew, dirty, viewModel::discard, onClose)
     val routine = draft ?: return
     val spacing = AppTheme.spacing
+    val firstDays by viewModel.firstDays.collectAsStateWithLifecycle()
+    val save = { first: LocalDate? ->
+        viewModel.save(first) {
+            mode.done()
+            onSaved(it)
+        }
+    }
 
     Column(
         Modifier
@@ -65,13 +73,7 @@ internal fun RoutineEditor(
             onDuplicate = { viewModel.duplicate(onDuplicated) },
             onDelete = { confirmDelete = true },
             onEdit = mode.edit.takeIf { !mode.editing },
-            onSave =
-                {
-                    viewModel.save {
-                        mode.done()
-                        onSaved(it)
-                    }
-                }.takeIf { mode.editing },
+            onSave = { save(null) }.takeIf { mode.editing },
         )
         if (!mode.editing) {
             RoutinePage(routine)
@@ -81,6 +83,9 @@ internal fun RoutineEditor(
         Spacer(Modifier.height(48.dp))
     }
 
+    if (firstDays.isNotEmpty()) {
+        FirstDayDialog(firstDays, viewModel.today, onDismiss = viewModel::cancelFirstDay) { save(it) }
+    }
     if (confirmDelete) {
         DeleteRoutineDialog(
             onDismiss = { confirmDelete = false },

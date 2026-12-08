@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,18 +20,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.RunState
+import it.matteopinna.myroutines.feature.routines.domain.StepState
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.abandon
 import it.matteopinna.myroutines.feature.routines.resources.finish
-import it.matteopinna.myroutines.feature.routines.resources.run_ended
+import it.matteopinna.myroutines.feature.routines.resources.past_delete
+import it.matteopinna.myroutines.feature.routines.resources.past_delete_text
+import it.matteopinna.myroutines.feature.routines.resources.past_delete_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * Runs a routine, guided one step at a time or as a checklist (spec §4 Execution). During the run the
- * variant can change and steps can be added, moved or removed; all of that stays in this run unless
- * "Salva nel modello" writes it back to the template.
+ * Runs a routine, guided one step at a time or as a checklist (spec §4 Execution). The run never changes
+ * the routine or which steps it has: steps are done or skipped. A closed run can be corrected.
  */
 @Composable
 internal fun RunView(runId: String, onClose: () -> Unit) {
@@ -44,7 +44,7 @@ internal fun RunView(runId: String, onClose: () -> Unit) {
     val run = state.run
     var finishing by remember { mutableStateOf(false) }
     var abandoning by remember { mutableStateOf(false) }
-    var savingTemplate by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
     val now = rememberNow(ticking = run.state == RunState.RUNNING, now = viewModel::now)
     val spacing = AppTheme.spacing
 
@@ -67,15 +67,16 @@ internal fun RunView(runId: String, onClose: () -> Unit) {
                 run = run,
                 now = now,
                 viewModel = viewModel,
-                canSaveTemplate = state.routine != null,
                 onFinish = { finishing = true },
                 onAbandon = { abandoning = true },
-                onSaveTemplate = { savingTemplate = true },
             )
         } else {
-            Text(stringResource(Res.string.run_ended), style = MaterialTheme.typography.bodyLarge)
-            if (run.notes.isNotBlank()) Text(run.notes, style = MaterialTheme.typography.bodyMedium)
-            StepList(run, StepActions.None, enabled = false)
+            PastRun(
+                run = run,
+                onToggle = { viewModel.correctStep(it, done = it.state != StepState.DONE) },
+                onOutcome = viewModel::correctOutcome,
+                onDelete = { deleting = true },
+            )
         }
         Spacer(Modifier.height(48.dp))
     }
@@ -98,10 +99,15 @@ internal fun RunView(runId: String, onClose: () -> Unit) {
             viewModel.abandon(onClose)
         }
     }
-    if (savingTemplate) {
-        SaveTemplateDialog(onDismiss = { savingTemplate = false }) {
-            savingTemplate = false
-            viewModel.saveToTemplate()
+    if (deleting) {
+        ConfirmDialog(
+            title = stringResource(Res.string.past_delete_title),
+            text = stringResource(Res.string.past_delete_text),
+            confirm = stringResource(Res.string.past_delete),
+            onDismiss = { deleting = false },
+        ) {
+            deleting = false
+            viewModel.delete(onClose)
         }
     }
 }

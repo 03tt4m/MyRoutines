@@ -59,7 +59,9 @@ CREATE TABLE task (
     due_minute INTEGER,
     origin_event TEXT,
     -- May be proposed before its planned day, in a section of its own.
-    can_anticipate INTEGER NOT NULL DEFAULT 0
+    can_anticipate INTEGER NOT NULL DEFAULT 0,
+    -- What the next occurrences copy when this one was changed on its own; empty to copy the task.
+    series_base TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX task_active ON task(deleted_at, parent_id, state, due_date);
@@ -334,6 +336,18 @@ UPDATE task SET original_due_date = coalesce(original_due_date, due_date), due_d
 WHERE id = :id;
 
 -- The most recent occurrence of a series, the template of the next one.
+setSeriesBase:
+UPDATE task SET series_base = :base, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setSeriesContent:
+UPDATE task SET title = :title, notes = :notes, priority = :priority, asap = :asap, hard_deadline = :hardDeadline,
+    estimate_minutes = :estimate, project_id = :projectId, category_id = :categoryId, tier = :tier,
+    context = :context, energy = :energy, milestone_id = :milestoneId, place_id = :placeId,
+    next_place_id = :nextPlaceId, estimate_min_minutes = :estimateMin, estimate_max_minutes = :estimateMax,
+    opportunistic = :opportunistic, difficulty = :difficulty, size = :size, planned_minute = :plannedMinute,
+    due_minute = :dueMinute, can_anticipate = :canAnticipate, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
 selectLatestOccurrence:
 SELECT * FROM task WHERE recurrence_id = ? AND deleted_at IS NULL ORDER BY occurrence_date DESC, created_at DESC LIMIT 1;
 

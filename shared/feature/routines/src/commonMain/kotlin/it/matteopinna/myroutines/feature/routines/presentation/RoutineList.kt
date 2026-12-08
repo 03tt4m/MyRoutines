@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,16 +16,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -35,11 +39,14 @@ import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
+import it.matteopinna.myroutines.feature.routines.domain.RunState
 import it.matteopinna.myroutines.feature.routines.domain.Variant
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.empty_routines
 import it.matteopinna.myroutines.feature.routines.resources.link_changed
 import it.matteopinna.myroutines.feature.routines.resources.new_routine
+import it.matteopinna.myroutines.feature.routines.resources.open_history
+import it.matteopinna.myroutines.feature.routines.resources.quick_done
 import it.matteopinna.myroutines.feature.routines.resources.resume_run
 import it.matteopinna.myroutines.feature.routines.resources.skip_today
 import it.matteopinna.myroutines.feature.routines.resources.start
@@ -56,6 +63,8 @@ internal fun RoutineList(
     onStart: (Routine, Variant) -> Unit,
     onResume: (RoutineRun) -> Unit,
     onSkip: (Routine) -> Unit,
+    onTick: (Routine, Boolean) -> Unit,
+    onHistory: (Routine) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = AppTheme.spacing
@@ -87,6 +96,8 @@ internal fun RoutineList(
                 onStart = { onStart(item.routine, it) },
                 onResume = onResume,
                 onSkip = { onSkip(item.routine) },
+                onTick = { onTick(item.routine, it) },
+                onHistory = { onHistory(item.routine) },
             )
         }
         item { Spacer(Modifier.height(96.dp)) }
@@ -102,6 +113,8 @@ internal fun RoutineCard(
     onStart: (Variant) -> Unit,
     onResume: (RoutineRun) -> Unit,
     onSkip: () -> Unit,
+    onTick: (Boolean) -> Unit,
+    onHistory: (() -> Unit)? = null,
     showStreak: Boolean = true,
 ) {
     val routine = item.routine
@@ -153,11 +166,30 @@ internal fun RoutineCard(
             if (active != null) {
                 Button(onClick = { onResume(active) }) { Text(stringResource(Res.string.resume_run)) }
             } else if (routine.steps.any { !it.isPhase }) {
-                StartButton(routine, onStart)
+                if (routine.isQuick) {
+                    QuickTick(item.todayState == RunState.COMPLETED, onTick)
+                } else {
+                    StartButton(routine, onStart)
+                }
                 if (item.plannedToday && item.todayState == null) {
                     TextButton(onClick = onSkip) { Text(stringResource(Res.string.skip_today)) }
                 }
             }
+            if (onHistory != null) {
+                TextButton(onClick = onHistory) { Text(stringResource(Res.string.open_history)) }
+            }
         }
+    }
+}
+
+/** The one tick of a quick routine. */
+@Composable
+private fun QuickTick(done: Boolean, onTick: (Boolean) -> Unit) {
+    Row(
+        Modifier.heightIn(min = 48.dp).toggleable(value = done, role = Role.Checkbox, onValueChange = onTick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = done, onCheckedChange = null, modifier = Modifier.padding(end = 8.dp))
+        Text(stringResource(Res.string.quick_done), style = MaterialTheme.typography.labelLarge)
     }
 }

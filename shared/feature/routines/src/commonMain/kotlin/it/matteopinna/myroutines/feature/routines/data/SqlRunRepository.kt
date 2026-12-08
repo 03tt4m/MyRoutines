@@ -44,7 +44,8 @@ internal class SqlRunRepository(
         RunRows(database, payloads, ids, clock, dispatchers, StepConditions(database, signals, clock, zones))
     private val lifecycle = RunLifecycle(database, outbox, ledger, rows, ids, zones, clock)
     private val stepEdits = RunStepEdits(rows)
-    private val templateSync = RunTemplateSync(rows, templates, ids)
+    private val templateSync = RunTemplateSync(rows)
+    private val history = RunHistoryEdits(database, outbox, ledger, rows, ids, zones, clock)
     private val runs = rows.runs
     private val runSteps = rows.steps
 
@@ -86,15 +87,6 @@ internal class SqlRunRepository(
     override suspend fun setStep(runId: String, stepId: String, state: StepState): Outcome<Unit> =
         stepEdits.setStep(runId, stepId, state)
 
-    override suspend fun addStep(runId: String, title: String): Outcome<Unit> =
-        stepEdits.addStep(runId, title)
-
-    override suspend fun removeStep(runId: String, stepId: String): Outcome<Unit> =
-        stepEdits.removeStep(runId, stepId)
-
-    override suspend fun moveStep(runId: String, stepId: String, offset: Int): Outcome<Unit> =
-        stepEdits.moveStep(runId, stepId, offset)
-
     override suspend fun changeVariant(runId: String, variant: Variant): Outcome<Unit> =
         templateSync.changeVariant(runId, variant)
 
@@ -103,9 +95,6 @@ internal class SqlRunRepository(
 
     override suspend fun keepVersion(runId: String): Outcome<Unit> =
         templateSync.keepVersion(runId)
-
-    override suspend fun saveToTemplate(runId: String): Outcome<Unit> =
-        templateSync.saveToTemplate(runId)
 
     override suspend fun pause(runId: String): Outcome<Unit> =
         lifecycle.pause(runId)
@@ -124,4 +113,17 @@ internal class SqlRunRepository(
 
     override suspend fun skipToday(routineId: String): Outcome<Unit> =
         lifecycle.skipToday(routineId)
+
+    override suspend fun recordDone(routineId: String, day: LocalDate): Outcome<String> =
+        history.recordDone(routineId, day)
+
+    override suspend fun undoToday(routineId: String): Outcome<Unit> = history.undoToday(routineId)
+
+    override suspend fun correctStep(runId: String, stepId: String, done: Boolean): Outcome<Unit> =
+        history.correctStep(runId, stepId, done)
+
+    override suspend fun correctOutcome(runId: String, state: RunState): Outcome<Unit> =
+        history.correctOutcome(runId, state)
+
+    override suspend fun deleteRun(runId: String): Outcome<Unit> = history.delete(runId)
 }

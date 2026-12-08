@@ -139,6 +139,7 @@ class SqlEventSeriesTest : SqlCalendarRepositoriesFixture() {
                 "",
                 "",
                 "",
+                "",
             )
             // Step 4b: every three days from Monday, without Thursday.
             database.routineQueries.insert(
@@ -163,6 +164,7 @@ class SqlEventSeriesTest : SqlCalendarRepositoriesFixture() {
                 "ALL",
                 "",
                 null,
+                "",
                 "",
                 "",
                 "",

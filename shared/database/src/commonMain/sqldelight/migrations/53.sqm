@@ -1,0 +1,2 @@
+-- Rules a routine followed before its frequency changed.
+ALTER TABLE routine ADD COLUMN schedule_history TEXT NOT NULL DEFAULT '';

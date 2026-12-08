@@ -714,3 +714,14 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Toccando il collegamento si apre quella checklist; indietro torna all'elenco delle checklist.
 - [ ] Rinominata la checklist, il collegamento mostra il nuovo nome; eliminata, mostra "Checklist eliminata".
 - [ ] Il collegamento compare anche sull'altro dispositivo dopo la sincronizzazione.
+
+## 58. Routine e attività ripetute, blocco 5 (2026-12-08)
+
+- [ ] Routine in corso: nessun modo di aggiungere, spostare o togliere passi; Termina elenca i passi non fatti.
+- [ ] Routine con un solo passo: spunta e togli la spunta dall'elenco e da Oggi.
+- [ ] Storico: aggiungi un giorno fatto, cambia esito e passi, elimina un'esecuzione; controlla serie e Registro.
+- [ ] Cambia i giorni di una routine: chiede da quando; i giorni passati restano.
+- [ ] Attività ogni martedì e giovedì: da una volta cambia in lunedì e mercoledì; restano solo i nuovi giorni dopo quella.
+- [ ] Salva su un'attività ripetuta: Solo questa non passa alla successiva; Questa e le successive sì.
+- [ ] Modello con ripetizione (attività e progetto): chiede la fine; di default una settimana.
+- [ ] Aggiorna da una versione precedente (database 52 o 53) e sincronizza i due dispositivi.

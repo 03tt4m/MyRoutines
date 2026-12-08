@@ -101,6 +101,13 @@ data class RoutineRun(
     /** When the current step began: the last step closed, or the start of the run. */
     fun currentStepSince(): Instant = steps.mapNotNull { it.doneAt }.maxOrNull()?.takeIf { it > startedAt } ?: startedAt
 
+    /** Steps not marked optional that are still not done: named when finishing. */
+    val leftOut: List<RunStep>
+        get() =
+            actualSteps.filter {
+                it.requirement != Requirement.OPTIONAL && it.state != StepState.DONE && !it.notNeeded
+            }
+
     /** Mandatory steps not done yet. */
     val missingMandatory: Int
         get() = actualSteps.count { it.isMissing }

@@ -28,7 +28,11 @@ internal class MemoryStore : KeyValueStore {
 internal object NoTemplates : TemplateRepository {
     override fun observe(kind: TemplateKind): Flow<List<ItemTemplate>> = flowOf(emptyList())
 
-    override suspend fun createTask(templateId: String, projectId: String?): Outcome<String> =
+    override suspend fun createTask(
+        templateId: String,
+        projectId: String?,
+        repeatUntil: LocalDate?,
+    ): Outcome<String> =
         Outcome.Failure(
             it.matteopinna.myroutines.core.error.AppError
                 .NotFound("template", templateId),
@@ -50,7 +54,12 @@ internal object NoTemplates : TemplateRepository {
 
     override suspend fun delete(id: String) = error("unused")
 
-    override suspend fun createProject(templateId: String, name: String, start: LocalDate) = error("unused")
+    override suspend fun createProject(
+        templateId: String,
+        name: String,
+        start: LocalDate,
+        repeatUntil: LocalDate?,
+    ) = error("unused")
 
     override suspend fun duplicateTask(taskId: String, title: String, date: LocalDate) = error("unused")
 

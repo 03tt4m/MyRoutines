@@ -25,6 +25,7 @@ import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.cancel
 import it.matteopinna.myroutines.feature.routines.resources.editor_notes
 import it.matteopinna.myroutines.feature.routines.resources.finish
+import it.matteopinna.myroutines.feature.routines.resources.finish_left_out
 import it.matteopinna.myroutines.feature.routines.resources.finish_title
 import org.jetbrains.compose.resources.stringResource
 
@@ -49,6 +50,12 @@ internal fun FinishDialog(
             ) {
                 DeclarationFields(routine, declaration) { declaration = it }
                 Text(verdictMessage(rule, verdict(declaration), routine))
+                if (run.leftOut.isNotEmpty()) {
+                    Text(
+                        stringResource(Res.string.finish_left_out, run.leftOut.joinToString { it.title }),
+                        color = AppTheme.semanticColors.warning,
+                    )
+                }
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },

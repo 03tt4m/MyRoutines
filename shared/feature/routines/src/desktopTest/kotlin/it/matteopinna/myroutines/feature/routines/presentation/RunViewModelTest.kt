@@ -52,14 +52,10 @@ class RunViewModelTest {
         }
 
     @Test
-    fun addedStepsShowUpAndFinishingReportsTheFinalState() =
+    fun finishingReportsTheFinalState() =
         runTest {
             val viewModel = runViewModel()
             viewModel.state.launchIn(backgroundScope)
-            viewModel.addStep("Caffè")
-            val withCoffee = viewModel.state.first { s -> s?.run?.steps?.any { it.title == "Caffè" } == true }
-            assertNotNull(withCoffee)
-
             var finished: RunState? = null
             viewModel.finish("") { finished = it }.join()
             assertNotNull(finished)

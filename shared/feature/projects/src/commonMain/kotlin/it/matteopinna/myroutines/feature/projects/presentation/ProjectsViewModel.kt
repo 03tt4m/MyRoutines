@@ -53,9 +53,15 @@ class ProjectsViewModel(
             .observe(TemplateKind.PROJECT)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
-    fun createFromTemplate(template: ItemTemplate, name: String, start: LocalDate, onCreated: (String) -> Unit) {
+    fun createFromTemplate(
+        template: ItemTemplate,
+        name: String,
+        start: LocalDate,
+        repeatUntil: LocalDate? = null,
+        onCreated: (String) -> Unit,
+    ) {
         viewModelScope.launch {
-            when (val outcome = templates.createProject(template.id, name, start)) {
+            when (val outcome = templates.createProject(template.id, name, start, repeatUntil)) {
                 is Outcome.Success -> onCreated(outcome.value)
                 is Outcome.Failure -> queue.send(UserMessage(Res.string.template_error))
             }

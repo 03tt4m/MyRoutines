@@ -11,6 +11,11 @@ class RoutineBackTest {
     }
 
     @Test
+    fun backFromAPastRunReturnsToTheHistory() {
+        assertEquals("history:abc", backFrom("past:abc|run1"))
+    }
+
+    @Test
     fun backFromTheEditorOrARunReturnsToTheList() {
         assertNull(backFrom("edit:abc"))
         assertNull(backFrom("edit:"))

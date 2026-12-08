@@ -16,7 +16,6 @@ import it.matteopinna.myroutines.feature.routines.domain.RunStep
 import it.matteopinna.myroutines.feature.routines.domain.StepState
 import it.matteopinna.myroutines.feature.routines.domain.Variant
 import it.matteopinna.myroutines.feature.routines.resources.Res
-import it.matteopinna.myroutines.feature.routines.resources.run_template_saved
 import it.matteopinna.myroutines.feature.routines.resources.run_variant_changed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -75,23 +74,25 @@ class RunViewModel(
     /** Checklist mode: a tap toggles between done and to do. */
     fun toggle(step: RunStep) = setStep(step, if (step.state == StepState.DONE) StepState.PENDING else StepState.DONE)
 
-    fun addStep(title: String) = perform { runs.addStep(runId, title) }
-
-    fun removeStep(step: RunStep) = perform { runs.removeStep(runId, step.id) }
-
-    fun moveStep(step: RunStep, offset: Int) = perform { runs.moveStep(runId, step.id, offset) }
-
     fun changeVariant(variant: Variant) = perform(Res.string.run_variant_changed) { runs.changeVariant(runId, variant) }
 
     fun applyTemplate() = perform { runs.applyTemplate(runId) }
 
     fun keepVersion() = perform { runs.keepVersion(runId) }
 
-    fun saveToTemplate() = perform(Res.string.run_template_saved) { runs.saveToTemplate(runId) }
-
     fun pause() = perform { runs.pause(runId) }
 
     fun resume() = perform { runs.resume(runId) }
+
+    fun correctStep(step: RunStep, done: Boolean) = perform { runs.correctStep(runId, step.id, done) }
+
+    fun correctOutcome(state: RunState) = perform { runs.correctOutcome(runId, state) }
+
+    fun delete(onDone: () -> Unit) =
+        viewModelScope.launch {
+            val outcome = runs.deleteRun(runId)
+            if (outcome is Outcome.Success) onDone() else queue.reportFailure(outcome)
+        }
 
     fun finish(
         notes: String,

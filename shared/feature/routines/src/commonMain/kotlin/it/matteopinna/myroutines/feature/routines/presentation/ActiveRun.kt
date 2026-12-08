@@ -18,7 +18,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,7 +44,6 @@ import it.matteopinna.myroutines.feature.routines.resources.pause
 import it.matteopinna.myroutines.feature.routines.resources.paused
 import it.matteopinna.myroutines.feature.routines.resources.progress
 import it.matteopinna.myroutines.feature.routines.resources.resume
-import it.matteopinna.myroutines.feature.routines.resources.run_save_template
 import it.matteopinna.myroutines.feature.routines.resources.run_template_apply
 import it.matteopinna.myroutines.feature.routines.resources.run_template_changed
 import it.matteopinna.myroutines.feature.routines.resources.run_template_hint
@@ -91,10 +89,8 @@ internal fun ActiveRun(
     run: RoutineRun,
     now: Instant,
     viewModel: RunViewModel,
-    canSaveTemplate: Boolean,
     onFinish: () -> Unit,
     onAbandon: () -> Unit,
-    onSaveTemplate: () -> Unit,
 ) {
     var guided by rememberSaveable { mutableStateOf(true) }
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.cardGap)) {
@@ -151,13 +147,10 @@ internal fun ActiveRun(
                 StepActions(
                     onToggle = viewModel::toggle,
                     onSkip = { viewModel.setStep(it, StepState.SKIPPED) },
-                    onMove = viewModel::moveStep,
-                    onRemove = viewModel::removeStep,
                 ),
                 enabled = true,
             )
         }
-        AddStepField(onAdd = viewModel::addStep)
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
@@ -166,9 +159,6 @@ internal fun ActiveRun(
             Button(onClick = onFinish) {
                 Icon(Icons.Rounded.Check, contentDescription = null)
                 Text(stringResource(Res.string.finish), Modifier.padding(start = 8.dp))
-            }
-            if (canSaveTemplate) {
-                OutlinedButton(onClick = onSaveTemplate) { Text(stringResource(Res.string.run_save_template)) }
             }
             TextButton(onClick = onAbandon) { Text(stringResource(Res.string.abandon)) }
         }

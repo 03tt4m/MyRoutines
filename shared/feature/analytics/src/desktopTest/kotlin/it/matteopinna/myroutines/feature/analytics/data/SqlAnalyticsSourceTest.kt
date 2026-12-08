@@ -143,6 +143,7 @@ class SqlAnalyticsSourceTest : SqlAnalyticsSourceFixture() {
                 "",
                 "",
                 "",
+                "",
             )
             database.routineRunQueries.insert(
                 "run1",

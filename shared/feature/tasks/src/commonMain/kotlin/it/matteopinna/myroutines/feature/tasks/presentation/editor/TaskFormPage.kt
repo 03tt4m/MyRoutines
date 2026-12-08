@@ -48,6 +48,10 @@ internal fun TaskFormPage(
     val fields by viewModel.customValues.state.collectAsStateWithLifecycle()
     val dirty by viewModel.dirty.collectAsStateWithLifecycle()
     val leave = unsavedChangesGuard(dirty, viewModel::discard)
+    val asking by viewModel.seriesSave.asking.collectAsStateWithLifecycle()
+    // The rule is collected so "Salva" knows whether the task repeats.
+    viewModel.rule.collectAsStateWithLifecycle()
+    if (asking) SeriesScopeDialog(viewModel.seriesSave::confirm, viewModel.seriesSave::cancel)
     val current = draft.details
     val update: (TaskDetails) -> Unit = viewModel::update
     val spacing = AppTheme.spacing

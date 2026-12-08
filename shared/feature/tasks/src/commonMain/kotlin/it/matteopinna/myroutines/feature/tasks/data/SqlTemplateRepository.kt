@@ -134,7 +134,7 @@ class SqlTemplateRepository(
             .afterReminders()
     }
 
-    override suspend fun createTask(templateId: String, projectId: String?): Outcome<String> {
+    override suspend fun createTask(templateId: String, projectId: String?, repeatUntil: LocalDate?): Outcome<String> {
         val created =
             database
                 .write(dispatchers) {
@@ -142,19 +142,25 @@ class SqlTemplateRepository(
                     val blueprint = TemplatePayloads.task(payload) ?: unreadableTemplate()
                     val project = (projectId ?: blueprint.projectId)?.takeIf(taskBuilder::projectExists)
                     val today = clock.today(zones.current())
-                    taskBuilder.task(blueprint, project, milestoneId = null, anchor = today, templateId = templateId)
+                    val window = RepeatWindow(repeatUntil)
+                    taskBuilder.task(blueprint, project, null, today, templateId, window)
                 }.unwrapValidation()
         return created.afterReminders()
     }
 
-    override suspend fun createProject(templateId: String, name: String, start: LocalDate): Outcome<String> {
+    override suspend fun createProject(
+        templateId: String,
+        name: String,
+        start: LocalDate,
+        repeatUntil: LocalDate?,
+    ): Outcome<String> {
         if (name.isBlank()) return blankName()
         val created =
             database
                 .write(dispatchers) {
                     val template = templates.selectById(templateId).executeAsOne()
                     val blueprint = TemplatePayloads.project(template.payload) ?: unreadableTemplate()
-                    projectBuilder.build(blueprint, template.name, name, start, templateId)
+                    projectBuilder.build(blueprint, template.name, name, start, templateId, repeatUntil)
                 }.unwrapValidation()
         return created.afterReminders()
     }

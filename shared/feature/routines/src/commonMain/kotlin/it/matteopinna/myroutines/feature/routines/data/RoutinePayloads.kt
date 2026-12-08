@@ -49,6 +49,7 @@ internal class RoutinePayloads(
                     row.quantity_unit,
                     row.result_goal,
                     row.variant_names,
+                    row.schedule_history,
                 ),
             ),
             VERSION,
@@ -149,7 +150,8 @@ internal class RoutinePayloads(
         // 3: routine trigger (mode + serialized conditions, ADR 0011).
         // 4: conditional steps and linked copies (ADR 0022).
         // 5: quantity and result criteria, custom variants (ADR 0036).
-        const val VERSION = 5L
+        // 6: rules before a change of frequency.
+        const val VERSION = 6L
         val json = Json { encodeDefaults = true }
     }
 }

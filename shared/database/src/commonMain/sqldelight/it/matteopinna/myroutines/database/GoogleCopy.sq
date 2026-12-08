@@ -56,7 +56,7 @@ SELECT id, name, category_id FROM project WHERE deleted_at IS NULL ORDER BY posi
 
 selectRoutineCopyCandidates:
 SELECT r.id, r.title, r.notes, r.days, r.preferred_minute, r.default_variant, r.deleted_at,
-    r.repeat_unit, r.repeat_interval, r.anchor_day, r.excluded_dates, r.created_at,
+    r.repeat_unit, r.repeat_interval, r.anchor_day, r.excluded_dates, r.schedule_history, r.created_at,
     c.calendar_id AS copy_calendar_id, c.content_hash AS copy_hash,
     coalesce(sum(CASE WHEN s.is_phase = 0 AND
         (s.variants & CASE r.default_variant WHEN 'SHORT' THEN 1 WHEN 'FULL' THEN 4 ELSE 2 END) != 0

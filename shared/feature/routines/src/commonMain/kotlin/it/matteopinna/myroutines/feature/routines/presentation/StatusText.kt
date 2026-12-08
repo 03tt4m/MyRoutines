@@ -40,6 +40,7 @@ internal fun StartButton(routine: Routine, onStart: (Variant) -> Unit) {
         Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Text(stringResource(Res.string.start), Modifier.padding(start = ButtonDefaults.IconSpacing))
     }
+    if (!routine.hasVariantChoice) return
     Box {
         TextButton(onClick = { choosing = true }) {
             Text(stringResource(Res.string.start_variant))

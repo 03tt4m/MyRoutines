@@ -77,7 +77,7 @@ class SqlConditionalStepTest : SqlRoutineRepositoriesFixture() {
             val runId = start()
 
             assertEquals(StepState.PENDING, step(runId).state)
-            assertFalse(step(runId).requirement.canSkip)
+            assertEquals(Requirement.CONDITIONAL, step(runId).requirement)
             assertEquals(RunState.PARTIAL, assertIs<Outcome.Success<RunState>>(sensing.finish(runId, "")).value)
         }
 
