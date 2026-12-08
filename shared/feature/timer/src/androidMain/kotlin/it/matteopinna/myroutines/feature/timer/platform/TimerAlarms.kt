@@ -7,8 +7,11 @@ import android.content.Intent
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.domain.alertPoints
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 private const val ALARM_REQUEST = 2001
+private const val KEY_AT = "at"
+private const val KEY_SLOT = "slot"
 
 /** The exact alarm of the next point where the running timer has to alert. */
 internal class TimerAlarms(
@@ -17,25 +20,46 @@ internal class TimerAlarms(
 ) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
-    fun cancel() = alarms.cancel(alarmIntent(null))
+    // Kept on disk: the process may be new when the timer is stopped or settled.
+    private val store = context.getSharedPreferences("timer-alarm", Context.MODE_PRIVATE)
+
+    fun cancel() {
+        val slot = PendingAlarm.slotToCancel(last(), clock.now()) ?: return
+        alarms.cancel(alarmIntent(null, slot))
+        store.edit().clear().apply()
+    }
 
     fun schedule(session: TimerSession) {
-        val next = session.alertPoints(clock.now()).firstOrNull()
+        val now = clock.now()
+        val next = session.alertPoints(now).firstOrNull()
         if (next == null || session.target == null) {
             cancel()
             return
         }
-        val intent = alarmIntent(session.copy(events = emptyList()))
+        val slot = PendingAlarm.slotForNext(last(), now)
+        val intent = alarmIntent(session.copy(events = emptyList()), slot)
         val at = next.at.toEpochMilliseconds()
         if (alarms.canScheduleExactAlarms()) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
         } else {
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
         }
+        store
+            .edit()
+            .putLong(KEY_AT, at)
+            .putInt(KEY_SLOT, slot)
+            .apply()
     }
 
-    /** One alarm at a time: the same request code replaces the previous one. */
-    private fun alarmIntent(session: TimerSession?): PendingIntent {
+    private fun last(): PendingAlarm? =
+        if (store.contains(KEY_AT)) {
+            PendingAlarm(Instant.fromEpochMilliseconds(store.getLong(KEY_AT, 0)), store.getInt(KEY_SLOT, 0))
+        } else {
+            null
+        }
+
+    /** The same slot replaces the previous alarm; the other one leaves a due alarm alone. */
+    private fun alarmIntent(session: TimerSession?, slot: Int): PendingIntent {
         val intent =
             Intent(context, TimerAlarmReceiver::class.java).apply {
                 if (session != null) {
@@ -48,7 +72,7 @@ internal class TimerAlarms(
             }
         return PendingIntent.getBroadcast(
             context,
-            ALARM_REQUEST,
+            ALARM_REQUEST + slot,
             intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
