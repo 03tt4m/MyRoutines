@@ -40,7 +40,7 @@ internal class TemplateTaskBuilder(
         val now = clock.now().toEpochMilliseconds()
         val taskId =
             parts.tasks.shared.insertTask(detailsOf(blueprint, projectId, milestoneId, anchor), parentId = null)
-        blueprint.checklist.filter { it.isNotBlank() }.forEach { parts.tasks.shared.insertChecklistItem(taskId, it) }
+        addChecklist(taskId, blueprint)
         blueprint.subtasks.filter { it.isNotBlank() }.forEach {
             parts.tasks.shared.insertTask(TaskDetails(title = it), taskId)
         }
@@ -111,4 +111,20 @@ internal class TemplateTaskBuilder(
             .selectCategory(id)
             .executeAsOneOrNull()
             ?.let { it.deleted_at == null } == true
+
+    private fun addChecklist(taskId: String, blueprint: TaskBlueprint) {
+        val layouts = blueprint.checklistLayout.toMutableList()
+        val added = mutableMapOf<String, Pair<String, String>>()
+        blueprint.checklist.filter { it.isNotBlank() }.forEach { title ->
+            val layout = layouts.firstOrNull { it.title == title }?.also(layouts::remove)
+            val section = layout?.section.orEmpty()
+            val parent =
+                layout
+                    ?.parent
+                    ?.let(added::get)
+                    ?.takeIf { it.second == section }
+                    ?.first
+            added[title] = parts.tasks.shared.insertChecklistItem(taskId, title, parent, section) to section
+        }
+    }
 }

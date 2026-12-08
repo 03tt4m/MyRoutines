@@ -771,4 +771,23 @@
     <string name="done_when_time">Hora</string>
     <string name="done_when_label">Hecha el %1$s a las %2$s</string>
     <string name="done_when_change">Editar</string>
+    <string name="checklist_drag">Arrastra para ordenar</string>
+    <string name="checklist_more">Más acciones del elemento</string>
+    <string name="checklist_add_sub">Añadir un subpaso</string>
+    <string name="checklist_rename">Cambiar nombre</string>
+    <string name="checklist_indent">Bajar un nivel</string>
+    <string name="checklist_outdent">Subir un nivel</string>
+    <string name="checklist_move_to_section">Mover a una sección</string>
+    <string name="checklist_add_under">Dentro de «%1$s»</string>
+    <string name="checklist_add_in_section">Añadir a «%1$s»</string>
+    <string name="checklist_cancel_target">Volver a la lista principal</string>
+    <string name="checklist_new_section">Nueva sección</string>
+    <string name="checklist_new_section_title">Nombre de la sección</string>
+    <string name="checklist_rename_section">Renombrar sección</string>
+    <string name="checklist_reset">Quitar las marcas</string>
+    <string name="checklist_reset_title">¿Quitar todas las marcas?</string>
+    <string name="checklist_reset_text">Todos los elementos vuelven a pendientes. Los elementos se quedan.</string>
+    <string name="checklist_confirm">Confirmar</string>
+    <string name="checklist_cancel">Cancelar</string>
+    <string name="checklist_name_field">Nombre</string>
 </resources>

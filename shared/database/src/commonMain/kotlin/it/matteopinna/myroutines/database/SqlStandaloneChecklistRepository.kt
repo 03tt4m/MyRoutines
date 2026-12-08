@@ -3,6 +3,8 @@ package it.matteopinna.myroutines.database
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
+import it.matteopinna.myroutines.core.checklist.ChecklistPlace
+import it.matteopinna.myroutines.core.checklist.ChecklistTree
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
@@ -58,9 +60,44 @@ internal class SqlStandaloneChecklistRepository(
 
     override suspend fun setItemDone(itemId: String, done: Boolean): Outcome<Unit> =
         database.write(dispatchers) {
-            items.setDone(done = if (done) 1 else 0, updated_at = now(), id = itemId)
-            recordItem(itemId)
+            val owner = items.selectById(itemId).executeAsOne().checklist_id
+            val under = if (done) tree(owner).descendants(itemId) else emptyList()
+            (listOf(itemId) + under).forEach { id -> tick(id, done) }
         }
+
+    override suspend fun arrange(checklistId: String, places: List<ChecklistPlace>): Outcome<Unit> =
+        database.write(dispatchers) {
+            val rows = items.selectForChecklist(checklistId).executeAsList().associateBy { it.id }
+            places.forEachIndexed { index, place ->
+                val row = rows[place.id] ?: return@forEachIndexed
+                val position = index + 1L
+                val same =
+                    row.position == position && row.parent_id == place.parentId && row.section == place.section
+                if (!same) {
+                    items.place(position, place.parentId, place.section, now(), place.id)
+                    recordItem(place.id)
+                }
+            }
+        }
+
+    override suspend fun reset(checklistId: String): Outcome<Unit> =
+        database.write(dispatchers) {
+            items.selectForChecklist(checklistId).executeAsList().filter { it.done != 0L }.forEach {
+                tick(it.id, false)
+            }
+        }
+
+    private fun tick(id: String, done: Boolean) {
+        items.setDone(done = if (done) 1 else 0, updated_at = now(), id = id)
+        recordItem(id)
+    }
+
+    private fun tree(checklistId: String): ChecklistTree =
+        ChecklistTree(
+            items.selectForChecklist(checklistId).executeAsList().map {
+                ChecklistPlace(it.id, it.parent_id, it.section)
+            },
+        )
 
     override suspend fun delete(checklistId: String): Outcome<Unit> =
         database.write(dispatchers) {
@@ -75,6 +112,12 @@ internal class SqlStandaloneChecklistRepository(
 
     override suspend fun deleteItem(itemId: String): Outcome<Unit> =
         database.write(dispatchers) {
+            val row = items.selectById(itemId).executeAsOne()
+            // The sub-items stay, one level up.
+            items.selectForChecklist(row.checklist_id).executeAsList().filter { it.parent_id == itemId }.forEach {
+                items.place(it.position, row.parent_id, it.section, now(), it.id)
+                recordItem(it.id)
+            }
             items.setDeleted(deletedAt = now(), updatedAt = now(), id = itemId)
             recordItem(itemId)
         }
@@ -99,9 +142,13 @@ internal class SqlStandaloneChecklistRepository(
                 id = id,
                 checklist_id = item.checklistId,
                 title = item.title,
-                position = item.position.toLong(),
+                position =
+                    item.position.toLong().takeIf { it > 0 }
+                        ?: (items.maxPosition(item.checklistId).executeAsOne() + 1),
                 created_at = now,
                 updated_at = now,
+                parent_id = item.parentId,
+                section = item.section,
             )
         } else {
             items.update(title = item.title, updated_at = now, id = id)
@@ -152,6 +199,8 @@ private fun it.matteopinna.myroutines.database.Standalone_checklist_item.toItemD
         title = title,
         done = done != 0L,
         position = position.toInt(),
+        parentId = parent_id,
+        section = section,
         createdAt = created_at,
         updatedAt = updated_at,
         deletedAt = deleted_at,

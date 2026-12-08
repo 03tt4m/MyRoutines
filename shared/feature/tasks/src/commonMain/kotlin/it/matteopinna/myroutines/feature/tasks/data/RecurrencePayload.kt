@@ -84,6 +84,8 @@ internal data class ChecklistItemPayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val parentId: String? = null,
+    val section: String = "",
 )
 
 @Serializable

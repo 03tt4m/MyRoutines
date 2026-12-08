@@ -771,5 +771,24 @@
     <string name="done_when_time">Ora</string>
     <string name="done_when_label">Fatta il %1$s alle %2$s</string>
     <string name="done_when_change">Modifica</string>
+    <string name="checklist_drag">Trascina per riordinare</string>
+    <string name="checklist_more">Altre azioni sulla voce</string>
+    <string name="checklist_add_sub">Aggiungi un sotto-passaggio</string>
+    <string name="checklist_rename">Rinomina</string>
+    <string name="checklist_indent">Rientra di un livello</string>
+    <string name="checklist_outdent">Porta su di un livello</string>
+    <string name="checklist_move_to_section">Sposta in una sezione</string>
+    <string name="checklist_add_under">Sotto «%1$s»</string>
+    <string name="checklist_add_in_section">Aggiungi a «%1$s»</string>
+    <string name="checklist_cancel_target">Torna all’elenco principale</string>
+    <string name="checklist_new_section">Nuova sezione</string>
+    <string name="checklist_new_section_title">Nome della sezione</string>
+    <string name="checklist_rename_section">Rinomina sezione</string>
+    <string name="checklist_reset">Svuota le spunte</string>
+    <string name="checklist_reset_title">Svuotare le spunte?</string>
+    <string name="checklist_reset_text">Tutte le voci tornano da fare. Le voci restano.</string>
+    <string name="checklist_confirm">Conferma</string>
+    <string name="checklist_cancel">Annulla</string>
+    <string name="checklist_name_field">Nome</string>
 </resources>
 

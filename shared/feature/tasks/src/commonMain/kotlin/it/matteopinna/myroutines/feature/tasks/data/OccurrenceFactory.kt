@@ -150,9 +150,20 @@ internal class OccurrenceFactory(
     /** The checklist comes along unticked: each occurrence is done from scratch. */
     private fun copyChecklist(from: String, to: String, now: Long) {
         val checklist = database.checklistItemQueries
-        checklist.selectForTask(from).executeAsList().forEach { item ->
-            val id = ids.newId()
-            checklist.insert(id, to, item.title, item.position, now, now)
+        val items = checklist.selectForTask(from).executeAsList()
+        val copies = items.associate { it.id to ids.newId() }
+        items.forEach { item ->
+            val id = copies.getValue(item.id)
+            checklist.insert(
+                id,
+                to,
+                item.title,
+                item.position,
+                now,
+                now,
+                item.parent_id?.let(copies::get),
+                item.section,
+            )
             val row = checklist.selectById(id).executeAsOne()
             outbox.record(
                 SyncPayloads.CHECKLIST_ITEM,

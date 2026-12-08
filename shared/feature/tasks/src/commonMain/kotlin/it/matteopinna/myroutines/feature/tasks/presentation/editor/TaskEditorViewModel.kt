@@ -89,11 +89,12 @@ class TaskEditorViewModel(
     internal val recurrenceActions = TaskRecurrenceActions(taskId, recurrence, queue, viewModelScope)
     internal val dependencyActions = TaskDependencyActions(taskId, dependencies, queue, viewModelScope)
     internal val contentActions =
-        TaskContentActions(taskId, repository, labels, streams.task, streams.checklist, queue, viewModelScope)
+        TaskContentActions(taskId, repository, labels, streams.task, queue, viewModelScope)
 
     val task: StateFlow<Task?> = streams.task
     val subtasks: StateFlow<List<Task>> = streams.subtasks
     val checklist: StateFlow<List<ChecklistItem>> = streams.checklist
+    internal val checklistActions = TaskChecklistActions(taskId, repository, queue, viewModelScope)
 
     /** Open projects, plus the task's own project even if closed, so the selector can show it. */
     val projects: StateFlow<List<Project>> = streams.projects

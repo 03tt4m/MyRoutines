@@ -771,5 +771,24 @@
     <string name="done_when_time">Time</string>
     <string name="done_when_label">Done on %1$s at %2$s</string>
     <string name="done_when_change">Edit</string>
+    <string name="checklist_drag">Drag to reorder</string>
+    <string name="checklist_more">More actions for this item</string>
+    <string name="checklist_add_sub">Add a sub-step</string>
+    <string name="checklist_rename">Rename</string>
+    <string name="checklist_indent">Move one level in</string>
+    <string name="checklist_outdent">Move one level out</string>
+    <string name="checklist_move_to_section">Move to a section</string>
+    <string name="checklist_add_under">Under "%1$s"</string>
+    <string name="checklist_add_in_section">Add to "%1$s"</string>
+    <string name="checklist_cancel_target">Back to the main list</string>
+    <string name="checklist_new_section">New section</string>
+    <string name="checklist_new_section_title">Section name</string>
+    <string name="checklist_rename_section">Rename section</string>
+    <string name="checklist_reset">Clear ticks</string>
+    <string name="checklist_reset_title">Clear all ticks?</string>
+    <string name="checklist_reset_text">Every item goes back to not done. The items stay.</string>
+    <string name="checklist_confirm">Confirm</string>
+    <string name="checklist_cancel">Cancel</string>
+    <string name="checklist_name_field">Name</string>
 </resources>
 

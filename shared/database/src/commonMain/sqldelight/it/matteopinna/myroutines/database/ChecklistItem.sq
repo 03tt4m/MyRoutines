@@ -8,7 +8,9 @@ CREATE TABLE checklist_item (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    parent_id TEXT,
+    section TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX checklist_item_task ON checklist_item(task_id, deleted_at, position);
@@ -26,7 +28,7 @@ maxPosition:
 SELECT coalesce(max(position), 0) FROM checklist_item WHERE task_id = ?;
 
 insert:
-INSERT INTO checklist_item(id, task_id, title, position, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?);
+INSERT INTO checklist_item(id, task_id, title, position, created_at, updated_at, parent_id, section) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 setDone:
 UPDATE checklist_item SET done = :done, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
@@ -34,8 +36,10 @@ UPDATE checklist_item SET done = :done, updated_at = :updatedAt, version = versi
 rename:
 UPDATE checklist_item SET title = :title, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 
-setPosition:
-UPDATE checklist_item SET position = :position, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+place:
+UPDATE checklist_item SET position = :position, parent_id = :parentId, section = :section, updated_at = :updatedAt,
+    version = version + 1
+WHERE id = :id;
 
 setDeleted:
 UPDATE checklist_item SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

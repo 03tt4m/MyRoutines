@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
+import it.matteopinna.myroutines.core.checklist.ChecklistPlace
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.deps_cycle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -95,16 +96,17 @@ class TaskEditorViewModelTest : TaskEditorViewModelFixture() {
     fun theChecklistIsEditedAndReorderedWithinItsLimits() =
         runTest {
             val viewModel = editor(create("Valigia"))
-            viewModel.addChecklistItem("Passaporto")
-            viewModel.addChecklistItem("Biglietti")
+            val events = viewModel.checklistActions.events
+            events.onAdd("Passaporto", null, "")
+            viewModel.checklist.first { it.size == 1 }
+            events.onAdd("Biglietti", null, "")
             val items = viewModel.checklist.first { it.size == 2 }
 
-            viewModel.moveChecklistItem(items[0], -1)
-            viewModel.moveChecklistItem(items[0], 1)
+            events.onArrange(items.reversed().map { ChecklistPlace(it.id, null, "") })
             val moved = viewModel.checklist.first { it.first().title == "Biglietti" }
-            viewModel.toggleChecklistItem(moved.first())
+            events.onToggle(moved.first().id, true)
             val done = viewModel.checklist.first { it.first().done }
-            viewModel.deleteChecklistItem(done.first())
+            events.onDelete(done.first().id)
 
             assertEquals(listOf("Passaporto"), viewModel.checklist.first { it.size == 1 }.map { it.title })
         }

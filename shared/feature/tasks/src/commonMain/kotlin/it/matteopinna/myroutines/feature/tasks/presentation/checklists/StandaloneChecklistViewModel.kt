@@ -46,33 +46,45 @@ class StandaloneChecklistViewModel(
         }
     }
 
-    fun toggleItem(itemId: String, done: Boolean) {
-        viewModelScope.launch {
-            repository.setItemDone(itemId, done)
-        }
-    }
-
     fun deleteItem(itemId: String) {
         viewModelScope.launch {
             repository.deleteItem(itemId)
         }
     }
 
-    fun saveItem(checklistId: String, title: String) {
+    /** The editor's changes for one checklist; removing asks the screen to confirm first. */
+    internal fun events(checklistId: String, onDelete: (String) -> Unit): ChecklistEvents =
+        ChecklistEvents(
+            onAdd = { title, parentId, section -> saveItem(newItem(checklistId, title, parentId, section)) },
+            onToggle = { id, done -> viewModelScope.launch { repository.setItemDone(id, done) } },
+            onRename = { id, title -> saveItem(newItem(checklistId, title).copy(id = id)) },
+            onDelete = onDelete,
+            onArrange = { places -> viewModelScope.launch { repository.arrange(checklistId, places) } },
+            onReset = { viewModelScope.launch { repository.reset(checklistId) } },
+        )
+
+    private fun saveItem(item: StandaloneChecklistItem) {
         viewModelScope.launch {
-            repository.saveItem(
-                StandaloneChecklistItem(
-                    id = "",
-                    checklistId = checklistId,
-                    title = title,
-                    done = false,
-                    position = 0,
-                    createdAt = 0,
-                    updatedAt = 0,
-                    deletedAt = null,
-                    version = 0,
-                ),
-            )
+            repository.saveItem(item)
         }
     }
+
+    private fun newItem(
+        checklistId: String,
+        title: String,
+        parentId: String? = null,
+        section: String = "",
+    ) = StandaloneChecklistItem(
+        id = "",
+        checklistId = checklistId,
+        title = title,
+        done = false,
+        position = 0,
+        createdAt = 0,
+        updatedAt = 0,
+        deletedAt = null,
+        version = 0,
+        parentId = parentId,
+        section = section,
+    )
 }
