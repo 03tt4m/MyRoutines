@@ -471,6 +471,11 @@
     <string name="docs_routine">Routine</string>
     <string name="docs_routine_deleted">Routine eliminata</string>
     <string name="docs_routines_empty">Non ci sono routine da collegare.</string>
+    <string name="docs_add_checklist">Collega una checklist</string>
+    <string name="docs_checklist">Checklist</string>
+    <string name="docs_checklist_deleted">Checklist eliminata</string>
+    <string name="docs_checklists_empty">Non ci sono checklist da collegare.</string>
+    <string name="docs_open_checklist">Apri la checklist</string>
     <string name="docs_open_routines">Vai alle routine</string>
     <string name="docs_goals">Obiettivi collegati</string>
     <string name="docs_goals_empty">Nessun obiettivo conta questo progetto. Lo colleghi dalla scheda di un obiettivo.</string>

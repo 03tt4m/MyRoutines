@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.feature.projects.domain.ChecklistChoice
 import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEntry
@@ -56,12 +57,17 @@ internal class SqlProjectDetailsRepository(
     override suspend fun addRoutine(projectId: String, routineId: String): Outcome<String> =
         links.addRoutine(projectId, routineId)
 
+    override suspend fun addChecklist(projectId: String, checklistId: String): Outcome<String> =
+        links.addChecklist(projectId, checklistId)
+
     override suspend fun updateLink(id: String, title: String, url: String?): Outcome<Unit> =
         links.update(id, title, url)
 
     override suspend fun deleteLink(id: String): Outcome<Unit> = links.delete(id)
 
     override fun observeRoutines(): Flow<List<RoutineChoice>> = reads.observeRoutines()
+
+    override fun observeChecklists(): Flow<List<ChecklistChoice>> = reads.observeChecklists()
 
     override fun observeGoals(projectId: String): Flow<List<LinkedGoal>> = reads.observeGoals(projectId)
 

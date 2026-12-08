@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.projects.domain.ChecklistChoice
 import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEntry
@@ -117,6 +118,7 @@ class ProjectEditorViewModel(
     val goals: StateFlow<List<LinkedGoal>> = streams.goals
     val entries: StateFlow<List<ProjectEntry>> = streams.entries
     val routines: StateFlow<List<RoutineChoice>> = streams.routines
+    val checklists: StateFlow<List<ChecklistChoice>> = streams.checklists
     val history: StateFlow<List<ProjectHistoryItem>> = streams.history
     val tags: StateFlow<List<Label>> = streams.tags
 

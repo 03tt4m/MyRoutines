@@ -50,11 +50,12 @@ enum class MilestoneStatus { OPEN, READY, LATE, REACHED }
 fun List<ProjectMilestone>.nextOpen(): ProjectMilestone? =
     filterNot { it.isReached }.minWithOrNull(compareBy(nullsLast()) { it.dueDate })
 
-/** What a project link points to: an address, a routine or a calendar event. */
+/** What a project link points to: an address, a routine, a checklist or a calendar event. */
 enum class ProjectLinkKind {
     URL,
     ROUTINE,
     CALENDAR_EVENT,
+    CHECKLIST,
     ;
 
     companion object {

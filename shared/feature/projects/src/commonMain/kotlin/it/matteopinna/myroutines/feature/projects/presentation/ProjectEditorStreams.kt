@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarLink
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.feature.projects.domain.ChecklistChoice
 import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEntry
@@ -104,6 +105,7 @@ internal class ProjectEditorStreams(
     val goals: StateFlow<List<LinkedGoal>> = live(emptyList()) { details.observeGoals(projectId) }
     val entries: StateFlow<List<ProjectEntry>> = live(emptyList()) { details.observeEntries(projectId, LOG_LIMIT) }
     val routines: StateFlow<List<RoutineChoice>> = live(emptyList()) { details.observeRoutines() }
+    val checklists: StateFlow<List<ChecklistChoice>> = live(emptyList()) { details.observeChecklists() }
     val history: StateFlow<List<ProjectHistoryItem>> =
         live(emptyList()) { details.observeHistory(projectId, HISTORY_LIMIT) }
 

@@ -16,11 +16,13 @@ CREATE TABLE project_link (
 
 CREATE INDEX project_link_project ON project_link(project_id, deleted_at);
 
--- Links with the current title of the routine they point to; a deleted routine gives NULL.
+-- Links with the current title of the routine or checklist they point to; a deleted one gives NULL.
 selectForProject:
-SELECT l.id, l.kind, l.title, l.url, l.target_id, r.title AS routine_title
+SELECT l.id, l.kind, l.title, l.url, l.target_id, coalesce(r.title, c.title) AS target_title
 FROM project_link l
 LEFT JOIN routine r ON l.kind = 'ROUTINE' AND r.id = l.target_id AND r.deleted_at IS NULL
+LEFT JOIN standalone_checklist c
+    ON l.kind = 'CHECKLIST' AND c.id = l.target_id AND c.deleted_at IS NULL
 WHERE l.project_id = ? AND l.deleted_at IS NULL
 ORDER BY l.position, l.created_at;
 

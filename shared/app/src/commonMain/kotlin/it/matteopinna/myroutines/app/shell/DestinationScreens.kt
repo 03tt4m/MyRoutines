@@ -101,6 +101,7 @@ internal fun ProjectsDestination(
         modifier = modifier,
         onOpenInTasks = shell::openProjectTasks,
         onOpenRoutines = { shell.navigate(Destination.ROUTINES) },
+        onOpenChecklist = shell::openChecklist,
         onOpenGoals = { shell.navigate(Destination.GOALS) },
         conversion = conversion.only(ConversionType.PROJECT),
     )

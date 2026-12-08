@@ -707,3 +707,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Completa l'ultima attività e apri il progetto: chiede se chiuderlo; Non ora non chiude.
 - [ ] A e W: Carica un file su Drive da Documenti, aprilo dal collegamento; senza Drive collegato compare l'avviso.
 - [ ] Aggiorna da una versione precedente (database 52): le checklist esistenti ci sono ancora.
+
+## 57. Checklist collegate ai progetti (2026-12-08)
+
+- [ ] In un progetto, Documenti, Collega una checklist: la checklist compare tra i collegamenti e non è più proposta.
+- [ ] Toccando il collegamento si apre quella checklist; indietro torna all'elenco delle checklist.
+- [ ] Rinominata la checklist, il collegamento mostra il nuovo nome; eliminata, mostra "Checklist eliminata".
+- [ ] Il collegamento compare anche sull'altro dispositivo dopo la sincronizzazione.

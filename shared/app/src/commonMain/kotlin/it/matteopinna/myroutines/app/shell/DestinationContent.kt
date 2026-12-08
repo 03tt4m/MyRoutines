@@ -12,7 +12,6 @@ import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.feature.analytics.presentation.StatisticsScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanScreen
 import it.matteopinna.myroutines.feature.goals.presentation.GoalsScreen
-import it.matteopinna.myroutines.feature.tasks.presentation.checklists.StandaloneChecklistScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.places.PlacesScreen
 import it.matteopinna.myroutines.notifications.presentation.NotificationCenterScreen
 import org.jetbrains.compose.resources.stringResource
@@ -44,7 +43,7 @@ internal fun DestinationContent(
         Destination.NOTIFICATIONS -> NotificationCenterScreen(title = title, modifier = modifier)
         Destination.ROUTINES -> RoutinesDestination(title, shell, conversion, modifier)
         Destination.SETTINGS -> SimplePage(title, modifier) { SettingsHub(appInfo, settings, actions) }
-        Destination.CHECKLIST -> StandaloneChecklistScreen(onBack = { shell.navigate(Destination.TODAY) })
+        Destination.CHECKLIST -> ChecklistDestination(shell)
         Destination.PLACES -> PlacesScreen(onBack = { shell.navigate(Destination.TODAY) })
         else -> SimplePage(title, modifier) { MenuScreen(shell.navigate) }
     }

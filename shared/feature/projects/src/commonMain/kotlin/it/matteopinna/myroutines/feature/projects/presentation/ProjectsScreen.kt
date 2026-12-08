@@ -57,6 +57,7 @@ fun ProjectsScreen(
     modifier: Modifier = Modifier,
     onOpenInTasks: (projectId: String) -> Unit = {},
     onOpenRoutines: () -> Unit = {},
+    onOpenChecklist: (String) -> Unit = {},
     onOpenGoals: () -> Unit = {},
     conversion: InboxConversion = InboxConversion(),
     onAttachFile: suspend (projectId: String, projectName: String) -> ProjectAttachment = { _, _ ->
@@ -115,7 +116,7 @@ fun ProjectsScreen(
                 },
                 onOpenProject = { selected = it },
                 onOpenTask = onOpenTask,
-                links = ProjectLinks(onOpenInTasks, onOpenRoutines, onOpenGoals, onAttachFile),
+                links = ProjectLinks(onOpenInTasks, onOpenRoutines, onOpenChecklist, onOpenGoals, onAttachFile),
             )
         }
         if (wide) {

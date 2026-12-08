@@ -471,6 +471,11 @@
     <string name="docs_routine">Routine</string>
     <string name="docs_routine_deleted">Routine deleted</string>
     <string name="docs_routines_empty">There are no routines to link.</string>
+    <string name="docs_add_checklist">Link a checklist</string>
+    <string name="docs_checklist">Checklist</string>
+    <string name="docs_checklist_deleted">Checklist deleted</string>
+    <string name="docs_checklists_empty">There are no checklists to link.</string>
+    <string name="docs_open_checklist">Open the checklist</string>
     <string name="docs_open_routines">Go to routines</string>
     <string name="docs_goals">Linked goals</string>
     <string name="docs_goals_empty">No goal counts this project. Link it from a goal's page.</string>

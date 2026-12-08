@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun StandaloneChecklistScreen(
     viewModel: StandaloneChecklistViewModel = koinViewModel(),
     onBack: () -> Unit,
+    openId: String? = null,
+    onOpened: () -> Unit = {},
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val lists: List<StandaloneChecklist> by viewModel.checklists.collectAsStateWithLifecycle(
@@ -57,7 +60,17 @@ fun StandaloneChecklistScreen(
     var confirmDeleteId by remember { mutableStateOf<String?>(null) }
     var selectedChecklistId by remember { mutableStateOf<String?>(null) }
 
-    if (selectedChecklistId == null) {
+    // A link from elsewhere opens its checklist once.
+    LaunchedEffect(openId) {
+        if (openId != null) {
+            selectedChecklistId = openId
+            onOpened()
+        }
+    }
+
+    // A checklist that is not there (not loaded yet, or deleted) leaves the list on screen.
+    val selected = lists.firstOrNull { it.id == selectedChecklistId }
+    if (selected == null) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -84,13 +97,10 @@ fun StandaloneChecklistScreen(
         }
     } else {
         BackHandler { selectedChecklistId = null }
-        val checklist = lists.firstOrNull { it.id == selectedChecklistId }
-        checklist?.let {
-            StandaloneChecklistDetailScreen(
-                checklist = it,
-                onBack = { selectedChecklistId = null },
-            )
-        }
+        StandaloneChecklistDetailScreen(
+            checklist = selected,
+            onBack = { selectedChecklistId = null },
+        )
     }
 }
 
