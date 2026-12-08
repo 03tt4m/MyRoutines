@@ -744,5 +744,6 @@
     <string name="editor_clear_time">Togli l'ora</string>
     <string name="editor_duration_hours">Ore</string>
     <string name="editor_duration_minutes">Minuti</string>
+    <string name="today_reschedule">Da riprogrammare</string>
 </resources>
 

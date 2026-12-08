@@ -45,6 +45,7 @@ internal data class Choices(
     val cleanup: Boolean,
     val categories: List<CopyRuleCategory> = emptyList(),
     val projects: List<CopyRuleProject> = emptyList(),
+    val categoryCalendars: Map<String, String> = emptyMap(),
 )
 
 internal data class CopyChoices(

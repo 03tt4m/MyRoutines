@@ -31,6 +31,9 @@ object CopySettings {
     const val ROUTINES = "google_calendar.copy_routines"
     const val RULES = "google_calendar.copy_rules"
 
+    /** See [CategoryCalendars]. */
+    const val CATEGORY_CALENDARS = "google_calendar.category_map"
+
     /** Device ids, comma separated: the first is the primary. */
     const val ORDER = "google_calendar.copy_order"
     const val TIMEOUT_HOURS = "google_calendar.copy_timeout_hours"
@@ -39,7 +42,7 @@ object CopySettings {
     const val CLEANUP = "google_calendar.copy_cleanup"
 
     const val DEFAULT_TIMEOUT_HOURS = 24
-    val keys = setOf(CALENDAR, BLOCKS, ROUTINES, RULES, ORDER, TIMEOUT_HOURS, CLEANUP)
+    val keys = setOf(CALENDAR, BLOCKS, ROUTINES, RULES, CATEGORY_CALENDARS, ORDER, TIMEOUT_HOURS, CLEANUP)
 }
 
 /** What one copy pass did. */

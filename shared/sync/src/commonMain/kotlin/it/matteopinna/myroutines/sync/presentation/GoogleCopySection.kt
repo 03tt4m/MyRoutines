@@ -15,6 +15,7 @@ import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.copy_blocks
+import it.matteopinna.myroutines.sync.resources.copy_category_calendars
 import it.matteopinna.myroutines.sync.resources.copy_cleaning
 import it.matteopinna.myroutines.sync.resources.copy_count
 import it.matteopinna.myroutines.sync.resources.copy_hint
@@ -33,6 +34,7 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
     var editRules by rememberSaveable { mutableStateOf(false) }
+    var editCalendars by rememberSaveable { mutableStateOf(false) }
     val destinations = calendars.filter { it.access_role == "owner" || it.access_role == "writer" }
 
     Text(
@@ -48,6 +50,9 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
             CopySwitchRow(stringResource(Res.string.copy_routines), state.routines, viewModel::setRoutines)
             TextButton(onClick = { editRules = true }) {
                 Text(stringResource(Res.string.copy_rule_rules))
+            }
+            TextButton(onClick = { editCalendars = true }) {
+                Text(stringResource(Res.string.copy_category_calendars))
             }
         }
         if (state.copies > 0) Hint(stringResource(Res.string.copy_count, state.copies.toInt()))
@@ -68,6 +73,10 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
             onProjectRule = viewModel::setProjectRule,
             onDismiss = { editRules = false },
         )
+    }
+
+    if (editCalendars && state.calendarId.isNotBlank()) {
+        CategoryCalendarsDialog(state, destinations, viewModel::setCategoryCalendar) { editCalendars = false }
     }
 
     if (confirmRemove) {

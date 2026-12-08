@@ -200,4 +200,6 @@
     <string name="tasks_disconnect_title">Disconnect Google Tasks?</string>
     <string name="tasks_disconnect_text">The app loses access. Tasks stay in the app and on Google, and your list choices are kept.</string>
     <string name="sync_problem_reset">The cloud data was deleted from another device, so this one was disconnected. Its data is still here: if you sign in again it goes back to the cloud. To start over here too, use Settings, Privacy.</string>
+    <string name="copy_category_calendars">Calendar per category</string>
+    <string name="copy_category_calendar_default">Default</string>
 </resources>
