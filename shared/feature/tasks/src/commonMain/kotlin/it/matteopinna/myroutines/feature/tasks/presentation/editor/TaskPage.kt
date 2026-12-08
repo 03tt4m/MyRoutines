@@ -83,15 +83,35 @@ internal fun TaskPage(
             )
         }
         TaskRepeatBlock(viewModel, rule, task, current)
-        TaskChecklistBlock(viewModel, checklist)
-        TaskDependenciesBlock(viewModel, links, candidates, tree, customFields, onOpenSubtask)
-        SubtasksSection(
-            subtasks = subtasks,
-            today = viewModel.today,
-            onAdd = viewModel::addSubtask,
-            onToggle = viewModel::toggleSubtask,
-            onOpen = { onOpenSubtask(it.id) },
-        )
+        val used =
+            setOfNotNull(
+                PageSection.CHECKLIST.takeIf { checklist.isNotEmpty() },
+                PageSection.PREREQUISITES.takeIf {
+                    links.prerequisites.isNotEmpty() || links.dependents.isNotEmpty() || tree != null
+                },
+                PageSection.SUBTASKS.takeIf { subtasks.isNotEmpty() },
+            )
+        OnDemandSections(viewModel.taskId, used) { section ->
+            when (section) {
+                PageSection.CHECKLIST -> {
+                    TaskChecklistBlock(viewModel, checklist)
+                }
+
+                PageSection.PREREQUISITES -> {
+                    TaskDependenciesBlock(viewModel, links, candidates, tree, customFields, onOpenSubtask)
+                }
+
+                PageSection.SUBTASKS -> {
+                    SubtasksSection(
+                        subtasks = subtasks,
+                        today = viewModel.today,
+                        onAdd = viewModel::addSubtask,
+                        onToggle = viewModel::toggleSubtask,
+                        onOpen = { onOpenSubtask(it.id) },
+                    )
+                }
+            }
+        }
         StateHistorySection(history = stateHistory)
     }
 }

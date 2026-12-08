@@ -24,6 +24,7 @@ internal data class CustomFieldPayload(
     val updatedAt: Long,
     val deletedAt: Long?,
     val version: Long,
+    val entityId: String? = null,
 )
 
 @Serializable

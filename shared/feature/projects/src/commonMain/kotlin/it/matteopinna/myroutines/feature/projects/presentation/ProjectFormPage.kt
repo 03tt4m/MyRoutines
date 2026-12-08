@@ -20,7 +20,7 @@ import it.matteopinna.myroutines.feature.projects.resources.project_sections_aft
 import it.matteopinna.myroutines.feature.projects.resources.project_start
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Project
-import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
+import it.matteopinna.myroutines.feature.tasks.presentation.fields.OwnFields
 import it.matteopinna.myroutines.feature.tasks.presentation.fields.filled
 import org.jetbrains.compose.resources.stringResource
 
@@ -41,7 +41,7 @@ internal fun ProjectFormFields(project: Project, viewModel: ProjectEditorViewMod
     ProjectFields(project, categories, viewModel)
     if (!viewModel.isNew) {
         val fields by viewModel.customValues.state.collectAsStateWithLifecycle()
-        CustomFieldsCard(fields, viewModel.today, viewModel.customValues::set)
+        OwnFields(viewModel.customValues, fields, viewModel.today)
     } else {
         Text(
             stringResource(Res.string.project_sections_after_save),

@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.presentation.fields
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.feature.tasks.domain.CustomField
 import it.matteopinna.myroutines.feature.tasks.domain.CustomFieldRepository
+import it.matteopinna.myroutines.feature.tasks.domain.FieldKind
 import it.matteopinna.myroutines.feature.tasks.domain.FieldScope
 import it.matteopinna.myroutines.feature.tasks.domain.FieldValues
 import it.matteopinna.myroutines.feature.tasks.domain.LinkChoice
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /** The custom fields of one task or project, with their values, as the editors show them. */
 data class FieldsState(
@@ -31,9 +33,9 @@ data class FieldsState(
 class CustomValues(
     private val repository: CustomFieldRepository,
     private val entityId: String,
-    scope: FieldScope,
+    private val scope: FieldScope,
     private val queue: MessageQueue,
-    coroutines: CoroutineScope,
+    private val coroutines: CoroutineScope,
 ) {
     private val mutableDraft = MutableStateFlow<Map<String, String>>(emptyMap())
 
@@ -43,14 +45,31 @@ class CustomValues(
 
     val state: StateFlow<FieldsState> =
         combine(
-            repository.observeFields(scope),
+            repository.observeAllFields(scope),
             repository.observeValues(entityId).onEach { stored = it },
             repository.observeLinkTargets(),
             mutableDraft,
-        ) { fields, saved, links, typed ->
+        ) { all, saved, links, typed ->
+            // Its own fields, and a field defined for all only where it already has a value.
+            val fields = all.filter { it.entityId == entityId || it.id in saved }
             val values = saved + typed
             FieldsState(fields, values, FieldValues.calculated(fields, values), links)
         }.stateIn(coroutines, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FieldsState())
+
+    /** A new item gets fields once it has been saved. */
+    val canAdd: Boolean get() = entityId.isNotBlank()
+
+    fun addField(name: String, kind: FieldKind) {
+        coroutines.launch {
+            val field = CustomField("", scope, name.trim(), kind, entityId = entityId)
+            queue.reportFailure(repository.saveField(field))
+        }
+    }
+
+    /** Removes a field of this item, with its value. */
+    fun removeField(id: String) {
+        coroutines.launch { queue.reportFailure(repository.deleteField(id)) }
+    }
 
     /** False when [input] is not a valid value for [field]; the draft does not change then. */
     @Suppress("UnusedParameter") // Same shape as the template editor, which saves while typing.

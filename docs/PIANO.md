@@ -16,7 +16,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A2.2 | Blocco 2: creare tag, progetti e luoghi dal selettore (punto 29) | [x] (2026-12-08, Claude), in attesa del merge |
 | A2.3 | Blocco 2: controlli in tempo reale e durate in ore e minuti ovunque (33, 39) | [x] (2026-12-08, Claude); restano in minuti passi delle routine, campi personalizzati di durata, timer e registrazione attività |
 | A2.4 | Blocco 2: ora sulle scadenze, da verificare dove manca dopo il blocco 1 (30) | [x] per le attività (blocco 1); progetti, tappe e obiettivi da valutare con Matteo |
-| A2.5 | Blocco 2: campi su richiesta, tempo stimato e registrato accanto al nome, campi personalizzati per elemento (61, 65, 77) | [ ] |
+| A2.5 | Blocco 2: campi su richiesta, tempo stimato e registrato accanto al nome, campi personalizzati per elemento (61, 65, 77) | [x] (2026-12-08, Claude), blocco 2 completo; campi personalizzati sugli eventi non fatti |
 | A2.6 | Blocco 2: zona pericolosa per le cancellazioni definitive, apostrofi con la barra nei testi (114, 69) | [x] (2026-12-08, Claude, in locale in attesa del merge di PR 265) |
 | A0.2 | Ctrl+A in Attività funziona solo se qualcosa nell'elenco ha il focus: decidere se deve valere sempre | [x] (2026-12-08, Claude, scelta di Matteo: vale sempre nella schermata) |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [ ] |

@@ -29,7 +29,7 @@ import it.matteopinna.myroutines.designsystem.component.unsavedChangesGuard
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
-import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
+import it.matteopinna.myroutines.feature.tasks.presentation.fields.OwnFields
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.close
 import it.matteopinna.myroutines.feature.tasks.resources.editor_title
@@ -86,6 +86,6 @@ internal fun TaskFormPage(
         AdvancedSection(viewModel.taskId, current, viewModel.today, update)
         OrganisationCard(viewModel, draft, update)
         NotesSection(current.notes) { update(current.copy(notes = it)) }
-        CustomFieldsCard(fields, viewModel.today, viewModel.customValues::set)
+        OwnFields(viewModel.customValues, fields, viewModel.today)
     }
 }

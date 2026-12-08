@@ -68,11 +68,16 @@ data class CustomField(
     val options: List<String> = emptyList(),
     val formula: String = "",
     val target: LinkTarget = LinkTarget.TASK,
+    /** The only task or project that has the field; null for one defined for all. */
+    val entityId: String? = null,
 ) {
     /** [others]: the existing fields, this one included or not. */
     fun validate(others: List<CustomField>): AppError.Validation? {
         val clean = name.trim()
-        val siblings = others.filter { it.scope == scope && it.id != id }
+        val siblings =
+            others.filter {
+                it.scope == scope && it.id != id && (entityId == null || it.entityId == null || it.entityId == entityId)
+            }
         return when {
             clean.isEmpty() -> {
                 AppError.Validation(FIELD_NAME, "Name is empty", AppError.Validation.Reason.MISSING_TEXT)

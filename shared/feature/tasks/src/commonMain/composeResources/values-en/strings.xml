@@ -751,5 +751,17 @@
     <string name="link_new_place_action">New place…</string>
     <string name="link_new_place">New place</string>
     <string name="editor_tag_create">Add "%1$s"</string>
+    <string name="own_field_add">Add field</string>
+    <string name="own_field_name">Field name</string>
+    <string name="own_field_remove">Remove field %1$s</string>
+    <string name="own_field_text">Text</string>
+    <string name="own_field_number">Number</string>
+    <string name="own_field_boolean">Yes or no</string>
+    <string name="own_field_date">Date</string>
+    <string name="row_estimate">estimate %1$s</string>
+    <string name="row_tracked">tracked %1$s</string>
+    <string name="section_add_checklist">+ Checklist</string>
+    <string name="section_add_prerequisites">+ Prerequisites</string>
+    <string name="section_add_subtasks">+ Subtasks</string>
 </resources>
 
