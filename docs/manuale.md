@@ -839,7 +839,7 @@ Percorso: Impostazioni > Cestino.
 - Qui finisce quello che elimini: attività, progetti, eventi, routine, obiettivi e voci dell'Inbox. Le sotto-attività seguono l'attività a cui appartengono. I blocchi che il Planner rifà quando ripianifica non compaiono.
 - Ogni voce dice cos'è e quando l'hai eliminata. Ripristina la rimette dov'era, anche sugli altri dispositivi.
 - Ripristinare un progetto non ricollega le attività, le tappe e i link che l'eliminazione aveva tolto: le attività restano senza progetto.
-- Elimina definitivamente e Svuota cestino chiedono conferma, poi cancellano l'elemento con quello che gli appartiene (checklist, tappe, passi, storico). L'elemento sparisce su tutti i dispositivi e non torna nemmeno dal cloud. Le voci del Registro attività restano, senza il collegamento.
+- Elimina definitivamente e Svuota cestino (nella Zona pericolosa) chiedono conferma, poi cancellano l'elemento con quello che gli appartiene (checklist, tappe, passi, storico). L'elemento sparisce su tutti i dispositivi e non torna nemmeno dal cloud. Le voci del Registro attività restano, senza il collegamento.
 - Dopo 30 giorni nel cestino un elemento viene cancellato da solo.
 - Se un altro dispositivo elimina definitivamente un elemento che qui hai appena ripristinato, vince l'eliminazione.
 

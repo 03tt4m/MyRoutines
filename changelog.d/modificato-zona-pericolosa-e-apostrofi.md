@@ -1,0 +1,2 @@
+- Nelle impostazioni, svuotare il cestino e "Cancella e ricomincia" stanno in una Zona pericolosa.
+- Tolte le barre che comparivano davanti ad alcuni apostrofi.
