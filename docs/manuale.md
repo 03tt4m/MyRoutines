@@ -93,6 +93,10 @@ Creare dal selettore. Nel modulo di un'attività, i menu Progetto, Categoria, Lu
 
 Durate e controlli. Il tempo rimanente di un'attività e la durata di uno spostamento si scrivono in ore e minuti. Negli obiettivi di tempo i livelli si scrivono come h:mm (0:30) oppure in ore (0,5); una registrazione a mano come h:mm o in minuti. Se i livelli o le date di un obiettivo non tornano, il motivo compare sotto i campi mentre scrivi.
 
+Solo quello che serve. Nella scheda di un'attività checklist, prerequisiti e sottoattività compaiono se ci sono; altrimenti c'è un pulsante per aggiungerli. Nell'elenco, sotto il titolo, vedi tempo stimato e tempo registrato.
+
+Campi personalizzati di un solo elemento. In fondo al modulo di un'attività o di un progetto già salvato, **Aggiungi campo** crea un campo (testo, numero, sì o no, data) che ha solo quell'elemento; **Togli campo** lo elimina con il suo valore. I campi definiti per tutti compaiono solo dove hanno già un valore.
+
 ## 3. Principale
 
 ### 3.1 Oggi

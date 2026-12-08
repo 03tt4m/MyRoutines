@@ -1,0 +1,3 @@
+- Checklist, prerequisiti e sottoattività compaiono solo quando servono.
+- Nell'elenco delle attività si vedono tempo stimato e registrato.
+- I campi personalizzati si aggiungono alla singola attività o al singolo progetto.

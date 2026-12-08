@@ -29,6 +29,9 @@ class SqlCustomFieldRepository(
     private val fields = database.customFieldQueries
 
     override fun observeFields(scope: FieldScope): Flow<List<CustomField>> =
+        observeAllFields(scope).map { all -> all.filter { it.entityId == null } }
+
+    override fun observeAllFields(scope: FieldScope): Flow<List<CustomField>> =
         fields.selectAll().asFlow().mapToList(dispatchers.io).map { rows ->
             rows.map { it.toDomain() }.filter { it.scope == scope }
         }
@@ -55,6 +58,7 @@ class SqlCustomFieldRepository(
                 position = fields.maxPosition(field.scope.name).executeAsOne() + 1,
                 created_at = now,
                 updated_at = now,
+                entity_id = field.entityId,
             )
         } else {
             // The kind is fixed at creation: only name and settings change.

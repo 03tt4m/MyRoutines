@@ -37,8 +37,9 @@ object SyncPayloads {
      * 2: tasks carry projectId and categoryId; projects, categories and tags added. 3: task tier.
      * 4: series and dependencies. 5: task context and energy. 6: task milestone, project milestones and links.
      * 7: project parent, project tags and history, custom fields and values, templates. 8: dependency operator.
+     * 9: custom fields of one task or project.
      */
-    const val VERSION = 8L
+    const val VERSION = 9L
 
     private val json = Json { encodeDefaults = true }
 
@@ -69,6 +70,7 @@ object SyncPayloads {
                 row.updated_at,
                 row.deleted_at,
                 row.version,
+                row.entity_id,
             ),
         )
 

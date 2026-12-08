@@ -48,5 +48,6 @@ internal fun Custom_field.toDomain(): CustomField {
         options = config.options,
         formula = config.formula,
         target = LinkTarget.fromStorage(config.target),
+        entityId = entity_id,
     )
 }

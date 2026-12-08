@@ -679,3 +679,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Minimo sopra l'obiettivo, ideale sotto l'obiettivo, testo "0:", scadenza prima dell'inizio: il motivo compare subito.
 - [ ] Registrazione a mano su un obiettivo di tempo: 0:20 e 20 valgono venti minuti.
 - [ ] Attività con stima: tempo rimanente scritto in ore e minuti; spostamento tra luoghi in ore e minuti.
+
+## 54. Chiusura del blocco 2 (2026-12-08)
+
+- [ ] Attività senza checklist, prerequisiti e sottoattività: ci sono solo i tre pulsanti; aggiungendo compare la sezione.
+- [ ] Elenco Attività: stima e tempo registrato sotto il titolo.
+- [ ] Modifica di un'attività e di un progetto: Aggiungi campo, scrivi un valore, Salva; il campo non compare altrove; Togli campo lo elimina.
+- [ ] Un campo definito per tutti con un valore si vede ancora sull'elemento.
+- [ ] Aggiorna da una versione precedente (database 51) e sincronizza due dispositivi: il campo arriva sull'altro.

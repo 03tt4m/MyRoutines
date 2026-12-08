@@ -64,6 +64,6 @@ class ProjectPayloadsTest {
                 """"updatedAt":20,"deletedAt":null,"version":1}""",
             ProjectPayloads.projectEvent(event),
         )
-        assertEquals(8, SyncPayloads.VERSION)
+        assertEquals(9, SyncPayloads.VERSION)
     }
 }

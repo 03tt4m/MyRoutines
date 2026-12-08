@@ -15,6 +15,7 @@ import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyOperator
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.hoursAndMinutes
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.deps_blocked_or_row
 import it.matteopinna.myroutines.feature.tasks.resources.deps_blocked_row
@@ -25,6 +26,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.priority_high
 import it.matteopinna.myroutines.feature.tasks.resources.priority_medium
 import it.matteopinna.myroutines.feature.tasks.resources.progress_of
 import it.matteopinna.myroutines.feature.tasks.resources.repeat_row
+import it.matteopinna.myroutines.feature.tasks.resources.row_estimate
+import it.matteopinna.myroutines.feature.tasks.resources.row_tracked
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -58,7 +61,8 @@ internal fun TaskMetaLine(
     today: LocalDate,
 ) {
     val meta =
-        listOfNotNull(dateEntry(task, today), progressEntry(task), dependencyEntry(task)) + traitEntries(task)
+        timeEntries(task) +
+            listOfNotNull(dateEntry(task, today), progressEntry(task), dependencyEntry(task)) + traitEntries(task)
     if (meta.isNotEmpty() && !task.isCompleted) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
             meta.forEach { (text, color) ->
@@ -66,6 +70,18 @@ internal fun TaskMetaLine(
             }
         }
     }
+}
+
+/** Estimated and tracked time, first so that they sit next to the title. */
+@Composable
+private fun timeEntries(task: Task): List<MetaEntry> {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val estimate = task.expectedMinutes?.let { stringResource(Res.string.row_estimate, hoursAndMinutes(it)) }
+    val tracked =
+        task.timeLeft.trackedMinutes
+            .takeIf { it > 0 }
+            ?.let { stringResource(Res.string.row_tracked, hoursAndMinutes(it)) }
+    return listOfNotNull(estimate, tracked).map { it to muted }
 }
 
 /** The due date wins over the planned one. */

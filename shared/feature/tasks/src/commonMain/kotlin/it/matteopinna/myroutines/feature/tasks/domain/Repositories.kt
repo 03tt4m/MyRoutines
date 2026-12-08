@@ -93,7 +93,11 @@ data class StateHistoryEntry(
 
 /** Custom fields of tasks and projects and their values (spec §3 Templates/custom fields). */
 interface CustomFieldRepository {
+    /** The fields defined for all, as templates, lists and filters use them. */
     fun observeFields(scope: FieldScope): Flow<List<CustomField>>
+
+    /** Those plus the ones belonging to a single task or project. */
+    fun observeAllFields(scope: FieldScope): Flow<List<CustomField>> = observeFields(scope)
 
     /** Creates the field when its id is blank. Returns the id. The kind of an existing field stays as it is. */
     suspend fun saveField(field: CustomField): Outcome<String>
