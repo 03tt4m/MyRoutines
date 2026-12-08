@@ -128,14 +128,14 @@
     <string name="editor_no_date">Nessuna data</string>
     <string name="editor_pick_date">Scegli</string>
     <string name="editor_clear_date">Togli</string>
-    <string name="editor_estimate">Stima (minuti)</string>
+    <string name="editor_estimate">Stima</string>
     <string name="editor_estimate_suggestion">Di solito ci metti %1$d min</string>
     <string name="editor_estimate_use">Usa</string>
     <string name="editor_estimate_title">Stima</string>
     <string name="editor_estimate_fixed">Fissa</string>
     <string name="editor_estimate_range">Intervallo</string>
-    <string name="editor_estimate_min">Minima (minuti)</string>
-    <string name="editor_estimate_max">Massima (minuti)</string>
+    <string name="editor_estimate_min">Minima</string>
+    <string name="editor_estimate_max">Massima</string>
     <string name="editor_estimate_range_hint">Il Planner usa il valore a metà tra minima e massima.</string>
     <string name="editor_estimate_range_error">La massima è sotto la minima: finché resta così la stima non viene salvata.</string>
     <string name="editor_advanced">Avanzate</string>
@@ -734,5 +734,15 @@
     <string name="bypass_title_criteria">Non è ancora tutto fatto</string>
     <string name="bypass_unmet">Manca: %1$s.</string>
     <string name="parent_completion_category">Per categoria (la scelta del progetto vince)</string>
+    <string name="editor_size_title">Tipo</string>
+    <string name="editor_size_quick">Rapida</string>
+    <string name="editor_size_normal">Normale</string>
+    <string name="editor_size_timed">Con durata</string>
+    <string name="editor_due_time">Ora di scadenza</string>
+    <string name="editor_planned_time">Ora fissata</string>
+    <string name="editor_no_time">Nessuna ora</string>
+    <string name="editor_clear_time">Togli l'ora</string>
+    <string name="editor_duration_hours">Ore</string>
+    <string name="editor_duration_minutes">Minuti</string>
 </resources>
 

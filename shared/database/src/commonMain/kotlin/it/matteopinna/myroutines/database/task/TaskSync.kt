@@ -51,8 +51,9 @@ class TaskSync(
          * 9: earliestDate and the time left written by hand (ADR 0022).
          * 10: templateId (ADR 0037).
          * 11: completionRule (ADR 0043).
+         * 12: size, plannedMinute, dueMinute and originEvent (ADR 0046).
          */
-        const val PAYLOAD_VERSION = 11L
+        const val PAYLOAD_VERSION = 12L
 
         private val json =
             Json {
@@ -101,6 +102,10 @@ class TaskSync(
                     remainingBaselineMinutes = row.remaining_baseline_minutes,
                     templateId = row.template_id,
                     completionRule = row.completion_rule,
+                    size = row.size,
+                    plannedMinute = row.planned_minute,
+                    dueMinute = row.due_minute,
+                    originEvent = row.origin_event,
                 ),
             )
     }
@@ -146,4 +151,8 @@ internal data class TaskPayload(
     val remainingBaselineMinutes: Long? = null,
     val templateId: String? = null,
     val completionRule: String = "",
+    val size: String = "NORMAL",
+    val plannedMinute: Long? = null,
+    val dueMinute: Long? = null,
+    val originEvent: String? = null,
 )

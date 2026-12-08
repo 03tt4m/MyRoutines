@@ -132,6 +132,17 @@ abstract class GoogleTasksFixture {
         if (estimate != null) setEstimate(id, estimate)
     }
 
+    /** A task with a duration fixed at 9:00 of a day: on Calendar, not on Google Tasks. */
+    internal fun fix(id: String, day: String?) {
+        val minute = if (day == null) "NULL" else "540"
+        val date = day?.let { "'$it'" } ?: "NULL"
+        driver.execute(
+            null,
+            "UPDATE task SET size = 'TIMED', planned_date = $date, planned_minute = $minute WHERE id = '$id'",
+            0,
+        )
+    }
+
     internal fun setEstimate(id: String, minutes: Long?) {
         driver.execute(null, "UPDATE task SET estimate_minutes = ${minutes ?: "NULL"} WHERE id = '$id'", 0)
     }

@@ -1,0 +1,82 @@
+package it.matteopinna.myroutines.sync.calendar
+
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+private const val CALENDAR = "calendar-owner@example.com"
+
+class GoogleCopierTaskTest : GoogleCopierFixture() {
+    @Test
+    fun aTimedTaskAtAFixedTimeIsCopiedAcrossMidnightAndRemovedWhenItLosesTheTime() =
+        runTest {
+            calendar(CALENDAR)
+            task(minutes = 60, minute = 23 * 60 + 30)
+            enable(CALENDAR)
+
+            copier.run()
+
+            val copy = google.events.getValue(CALENDAR to googleId)
+            assertTrue(copy.time("start").startsWith("2026-11-30T23:30"))
+            assertTrue(copy.time("end").startsWith("2026-12-01T00:30"))
+
+            database.taskQueries.setPlannedDate(null, clock.millis, eventId)
+            val report = copier.run()
+
+            assertEquals(1, report.removed)
+            assertTrue(
+                database.googleCopyQueries
+                    .selectLiveCopies()
+                    .executeAsList()
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun aDeletedTaskLosesItsCopy() =
+        runTest {
+            calendar(CALENDAR)
+            task(minutes = 30, minute = 540)
+            enable(CALENDAR)
+            copier.run()
+
+            database.taskQueries.setDeleted(clock.millis, clock.millis, eventId)
+
+            assertEquals(1, copier.run().removed)
+        }
+
+    private fun task(minutes: Long, minute: Long) {
+        database.taskQueries.insert(
+            eventId,
+            null,
+            "Studio",
+            "",
+            "TODO",
+            0,
+            0,
+            null,
+            0,
+            "2026-11-30",
+            minutes,
+            0,
+            null,
+            clock.millis,
+            clock.millis,
+            null,
+            null,
+            "TARGET",
+            null,
+            null,
+        )
+        database.taskQueries.setKind("TIMED", minute, null, eventId)
+    }
+
+    private fun kotlinx.serialization.json.JsonObject.time(end: String): String =
+        getValue(end)
+            .jsonObject
+            .getValue("dateTime")
+            .jsonPrimitive.content
+}

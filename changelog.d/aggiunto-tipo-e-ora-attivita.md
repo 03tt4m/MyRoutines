@@ -1,0 +1,1 @@
+- Attività: tipo (Rapida, Normale, Con durata), ora di scadenza e ora fissata; durata inserita in ore e minuti. Le attività con durata a giorno e ora fissati vengono copiate su Google Calendar.

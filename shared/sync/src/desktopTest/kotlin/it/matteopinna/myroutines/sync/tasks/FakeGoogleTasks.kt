@@ -73,6 +73,7 @@ internal class FakeGoogleTasks(
         failure?.let { return respond(it.second, it.first) }
         if (request.method != HttpMethod.Get) writeFailure?.let { return respond(it.second, it.first) }
         val parts = path.split('/')
+        if (path == "users/@me/lists/@default") return respond(listJson("inbox", "Le mie attività").toString())
         if (parts[0] == "users") return page(lists.map { listJson(it.key, it.value) }, request)
         val listId = parts[1]
         val taskId = parts.getOrNull(3)

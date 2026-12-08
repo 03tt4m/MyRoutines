@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.Progress
 import it.matteopinna.myroutines.feature.tasks.domain.Task
+import it.matteopinna.myroutines.feature.tasks.domain.TaskSize
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.Tier
 import kotlinx.datetime.LocalDate
@@ -70,4 +71,8 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
                 writtenMinutes = remaining_minutes?.toInt(),
                 writtenAtTracked = remaining_baseline_minutes?.toInt(),
             ),
+        size = TaskSize.fromStorage(size),
+        plannedMinute = planned_minute?.toInt(),
+        dueMinute = due_minute?.toInt(),
+        originEvent = origin_event,
     )

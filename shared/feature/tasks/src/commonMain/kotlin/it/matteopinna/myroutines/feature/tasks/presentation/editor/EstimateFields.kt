@@ -2,7 +2,6 @@ package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -88,19 +87,19 @@ private fun RangeEstimate(
     details: TaskDetails,
     onChange: (TaskDetails) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        MinutesField(
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        DurationField(
             label = stringResource(Res.string.editor_estimate_min),
             minutes = details.estimateMinMinutes,
             onMinutes = { onChange(details.copy(estimateMinMinutes = it?.takeIf { value -> value > 0 })) },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth(),
         )
-        MinutesField(
+        DurationField(
             label = stringResource(Res.string.editor_estimate_max),
             minutes = details.estimateMaxMinutes,
             onMinutes = { onChange(details.copy(estimateMaxMinutes = it?.takeIf { value -> value > 0 })) },
             isError = details.hasInvertedEstimate,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth(),
         )
     }
     if (details.hasInvertedEstimate) {
@@ -119,7 +118,7 @@ private fun FixedEstimate(
     val fixed = { minutes: Int? ->
         details.copy(estimateMinutes = minutes, estimateMinMinutes = null, estimateMaxMinutes = null)
     }
-    MinutesField(
+    DurationField(
         label = stringResource(Res.string.editor_estimate),
         minutes = details.estimateMinutes,
         onMinutes = { onChange(fixed(it), true) },

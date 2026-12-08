@@ -13,7 +13,17 @@ import it.matteopinna.myroutines.database.Task as TaskRow
 internal fun validateTaskDetails(
     details: TaskDetails,
     stored: TaskRow? = null,
-): Outcome.Failure? = basicProblem(details, stored) ?: estimateRangeProblem(details, stored)
+): Outcome.Failure? =
+    basicProblem(details, stored) ?: estimateRangeProblem(details, stored) ?: timeProblem(details)
+
+private val MINUTES_OF_DAY = 0 until 24 * 60
+
+private fun timeProblem(details: TaskDetails): Outcome.Failure? =
+    if (listOfNotNull(details.plannedMinute, details.dueMinute).all { it in MINUTES_OF_DAY }) {
+        null
+    } else {
+        invalid("minute", "Time out of the day", AppError.Validation.Reason.OUT_OF_RANGE)
+    }
 
 /** A deadline moved before the start is refused only when the user touched one of the two. */
 private fun basicProblem(

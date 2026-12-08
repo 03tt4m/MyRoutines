@@ -96,7 +96,7 @@ class TasksImport internal constructor(
      */
     private fun twinOf(remote: RemoteTask): String? =
         database.taskQueries
-            .selectWithoutDuration()
+            .selectForGoogleTasks()
             .executeAsList()
             .firstOrNull { task ->
                 task.snapshot() == remote.fields && store.link(task.id) == null &&

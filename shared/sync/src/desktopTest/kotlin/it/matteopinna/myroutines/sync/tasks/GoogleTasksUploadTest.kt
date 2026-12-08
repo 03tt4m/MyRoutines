@@ -8,11 +8,12 @@ import kotlin.test.assertTrue
 
 class GoogleTasksUploadTest : GoogleTasksFixture() {
     @Test
-    fun sendsOpenTasksWithoutDurationOnce() =
+    fun sendsOnceWhatIsNotOnCalendar() =
         runTest {
             ready()
             task("free", notes = "latte", due = "2026-12-10")
             task("timed", estimate = 30)
+            fix("timed", "2026-12-11")
 
             pass()
             pass()
@@ -26,14 +27,39 @@ class GoogleTasksUploadTest : GoogleTasksFixture() {
         }
 
     @Test
-    fun withoutAListNothingLeaves() =
+    fun withoutAUsableListNothingLeaves() =
+        runTest {
+            ready(defaultList = false)
+            store.saveBinding(ListBinding("inbox", false))
+            use("work")
+            task("free")
+
+            pass()
+
+            assertTrue(google.tasks.isEmpty())
+        }
+
+    @Test
+    fun aTaskWithNoProjectOrCategoryGoesToTheAccountsOwnList() =
         runTest {
             ready(defaultList = false)
             task("free")
 
             pass()
 
-            assertTrue(google.tasks.isEmpty())
+            assertEquals(1, google.live("inbox").size)
+        }
+
+    @Test
+    fun thePlannedDayIsTheDateShownOnGoogle() =
+        runTest {
+            ready()
+            task("a", due = "2026-12-20")
+            database.taskQueries.setPlannedDate("2026-12-12", clock.millis, "a")
+
+            pass()
+
+            assertEquals("2026-12-12T00:00:00.000Z", google.field(google.live("inbox").single(), "due"))
         }
 
     @Test
@@ -67,7 +93,7 @@ class GoogleTasksUploadTest : GoogleTasksFixture() {
         }
 
     @Test
-    fun aDurationTakesTheTaskOffGoogleAndLosingItSendsItBack() =
+    fun aFixedTimeTakesTheTaskOffGoogleAndLosingItSendsItBack() =
         runTest {
             ready()
             task("parent")
@@ -76,11 +102,12 @@ class GoogleTasksUploadTest : GoogleTasksFixture() {
 
             clock.millis += MINUTE
             setEstimate("parent", 45)
+            fix("parent", "2026-12-11")
             pass()
             assertTrue(google.live("inbox").isEmpty())
             assertNull(store.link("parent"))
 
-            setEstimate("parent", null)
+            fix("parent", null)
             pass()
             assertEquals(2, google.live("inbox").size)
         }

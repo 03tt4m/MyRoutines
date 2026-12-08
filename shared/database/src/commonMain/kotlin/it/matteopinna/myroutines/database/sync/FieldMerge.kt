@@ -15,9 +15,10 @@ internal object FieldMerge {
             "task" to
                 listOf(
                     setOf("state", "completed_at"),
-                    setOf("due_date", "hard_deadline", "original_due_date", "earliest_date"),
+                    setOf("due_date", "due_minute", "hard_deadline", "original_due_date", "earliest_date"),
+                    setOf("planned_date", "planned_minute"),
                     setOf("parent_id", "position", "project_id", "milestone_id"),
-                    setOf("estimate_minutes", "estimate_min_minutes", "estimate_max_minutes"),
+                    setOf("size", "estimate_minutes", "estimate_min_minutes", "estimate_max_minutes"),
                     setOf("remaining_minutes", "remaining_baseline_minutes"),
                     setOf("recurrence_id", "occurrence_date"),
                 ),

@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.data
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.domain.TaskSize
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.asFixedEstimate
 import it.matteopinna.myroutines.feature.tasks.domain.asRangeEstimate
@@ -102,7 +103,7 @@ class SqlTaskHierarchyAndScheduleTest : SqlTaskRepositoryFixture() {
         runTest {
             val id = assertIs<Outcome.Success<String>>(tasks.create(schedule)).value
             val created = tasks.observeTopLevel().first().single()
-            assertEquals(schedule, created.details())
+            assertEquals(schedule.copy(size = TaskSize.TIMED), created.details())
             assertEquals(60, created.expectedMinutes)
             assertEquals(
                 1,

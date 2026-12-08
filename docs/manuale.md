@@ -237,7 +237,9 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Appena possibile | Mette l'attività in cima alle priorità, senza occupare spazio nel calendario |
 | Scadenza, Scadenza rigida | La scadenza rigida non viene spostata da sola |
 | Pianificata per | Il giorno in cui vuoi farla |
-| Stima | Fissa (minuti) oppure Intervallo (Minima e Massima), mai tutte e due. Passando da Fissa a Intervallo il valore diventa la minima; tornando a Fissa resta il valore a metà. Se la massima è sotto la minima compare un avviso e la stima non si salva. Con Fissa, quando l'app conosce la durata abituale, sotto compare Di solito ci metti N min con il pulsante Usa (vedi sotto) |
+| Tipo | Rapida (2-5 minuti), Normale (10-15) o Con durata. Una durata di 15 minuti o più rende l'attività Con durata; scegliendo Rapida o Normale la durata lunga viene tolta, scegliendo Con durata parte da 30 minuti |
+| Ora di scadenza, Ora fissata | Compaiono quando c'è il giorno. L'ora fissata è la tua: il Planner non la sposta e non ripropone l'attività; nel Calendario occupa il suo orario |
+| Stima | Fissa (ore e minuti) oppure Intervallo (Minima e Massima), mai tutte e due. Passando da Fissa a Intervallo il valore diventa la minima; tornando a Fissa resta il valore a metà. Se la massima è sotto la minima compare un avviso e la stima non si salva. Con Fissa, quando l'app conosce la durata abituale, sotto compare Di solito ci metti N min con il pulsante Usa (vedi sotto) |
 | Tempo registrato, Rimanente | Compaiono quando c'è una stima, del tempo nel Registro o un valore scritto. Il rimanente è la stima meno il tempo registrato; Rimanente scritto a mano la sostituisce e cala con il tempo registrato da quel momento. Il Planner usa il rimanente come durata e, se è a zero su un'attività aperta, tiene 15 minuti. La volta successiva di un'attività che si ripete, le copie e i modelli ripartono dalla stima |
 | Avanzate | Sezione chiusa: Non prima del (il primo giorno in cui si può fare: il Planner non la propone prima; non può essere dopo la scadenza; se la pianifichi prima compare un avviso), Inizio (il Planner non la propone prima; non può essere dopo la scadenza, altrimenti compare un avviso e le date non si salvano), Giorno preferito, Opportunistica (da fare solo se avanza tempo), Difficoltà da 1 a 5 (un secondo tocco la toglie). Le attività che si ripetono passano tutto alla volta successiva, con le due date spostate come la scadenza; anche i modelli le conservano |
 | Progetto, Categoria, Tag | I tag si creano anche da qui |
@@ -286,7 +288,7 @@ Selezione multipla:
 
 Scorrimento rapido (Android): trascina una riga per completarla o riaprirla, nell'altro verso per eliminarla.
 
-Con [Google Tasks](#google-tasks) collegato, le attività aperte senza durata delle liste scelte si trovano anche su Google.
+Con [Google Tasks](#google-tasks) collegato, le attività aperte si trovano anche su Google, tranne quelle con durata fissate a un giorno e un'ora.
 
 ### Criteri di completamento delle attività e regole per modello
 
@@ -781,8 +783,8 @@ Percorso: Impostazioni > Google Tasks.
 - Facoltativo. Collega Google Tasks chiede a Google il permesso di vedere e modificare le tue attività; non serve l'accesso di Account e sincronizzazione.
 - Scambia le attività un dispositivo alla volta: il primo che colleghi. Gli altri vedono i risultati con la sincronizzazione; se colleghi anche loro, Fallo da questo dispositivo sposta il compito. Se quel dispositivo è spento, Google si aggiorna quando torna.
 - Liste: accendi quelle da usare, legale se vuoi a un progetto o a una categoria e scegline una Predefinita. Finché non accendi una lista niente parte.
-- Vanno su Google le attività aperte senza durata (nessuna stima), con titolo, note e scadenza (solo il giorno): nella lista del loro progetto, poi della categoria, poi in quella predefinita. Le sotto-attività seguono l'attività principale, un solo livello. Nell'app restano attività di giornata, senza orario.
-- Dare una durata a un'attività la toglie da Google Tasks: diventa un blocco o un evento. Togliendo la durata torna su Google.
+- Vanno su Google le attività aperte, con titolo, note e un giorno (quello pianificato, altrimenti la scadenza; le ore non passano): nella lista del loro progetto, poi della categoria, poi in quella predefinita scelta nell'app. Senza progetto, categoria e predefinita vanno in "Le mie attività" di Google, se è tra le liste attive. Cambiando il giorno su Google cambia lo stesso giorno nell'app. Le sotto-attività seguono l'attività principale, un solo livello.
+- Un'attività Con durata con giorno e ora fissati lascia Google Tasks e, se la copia su Google Calendar è accesa, compare nel calendario scelto per le copie. Togliendo l'ora, il giorno o la durata torna su Tasks e la copia sparisce. Cancellare la copia da Google Calendar per ora non cambia l'attività.
 - Le modifiche passano nei due versi, anche il completamento (le attività ricorrenti vanno avanti come se le completassi nell'app; su Google non c'è la ripetizione). Annullata e archiviata risultano completate su Google.
 - Eliminata nell'app: sparisce da Google. Eliminata su Google: va nel Cestino dell'app, da cui puoi ripristinarla (se è una ricorrente, la serie si ferma finché non la ripristini).
 - Importazione: i task aperti di Google compaiono in Da confermare, dove scegli la priorità e premi Accetta, oppure Scarta. Con Chiedi conferma per le attività importate spento entrano subito. Se nell'app c'è già la stessa attività (titolo, note e scadenza uguali), vengono collegate invece di raddoppiare. I task già completati non si importano.

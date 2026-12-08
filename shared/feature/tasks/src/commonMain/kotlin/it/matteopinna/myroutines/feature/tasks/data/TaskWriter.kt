@@ -73,6 +73,12 @@ internal class TaskWriter(
             remainingBaseline = details.remainingMinutes?.let { 0L },
             id = id,
         )
+        tasks.setKind(
+            size = details.keptSize.name,
+            plannedMinute = details.plannedMinute?.takeIf { details.plannedDate != null }?.toLong(),
+            dueMinute = details.dueMinute?.takeIf { details.dueDate != null }?.toLong(),
+            id = id,
+        )
         history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
         record(id)
         return id
@@ -106,6 +112,9 @@ internal class TaskWriter(
             earliestDate = details.earliestDate?.toString(),
             remainingMinutes = details.remainingMinutes?.toLong(),
             remainingBaseline = remainingBaseline(current, details.remainingMinutes),
+            size = details.keptSize.name,
+            plannedMinute = details.plannedMinute?.takeIf { details.plannedDate != null }?.toLong(),
+            dueMinute = details.dueMinute?.takeIf { details.dueDate != null }?.toLong(),
             updatedAt = now(),
             id = current.id,
         )
@@ -114,7 +123,10 @@ internal class TaskWriter(
 
     /** Writes the fields changed outside the app (ADR 0016), keeping the rest of the task. */
     fun applyExternal(current: TaskRow, change: ExternalTaskChange) {
-        val due = if (change.dueChanged) change.dueDate else current.due_date
+        // The date Google shows is the planned day when there is one, otherwise the deadline (ADR 0046).
+        val movesPlan = change.dueChanged && current.planned_date != null
+        if (movesPlan) tasks.setPlannedDate(plannedDate = change.dueDate, updatedAt = now(), id = current.id)
+        val due = if (change.dueChanged && !movesPlan) change.dueDate else current.due_date
         tasks.applyExternal(
             title = change.title?.trim()?.ifEmpty { null } ?: current.title,
             notes = change.notes ?: current.notes,

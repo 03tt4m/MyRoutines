@@ -128,14 +128,14 @@
     <string name="editor_no_date">No date</string>
     <string name="editor_pick_date">Choose</string>
     <string name="editor_clear_date">Clear</string>
-    <string name="editor_estimate">Estimate (minutes)</string>
+    <string name="editor_estimate">Estimate</string>
     <string name="editor_estimate_suggestion">It usually takes you %1$d min</string>
     <string name="editor_estimate_use">Use</string>
     <string name="editor_estimate_title">Estimate</string>
     <string name="editor_estimate_fixed">Fixed</string>
     <string name="editor_estimate_range">Range</string>
-    <string name="editor_estimate_min">Minimum (minutes)</string>
-    <string name="editor_estimate_max">Maximum (minutes)</string>
+    <string name="editor_estimate_min">Minimum</string>
+    <string name="editor_estimate_max">Maximum</string>
     <string name="editor_estimate_range_hint">The Planner uses the value halfway between minimum and maximum.</string>
     <string name="editor_estimate_range_error">The maximum is below the minimum: while it stays like this the estimate isn\'t saved.</string>
     <string name="editor_advanced">Advanced</string>
@@ -734,5 +734,15 @@
     <string name="bypass_title_criteria">Not everything is done yet</string>
     <string name="bypass_unmet">Still missing: %1$s.</string>
     <string name="parent_completion_category">By category (the project\'s choice wins)</string>
+    <string name="editor_size_title">Kind</string>
+    <string name="editor_size_quick">Quick</string>
+    <string name="editor_size_normal">Normal</string>
+    <string name="editor_size_timed">With duration</string>
+    <string name="editor_due_time">Due time</string>
+    <string name="editor_planned_time">Fixed time</string>
+    <string name="editor_no_time">No time</string>
+    <string name="editor_clear_time">Remove time</string>
+    <string name="editor_duration_hours">Hours</string>
+    <string name="editor_duration_minutes">Minutes</string>
 </resources>
 

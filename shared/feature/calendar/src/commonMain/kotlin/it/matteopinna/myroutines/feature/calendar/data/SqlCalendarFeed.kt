@@ -26,6 +26,10 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+private const val QUICK_MINUTES = 5
+private const val NORMAL_MINUTES = 15
+private const val MINUTES_PER_HOUR = 60
+
 /**
  * Reads tasks, routines and the Activity Ledger straight from the shared schema, so the calendar
  * does not depend on other feature modules (ADR 0002).
@@ -116,10 +120,30 @@ internal class SqlCalendarFeed(
             if (due != null && due in from..to) {
                 add(taskItem("deadline", due, ItemType.DEADLINE, done, hardDeadline = hard_deadline != 0L))
             }
-            if (planned != null && planned != due && planned in from..to) {
-                add(taskItem("planned", planned, ItemType.PLANNED_TASK, done, hardDeadline = false))
+            val minute = planned_minute?.toInt()
+            // With a time it is shown even on its deadline day, which is only an all-day mark.
+            val shown = minute != null || planned != due
+            if (planned != null && planned in from..to && shown) {
+                val item = taskItem("planned", planned, ItemType.PLANNED_TASK, done, hardDeadline = false)
+                add(if (minute == null) item else item.fixedAt(planned, minute, fixedLength()))
             }
         }
+    }
+
+    /** The time a fixed task takes: its duration, or the usual one of its size (ADR 0046). */
+    private fun SelectDated.fixedLength(): Int =
+        duration_minutes?.toInt()?.takeIf { it > 0 } ?: if (size == "QUICK") QUICK_MINUTES else NORMAL_MINUTES
+
+    private fun CalendarItem.fixedAt(day: LocalDate, minute: Int, length: Int): CalendarItem {
+        val end = minute + length
+        return copy(
+            start = day.atTime(minute / MINUTES_PER_HOUR, minute % MINUTES_PER_HOUR),
+            end =
+                day
+                    .plus(end / CalendarItem.MINUTES_PER_DAY, DateTimeUnit.DAY)
+                    .atTime(end % CalendarItem.MINUTES_PER_DAY / MINUTES_PER_HOUR, end % MINUTES_PER_HOUR),
+            allDay = false,
+        )
     }
 
     private fun SelectDated.taskItem(

@@ -63,7 +63,20 @@ internal class GoogleCopier(
                 reconcile(report, row.id, copy, copy?.googleId, row.copy_calendar_id, row.copy_hash, target, writable)
         }
         val routines = copyRoutinesTo(target, writable, settings.observe(CopySettings.ROUTINES).first() == "1")
-        return report + routines
+        return report + routines + copyTasksTo(target, writable, rules)
+    }
+
+    /** Tasks with a duration at a fixed time; their copy rules are those of events. */
+    private suspend fun copyTasksTo(target: String, writable: Set<String>, rules: CopyRulePreferences): CopyReport {
+        var report = CopyReport()
+        queries.selectTaskCopyCandidates().executeAsList().forEach { row ->
+            val source = row.source(zones)?.takeIf(rules::shouldCopy)
+            val copy = source?.let { EventCopies.copyOf(it, target, includeBlocks = false) }
+            val key = TASK_COPY_PREFIX + row.id
+            val googleId = EventCopies.googleId(row.id)
+            report = reconcile(report, key, copy, googleId, row.copy_calendar_id, row.copy_hash, target, writable)
+        }
+        return report
     }
 
     private suspend fun copyRoutinesTo(target: String, writable: Set<String>, enabled: Boolean): CopyReport {

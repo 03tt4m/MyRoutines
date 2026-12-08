@@ -53,6 +53,13 @@ internal class OccurrenceFactory(
         tasks.copyCompletionRule(rule = template.completion_rule, id = id)
         tasks.setPlaces(placeId = template.place_id, nextPlaceId = template.next_place_id, id = id)
         copySchedule(template, id, day, usesPlanned)
+        // The occurrence has either the deadline or the planned day: a time goes only with its own.
+        tasks.setKind(
+            size = template.size,
+            plannedMinute = template.planned_minute.takeIf { usesPlanned },
+            dueMinute = template.due_minute.takeUnless { usesPlanned },
+            id = id,
+        )
         database.taskStateChangeQueries.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
         store.record(id)
         copyTags(template.id, id, now)

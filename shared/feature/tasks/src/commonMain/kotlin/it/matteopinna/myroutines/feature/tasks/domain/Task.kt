@@ -57,6 +57,13 @@ data class Task(
     val earliestDate: LocalDate? = null,
     /** Ledger time and the time left written by hand (ADR 0022). */
     val timeLeft: TimeLeft = TimeLeft(),
+    val size: TaskSize = TaskSize.NORMAL,
+    /** Minutes after midnight of [plannedDate]: the time the user fixed, never moved by the Planner. */
+    val plannedMinute: Int? = null,
+    /** Minutes after midnight of [dueDate]. */
+    val dueMinute: Int? = null,
+    /** The Google commitment the task was made from (ADR 0046). */
+    val originEvent: String? = null,
 ) {
     /** The minutes to count for the task, from the fixed estimate or the range. */
     val expectedMinutes: Int? get() = expectedMinutes(estimateMinutes, estimateMinMinutes, estimateMaxMinutes)

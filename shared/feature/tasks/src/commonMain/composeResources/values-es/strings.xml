@@ -128,14 +128,14 @@
     <string name="editor_no_date">Sin fecha</string>
     <string name="editor_pick_date">Elegir</string>
     <string name="editor_clear_date">Quitar</string>
-    <string name="editor_estimate">Estimación (minutos)</string>
+    <string name="editor_estimate">Estimación</string>
     <string name="editor_estimate_suggestion">Normalmente tardas %1$d min</string>
     <string name="editor_estimate_use">Usar</string>
     <string name="editor_estimate_title">Estimación</string>
     <string name="editor_estimate_fixed">Fija</string>
     <string name="editor_estimate_range">Intervalo</string>
-    <string name="editor_estimate_min">Mínima (minutos)</string>
-    <string name="editor_estimate_max">Máxima (minutos)</string>
+    <string name="editor_estimate_min">Mínima</string>
+    <string name="editor_estimate_max">Máxima</string>
     <string name="editor_estimate_range_hint">El Planner usa el valor intermedio entre la mínima y la máxima.</string>
     <string name="editor_estimate_range_error">La máxima está por debajo de la mínima: mientras siga así, la estimación no se guarda.</string>
     <string name="editor_advanced">Avanzadas</string>
@@ -734,4 +734,14 @@
     <string name="bypass_title_criteria">Todavía no está todo hecho</string>
     <string name="bypass_unmet">Falta: %1$s.</string>
     <string name="parent_completion_category">Por categoría (gana la elección del proyecto)</string>
+    <string name="editor_size_title">Tipo</string>
+    <string name="editor_size_quick">Rápida</string>
+    <string name="editor_size_normal">Normal</string>
+    <string name="editor_size_timed">Con duración</string>
+    <string name="editor_due_time">Hora de vencimiento</string>
+    <string name="editor_planned_time">Hora fijada</string>
+    <string name="editor_no_time">Sin hora</string>
+    <string name="editor_clear_time">Quitar la hora</string>
+    <string name="editor_duration_hours">Horas</string>
+    <string name="editor_duration_minutes">Minutos</string>
 </resources>

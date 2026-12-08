@@ -17,13 +17,12 @@ private val closedStates = setOf("COMPLETED", "CANCELLED", "ARCHIVED")
 
 internal fun Task.isClosed(): Boolean = state in closedStates
 
-/** An estimate, fixed or as a range, makes the task a block of time: it does not belong on Google Tasks. */
-internal fun Task.hasDuration(): Boolean =
-    estimate_minutes != null || estimate_min_minutes != null || estimate_max_minutes != null
+/** A task with a duration and a fixed day and time is on Calendar, not on Google Tasks (ADR 0046). */
+internal fun Task.isOnCalendar(): Boolean = size == "TIMED" && planned_date != null && planned_minute != null
 
 /** The shared fields as Google can hold them. */
 internal fun Task.snapshot(): TaskSnapshot =
-    TaskSnapshot(title.take(TITLE_LIMIT), notes.take(NOTES_LIMIT), due_date, isClosed())
+    TaskSnapshot(title.take(TITLE_LIMIT), notes.take(NOTES_LIMIT), planned_date ?: due_date, isClosed())
 
 private val snapshotJson = Json { ignoreUnknownKeys = true }
 

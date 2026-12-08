@@ -1,0 +1,8 @@
+-- ADR 0046: how big a task is, the time of day it is fixed at or due, and the Google commitment it came from.
+ALTER TABLE task ADD COLUMN size TEXT NOT NULL DEFAULT 'NORMAL';
+ALTER TABLE task ADD COLUMN planned_minute INTEGER;
+ALTER TABLE task ADD COLUMN due_minute INTEGER;
+ALTER TABLE task ADD COLUMN origin_event TEXT;
+-- planned_minute stays empty: a Planner block does not say whether the user had moved it by hand.
+UPDATE task SET size = 'TIMED' WHERE coalesce(estimate_minutes, estimate_min_minutes) >= 15;
+UPDATE task SET size = 'QUICK' WHERE estimate_minutes > 0 AND estimate_minutes <= 5;
