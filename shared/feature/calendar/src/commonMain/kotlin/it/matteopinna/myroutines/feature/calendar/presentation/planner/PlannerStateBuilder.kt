@@ -56,9 +56,9 @@ internal fun buildPlannerState(
     val busy = busyOn(day, eventItems + adjustedOthers)
     val scored =
         candidates
-            // What the user scheduled is theirs to place: the Planner proposes only the rest (ADR 0046).
+            // A day the user chose is never changed: the task is proposed a time on that day only (ADR 0046).
             .filter {
-                it.plannedDate == null && it.hasStartedBy(day) && it.id !in scheduledTasks &&
+                (it.plannedDate == null || it.plannedDate == day) && it.hasStartedBy(day) && it.id !in scheduledTasks &&
                     it.id !in excludedIds
             }.map { PlannerScoring.score(it, day, data.situation, weights) }
     val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored)

@@ -33,6 +33,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_empty
 import it.matteopinna.myroutines.feature.calendar.resources.planner_exclude
 import it.matteopinna.myroutines.feature.calendar.resources.planner_excluded_title
+import it.matteopinna.myroutines.feature.calendar.resources.planner_for_this_day
 import it.matteopinna.myroutines.feature.calendar.resources.planner_in_plan
 import it.matteopinna.myroutines.feature.calendar.resources.planner_include
 import it.matteopinna.myroutines.feature.calendar.resources.planner_left_out
@@ -107,6 +108,13 @@ private fun PriorityRow(scored: Scored, block: ProposedBlock?, onOpen: () -> Uni
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (scored.candidate.plannedDate != null) {
+                    Text(
+                        stringResource(Res.string.planner_for_this_day),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 Text(
                     listOf(
                         if (block != null) {

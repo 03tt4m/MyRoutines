@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
+import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.presentation.TimeGrid
 import it.matteopinna.myroutines.feature.calendar.presentation.longLabel
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -74,7 +75,8 @@ internal fun ColumnScope.PlannerPanes(
     val timeline: @Composable (Modifier) -> Unit = { paneModifier ->
         TimeGrid(
             days = listOf(current.day),
-            items = current.timeline,
+            // Commitments are changed from the Calendar only (ADR 0046): here they cannot be dragged.
+            items = current.timeline.map { if (it.ref is ItemRef.Google) it.copy(editable = false) else it },
             today = current.today,
             now = current.now,
             onItemClick = onItemClick,
