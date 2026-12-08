@@ -102,7 +102,15 @@ internal class SqlCalendarFeed(
                 }
             }
         // Google Calendar events come from their own cache (ADR 0008).
-        return combine(local, google.observeItems(from, to, zone)) { mine, external -> mine + external }
+        val replaced =
+            database.taskQueries
+                .selectShownOrigins()
+                .asFlow()
+                .mapToList(dispatchers.io)
+        return combine(local, google.observeItems(from, to, zone), replaced) { mine, external, origins ->
+            val hidden = origins.toSet()
+            mine + external.filterNot { it.projectReference?.encode() in hidden }
+        }
     }
 
     override fun observeOpen(): Flow<List<TaskTarget>> =

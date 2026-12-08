@@ -18,6 +18,7 @@ internal class GoogleCalendarSync(
     zones: ZoneProvider,
     private val copier: GoogleCopier? = null,
     importSync: GoogleEventImportSync,
+    private val commitments: ConvertedCommitments? = null,
 ) {
     private val queries get() = database.googleCalendarQueries
     private val cache = GoogleEventCache(database, ids, clock)
@@ -28,6 +29,7 @@ internal class GoogleCalendarSync(
 
     suspend fun run(): CalendarReport {
         calendarList.refresh()
+        commitments?.apply()
         val (uploaded, conflicts) = push.run()
         val copies = copier?.run() ?: CopyReport()
         val downloaded =

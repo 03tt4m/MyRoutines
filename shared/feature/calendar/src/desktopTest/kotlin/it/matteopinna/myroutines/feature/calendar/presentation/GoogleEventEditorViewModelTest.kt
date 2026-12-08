@@ -2,11 +2,16 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.task.ExternalTaskChange
+import it.matteopinna.myroutines.core.task.ExternalTaskWriter
+import it.matteopinna.myroutines.core.task.ImportedTask
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
+import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
 import it.matteopinna.myroutines.feature.calendar.data.SqlEventRepository
@@ -97,6 +102,7 @@ class GoogleEventEditorViewModelTest {
                 MemoryProjectLinks(),
                 ConflictConfirmationSettings(store),
                 events,
+                CommitmentConversion(NoTasks, ids, SystemZoneProvider),
             )
         viewModel.draft.first { it != null }
         return viewModel
@@ -148,4 +154,12 @@ class GoogleEventEditorViewModelTest {
                     .title,
             )
         }
+}
+
+private object NoTasks : ExternalTaskWriter {
+    override suspend fun create(task: ImportedTask) = Outcome.Success(Unit)
+
+    override suspend fun change(id: String, change: ExternalTaskChange) = Outcome.Success(Unit)
+
+    override suspend fun trash(id: String) = Outcome.Success(Unit)
 }

@@ -160,6 +160,8 @@ internal class GoogleCopier(
         queries
             .selectLiveCopies()
             .executeAsList()
+            // A converted commitment's link is not a copy: its event stays.
+            .filterNot { row -> database.isConvertedCommitment(row.id) }
             .map { row -> row.id to row.calendar_id }
             .forEach { (id, calendar) ->
                 report =
@@ -169,7 +171,7 @@ internal class GoogleCopier(
                     }
             }
         if (report.refused == 0 &&
-            queries.countLiveCopies().executeAsOne() == 0L
+            queries.selectLiveCopies().executeAsList().all { database.isConvertedCommitment(it.id) }
         ) {
             settings.put(CopySettings.CLEANUP, "")
         }

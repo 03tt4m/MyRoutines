@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.domain.TaskSize
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
@@ -21,7 +22,7 @@ internal class SqlExternalTaskWriter(
     private val database: MyRoutinesDatabase,
     outbox: SyncOutbox,
     ids: IdGenerator,
-    clock: Clock,
+    private val clock: Clock,
     zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
     private val repository: SqlTaskRepository,
@@ -40,8 +41,15 @@ internal class SqlExternalTaskWriter(
                     dueDate = task.dueDate?.let(LocalDate::parse),
                     projectId = task.projectId,
                     categoryId = task.categoryId,
+                    plannedDate = task.plannedDate?.let(LocalDate::parse),
+                    plannedMinute = task.plannedMinute,
+                    estimateMinutes = task.durationMinutes?.takeIf { it >= TaskSize.TIMED_FROM_MINUTES },
                 )
             writer.insert(details, topLevelParent(task.parentId), sourceInboxId = null, fixedId = task.id)
+            task.originEvent?.let {
+                tasks.setOrigin(originEvent = it, updatedAt = clock.now().toEpochMilliseconds(), id = task.id)
+                writer.record(task.id)
+            }
         }
 
     override suspend fun change(id: String, change: ExternalTaskChange): Outcome<Unit> {

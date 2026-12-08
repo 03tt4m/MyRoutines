@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.sync.calendar
 
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectTaskCopyCandidates
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -42,3 +43,8 @@ internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider): CopySource? {
         categoryIds = setOfNotNull(category_id, project_category_id),
     )
 }
+
+/** True for the link of a commitment turned into a task: not a copy of the app's, its event stays. */
+internal fun MyRoutinesDatabase.isConvertedCommitment(key: String): Boolean =
+    key.startsWith(TASK_COPY_PREFIX) &&
+        taskQueries.selectById(key.removePrefix(TASK_COPY_PREFIX)).executeAsOneOrNull()?.origin_event != null

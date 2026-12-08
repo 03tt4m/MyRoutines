@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.feature.calendar.data.CalendarRuleContextProvider
+import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.data.EventReminderSource
 import it.matteopinna.myroutines.feature.calendar.data.ProfileAutomationHandler
@@ -50,6 +51,7 @@ val calendarModule =
         single { ConflictConfirmationSettings(get()) }
         single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get(), get()) }
         single<ProjectCalendarEventSource> { SqlProjectCalendarEventSource(get(), get()) }
+        single { CommitmentConversion(get(), get(), get()) }
         single { SqlCalendarFeed(get(), get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class
         single { ProfileAutomationHandler(get(), get(), get()) } bind AutomationActionHandler::class
@@ -95,6 +97,7 @@ val calendarModule =
                 projectLinks = get(),
                 conflictConfirmationSettings = get(),
                 googleImports = get(),
+                conversion = get(),
             )
         }
     }

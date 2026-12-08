@@ -329,4 +329,6 @@
     <string name="planner_auto_full_hint">Il piano di oggi entra da solo, anche se qualcosa resta fuori. Puoi annullare.</string>
     <string name="planner_auto_note">Succede alla prima apertura del Planner nella giornata, solo se non ci sono già blocchi del Planner. Non sposta mai scadenze né eventi. Vale su questo dispositivo.</string>
     <string name="planner_auto_applied">Il Planner ha messo nel calendario il piano di oggi</string>
+    <string name="planner_for_this_day">Previsto per questo giorno</string>
+    <string name="google_to_task">Trasforma in attività</string>
 </resources>

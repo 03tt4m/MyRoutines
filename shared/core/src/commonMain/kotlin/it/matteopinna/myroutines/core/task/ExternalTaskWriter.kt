@@ -14,6 +14,12 @@ data class ImportedTask(
     val categoryId: String? = null,
     /** Priority level, 0 when none. */
     val priority: Int = 0,
+    /** ISO day and minutes after midnight the task is fixed at (ADR 0046). */
+    val plannedDate: String? = null,
+    val plannedMinute: Int? = null,
+    val durationMinutes: Int? = null,
+    /** The Google commitment the task replaces. */
+    val originEvent: String? = null,
 )
 
 /** What changed outside; null fields stay as they are. */

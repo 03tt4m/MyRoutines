@@ -82,8 +82,9 @@ SELECT t.id, t.title, t.notes, t.state, t.size, t.planned_date, t.planned_minute
 FROM task t
 LEFT JOIN project p ON p.id = t.project_id AND p.deleted_at IS NULL
 LEFT JOIN google_copy c ON c.id = 'task:' || t.id AND c.deleted_at IS NULL
-WHERE (t.deleted_at IS NULL AND t.planned_date IS NOT NULL AND t.planned_minute IS NOT NULL)
-    OR c.id IS NOT NULL;
+-- A task born from a commitment has no copy of its own: it moves that event.
+WHERE t.origin_event IS NULL
+    AND ((t.deleted_at IS NULL AND t.planned_date IS NOT NULL AND t.planned_minute IS NOT NULL) OR c.id IS NOT NULL);
 
 selectCopy:
 SELECT * FROM google_copy WHERE id = ?;

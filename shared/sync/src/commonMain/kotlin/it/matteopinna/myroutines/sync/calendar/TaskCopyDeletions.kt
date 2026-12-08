@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.sync.calendar
 
+import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.calendar.recordGoogleCopy
@@ -22,7 +23,8 @@ internal class TaskCopyDeletions(
     /** Reads the raw events of an incremental download of [calendarId]. */
     suspend fun apply(calendarId: String, events: List<JsonObject>) {
         val gone = events.filter { it.string("status") == "cancelled" }.mapNotNull { it.string("id") }.toSet()
-        if (gone.isEmpty() || !presence.isCopier(clock.now().toEpochMilliseconds())) return
+        if (gone.isEmpty()) return
+        val copier = presence.isCopier(clock.now().toEpochMilliseconds())
         database.transaction {
             database.googleCopyQueries
                 .selectLiveCopies()
@@ -30,12 +32,17 @@ internal class TaskCopyDeletions(
                 .filter { it.id.startsWith(TASK_COPY_PREFIX) && it.calendar_id == calendarId }
                 .forEach { copy ->
                     val taskId = copy.id.removePrefix(TASK_COPY_PREFIX)
-                    if (EventCopies.googleId(taskId) !in gone) return@forEach
+                    val task = database.taskQueries.selectById(taskId).executeAsOneOrNull()
+                    // A converted commitment is removed by the user only: any device may take note.
+                    val origin = task?.origin_event?.let(ProjectCalendarEventReference::decode)?.eventId
+                    val eventId = origin ?: EventCopies.googleId(taskId).takeIf { copier }
+                    if (eventId !in gone) return@forEach
                     database.googleCopyQueries.markCopyDeleted(clock.now().toEpochMilliseconds(), copy.id)
                     outbox.recordGoogleCopy(database.googleCopyQueries.selectCopy(copy.id).executeAsOne())
-                    if (database.taskQueries.selectById(taskId).executeAsOneOrNull() != null) {
-                        tasks.setPlannedDate(taskId, null)
+                    if (origin != null) {
+                        database.taskQueries.setOrigin(null, clock.now().toEpochMilliseconds(), taskId)
                     }
+                    if (task != null) tasks.setPlannedDate(taskId, null)
                 }
         }
     }

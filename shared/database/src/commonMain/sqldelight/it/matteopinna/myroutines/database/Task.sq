@@ -125,6 +125,18 @@ UPDATE task SET template_id = :templateId WHERE id = :id;
 setKind:
 UPDATE task SET size = :size, planned_minute = :plannedMinute, due_minute = :dueMinute WHERE id = :id;
 
+setOrigin:
+UPDATE task SET origin_event = :originEvent, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+-- Commitments that a task at a fixed time stands for: the calendar shows the task instead.
+selectShownOrigins:
+SELECT origin_event FROM task
+WHERE deleted_at IS NULL AND origin_event IS NOT NULL AND planned_date IS NOT NULL AND planned_minute IS NOT NULL;
+
+-- Tasks born from a commitment, deleted ones included: their changes go to that event.
+selectWithOrigin:
+SELECT id FROM task WHERE origin_event IS NOT NULL;
+
 setCompletionRule:
 UPDATE task SET completion_rule = :rule, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 

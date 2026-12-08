@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.sync.auth.FirebaseAuth
 import it.matteopinna.myroutines.sync.auth.SessionTokens
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
+import it.matteopinna.myroutines.sync.calendar.ConvertedCommitments
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarApi
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSettingsStore
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
@@ -74,7 +75,8 @@ val syncModule =
         single { GoogleCalendarApi(get(), get()) }
         single { GoogleCopier(get(), get(), get(), get(), get(), get(), get()) }
         single { GoogleEventImportSync(get(), get(), get(), get()) }
-        single { GoogleCalendarSync(get(), get(), get(), get(), get(), get(), get()) }
+        single { ConvertedCommitments(get(), get(), get(), get()) }
+        single { GoogleCalendarSync(get(), get(), get(), get(), get(), get(), get(), get()) }
         single {
             val identity = get<DeviceIdentity>()
             CalendarCoordinator(

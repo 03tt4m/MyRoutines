@@ -625,3 +625,15 @@ Mai provato su Windows reale.
 - [ ] Il Planner non propone attività con un giorno scelto; propone quelle senza.
 - [ ] Oggi: un'attività con ora fissata passata compare in Da riprogrammare entro un minuto, non anche in Da fare oggi.
 - [ ] Impostazioni > Google Calendar > Calendario per categoria: la copia va nel calendario scelto e torna nel predefinito togliendo la scelta.
+
+## 48. Impegni trasformati in attività e Planner (ADR 0046)
+
+Con un account Google vero e un calendario modificabile dall'app. **Non ancora provato.**
+
+- [ ] Calendario: impegno di 30 minuti, Trasforma in attività: compare una sola volta, come attività; non è su Google Tasks.
+- [ ] Sposta l'attività a un altro giorno e ora: dopo il passaggio l'impegno si sposta su Google, senza doppioni.
+- [ ] Togli l'ora (o elimina l'attività): l'impegno sparisce da Google e l'attività torna su Tasks.
+- [ ] Impegno con invitati o di giornata intera: il pulsante non c'è.
+- [ ] Planner: un'attività di oggi senza ora ha un orario proposto e la scritta "Previsto per questo giorno"; una di domani non compare.
+- [ ] Planner: un impegno Google non si trascina; nel Calendario sì.
+
