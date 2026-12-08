@@ -9,18 +9,19 @@ import kotlinx.datetime.plus
 internal const val TASK_COPY_PREFIX = "task:"
 
 private const val MINUTES_PER_DAY = 24L * 60
+private const val QUICK_MINUTES = 5L
+private const val NORMAL_MINUTES = 15L
 private val droppedStates = setOf("CANCELLED", "ARCHIVED")
 
 /** Null when the task no longer belongs on Calendar (ADR 0046): its copy, if any, is removed. */
 internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider): CopySource? {
     val day = planned_date?.let(LocalDate::parse)
     val minute = planned_minute
-    val minutes = duration_minutes
-    val timed = size == "TIMED" && minutes != null && minutes > 0
-    val dropped = deleted_at != null || state in droppedStates
-    if (dropped || !timed) return null
+    if (deleted_at != null || state in droppedStates) return null
     if (day == null || minute == null) return null
-    val end = minute + requireNotNull(minutes)
+    val usual = if (size == "QUICK") QUICK_MINUTES else NORMAL_MINUTES
+    val minutes = duration_minutes?.takeIf { it > 0 } ?: usual
+    val end = minute + minutes
     return CopySource(
         id = id,
         title = title,

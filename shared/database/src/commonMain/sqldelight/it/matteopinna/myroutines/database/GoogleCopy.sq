@@ -41,7 +41,7 @@ SELECT e.*, c.calendar_id AS copy_calendar_id, c.content_hash AS copy_hash,
      JOIN project p ON p.id = pl.project_id AND p.deleted_at IS NULL
      WHERE pl.kind = 'CALENDAR_EVENT' AND pl.target_id = 'v1|internal|' || e.id AND pl.deleted_at IS NULL
      ORDER BY pl.updated_at DESC, pl.id LIMIT 1) AS calendar_project_category_id,
-    t.project_id AS task_project_id, t.category_id AS task_category_id, tp.category_id AS task_project_category_id
+    t.project_id AS task_project_id, t.planned_minute AS task_planned_minute, t.category_id AS task_category_id, tp.category_id AS task_project_category_id
 FROM calendar_event e
 LEFT JOIN google_copy c ON c.id = e.id AND c.deleted_at IS NULL
 LEFT JOIN task t ON t.id = e.task_id AND t.deleted_at IS NULL
@@ -73,7 +73,7 @@ LEFT JOIN google_copy c ON c.id = 'routine:' || r.id AND c.deleted_at IS NULL
 WHERE r.deleted_at IS NULL OR c.id IS NOT NULL
 GROUP BY r.id;
 
--- Tasks with a duration and a fixed day and time (ADR 0046), and any task whose live copy is left to remove.
+-- Tasks with a fixed day and time (ADR 0046), and any task whose live copy is left to remove.
 selectTaskCopyCandidates:
 SELECT t.id, t.title, t.notes, t.state, t.size, t.planned_date, t.planned_minute, t.deleted_at,
     coalesce(t.estimate_minutes, t.estimate_min_minutes) AS duration_minutes,
@@ -82,7 +82,7 @@ SELECT t.id, t.title, t.notes, t.state, t.size, t.planned_date, t.planned_minute
 FROM task t
 LEFT JOIN project p ON p.id = t.project_id AND p.deleted_at IS NULL
 LEFT JOIN google_copy c ON c.id = 'task:' || t.id AND c.deleted_at IS NULL
-WHERE (t.deleted_at IS NULL AND t.size = 'TIMED' AND t.planned_date IS NOT NULL AND t.planned_minute IS NOT NULL)
+WHERE (t.deleted_at IS NULL AND t.planned_date IS NOT NULL AND t.planned_minute IS NOT NULL)
     OR c.id IS NOT NULL;
 
 selectCopy:

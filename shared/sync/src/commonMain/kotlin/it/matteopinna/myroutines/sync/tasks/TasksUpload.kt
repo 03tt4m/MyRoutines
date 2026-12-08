@@ -23,7 +23,7 @@ internal class TasksUpload(
             return ownList?.takeIf { it in present }
         }
         database.taskQueries.selectForGoogleTasks().executeAsList().forEach { task ->
-            if (store.link(task.id) != null) return@forEach
+            if (store.link(task.id) != null || task.isOnCalendar(database)) return@forEach
             val unlisted = task.parent_id == null && task.project_id == null && task.category_id == null
             val place =
                 placeOf(task, bindings, present)
@@ -46,7 +46,7 @@ internal class TasksUpload(
             task.parent_id
                 ?: return chooseList(bindings, present, task.project_id, task.category_id)?.let { Place(it, null) }
         val parent = database.taskQueries.selectById(parentId).executeAsOneOrNull() ?: return null
-        if (parent.parent_id != null || parent.deleted_at != null || parent.isOnCalendar()) return null
+        if (parent.parent_id != null || parent.deleted_at != null || parent.isOnCalendar(database)) return null
         val link = store.link(parentId) ?: return null
         val usable = bindings.any { it.listId == link.list_id && it.enabled } && link.list_id in present
         return if (usable) Place(link.list_id, link.google_id) else null

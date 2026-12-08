@@ -20,6 +20,7 @@ internal class GoogleDownload(
     private val clock: Clock,
     private val importSync: GoogleEventImportSync,
     private val cache: GoogleEventCache,
+    private val taskCopies: TaskCopyDeletions?,
 ) {
     private val queries get() = database.googleCalendarQueries
 
@@ -35,6 +36,7 @@ internal class GoogleDownload(
         if (fresh) {
             try {
                 val page = api.events(calendar.google_id, token, null, null)
+                taskCopies?.apply(calendar.google_id, page.events)
                 return apply(calendar, page, full = false, windowEnd = windowEnd).also { fillSeriesRules(calendar) }
             } catch (_: SyncTokenExpired) {
                 // Fall through to a full download.

@@ -1,0 +1,2 @@
+- Giorno e ora di ogni attività pianificata compaiono su Google (Calendar se c'è l'ora e la copia è accesa, altrimenti Tasks); cancellare la copia da Google Calendar toglie l'attività dalla pianificazione.
+- Il Planner propone da solo soltanto le attività senza un giorno scelto da te.

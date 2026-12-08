@@ -616,3 +616,10 @@ Mai provato su Windows reale.
 - [ ] Attività con ora fissata: nel Calendario occupa il suo orario, il Planner non la sposta e non le mette sopra altro.
 - [ ] Google Tasks: attività con durata senza ora presente; fissando giorno e ora sparisce e compare nel calendario delle copie; togliendo l'ora torna.
 - [ ] Cambiare il giorno su Google Tasks sposta il giorno pianificato (o la scadenza, se non pianificata).
+
+## 47. Pianificazione su Google e Planner (ADR 0046)
+
+- [ ] Con la copia accesa, un'attività Rapida con giorno e ora compare nel calendario e, al passaggio successivo, lascia Google Tasks.
+- [ ] Con la copia spenta resta su Google Tasks con il giorno.
+- [ ] Cancellare la copia da Google Calendar: l'attività resta, senza giorno né ora, e torna su Tasks.
+- [ ] Il Planner non propone attività con un giorno scelto; propone quelle senza.
