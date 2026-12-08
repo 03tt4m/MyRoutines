@@ -26,7 +26,7 @@
     <string name="next_pomodoro">Break over. Pomodoro %1$d of %2$d starts whenever you like.</string>
     <string name="start_next_pomodoro">Start Pomodoro</string>
     <string name="end_series">End series</string>
-    <string name="timer_discarded">Timer discarded. It won\'t go in the log.</string>
+    <string name="timer_discarded">Timer discarded. It won't go in the log.</string>
     <string name="timer_saved">Saved to the log</string>
     <string name="conflict_title">A timer is already running</string>
     <string name="conflict_text">To start a new one I need to stop "%1$s". The time done goes in the log.</string>
@@ -58,7 +58,7 @@
     <string name="field_pause">Pause (minutes)</string>
     <string name="field_outcome">Outcome</string>
     <string name="field_notes">Notes</string>
-    <string name="field_reason">Why you\'re correcting it (optional)</string>
+    <string name="field_reason">Why you're correcting it (optional)</string>
     <string name="field_duration">Actual time: %1$s</string>
     <string name="error_end_before_start">The end must come after the start.</string>
     <string name="error_pause_too_long">The pause is longer than the session.</string>
@@ -75,7 +75,7 @@
     <string name="alert_work_done_text">%1$d minutes done. Start the break whenever you like.</string>
     <string name="alert_break_done">Break over</string>
     <string name="alert_break_done_text">The next Pomodoro starts whenever you want.</string>
-    <string name="alert_countdown_done">Time\'s up</string>
+    <string name="alert_countdown_done">Time's up</string>
     <string name="alert_countdown_done_text">The %1$d minutes are over.</string>
     <string name="channel_running">Running timer</string>
     <string name="channel_alerts">Timer alerts</string>
@@ -112,7 +112,7 @@
 
     <string name="focus_open">Focus</string>
     <string name="focus_exit">Exit Focus</string>
-    <string name="focus_notes_hint">Ideas, things to do later, where you\'ve got to</string>
+    <string name="focus_notes_hint">Ideas, things to do later, where you've got to</string>
 
     <string name="interruption_question">What interrupted you?</string>
     <string name="interruption_people">People</string>
@@ -127,15 +127,15 @@
 
     <string name="summary_title">How did it go?</string>
     <string name="summary_worked">You worked %1$s</string>
-    <string name="summary_hide">Don\'t ask me again</string>
+    <string name="summary_hide">Don't ask me again</string>
 
     <string name="forgotten_title">Forgotten timer?</string>
     <string name="forgotten_text">It started at %1$s, %2$s ago. If you left it on, choose when you actually stopped.</string>
     <string name="forgotten_pick_end">Choose when I finished</string>
-    <string name="forgotten_fine">It\'s fine as is</string>
-    <string name="error_forgotten_time">That time doesn\'t work: it must be between the last timer action and now.</string>
+    <string name="forgotten_fine">It's fine as is</string>
+    <string name="error_forgotten_time">That time doesn't work: it must be between the last timer action and now.</string>
     <string name="other_timer_title">Another timer is on</string>
-    <string name="other_timer_text">%1$s, started at %2$s while the devices couldn\'t see each other. I won\'t stop it myself: you choose.</string>
+    <string name="other_timer_text">%1$s, started at %2$s while the devices couldn't see each other. I won't stop it myself: you choose.</string>
     <string name="other_timer_stop_last">Stop it at the last action</string>
     <string name="other_timer_stop_now">Stop it now</string>
     <string name="other_timer_discard">Discard it</string>

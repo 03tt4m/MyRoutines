@@ -5,7 +5,7 @@
     <string name="today_goals">Goals to follow</string>
     <string name="goals_open">In progress</string>
     <string name="goals_closed">Closed</string>
-    <string name="goals_select_hint">Choose a goal to see how it\'s going.</string>
+    <string name="goals_select_hint">Choose a goal to see how it's going.</string>
 
     <string name="kind_time">Time</string>
     <string name="kind_frequency">Frequency</string>
@@ -73,7 +73,7 @@
     <string name="forecast_projected">By the end you get to</string>
     <string name="forecast_needed">Needed</string>
     <string name="forecast_expected">You get there around</string>
-    <string name="forecast_never">At the current pace you won\'t get there</string>
+    <string name="forecast_never">At the current pace you won't get there</string>
     <string name="forecast_days">%1$d days passed, %2$d left</string>
     <string name="forecast_days_open">%1$d days since the start</string>
     <string name="forecast_confidence">Confidence</string>
@@ -83,7 +83,7 @@
     <string name="forecast_inactive">The forecast restarts when the goal is active again.</string>
 
     <string name="reason_projection">At this pace you get to %1$s of %2$s.</string>
-    <string name="reason_pace_gap">You\'re at %1$s now, you need %2$s.</string>
+    <string name="reason_pace_gap">You're at %1$s now, you need %2$s.</string>
     <string name="reason_idle">No progress for %1$d days.</string>
     <string name="reason_hit_rate">Reached in %1$d of the last %2$d periods.</string>
     <string name="reason_overdue">The due date was %1$s.</string>
@@ -127,7 +127,7 @@
     <string name="link_remove">Unlink</string>
     <string name="link_removed">Link removed</string>
     <string name="links_empty">Nothing linked: progress only comes from what you add by hand.</string>
-    <string name="link_options_empty">There\'s nothing of this type to link.</string>
+    <string name="link_options_empty">There's nothing of this type to link.</string>
 
     <string name="entry_add">Add progress</string>
     <string name="entry_amount_minutes">Minutes</string>
@@ -169,7 +169,7 @@
 
     <string name="editor_title">Name</string>
     <string name="editor_kind">What you measure</string>
-    <string name="editor_kind_locked">Type and repeat don\'t change after creation, so the history stays comparable.</string>
+    <string name="editor_kind_locked">Type and repeat don't change after creation, so the history stays comparable.</string>
     <string name="editor_period">When</string>
     <string name="editor_unit">Unit (e.g. pages, km)</string>
     <string name="editor_start">Start</string>
@@ -187,7 +187,7 @@
     <string name="editor_error_title">Give the goal a name.</string>
     <string name="editor_error_target">Enter a goal greater than zero.</string>
     <string name="editor_error_levels">The minimum goes below the goal and the ideal above it.</string>
-    <string name="editor_error_dates">The due date can\'t come before the start.</string>
+    <string name="editor_error_dates">The due date can't come before the start.</string>
     <string name="editor_error_percent">Completion goes up to 100% at most.</string>
     <string name="editor_saved">Goal saved</string>
 
@@ -203,7 +203,7 @@
     <string name="kind_compound">Group of goals</string>
     <string name="kind_consistency_hint">Counts the days in a row you do something linked, or mark by hand. If you skip a day it starts again from zero.</string>
     <string name="kind_outcome_hint">A value you measure yourself, which can go up or down: weight, grade average, percentage. You log measurements and the app works out how much is left.</string>
-    <string name="kind_compound_hint">Groups other goals. It\'s reached when all of them are, or at least as many as you choose.</string>
+    <string name="kind_compound_hint">Groups other goals. It's reached when all of them are, or at least as many as you choose.</string>
     <string name="amount_goals">%1$s goals</string>
     <string name="amount_one_goal">1 goal</string>
     <string name="link_tag">Tag</string>
@@ -215,14 +215,14 @@
     <string name="reached_mark">(reached)</string>
     <string name="level_bonus">Bonus</string>
     <string name="level_maximum">Maximum</string>
-    <string name="over_maximum">You went over the maximum you didn\'t want to exceed.</string>
+    <string name="over_maximum">You went over the maximum you didn't want to exceed.</string>
     <string name="section_pace">Pace</string>
     <string name="section_levels">Levels</string>
-    <string name="pace_none">Without a due date there\'s no time to compare against.</string>
+    <string name="pace_none">Without a due date there's no time to compare against.</string>
     <string name="pace_elapsed">Time elapsed</string>
     <string name="pace_progress">Progress</string>
-    <string name="pace_ahead">You\'re ahead or level with the time.</string>
-    <string name="pace_behind">You\'re behind the time elapsed.</string>
+    <string name="pace_ahead">You're ahead or level with the time.</string>
+    <string name="pace_behind">You're behind the time elapsed.</string>
     <string name="entry_amount_measure">Measurement</string>
     <string name="entry_add_measure">Log a measurement</string>
     <string name="entry_measure_hint">Enter the measured value, not the difference.</string>
@@ -233,7 +233,7 @@
     <string name="editor_parent">Part of</string>
     <string name="editor_parent_none">None</string>
     <string name="editor_error_start">Enter your starting point, different from the goal.</string>
-    <string name="editor_error_parent">It can only go inside a group of goals that isn\'t itself inside another.</string>
+    <string name="editor_error_parent">It can only go inside a group of goals that isn't itself inside another.</string>
     <string name="outcome_range">From %1$s to %2$s</string>
     <string name="outcome_measured">last measurement %1$s</string>
     <string name="outcome_no_measure">no measurement yet</string>
@@ -244,7 +244,7 @@
     <string name="reason_streak_broken">The streak broke: the last good day was %1$d days ago.</string>
     <string name="action_customize">Customize view</string>
     <string name="dashboard_title">View sections</string>
-    <string name="dashboard_hint">They apply to all goals. Progress always stays on top; a section that doesn\'t suit a goal type doesn\'t show there.</string>
+    <string name="dashboard_hint">They apply to all goals. Progress always stays on top; a section that doesn't suit a goal type doesn't show there.</string>
     <string name="dashboard_preset_full">Full</string>
     <string name="dashboard_preset_essential">Essential</string>
     <string name="dashboard_not_here">Not for this goal</string>

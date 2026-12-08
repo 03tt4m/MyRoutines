@@ -237,11 +237,11 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="ledger_problem_outcome">esito sconosciuto</string>
     <string name="ledger_problem_details">quantità, qualità o energia non valide</string>
     <string name="settings_security">Sicurezza</string>
-    <string name="settings_group_security">Blocco dell\'app su questo dispositivo</string>
+    <string name="settings_group_security">Blocco dell'app su questo dispositivo</string>
     <string name="settings_security_keywords">blocco impronta volto windows hello pin password privacy</string>
     <string name="lock_setting">Blocca MyRoutines</string>
     <string name="lock_setting_hint">Per entrare serve il blocco del dispositivo: impronta, volto o codice sul telefono, Windows Hello sul PC. Gli avvisi non mostrano il contenuto a schermo bloccato.</string>
-    <string name="lock_delay">Blocca di nuovo se resti fuori dall\'app per</string>
+    <string name="lock_delay">Blocca di nuovo se resti fuori dall'app per</string>
     <string name="lock_delay_minutes">%1$d min</string>
     <string name="lock_title">MyRoutines è bloccata</string>
     <string name="lock_unlock">Sblocca</string>
@@ -272,7 +272,7 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="settings_language">Lingua</string>
     <string name="settings_language_keywords">lingua language idioma italiano english español</string>
     <string name="settings_language_system">Come il sistema</string>
-    <string name="settings_language_restart">La nuova lingua si vede dopo aver chiuso e riaperto MyRoutines (anche dall\'icona nel tray).</string>
+    <string name="settings_language_restart">La nuova lingua si vede dopo aver chiuso e riaperto MyRoutines (anche dall'icona nel tray).</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_group_privacy">I tuoi dati: dove sono, chi li vede, come toglierli</string>
     <string name="settings_privacy_keywords">privacy dati account permessi cancella conservazione esporta</string>
@@ -340,10 +340,10 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="settings_features">Funzioni</string>
     <string name="settings_group_features">Aree attive, punti e file delle impostazioni</string>
     <string name="settings_features_keywords">funzioni aree attiva disattiva punti livelli gamification configurazione esporta importa</string>
-    <string name="features_hint">Un\'area spenta sparisce dai menu; i dati restano.</string>
+    <string name="features_hint">Un'area spenta sparisce dai menu; i dati restano.</string>
     <string name="features_gamification">Punti e livelli</string>
     <string name="config_title">File delle impostazioni</string>
-    <string name="config_hint">Salva le impostazioni in un file, o caricale da un file. Il blocco dell\'app non è compreso.</string>
+    <string name="config_hint">Salva le impostazioni in un file, o caricale da un file. Il blocco dell'app non è compreso.</string>
     <string name="config_export">Esporta impostazioni</string>
     <string name="config_import">Importa impostazioni</string>
     <string name="config_unreadable">Il file non è una configurazione di MyRoutines.</string>

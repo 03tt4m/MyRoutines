@@ -656,3 +656,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Evento interno, evento Google, evento che si ripete, routine, progetto e obiettivo: stesse prove.
 - [ ] Elemento nuovo (anche dall'Inbox): Annulla non crea niente e la voce resta nell'Inbox.
 - [ ] A e W: con un modulo aperto cambia sezione e torna: il testo scritto c'è ancora.
+
+## 51. Ctrl+A, Zona pericolosa e apostrofi (2026-12-08)
+
+- [ ] W: apri Attività senza cliccare nell'elenco e premi Ctrl+A: tutte le attività sono selezionate.
+- [ ] W: in un campo di testo (anche con un'attività aperta di fianco) Ctrl+A seleziona il testo e non le attività.
+- [ ] W: in un'altra sezione Ctrl+A non seleziona attività nascoste.
+- [ ] Cestino e "Cancella e ricomincia" hanno la Zona pericolosa e chiedono ancora conferma.
+- [ ] Nei testi in italiano e inglese non compaiono barre davanti agli apostrofi.

@@ -30,6 +30,11 @@ class WindowKeys {
     var handler: ((KeyEvent) -> Boolean)? = null
 
     fun handle(event: KeyEvent): Boolean = handler?.invoke(event) == true
+
+    /** Keys the focused control did not use: shortcuts a text field must be able to keep. */
+    var unusedHandler: ((KeyEvent) -> Boolean)? = null
+
+    fun handleUnused(event: KeyEvent): Boolean = unusedHandler?.invoke(event) == true
 }
 
 /** Quick sync of the Windows toolbar: a request and the state to show. */

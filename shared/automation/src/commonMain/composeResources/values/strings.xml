@@ -12,7 +12,7 @@
     <string name="automation_ignore">Ignora</string>
     <string name="automation_recent">Ultime esecuzioni</string>
     <string name="automation_saved">Regola salvata</string>
-    <string name="automation_error">Manca qualcosa: il nome, almeno un\'azione completa o l\'orario.</string>
+    <string name="automation_error">Manca qualcosa: il nome, almeno un'azione completa o l'orario.</string>
     <string name="automation_name">Nome della regola</string>
     <string name="automation_when">Quando</string>
     <string name="automation_if">Solo se</string>
@@ -29,7 +29,7 @@
     <string name="automation_at">Alle %1$s</string>
     <string name="automation_summary">%1$s · %2$d azioni</string>
     <string name="trigger_at_time">A un orario</string>
-    <string name="trigger_task">Completo un\'attività</string>
+    <string name="trigger_task">Completo un'attività</string>
     <string name="trigger_routine">Completo una routine</string>
     <string name="trigger_timer">Finisce un timer</string>
     <string name="mode_all">Tutte vere</string>
@@ -41,14 +41,14 @@
     <string name="energy_medium">Media</string>
     <string name="energy_high">Molta</string>
     <string name="action_notify">Avvisami</string>
-    <string name="action_create_task">Crea un\'attività per oggi</string>
-    <string name="action_plan_task">Metti un\'attività nel piano di oggi</string>
+    <string name="action_create_task">Crea un'attività per oggi</string>
+    <string name="action_plan_task">Metti un'attività nel piano di oggi</string>
     <string name="action_start_routine">Avvia una routine</string>
     <string name="action_set_profile">Imposta il tipo di giornata</string>
     <string name="action_text_message">Messaggio</string>
     <string name="action_text_title">Titolo</string>
     <string name="action_important">Importante</string>
-    <string name="action_no_choices">Non c\'è niente da scegliere.</string>
+    <string name="action_no_choices">Non c'è niente da scegliere.</string>
     <string name="day_mon">Lun</string>
     <string name="day_tue">Mar</string>
     <string name="day_wed">Mer</string>

@@ -17,8 +17,8 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A2.3 | Blocco 2: controlli in tempo reale e durate in ore e minuti ovunque (33, 39) | [ ] |
 | A2.4 | Blocco 2: ora sulle scadenze, da verificare dove manca dopo il blocco 1 (30) | [ ] |
 | A2.5 | Blocco 2: campi su richiesta, tempo stimato e registrato accanto al nome, campi personalizzati per elemento (61, 65, 77) | [ ] |
-| A2.6 | Blocco 2: zona pericolosa per le cancellazioni definitive, apostrofi con la barra nei testi (114, 69) | [ ] |
-| A0.2 | Ctrl+A in Attività funziona solo se qualcosa nell'elenco ha il focus: decidere se deve valere sempre | [ ] |
+| A2.6 | Blocco 2: zona pericolosa per le cancellazioni definitive, apostrofi con la barra nei testi (114, 69) | [x] (2026-12-08, Claude, in locale in attesa del merge di PR 265) |
+| A0.2 | Ctrl+A in Attività funziona solo se qualcosa nell'elenco ha il focus: decidere se deve valere sempre | [x] (2026-12-08, Claude, scelta di Matteo: vale sempre nella schermata) |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [ ] |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.

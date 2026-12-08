@@ -5,7 +5,7 @@
     <string name="select_hint">Choose a routine to edit or start it.</string>
     <string name="routine_deleted">Routine deleted. The history stays.</string>
     <string name="already_running">This routine is already running.</string>
-    <string name="today_routines">Today\'s routines</string>
+    <string name="today_routines">Today's routines</string>
 
     <string name="start">Start</string>
     <string name="start_variant">Variant</string>
@@ -53,7 +53,7 @@
     <string name="editor_time_none">No time</string>
     <string name="editor_default_variant">Usual variant</string>
     <string name="editor_steps">Steps</string>
-    <string name="editor_steps_hint">Phases group the steps that follow them. For each step choose which variants it appears in and whether it\'s mandatory, recommended or optional. Changes apply to future runs, not to ones already done.</string>
+    <string name="editor_steps_hint">Phases group the steps that follow them. For each step choose which variants it appears in and whether it's mandatory, recommended or optional. Changes apply to future runs, not to ones already done.</string>
     <string name="editor_new_step">New step or phase</string>
     <string name="editor_notes">Notes</string>
     <string name="trigger_title">Triggers</string>
@@ -88,9 +88,9 @@
     <string name="step_optional">Optional</string>
     <string name="step_minutes_none">no estimate</string>
     <string name="delete_routine_title">Delete the routine?</string>
-    <string name="delete_routine_text">It won\'t be scheduled anymore. Past runs stay in the log.</string>
+    <string name="delete_routine_text">It won't be scheduled anymore. Past runs stay in the log.</string>
     <string name="error_title">Give the routine a name.</string>
-    <string name="error_step_title">There\'s a step without a name.</string>
+    <string name="error_step_title">There's a step without a name.</string>
     <string name="error_step_variants">Each step must be in at least one variant.</string>
 
     <string name="mode_guided">Guided</string>
@@ -105,7 +105,7 @@
     <string name="step_left">%1$s left</string>
     <string name="step_over">Planned %1$s: take the time you need</string>
     <string name="next_step">Then: %1$s</string>
-    <string name="all_done">You\'ve done all the steps.</string>
+    <string name="all_done">You've done all the steps.</string>
     <string name="run_new_step">Add a step just for this time</string>
     <string name="run_ended">This run is closed.</string>
     <string name="finish">Finish</string>
@@ -113,14 +113,14 @@
     <string name="finish_complete">All mandatory steps are done: the routine counts as completed.</string>
     <string name="abandon">Stop</string>
     <string name="abandon_title">Stop the routine?</string>
-    <string name="abandon_text">The time already spent goes in the log as interrupted. It doesn\'t count toward today\'s streak.</string>
+    <string name="abandon_text">The time already spent goes in the log as interrupted. It doesn't count toward today's streak.</string>
 
 
     <string name="step_mandatory">Mandatory</string>
     <string name="step_recommended">Recommended</string>
     <string name="duplicate">Duplicate</string>
     <string name="duplicate_suffix">(copy)</string>
-    <string name="routine_duplicated">Copy created: it\'s independent from the original.</string>
+    <string name="routine_duplicated">Copy created: it's independent from the original.</string>
     <string name="history">History</string>
     <string name="usual_minutes">usually %1$s</string>
 
@@ -134,7 +134,7 @@
     <string name="schedule_from">Starting %1$s</string>
     <string name="schedule_from_pick">Change date</string>
     <string name="schedule_exceptions">Exceptions</string>
-    <string name="schedule_exceptions_hint">Days the routine isn\'t scheduled, for example a vacation.</string>
+    <string name="schedule_exceptions_hint">Days the routine isn't scheduled, for example a vacation.</string>
     <string name="schedule_add_exception">Add a day</string>
     <string name="schedule_remove_exception">Remove %1$s from exceptions</string>
     <string name="schedule_every_n_weeks_text">%1$s, every %2$d weeks</string>
@@ -149,7 +149,7 @@
 
     <string name="streak_title">Streak</string>
     <string name="streak_grace">Skipped days allowed in a row</string>
-    <string name="streak_grace_hint">With 1, one missed scheduled day doesn\'t break the streak; two in a row do.</string>
+    <string name="streak_grace_hint">With 1, one missed scheduled day doesn't break the streak; two in a row do.</string>
     <string name="streak_weekly">Times per week</string>
     <string name="streak_weekly_none">No goal</string>
     <string name="streak_weekly_value">%1$d per week</string>
@@ -164,7 +164,7 @@
     <string name="run_save_template_text">The order, names and steps added or removed in this run become the template for next time. Added steps go into all variants; those of other variants stay as they are.</string>
     <string name="run_template_saved">Template updated.</string>
     <string name="run_remove_step">Remove step</string>
-    <string name="run_template_changed">This routine\'s template changed while it was running.</string>
+    <string name="run_template_changed">This routine's template changed while it was running.</string>
     <string name="run_template_apply">Update steps to do</string>
     <string name="run_template_keep">Keep as is</string>
     <string name="run_template_hint">Steps already done or skipped stay as they are.</string>
@@ -196,9 +196,9 @@
     <string name="step_condition_title">Needed when</string>
     <string name="step_condition_none">Add at least one condition: the step is required only when it holds.</string>
     <string name="step_not_needed">Not needed today</string>
-    <string name="error_condition">Check the conditions: a conditional step needs at least one and a routine can\'t wait for itself.</string>
+    <string name="error_condition">Check the conditions: a conditional step needs at least one and a routine can't wait for itself.</string>
     <string name="link_create">Create a linked copy</string>
-    <string name="link_create_hint">The copy follows this routine\'s steps and has its own name, time and schedule.</string>
+    <string name="link_create_hint">The copy follows this routine's steps and has its own name, time and schedule.</string>
     <string name="link_following">Linked copy of «%1$s»</string>
     <string name="link_source_gone">The routine it was copied from no longer exists.</string>
     <string name="link_mode_ask">Ask first</string>

@@ -64,3 +64,7 @@ internal fun desktopShortcut(
         }
     }
 }
+
+/** Ctrl+A, read only after the focused control: see [it.matteopinna.myroutines.app.windows.WindowKeys]. */
+internal fun isSelectAll(event: KeyEvent): Boolean =
+    event.type == KeyEventType.KeyDown && event.isCtrlPressed && !event.isAltPressed && event.key == Key.A

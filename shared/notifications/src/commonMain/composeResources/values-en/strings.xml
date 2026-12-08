@@ -15,7 +15,7 @@
     <string name="reminder_days_before">Days before</string>
     <string name="reminder_at">At %1$s</string>
     <string name="reminder_time">Reminder time</string>
-    <string name="reminder_no_date">no date, won\'t ring for now</string>
+    <string name="reminder_no_date">no date, won't ring for now</string>
     <string name="reminder_hint_task">Add a due date or a planned day to set a reminder.</string>
     <string name="reminder_hint_routine">Choose at least one day to get a reminder.</string>
     <string name="reminders_disabled">Reminders are turned off on this device: turn them back on in Settings.</string>
@@ -75,7 +75,7 @@
     <string name="channel_reminders_quiet">Silent reminders</string>
     <string name="settings_reminders_keywords">reminders notifications alerts quiet hours do not disturb snooze wake alarm</string>
     <string name="settings_group_reminders">Reminders, sounds and quiet hours.</string>
-    <string name="repeat_title">Repeat if I don\'t respond</string>
+    <string name="repeat_title">Repeat if I don't respond</string>
     <string name="repeat_never">No</string>
     <string name="repeat_every">Every %1$d min</string>
     <string name="repeat_every_hour">Every hour</string>
@@ -85,7 +85,7 @@
     <string name="hidden_notification">You have an alert. Unlock to read it.</string>
     <string name="system_title">System</string>
     <string name="battery_free">The battery does not restrict MyRoutines.</string>
-    <string name="battery_limited">Android may delay reminders and sync to save battery. In the list pick All apps, then MyRoutines and Don\'t optimize. On some phones Settings > Apps > MyRoutines > Battery matters too.</string>
+    <string name="battery_limited">Android may delay reminders and sync to save battery. In the list pick All apps, then MyRoutines and Don't optimize. On some phones Settings > Apps > MyRoutines > Battery matters too.</string>
     <string name="battery_open">Open battery settings</string>
     <string name="dnd_switch">Do Not Disturb while the timer runs</string>
     <string name="dnd_hint">During breaks everything goes back to normal.</string>

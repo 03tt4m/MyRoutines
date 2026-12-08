@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.desktop
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,6 +10,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.isTraySupported
@@ -103,9 +105,9 @@ fun main(args: Array<String>) {
             title = "MyRoutines",
             state = windowState,
             onPreviewKeyEvent = shortcuts.integration.keys::handle,
+            onKeyEvent = shortcuts.integration.keys::handleUnused,
         ) {
-            window.minimumSize = Dimension(MIN_WIDTH_PX, MIN_HEIGHT_PX)
-            LaunchedEffect(raiseTick) { if (raiseTick > 0) window.bringToFront() }
+            MainWindowSetup(raiseTick)
             App(
                 style = PlatformStyle.DESKTOP,
                 appInfo = appInfo,
@@ -118,6 +120,13 @@ fun main(args: Array<String>) {
 
         mini?.let { mode -> MiniWindow(mode, onClose = { mini = null }) }
     }
+}
+
+/** Minimum size of the window, and bringing it forward when asked. */
+@Composable
+private fun FrameWindowScope.MainWindowSetup(raiseTick: Int) {
+    window.minimumSize = Dimension(MIN_WIDTH_PX, MIN_HEIGHT_PX)
+    LaunchedEffect(raiseTick) { if (raiseTick > 0) window.bringToFront() }
 }
 
 /** Capture and timer go to the mini window when it is on; everything else brings the main window up. */

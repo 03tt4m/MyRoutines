@@ -34,6 +34,7 @@ import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.capture
 import it.matteopinna.myroutines.app.resources.search
 import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
+import it.matteopinna.myroutines.designsystem.component.LocalSelectAll
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
@@ -65,9 +66,14 @@ internal fun DesktopShell(
             onUndo = { snackbarHostState.currentSnackbarData?.performAction() != null },
         )
     }
-    DisposableEffect(integration) {
+    val selectAll = LocalSelectAll.current
+    DisposableEffect(integration, selectAll) {
         integration?.keys?.handler = { onKey(it) }
-        onDispose { integration?.keys?.handler = null }
+        integration?.keys?.unusedHandler = { isSelectAll(it) && selectAll.selectAll() }
+        onDispose {
+            integration?.keys?.handler = null
+            integration?.keys?.unusedHandler = null
+        }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxWidth < SIDEBAR_COMPACT_BELOW

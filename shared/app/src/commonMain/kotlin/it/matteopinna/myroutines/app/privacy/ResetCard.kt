@@ -26,7 +26,7 @@ import it.matteopinna.myroutines.app.resources.reset_hint
 import it.matteopinna.myroutines.app.resources.reset_running
 import it.matteopinna.myroutines.app.resources.reset_start
 import it.matteopinna.myroutines.app.resources.reset_title
-import it.matteopinna.myroutines.designsystem.component.SectionCard
+import it.matteopinna.myroutines.designsystem.component.DangerZone
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.sync.reset.ResetResult
 import org.jetbrains.compose.resources.stringResource
@@ -43,7 +43,7 @@ internal fun ResetCard() {
     val cloud = cloudChosen && sync.account != null
 
     SectionHeader(stringResource(Res.string.reset_title))
-    SectionCard {
+    DangerZone {
         Text(stringResource(Res.string.reset_hint), style = MaterialTheme.typography.bodySmall)
         Choice(stringResource(Res.string.reset_cloud), cloud, enabled = sync.account != null) { cloudChosen = it }
         Choice(stringResource(Res.string.reset_device), device, enabled = true) { device = it }

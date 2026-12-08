@@ -45,7 +45,7 @@
     <string name="batch_title_tier">Set plan «%2$s» for %1$d tasks?</string>
     <string name="batch_more_tasks">and %1$d more</string>
     <string name="batch_unchanged">%1$d others are already set and stay as they are.</string>
-    <string name="batch_nothing">They\'re all set already, nothing changes.</string>
+    <string name="batch_nothing">They're all set already, nothing changes.</string>
     <string name="batch_undo_hint">You can undo it afterwards with one tap.</string>
     <string name="batch_apply">Apply</string>
     <string name="batch_completed">Tasks completed: %1$d</string>
@@ -67,14 +67,14 @@
     <string name="editor_title">Title</string>
     <string name="editor_notes">Notes</string>
     <string name="editor_priority">Priority</string>
-    <string name="editor_context">Where it\'s done</string>
+    <string name="editor_context">Where it's done</string>
     <string name="editor_context_any">Anywhere</string>
     <string name="editor_energy">Energy needed</string>
     <string name="editor_energy_unset">Not sure</string>
     <string name="editor_energy_low">Low</string>
     <string name="editor_energy_medium">Medium</string>
     <string name="editor_energy_high">High</string>
-    <string name="editor_fit_hint">If you tell the Planner where you are and how you feel, fitting tasks move up and the ones you can\'t do move down.</string>
+    <string name="editor_fit_hint">If you tell the Planner where you are and how you feel, fitting tasks move up and the ones you can't do move down.</string>
     <string name="editor_tier">In the day plan</string>
     <string name="editor_tier_hint">If the day is too full, the Planner drops optional tasks first and leaves essential ones alone.</string>
     <string name="tier_essential">Essential</string>
@@ -131,7 +131,7 @@
     <string name="view_ready">Ready</string>
     <string name="view_waiting">Waiting</string>
     <string name="view_blocked">Blocked</string>
-    <string name="tasks_view_empty">There\'s nothing in this view. Try another view or remove the filter.</string>
+    <string name="tasks_view_empty">There's nothing in this view. Try another view or remove the filter.</string>
 
     <string name="editor_project">Project</string>
     <string name="editor_no_project">None</string>
@@ -159,10 +159,10 @@
     <string name="project_health_on_track">On track</string>
     <string name="project_health_at_risk">At risk</string>
     <string name="project_health_late">Overdue</string>
-    <string name="project_reason_past_due">The project\'s due date has passed and there are still open tasks.</string>
+    <string name="project_reason_past_due">The project's due date has passed and there are still open tasks.</string>
     <string name="project_reason_overdue">Overdue tasks: %1$d.</string>
     <string name="project_reason_after_deadline">Some tasks are due after the project.</string>
-    <string name="project_reason_behind">You\'ve done less than the elapsed time would suggest.</string>
+    <string name="project_reason_behind">You've done less than the elapsed time would suggest.</string>
     <string name="project_due_in">Due in %1$d days</string>
     <string name="project_due_tomorrow">Due tomorrow</string>
     <string name="project_due_today">Due today</string>
@@ -202,14 +202,14 @@
     <string name="label_name">Name</string>
     <string name="label_delete_text">Tap again to delete. Tasks stay, without this label.</string>
     <string name="repeat_title">Repeat</string>
-    <string name="repeat_none">Doesn\'t repeat</string>
+    <string name="repeat_none">Doesn't repeat</string>
     <string name="repeat_set">Set</string>
     <string name="repeat_edit">Edit</string>
     <string name="repeat_skip">Skip this one</string>
     <string name="repeat_stop">Stop repeating</string>
     <string name="repeat_skipped">Skipped: the next one is coming</string>
     <string name="repeat_stopped">The repeat has ended. Past occurrences stay.</string>
-    <string name="repeat_subtasks_hint">Subtasks don\'t repeat: set the repeat on the main task.</string>
+    <string name="repeat_subtasks_hint">Subtasks don't repeat: set the repeat on the main task.</string>
     <string name="repeat_dialog_title">Repeats</string>
     <string name="repeat_every">Every</string>
     <string name="repeat_unit_days">days</string>
@@ -252,7 +252,7 @@
     <string name="repeat_missed_hint">With "Gets skipped", when the new day arrives the one left behind closes by itself.</string>
     <string name="repeat_keep">Keep completed occurrences</string>
     <string name="repeat_keep_all">Always</string>
-    <string name="repeat_error">Check the interval and the end: the end can\'t come before the start.</string>
+    <string name="repeat_error">Check the interval and the end: the end can't come before the start.</string>
     <string name="repeat_summary_daily">Every day</string>
     <string name="repeat_summary_days">Every %1$d days</string>
     <string name="repeat_summary_weekly">Every week</string>
@@ -292,12 +292,12 @@
     <string name="deps_pick_title">This one first needs…</string>
     <string name="deps_pick_search">Search for a task</string>
     <string name="deps_pick_empty">No open task with this name.</string>
-    <string name="deps_cycle">Can\'t do that: that task already waits for this one, and neither could ever start.</string>
+    <string name="deps_cycle">Can't do that: that task already waits for this one, and neither could ever start.</string>
     <string name="deps_remove">Remove the dependency on %1$s</string>
     <string name="deps_kind_STRICT">Required</string>
     <string name="deps_kind_RECOMMENDED">Recommended</string>
     <string name="deps_kind_OPTIONAL">Optional</string>
-    <string name="deps_kind_hint">Required: the Planner waits until it\'s finished. Recommended: it reminds you. Optional: just a reminder here.</string>
+    <string name="deps_kind_hint">Required: the Planner waits until it's finished. Recommended: it reminds you. Optional: just a reminder here.</string>
     <string name="deps_use_groups">Turn into groups (AND/OR)</string>
     <string name="deps_tree_title">Grouped dependencies</string>
     <string name="deps_tree_clear">Simplify</string>
@@ -362,7 +362,7 @@
     <string name="task_move_under_title">Move under</string>
     <string name="task_move_under_search">Search for a task</string>
     <string name="task_move_under_empty">No tasks available.</string>
-    <string name="task_move_under_hint">Choose the parent task. There\'s still only one level of subtasks.</string>
+    <string name="task_move_under_hint">Choose the parent task. There's still only one level of subtasks.</string>
 
     <string name="parent_completion_title">Parent completion</string>
     <string name="parent_completion_ask_text">«%1$s» has open subtasks. Complete those too?</string>
@@ -389,9 +389,9 @@
     <string name="timeline_bar_day">%1$s, %2$s</string>
     <string name="saved_views_save">Save view</string>
     <string name="saved_view_title">Save this view</string>
-    <string name="saved_view_text">Keeps view, filters, grouping and layout. You\'ll find it on all your devices.</string>
+    <string name="saved_view_text">Keeps view, filters, grouping and layout. You'll find it on all your devices.</string>
     <string name="saved_view_name">Name</string>
-    <string name="saved_view_exists">There\'s already a view with this name: I\'ll update it.</string>
+    <string name="saved_view_exists">There's already a view with this name: I'll update it.</string>
     <string name="saved_view_confirm">Save</string>
     <string name="saved_view_saved">View «%1$s» saved</string>
     <string name="saved_view_deleted">View «%1$s» deleted</string>
@@ -453,7 +453,7 @@
     <string name="calendar_due">Due date</string>
     <string name="calendar_milestone">Milestone</string>
     <string name="calendar_day_count">%1$d planned</string>
-    <string name="log_empty">No time tracked on the project\'s tasks. Start the timer from a task to see it here.</string>
+    <string name="log_empty">No time tracked on the project's tasks. Start the timer from a task to see it here.</string>
     <string name="log_entry_on">%1$s · %2$s</string>
     <string name="log_shown_last">Last %1$d entries</string>
     <string name="docs_links">Documents and links</string>
@@ -463,7 +463,7 @@
     <string name="docs_link_title">Title</string>
     <string name="docs_link_url">Address</string>
     <string name="docs_link_url_hint">For example drive.google.com/…</string>
-    <string name="docs_error_url">This address doesn\'t look valid.</string>
+    <string name="docs_error_url">This address doesn't look valid.</string>
     <string name="docs_open">Open</string>
     <string name="docs_edit">Edit link</string>
     <string name="docs_remove">Remove link</string>
@@ -473,9 +473,9 @@
     <string name="docs_routines_empty">There are no routines to link.</string>
     <string name="docs_open_routines">Go to routines</string>
     <string name="docs_goals">Linked goals</string>
-    <string name="docs_goals_empty">No goal counts this project. Link it from a goal\'s page.</string>
+    <string name="docs_goals_empty">No goal counts this project. Link it from a goal's page.</string>
     <string name="docs_open_goals">Go to goals</string>
-    <string name="docs_open_error">Can\'t open the link.</string>
+    <string name="docs_open_error">Can't open the link.</string>
     <string name="analysis_time">Time per week</string>
     <string name="analysis_done">Tasks completed per week</string>
     <string name="analysis_week">Week of %1$s</string>
@@ -492,7 +492,7 @@
     <string name="field_edit">Edit field</string>
     <string name="field_name">Name</string>
     <string name="field_kind">Type</string>
-    <string name="field_kind_fixed">The type can\'t be changed after creation.</string>
+    <string name="field_kind_fixed">The type can't be changed after creation.</string>
     <string name="field_kind_text">Text</string>
     <string name="field_kind_number">Number</string>
     <string name="field_kind_boolean">Yes or no</string>
@@ -513,9 +513,9 @@
     <string name="link_target_goal">Goal</string>
     <string name="link_target_routine">Routine</string>
     <string name="field_error_name">Give the field a name, without braces.</string>
-    <string name="field_error_duplicate">There\'s already a field with this name.</string>
+    <string name="field_error_duplicate">There's already a field with this name.</string>
     <string name="field_error_options">Enter at least one choice.</string>
-    <string name="field_error_formula">The formula doesn\'t work: check the names in braces and the operators.</string>
+    <string name="field_error_formula">The formula doesn't work: check the names in braces and the operators.</string>
     <string name="field_delete_title">Delete field %1$s?</string>
     <string name="field_delete_text">Values already entered on tasks and projects disappear too.</string>
     <string name="field_move_up">Move up</string>
@@ -561,7 +561,7 @@
     <string name="template_delete_title">Delete template %1$s?</string>
     <string name="template_delete_text">Tasks and projects already created stay as they are.</string>
     <string name="template_error_name">Give the template a name.</string>
-    <string name="template_error">Couldn\'t use the template.</string>
+    <string name="template_error">Couldn't use the template.</string>
     <string name="template_save_task_hint">Copies priority, duration, context, checklist, open subtasks, repeat, reminders, tags and custom fields. Dates become days counted from when you use it.</string>
     <string name="template_save_project_hint">Copies goal, notes, milestones, documents, tags, custom fields and open tasks with their checklists. Dates count from the project start.</string>
     <plurals name="template_count_tasks"><item quantity="one">%1$d task</item><item quantity="other">%1$d tasks</item></plurals>
@@ -575,7 +575,7 @@
     <!-- Nested projects, project tags and history -->
     <string name="project_parent">Inside project</string>
     <string name="project_no_parent">None</string>
-    <string name="project_error_parent">A project can\'t sit inside itself or inside one of its subprojects.</string>
+    <string name="project_error_parent">A project can't sit inside itself or inside one of its subprojects.</string>
     <string name="project_subprojects">Subprojects</string>
     <string name="project_section_history">History</string>
     <string name="history_empty">Nothing in the history yet.</string>

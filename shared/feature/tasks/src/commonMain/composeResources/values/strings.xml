@@ -27,7 +27,7 @@
     <string name="inbox_kept">Tenuta negli appunti</string>
     <string name="inbox_tab_inbox">Da sistemare</string>
     <string name="inbox_tab_notes">Appunti</string>
-    <string name="notes_empty">Nessun appunto. Dall\'Inbox, Tieni come mette qui idee, note, link e riferimenti.</string>
+    <string name="notes_empty">Nessun appunto. Dall'Inbox, Tieni come mette qui idee, note, link e riferimenti.</string>
     <string name="notes_all">Tutti</string>
     <string name="notes_open">Apri</string>
     <string name="notes_edit_title">Titolo</string>
@@ -148,7 +148,7 @@
     <string name="editor_remaining_written">Rimanente scritto a mano (minuti)</string>
     <string name="editor_remaining_hint">Vuoto: stima meno tempo registrato. Un valore scritto cala con il tempo registrato da quel momento.</string>
     <string name="editor_preferred_date">Giorno preferito</string>
-    <string name="editor_start_after_due">L\'inizio è dopo la scadenza: finché resta così le due date non vengono salvate.</string>
+    <string name="editor_start_after_due">L'inizio è dopo la scadenza: finché resta così le due date non vengono salvate.</string>
     <string name="editor_opportunistic">Opportunistica</string>
     <string name="editor_opportunistic_hint">Da fare solo se avanza tempo.</string>
     <string name="editor_difficulty">Difficoltà</string>
@@ -420,11 +420,11 @@
     <string name="tasks_rescheduled">Date spostate</string>
     <string name="tasks_parent_changed">Attività spostata</string>
     <string name="task_make_independent">Rendi attività indipendente</string>
-    <string name="task_move_under">Sposta sotto un\'altra attività</string>
+    <string name="task_move_under">Sposta sotto un'altra attività</string>
     <string name="task_move_under_title">Sposta sotto</string>
-    <string name="task_move_under_search">Cerca un\'attività</string>
+    <string name="task_move_under_search">Cerca un'attività</string>
     <string name="task_move_under_empty">Nessuna attività disponibile.</string>
-    <string name="task_move_under_hint">Scegli l\'attività che fa da padre. Restano un solo livello di sottoattività.</string>
+    <string name="task_move_under_hint">Scegli l'attività che fa da padre. Restano un solo livello di sottoattività.</string>
 
     <string name="parent_completion_title">Completamento del padre</string>
     <string name="parent_completion_ask_text">«%1$s» ha sottoattività aperte. Completo anche quelle?</string>
@@ -711,7 +711,7 @@
     <string name="duplicate_done">Copia creata</string>
     <string name="duplicate_task_hint">Nasce una nuova attività da fare. La prima data cade nel giorno scelto e le altre si spostano di conseguenza.</string>
     <string name="parent_completion_general">Come nelle impostazioni</string>
-    <string name="parent_completion_project">Quando completi un\'attività con sotto-attività, in questo progetto</string>
+    <string name="parent_completion_project">Quando completi un'attività con sotto-attività, in questo progetto</string>
     <string name="travel_car">Auto</string>
     <string name="travel_bike">Bici</string>
     <string name="travel_foot">A piedi</string>

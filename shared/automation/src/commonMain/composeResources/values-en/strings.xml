@@ -12,7 +12,7 @@
     <string name="automation_ignore">Ignore</string>
     <string name="automation_recent">Latest runs</string>
     <string name="automation_saved">Rule saved</string>
-    <string name="automation_error">Something\'s missing: the name, at least one complete action or the time.</string>
+    <string name="automation_error">Something's missing: the name, at least one complete action or the time.</string>
     <string name="automation_name">Rule name</string>
     <string name="automation_when">When</string>
     <string name="automation_if">Only if</string>
@@ -42,13 +42,13 @@
     <string name="energy_high">High</string>
     <string name="action_notify">Notify me</string>
     <string name="action_create_task">Create a task for today</string>
-    <string name="action_plan_task">Add a task to today\'s plan</string>
+    <string name="action_plan_task">Add a task to today's plan</string>
     <string name="action_start_routine">Start a routine</string>
     <string name="action_set_profile">Set the day type</string>
     <string name="action_text_message">Message</string>
     <string name="action_text_title">Title</string>
     <string name="action_important">Important</string>
-    <string name="action_no_choices">There\'s nothing to choose.</string>
+    <string name="action_no_choices">There's nothing to choose.</string>
     <string name="day_mon">Mon</string>
     <string name="day_tue">Tue</string>
     <string name="day_wed">Wed</string>
