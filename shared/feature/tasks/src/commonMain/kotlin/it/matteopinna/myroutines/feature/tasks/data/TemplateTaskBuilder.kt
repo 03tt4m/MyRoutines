@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.domain.DIFFICULTY_RANGE
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.domain.TaskSize
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateDates
 import it.matteopinna.myroutines.feature.tasks.domain.Tier
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
@@ -88,6 +89,7 @@ internal class TemplateTaskBuilder(
             opportunistic = blueprint.opportunistic,
             difficulty = blueprint.difficulty?.takeIf { it in DIFFICULTY_RANGE },
             earliestDate = TemplateDates.dateAt(blueprint.earliestOffset, anchor),
+            size = TaskSize.fromStorage(blueprint.size),
         )
 
     private fun startSeries(blueprint: TaskBlueprint, taskId: String, anchor: LocalDate): List<CreatedOccurrence> {

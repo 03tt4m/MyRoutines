@@ -23,6 +23,10 @@ internal class GoogleTasksApi(
             json.text("id")?.let { RemoteTaskList(it, json.text("title").orEmpty()) }
         }
 
+    /** The id of the account's own list ("My tasks"); null when Google does not say. */
+    suspend fun defaultListId(): String? =
+        (calls.callIfPresent(HttpMethod.Get, "$BASE/users/@me/lists/@default") as? JsonObject)?.text("id")
+
     /** Every task changed since [updatedMin] (all of them when null), completed and deleted ones included. */
     suspend fun tasks(listId: String, updatedMin: String?): List<RemoteTask> {
         val since = updatedMin?.let { "&updatedMin=${it.encodeURLParameter()}" }.orEmpty()

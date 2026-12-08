@@ -39,7 +39,15 @@ data class TaskDetails(
     val earliestDate: LocalDate? = null,
     /** The time left written by hand; null follows estimate and ledger. */
     val remainingMinutes: Int? = null,
+    /** The size the user chose; see [keptSize] for the one that is stored. */
+    val size: TaskSize = TaskSize.NORMAL,
+    /** Kept only with [plannedDate]. */
+    val plannedMinute: Int? = null,
+    /** Kept only with [dueDate]. */
+    val dueMinute: Int? = null,
 ) {
+    val keptSize: TaskSize get() = TaskSize.of(size, estimateMinutes ?: estimateMinMinutes)
+
     val earliestAfterDue: Boolean get() = earliestDate != null && dueDate != null && earliestDate > dueDate
 
     /** Planned for a day the task cannot be done yet: allowed, but worth a warning. */
@@ -53,6 +61,35 @@ data class TaskDetails(
 }
 
 val DIFFICULTY_RANGE = 1..5
+
+/**
+ * The details after the user picked [chosen] in the editor: a duration starts at [DEFAULT_TIMED_MINUTES], and
+ * choosing a smaller size drops a long one.
+ */
+fun TaskDetails.withSize(chosen: TaskSize): TaskDetails {
+    val minutes = estimateMinutes ?: estimateMinMinutes
+    val long = minutes != null && minutes >= TaskSize.TIMED_FROM_MINUTES
+    return when {
+        chosen == TaskSize.TIMED && !long -> {
+            copy(
+                size = chosen,
+                estimateMinutes = DEFAULT_TIMED_MINUTES,
+                estimateMinMinutes = null,
+                estimateMaxMinutes = null,
+            )
+        }
+
+        chosen != TaskSize.TIMED && long -> {
+            copy(size = chosen, estimateMinutes = null, estimateMinMinutes = null, estimateMaxMinutes = null)
+        }
+
+        else -> {
+            copy(size = chosen)
+        }
+    }
+}
+
+const val DEFAULT_TIMED_MINUTES = 30
 
 /** The estimate as a range, starting from the fixed one: the two forms never hold values together. */
 fun TaskDetails.asRangeEstimate(): TaskDetails =
@@ -125,4 +162,7 @@ fun Task.details() =
         difficulty,
         earliestDate,
         timeLeft.writtenMinutes,
+        size,
+        plannedMinute,
+        dueMinute,
     )

@@ -33,9 +33,5 @@ internal class CopyLinks(
     private fun recordCopy(id: String) = outbox.recordGoogleCopy(queries.selectCopy(id).executeAsOne())
 
     private fun googleIdForCopy(id: String): String =
-        if (id.startsWith(ROUTINE_COPY_PREFIX)) {
-            EventCopies.googleId(id.removePrefix(ROUTINE_COPY_PREFIX))
-        } else {
-            EventCopies.googleId(id)
-        }
+        EventCopies.googleId(id.removePrefix(ROUTINE_COPY_PREFIX).removePrefix(TASK_COPY_PREFIX))
 }

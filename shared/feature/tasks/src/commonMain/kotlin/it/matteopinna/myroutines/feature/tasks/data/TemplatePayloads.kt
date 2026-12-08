@@ -74,6 +74,8 @@ internal data class TaskBlueprint(
     val earliestOffset: Int? = null,
     /** What the task asks before it counts as done (ADR 0043). */
     val completionRule: String = "",
+    /** ADR 0046; empty in templates saved before it. */
+    val size: String = "",
 )
 
 @Serializable

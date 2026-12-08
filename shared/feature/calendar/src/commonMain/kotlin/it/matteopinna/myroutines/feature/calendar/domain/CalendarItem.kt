@@ -42,7 +42,16 @@ enum class ItemType(
 
 /** Commitments that take time away from a plan. Deadlines and actual activity do not. */
 val PLAN_BUSY_TYPES =
-    setOf(ItemType.EVENT, ItemType.BLOCK, ItemType.BUFFER, ItemType.TRAVEL, ItemType.ROUTINE, ItemType.GOOGLE)
+    setOf(
+        ItemType.EVENT,
+        ItemType.BLOCK,
+        ItemType.BUFFER,
+        ItemType.TRAVEL,
+        ItemType.ROUTINE,
+        ItemType.GOOGLE,
+        // Only the ones with a fixed time: the others are all day.
+        ItemType.PLANNED_TASK,
+    )
 
 /** What a calendar item opens. */
 sealed interface ItemRef {

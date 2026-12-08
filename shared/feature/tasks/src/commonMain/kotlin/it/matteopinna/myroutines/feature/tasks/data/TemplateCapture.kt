@@ -79,6 +79,7 @@ internal class TemplateCapture(
             title = row.title,
             notes = row.notes,
             completionRule = row.completion_rule,
+            size = row.size,
             priority = row.priority.toInt(),
             asap = row.asap != 0L,
             tier = row.tier,
