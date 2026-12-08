@@ -16,6 +16,7 @@ enum class SettingsSection {
     TIMER_SOUND,
     WINDOWS,
     SHORTCUTS,
+    PERMISSIONS,
     SECURITY,
     PRIVACY,
     LABELS,
