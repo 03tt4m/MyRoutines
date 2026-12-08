@@ -88,6 +88,7 @@
 
     <string name="toast_capture_saved">Saved to Inbox</string>
     <string name="toast_focus_started">Focus started</string>
+    <string name="toast_timer_toggled">Timer updated</string>
     <string name="toast_timer_busy">A timer is already running</string>
     <string name="toast_failed">Couldn\'t save</string>
     <string name="toast_share_empty">Nothing to save</string>

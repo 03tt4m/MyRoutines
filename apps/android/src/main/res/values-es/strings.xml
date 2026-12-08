@@ -88,6 +88,7 @@
 
     <string name="toast_capture_saved">Guardado en la Bandeja de entrada</string>
     <string name="toast_focus_started">Focus iniciado</string>
+    <string name="toast_timer_toggled">Temporizador actualizado</string>
     <string name="toast_timer_busy">Ya hay un temporizador activo</string>
     <string name="toast_failed">No he podido guardar</string>
     <string name="toast_share_empty">Nada que guardar</string>
