@@ -135,6 +135,8 @@ object SyncPayloads {
                 updatedAt = row.updated_at,
                 deletedAt = row.deleted_at,
                 version = row.version,
+                parentId = row.parent_id,
+                section = row.section,
             ),
         )
 

@@ -1,5 +1,8 @@
 package it.matteopinna.myroutines.feature.projects.presentation
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
@@ -13,6 +16,7 @@ import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEntry
+import it.matteopinna.myroutines.feature.projects.domain.ProjectFamily
 import it.matteopinna.myroutines.feature.projects.domain.ProjectHistoryItem
 import it.matteopinna.myroutines.feature.projects.domain.ProjectLink
 import it.matteopinna.myroutines.feature.projects.domain.ProjectOverview
@@ -121,6 +125,12 @@ class ProjectEditorViewModel(
 
     /** Projects directly inside this one. */
     val subprojects: StateFlow<List<Project>> = streams.subprojects
+
+    /** The project with its sub-projects; null when it has none. */
+    val family: StateFlow<ProjectFamily?> = streams.family
+
+    /** "Non ora" on the closing proposal, until the page is left. */
+    internal var closingDismissed by mutableStateOf(false)
 
     /** The last weeks of Ledger time and completed tasks, oldest first. */
     val weeks: StateFlow<List<ProjectWeek>> = streams.weeks

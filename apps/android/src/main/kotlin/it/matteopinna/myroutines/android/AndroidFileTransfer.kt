@@ -1,9 +1,12 @@
 package it.matteopinna.myroutines.android
 
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import it.matteopinna.myroutines.app.platform.FileTransfer
+import it.matteopinna.myroutines.app.platform.MAX_PICKED_BYTES
+import it.matteopinna.myroutines.app.platform.PickedFile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -41,10 +44,40 @@ internal class AndroidFileTransfer(
 
     override suspend fun openAudio(): ByteArray? = pick(arrayOf("audio/*"))
 
-    private suspend fun pick(types: Array<String>): ByteArray? {
+    override suspend fun openDocument(): PickedFile? {
+        val uri = choose(arrayOf("*/*")) ?: return null
+        return withContext(Dispatchers.IO) { read(uri) }
+    }
+
+    private fun read(uri: Uri): PickedFile {
+        var name = uri.lastPathSegment.orEmpty()
+        var size = 0L
+        activity.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let {
+                    name = cursor.getString(it) ?: name
+                }
+                cursor.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 }?.let { size = cursor.getLong(it) }
+            }
+        }
+        val type = activity.contentResolver.getType(uri) ?: "application/octet-stream"
+        val content =
+            if (size > MAX_PICKED_BYTES) {
+                null
+            } else {
+                activity.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Cannot open $uri")
+            }
+        return PickedFile(name, type, content)
+    }
+
+    private suspend fun choose(types: Array<String>): Uri? {
         val result = CompletableDeferred<Uri?>().also { pendingOpen = it }
         opener.launch(types)
-        val uri = result.await() ?: return null
+        return result.await()
+    }
+
+    private suspend fun pick(types: Array<String>): ByteArray? {
+        val uri = choose(types) ?: return null
         return withContext(Dispatchers.IO) { activity.contentResolver.openInputStream(uri)?.use { it.readBytes() } }
     }
 }

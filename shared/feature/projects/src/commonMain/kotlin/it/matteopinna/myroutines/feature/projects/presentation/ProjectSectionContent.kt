@@ -61,7 +61,12 @@ internal fun ProjectSectionContent(
         }
 
         ProjectSection.DOCS -> {
-            ProjectDocsSection(viewModel, links)
+            ProjectDocsSection(project, viewModel, links)
+        }
+
+        ProjectSection.GOALS -> {
+            val goals by viewModel.goals.collectAsStateWithLifecycle()
+            ProjectGoals(goals, links.onOpenGoals)
         }
 
         ProjectSection.ANALYSIS -> {

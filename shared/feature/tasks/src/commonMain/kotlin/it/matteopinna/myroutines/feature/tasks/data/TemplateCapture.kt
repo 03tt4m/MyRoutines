@@ -1,7 +1,10 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
+import it.matteopinna.myroutines.core.checklist.ChecklistPlace
+import it.matteopinna.myroutines.core.checklist.ChecklistTree
 import it.matteopinna.myroutines.core.error.map
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.database.Checklist_item
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateDates
@@ -106,11 +109,8 @@ internal class TemplateCapture(
             dueOffset = TemplateDates.offset(row.due_date?.let(LocalDate::parse), anchor),
             hardDeadline = row.hard_deadline != 0L,
             plannedOffset = TemplateDates.offset(row.planned_date?.let(LocalDate::parse), anchor),
-            checklist =
-                database.checklistItemQueries
-                    .selectForTask(row.id)
-                    .executeAsList()
-                    .map { it.title },
+            checklist = checklistOf(row.id).map { it.title },
+            checklistLayout = layoutOf(checklistOf(row.id)),
             subtasks =
                 database.taskQueries
                     .selectChildren(row.id)
@@ -125,4 +125,17 @@ internal class TemplateCapture(
     }
 
     private fun isOpen(row: TaskRow): Boolean = TaskState.fromStorage(row.state).isOpen
+
+    /** In the order they are shown, so a parent is always listed before its entries. */
+    private fun checklistOf(taskId: String): List<Checklist_item> {
+        val items = database.checklistItemQueries.selectForTask(taskId).executeAsList()
+        val byId = items.associateBy { it.id }
+        val tree = ChecklistTree(items.map { ChecklistPlace(it.id, it.parent_id, it.section) })
+        return tree.rows.map { byId.getValue(it.place.id) }
+    }
+
+    private fun layoutOf(items: List<Checklist_item>): List<ChecklistLayout> {
+        val titles = items.associate { it.id to it.title }
+        return items.map { ChecklistLayout(it.title, it.parent_id?.let(titles::get), it.section) }
+    }
 }

@@ -11,5 +11,6 @@ internal class DocsActions(
     val onRemove: (ProjectLink) -> Unit,
     val onOpenFailed: () -> Unit,
     val onOpenRoutines: () -> Unit,
-    val onOpenGoals: () -> Unit,
+    val uploading: Boolean,
+    val onAttachFile: () -> Unit,
 )

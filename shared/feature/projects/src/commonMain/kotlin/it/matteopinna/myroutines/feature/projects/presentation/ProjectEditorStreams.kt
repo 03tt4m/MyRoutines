@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEntry
+import it.matteopinna.myroutines.feature.projects.domain.ProjectFamily
 import it.matteopinna.myroutines.feature.projects.domain.ProjectHistoryItem
 import it.matteopinna.myroutines.feature.projects.domain.ProjectLink
 import it.matteopinna.myroutines.feature.projects.domain.ProjectOverview
@@ -15,7 +16,9 @@ import it.matteopinna.myroutines.feature.projects.domain.ProjectTime
 import it.matteopinna.myroutines.feature.projects.domain.ProjectWeek
 import it.matteopinna.myroutines.feature.projects.domain.RoutineChoice
 import it.matteopinna.myroutines.feature.projects.domain.analysisStart
+import it.matteopinna.myroutines.feature.projects.domain.descendantsOf
 import it.matteopinna.myroutines.feature.projects.domain.parentCandidates
+import it.matteopinna.myroutines.feature.projects.domain.projectFamily
 import it.matteopinna.myroutines.feature.projects.domain.projectOverview
 import it.matteopinna.myroutines.feature.projects.domain.projectWeeks
 import it.matteopinna.myroutines.feature.tasks.domain.Label
@@ -25,10 +28,12 @@ import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -117,6 +122,22 @@ internal class ProjectEditorStreams(
     /** Projects directly inside this one. */
     val subprojects: StateFlow<List<Project>> =
         live(emptyList()) { allProjects.map { all -> all.filter { it.parentId == projectId } } }
+
+    /** The project with its sub-projects; null when it has none. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val family: StateFlow<ProjectFamily?> =
+        live(null) {
+            allProjects.flatMapLatest { all ->
+                val inside = descendantsOf(projectId, all)
+                val own = all.firstOrNull { it.id == projectId }
+                if (own == null || inside.isEmpty()) {
+                    flowOf(null)
+                } else {
+                    val members = listOf(own) + all.filter { it.id in inside }
+                    combine(members.map { projects.observeTasks(it.id) }) { projectFamily(members, it.toList()) }
+                }
+            }
+        }
 
     /** The last weeks of Ledger time and completed tasks, oldest first. */
     val weeks: StateFlow<List<ProjectWeek>> =

@@ -104,6 +104,8 @@ data class ChecklistItem(
     val taskId: String,
     val title: String,
     val done: Boolean,
+    val parentId: String? = null,
+    val section: String = "",
 )
 
 enum class InboxSource(

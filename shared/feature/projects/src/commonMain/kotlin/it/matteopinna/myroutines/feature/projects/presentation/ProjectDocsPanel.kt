@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -14,42 +13,34 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectLink
 import it.matteopinna.myroutines.feature.projects.domain.RoutineChoice
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.docs_add_link
 import it.matteopinna.myroutines.feature.projects.resources.docs_add_routine
 import it.matteopinna.myroutines.feature.projects.resources.docs_empty
-import it.matteopinna.myroutines.feature.projects.resources.docs_goals
-import it.matteopinna.myroutines.feature.projects.resources.docs_goals_empty
 import it.matteopinna.myroutines.feature.projects.resources.docs_links
-import it.matteopinna.myroutines.feature.projects.resources.docs_open_goals
 import it.matteopinna.myroutines.feature.projects.resources.docs_routines_empty
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import org.jetbrains.compose.resources.stringResource
 
-/** Pages, Drive files and folders, routines, and the goals that count the project (spec §3 Notes/files). */
+/** Pages, Drive files and folders, and routines of the project (spec §3 Notes/files). */
 @Composable
 internal fun ProjectDocsPanel(
     links: List<ProjectLink>,
     routines: List<RoutineChoice>,
-    goals: List<LinkedGoal>,
     actions: DocsActions,
 ) {
     var adding by remember { mutableStateOf(false) }
@@ -59,6 +50,7 @@ internal fun ProjectDocsPanel(
 
     SectionHeader(stringResource(Res.string.docs_links))
     AddLinkButtons(links, routines, onAddLink = { adding = true }, onLinkRoutine = actions.onLinkRoutine)
+    AttachFileButton(actions.uploading, actions.onAttachFile)
     val documentLinks = links.filter { it.kind != ProjectLinkKind.CALENDAR_EVENT }
     if (documentLinks.isEmpty()) EmptyState(stringResource(Res.string.docs_empty))
     documentLinks.forEach { link ->
@@ -75,8 +67,6 @@ internal fun ProjectDocsPanel(
             onRemove = { actions.onRemove(link) },
         )
     }
-
-    ProjectGoals(goals, actions.onOpenGoals)
 
     if (adding) {
         LinkDialog(title = "", address = "", onDismiss = { adding = false }) { title, address ->
@@ -137,26 +127,4 @@ private fun AddLinkButtons(
             }
         }
     }
-}
-
-@Composable
-private fun ProjectGoals(goals: List<LinkedGoal>, onOpenGoals: () -> Unit) {
-    SectionHeader(stringResource(Res.string.docs_goals))
-    if (goals.isEmpty()) {
-        Text(
-            stringResource(Res.string.docs_goals_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-    goals.forEach { goal ->
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
-        ) {
-            Icon(ProjectIcons.Flag, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(goal.title, style = MaterialTheme.typography.bodyLarge)
-        }
-    }
-    TextButton(onClick = onOpenGoals) { Text(stringResource(Res.string.docs_open_goals)) }
 }

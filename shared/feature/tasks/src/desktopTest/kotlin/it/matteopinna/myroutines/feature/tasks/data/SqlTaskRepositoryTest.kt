@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
+import it.matteopinna.myroutines.core.checklist.ChecklistPlace
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
@@ -139,13 +140,44 @@ class SqlTaskRepositoryTest : SqlTaskRepositoryFixture() {
         }
 
     @Test
+    fun tickingAParentTicksItsStepsAndResetClearsThem() =
+        runTest {
+            val id = (tasks.create(TaskDetails(title = "Valigia")) as Outcome.Success<String>).value
+            tasks.addChecklistItem(id, "Bagno", section = "Da prendere")
+            val parent = tasks.observeChecklist(id).first().single()
+            tasks.addChecklistItem(id, "Spazzolino", parent.id, parent.section)
+            val child = tasks.observeChecklist(id).first().first { it.id != parent.id }
+
+            tasks.setChecklistItemDone(child.id, true)
+            assertEquals(listOf(false, true), tasks.observeChecklist(id).first().map { it.done })
+            tasks.setChecklistItemDone(parent.id, true)
+            assertEquals(listOf(true, true), tasks.observeChecklist(id).first().map { it.done })
+            tasks.setChecklistItemDone(parent.id, false)
+            assertEquals(listOf(false, true), tasks.observeChecklist(id).first().map { it.done })
+
+            tasks.resetChecklist(id)
+            tasks.resetChecklist(id)
+            assertEquals(listOf(false, false), tasks.observeChecklist(id).first().map { it.done })
+
+            tasks.deleteChecklistItem(parent.id)
+            assertEquals(
+                null,
+                tasks
+                    .observeChecklist(id)
+                    .first()
+                    .single()
+                    .parentId,
+            )
+        }
+
+    @Test
     fun reorderChecklistPersistsOrder() =
         runTest {
             val id = (tasks.create(TaskDetails(title = "Spesa")) as Outcome.Success<String>).value
             tasks.addChecklistItem(id, "Pane")
             tasks.addChecklistItem(id, "Latte")
             val items = tasks.observeChecklist(id).first()
-            tasks.reorderChecklist(id, items.reversed().map { it.id })
+            tasks.arrangeChecklist(id, items.reversed().map { ChecklistPlace(it.id, null, "") })
             assertEquals(listOf("Latte", "Pane"), tasks.observeChecklist(id).first().map { it.title })
         }
 

@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
+import it.matteopinna.myroutines.core.checklist.ChecklistPlace
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
@@ -133,7 +134,12 @@ class SqlTaskRepository(
 
     override suspend fun restore(id: String): Outcome<Unit> = lifecycle.setDeleted(id, deleted = false)
 
-    override suspend fun addChecklistItem(taskId: String, title: String): Outcome<Unit> = checklist.add(taskId, title)
+    override suspend fun addChecklistItem(
+        taskId: String,
+        title: String,
+        parentId: String?,
+        section: String,
+    ): Outcome<Unit> = checklist.add(taskId, title, parentId, section)
 
     override suspend fun setChecklistItemDone(itemId: String, done: Boolean): Outcome<Unit> =
         checklist.setDone(itemId, done)
@@ -143,8 +149,10 @@ class SqlTaskRepository(
 
     override suspend fun deleteChecklistItem(itemId: String): Outcome<Unit> = checklist.delete(itemId)
 
-    override suspend fun reorderChecklist(taskId: String, orderedIds: List<String>): Outcome<Unit> =
-        checklist.reorder(taskId, orderedIds)
+    override suspend fun arrangeChecklist(taskId: String, places: List<ChecklistPlace>): Outcome<Unit> =
+        checklist.arrange(taskId, places)
+
+    override suspend fun resetChecklist(taskId: String): Outcome<Unit> = checklist.reset(taskId)
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
 

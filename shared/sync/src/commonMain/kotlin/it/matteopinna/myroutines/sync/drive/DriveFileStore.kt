@@ -36,17 +36,34 @@ internal class DriveFileStore(
     override suspend fun connected(): Boolean = tokens.available && isConnected()
 
     override suspend fun upload(name: String, mimeType: String, content: ByteArray): String =
+        uploadIn(FOLDER_KEY, FOLDER_NAME, name, mimeType, content)
+
+    override suspend fun uploadToProject(
+        projectId: String,
+        projectName: String,
+        name: String,
+        mimeType: String,
+        content: ByteArray,
+    ): String = uploadIn("$PROJECT_KEY$projectId", "$PROJECT_FOLDER$projectName", name, mimeType, content)
+
+    private suspend fun uploadIn(
+        key: String,
+        folderName: String,
+        name: String,
+        mimeType: String,
+        content: ByteArray,
+    ): String =
         try {
-            send(folder(), name, mimeType, content)
+            send(folder(key, folderName), name, mimeType, content)
         } catch (_: DriveFileMissing) {
             // The folder was deleted on Drive: make a new one.
-            settings.put(FOLDER_KEY, "")
-            send(folder(), name, mimeType, content)
+            settings.put(key, "")
+            send(folder(key, folderName), name, mimeType, content)
         }
 
-    private suspend fun folder(): String =
-        settings.observe(FOLDER_KEY).first()?.takeIf { it.isNotBlank() }
-            ?: api.folder(FOLDER_NAME).also { settings.put(FOLDER_KEY, it) }
+    private suspend fun folder(key: String, name: String): String =
+        settings.observe(key).first()?.takeIf { it.isNotBlank() }
+            ?: api.folder(name).also { settings.put(key, it) }
 
     private suspend fun send(folderId: String, name: String, mimeType: String, content: ByteArray): String {
         val token = tokens.accessToken()
@@ -116,6 +133,8 @@ internal class DriveFileStore(
     companion object {
         const val FOLDER_NAME = "MyRoutines Inbox"
         const val FOLDER_KEY = "drive.inbox.folder"
+        const val PROJECT_FOLDER = "MyRoutines - "
+        const val PROJECT_KEY = "drive.project.folder."
         private const val GOOGLE = "https://www.googleapis.com/"
         private const val START = "${GOOGLE}upload/drive/v3/files?uploadType=resumable&fields=id"
         private const val HTTP_OK = 200

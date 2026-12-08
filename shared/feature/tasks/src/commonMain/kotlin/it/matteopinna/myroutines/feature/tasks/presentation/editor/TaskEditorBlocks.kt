@@ -34,13 +34,7 @@ internal fun TaskChecklistBlock(
     items: List<ChecklistItem>,
 ) {
     CompletionCriteriaSection(viewModel.taskId)
-    ChecklistSection(
-        items = items,
-        onAdd = viewModel::addChecklistItem,
-        onToggle = viewModel::toggleChecklistItem,
-        onMove = viewModel::moveChecklistItem,
-        onDelete = viewModel::deleteChecklistItem,
-    )
+    ChecklistSection(items, viewModel.checklistActions.events)
 }
 
 @Composable

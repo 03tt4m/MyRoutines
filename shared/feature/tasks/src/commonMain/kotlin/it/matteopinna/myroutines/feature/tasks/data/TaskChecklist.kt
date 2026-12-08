@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
+import it.matteopinna.myroutines.core.checklist.ChecklistPlace
+import it.matteopinna.myroutines.core.checklist.ChecklistTree
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
@@ -22,25 +24,57 @@ internal class TaskChecklist(
 ) {
     private val checklist = database.checklistItemQueries
 
-    suspend fun add(taskId: String, title: String): Outcome<Unit> {
+    suspend fun add(
+        taskId: String,
+        title: String,
+        parentId: String?,
+        section: String,
+    ): Outcome<Unit> {
         val text = title.trim()
         if (text.isEmpty()) return emptyItem()
-        return writing { append(taskId, text) }
+        return writing { append(taskId, text, parentId, section.trim()) }
     }
 
-    /** Appends an item inside the caller's transaction. */
-    fun append(taskId: String, title: String) {
+    /** Appends an item inside the caller's transaction and returns its id. */
+    fun append(
+        taskId: String,
+        title: String,
+        parentId: String? = null,
+        section: String = "",
+    ): String {
         val id = ids.newId()
         val position = checklist.maxPosition(taskId).executeAsOne() + 1
-        checklist.insert(id, taskId, title.trim(), position, now(), now())
+        checklist.insert(id, taskId, title.trim(), position, now(), now(), parentId, section)
+        record(id)
+        return id
+    }
+
+    /** Ticking an item ticks everything under it; unticking touches only the item. */
+    suspend fun setDone(itemId: String, done: Boolean): Outcome<Unit> =
+        writing {
+            val taskId = checklist.selectById(itemId).executeAsOne().task_id
+            val under = if (done) tree(taskId).descendants(itemId) else emptyList()
+            (listOf(itemId) + under).forEach { tick(it, done) }
+        }
+
+    suspend fun reset(taskId: String): Outcome<Unit> =
+        writing {
+            checklist
+                .selectForTask(taskId)
+                .executeAsList()
+                .filter { it.done != 0L }
+                .forEach { tick(it.id, false) }
+        }
+
+    private fun tick(id: String, done: Boolean) {
+        checklist.setDone(done = done.toLong(), updatedAt = now(), id = id)
         record(id)
     }
 
-    suspend fun setDone(itemId: String, done: Boolean): Outcome<Unit> =
-        writing {
-            checklist.setDone(done = done.toLong(), updatedAt = now(), id = itemId)
-            record(itemId)
-        }
+    private fun tree(taskId: String): ChecklistTree =
+        ChecklistTree(
+            checklist.selectForTask(taskId).executeAsList().map { ChecklistPlace(it.id, it.parent_id, it.section) },
+        )
 
     suspend fun rename(itemId: String, title: String): Outcome<Unit> {
         val text = title.trim()
@@ -51,17 +85,30 @@ internal class TaskChecklist(
         }
     }
 
+    /** The sub-items of a removed item stay, one level up. */
     suspend fun delete(itemId: String): Outcome<Unit> =
         writing {
+            val row = checklist.selectById(itemId).executeAsOne()
+            checklist.selectForTask(row.task_id).executeAsList().filter { it.parent_id == itemId }.forEach {
+                checklist.place(it.position, row.parent_id, it.section, now(), it.id)
+                record(it.id)
+            }
             checklist.setDeleted(deletedAt = now(), updatedAt = now(), id = itemId)
             record(itemId)
         }
 
-    suspend fun reorder(taskId: String, orderedIds: List<String>): Outcome<Unit> =
+    suspend fun arrange(taskId: String, places: List<ChecklistPlace>): Outcome<Unit> =
         writing {
-            orderedIds.forEachIndexed { index, itemId ->
-                checklist.setPosition(position = index.toLong() + 1, updatedAt = now(), id = itemId)
-                record(itemId)
+            val rows = checklist.selectForTask(taskId).executeAsList().associateBy { it.id }
+            places.forEachIndexed { index, place ->
+                val row = rows[place.id] ?: return@forEachIndexed
+                val position = index + 1L
+                val same =
+                    row.position == position && row.parent_id == place.parentId && row.section == place.section
+                if (!same) {
+                    checklist.place(position, place.parentId, place.section, now(), place.id)
+                    record(place.id)
+                }
             }
         }
 

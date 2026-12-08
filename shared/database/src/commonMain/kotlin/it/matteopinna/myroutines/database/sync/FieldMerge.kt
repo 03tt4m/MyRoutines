@@ -30,7 +30,7 @@ internal object FieldMerge {
                     setOf("minimum_value", "target_value", "ideal_value", "bonus_value", "maximum_value"),
                 ),
             "note_item" to emptyList(),
-            "checklist_item" to emptyList(),
+            "checklist_item" to listOf(setOf("parent_id", "section", "position")),
             "place" to emptyList(),
         )
 

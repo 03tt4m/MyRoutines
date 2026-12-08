@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
+import it.matteopinna.myroutines.core.checklist.ChecklistPlace
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.ConversionType
 import kotlinx.coroutines.flow.Flow
@@ -72,7 +73,12 @@ interface TaskRepository : TaskCriteriaRepository {
 
     suspend fun restore(id: String): Outcome<Unit>
 
-    suspend fun addChecklistItem(taskId: String, title: String): Outcome<Unit>
+    suspend fun addChecklistItem(
+        taskId: String,
+        title: String,
+        parentId: String? = null,
+        section: String = "",
+    ): Outcome<Unit>
 
     suspend fun setChecklistItemDone(itemId: String, done: Boolean): Outcome<Unit>
 
@@ -81,7 +87,10 @@ interface TaskRepository : TaskCriteriaRepository {
     suspend fun deleteChecklistItem(itemId: String): Outcome<Unit>
 
     /** Persists a new order after a drag or an up/down move. */
-    suspend fun reorderChecklist(taskId: String, orderedIds: List<String>): Outcome<Unit>
+    suspend fun arrangeChecklist(taskId: String, places: List<ChecklistPlace>): Outcome<Unit>
+
+    /** Removes every tick of the task checklist. */
+    suspend fun resetChecklist(taskId: String): Outcome<Unit>
 
     /** State transitions of a task, oldest first, with the optional reason (spec §3 States). */
     fun observeStateHistory(id: String): Flow<List<StateHistoryEntry>>

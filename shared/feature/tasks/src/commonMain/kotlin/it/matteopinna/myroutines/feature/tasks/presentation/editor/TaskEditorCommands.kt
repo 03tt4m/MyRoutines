@@ -1,6 +1,5 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
-import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyKind
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyLink
 import it.matteopinna.myroutines.feature.tasks.domain.DependencyNode
@@ -35,24 +34,6 @@ fun TaskEditorViewModel.setDependencyOperator(operator: DependencyOperator) =
 fun TaskEditorViewModel.setDependencyTree(node: DependencyNode?) = dependencyActions.setDependencyTree(node)
 
 fun TaskEditorViewModel.removeDependency(link: DependencyLink) = dependencyActions.removeDependency(link)
-
-fun TaskEditorViewModel.addChecklistItem(title: String) = contentActions.addChecklistItem(title)
-
-fun TaskEditorViewModel.toggleChecklistItem(item: ChecklistItem) = contentActions.toggleChecklistItem(item)
-
-fun TaskEditorViewModel.renameChecklistItem(item: ChecklistItem, title: String) =
-    contentActions.renameChecklistItem(
-        item,
-        title,
-    )
-
-fun TaskEditorViewModel.deleteChecklistItem(item: ChecklistItem) = contentActions.deleteChecklistItem(item)
-
-fun TaskEditorViewModel.moveChecklistItem(item: ChecklistItem, offset: Int) =
-    contentActions.moveChecklistItem(
-        item,
-        offset,
-    )
 
 fun TaskEditorViewModel.addSubtask(title: String) = contentActions.addSubtask(title)
 

@@ -97,6 +97,7 @@ internal fun ProjectEditor(
         Spacer(Modifier.height(48.dp))
     }
 
+    if (!mode.editing && !viewModel.isNew) CloseProjectDialog(viewModel)
     DuplicateProjectDialog(duplicating, project.id, project.name) { duplicating = false }
     if (savingTemplate) {
         SaveProjectTemplateDialog(project.name, onDismiss = { savingTemplate = false }) { name, description ->

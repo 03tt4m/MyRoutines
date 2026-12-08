@@ -19,12 +19,6 @@ fun TaskChecklist(
     val checklist by viewModel.checklist.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     Column(modifier) {
-        ChecklistSection(
-            items = checklist,
-            onAdd = viewModel::addChecklistItem,
-            onToggle = viewModel::toggleChecklistItem,
-            onMove = viewModel::moveChecklistItem,
-            onDelete = viewModel::deleteChecklistItem,
-        )
+        ChecklistSection(checklist, viewModel.checklistActions.events)
     }
 }

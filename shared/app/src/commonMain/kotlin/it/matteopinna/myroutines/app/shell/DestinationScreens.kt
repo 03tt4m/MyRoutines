@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.app.navigation.Destination
+import it.matteopinna.myroutines.app.platform.LocalFileTransfer
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.empty_inbox
 import it.matteopinna.myroutines.app.settings.AppSettings
@@ -26,7 +27,9 @@ import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
 import it.matteopinna.myroutines.feature.timer.presentation.TimerScreen
+import it.matteopinna.myroutines.sync.drive.DriveUploads
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 @Composable
 internal fun TodayDestination(
@@ -89,7 +92,10 @@ internal fun ProjectsDestination(
     conversion: InboxConversion,
     modifier: Modifier,
 ) {
+    val transfer = LocalFileTransfer.current
+    val drive = koinInject<DriveUploads>()
     ProjectsScreen(
+        onAttachFile = { id, name -> attachProjectFile(transfer, drive, id, name) },
         title = title,
         onOpenTask = shell::openTask,
         modifier = modifier,

@@ -36,6 +36,14 @@ internal object TemplatePayloads {
         runCatching { json.decodeFromString<ProjectBlueprint>(payload) }.getOrNull()
 }
 
+/** Level and section of a checklist entry, found again by title; [parent] is the title of the entry above. */
+@Serializable
+internal data class ChecklistLayout(
+    val title: String,
+    val parent: String? = null,
+    val section: String = "",
+)
+
 @Serializable
 internal data class TaskBlueprint(
     val title: String,
@@ -53,6 +61,7 @@ internal data class TaskBlueprint(
     val hardDeadline: Boolean = false,
     val plannedOffset: Int? = null,
     val checklist: List<String> = emptyList(),
+    val checklistLayout: List<ChecklistLayout> = emptyList(),
     val subtasks: List<String> = emptyList(),
     val rule: RuleBlueprint? = null,
     val reminders: List<ReminderBlueprint> = emptyList(),

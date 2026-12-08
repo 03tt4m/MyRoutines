@@ -68,9 +68,10 @@ class PlaceAndChecklistViewModelTest {
 
             viewModel.saveChecklist("Valigia")
             val checklist = viewModel.checklists.first { it.isNotEmpty() }.single()
-            viewModel.saveItem(checklist.id, "Documenti")
+            val events = viewModel.events(checklist.id) {}
+            events.onAdd("Documenti", null, "")
             val item = viewModel.observeItems(checklist.id).first { it.isNotEmpty() }.single()
-            viewModel.toggleItem(item.id, true)
+            events.onToggle(item.id, true)
 
             assertEquals("Documenti", item.title)
             assertEquals(

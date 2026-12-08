@@ -1,0 +1,5 @@
+-- Checklist with levels and sections.
+ALTER TABLE checklist_item ADD COLUMN parent_id TEXT;
+ALTER TABLE checklist_item ADD COLUMN section TEXT NOT NULL DEFAULT '';
+ALTER TABLE standalone_checklist_item ADD COLUMN parent_id TEXT;
+ALTER TABLE standalone_checklist_item ADD COLUMN section TEXT NOT NULL DEFAULT '';

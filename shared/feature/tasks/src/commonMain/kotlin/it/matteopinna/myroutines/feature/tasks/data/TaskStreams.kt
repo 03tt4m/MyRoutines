@@ -100,7 +100,7 @@ internal class TaskStreams(
 
     fun observeChecklist(taskId: String): Flow<List<ChecklistItem>> =
         checklist.selectForTask(taskId).asFlow().mapToList(dispatchers.io).map { rows ->
-            rows.map { ChecklistItem(it.id, it.task_id, it.title, it.done != 0L) }
+            rows.map { ChecklistItem(it.id, it.task_id, it.title, it.done != 0L, it.parent_id, it.section) }
         }
 
     fun observeStateHistory(id: String): Flow<List<StateHistoryEntry>> =

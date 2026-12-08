@@ -59,6 +59,9 @@ fun ProjectsScreen(
     onOpenRoutines: () -> Unit = {},
     onOpenGoals: () -> Unit = {},
     conversion: InboxConversion = InboxConversion(),
+    onAttachFile: suspend (projectId: String, projectName: String) -> ProjectAttachment = { _, _ ->
+        ProjectAttachment.NotConnected
+    },
 ) {
     val viewModel = koinViewModel<ProjectsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -112,7 +115,7 @@ fun ProjectsScreen(
                 },
                 onOpenProject = { selected = it },
                 onOpenTask = onOpenTask,
-                links = ProjectLinks(onOpenInTasks, onOpenRoutines, onOpenGoals),
+                links = ProjectLinks(onOpenInTasks, onOpenRoutines, onOpenGoals, onAttachFile),
             )
         }
         if (wide) {
