@@ -25,7 +25,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -40,6 +42,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.checklist_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun StandaloneChecklistScreen(
     viewModel: StandaloneChecklistViewModel = koinViewModel(),
@@ -80,6 +83,7 @@ fun StandaloneChecklistScreen(
             }
         }
     } else {
+        BackHandler { selectedChecklistId = null }
         val checklist = lists.firstOrNull { it.id == selectedChecklistId }
         checklist?.let {
             StandaloneChecklistDetailScreen(

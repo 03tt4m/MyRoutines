@@ -26,8 +26,8 @@ private fun SelectedTaskEditor(
 ) {
     TaskEditor(
         taskId = id,
-        onClose = { selection.select(null) },
-        onOpenSubtask = { selection.select(it) },
+        onClose = selection::back,
+        onOpenSubtask = selection::openSubtask,
         onStartTimer = selection.onStartTimer,
     )
 }
@@ -80,7 +80,7 @@ internal fun SinglePane(
     if (id == null) {
         list(Modifier.fillMaxSize())
     } else {
-        BackHandler { selection.select(null) }
+        BackHandler { selection.back() }
         SelectedTaskEditor(id, selection)
     }
 }

@@ -91,8 +91,12 @@ fun RoutinesScreen(
         )
     }
 
-    RoutinePanes(modifier, selection, list, detail, onBack = { selection = null })
+    RoutinePanes(modifier, selection, list, detail, onBack = { selection = selection?.let(::backFrom) })
 }
+
+/** Where system back leads from a selection: the history returns to its routine, the rest to the list. */
+internal fun backFrom(selection: String): String? =
+    if (selection.startsWith(HISTORY)) EDIT + selection.removePrefix(HISTORY) else null
 
 /** What the selection points at: a run, the history of a routine or its editor. */
 @Composable

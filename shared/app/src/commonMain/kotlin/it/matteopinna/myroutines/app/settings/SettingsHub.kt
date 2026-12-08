@@ -17,7 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.app.privacy.LocalOpenSettings
@@ -32,6 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
 
 /** Settings hub: a short list of categories, each opening its own page; search looks across all of them. */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: SettingsActions) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -51,6 +54,10 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
     val openSection: (SettingsSection) -> Unit = {
         query = ""
         openName = it.name
+    }
+    // System back leaves the search or the open category before leaving Settings.
+    BackHandler(enabled = query.isNotBlank() || open != null) {
+        if (query.isNotBlank()) query = "" else openName = null
     }
     CompositionLocalProvider(LocalOpenSettings provides openSection) {
         HubContent(pages, entries, open, query, showAdvanced, { query = it }, { showAdvanced = it }) { openName = it }
