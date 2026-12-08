@@ -1,6 +1,6 @@
 # ADR 0046: attività, impegni ed eventi
 
-Stato: proposto (2026-12-08, Claude). Nasce dalla richiesta di Matteo del 2026-12-08 ("Ridefiniamo le regole su attività, eventi e promemoria") e dalle sue risposte sul glossario. Non c'è codice. Se accettato, sostituisce la sezione "Quali liste e quali attività" dell'[ADR 0016](0016-google-tasks-bidirezionale.md) e precisa l'[ADR 0008](0008-google-calendar.md) e l'[ADR 0045](0045-livelli-di-automazione-del-planner.md).
+Stato: accettato (2026-12-08, Matteo). Implementata la prima parte (dati, editor, Tasks e copia su Calendar); il resto è in [PIANO.md](../PIANO.md). Nasce dalla richiesta di Matteo del 2026-12-08 ("Ridefiniamo le regole su attività, eventi e promemoria") e dalle sue risposte sul glossario. Sostituisce la sezione "Quali liste e quali attività" dell'[ADR 0016](0016-google-tasks-bidirezionale.md) e precisa l'[ADR 0008](0008-google-calendar.md) e l'[ADR 0045](0045-livelli-di-automazione-del-planner.md).
 
 ## Contesto
 
@@ -65,7 +65,7 @@ Il Planner riserva il tempo di spostamento (ADR 0041, `kind = TRAVEL`) prima di 
 
 ### Dati
 
-Migrazione `49.sqm` (database 49), una sola:
+Migrazione `48.sqm` (database 49), una sola:
 - `task.size TEXT NOT NULL DEFAULT 'NORMAL'`, `task.planned_minute INTEGER`, `task.due_minute INTEGER`, `task.origin_event TEXT`.
 - Riempimento: stima ≥ 15 → `TIMED`, stima ≤ 5 → `QUICK`, altrimenti `NORMAL`. `planned_minute` si riempie dal blocco `origin = PLANNER` collegato solo se l'utente lo aveva spostato a mano; in dubbio resta nullo.
 - Nuova impostazione `google_calendar.category_map` (categoria → calendario).
