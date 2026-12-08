@@ -120,6 +120,9 @@ class TaskEditorViewModel(
 
     private val form = TaskForm(taskId, repository, labels, customValues, streams.task, queue, viewModelScope)
 
+    internal val quickCreate =
+        TaskQuickCreate(projectRepository, labels, placeRepository, form, queue, viewModelScope)
+
     /** The form being edited, or null while the task is only shown. */
     val draft: StateFlow<TaskDraft?> = form.draft
 

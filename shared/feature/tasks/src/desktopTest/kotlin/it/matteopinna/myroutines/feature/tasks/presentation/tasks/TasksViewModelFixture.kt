@@ -85,6 +85,8 @@ abstract class TasksViewModelFixture {
 
     internal val projects =
         object : ProjectCatalog {
+            override suspend fun createNamed(name: String): Outcome<String> = Outcome.Success(name)
+
             override fun observeAll() = flowOf(listOf(Project(id = "thesis", name = "Tesi")))
         }
 

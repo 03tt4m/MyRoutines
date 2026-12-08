@@ -81,7 +81,7 @@ internal fun TaskFormPage(
         )
         PriorityCard(current, update)
         WorkFitCard(current, update)
-        PlaceCard(places, current, update)
+        PlaceCard(places, current, update, viewModel.quickCreate::place)
         SchedulingCard(viewModel, task, current, update)
         AdvancedSection(viewModel.taskId, current, viewModel.today, update)
         OrganisationCard(viewModel, draft, update)

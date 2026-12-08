@@ -26,6 +26,11 @@ import it.matteopinna.myroutines.feature.tasks.resources.editor_category
 import it.matteopinna.myroutines.feature.tasks.resources.editor_no_category
 import it.matteopinna.myroutines.feature.tasks.resources.editor_no_project
 import it.matteopinna.myroutines.feature.tasks.resources.editor_project
+import it.matteopinna.myroutines.feature.tasks.resources.label_new_category
+import it.matteopinna.myroutines.feature.tasks.resources.label_new_category_action
+import it.matteopinna.myroutines.feature.tasks.resources.link_new_project
+import it.matteopinna.myroutines.feature.tasks.resources.link_new_project_action
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Picks one item or none from a short list, shown as a text button with a menu. */
@@ -41,6 +46,9 @@ fun <T> LinkPicker(
     onSelected: (T?) -> Unit,
     /** When provided, tapping "New…" opens a dialog and calls it with the typed name. */
     onAdd: ((String) -> Unit)? = null,
+    /** Menu entry and dialog title of "New…". */
+    newAction: StringResource = Res.string.label_new_category_action,
+    newTitle: StringResource = Res.string.label_new_category,
 ) {
     var open by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
@@ -66,6 +74,7 @@ fun <T> LinkPicker(
                 onDismiss = { open = false },
                 onSelected = onSelected,
                 onNew = { adding = true }.takeIf { onAdd != null },
+                newAction = newAction,
             )
         }
     }
@@ -74,7 +83,7 @@ fun <T> LinkPicker(
             adding = false
             newName = ""
         }
-        NewLinkDialog(name = newName, onName = { newName = it }, onDismiss = dismiss) {
+        NewLinkDialog(newTitle, newName, onName = { newName = it }, onDismiss = dismiss) {
             if (newName.isNotBlank()) {
                 onAdd(newName)
                 dismiss()
@@ -91,6 +100,8 @@ internal fun ProjectAndCategory(
     categoryId: String?,
     onProject: (String?) -> Unit,
     onCategory: (String?) -> Unit,
+    onNewProject: (String) -> Unit,
+    onNewCategory: (String) -> Unit,
 ) {
     LinkPicker(
         label = stringResource(Res.string.editor_project),
@@ -100,6 +111,9 @@ internal fun ProjectAndCategory(
         name = { it.name },
         color = { it.color },
         onSelected = { onProject(it?.id) },
+        onAdd = onNewProject,
+        newAction = Res.string.link_new_project_action,
+        newTitle = Res.string.link_new_project,
     )
     LinkPicker(
         label = stringResource(Res.string.editor_category),
@@ -109,5 +123,6 @@ internal fun ProjectAndCategory(
         name = { it.name },
         color = { it.color },
         onSelected = { onCategory(it?.id) },
+        onAdd = onNewCategory,
     )
 }

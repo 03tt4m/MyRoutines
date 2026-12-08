@@ -664,3 +664,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] W: in un'altra sezione Ctrl+A non seleziona attività nascoste.
 - [ ] Cestino e "Cancella e ricomincia" hanno la Zona pericolosa e chiedono ancora conferma.
 - [ ] Nei testi in italiano e inglese non compaiono barre davanti agli apostrofi.
+
+## 52. Creare dal selettore (2026-12-08)
+
+- [ ] Attività, Modifica: da Progetto, Categoria, Luogo e Luogo successivo crea una voce nuova: resta scelta nel modulo e c'è nella sua sezione.
+- [ ] Con zero progetti, categorie e luoghi i menu si aprono senza errori.
+- [ ] Tag: scrivi un nome nuovo e tocca Aggiungi; scrivendo un nome esistente non compare.
+- [ ] Evento interno e impegno Google: Progetto, Nuovo progetto: l'evento risulta collegato.

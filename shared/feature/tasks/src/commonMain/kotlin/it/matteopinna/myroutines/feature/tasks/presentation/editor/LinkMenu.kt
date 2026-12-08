@@ -13,9 +13,8 @@ import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
-import it.matteopinna.myroutines.feature.tasks.resources.label_new_category
-import it.matteopinna.myroutines.feature.tasks.resources.label_new_category_action
 import it.matteopinna.myroutines.feature.tasks.resources.save
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The menu of [LinkPicker]; [onNew] is null when new items cannot be created from here. */
@@ -29,6 +28,7 @@ internal fun <T> LinkMenu(
     onDismiss: () -> Unit,
     onSelected: (T?) -> Unit,
     onNew: (() -> Unit)?,
+    newAction: StringResource,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(text = { Text(noneLabel) }, onClick = {
@@ -47,7 +47,7 @@ internal fun <T> LinkMenu(
         }
         if (onNew != null) {
             DropdownMenuItem(
-                text = { Text(stringResource(Res.string.label_new_category_action)) },
+                text = { Text(stringResource(newAction)) },
                 onClick = {
                     onDismiss()
                     onNew()
@@ -59,6 +59,7 @@ internal fun <T> LinkMenu(
 
 @Composable
 internal fun NewLinkDialog(
+    title: StringResource,
     name: String,
     onName: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -66,7 +67,7 @@ internal fun NewLinkDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.label_new_category)) },
+        title = { Text(stringResource(title)) },
         text = {
             OutlinedTextField(
                 value = name,

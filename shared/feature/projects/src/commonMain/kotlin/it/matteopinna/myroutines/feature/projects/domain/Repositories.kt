@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
 
 interface ProjectRepository : ProjectCatalog {
+    override suspend fun createNamed(name: String): Outcome<String> = save(Project(id = "", name = name.trim()))
+
     fun observe(id: String): Flow<Project?>
 
     /** Top-level tasks of the project, open first. */

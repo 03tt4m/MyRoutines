@@ -1,12 +1,13 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
 import app.cash.sqldelight.coroutines.asFlow
+import it.matteopinna.myroutines.core.project.ProjectCreator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /** What tasks need to know about projects (ADR 0018); implemented by feature/projects. */
-interface ProjectCatalog {
+interface ProjectCatalog : ProjectCreator {
     fun observeAll(): Flow<List<Project>>
 }
 

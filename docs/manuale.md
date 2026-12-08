@@ -89,6 +89,8 @@ Toccando un'attività, un evento, una routine, un progetto o un obiettivo vedi i
 
 Alcune cose si fanno direttamente dalla pagina dei dettagli e si salvano subito: lo stato, la checklist, le sotto-attività, la ripetizione, i prerequisiti, i promemoria delle attività, il completamento e, per i progetti, tutto ciò che sta nelle sezioni (attività, tappe, documenti).
 
+Creare dal selettore. Nel modulo di un'attività, i menu Progetto, Categoria, Luogo e Luogo successivo hanno in fondo la voce per crearne uno nuovo; scrivendo un tag che non esiste compare **Aggiungi**. Anche il menu Progetto di un evento ha **Nuovo progetto**. L'elemento nuovo viene salvato subito, anche se poi annulli il modulo.
+
 ## 3. Principale
 
 ### 3.1 Oggi

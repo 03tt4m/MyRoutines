@@ -340,4 +340,6 @@
     <string name="planner_to_reschedule">Por reprogramar</string>
     <string name="editor_google_calendar">Calendario de Google</string>
     <string name="editor_google_calendar_auto">automático</string>
+    <string name="event_project_new_action">Nuevo proyecto…</string>
+    <string name="event_project_new">Nuevo proyecto</string>
 </resources>

@@ -463,7 +463,6 @@
     <string name="editor_place">Lugar</string>
     <string name="editor_next_place">Lugar siguiente</string>
     <string name="editor_no_place">Ninguno</string>
-    <string name="editor_places_hint">Crea tus lugares en Planificación, Lugares.</string>
     <string name="project_section_overview">Resumen</string>
     <string name="project_section_tasks">Tareas</string>
     <string name="project_section_milestones">Hitos</string>
@@ -747,4 +746,9 @@
     <string name="today_reschedule">Por reprogramar</string>
     <string name="editor_google_calendar">Calendario de Google</string>
     <string name="editor_google_calendar_auto">automático</string>
+    <string name="link_new_project_action">Nuevo proyecto…</string>
+    <string name="link_new_project">Nuevo proyecto</string>
+    <string name="link_new_place_action">Nuevo lugar…</string>
+    <string name="link_new_place">Nuevo lugar</string>
+    <string name="editor_tag_create">Añadir "%1$s"</string>
 </resources>

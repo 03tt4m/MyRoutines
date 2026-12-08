@@ -26,6 +26,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.EventEditorViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.GoogleEventEditorViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.NewProjectViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
@@ -59,6 +60,7 @@ val calendarModule =
         single<RuleContextProvider> { CalendarRuleContextProvider(get(), get(), get(), get(), get(), get()) }
         single<ReviewRepository> { SqlReviewRepository(get(), get(), get(), get(), get(), get()) }
         viewModelOf(::CalendarViewModel)
+        viewModelOf(::NewProjectViewModel)
         viewModelOf(::PlannerViewModel)
         viewModelOf(::DayReviewViewModel)
         viewModelOf(::WeekPlanViewModel)
