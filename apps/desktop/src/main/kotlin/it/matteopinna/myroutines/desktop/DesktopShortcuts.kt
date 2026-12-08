@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.app.windows.ShortcutAction
 import it.matteopinna.myroutines.app.windows.ShortcutState
 import it.matteopinna.myroutines.app.windows.SyncQuickAction
 import it.matteopinna.myroutines.app.windows.UnsupportedHotkeyBackend
+import it.matteopinna.myroutines.app.windows.WindowKeys
 import it.matteopinna.myroutines.app.windows.WindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsSettingsRepository
 import it.matteopinna.myroutines.sync.engine.SyncCoordinator
@@ -52,6 +53,7 @@ internal fun startShortcuts(
             override val commands: Flow<ShortcutAction> = shortcutCommands
             override val shortcutStates: StateFlow<Map<ShortcutAction, ShortcutState>> = hotkeys.states
             override val sync: SyncQuickAction = quickSync
+            override val keys = WindowKeys()
         }
     return DesktopShortcuts(hotkeys, shortcutCommands, integration)
 }

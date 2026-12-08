@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.app.shell
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
@@ -26,7 +27,8 @@ internal fun desktopShortcut(
     onNavigate: (Destination) -> Unit,
     onUndo: () -> Boolean,
 ): Boolean {
-    if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) return false
+    // AltGr arrives as Ctrl+Alt and types characters (AltGr+5 is the euro sign): it is never a shortcut.
+    if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed || event.isAltPressed) return false
     return when {
         event.key == Key.N -> {
             onCapture()

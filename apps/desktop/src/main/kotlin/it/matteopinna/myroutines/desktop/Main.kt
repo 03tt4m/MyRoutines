@@ -103,6 +103,7 @@ fun main(args: Array<String>) {
             visible = visible,
             title = "MyRoutines",
             state = windowState,
+            onPreviewKeyEvent = shortcuts.integration.keys::handle,
         ) {
             window.minimumSize = Dimension(MIN_WIDTH_PX, MIN_HEIGHT_PX)
             LaunchedEffect(raiseTick) { if (raiseTick > 0) window.bringToFront() }
