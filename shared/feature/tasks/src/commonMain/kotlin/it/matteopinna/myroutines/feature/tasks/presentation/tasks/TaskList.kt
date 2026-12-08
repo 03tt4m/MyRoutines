@@ -16,9 +16,11 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.SelectAllShortcut
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.BatchAction
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
@@ -37,27 +39,8 @@ internal fun TaskList(
     val selecting = state?.selection?.active == true
     // Esc / back leaves selection mode first, before leaving the page.
     BackHandler(enabled = selecting, onBack = actions.onClearSelection)
-    Box(
-        modifier.onPreviewKeyEvent { event ->
-            // Windows shortcuts of the list: Ctrl+A selects all, Delete asks to delete the selection.
-            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            when {
-                event.isCtrlPressed && event.key == Key.A -> {
-                    actions.onSelectAll()
-                    true
-                }
-
-                selecting && event.key == Key.Delete -> {
-                    actions.onBatch(BatchAction.Delete)
-                    true
-                }
-
-                else -> {
-                    false
-                }
-            }
-        },
-    ) {
+    SelectAllShortcut(actions.onSelectAll)
+    Box(modifier.listShortcuts(selecting, actions)) {
         TaskListContent(title, state, selectedId, templateMenu, actions, Modifier.fillMaxSize())
         if (state != null && selecting) {
             TaskSelectionBar(
@@ -76,6 +59,21 @@ internal fun TaskList(
         }
     }
 }
+
+/**
+ * Windows shortcuts of the list: Ctrl+A selects all, Delete asks to delete the selection. Ctrl+A is read after
+ * the focused control, so a text field keeps selecting its own text.
+ */
+private fun Modifier.listShortcuts(selecting: Boolean, actions: TaskListActions): Modifier =
+    onKeyEvent { event ->
+        val used = event.type == KeyEventType.KeyDown && event.isCtrlPressed && event.key == Key.A
+        if (used) actions.onSelectAll()
+        used
+    }.onPreviewKeyEvent { event ->
+        val used = selecting && event.type == KeyEventType.KeyDown && event.key == Key.Delete
+        if (used) actions.onBatch(BatchAction.Delete)
+        used
+    }
 
 /** The header and, under it, the list, board or timeline the user chose. */
 @Composable

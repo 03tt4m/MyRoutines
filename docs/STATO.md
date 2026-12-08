@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-08 21:00 (Europe/Rome), Claude: blocco 2, prima parte (dettaglio, Modifica, Salva e Annulla), PR in attesa di merge.
+Aggiornato: 2026-12-08 21:25 (Europe/Rome), Claude: PR 265 unita; Ctrl+A, Zona pericolosa e apostrofi in una nuova PR in attesa di merge.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,7 +13,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #264.
+- **`main`:** PR fino alla #265.
 - **Database:** versione 50 (`49.sqm`).
 - **Ultima pre-release:** `0.9.0-alpha.2` (`v0.9.0-alpha.2`, 2026-12-07; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
 - **Fase:** prove manuali di Matteo sulla 0.9.0-alpha.2.

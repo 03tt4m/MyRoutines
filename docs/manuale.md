@@ -707,7 +707,7 @@ Solo Windows. L'elenco completo si apre con Ctrl+/.
 | Ctrl+1 ... 9 | Vai alla sezione (nell'ordine della barra laterale) |
 | Ctrl+Z | Annulla l'ultima azione offerta da un avviso |
 | Ctrl+/ | Questo elenco |
-| Ctrl+A | Seleziona tutte le attività (nell'elenco Attività) |
+| Ctrl+A | Nella schermata Attività seleziona tutte le attività; in un campo di testo seleziona il testo |
 | Canc | Elimina le attività selezionate |
 | Esc | Chiude la selezione o torna indietro |
 | Alt+frecce | Sposta l'evento selezionato nel calendario |
