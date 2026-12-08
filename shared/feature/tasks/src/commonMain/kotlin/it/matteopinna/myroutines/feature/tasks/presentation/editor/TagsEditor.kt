@@ -29,6 +29,7 @@ import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.editor_tag_add
+import it.matteopinna.myroutines.feature.tasks.resources.editor_tag_create
 import it.matteopinna.myroutines.feature.tasks.resources.editor_tag_remove
 import it.matteopinna.myroutines.feature.tasks.resources.editor_tags
 import org.jetbrains.compose.resources.stringResource
@@ -79,6 +80,9 @@ fun TagsEditor(
                     leadingIcon = { ColorDot(labelColor(tag.color)) },
                 )
             }
+        if (query.isNotEmpty() && all.none { it.name.equals(query, ignoreCase = true) }) {
+            AssistChip(onClick = add, label = { Text(stringResource(Res.string.editor_tag_create, query)) })
+        }
     }
     OutlinedTextField(
         value = text,

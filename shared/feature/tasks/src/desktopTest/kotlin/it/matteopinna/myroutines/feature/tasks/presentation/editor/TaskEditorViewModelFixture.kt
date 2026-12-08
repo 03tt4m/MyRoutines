@@ -76,6 +76,8 @@ abstract class TaskEditorViewModelFixture {
 
     internal val projects =
         object : ProjectCatalog {
+            override suspend fun createNamed(name: String): Outcome<String> = Outcome.Success(name)
+
             override fun observeAll() = flowOf(emptyList<Project>())
         }
 

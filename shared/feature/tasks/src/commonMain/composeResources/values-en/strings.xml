@@ -463,7 +463,6 @@
     <string name="editor_place">Place</string>
     <string name="editor_next_place">Next place</string>
     <string name="editor_no_place">None</string>
-    <string name="editor_places_hint">Create your places under Planning, Places.</string>
     <string name="project_section_overview">Overview</string>
     <string name="project_section_tasks">Tasks</string>
     <string name="project_section_milestones">Milestones</string>
@@ -747,5 +746,10 @@
     <string name="today_reschedule">To reschedule</string>
     <string name="editor_google_calendar">Google calendar</string>
     <string name="editor_google_calendar_auto">automatic</string>
+    <string name="link_new_project_action">New project…</string>
+    <string name="link_new_project">New project</string>
+    <string name="link_new_place_action">New place…</string>
+    <string name="link_new_place">New place</string>
+    <string name="editor_tag_create">Add "%1$s"</string>
 </resources>
 

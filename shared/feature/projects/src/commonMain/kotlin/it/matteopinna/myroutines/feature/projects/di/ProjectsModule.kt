@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.projects.di
 
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
+import it.matteopinna.myroutines.core.project.ProjectCreator
 import it.matteopinna.myroutines.feature.projects.data.ProjectEvents
 import it.matteopinna.myroutines.feature.projects.data.SqlProjectDetailsRepository
 import it.matteopinna.myroutines.feature.projects.data.SqlProjectRepository
@@ -25,6 +26,7 @@ val projectsModule =
         single { SqlProjectDetailsRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<ProjectDetailsRepository> { get<SqlProjectDetailsRepository>() }
         single<ProjectCatalog> { get<SqlProjectRepository>() }
+        single<ProjectCreator> { get<SqlProjectRepository>() }
         single<MilestoneSource> { get<SqlProjectDetailsRepository>() }
         single<ProjectTemplateStore> { get<SqlProjectRepository>() }
         single<ProjectCalendarLinkRepository> { get<SqlProjectDetailsRepository>() }

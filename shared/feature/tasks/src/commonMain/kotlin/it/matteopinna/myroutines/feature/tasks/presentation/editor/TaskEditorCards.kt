@@ -60,6 +60,7 @@ internal fun PlaceCard(
     places: List<Place>,
     current: TaskDetails,
     update: (TaskDetails) -> Unit,
+    onNewPlace: (name: String, next: Boolean) -> Unit,
 ) {
     EditorCard {
         PlaceSelector(
@@ -68,6 +69,7 @@ internal fun PlaceCard(
             nextPlaceId = current.nextPlaceId,
             onPlaceChanged = { update(current.copy(placeId = it)) },
             onNextPlaceChanged = { update(current.copy(nextPlaceId = it)) },
+            onNewPlace = onNewPlace,
         )
     }
 }
@@ -91,6 +93,8 @@ internal fun OrganisationCard(
             categoryId = current.categoryId,
             onProject = { update(current.copy(projectId = it, milestoneId = null)) },
             onCategory = { update(current.copy(categoryId = it)) },
+            onNewProject = viewModel.quickCreate::project,
+            onNewCategory = viewModel.quickCreate::category,
         )
         val milestones by viewModel.milestones.collectAsStateWithLifecycle()
         if (milestones.isNotEmpty()) {
