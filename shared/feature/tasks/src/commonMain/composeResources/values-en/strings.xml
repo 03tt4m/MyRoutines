@@ -169,7 +169,7 @@
     <string name="state_TODO">To do</string>
     <string name="state_PLANNED">Planned</string>
     <string name="state_IN_PROGRESS">In progress</string>
-    <string name="state_WAITING">Waiting</string>
+    <string name="state_WAITING">Waiting on someone</string>
     <string name="state_BLOCKED">Blocked</string>
     <string name="state_DELEGATED">Delegated</string>
     <string name="state_SUSPENDED">On hold</string>
@@ -190,7 +190,7 @@
     <string name="filter_difficulty">Difficulty %1$d</string>
     <string name="view_all">All</string>
     <string name="view_ready">Ready</string>
-    <string name="view_waiting">Waiting</string>
+    <string name="view_waiting">Waiting on someone</string>
     <string name="view_blocked">Blocked</string>
     <string name="tasks_view_empty">There's nothing in this view. Try another view or remove the filter.</string>
 
@@ -763,5 +763,13 @@
     <string name="section_add_checklist">+ Checklist</string>
     <string name="section_add_prerequisites">+ Prerequisites</string>
     <string name="section_add_subtasks">+ Subtasks</string>
+    <string name="editor_anticipate">Can be done early</string>
+    <string name="editor_anticipate_hint">The Planner may show it before its day, in a separate section</string>
+    <string name="done_when_title">When did you do it?</string>
+    <string name="done_when_text">“%1$s” is marked as done now: correct day and time if needed.</string>
+    <string name="done_when_day">Day</string>
+    <string name="done_when_time">Time</string>
+    <string name="done_when_label">Done on %1$s at %2$s</string>
+    <string name="done_when_change">Edit</string>
 </resources>
 

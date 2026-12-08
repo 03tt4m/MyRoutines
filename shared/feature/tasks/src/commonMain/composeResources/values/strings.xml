@@ -169,7 +169,7 @@
     <string name="state_TODO">Da fare</string>
     <string name="state_PLANNED">Pianificata</string>
     <string name="state_IN_PROGRESS">In corso</string>
-    <string name="state_WAITING">In attesa</string>
+    <string name="state_WAITING">In attesa di qualcuno</string>
     <string name="state_BLOCKED">Bloccata</string>
     <string name="state_DELEGATED">Delegata</string>
     <string name="state_SUSPENDED">Sospesa</string>
@@ -190,7 +190,7 @@
     <string name="filter_difficulty">Difficoltà %1$d</string>
     <string name="view_all">Tutte</string>
     <string name="view_ready">Pronte</string>
-    <string name="view_waiting">In attesa</string>
+    <string name="view_waiting">In attesa di qualcuno</string>
     <string name="view_blocked">Bloccate</string>
     <string name="tasks_view_empty">In questa vista non c'è niente. Prova un'altra vista o togli il filtro.</string>
 
@@ -763,5 +763,13 @@
     <string name="section_add_checklist">+ Checklist</string>
     <string name="section_add_prerequisites">+ Prerequisiti</string>
     <string name="section_add_subtasks">+ Sottoattività</string>
+    <string name="editor_anticipate">Anticipabile</string>
+    <string name="editor_anticipate_hint">Il Planner può mostrarla anche prima del giorno scelto, in una sezione a parte</string>
+    <string name="done_when_title">Quando l’hai fatta?</string>
+    <string name="done_when_text">«%1$s» risulta fatta in questo momento: correggi giorno e ora se serve.</string>
+    <string name="done_when_day">Giorno</string>
+    <string name="done_when_time">Ora</string>
+    <string name="done_when_label">Fatta il %1$s alle %2$s</string>
+    <string name="done_when_change">Modifica</string>
 </resources>
 

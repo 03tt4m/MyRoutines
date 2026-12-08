@@ -22,11 +22,14 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private val TWO_PANES_FROM = 900.dp
 
-/** Daily Planner (spec §7): the day as a timeline next to the ranked tasks, with the reasons for each choice. */
+/** The page of a task, given by the app: the Planner shows it without leaving the day. */
+typealias TaskPageSlot = @Composable (taskId: String, onClose: () -> Unit, modifier: Modifier) -> Unit
+
+/** Daily Planner (spec §7): the day as a timeline, with the ranked tasks beside it or behind a tab. */
 @Composable
 fun PlannerScreen(
     title: String,
-    onOpenTask: (String) -> Unit,
+    taskPage: TaskPageSlot,
     onOpenCalendar: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenRun: (String) -> Unit = {},
@@ -35,59 +38,61 @@ fun PlannerScreen(
     val viewModel = koinViewModel<PlannerViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
-    var editingAvailability by remember { mutableStateOf(false) }
-    var showPriorities by rememberSaveable { mutableStateOf(false) }
-    val openItem: (CalendarItem) -> Unit = { item ->
-        when (val ref = item.ref) {
-            is ItemRef.Task -> onOpenTask(ref.id)
-            is ItemRef.Routine -> onOpenRoutines()
-            else -> onOpenCalendar()
-        }
-    }
+    var daySettings by remember { mutableStateOf(false) }
+    var openTask by rememberSaveable { mutableStateOf<String?>(null) }
+    var slot by remember { mutableStateOf<Int?>(null) }
+    var timing by remember { mutableStateOf<String?>(null) }
+    val actions =
+        PlannerActions(
+            openTask = { openTask = it },
+            openItem = { item: CalendarItem ->
+                when (val ref = item.ref) {
+                    is ItemRef.Task -> openTask = ref.id
+                    is ItemRef.Routine -> onOpenRoutines()
+                    else -> onOpenCalendar()
+                }
+            },
+            tapSlot = { slot = it },
+            chooseTime = { timing = it },
+            openDaySettings = { daySettings = true },
+        )
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val twoPanes = maxWidth >= TWO_PANES_FROM
+        val wide = maxWidth >= TWO_PANES_FROM
         Column(Modifier.fillMaxSize().padding(horizontal = AppTheme.spacing.pageHorizontal)) {
-            PageHeader(title = title)
-            val current = state
-            if (current != null) {
-                val proposeNow by viewModel.shouldProposeMorningPlan.collectAsStateWithLifecycle()
-                if (proposeNow) {
-                    MorningProposalCard(
-                        blocks = current.plan.blocks.size,
-                        duration = durationText(current.plan.plannedMinutes),
-                        onApply = viewModel::applyMorningProposal,
-                        onDismiss = viewModel::dismissMorningProposal,
-                    )
-                }
-                PlannerDayControls(
-                    current = current,
-                    viewModel = viewModel,
-                    onEditAvailability = { editingAvailability = true },
-                    onOpenRun = onOpenRun,
-                    onOpenRoutines = onOpenRoutines,
+            // On a phone the title would take the room of the day.
+            if (wide) PageHeader(title = title)
+            val current = state ?: return@Column
+            val proposeNow by viewModel.shouldProposeMorningPlan.collectAsStateWithLifecycle()
+            if (proposeNow) {
+                MorningProposalCard(
+                    blocks = current.plan.blocks.size,
+                    duration = durationText(current.plan.plannedMinutes),
+                    onApply = viewModel::applyMorningProposal,
+                    onDismiss = viewModel::dismissMorningProposal,
                 )
-                PlannerPanes(
-                    current = current,
-                    viewModel = viewModel,
-                    twoPanes = twoPanes,
-                    showPriorities = showPriorities,
-                    onShowPriorities = { showPriorities = it },
-                    onItemClick = openItem,
-                    onOpenTask = onOpenTask,
-                )
-                if (editingAvailability) {
-                    AvailabilityDialog(
-                        profile = current.profile,
-                        initial = current.availability,
-                        onDismiss = { editingAvailability = false },
-                        onSave = {
-                            editingAvailability = false
-                            viewModel.saveAvailability(current.profile, it)
-                        },
-                    )
-                }
             }
+            PlannerBar(current, viewModel, actions)
+            PlannerPanes(current, viewModel, actions, wide, openTask.takeIf { wide }, taskPage) { openTask = null }
+        }
+        val current = state ?: return@BoxWithConstraints
+        val shown = openTask
+        if (!wide && shown != null) TaskOverlay(shown, taskPage, viewModel, actions) { openTask = null }
+        if (daySettings) {
+            DaySettingsSheet(current, viewModel, onOpenRun, onOpenRoutines) { daySettings = false }
+        }
+        PlacementDialogs(current, viewModel, slot, timing) {
+            slot = null
+            timing = null
         }
     }
 }
+
+/** What the parts of the screen ask the screen to do. */
+internal class PlannerActions(
+    val openTask: (String) -> Unit,
+    val openItem: (CalendarItem) -> Unit,
+    val tapSlot: (minute: Int) -> Unit,
+    val chooseTime: (taskId: String) -> Unit,
+    val openDaySettings: () -> Unit,
+)

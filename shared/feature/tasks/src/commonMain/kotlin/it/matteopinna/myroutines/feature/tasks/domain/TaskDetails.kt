@@ -45,6 +45,8 @@ data class TaskDetails(
     val plannedMinute: Int? = null,
     /** Kept only with [dueDate]. */
     val dueMinute: Int? = null,
+    /** May be proposed before [plannedDate], apart from the plan. */
+    val canAnticipate: Boolean = false,
 ) {
     val keptSize: TaskSize get() = TaskSize.of(size, estimateMinutes ?: estimateMinMinutes)
 
@@ -165,4 +167,5 @@ fun Task.details() =
         size,
         plannedMinute,
         dueMinute,
+        canAnticipate,
     )

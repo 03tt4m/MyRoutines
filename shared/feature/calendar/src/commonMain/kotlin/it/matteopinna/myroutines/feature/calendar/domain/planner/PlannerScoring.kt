@@ -82,12 +82,7 @@ object PlannerScoring {
         if (candidate.preferredDate == day) {
             factors += weightedFactor(Reason.PREFERRED_TODAY, PREFERRED_TODAY_POINTS, weights.deadlines)
         }
-        // Priority group.
-        if (candidate.asap) factors += weightedFactor(Reason.ASAP, ASAP_POINTS, weights.priority)
-        if (candidate.priority > 0) {
-            factors += weightedFactor(Reason.PRIORITY, candidate.priority * POINTS_PER_PRIORITY, weights.priority)
-        }
-        if (candidate.inProgress) factors += weightedFactor(Reason.IN_PROGRESS, IN_PROGRESS_POINTS, weights.priority)
+        factors += effort(candidate, weights)
         // Goals group.
         candidate.goal?.let { goal ->
             factors +=
@@ -106,6 +101,18 @@ object PlannerScoring {
         factors += fit(candidate, situation, weights.fit)
         return Scored(candidate, factors)
     }
+
+    /** Priority group: what the user said about it, what is already begun and what it unblocks. */
+    private fun effort(candidate: Candidate, weights: ScoreWeights): List<Factor> =
+        buildList {
+            val weight = weights.priority
+            if (candidate.asap) add(weightedFactor(Reason.ASAP, ASAP_POINTS, weight))
+            if (candidate.priority > 0) {
+                add(weightedFactor(Reason.PRIORITY, candidate.priority * POINTS_PER_PRIORITY, weight))
+            }
+            if (candidate.inProgress) add(weightedFactor(Reason.IN_PROGRESS, IN_PROGRESS_POINTS, weight))
+            if (candidate.unblocks > 0) add(weightedFactor(Reason.UNBLOCKS, UNBLOCKS_POINTS, weight))
+        }
 
     /** How close the deadline is; null when it is more than a week away. */
     private fun dueFactor(days: Int, weights: ScoreWeights): Factor? {

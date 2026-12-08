@@ -19,6 +19,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A2.5 | Blocco 2: campi su richiesta, tempo stimato e registrato accanto al nome, campi personalizzati per elemento (61, 65, 77) | [x] (2026-12-08, Claude), blocco 2 completo; campi personalizzati sugli eventi non fatti |
 | A2.6 | Blocco 2: zona pericolosa per le cancellazioni definitive, apostrofi con la barra nei testi (114, 69) | [x] (2026-12-08, Claude, in locale in attesa del merge di PR 265) |
 | A0.2 | Ctrl+A in Attività funziona solo se qualcosa nell'elenco ha il focus: decidere se deve valere sempre | [x] (2026-12-08, Claude, scelta di Matteo: vale sempre nella schermata) |
+| A3 | Blocco 3: Planner (disposizione, dettaglio senza uscire, trascinamento, orari senza proposte, colori, livelli, anticipabili, bloccate, quando è stata fatta) | [x] (2026-12-08, Claude, branch `claude/project-thread-sb3ihv`), in attesa del merge. Tragitti e controllo dei luoghi nel blocco 7 |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [ ] |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.

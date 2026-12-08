@@ -57,7 +57,9 @@ CREATE TABLE task (
     size TEXT NOT NULL DEFAULT 'NORMAL',
     planned_minute INTEGER,
     due_minute INTEGER,
-    origin_event TEXT
+    origin_event TEXT,
+    -- May be proposed before its planned day, in a section of its own.
+    can_anticipate INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX task_active ON task(deleted_at, parent_id, state, due_date);
@@ -123,7 +125,8 @@ UPDATE task SET template_id = :templateId WHERE id = :id;
 
 -- Kind and times of a row just inserted, in the same transaction: no new version.
 setKind:
-UPDATE task SET size = :size, planned_minute = :plannedMinute, due_minute = :dueMinute WHERE id = :id;
+UPDATE task SET size = :size, planned_minute = :plannedMinute, due_minute = :dueMinute,
+    can_anticipate = :canAnticipate WHERE id = :id;
 
 setOrigin:
 UPDATE task SET origin_event = :originEvent, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
@@ -173,6 +176,7 @@ UPDATE task SET
     opportunistic = :opportunistic, difficulty = :difficulty, earliest_date = :earliestDate,
     remaining_minutes = :remainingMinutes, remaining_baseline_minutes = :remainingBaseline,
     size = :size, planned_minute = :plannedMinute, due_minute = :dueMinute,
+    can_anticipate = :canAnticipate,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
@@ -226,7 +230,9 @@ SELECT id FROM task WHERE category_id = ?;
 -- Open or done tasks with a deadline or a planned day in the range, for the calendar.
 selectDated:
 SELECT id, title, state, due_date, hard_deadline, planned_date, planned_minute, size,
-    coalesce(estimate_minutes, estimate_min_minutes) AS duration_minutes FROM task
+    coalesce(estimate_minutes, estimate_min_minutes) AS duration_minutes,
+    coalesce((SELECT c.color FROM category c WHERE c.id = task.category_id AND c.deleted_at IS NULL), 0) AS category_color
+FROM task
 WHERE deleted_at IS NULL AND state NOT IN ('CANCELLED', 'ARCHIVED') AND (
     (due_date >= :from AND due_date <= :to) OR (planned_date >= :from AND planned_date <= :to)
 );
@@ -236,8 +242,12 @@ selectPlannable:
 SELECT t.id, t.title, t.state, t.priority, t.asap, t.due_date, t.hard_deadline, t.planned_date,
     t.estimate_minutes, t.tier, t.project_id, t.created_at, t.context, t.energy,
     t.start_date, t.preferred_date, t.estimate_min_minutes, t.estimate_max_minutes, t.opportunistic,
-    t.earliest_date, t.remaining_minutes, t.remaining_baseline_minutes,
-    (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_share a WHERE a.task_id = t.id) AS tracked_ms
+    t.earliest_date, t.remaining_minutes, t.remaining_baseline_minutes, t.place_id, t.can_anticipate,
+    (SELECT coalesce(sum(a.duration_ms), 0) FROM activity_share a WHERE a.task_id = t.id) AS tracked_ms,
+    -- Open tasks that cannot start until this one is done.
+    (SELECT count(*) FROM task_dependency u JOIN task w ON w.id = u.task_id
+        WHERE u.depends_on_id = t.id AND u.deleted_at IS NULL AND u.kind = 'STRICT' AND w.deleted_at IS NULL
+            AND w.state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')) AS unblocks
 FROM task t
 WHERE t.deleted_at IS NULL AND t.state IN ('TODO', 'PLANNED', 'IN_PROGRESS')
     -- A time the user fixed is never moved by the Planner (ADR 0046).
@@ -258,6 +268,27 @@ WHERE t.deleted_at IS NULL AND t.state IN ('TODO', 'PLANNED', 'IN_PROGRESS')
                     AND prerequisite.state IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
             ))
     );
+
+-- Day and time chosen by the user; the day it was meant for stays as the preferred one when it moves earlier.
+planAt:
+UPDATE task SET preferred_date = CASE WHEN planned_date > :plannedDate THEN coalesce(preferred_date, planned_date)
+        ELSE preferred_date END,
+    planned_date = :plannedDate, planned_minute = :plannedMinute,
+    updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+-- When it was done, as the user says.
+setDone:
+UPDATE task SET completed_at = :completedAt, planned_date = :plannedDate, planned_minute = :plannedMinute,
+    updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+-- Open tasks waiting for another one, with what they wait for.
+selectWaiting:
+SELECT t.id, t.title, b.title AS blocker FROM task t
+JOIN task_dependency d ON d.task_id = t.id AND d.deleted_at IS NULL AND d.kind = 'STRICT'
+JOIN task b ON b.id = d.depends_on_id AND b.deleted_at IS NULL
+    AND b.state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+WHERE t.deleted_at IS NULL AND t.state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+ORDER BY t.title, b.title;
 
 setPlannedDate:
 UPDATE task SET planned_date = :plannedDate,

@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-08 22:16 (Europe/Rome), Claude:** blocco 3, Planner: nuova disposizione con foglio del giorno, trascinamento e scelta dell'ora (conferma = orario fisso, ADR 0046), pagina attività senza uscire, colori proposto e confermato, orari senza proposte (impostazioni del dispositivo), priorità a livelli, sblocco e luogo nell'ordine, sezioni anticipabili e bloccate, "Quando l'hai fatta?" (`51.sqm`, database 52, payload attività 13). Controlli: comando completo di REGOLE §6.1 verde, KoinGraphTest compreso. Da provare: QA-manuale §55.
 - **2026-12-08 21:45 (Europe/Rome), Claude:** chiusura del blocco 2: sezioni su richiesta, tempi nell'elenco, campi personalizzati per singola attività o progetto (`50.sqm`, database 51, payload 9). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §54.
 - **2026-12-08 21:30 (Europe/Rome), Claude:** controlli in tempo reale sui livelli e sulle date degli obiettivi, tempo come h:mm negli obiettivi, durate in ore e minuti per tempo rimanente e spostamenti (A2.3). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §53.
 - **2026-12-08 21:25 (Europe/Rome), Claude:** creazione di progetti, categorie, luoghi e tag dal selettore, in attività ed eventi (A2.2). Controlli: comando completo di REGOLE §6.1 verde, KoinGraphTest compreso. Da provare: QA-manuale §52.

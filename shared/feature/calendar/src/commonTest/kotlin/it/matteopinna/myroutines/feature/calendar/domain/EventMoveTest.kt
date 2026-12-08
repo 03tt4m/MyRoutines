@@ -76,7 +76,9 @@ class EventMoveTest {
         assertTrue(item(ItemType.EVENT, ItemRef.Event("e", day)).isMovable)
         assertTrue(item(ItemType.BLOCK, ItemRef.Event("e", day)).isMovable)
         assertFalse(item(ItemType.EVENT, ItemRef.Event("e", day), recurring = true).isMovable)
-        assertFalse(item(ItemType.PLANNED_TASK, ItemRef.Task("t")).isMovable)
+        // A task at a time can be dragged to another (ADR 0046); once done it stays.
+        assertTrue(item(ItemType.PLANNED_TASK, ItemRef.Task("t")).isMovable)
+        assertFalse(item(ItemType.PLANNED_TASK, ItemRef.Task("t")).copy(done = true).isMovable)
         assertFalse(item(ItemType.ACTIVITY, ItemRef.Activity("a")).isMovable)
         val google = item(ItemType.GOOGLE, ItemRef.Google("g"))
         assertFalse(google.isMovable)

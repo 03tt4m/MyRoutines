@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /** One project: its fields and tags in a form saved with "Salva", its tasks saved as they change. */
@@ -61,7 +62,10 @@ class ProjectEditorViewModel(
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    internal val actions = TaskActions(tasks, dependencies, parentCompletion, queue, viewModelScope)
+    internal val actions =
+        TaskActions(tasks, dependencies, parentCompletion, queue, viewModelScope) {
+            clock.now().toLocalDateTime(zones.current())
+        }
     internal val customValues = CustomValues(fields, projectId, FieldScope.PROJECT, queue, viewModelScope)
     private val form =
         ProjectForm(projectId, projects, labels, customValues, queue, viewModelScope, prefill)

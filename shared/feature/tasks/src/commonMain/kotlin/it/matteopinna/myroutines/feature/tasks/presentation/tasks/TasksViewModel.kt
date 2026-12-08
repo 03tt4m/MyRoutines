@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 class TasksViewModel(
@@ -53,7 +54,10 @@ class TasksViewModel(
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    internal val actions = TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope)
+    internal val actions =
+        TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope) {
+            clock.now().toLocalDateTime(zones.current())
+        }
 
     internal val controls = TaskListControls(listSettings, viewModelScope)
     private val views = SavedViewEditor(savedViews, ids, queue, viewModelScope)

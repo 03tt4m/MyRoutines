@@ -22,6 +22,7 @@ internal fun ProposedBlock.toItem(day: LocalDate) =
         start = day.atTime(startMinute.toTime()),
         end = day.atTime(endMinute.toTime()),
         allDay = false,
+        proposed = true,
     )
 
 /** The proposal as the calendar blocks that get stored. */

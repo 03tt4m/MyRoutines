@@ -687,3 +687,13 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Modifica di un'attività e di un progetto: Aggiungi campo, scrivi un valore, Salva; il campo non compare altrove; Togli campo lo elimina.
 - [ ] Un campo definito per tutti con un valore si vede ancora sull'elemento.
 - [ ] Aggiorna da una versione precedente (database 51) e sincronizza due dispositivi: il campo arriva sull'altro.
+
+## 55. Planner, blocco 3 (2026-12-08)
+
+- [ ] Telefono: la giornata a ore occupa quasi tutto lo schermo; l'ingranaggio apre le impostazioni del giorno.
+- [ ] Trascina un'attività dalla fila sopra la giornata su un'ora; trascina un blocco proposto; tocca un'ora libera.
+- [ ] Conferma tutto: i blocchi cambiano colore e compaiono su Google Calendar una volta sola.
+- [ ] Tocca un'attività: la pagina si apre sul Planner e il tasto indietro torna al giorno.
+- [ ] Orari senza proposte su ogni giorno e su un giorno solo; il Planner non ci propone nulla.
+- [ ] Completa un'attività prevista più avanti: chiede quando, e l'evento si sposta.
+- [ ] Un'attività Anticipabile e una bloccata compaiono nelle loro sezioni.

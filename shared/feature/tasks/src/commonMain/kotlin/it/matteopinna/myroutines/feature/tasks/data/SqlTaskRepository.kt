@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
 class SqlTaskRepository(
@@ -122,6 +123,9 @@ class SqlTaskRepository(
 
     override suspend fun setState(id: String, state: TaskState, reason: String?): Outcome<Unit> =
         lifecycle.setState(id, state, reason)
+
+    override suspend fun recordDone(id: String, day: LocalDate, minute: Int?): Outcome<Unit> =
+        lifecycle.recordDone(id, day, minute)
 
     override suspend fun completeWithChildren(id: String): Outcome<Unit> = lifecycle.completeWithChildren(id)
 

@@ -41,6 +41,17 @@ class TaskSync(
         record(id)
     }
 
+    /** The day and time the user chose (ADR 0046). */
+    fun planAt(id: String, day: String, minute: Int?) {
+        database.taskQueries.planAt(
+            plannedDate = day,
+            plannedMinute = minute?.toLong(),
+            updatedAt = clock.now().toEpochMilliseconds(),
+            id = id,
+        )
+        record(id)
+    }
+
     companion object {
         const val ENTITY = "task"
 
@@ -52,8 +63,9 @@ class TaskSync(
          * 10: templateId (ADR 0037).
          * 11: completionRule (ADR 0043).
          * 12: size, plannedMinute, dueMinute and originEvent (ADR 0046).
+         * 13: canAnticipate.
          */
-        const val PAYLOAD_VERSION = 12L
+        const val PAYLOAD_VERSION = 13L
 
         private val json =
             Json {
@@ -106,6 +118,7 @@ class TaskSync(
                     plannedMinute = row.planned_minute,
                     dueMinute = row.due_minute,
                     originEvent = row.origin_event,
+                    canAnticipate = row.can_anticipate != 0L,
                 ),
             )
     }
@@ -155,4 +168,5 @@ internal data class TaskPayload(
     val plannedMinute: Long? = null,
     val dueMinute: Long? = null,
     val originEvent: String? = null,
+    val canAnticipate: Boolean = false,
 )

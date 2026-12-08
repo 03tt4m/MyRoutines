@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.editor_advanced
+import it.matteopinna.myroutines.feature.tasks.resources.editor_anticipate
+import it.matteopinna.myroutines.feature.tasks.resources.editor_anticipate_hint
 import it.matteopinna.myroutines.feature.tasks.resources.editor_earliest_after_due
 import it.matteopinna.myroutines.feature.tasks.resources.editor_earliest_date
 import it.matteopinna.myroutines.feature.tasks.resources.editor_opportunistic
@@ -78,6 +80,12 @@ internal fun AdvancedSection(
                 hint = stringResource(Res.string.editor_opportunistic_hint),
                 checked = details.opportunistic,
                 onCheckedChange = { onChange(details.copy(opportunistic = it)) },
+            )
+            SwitchRow(
+                title = stringResource(Res.string.editor_anticipate),
+                hint = stringResource(Res.string.editor_anticipate_hint),
+                checked = details.canAnticipate,
+                onCheckedChange = { onChange(details.copy(canAnticipate = it)) },
             )
             DifficultySelector(details.difficulty, onSelected = { onChange(details.copy(difficulty = it)) })
         }

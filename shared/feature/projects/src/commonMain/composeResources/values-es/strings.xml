@@ -111,7 +111,7 @@
     <string name="state_TODO">Por hacer</string>
     <string name="state_PLANNED">Planificada</string>
     <string name="state_IN_PROGRESS">En curso</string>
-    <string name="state_WAITING">En espera</string>
+    <string name="state_WAITING">Esperando a alguien</string>
     <string name="state_BLOCKED">Bloqueada</string>
     <string name="state_DELEGATED">Delegada</string>
     <string name="state_SUSPENDED">Suspendida</string>
@@ -129,7 +129,7 @@
     <string name="filter_all">Todas</string>
     <string name="view_all">Todas</string>
     <string name="view_ready">Listas</string>
-    <string name="view_waiting">En espera</string>
+    <string name="view_waiting">Esperando a alguien</string>
     <string name="view_blocked">Bloqueadas</string>
     <string name="tasks_view_empty">En esta vista no hay nada. Prueba otra vista o quita el filtro.</string>
 

@@ -4,11 +4,13 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerAutomation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
+import it.matteopinna.myroutines.feature.calendar.domain.planner.WaitingTask
 import it.matteopinna.myroutines.feature.calendar.domain.review.LoggedActivity
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewKind
@@ -87,8 +89,20 @@ interface TaskTargets {
     fun observeOpen(): Flow<List<TaskTarget>>
 }
 
+/** What the user fixes by hand from the Planner: kept-free times and the time of a task. */
+interface PlannerPlacements {
+    fun observeBlockedHours(day: LocalDate): Flow<List<IntRange>> = flowOf(emptyList())
+
+    suspend fun setBlockedHours(day: LocalDate, ranges: List<IntRange>, scope: BlockedScope) = Unit
+
+    /** The day and time the user chose; a null day takes the task out of the schedule (ADR 0046). */
+    suspend fun planAt(taskId: String, day: LocalDate?, minute: Int?): Outcome<Unit> = Outcome.Success(Unit)
+
+    fun observeWaiting(): Flow<List<WaitingTask>> = flowOf(emptyList())
+}
+
 /** What the Planner needs besides the calendar: tasks it may schedule, the day's profile, availability. */
-interface PlannerSource {
+interface PlannerSource : PlannerPlacements {
     fun observeCandidates(): Flow<List<Candidate>>
 
     /** Open tasks with a day chosen by the user. */

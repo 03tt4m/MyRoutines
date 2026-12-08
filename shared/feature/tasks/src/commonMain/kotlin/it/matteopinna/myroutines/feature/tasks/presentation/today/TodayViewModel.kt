@@ -63,7 +63,10 @@ class TodayViewModel(
 
     private val queue = MessageQueue()
     val messages = queue.messages
-    internal val actions = TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope)
+    internal val actions =
+        TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope) {
+            clock.now().toLocalDateTime(zones.current())
+        }
 
     val state: StateFlow<TodayUiState?> =
         combine(
