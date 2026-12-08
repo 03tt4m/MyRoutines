@@ -608,3 +608,11 @@ Mai provato su Windows reale.
 - [ ] A: con l'app aperta, premi a lungo l'icona e usa Annota e Cronometro: funzionano, l'app resta dov'era. Ripeti ad app chiusa. Se non va, annota cosa succede.
 - [ ] A e W: bacheca, trascina una card su un'altra colonna; "Seleziona" è nel menu della card.
 - [ ] A e W: calendario giorno e settimana, trascina un impegno fino a un'ora fuori dallo schermo.
+
+## 46. Tipo e ora delle attività (ADR 0046)
+
+- [ ] Aggiornando dalla alpha.2 i dati restano; le attività con stima di 15 minuti o più risultano Con durata.
+- [ ] Editor: Rapida, Normale, Con durata; durata in ore e minuti; ora di scadenza e ora fissata compaiono solo con il giorno.
+- [ ] Attività con ora fissata: nel Calendario occupa il suo orario, il Planner non la sposta e non le mette sopra altro.
+- [ ] Google Tasks: attività con durata senza ora presente; fissando giorno e ora sparisce e compare nel calendario delle copie; togliendo l'ora torna.
+- [ ] Cambiare il giorno su Google Tasks sposta il giorno pianificato (o la scadenza, se non pianificata).
