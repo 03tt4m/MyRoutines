@@ -14,11 +14,7 @@ object GoalEvaluator {
     const val HISTORY_PERIODS = 6
 
     fun evaluate(data: GoalData, today: LocalDate): GoalStatus {
-        when (data.goal.kind) {
-            GoalKind.COMPOUND -> return evaluateCompound(data, today)
-            GoalKind.OUTCOME -> return evaluateOutcome(data, today)
-            else -> Unit
-        }
+        evaluateSpecial(data, today)?.let { return it }
         val goal = data.goal
         val window = goal.windowAt(today)
         val daily = dailyAmounts(data)
@@ -55,6 +51,15 @@ object GoalEvaluator {
         )
     }
 
+    /** The kinds measured their own way. */
+    private fun evaluateSpecial(data: GoalData, today: LocalDate): GoalStatus? =
+        when (data.goal.kind) {
+            GoalKind.COMPOUND -> evaluateCompound(data, today)
+            GoalKind.OUTCOME -> evaluateOutcome(data, today)
+            GoalKind.RULES -> RulesEvaluator.evaluate(data, today)
+            else -> null
+        }
+
     fun reachedLevel(levels: Levels, value: Double): Reached =
         when {
             levels.bonus != null && value >= levels.bonus -> Reached.BONUS
@@ -88,7 +93,7 @@ object GoalEvaluator {
             GoalKind.FREQUENCY, GoalKind.CONSISTENCY -> activeDays()
             GoalKind.QUANTITY -> completions(1.0)
             GoalKind.COMPLETION -> completions(Goal.PERCENT / facts.tasks.size)
-            GoalKind.OUTCOME, GoalKind.COMPOUND -> emptyList()
+            GoalKind.OUTCOME, GoalKind.COMPOUND, GoalKind.RULES -> emptyList()
         }
     }
 

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import it.matteopinna.myroutines.feature.goals.resources.kind_consistency_hint
 import it.matteopinna.myroutines.feature.goals.resources.kind_frequency_hint
 import it.matteopinna.myroutines.feature.goals.resources.kind_outcome_hint
 import it.matteopinna.myroutines.feature.goals.resources.kind_quantity_hint
+import it.matteopinna.myroutines.feature.goals.resources.kind_rules_hint
 import it.matteopinna.myroutines.feature.goals.resources.kind_time_hint
 import it.matteopinna.myroutines.feature.goals.resources.level_target
 import org.jetbrains.compose.resources.StringResource
@@ -49,9 +49,10 @@ private fun GoalKind.hint(): StringResource =
         GoalKind.CONSISTENCY -> Res.string.kind_consistency_hint
         GoalKind.OUTCOME -> Res.string.kind_outcome_hint
         GoalKind.COMPOUND -> Res.string.kind_compound_hint
+        GoalKind.RULES -> Res.string.kind_rules_hint
     }
 
-/** Kind, period and unit; the first two are fixed once the goal exists. */
+/** Kind, period and unit. A "compound" goal stays what it is, and new ones are no longer offered. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun KindSection(
@@ -60,42 +61,33 @@ internal fun KindSection(
     onChange: ((GoalForm) -> GoalForm) -> Unit,
 ) {
     SectionHeader(stringResource(Res.string.editor_kind))
-    if (isNew) {
+    val locked = !isNew && form.kind == GoalKind.COMPOUND
+    if (!locked) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-            GoalKind.entries.forEach { kind ->
+            offeredKinds.forEach { kind ->
                 FilterChip(
                     selected = form.kind == kind,
-                    onClick = {
-                        onChange {
-                            it.copy(
-                                kind = kind,
-                                period = if (kind.hasPeriod) it.period else GoalPeriod.NONE,
-                            )
-                        }
-                    },
+                    onClick = { onChange { it.withKind(kind) } },
                     label = { Text(stringResource(kind.label())) },
                 )
             }
         }
     }
     Hint(stringResource(form.kind.hint()))
-    if (form.kind.hasPeriod) {
+    // Conditions carry their own periods, so there is nothing else to choose.
+    if (form.kind.hasPeriod && form.kind != GoalKind.RULES) {
         SectionHeader(stringResource(Res.string.editor_period))
-        if (isNew) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                GoalPeriod.entries.forEach { period ->
-                    FilterChip(
-                        selected = form.period == period,
-                        onClick = { onChange { it.copy(period = period) } },
-                        label = { Text(stringResource(period.label())) },
-                    )
-                }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+            GoalPeriod.entries.forEach { period ->
+                FilterChip(
+                    selected = form.period == period,
+                    onClick = { onChange { it.copy(period = period) } },
+                    label = { Text(stringResource(period.label())) },
+                )
             }
-        } else {
-            Text(stringResource(form.period.label()), style = MaterialTheme.typography.bodyLarge)
         }
     }
-    if (!isNew) Hint(stringResource(Res.string.editor_kind_locked))
+    if (locked) Hint(stringResource(Res.string.editor_kind_locked))
     if (form.kind == GoalKind.QUANTITY || form.kind == GoalKind.OUTCOME) {
         OutlinedTextField(
             value = form.unit,
@@ -120,7 +112,7 @@ internal fun LevelsSection(
             GoalKind.FREQUENCY, GoalKind.CONSISTENCY -> stringResource(Res.string.editor_days)
             GoalKind.QUANTITY, GoalKind.OUTCOME -> form.unit
             GoalKind.COMPLETION -> stringResource(Res.string.editor_percent)
-            GoalKind.COMPOUND -> ""
+            GoalKind.COMPOUND, GoalKind.RULES -> ""
         }
     when (form.kind) {
         GoalKind.OUTCOME -> {

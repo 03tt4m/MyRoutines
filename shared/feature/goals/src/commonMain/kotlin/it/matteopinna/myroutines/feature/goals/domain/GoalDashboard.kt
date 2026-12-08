@@ -24,9 +24,8 @@ enum class GoalWidget {
     /** Whether the block has something to say for [kind]. */
     fun appliesTo(kind: GoalKind): Boolean =
         when (this) {
-            FORECAST -> kind != GoalKind.COMPOUND && kind != GoalKind.CONSISTENCY
-            PACE -> kind != GoalKind.COMPOUND && kind != GoalKind.CONSISTENCY
-            LEVELS -> kind != GoalKind.COMPOUND && kind != GoalKind.OUTCOME
+            FORECAST, PACE -> kind !in setOf(GoalKind.COMPOUND, GoalKind.CONSISTENCY, GoalKind.RULES)
+            LEVELS -> kind !in setOf(GoalKind.COMPOUND, GoalKind.OUTCOME, GoalKind.RULES)
             TREND, PERIODS, ENTRIES -> kind != GoalKind.COMPOUND
             SUBGOALS -> kind == GoalKind.COMPOUND
             LINKS -> kind.usesLinks

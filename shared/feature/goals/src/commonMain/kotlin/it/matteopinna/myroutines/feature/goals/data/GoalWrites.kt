@@ -57,6 +57,7 @@ internal class GoalWrites(
                 start_value = goal.startValue,
             )
             goals.setExtraLevels(levels.bonus, levels.maximum, id)
+            goals.setRules(goal.rules?.encode().orEmpty(), id)
             sync.goal(id)
             id
         }
@@ -74,6 +75,9 @@ internal class GoalWrites(
                 color = goal.color.toLong(),
                 parentId = goal.parentId,
                 startValue = goal.startValue,
+                kind = goal.kind.name,
+                period = goal.period.name,
+                rules = goal.rules?.encode().orEmpty(),
                 updatedAt = now,
                 id = row.id,
             )

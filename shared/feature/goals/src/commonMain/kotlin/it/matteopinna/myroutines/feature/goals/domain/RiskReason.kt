@@ -156,6 +156,8 @@ data class GoalStatus(
     val measured: Double? = null,
     /** Subgoals of a compound goal, evaluated. */
     val subgoals: List<GoalStatus> = emptyList(),
+    /** The conditions of a [GoalKind.RULES] goal, each with where it stands. */
+    val checks: List<RuleCheck> = emptyList(),
 ) {
     /** The value went past the maximum the goal asks not to exceed (ADR 0025). */
     val overMaximum: Boolean get() = levels.maximum?.let { value > it } == true

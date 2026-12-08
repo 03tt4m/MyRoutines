@@ -16,13 +16,7 @@ import it.matteopinna.myroutines.feature.goals.domain.GoalPeriod
 import it.matteopinna.myroutines.feature.goals.domain.GoalRepository
 import it.matteopinna.myroutines.feature.goals.domain.Levels
 import it.matteopinna.myroutines.feature.goals.resources.Res
-import it.matteopinna.myroutines.feature.goals.resources.editor_error_dates
-import it.matteopinna.myroutines.feature.goals.resources.editor_error_levels
-import it.matteopinna.myroutines.feature.goals.resources.editor_error_parent
-import it.matteopinna.myroutines.feature.goals.resources.editor_error_percent
-import it.matteopinna.myroutines.feature.goals.resources.editor_error_start
 import it.matteopinna.myroutines.feature.goals.resources.editor_error_target
-import it.matteopinna.myroutines.feature.goals.resources.editor_error_title
 import it.matteopinna.myroutines.feature.goals.resources.editor_saved
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,7 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
-/** Creates a goal (blank id) or edits one. Kind and period are fixed after creation, so history stays comparable. */
+/** Creates a goal (blank id) or edits one; every field can be changed later. */
 class GoalEditorViewModel(
     private val goalId: String,
     private val repository: GoalRepository,
@@ -82,7 +76,7 @@ class GoalEditorViewModel(
             if (isNew) {
                 GoalForm(
                     title = prefill?.title.orEmpty(),
-                    kind = GoalKind.TIME,
+                    kind = GoalKind.RULES,
                     period = GoalPeriod.WEEK,
                     startDate = today,
                     notes = prefill?.notes.orEmpty(),
@@ -131,6 +125,7 @@ class GoalEditorViewModel(
                 color = current.color,
                 parentId = current.parentId.takeIf { current.kind != GoalKind.COMPOUND },
                 startValue = current.start(),
+                rules = current.rules.takeIf { current.kind == GoalKind.RULES },
             )
         viewModelScope.launch {
             val outcome =
@@ -141,6 +136,9 @@ class GoalEditorViewModel(
                     val edited =
                         previous.copy(
                             title = goal.title,
+                            kind = goal.kind,
+                            period = goal.period,
+                            rules = goal.rules,
                             startDate = goal.startDate,
                             dueDate = goal.dueDate,
                             unit = goal.unit,
@@ -180,17 +178,7 @@ class GoalEditorViewModel(
     }
 
     private fun report(error: AppError) {
-        val message =
-            when {
-                error !is AppError.Validation -> null
-                error.field == "title" -> Res.string.editor_error_title
-                error.field == "dueDate" -> Res.string.editor_error_dates
-                error.field == "startValue" -> Res.string.editor_error_start
-                error.field == "parentId" -> Res.string.editor_error_parent
-                error.field == "target" && form.value?.kind == GoalKind.COMPLETION -> Res.string.editor_error_percent
-                error.field == "target" -> Res.string.editor_error_target
-                else -> Res.string.editor_error_levels
-            }
+        val message = editorMessage(error, form.value?.kind)
         if (message != null) queue.send(UserMessage(message)) else queue.reportFailure(Outcome.Failure(error))
     }
 }

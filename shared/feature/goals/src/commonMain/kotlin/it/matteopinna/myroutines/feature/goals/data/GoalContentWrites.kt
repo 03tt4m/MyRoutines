@@ -6,7 +6,9 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.write
+import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.domain.LinkType
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
@@ -103,15 +105,23 @@ internal class GoalContentWrites(
             sync.milestone(milestoneId)
         }
 
+    private suspend fun isRules(goalId: String): Boolean =
+        withContext(dispatchers.io) {
+            database.goalQueries
+                .selectById(goalId)
+                .executeAsOneOrNull()
+                ?.kind == GoalKind.RULES.name
+        }
+
     suspend fun addEntry(
         goalId: String,
         day: LocalDate,
         amount: Double,
         note: String,
     ): Outcome<String> {
-        if (amount == 0.0 ||
-            amount.isNaN()
-        ) {
+        // A zero entry is one time without minutes, which only conditions count.
+        val oneTime = amount == 0.0 && isRules(goalId)
+        if ((amount == 0.0 && !oneTime) || amount.isNaN()) {
             return Outcome.Failure(
                 AppError.Validation("amount", "Nothing to add", AppError.Validation.Reason.MISSING_TEXT),
             )

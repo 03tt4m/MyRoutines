@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.di.desktopDatabaseModule
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.presentation.EventEditorViewModel
+import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.presentation.GoalEditorViewModel
 import it.matteopinna.myroutines.feature.projects.presentation.ProjectEditorViewModel
 import it.matteopinna.myroutines.feature.routines.presentation.RoutineEditorViewModel
@@ -143,7 +144,7 @@ class InboxConversionTest {
             val form = requireNotNull(editor.form.first { it != null })
             assertEquals("Correre", form.title)
             assertEquals("senza fretta", form.notes)
-            editor.update { it.copy(target = "3") }
+            editor.update { it.copy(kind = GoalKind.TIME, target = "3") }
             roundTrip(draft) { editor.save(it) }
         }
 

@@ -4,13 +4,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.localDate
+import it.matteopinna.myroutines.feature.goals.domain.Confidence
 import it.matteopinna.myroutines.feature.goals.domain.Goal
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
 import it.matteopinna.myroutines.feature.goals.domain.Levels
 import it.matteopinna.myroutines.feature.goals.domain.MilestoneStatus
+import it.matteopinna.myroutines.feature.goals.domain.Reached
 import it.matteopinna.myroutines.feature.goals.domain.RiskReason
 import it.matteopinna.myroutines.feature.goals.resources.Res
+import it.matteopinna.myroutines.feature.goals.resources.confidence_high
+import it.matteopinna.myroutines.feature.goals.resources.confidence_low
+import it.matteopinna.myroutines.feature.goals.resources.confidence_medium
 import it.matteopinna.myroutines.feature.goals.resources.level_bonus
 import it.matteopinna.myroutines.feature.goals.resources.level_ideal
 import it.matteopinna.myroutines.feature.goals.resources.level_maximum
@@ -25,6 +30,10 @@ import it.matteopinna.myroutines.feature.goals.resources.milestone_waiting
 import it.matteopinna.myroutines.feature.goals.resources.outcome_measured
 import it.matteopinna.myroutines.feature.goals.resources.outcome_no_measure
 import it.matteopinna.myroutines.feature.goals.resources.outcome_range
+import it.matteopinna.myroutines.feature.goals.resources.reached_bonus
+import it.matteopinna.myroutines.feature.goals.resources.reached_ideal
+import it.matteopinna.myroutines.feature.goals.resources.reached_minimum
+import it.matteopinna.myroutines.feature.goals.resources.reached_target
 import it.matteopinna.myroutines.feature.goals.resources.reason_hit_rate
 import it.matteopinna.myroutines.feature.goals.resources.reason_idle
 import it.matteopinna.myroutines.feature.goals.resources.reason_no_subgoals
@@ -36,6 +45,7 @@ import it.matteopinna.myroutines.feature.goals.resources.reason_reached
 import it.matteopinna.myroutines.feature.goals.resources.reason_streak_broken
 import it.matteopinna.myroutines.feature.goals.resources.reason_subgoals_behind
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -141,3 +151,19 @@ internal fun milestoneMeta(item: MilestoneStatus, goal: Goal, automatic: Boolean
         item.waitingFor?.let { stringResource(Res.string.milestone_waiting, it) },
     )
 }
+
+fun Confidence.label(): StringResource =
+    when (this) {
+        Confidence.LOW -> Res.string.confidence_low
+        Confidence.MEDIUM -> Res.string.confidence_medium
+        Confidence.HIGH -> Res.string.confidence_high
+    }
+
+fun Reached.label(): StringResource? =
+    when (this) {
+        Reached.NONE -> null
+        Reached.MINIMUM -> Res.string.reached_minimum
+        Reached.TARGET -> Res.string.reached_target
+        Reached.IDEAL -> Res.string.reached_ideal
+        Reached.BONUS -> Res.string.reached_bonus
+    }

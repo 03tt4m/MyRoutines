@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.feature.goals.domain.GoalState
 import it.matteopinna.myroutines.feature.goals.domain.Levels
 import it.matteopinna.myroutines.feature.goals.domain.ManualEntry
 import it.matteopinna.myroutines.feature.goals.domain.Milestone
+import it.matteopinna.myroutines.feature.goals.domain.RuleNode
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 import it.matteopinna.myroutines.database.Goal as GoalRow
@@ -50,6 +51,7 @@ internal fun GoalRow.toDomain(): Goal =
         color = color.toInt(),
         parentId = parent_id,
         startValue = start_value,
+        rules = RuleNode.decode(rules),
     )
 
 @Suppress("LongParameterList", "UNUSED_PARAMETER")

@@ -116,6 +116,10 @@ private fun AddLinkDetail(
     onDismiss: () -> Unit,
 ) {
     LinkDialog(
+        onNewTag = { name ->
+            viewModel.linkNewTag(name)
+            onDismiss()
+        },
         options = options.filter { option -> links.none { it.type == option.type && it.targetId == option.id } },
         onDismiss = onDismiss,
         onPick = { option ->

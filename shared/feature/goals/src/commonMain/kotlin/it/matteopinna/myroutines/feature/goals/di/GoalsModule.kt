@@ -22,7 +22,7 @@ val goalsModule =
         single<GoalSignals> { GoalTaskSignals(get(), get(), get()) }
         single<GoalDashboardStore> { StoreGoalDashboard(get()) }
         viewModelOf(::GoalsViewModel)
-        viewModel { (goalId: String) -> GoalDetailViewModel(goalId, get(), get(), get(), get()) }
+        viewModel { (goalId: String) -> GoalDetailViewModel(goalId, get(), get(), get(), get(), get()) }
         viewModel { params ->
             GoalEditorViewModel(params.get<String>(), get(), get(), get(), params.getOrNull<InboxDraft>())
         }
