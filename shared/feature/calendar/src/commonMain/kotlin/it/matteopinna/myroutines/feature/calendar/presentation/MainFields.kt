@@ -18,6 +18,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.event_location
 import it.matteopinna.myroutines.feature.calendar.resources.event_notes
 import it.matteopinna.myroutines.feature.calendar.resources.event_start
 import it.matteopinna.myroutines.feature.calendar.resources.event_title
+import it.matteopinna.myroutines.feature.calendar.resources.type_buffer
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderTargetType
 import it.matteopinna.myroutines.notifications.presentation.RemindersField
@@ -57,17 +59,25 @@ internal fun MainFields(
     conflicts: ConflictCheck,
     onOpenTask: (String) -> Unit,
 ) {
-    OutlinedTextField(
-        value = event.title,
-        onValueChange = { text -> viewModel.update { it.copy(title = text) } },
-        label = { Text(stringResource(Res.string.event_title)) },
-        textStyle = MaterialTheme.typography.titleLarge,
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    // Free time has no title to write: it takes the name of its kind.
+    val margin = stringResource(Res.string.type_buffer)
+    LaunchedEffect(event.kind) {
+        if (event.kind == EventKind.BUFFER && event.title.isBlank()) viewModel.update { it.copy(title = margin) }
+    }
+    if (event.kind != EventKind.BUFFER) {
+        OutlinedTextField(
+            value = event.title,
+            onValueChange = { text -> viewModel.update { it.copy(title = text) } },
+            label = { Text(stringResource(Res.string.event_title)) },
+            textStyle = MaterialTheme.typography.titleLarge,
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 
     EditorCard {
         KindSelector(event.kind, viewModel::setKind)
+        if (event.kind == EventKind.TRAVEL) TripFields(event, viewModel::update)
         if (event.kind == EventKind.BLOCK) {
             TaskPicker(tasks, event.taskId, onSelected = viewModel::setTask, onOpenTask = onOpenTask)
             Hint(stringResource(Res.string.event_block_hint))
@@ -132,6 +142,7 @@ internal fun DetailFields(event: CalendarEvent, viewModel: EventEditorViewModel)
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+        PlaceSuggestions(event, viewModel::update)
         if (event.kind == EventKind.EVENT) {
             LabelColorPicker(stringResource(Res.string.event_color), event.color) { color ->
                 viewModel.update { it.copy(color = color) }

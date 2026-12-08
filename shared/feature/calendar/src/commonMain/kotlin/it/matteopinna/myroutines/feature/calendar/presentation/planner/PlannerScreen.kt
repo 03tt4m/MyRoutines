@@ -73,6 +73,7 @@ fun PlannerScreen(
                 )
             }
             PlannerBar(current, viewModel, actions)
+            TravelCard(current, viewModel::setSituation)
             PlannerPanes(current, viewModel, actions, wide, openTask.takeIf { wide }, taskPage) { openTask = null }
         }
         val current = state ?: return@BoxWithConstraints

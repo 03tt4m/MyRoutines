@@ -372,4 +372,16 @@
     <string name="level_very_high">Very high</string>
     <string name="level_critical">Critical</string>
     <string name="planner_score">%1$d points</string>
+    <string name="travel_button">Wake-up and trips: %1$d</string>
+    <string name="travel_wake">Wake up (hh:mm)</string>
+    <string name="travel_start_place">Where you start</string>
+    <string name="travel_leg">%1$s–%2$s  %3$s → %4$s</string>
+    <string name="travel_leg_unknown">%1$s → %2$s: time not available (check addresses and key in Places)</string>
+    <string name="travel_none">No trip to insert.</string>
+    <string name="travel_unknown_places">Places with no saved address: %1$s. Add them in Places.</string>
+    <string name="travel_insert">Insert in calendar</string>
+    <string name="travel_close">Close</string>
+    <string name="travel_from">From</string>
+    <string name="travel_to">To</string>
+    <string name="travel_time_unknown">Time not available: check addresses and key in Places.</string>
 </resources>

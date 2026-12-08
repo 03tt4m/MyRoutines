@@ -99,14 +99,26 @@ internal class SqlPlannerSource(
         )
 
     override fun observeSituation(day: LocalDate): Flow<DaySituation> =
-        combine(settings.observe(PlannerKeys.energy(day)), settings.observe(contextsKey(day))) { energy, contexts ->
-            DaySituation(Energy.fromStorage(energy), WorkContext.decodeSet(contexts))
+        combine(
+            settings.observe(PlannerKeys.energy(day)),
+            settings.observe(contextsKey(day)),
+            settings.observe(PlannerKeys.wake(day)),
+            settings.observe(PlannerKeys.startPlace(day)),
+        ) { energy, contexts, wake, place ->
+            DaySituation(
+                Energy.fromStorage(energy),
+                WorkContext.decodeSet(contexts),
+                wake?.toIntOrNull(),
+                place?.takeIf { it.isNotEmpty() },
+            )
         }
 
     /** An empty value clears the setting: the store has no removal. */
     override suspend fun setSituation(day: LocalDate, situation: DaySituation) {
         settings.put(PlannerKeys.energy(day), situation.energy?.name.orEmpty())
         settings.put(contextsKey(day), WorkContext.encodeSet(situation.contexts))
+        settings.put(PlannerKeys.wake(day), situation.wakeMinute?.toString().orEmpty())
+        settings.put(PlannerKeys.startPlace(day), situation.startPlaceId.orEmpty())
     }
 
     override fun observeAvailability(profile: DayProfile): Flow<Availability> =
@@ -182,13 +194,4 @@ internal class SqlPlannerSource(
                 if (id.isNotEmpty() && variant != null) id to variant else null
             }.toMap()
     }
-}
-
-/** Keys of the Planner's day situation in the settings store, shared with [CalendarRuleContextProvider]. */
-internal object PlannerKeys {
-    fun contexts(day: LocalDate): String = "planner.contexts.$day"
-
-    fun energy(day: LocalDate): String = "planner.energy.$day"
-
-    fun profile(day: LocalDate): String = "planner.profile.$day"
 }

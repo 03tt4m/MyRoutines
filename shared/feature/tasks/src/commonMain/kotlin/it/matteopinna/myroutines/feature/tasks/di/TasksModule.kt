@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.core.automation.AutomationActionHandler
 import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.core.task.ExternalTaskWriter
 import it.matteopinna.myroutines.database.PlaceRepository
+import it.matteopinna.myroutines.database.TravelBook
 import it.matteopinna.myroutines.database.placeRepository
 import it.matteopinna.myroutines.database.standaloneChecklistRepository
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
@@ -106,6 +107,7 @@ val tasksModule =
         viewModelOf(::DuplicateViewModel)
         single { standaloneChecklistRepository(get(), get(), get(), get(), get()) }
         single { placeRepository(get(), get(), get(), get(), get()) }
+        single { TravelBook(get(), getOrNull()) }
         viewModelOf(::StandaloneChecklistViewModel)
         viewModelOf(::PlaceViewModel)
         viewModel { (taskId: String) ->

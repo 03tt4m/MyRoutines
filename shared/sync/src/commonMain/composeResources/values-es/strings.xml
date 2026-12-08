@@ -95,7 +95,7 @@
     <string name="copy_title">Copia en Google</string>
     <string name="copy_hint">Los eventos de MyRoutines aparecen también en el calendario de Google que elijas. Puedes ajustar bloques, rutinas programadas y reglas por categorías y proyectos. La copia va en un solo sentido: si la cambias en Google, en la siguiente pasada vuelve a ser como era. La elección vale para todos tus dispositivos.</string>
     <string name="copy_off">No copiar</string>
-    <string name="copy_blocks">Copiar también los bloques</string>
+    <string name="copy_blocks">Copiar también bloques y desplazamientos</string>
     <string name="copy_routines">Copiar las rutinas programadas, con hora preferida y duración estimada</string>
     <string name="copy_rule_rules">Reglas por categorías y proyectos</string>
     <string name="copy_rule_dialog_title">Reglas de copia</string>

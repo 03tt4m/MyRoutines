@@ -372,4 +372,16 @@
     <string name="level_very_high">Muy alta</string>
     <string name="level_critical">Crítica</string>
     <string name="planner_score">%1$d puntos</string>
+    <string name="travel_button">Despertar y trayectos: %1$d</string>
+    <string name="travel_wake">Despertar (hh:mm)</string>
+    <string name="travel_start_place">Desde dónde sales</string>
+    <string name="travel_leg">%1$s–%2$s  %3$s → %4$s</string>
+    <string name="travel_leg_unknown">%1$s → %2$s: tiempo no disponible (revisa direcciones y clave en Lugares)</string>
+    <string name="travel_none">Ningún trayecto que insertar.</string>
+    <string name="travel_unknown_places">Lugares sin dirección guardada: %1$s. Añádelos en Lugares.</string>
+    <string name="travel_insert">Insertar en el calendario</string>
+    <string name="travel_close">Cerrar</string>
+    <string name="travel_from">Desde</string>
+    <string name="travel_to">Hasta</string>
+    <string name="travel_time_unknown">Tiempo no disponible: revisa direcciones y clave en Lugares.</string>
 </resources>

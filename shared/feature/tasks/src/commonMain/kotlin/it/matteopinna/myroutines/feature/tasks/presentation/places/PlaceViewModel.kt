@@ -2,9 +2,11 @@ package it.matteopinna.myroutines.feature.tasks.presentation.places
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
+import it.matteopinna.myroutines.database.TravelBook
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,6 +16,7 @@ import kotlinx.coroutines.launch
 /** ViewModel per luoghi e spostamenti (punto 25 spec §3). */
 class PlaceViewModel(
     private val repository: PlaceRepository,
+    private val travel: TravelBook? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -26,8 +29,9 @@ class PlaceViewModel(
 
     /** Creates the place when [id] is blank, otherwise changes that one. */
     fun savePlace(id: String, title: String, address: String) {
+        val moved = places.value.firstOrNull { it.id == id }?.address != address.trim()
         viewModelScope.launch {
-            queue.reportFailure(
+            val saved =
                 repository.savePlace(
                     Place(
                         id = id,
@@ -38,8 +42,10 @@ class PlaceViewModel(
                         deleted_at = null,
                         version = 0,
                     ),
-                ),
-            )
+                )
+            queue.reportFailure(saved)
+            // A new address changes the times of every trip to and from here; past events keep theirs.
+            if (moved && saved is Outcome.Success) travel?.refresh(saved.value)
         }
     }
 

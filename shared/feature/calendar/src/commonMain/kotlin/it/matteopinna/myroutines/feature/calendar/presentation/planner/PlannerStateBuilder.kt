@@ -39,7 +39,7 @@ internal fun buildPlannerState(
     now: LocalDateTime,
     zone: TimeZone,
 ): PlannerUiState {
-    val fromMinute = plannerStartMinute(day, now)
+    val fromMinute = maxOf(plannerStartMinute(day, now), data.situation.wakeMinute ?: 0)
     // The Planner's own future blocks are what the proposal replaces: they neither take time nor hide tasks.
     val replaceable =
         data.events.filter { event ->

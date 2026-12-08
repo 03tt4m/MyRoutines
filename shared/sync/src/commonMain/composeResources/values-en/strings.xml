@@ -95,7 +95,7 @@
     <string name="copy_title">Copy to Google</string>
     <string name="copy_hint">MyRoutines events also show in the chosen Google calendar. You can adjust blocks, scheduled routines and rules for categories and projects. The copy goes one way only: if you change it on Google, at the next pass it goes back to how it was. The choice applies to all your devices.</string>
     <string name="copy_off">Don't copy</string>
-    <string name="copy_blocks">Copy blocks too</string>
+    <string name="copy_blocks">Also copy blocks and trips</string>
     <string name="copy_routines">Copy scheduled routines, with preferred time and estimated duration</string>
     <string name="copy_rule_rules">Rules for categories and projects</string>
     <string name="copy_rule_dialog_title">Copy rules</string>

@@ -10,6 +10,10 @@ import it.matteopinna.myroutines.core.work.WorkContext
 data class DaySituation(
     val energy: Energy? = null,
     val contexts: Set<WorkContext> = emptySet(),
+    /** When the day starts for the user: nothing is proposed before. */
+    val wakeMinute: Int? = null,
+    /** Where the day starts; trips are counted from here. */
+    val startPlaceId: String? = null,
 ) {
     val isSet: Boolean get() = energy != null || contexts.isNotEmpty()
 

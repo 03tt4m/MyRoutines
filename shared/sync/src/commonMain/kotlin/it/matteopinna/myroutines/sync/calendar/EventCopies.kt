@@ -36,9 +36,9 @@ internal object EventCopies {
     /** A copy, or one of its occurrences once Google expands the series. */
     fun isCopy(googleId: String): Boolean = COPY_ID.matches(googleId)
 
-    /** Null when the event is not copied: margins, travel, blocks unless asked, a series with no occurrence left. */
+    /** Null when the event is not copied: margins, blocks and trips unless asked, a series with no occurrence left. */
     fun copyOf(source: CopySource, calendarId: String, includeBlocks: Boolean): EventCopy? {
-        val copied = source.kind == "EVENT" || (source.kind == "BLOCK" && includeBlocks)
+        val copied = source.kind == "EVENT" || (source.kind in setOf("BLOCK", "TRAVEL") && includeBlocks)
         if (!copied) return null
         val zone = runCatching { TimeZone.of(source.timeZone) }.getOrDefault(TimeZone.UTC)
         var start = LocalDate.parse(source.startDate)
