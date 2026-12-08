@@ -745,5 +745,7 @@
     <string name="editor_duration_hours">Hours</string>
     <string name="editor_duration_minutes">Minutes</string>
     <string name="today_reschedule">To reschedule</string>
+    <string name="editor_google_calendar">Google calendar</string>
+    <string name="editor_google_calendar_auto">automatic</string>
 </resources>
 

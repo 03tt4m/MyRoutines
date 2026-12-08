@@ -19,6 +19,7 @@ internal class GoogleCalendarSync(
     private val copier: GoogleCopier? = null,
     importSync: GoogleEventImportSync,
     private val commitments: ConvertedCommitments? = null,
+    private val restored: RestoredCommitments? = null,
 ) {
     private val queries get() = database.googleCalendarQueries
     private val cache = GoogleEventCache(database, ids, clock)
@@ -31,6 +32,8 @@ internal class GoogleCalendarSync(
         calendarList.refresh()
         commitments?.apply()
         val (uploaded, conflicts) = push.run()
+        // After the push: a deletion still waiting goes first, then the restore.
+        restored?.run()
         val copies = copier?.run() ?: CopyReport()
         val downloaded =
             queries

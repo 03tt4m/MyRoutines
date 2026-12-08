@@ -95,6 +95,11 @@ class CalendarViewModel(
             ) { own, others -> (own + others).sortedWith(compareBy({ !it.allDay }, { it.start }, { it.title })) }
         }
 
+    /** Google commitments from today on, in order, for the list (ADR 0046). */
+    val commitments: StateFlow<List<CalendarItem>> =
+        upcomingCommitments(feed, clock.today(zones.current()), zones.current())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
     val state: StateFlow<CalendarUiState?> =
         combine(
             view.filterNotNull(),

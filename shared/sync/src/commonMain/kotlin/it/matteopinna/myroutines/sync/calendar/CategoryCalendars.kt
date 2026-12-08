@@ -15,11 +15,15 @@ internal object CategoryCalendars {
     fun encode(map: Map<String, String>): String =
         map.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}=${it.value}" }
 
-    /** The destination of an item with [categoryIds]: a chosen calendar this device can write, or [default]. */
+    /** Where an item goes: its own [chosen] calendar, then its category's, then [default]; only writable ones. */
     fun destination(
         map: Map<String, String>,
         categoryIds: Set<String>,
         default: String,
         writable: Set<String>,
-    ): String = categoryIds.sorted().firstNotNullOfOrNull { id -> map[id]?.takeIf { it in writable } } ?: default
+        chosen: String? = null,
+    ): String =
+        chosen?.takeIf { it in writable }
+            ?: categoryIds.sorted().firstNotNullOfOrNull { id -> map[id]?.takeIf { it in writable } }
+            ?: default
 }

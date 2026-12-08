@@ -637,3 +637,15 @@ Con un account Google vero e un calendario modificabile dall'app. **Non ancora p
 - [ ] Planner: un'attività di oggi senza ora ha un orario proposto e la scritta "Previsto per questo giorno"; una di domani non compare.
 - [ ] Planner: un impegno Google non si trascina; nel Calendario sì.
 
+## 49. Chiusura del blocco 1 (ADR 0046)
+
+Con un account Google vero e un calendario di prova. **Non ancora provato.**
+
+- [ ] Calendario > Impegni: elenco in ordine dei prossimi 30 giorni; un impegno convertito non compare più.
+- [ ] Elimina un impegno: due conferme; sparisce da Google ed è nel Cestino.
+- [ ] Ripristina dal Cestino: torna su Google con gli stessi dettagli, senza doppioni (anche un'occorrenza di una serie).
+- [ ] Elimina e ripristina senza rete: alla riconnessione l'impegno torna una volta sola.
+- [ ] Planner: un'attività di ieri ancora aperta è in "Da riprogrammare".
+- [ ] Scegli un calendario per un'attività con giorno e ora e per un evento: la copia si sposta lì; "automatico" la riporta.
+- [ ] Aggiorna da una versione precedente: l'app si apre e i dati ci sono (database 50).
+

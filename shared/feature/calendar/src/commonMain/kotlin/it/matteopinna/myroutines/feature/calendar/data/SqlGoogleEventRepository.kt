@@ -142,14 +142,40 @@ internal class SqlGoogleEventRepository(
     }
 
     override suspend fun delete(id: String): Outcome<Unit> =
-        database.write(dispatchers) { queries.setPending(PENDING_DELETE, now(), id) }
+        database.write(dispatchers) {
+            keepInTrash(id)
+            queries.setPending(PENDING_DELETE, now(), id)
+        }
 
     override suspend fun undoDelete(id: String): Outcome<Unit> =
         database.write(dispatchers) {
             val row = queries.selectGoogleEvent(id).executeAsOneOrNull() ?: throw missingGoogleEvent(id)
             // Re-sending the same values is harmless; a row never sent goes back to being created.
+            database.googleTrashQueries.delete(id)
             queries.setPending(if (row.google_id == null) PENDING_CREATE else PENDING_UPDATE, now(), id)
         }
+
+    /** What is on Google can be restored from the Trash (ADR 0046). */
+    private fun keepInTrash(id: String) {
+        val row = queries.selectGoogleEvent(id).executeAsOneOrNull() ?: return
+        val googleId = row.google_id ?: return
+        val calendar = queries.selectCalendars().executeAsList().firstOrNull { it.id == row.calendar_id } ?: return
+        database.googleTrashQueries.insert(
+            id,
+            calendar.google_id,
+            googleId,
+            row.title,
+            row.notes,
+            row.location,
+            row.start_at,
+            row.end_at,
+            row.start_date,
+            row.end_date,
+            row.time_zone,
+            row.guests,
+            now(),
+        )
+    }
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
 }

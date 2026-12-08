@@ -11,6 +11,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -71,6 +72,7 @@ internal fun GoogleEventEditor(
         if (scopes == null) saveOrAskGuests(EditScope.THIS) else questions.choosing = scopes
     }
     val spacing = AppTheme.spacing
+    var deleting by remember { mutableStateOf(false) }
 
     Column(
         modifier
@@ -80,16 +82,10 @@ internal fun GoogleEventEditor(
             .widthIn(max = 640.dp),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        val delete = { if (guests > 0) questions.asking = GuestAction.DELETE else viewModel.delete(onClose) }
+        val delete = { deleting = true }
         val save = {
-            if (conflictConfirmationPolicy.requiresConfirmation(
-                    conflicts,
-                )
-            ) {
-                questions.confirming = true
-            } else {
-                askScopeOrSave()
-            }
+            val ask = conflictConfirmationPolicy.requiresConfirmation(conflicts)
+            if (ask) questions.confirming = true else askScopeOrSave()
         }
         GoogleEditorHeader(
             onClose = onClose,
@@ -117,6 +113,8 @@ internal fun GoogleEventEditor(
 
         ConvertButton(event) { viewModel.toTask(onClose) }
     }
+
+    if (deleting) DeleteCommitmentDialog(guests, { deleting = false }) { viewModel.delete(onClose) }
 
     GoogleEditorDialogs(
         questions = questions,

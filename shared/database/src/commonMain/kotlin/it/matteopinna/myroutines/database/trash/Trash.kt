@@ -24,6 +24,9 @@ enum class TrashKind(
     ROUTINE("routine"),
     GOAL("goal"),
     INBOX("inbox_item"),
+
+    /** A Google commitment deleted from the app (ADR 0046): local to the device. */
+    COMMITMENT("google_trash"),
     ;
 
     companion object {
@@ -82,7 +85,16 @@ class Trash internal constructor(
             expired.size
         }
 
+    /** The calendar sync brings the commitment back on Google. */
+    suspend fun restoreCommitment(id: String): Outcome<Unit> =
+        database.write(dispatchers) { database.googleTrashQueries.askRestore(id) }
+
     private fun purgeRow(table: String, id: String, purgedAt: Long) {
+        // Local to this device: no markers for the others.
+        if (table == TrashKind.COMMITMENT.table) {
+            database.googleTrashQueries.delete(id)
+            return
+        }
         purger.purge(table, id, purgedAt).forEach { marker ->
             outbox.record(Purger.MARKERS, marker, 1, SyncOperation.UPSERT, "{}")
         }

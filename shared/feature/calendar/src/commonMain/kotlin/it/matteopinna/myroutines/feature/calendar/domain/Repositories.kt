@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewKind
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewTask
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -89,6 +90,9 @@ interface TaskTargets {
 /** What the Planner needs besides the calendar: tasks it may schedule, the day's profile, availability. */
 interface PlannerSource {
     fun observeCandidates(): Flow<List<Candidate>>
+
+    /** Open tasks with a day chosen by the user. */
+    fun observeScheduled(): Flow<List<ScheduledTask>> = flowOf(emptyList())
 
     fun observeProfile(day: LocalDate): Flow<DayProfile>
 

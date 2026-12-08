@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
@@ -38,17 +39,27 @@ import it.matteopinna.myroutines.feature.calendar.resources.planner_in_plan
 import it.matteopinna.myroutines.feature.calendar.resources.planner_include
 import it.matteopinna.myroutines.feature.calendar.resources.planner_left_out
 import it.matteopinna.myroutines.feature.calendar.resources.planner_score
+import it.matteopinna.myroutines.feature.calendar.resources.planner_to_reschedule
 import it.matteopinna.myroutines.feature.calendar.resources.planner_why
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun PriorityList(
     state: PlannerUiState,
+    toReschedule: List<ScheduledTask>,
     onOpenTask: (String) -> Unit,
     onToggleExcluded: (String) -> Unit,
     modifier: Modifier,
 ) {
     LazyColumn(modifier, contentPadding = PaddingValues(bottom = 96.dp)) {
+        if (toReschedule.isNotEmpty()) {
+            item(key = "late-header") { SectionHeader(stringResource(Res.string.planner_to_reschedule)) }
+            items(toReschedule, key = { "late-${it.id}" }) { task ->
+                TextButton(onClick = { onOpenTask(task.id) }) {
+                    Text("${task.title} · ${task.day}", color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
         if (state.ranked.isEmpty()) {
             item(key = "empty") {
                 Text(

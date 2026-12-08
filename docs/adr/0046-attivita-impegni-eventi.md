@@ -72,6 +72,12 @@ Migrazione `48.sqm` (database 49), una sola:
 - Riempimento: stima ≥ 15 → `TIMED`, stima ≤ 5 → `QUICK`, altrimenti `NORMAL`. `planned_minute` si riempie dal blocco `origin = PLANNER` collegato solo se l'utente lo aveva spostato a mano; in dubbio resta nullo.
 - Nuova impostazione `google_calendar.category_map` (categoria → calendario).
 
+### Esito sul ripristino e scelte della chiusura (2026-12-08)
+
+- La documentazione Google dice che gli eventi cancellati, sul calendario dell'organizzatore, restano ripristinabili per un tempo non dichiarato; non descrive la chiamata né il riuso dell'ID. L'app prova `events.patch` con `status = confirmed` (conserva invitati e dettagli); se l'evento non c'è più lo ricrea con un nuovo ID. **Da provare su un account vero.** `origin_event` non è coinvolto: gli impegni convertiti si eliminano dall'attività.
+- Il Cestino degli impegni è la tabella locale `google_trash` (migrazione `49.sqm`): vale solo sul dispositivo che ha eliminato, come la cache degli eventi.
+- La scelta del calendario per singolo elemento è l'impostazione sincronizzata `google_calendar.item_map`, senza nuove colonne.
+
 ## Alternative scartate
 
 - Tipo separato per "attività con durata" e per "evento": Matteo li definisce la stessa cosa, e due tabelle duplicherebbero sync, Google e Planner.

@@ -370,4 +370,5 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="permission_intro_title">Timer and reminder alerts</string>
     <string name="permission_intro_text">MyRoutines needs notifications to alert you. You can change your mind in Settings &gt; Permissions.</string>
     <string name="permission_intro_later">Not now</string>
+    <string name="trash_kind_commitment">Commitment</string>
 </resources>

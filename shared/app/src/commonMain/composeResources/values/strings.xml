@@ -370,4 +370,5 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="permission_intro_title">Avvisi di timer e promemoria</string>
     <string name="permission_intro_text">Per avvisarti MyRoutines ha bisogno delle notifiche. Puoi cambiare idea in Impostazioni &gt; Permessi.</string>
     <string name="permission_intro_later">Non ora</string>
+    <string name="trash_kind_commitment">Impegno</string>
 </resources>

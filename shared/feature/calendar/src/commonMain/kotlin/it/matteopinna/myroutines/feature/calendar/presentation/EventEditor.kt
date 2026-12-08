@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.designsystem.component.ItemCalendarPicker
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TwoColumnForm
@@ -33,6 +34,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.close
 import it.matteopinna.myroutines.feature.calendar.resources.delete
+import it.matteopinna.myroutines.feature.calendar.resources.editor_google_calendar
+import it.matteopinna.myroutines.feature.calendar.resources.editor_google_calendar_auto
 import it.matteopinna.myroutines.feature.calendar.resources.save
 import it.matteopinna.myroutines.feature.calendar.resources.scope_delete_title
 import it.matteopinna.myroutines.feature.calendar.resources.scope_edit_title
@@ -113,6 +116,7 @@ internal fun EventEditor(
                 primary = { MainFields(current, viewModel, tasks, conflicts, onOpenTask) },
                 secondary = {
                     DetailFields(current, viewModel)
+                    CopyCalendar(target.eventId)
                     ProjectSelector(projects, projectId, viewModel::setProject)
                 },
             )
@@ -160,4 +164,14 @@ private fun EventEditorHeader(
 private fun SeriesScopeDialog(action: PendingAction, onDismiss: () -> Unit, onScope: (EditScope) -> Unit) {
     val title = if (action == PendingAction.SAVE) Res.string.scope_edit_title else Res.string.scope_delete_title
     ScopeDialog(title = stringResource(title), onDismiss = onDismiss, onScope = onScope)
+}
+
+@Composable
+private fun CopyCalendar(eventId: String) {
+    ItemCalendarPicker(
+        eventId,
+        koinInject(),
+        stringResource(Res.string.editor_google_calendar),
+        stringResource(Res.string.editor_google_calendar_auto),
+    )
 }

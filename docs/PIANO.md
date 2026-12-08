@@ -13,9 +13,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A0 | Blocco 0: crash categoria, indietro Android, scorciatoie Windows, suoni timer, permessi, scorciatoie dall'icona, trascinamento | [x] (2026-12-08, Claude, branch `claude/project-thread-m6ikyj`), in attesa del merge |
 | A0.1 | Conferma di uscita dagli editor con modifiche non salvate (tasto indietro e chiusura) | [ ] |
 | A0.2 | Ctrl+A in Attività funziona solo se qualcosa nell'elenco ha il focus: decidere se deve valere sempre | [ ] |
-| B1.1 | ADR 0046: calendario di destinazione scelto per singolo evento o attività (per categoria è fatto) | [ ] |
-| B1.3 | ADR 0046, resto della conversione: elenco cronologico degli impegni, impegni con invitati (con conferma), modifiche fatte in Google riportate nell'attività; "Da riprogrammare" nel Planner | [ ] |
-| B1.4 | ADR 0046: cancellare un impegno importato (Cestino, ripristino su Google da verificare sulla documentazione) | [ ] |
+| B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [ ] |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
 

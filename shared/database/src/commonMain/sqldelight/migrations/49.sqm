@@ -1,0 +1,17 @@
+-- ADR 0046: commitments deleted from the app, kept on this device so they can be restored on Google.
+CREATE TABLE google_trash (
+    id TEXT NOT NULL PRIMARY KEY,
+    calendar_google_id TEXT NOT NULL,
+    google_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    notes TEXT NOT NULL,
+    location TEXT NOT NULL,
+    start_at INTEGER NOT NULL,
+    end_at INTEGER NOT NULL,
+    start_date TEXT,
+    end_date TEXT,
+    time_zone TEXT,
+    guests INTEGER NOT NULL,
+    deleted_at INTEGER NOT NULL,
+    restore_pending INTEGER NOT NULL DEFAULT 0
+);

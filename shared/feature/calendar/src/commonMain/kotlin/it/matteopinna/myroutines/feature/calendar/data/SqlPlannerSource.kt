@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
+import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
@@ -77,6 +78,8 @@ internal class SqlPlannerSource(
                 )
             }
         }
+
+    override fun observeScheduled(): Flow<List<ScheduledTask>> = database.observeScheduledTasks(dispatchers)
 
     override fun observeProfile(day: LocalDate): Flow<DayProfile> =
         settings

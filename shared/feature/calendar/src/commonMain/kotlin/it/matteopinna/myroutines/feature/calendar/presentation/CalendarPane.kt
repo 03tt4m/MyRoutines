@@ -28,11 +28,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.commitments_title
 import it.matteopinna.myroutines.feature.calendar.resources.filters
 import it.matteopinna.myroutines.feature.calendar.resources.filters_hide
 import it.matteopinna.myroutines.feature.calendar.resources.go_next
@@ -52,8 +54,17 @@ internal fun CalendarPane(
     modifier: Modifier,
 ) {
     var showFilters by rememberSaveable { mutableStateOf(false) }
+    var listing by rememberSaveable { mutableStateOf(false) }
+    if (listing) {
+        val commitments by viewModel.commitments.collectAsStateWithLifecycle()
+        CommitmentsDialog(commitments, onOpen = {
+            listing = false
+            onItemClick(it)
+        }, onClose = { listing = false })
+    }
     Column(modifier.padding(horizontal = AppTheme.spacing.pageHorizontal)) {
         PageHeader(title = title) {
+            TextButton(onClick = { listing = true }) { Text(stringResource(Res.string.commitments_title)) }
             FilledTonalButton(onClick = { onNew(null) }) {
                 Icon(Icons.Rounded.Add, contentDescription = null)
                 Text(stringResource(Res.string.new_event), Modifier.padding(start = 8.dp))
