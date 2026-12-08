@@ -51,6 +51,7 @@ import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.trash.Trash
 import it.matteopinna.myroutines.database.trash.TrashItem
 import it.matteopinna.myroutines.database.trash.TrashKind
+import it.matteopinna.myroutines.designsystem.component.DangerZone
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -84,9 +85,11 @@ internal fun TrashSection(modifier: Modifier = Modifier) {
             Text(stringResource(Res.string.trash_empty), style = MaterialTheme.typography.bodyMedium)
             return@Column
         }
-        OutlinedButton(onClick = { confirmAll = true }) { Text(stringResource(Res.string.trash_empty_all)) }
         current.forEach { item ->
             TrashRow(item, onRestore = { viewModel.restore(item) }, onDelete = { confirmOne = item })
+        }
+        DangerZone {
+            OutlinedButton(onClick = { confirmAll = true }) { Text(stringResource(Res.string.trash_empty_all)) }
         }
     }
 

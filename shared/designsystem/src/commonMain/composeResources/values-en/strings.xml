@@ -40,4 +40,5 @@
     <string name="unsaved_discard">Discard</string>
     <string name="unsaved_keep">Keep editing</string>
     <string name="action_edit">Edit</string>
+    <string name="danger_zone">Danger zone</string>
 </resources>
