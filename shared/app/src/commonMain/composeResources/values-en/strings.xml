@@ -355,4 +355,19 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="suggestion_hide">You have never used %1$s: hide it? You can turn it back on in Features.</string>
     <string name="suggestion_yes">Yes</string>
     <string name="suggestion_no">No, thanks</string>
+    <string name="settings_permissions">Permissions</string>
+    <string name="settings_group_permissions">Notifications, alarms and battery</string>
+    <string name="settings_permissions_keywords">permissions notifications alarms battery sounds</string>
+    <string name="permission_notifications">Notifications</string>
+    <string name="permission_notifications_text">Needed for timer alerts and reminders. The system screen also lets you pick the sound of each kind of alert.</string>
+    <string name="permission_alarms">Exact alarms</string>
+    <string name="permission_alarms_text">They make timers and reminders ring at the exact time.</string>
+    <string name="permission_battery">Unrestricted battery</string>
+    <string name="permission_battery_text">If the phone limits the app in the background, alerts may arrive late. In the system list pick MyRoutines and remove the limits.</string>
+    <string name="permission_granted">Allowed</string>
+    <string name="permission_missing">Not allowed</string>
+    <string name="permission_open">Open settings</string>
+    <string name="permission_intro_title">Timer and reminder alerts</string>
+    <string name="permission_intro_text">MyRoutines needs notifications to alert you. You can change your mind in Settings &gt; Permissions.</string>
+    <string name="permission_intro_later">Not now</string>
 </resources>

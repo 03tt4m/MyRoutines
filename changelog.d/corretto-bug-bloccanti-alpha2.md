@@ -1,0 +1,6 @@
+- Scegliere una categoria in un progetto non chiude più l'app, e puoi crearne una anche in un progetto nuovo.
+- Su Android il tasto indietro torna al passo precedente anche dentro Impostazioni, checklist, routine e sotto-attività.
+- Su Windows Ctrl+1..9, Ctrl+Z e le altre scorciatoie funzionano senza dover prima cliccare nella pagina.
+- Su Android l'avviso di fine timer non viene più annullato quando l'app è in funzione.
+- Su Android puoi trascinare le card in bacheca; nel calendario le ore scorrono mentre trascini.
+- Su Android le scorciatoie dall'icona non chiudono più l'app aperta.

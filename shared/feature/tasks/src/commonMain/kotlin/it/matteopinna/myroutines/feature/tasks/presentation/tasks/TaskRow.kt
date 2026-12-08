@@ -46,6 +46,8 @@ fun TaskRow(
     selecting: Boolean = false,
     picked: Boolean = false,
     onPick: () -> Unit = {},
+    /** False where a long press is taken by dragging the row. */
+    longPressPicks: Boolean = true,
     /** Extra actions for screen readers, equivalent to the swipes. */
     onDelete: (() -> Unit)? = null,
 ) {
@@ -61,8 +63,8 @@ fun TaskRow(
                 .background(if (selected || picked) colors.secondaryContainer else colors.surfaceContainerLow)
                 .combinedClickable(
                     onClick = { if (selecting || ctrlDown) onPick() else onOpen() },
-                    onLongClick = onPick,
-                    onLongClickLabel = pickLabel,
+                    onLongClick = onPick.takeIf { longPressPicks },
+                    onLongClickLabel = pickLabel.takeIf { longPressPicks },
                     role = Role.Button,
                 ).semantics {
                     customActions = taskRowActions(pickLabel, onPick, deleteLabel, onDelete)

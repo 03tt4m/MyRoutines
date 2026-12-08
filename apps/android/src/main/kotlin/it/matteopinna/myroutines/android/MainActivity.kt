@@ -63,6 +63,7 @@ class MainActivity : ComponentActivity() {
                 authenticator = authenticator,
                 language = AndroidLanguageSwitcher(this),
                 systemPermissions = ::openSystemSettings,
+                devicePermissions = AndroidDevicePermissions(this),
             )
         }
     }

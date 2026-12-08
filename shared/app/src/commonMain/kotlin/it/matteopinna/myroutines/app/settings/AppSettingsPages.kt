@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.app.AppInfo
 import it.matteopinna.myroutines.app.features.FeaturesSection
 import it.matteopinna.myroutines.app.lock.LocalDeviceAuthenticator
 import it.matteopinna.myroutines.app.lock.SecuritySettingsPage
+import it.matteopinna.myroutines.app.platform.LocalDevicePermissions
 import it.matteopinna.myroutines.app.platform.LocalHomeShortcuts
 import it.matteopinna.myroutines.app.privacy.PrivacySettingsPage
 import it.matteopinna.myroutines.app.resources.Res
@@ -80,6 +81,7 @@ internal fun appSettingsPages(appInfo: AppInfo, settings: AppSettings, actions: 
         WindowsSettingsPage(windows),
         ShortcutsSettingsPage(LocalHomeShortcuts.current),
         SecuritySettingsPage(LocalDeviceAuthenticator.current != null),
+        PermissionsSettingsPage(LocalDevicePermissions.current),
         PrivacySettingsPage(),
         TimerSoundSettingsPage(),
         SingleItemSettingsPage(

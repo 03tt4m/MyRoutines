@@ -597,3 +597,14 @@ Mai provato su Windows reale.
 - [ ] La versione mostrata in Impostazioni > Informazioni è 0.9.0-alpha.2.
 - [ ] A: crea una scorciatoia personalizzata (ADR 0028), mettila sulla schermata Home e aprila ad app chiusa.
 - [ ] Due dispositivi, uno ancora sulla 0.2.0-alpha.2: modifica la stessa attività prima sul nuovo e poi sul vecchio; i campi nuovi restano (ADR 0021). Poi aggiorna anche il secondo.
+
+## 45. Correzioni dei bug bloccanti (2026-12-08)
+
+- [ ] Progetto nuovo e progetto salvato senza categorie: apri il menu Categoria, crea una categoria, riapri il menu. L'app non si chiude e la categoria creata è scelta.
+- [ ] A: Menu > Impostazioni > Aspetto, poi indietro: torni a Impostazioni. Lo stesso con una checklist, lo storico di una routine e una sotto-attività.
+- [ ] W: appena aperta l'app, senza cliccare: Ctrl+2 cambia sezione; dopo un'azione con Annulla, Ctrl+Z la annulla. AltGr+5 in un campo scrive il simbolo dell'euro.
+- [ ] A: countdown di 1 minuto con l'app aperta, poi in sottofondo, poi chiusa: ogni volta suona e arriva la notifica. Ripeti con un Pomodoro (fine lavoro e fine pausa) e con le notifiche negate.
+- [ ] A: Impostazioni > Permessi: lo stato è giusto, ogni pulsante apre la schermata di sistema e al ritorno lo stato si aggiorna. Su una prima installazione compare la spiegazione.
+- [ ] A: con l'app aperta, premi a lungo l'icona e usa Annota e Cronometro: funzionano, l'app resta dov'era. Ripeti ad app chiusa. Se non va, annota cosa succede.
+- [ ] A e W: bacheca, trascina una card su un'altra colonna; "Seleziona" è nel menu della card.
+- [ ] A e W: calendario giorno e settimana, trascina un impegno fino a un'ora fuori dallo schermo.

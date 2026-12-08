@@ -10,14 +10,17 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.app.lock.LocalDeviceAuthenticator
 import it.matteopinna.myroutines.app.lock.LockGate
+import it.matteopinna.myroutines.app.platform.DevicePermissions
 import it.matteopinna.myroutines.app.platform.FileTransfer
 import it.matteopinna.myroutines.app.platform.HomeShortcuts
+import it.matteopinna.myroutines.app.platform.LocalDevicePermissions
 import it.matteopinna.myroutines.app.platform.LocalFileTransfer
 import it.matteopinna.myroutines.app.platform.LocalHomeShortcuts
 import it.matteopinna.myroutines.app.privacy.LocalSystemPermissions
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettings
 import it.matteopinna.myroutines.app.settings.LocalLanguageSwitcher
+import it.matteopinna.myroutines.app.settings.PermissionsIntro
 import it.matteopinna.myroutines.app.settings.rememberScheduledDark
 import it.matteopinna.myroutines.app.shell.AppShell
 import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
@@ -39,6 +42,7 @@ fun App(
     authenticator: DeviceAuthenticator? = null,
     language: LanguageSwitcher? = null,
     systemPermissions: (() -> Unit)? = null,
+    devicePermissions: DevicePermissions? = null,
 ) {
     val viewModel = koinViewModel<AppViewModel>()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -62,6 +66,7 @@ fun App(
             LocalDeviceAuthenticator provides authenticator,
             LocalLanguageSwitcher provides language,
             LocalSystemPermissions provides systemPermissions,
+            LocalDevicePermissions provides devicePermissions,
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 // The start page depends on stored settings, so the shell waits for them (a few milliseconds).
@@ -69,6 +74,7 @@ fun App(
                     // Only a phone asks at once: on Windows the app may start hidden in the tray.
                     LockGate(promptAtOnce = style == PlatformStyle.MOBILE) {
                         AppShell(appInfo = appInfo, settings = loaded, actions = viewModel)
+                        PermissionsIntro()
                     }
                 }
             }

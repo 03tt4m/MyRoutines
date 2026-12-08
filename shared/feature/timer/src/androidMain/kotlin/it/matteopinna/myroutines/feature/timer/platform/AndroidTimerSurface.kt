@@ -77,7 +77,8 @@ class AndroidTimerSurface(
             }
         val title = if (request.title.isBlank()) headline else "$headline: ${request.title}"
         if (phase == null) center.record(timerNotification(title, text, clock.now()))
-        if (!canNotify()) return false
+        // Without the permission there is no notification to ring: the app plays the sound itself.
+        if (!canNotify()) return request.sound.plays
         val byApp = sound.playedByApp(request.sound)
         val channel = channels.alertChannel(request.sound, byApp)
         val notification =

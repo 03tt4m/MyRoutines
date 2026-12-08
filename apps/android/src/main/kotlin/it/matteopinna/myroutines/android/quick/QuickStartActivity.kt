@@ -35,7 +35,7 @@ class QuickStartActivity : Activity() {
                 when (action) {
                     ACTION_START_FOCUS -> R.string.toast_focus_started
                     ACTION_COUNTDOWN -> R.string.toast_countdown_started
-                    else -> null
+                    else -> R.string.toast_timer_toggled
                 }
             context.toast(outcome, started)
         }

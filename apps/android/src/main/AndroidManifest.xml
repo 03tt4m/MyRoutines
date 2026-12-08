@@ -34,9 +34,12 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- The two quick activities keep their own task: a launcher shortcut clears the task it opens, which
+             would otherwise close the app. -->
         <!-- Capture from widgets, tiles and shortcuts: a dialog over the current screen. -->
         <activity
             android:name=".quick.CaptureActivity"
+            android:taskAffinity=""
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
@@ -60,6 +63,7 @@
         <!-- Starts a timer for launcher shortcuts, then closes without showing anything. -->
         <activity
             android:name=".quick.QuickStartActivity"
+            android:taskAffinity=""
             android:excludeFromRecents="true"
             android:exported="false"
             android:theme="@android:style/Theme.NoDisplay" />

@@ -76,7 +76,6 @@ class ProjectViewModelsTest : ProjectViewModelsFixture() {
             viewModel.addTaskTo("Compito", null)
             viewModel.addMilestone("Tappa")
             viewModel.addTag("casa")
-            viewModel.addCategory("Casa")
             viewModel.linkRoutine(RoutineChoice("r", "Routine"))
             viewModel.linkCalendarEvent(ProjectCalendarEventReference.internal("e"))
             viewModel.saveAsTemplate("Modello", "")
@@ -86,7 +85,6 @@ class ProjectViewModelsTest : ProjectViewModelsFixture() {
             assertTrue(deleted)
             assertTrue(tasks.observeTopLevel().first().isEmpty())
             assertTrue(labels.observeTags().first().isEmpty())
-            assertTrue(labels.observeCategories().first().isEmpty())
             assertTrue(calendarLinks.values.value.isEmpty())
             assertTrue(templates.observe(TemplateKind.PROJECT).first().isEmpty())
         }

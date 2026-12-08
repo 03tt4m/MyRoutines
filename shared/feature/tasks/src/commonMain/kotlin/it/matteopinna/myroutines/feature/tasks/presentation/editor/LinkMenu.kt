@@ -13,6 +13,8 @@ import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.theme.labelColor
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
+import it.matteopinna.myroutines.feature.tasks.resources.label_new_category
+import it.matteopinna.myroutines.feature.tasks.resources.label_new_category_action
 import it.matteopinna.myroutines.feature.tasks.resources.save
 import org.jetbrains.compose.resources.stringResource
 
@@ -45,7 +47,7 @@ internal fun <T> LinkMenu(
         }
         if (onNew != null) {
             DropdownMenuItem(
-                text = { Text(stringResource(TaskEditorStrings.labelNewCategoryAction)) },
+                text = { Text(stringResource(Res.string.label_new_category_action)) },
                 onClick = {
                     onDismiss()
                     onNew()
@@ -64,7 +66,7 @@ internal fun NewLinkDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(TaskEditorStrings.labelNewCategory)) },
+        title = { Text(stringResource(Res.string.label_new_category)) },
         text = {
             OutlinedTextField(
                 value = name,

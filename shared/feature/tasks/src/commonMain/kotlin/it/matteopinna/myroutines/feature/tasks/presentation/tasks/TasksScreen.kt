@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -19,6 +20,8 @@ import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateMe
 import org.koin.compose.viewmodel.koinViewModel
 
 private val BOARD_EDITOR_WIDTH = 480.dp
+
+private val TRAIL_SAVER = listSaver<List<String>, String>(save = { it }, restore = { it })
 
 /**
  * Wide window: list on the left, editor of the selected task on the right (style guide "elenco e dettaglio").
@@ -38,7 +41,9 @@ fun TasksScreen(
     val viewModel = koinViewModel<TasksViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val templates by viewModel.taskTemplates.collectAsStateWithLifecycle()
-    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var trail by rememberSaveable(stateSaver = TRAIL_SAVER) { mutableStateOf(emptyList<String>()) }
+    val selectedId = trail.lastOrNull()
+    val open: (String?) -> Unit = { trail = listOfNotNull(it) }
     // A task opened from elsewhere (Oggi) becomes the selection once.
     // A project page asked for its tasks: the list opens filtered on it, with the device's board or timeline.
     LaunchedEffect(filterProjectId) {
@@ -49,7 +54,7 @@ fun TasksScreen(
     }
     LaunchedEffect(openTaskId) {
         if (openTaskId != null) {
-            selectedId = openTaskId
+            open(openTaskId)
             onOpenTaskHandled()
         }
     }
@@ -69,13 +74,13 @@ fun TasksScreen(
                 selectedId = selectedId.takeIf { wide },
                 templateMenu =
                     TemplateMenu(templates) { template ->
-                        viewModel.addFromTemplate(template) { selectedId = it }
+                        viewModel.addFromTemplate(template) { open(it) }
                     },
-                actions = taskListActions(viewModel) { selectedId = it },
+                actions = taskListActions(viewModel) { open(it) },
                 modifier = listModifier,
             )
         }
-        val editor = SelectedTask(selectedId, { selectedId = it }, onStartTimer)
+        val editor = SelectedTask(trail, { trail = it }, onStartTimer)
         when {
             wide && fullWidth -> FullWidthPanes(list, editor, minOf(maxWidth * 0.4f, BOARD_EDITOR_WIDTH))
             wide -> ListAndDetailPanes(list, editor, minOf(maxWidth * 0.46f, LayoutWidths.listMax))

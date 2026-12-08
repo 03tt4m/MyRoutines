@@ -355,4 +355,19 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="suggestion_hide">Nunca has usado %1$s: ¿quieres ocultarlo? Se reactiva en Funciones.</string>
     <string name="suggestion_yes">Sí</string>
     <string name="suggestion_no">No, gracias</string>
+    <string name="settings_permissions">Permisos</string>
+    <string name="settings_group_permissions">Notificaciones, alarmas y batería</string>
+    <string name="settings_permissions_keywords">permisos notificaciones alarmas batería sonidos</string>
+    <string name="permission_notifications">Notificaciones</string>
+    <string name="permission_notifications_text">Son necesarias para los avisos del temporizador y los recordatorios. En la pantalla del sistema también eliges el sonido de cada aviso.</string>
+    <string name="permission_alarms">Alarmas exactas</string>
+    <string name="permission_alarms_text">Hacen que temporizadores y recordatorios suenen a la hora exacta.</string>
+    <string name="permission_battery">Batería sin límites</string>
+    <string name="permission_battery_text">Si el teléfono limita la app en segundo plano, los avisos pueden llegar tarde. En la lista del sistema elige MyRoutines y quita los límites.</string>
+    <string name="permission_granted">Permitido</string>
+    <string name="permission_missing">No permitido</string>
+    <string name="permission_open">Abrir ajustes</string>
+    <string name="permission_intro_title">Avisos de temporizadores y recordatorios</string>
+    <string name="permission_intro_text">MyRoutines necesita las notificaciones para avisarte. Puedes cambiar de idea en Ajustes &gt; Permisos.</string>
+    <string name="permission_intro_later">Ahora no</string>
 </resources>

@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.app.windows
 
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.input.key.KeyEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -16,6 +17,19 @@ interface WindowsIntegration {
      * show the outcome without opening Settings. Null on Android (there the section has its own button).
      */
     val sync: SyncQuickAction? get() = null
+
+    /** Keys typed in the main window, whatever has the focus. */
+    val keys: WindowKeys
+}
+
+/**
+ * The window shortcuts: the shared shell says what they do, the host feeds every key of the window.
+ * A key handler inside the page only saw keys while something there had the focus.
+ */
+class WindowKeys {
+    var handler: ((KeyEvent) -> Boolean)? = null
+
+    fun handle(event: KeyEvent): Boolean = handler?.invoke(event) == true
 }
 
 /** Quick sync of the Windows toolbar: a request and the state to show. */

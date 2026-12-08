@@ -21,10 +21,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.app.features.visibleDestinations
 import it.matteopinna.myroutines.app.navigation.Destination
@@ -50,41 +52,39 @@ internal fun DesktopShell(
     content: @Composable (Modifier) -> Unit,
 ) {
     val destinations = visibleDestinations().filter { it.onDesktop }
-    val sync = LocalWindowsIntegration.current?.sync
-    // The key handler is on the whole window: a Box without focus (the old version) never saw the keys,
-    // so Ctrl+K, Ctrl+Z and the others did nothing unless a text field happened to be focused.
-    Box(
-        Modifier
-            .fillMaxSize()
-            .onPreviewKeyEvent { event ->
-                desktopShortcut(
-                    event = event,
-                    destinations = destinations,
+    val integration = LocalWindowsIntegration.current
+    val sync = integration?.sync
+    val onKey by rememberUpdatedState { event: KeyEvent ->
+        desktopShortcut(
+            event = event,
+            destinations = destinations,
+            onCapture = onCapture,
+            onSearch = onSearch,
+            onShortcuts = onShortcuts,
+            onNavigate = navigate,
+            onUndo = { snackbarHostState.currentSnackbarData?.performAction() != null },
+        )
+    }
+    DisposableEffect(integration) {
+        integration?.keys?.handler = { onKey(it) }
+        onDispose { integration?.keys?.handler = null }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = maxWidth < SIDEBAR_COMPACT_BELOW
+        Row(Modifier.fillMaxSize()) {
+            if (!focusing) {
+                Sidebar(
+                    current = current,
+                    compact = compact,
+                    onSelect = navigate,
                     onCapture = onCapture,
                     onSearch = onSearch,
-                    onShortcuts = onShortcuts,
-                    onNavigate = navigate,
-                    onUndo = { snackbarHostState.currentSnackbarData?.performAction() != null },
+                    sync = sync,
                 )
-            },
-    ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val compact = maxWidth < SIDEBAR_COMPACT_BELOW
-            Row(Modifier.fillMaxSize()) {
-                if (!focusing) {
-                    Sidebar(
-                        current = current,
-                        compact = compact,
-                        onSelect = navigate,
-                        onCapture = onCapture,
-                        onSearch = onSearch,
-                        sync = sync,
-                    )
-                }
-                content(Modifier.weight(1f).fillMaxSize())
             }
-            SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(24.dp))
+            content(Modifier.weight(1f).fillMaxSize())
         }
+        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(24.dp))
     }
 }
 

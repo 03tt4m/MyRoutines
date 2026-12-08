@@ -6,6 +6,14 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 ## Sequenza
 
+**Richiesta di Matteo del 2026-12-08:** correzioni dalle sue prove sulla 0.9.0-alpha.2 (`docs/20261208_Problematiche_MyRoutines.md`, non ancora nel repository). Prima i bug bloccanti.
+
+| # | Lavoro | Stato |
+|---|---|---|
+| A0 | Blocco 0: crash categoria, indietro Android, scorciatoie Windows, suoni timer, permessi, scorciatoie dall'icona, trascinamento | [x] (2026-12-08, Claude, branch `claude/project-thread-m6ikyj`), in attesa del merge |
+| A0.1 | Conferma di uscita dagli editor con modifiche non salvate (tasto indietro e chiusura) | [ ] |
+| A0.2 | Ctrl+A in Attività funziona solo se qualcosa nell'elenco ha il focus: decidere se deve valere sempre | [ ] |
+
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
 
 | # | Lavoro | Stato |
