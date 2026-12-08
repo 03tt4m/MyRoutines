@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -16,13 +18,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.data.canBecomeTask
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
+import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.delete
+import it.matteopinna.myroutines.feature.calendar.resources.google_to_task
 import it.matteopinna.myroutines.feature.calendar.resources.save
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -108,6 +114,8 @@ internal fun GoogleEventEditor(
         }
 
         GoogleEventDetails(current, event, editable, conflicts, viewModel)
+
+        ConvertButton(event) { viewModel.toTask(onClose) }
     }
 
     GoogleEditorDialogs(
@@ -135,4 +143,11 @@ private fun GoogleEventDetails(
         editable -> GoogleFields(current, event, conflicts, viewModel)
         event != null -> ReadOnlyCard(event, current, viewModel.today, viewModel)
     }
+}
+
+/** "Turn into a task", offered only where the commitment can become one (ADR 0046). */
+@Composable
+private fun ConvertButton(event: GoogleEvent?, onConvert: () -> Unit) {
+    if (event?.canBecomeTask != true) return
+    OutlinedButton(onClick = onConvert) { Text(stringResource(Res.string.google_to_task)) }
 }

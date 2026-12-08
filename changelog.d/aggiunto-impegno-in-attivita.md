@@ -1,0 +1,2 @@
+- Un impegno di Google Calendar si può trasformare in attività: spostando o eliminando l'attività si sposta o si toglie anche l'impegno.
+- Il Planner propone un orario alle attività con un giorno ma senza ora, evidenziandole; gli impegni si modificano solo dal Calendario.

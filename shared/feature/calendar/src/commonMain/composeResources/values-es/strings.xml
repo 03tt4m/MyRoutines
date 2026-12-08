@@ -329,4 +329,6 @@
     <string name="planner_auto_full_hint">El plan de hoy entra solo aunque algo quede fuera. Puedes deshacer.</string>
     <string name="planner_auto_note">Ocurre al abrir el Planner por primera vez en el día, solo si no hay bloques suyos. Nunca mueve fechas límite ni eventos. Solo este dispositivo.</string>
     <string name="planner_auto_applied">El Planner puso el plan de hoy en el calendario</string>
+    <string name="planner_for_this_day">Previsto para este día</string>
+    <string name="google_to_task">Convertir en tarea</string>
 </resources>

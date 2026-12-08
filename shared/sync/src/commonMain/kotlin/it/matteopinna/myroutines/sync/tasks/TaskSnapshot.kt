@@ -23,12 +23,13 @@ internal fun Task.isClosed(): Boolean = state in closedStates
  * A task with a fixed day and time leaves Google Tasks once its copy is on Calendar (ADR 0046): without a copy
  * (copy off, or excluded by a rule) it stays on Tasks with its day.
  */
-internal fun Task.isOnCalendar(database: MyRoutinesDatabase): Boolean =
-    planned_date != null && planned_minute != null &&
-        database.googleCopyQueries
-            .selectCopy(TASK_COPY_PREFIX + id)
-            .executeAsOneOrNull()
-            ?.let { it.deleted_at == null } == true
+internal fun Task.isOnCalendar(database: MyRoutinesDatabase): Boolean {
+    if (planned_date == null || planned_minute == null) return false
+    // A converted commitment is on Calendar already: its event is the one it came from.
+    if (origin_event != null) return true
+    val copy = database.googleCopyQueries.selectCopy(TASK_COPY_PREFIX + id).executeAsOneOrNull()
+    return copy != null && copy.deleted_at == null
+}
 
 /** The shared fields as Google can hold them. */
 internal fun Task.snapshot(): TaskSnapshot =

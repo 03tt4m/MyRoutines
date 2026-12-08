@@ -329,4 +329,6 @@
     <string name="planner_auto_full_hint">Today\'s plan goes in by itself even if something is left out. You can undo.</string>
     <string name="planner_auto_note">It happens when you first open the Planner each day, only if it has no blocks there yet. It never moves deadlines or events. This device only.</string>
     <string name="planner_auto_applied">The Planner put today\'s plan in the calendar</string>
+    <string name="planner_for_this_day">Set for this day</string>
+    <string name="google_to_task">Turn into a task</string>
 </resources>

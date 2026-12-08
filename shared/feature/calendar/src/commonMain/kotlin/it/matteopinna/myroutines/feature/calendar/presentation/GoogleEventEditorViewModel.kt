@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
@@ -51,9 +52,10 @@ class GoogleEventEditorViewModel(
     planner: PlannerSource,
     clock: Clock,
     private val zones: ZoneProvider,
-    private val projectLinks: ProjectCalendarLinkRepository,
+    projectLinks: ProjectCalendarLinkRepository,
     conflictConfirmationSettings: ConflictConfirmationSettings,
     private val googleImports: GoogleEventImportRepository,
+    conversion: CommitmentConversion,
 ) : ViewModel() {
     private val queue = MessageQueue()
     private val finder = ConflictFinder(events, feed, planner, zones)
@@ -83,14 +85,9 @@ class GoogleEventEditorViewModel(
 
     val copiedToApp: StateFlow<Boolean> = copies.copiedToApp
     val importedAndTracked: StateFlow<Boolean> = copies.importedAndTracked
-    val projects: StateFlow<List<ProjectCalendarProject>> =
-        projectLinks.observeProjects().stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-            emptyList(),
-        )
-    private val mutableProjectId = MutableStateFlow<String?>(null)
-    val projectId: StateFlow<String?> = mutableProjectId
+    private val link = GoogleEventProject(projectLinks, conversion, mutableStored, queue, viewModelScope)
+    val projects: StateFlow<List<ProjectCalendarProject>> = link.projects
+    val projectId: StateFlow<String?> = link.projectId
 
     /** Where an existing event goes on save: its own calendar unless the user picked another one. */
     val targetCalendar: StateFlow<String?> = mutableTargetCalendar
@@ -110,9 +107,7 @@ class GoogleEventEditorViewModel(
                 mutableStored.value = event
                 mutableDraft.value = event?.event
                 mutableTargetCalendar.value = event?.calendar?.id
-                event?.projectReference?.let { reference ->
-                    mutableProjectId.value = projectLinks.observeProjectId(reference).first()
-                }
+                link.load(event)
             }
         }
     }
@@ -133,15 +128,10 @@ class GoogleEventEditorViewModel(
         mutableTargetCalendar.value = calendarId
     }
 
-    fun setProject(projectId: String?) {
-        val reference = mutableStored.value?.projectReference ?: return
-        viewModelScope.launch {
-            when (val outcome = projectLinks.setProject(reference, projectId)) {
-                is Outcome.Success -> mutableProjectId.value = projectId
-                is Outcome.Failure -> queue.reportFailure(outcome)
-            }
-        }
-    }
+    fun setProject(projectId: String?) = link.set(projectId)
+
+    /** Turns the commitment into a task and closes the card. */
+    fun toTask(onDone: () -> Unit) = link.toTask(onDone)
 
     fun update(transform: (CalendarEvent) -> CalendarEvent) = mutableDraft.update { it?.let(transform) }
 

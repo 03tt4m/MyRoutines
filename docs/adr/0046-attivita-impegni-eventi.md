@@ -31,7 +31,7 @@ Oggi: `task` ha `planned_date` e una stima; un'attività con orario è un blocco
 
 ### Cosa va su Google
 
-Precisazione di Matteo del 2026-12-08, che prevale sulla tabella: ogni attività con giorno e ora va su Calendar, anche rapida o normale (Tasks non tiene le ore), e lascia Tasks quando la copia esiste; il Planner propone da solo soltanto le attività senza giorno.
+Precisazione di Matteo del 2026-12-08, che prevale sulla tabella: ogni attività con giorno e ora va su Calendar, anche rapida o normale (Tasks non tiene le ore), e lascia Tasks quando la copia esiste; il Planner propone da solo soltanto le attività senza giorno. Seconda precisazione dello stesso giorno: alle attività con il solo giorno il Planner propone un orario in quel giorno, evidenziandolo, senza cambiare il giorno; senza conferma restano "tutto il giorno". Un impegno convertito è controllato dall'app (spostando l'attività si sposta l'evento); gli impegni non convertiti si modificano solo dal Calendario. Non si convertono gli impegni con invitati o di giornata intera.
 
 | Attività | Google Tasks | Google Calendar |
 |---|---|---|
