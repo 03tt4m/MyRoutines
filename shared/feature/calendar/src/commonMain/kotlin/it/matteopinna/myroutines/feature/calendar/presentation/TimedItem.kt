@@ -46,11 +46,16 @@ internal fun TimedItem(
     val colors = item.colors()
     val drag = remember { ItemDragState() }
     val currentOnMove = rememberUpdatedState(onMove)
+    val autoScroll = LocalGridAutoScroll.current
+    val onHeld: (Boolean) -> Unit = { active ->
+        autoScroll?.held = drag.takeIf { active }
+        onDragActive(active)
+    }
     val movable =
         if (onMove == null) {
             Modifier
         } else {
-            Modifier.movable(item.key, DragGrid(hourPx, columnPx, columns), drag, onDragActive, currentOnMove)
+            Modifier.movable(item.key, DragGrid(hourPx, columnPx, columns), drag, onHeld, currentOnMove)
         }
     Column(
         modifier

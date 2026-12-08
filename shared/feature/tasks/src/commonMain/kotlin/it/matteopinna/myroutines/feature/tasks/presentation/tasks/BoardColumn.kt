@@ -3,7 +3,6 @@ package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13,12 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,10 +24,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -43,10 +38,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskGroup
-import it.matteopinna.myroutines.feature.tasks.resources.Res
-import it.matteopinna.myroutines.feature.tasks.resources.board_move
-import it.matteopinna.myroutines.feature.tasks.resources.board_move_task
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun BoardColumn(
@@ -126,11 +117,15 @@ private fun BoardCard(
 ) {
     val targets = state.moveTargetsOf(task)
     var origin by remember { mutableStateOf(Offset.Zero) }
+    val haptics = LocalHapticFeedback.current
     val draggable =
         if (targets.isNotEmpty() && !state.selection.active) {
             Modifier.pointerInput(task.id, targets) {
                 detectDragGesturesAfterLongPress(
-                    onDragStart = { offset -> drag.start(task, origin + offset, targets) },
+                    onDragStart = { offset ->
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        drag.start(task, origin + offset, targets)
+                    },
                     onDrag = { change, amount ->
                         change.consume()
                         drag.pointer += amount
@@ -156,42 +151,12 @@ private fun BoardCard(
             selecting = state.selection.active,
             picked = state.selection.isSelected(task.id),
             onPick = { actions.onPick(task) },
+            // The long press drags the card: selecting moves to the card menu.
+            longPressPicks = targets.isEmpty() || state.selection.active,
             onDelete = { actions.onDelete(task) },
         )
         if (targets.isNotEmpty() && !state.selection.active) {
-            MoveMenu(task, targets, state.projectNames) { actions.onMove(task, it) }
-        }
-    }
-}
-
-@Composable
-private fun MoveMenu(
-    task: Task,
-    targets: List<GroupKey>,
-    projects: Map<String, Project>,
-    onMove: (GroupKey) -> Unit,
-) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { open = true }) {
-            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.board_move_task, task.title))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Text(
-                stringResource(Res.string.board_move),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-            )
-            targets.forEach { target ->
-                DropdownMenuItem(
-                    text = { Text(groupTitle(target, projects)) },
-                    onClick = {
-                        open = false
-                        onMove(target)
-                    },
-                )
-            }
+            MoveMenu(task, targets, state.projectNames, { actions.onPick(task) }) { actions.onMove(task, it) }
         }
     }
 }

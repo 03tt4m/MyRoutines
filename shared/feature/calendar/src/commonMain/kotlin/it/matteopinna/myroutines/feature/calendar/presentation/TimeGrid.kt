@@ -19,6 +19,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,6 +69,8 @@ internal fun TimeGrid(
     // The column being dragged in is drawn above its neighbours, so the item stays visible while crossing days.
     var draggingDay by remember { mutableStateOf<LocalDate?>(null) }
     val density = LocalDensity.current
+    val autoScroll = remember { GridAutoScroll() }
+    autoScroll.Follow(scroll)
     LaunchedEffect(Unit) {
         val hour = if (today in days) maxOf(0, now.hour - 1) else FIRST_VISIBLE_HOUR
         scroll.scrollTo(with(density) { (HOUR_HEIGHT * hour).roundToPx() })
@@ -92,25 +97,33 @@ internal fun TimeGrid(
             }
         }
         HorizontalDivider()
-        Row(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll)) {
-            HourLabels()
-            val timed = items.filterNot { it.allDay }
-            days.forEach { day ->
-                DayColumn(
-                    day = day,
-                    items = timed.filter { it.touches(day) },
-                    nowTime = now.time.takeIf { day == today },
-                    onItemClick = onItemClick,
-                    onSlotClick = onSlotClick,
-                    dayCount = days.size,
-                    onItemMove = onItemMove,
-                    onDragActive = { active -> draggingDay = if (active) day else null },
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(HOUR_HEIGHT * 24)
-                            .zIndex(if (day == draggingDay) 1f else 0f),
-                )
+        val timed = items.filterNot { it.allDay }
+        CompositionLocalProvider(LocalGridAutoScroll provides autoScroll) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .onGloballyPositioned { autoScroll.viewport = it.boundsInRoot() }
+                    .verticalScroll(scroll),
+            ) {
+                HourLabels()
+                days.forEach { day ->
+                    DayColumn(
+                        day = day,
+                        items = timed.filter { it.touches(day) },
+                        nowTime = now.time.takeIf { day == today },
+                        onItemClick = onItemClick,
+                        onSlotClick = onSlotClick,
+                        dayCount = days.size,
+                        onItemMove = onItemMove,
+                        onDragActive = { active -> draggingDay = if (active) day else null },
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .height(HOUR_HEIGHT * 24)
+                                .zIndex(if (day == draggingDay) 1f else 0f),
+                    )
+                }
             }
         }
     }

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -16,6 +17,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +43,10 @@ internal data class DragGrid(
 internal class ItemDragState {
     var dragging by mutableStateOf(false)
     var offset by mutableStateOf(Offset.Zero)
+
+    /** Where the item and the finger holding it are on screen, to scroll the grid at its edges. */
+    var originY = 0f
+    var pointerY = 0f
 }
 
 /** Moving an item by long-press drag, by Alt and the arrows, or through accessibility actions. */
@@ -51,25 +59,31 @@ internal fun Modifier.movable(
     onMove: State<OnMove>,
 ): Modifier {
     val actions = moveActions(grid.columns, onMove)
-    return pointerInput(itemKey, grid.hourPx, grid.columnPx, grid.columns) {
-        detectDragGesturesAfterLongPress(
-            onDragStart = {
-                state.dragging = true
-                onDragActive(true)
-            },
-            onDrag = { change, amount ->
-                change.consume()
-                state.offset += amount
-            },
-            onDragEnd = {
-                val (days, minutes) =
-                    dragToMove(state.offset.x, state.offset.y, grid.hourPx, grid.columnPx, grid.columns)
-                state.release(onDragActive)
-                onMove.value?.invoke(days, minutes)
-            },
-            onDragCancel = { state.release(onDragActive) },
-        )
-    }.onPreviewKeyEvent { moveByKey(it, onMove.value) }
+    val haptics = LocalHapticFeedback.current
+    return onGloballyPositioned { if (!state.dragging) state.originY = it.positionInRoot().y }
+        .pointerInput(itemKey, grid.hourPx, grid.columnPx, grid.columns) {
+            detectDragGesturesAfterLongPress(
+                onDragStart = { start ->
+                    // The finger hides the item: the vibration says it can now be moved.
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    state.pointerY = state.originY + start.y
+                    state.dragging = true
+                    onDragActive(true)
+                },
+                onDrag = { change, amount ->
+                    change.consume()
+                    state.offset += amount
+                    state.pointerY += amount.y
+                },
+                onDragEnd = {
+                    val (days, minutes) =
+                        dragToMove(state.offset.x, state.offset.y, grid.hourPx, grid.columnPx, grid.columns)
+                    state.release(onDragActive)
+                    onMove.value?.invoke(days, minutes)
+                },
+                onDragCancel = { state.release(onDragActive) },
+            )
+        }.onPreviewKeyEvent { moveByKey(it, onMove.value) }
         // Screen readers and switch users cannot drag: the same moves as actions.
         .semantics { customActions = actions }
 }
