@@ -67,24 +67,11 @@ internal fun ProgressCard(status: GoalStatus, today: LocalDate, onProposal: (Pro
     val goal = status.goal
     val color = status.risk.level.color()
     Card {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(
-                    Res.string.value_of,
-                    formatAmount(goal.kind, goal.unit, status.value),
-                    formatAmount(goal.kind, goal.unit, status.levels.target),
-                ),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f),
-            )
+        if (goal.kind == GoalKind.RULES) {
             Badge(stringResource(status.badge()), color)
-        }
-        LevelsBar(status.levels, status.value, color)
-        if (goal.kind == GoalKind.OUTCOME) {
-            Hint(outcomeText(goal, status.measured))
+            RulesSummary(status.checks)
         } else {
-            Hint(levelsText(goal.kind, goal.unit, goal.levels))
+            ValueAndLevels(status, color)
         }
         LevelNotes(status)
         status.risk.reasons.forEach { reason ->

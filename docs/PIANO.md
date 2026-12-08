@@ -22,7 +22,8 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A3 | Blocco 3: Planner (disposizione, dettaglio senza uscire, trascinamento, orari senza proposte, colori, livelli, anticipabili, bloccate, quando è stata fatta) | [x] (2026-12-08, Claude, branch `claude/project-thread-sb3ihv`), in attesa del merge. Tragitti e controllo dei luoghi nel blocco 7 |
 | A4 | Blocco 4: checklist (livelli, sezioni, trascinamento, svuotamento) e progetti (obiettivi separati, panoramica con sottoprogetti, chiusura, file su Drive) | [x] (2026-12-08, Claude, branch `claude/project-thread-sb3ihv`), in attesa del merge |
 | A4.1 | Collegare una checklist a un progetto (punto 70; le routine si collegano già da Documenti) | [x] fatto (#272) |
-| A5 | Blocco 5: routine (storico, rapide, esecuzione, cambio giorni; punti 25-27, 87, 95) e attività ripetute (78-80) | [x] (2026-12-08, Claude), in attesa del merge |
+| A5 | Blocco 5: routine (storico, rapide, esecuzione, cambio giorni; punti 25-27, 87, 95) e attività ripetute (78-80) | [x] (#273) |
+| A6 | Blocco 6: obiettivi a condizioni, registra tempo, tutto modificabile, nuovo tag (punti 38, 39, 82-86, 97) | [x] (2026-12-08, Claude), in attesa del merge |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [ ] |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.

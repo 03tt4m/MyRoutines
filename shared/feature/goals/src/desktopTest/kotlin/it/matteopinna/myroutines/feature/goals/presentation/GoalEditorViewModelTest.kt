@@ -119,6 +119,7 @@ class GoalEditorViewModelTest {
     fun savingWithoutATargetOrATitleSaysWhy() =
         runTest {
             val viewModel = editor()
+            viewModel.update { it.copy(kind = GoalKind.TIME) }
 
             viewModel.save { error("not saved") }
             assertEquals(Res.string.editor_error_target, viewModel.messages.first().text)
@@ -133,6 +134,7 @@ class GoalEditorViewModelTest {
     fun hoursTypedForATimeGoalAreStoredAsMinutes() =
         runTest {
             val viewModel = editor()
+            viewModel.update { it.copy(kind = GoalKind.TIME) }
             viewModel.update { it.copy(title = "Studiare", minimum = "1", target = "2,5", ideal = "4") }
 
             val id = viewModel.saved()

@@ -31,7 +31,9 @@ CREATE TABLE goal (
     parent_id TEXT,
     start_value REAL,
     bonus_value REAL,
-    maximum_value REAL
+    maximum_value REAL,
+    -- The conditions of a RULES goal (JSON), empty otherwise.
+    rules TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX goal_active ON goal(deleted_at, state);
@@ -53,7 +55,7 @@ INSERT INTO goal(
 updateDetails:
 UPDATE goal SET
     title = :title, notes = :notes, unit = :unit, start_date = :startDate, due_date = :dueDate, color = :color,
-    parent_id = :parentId, start_value = :startValue,
+    parent_id = :parentId, start_value = :startValue, kind = :kind, period = :period, rules = :rules,
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
@@ -63,6 +65,9 @@ UPDATE goal SET
 WHERE id = :id;
 
 -- Bonus and maximum of a goal just inserted or resized, in the same transaction: no new version.
+setRules:
+UPDATE goal SET rules = :rules WHERE id = :id;
+
 setExtraLevels:
 UPDATE goal SET bonus_value = :bonus, maximum_value = :maximum WHERE id = :id;
 

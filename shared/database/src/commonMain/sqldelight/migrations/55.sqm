@@ -1,0 +1,2 @@
+-- The conditions of a goal made of them (JSON); empty for the other kinds.
+ALTER TABLE goal ADD COLUMN rules TEXT NOT NULL DEFAULT '';

@@ -725,3 +725,12 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Salva su un'attività ripetuta: Solo questa non passa alla successiva; Questa e le successive sì.
 - [ ] Modello con ripetizione (attività e progetto): chiede la fine; di default una settimana.
 - [ ] Aggiorna da una versione precedente (database 52 o 53) e sincronizza i due dispositivi.
+
+## 59. Obiettivi, blocco 6 (2026-12-08)
+
+- [ ] Crea un obiettivo a condizioni: 20 minuti al giorno, 4 giorni a settimana, 20 al mese; le condizioni impossibili sono segnalate subito.
+- [ ] Limite "Meno di" 3 volte a settimana: alla terza risulta fuori strada.
+- [ ] Registra tempo due volte nello stesso giorno: due attività, due eventi (anche in Google Calendar), l'obiettivo mostra la somma.
+- [ ] Cambia tipo e ripetizione di un obiettivo esistente e salva.
+- [ ] Crea un tag dal collegamento e controlla che un'attività con quel tag conti.
+- [ ] Aggiorna da una versione precedente (database 55) e sincronizza i due dispositivi, aggiornati entrambi.

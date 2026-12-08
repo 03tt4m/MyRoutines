@@ -25,6 +25,9 @@ enum class GoalKind {
 
     /** How many of its subgoals must be reached: all of them (AND) or at least some (OR). */
     COMPOUND,
+
+    /** Conditions joined with AND and OR, checked every day, week or month. */
+    RULES,
     ;
 
     /** Kinds that only make sense over the whole goal, not restarting every period. */
@@ -124,6 +127,7 @@ data class Goal(
     val parentId: String? = null,
     /** Where an [GoalKind.OUTCOME] goal starts from; null for the other kinds. */
     val startValue: Double? = null,
+    val rules: RuleNode? = null,
 ) {
     val isResized: Boolean get() = original != levels
 
@@ -148,6 +152,8 @@ data class Goal(
             }
         }
 
+    private fun hasCompleteRules() = period != GoalPeriod.NONE && rules != null && rules.problem() == null
+
     private fun kindProblem(): AppError.Validation? =
         when {
             kind == GoalKind.OUTCOME && (startValue == null || startValue == levels.target) -> {
@@ -164,6 +170,10 @@ data class Goal(
 
             parentId != null && parentId == id -> {
                 invalid("parentId", "A goal cannot contain itself", AppError.Validation.Reason.CYCLE)
+            }
+
+            kind == GoalKind.RULES && !hasCompleteRules() -> {
+                invalid("rules", "The conditions are not complete", AppError.Validation.Reason.INVALID)
             }
 
             kind == GoalKind.COMPLETION && levels.target > PERCENT -> {

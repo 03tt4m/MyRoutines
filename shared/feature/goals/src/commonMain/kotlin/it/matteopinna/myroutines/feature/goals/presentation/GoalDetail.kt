@@ -87,6 +87,7 @@ fun GoalDetail(
                 is Proposal.KeepPace -> Unit
             }
         })
+        LogButtons(goal, today, viewModel)
         dashboard.visibleFor(goal.kind).forEach { widget ->
             GoalWidgetSection(widget, status, links, history, viewModel, onOpenGoal, onDialog = { dialog = it })
         }

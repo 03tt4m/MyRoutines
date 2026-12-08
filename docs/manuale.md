@@ -367,15 +367,18 @@ Tipi:
 - Completamento: percentuale di attività collegate già completate.
 - Giorni di fila: quanti giorni consecutivi hai fatto qualcosa di collegato, o li hai segnati a mano. La serie vale fino alla fine della giornata; se salti un giorno riparte da zero e lo dice.
 - Risultato misurato: un valore che misuri tu e che può salire o scendere, per esempio il peso da 80 a 75 kg o una percentuale da 40 a 60 %. Scegli Parti da e Obiettivo, poi registri le misure (Registra una misura). Il progresso è la strada fatta: da 80 a 77 kg sono 3 kg su 5.
-- Insieme di obiettivi: raggruppa altri obiettivi. In Quanti ne servono scrivi se devono essere raggiunti tutti o almeno alcuni. I sotto-obiettivi si creano come obiettivi normali scegliendo l'insieme in Fa parte di; compaiono dentro l'insieme e non nell'elenco principale. Un sotto-obiettivo non può contenerne altri.
+- A condizioni (quello proposto per i nuovi): scrivi nella stessa schermata cosa lo rende riuscito. Ogni condizione misura Tempo (ore e minuti), Volte o Giorni attivi, Almeno o Meno di un valore, Al giorno, A settimana, Al mese o negli ultimi 7, 14 o 30 giorni. Le condizioni si uniscono con Tutte (E) o Almeno una (O), anche con un sottogruppo. Quelle al giorno dicono quando un giorno conta come attivo: per esempio almeno 20 minuti al giorno, 4 giorni a settimana e 20 al mese. La scheda mostra a che punto è ogni condizione; più registrazioni nello stesso giorno si sommano.
+- Insieme di obiettivi (solo per quelli già creati, non è più proposto): raggruppa altri obiettivi. In Quanti ne servono scrivi se devono essere raggiunti tutti o almeno alcuni. I sotto-obiettivi si creano come obiettivi normali scegliendo l'insieme in Fa parte di; compaiono dentro l'insieme e non nell'elenco principale. Un sotto-obiettivo non può contenerne altri.
 
-Ripetizione: una volta, ogni giorno, settimana, mese o anno. Giorni di fila, Risultato misurato, Completamento e Insieme non si ripetono. Il tipo e la ripetizione non cambiano dopo la creazione, così lo storico resta confrontabile.
+Ripetizione: una volta, ogni giorno, settimana, mese o anno. Giorni di fila, Risultato misurato, Completamento e Insieme non si ripetono. Tipo e ripetizione si possono cambiare anche dopo (tranne per gli insiemi): lo storico viene ricalcolato con le nuove regole.
 
 Livelli: Minimo, Obiettivo, Ideale, Bonus e Massimo. Tutti tranne l'Obiettivo sono facoltativi; Risultato misurato e Insieme hanno solo l'Obiettivo. Il Bonus sta sopra l'Ideale (o l'Obiettivo) e si raggiunge come gli altri livelli; il Massimo è un tetto da non superare: se lo superi la scheda te lo dice, senza cambiare il rischio.
 
 Insiemi dentro insiemi: un insieme può stare dentro un altro (fino a quattro livelli); non puoi mettere un insieme dentro sé stesso o dentro uno dei suoi sotto-obiettivi.
 
 Nella scheda di un obiettivo:
+- Registra tempo (obiettivi a tempo e a condizioni): scegli giorno, inizio e fine. Il tempo va sull'obiettivo e l'app crea anche un'attività completata e un evento nel calendario, che arriva su Google Calendar come gli altri. +1 volta (a condizioni) segna una volta senza durata.
+- Collegando un Tag puoi crearne uno nuovo lì.
 - Progressi, con l'andamento degli ultimi giorni e i periodi precedenti.
 - Previsione: ritmo attuale, dove arrivi, cosa serve, data stimata, affidabilità. Il rischio è spiegato in parole (In linea, A rischio, Fuori strada, Presto per dirlo, Raggiunto).
 - Proposte quando sei indietro: abbassare l'obiettivo, spostare la scadenza, segnarlo come completato, collegare qualcosa. Il valore iniziale e ogni cambio restano nello storico.

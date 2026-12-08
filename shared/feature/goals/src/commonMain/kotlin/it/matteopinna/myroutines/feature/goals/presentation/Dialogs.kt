@@ -134,6 +134,7 @@ internal fun LinkDialog(
     onDismiss: () -> Unit,
     onPick: (LinkOption) -> Unit,
     onKeyword: (String) -> Unit = {},
+    onNewTag: (String) -> Unit = {},
 ) {
     var type by remember { mutableStateOf(LinkType.PROJECT) }
     var word by remember { mutableStateOf("") }
@@ -174,6 +175,7 @@ internal fun LinkDialog(
                         }
                     }
                 }
+                if (type == LinkType.TAG) NewTagField(onNewTag)
             }
         },
         confirmButton = {},

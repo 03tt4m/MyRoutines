@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.database.export.ConfigExchange
 import it.matteopinna.myroutines.feature.analytics.di.analyticsModule
 import it.matteopinna.myroutines.feature.calendar.di.calendarModule
 import it.matteopinna.myroutines.feature.goals.di.goalsModule
+import it.matteopinna.myroutines.feature.goals.domain.GoalHost
 import it.matteopinna.myroutines.feature.projects.di.projectsModule
 import it.matteopinna.myroutines.feature.routines.di.routinesModule
 import it.matteopinna.myroutines.feature.search.di.searchModule
@@ -36,6 +37,7 @@ import org.koin.dsl.module
 private val appModule =
     module {
         single { FeatureFlags(get()) }
+        single<GoalHost> { AppGoalHost(get(), get(), get(), get(), get()) }
         single { SuggestionSource(get(), get(), get(), get(), get(), get(), get(), get()) }
         // The app lock stays out of the file: importing it could lock a device that has no protection.
         single {

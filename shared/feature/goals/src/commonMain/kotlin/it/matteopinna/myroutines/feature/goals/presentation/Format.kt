@@ -2,13 +2,11 @@ package it.matteopinna.myroutines.feature.goals.presentation
 
 import androidx.compose.runtime.Composable
 import it.matteopinna.myroutines.core.time.shortDateLabel
-import it.matteopinna.myroutines.feature.goals.domain.Confidence
+import it.matteopinna.myroutines.feature.goals.domain.Goal
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.domain.GoalPeriod
 import it.matteopinna.myroutines.feature.goals.domain.GoalState
 import it.matteopinna.myroutines.feature.goals.domain.GoalWindow
-import it.matteopinna.myroutines.feature.goals.domain.LinkType
-import it.matteopinna.myroutines.feature.goals.domain.Reached
 import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.amount_days
 import it.matteopinna.myroutines.feature.goals.resources.amount_goals
@@ -18,23 +16,14 @@ import it.matteopinna.myroutines.feature.goals.resources.amount_minutes
 import it.matteopinna.myroutines.feature.goals.resources.amount_one_day
 import it.matteopinna.myroutines.feature.goals.resources.amount_one_goal
 import it.matteopinna.myroutines.feature.goals.resources.amount_percent
-import it.matteopinna.myroutines.feature.goals.resources.confidence_high
-import it.matteopinna.myroutines.feature.goals.resources.confidence_low
-import it.matteopinna.myroutines.feature.goals.resources.confidence_medium
 import it.matteopinna.myroutines.feature.goals.resources.kind_completion
 import it.matteopinna.myroutines.feature.goals.resources.kind_compound
 import it.matteopinna.myroutines.feature.goals.resources.kind_consistency
 import it.matteopinna.myroutines.feature.goals.resources.kind_frequency
 import it.matteopinna.myroutines.feature.goals.resources.kind_outcome
 import it.matteopinna.myroutines.feature.goals.resources.kind_quantity
+import it.matteopinna.myroutines.feature.goals.resources.kind_rules
 import it.matteopinna.myroutines.feature.goals.resources.kind_time
-import it.matteopinna.myroutines.feature.goals.resources.link_category
-import it.matteopinna.myroutines.feature.goals.resources.link_keyword
-import it.matteopinna.myroutines.feature.goals.resources.link_project
-import it.matteopinna.myroutines.feature.goals.resources.link_routine
-import it.matteopinna.myroutines.feature.goals.resources.link_tag
-import it.matteopinna.myroutines.feature.goals.resources.link_task
-import it.matteopinna.myroutines.feature.goals.resources.link_template
 import it.matteopinna.myroutines.feature.goals.resources.period_day
 import it.matteopinna.myroutines.feature.goals.resources.period_month
 import it.matteopinna.myroutines.feature.goals.resources.period_none
@@ -42,10 +31,6 @@ import it.matteopinna.myroutines.feature.goals.resources.period_week
 import it.matteopinna.myroutines.feature.goals.resources.period_year
 import it.matteopinna.myroutines.feature.goals.resources.rate_per_day
 import it.matteopinna.myroutines.feature.goals.resources.rate_per_week
-import it.matteopinna.myroutines.feature.goals.resources.reached_bonus
-import it.matteopinna.myroutines.feature.goals.resources.reached_ideal
-import it.matteopinna.myroutines.feature.goals.resources.reached_minimum
-import it.matteopinna.myroutines.feature.goals.resources.reached_target
 import it.matteopinna.myroutines.feature.goals.resources.state_abandoned
 import it.matteopinna.myroutines.feature.goals.resources.state_active
 import it.matteopinna.myroutines.feature.goals.resources.state_archived
@@ -103,6 +88,10 @@ fun formatAmount(kind: GoalKind, unit: String, value: Double): String =
         GoalKind.COMPLETION -> {
             stringResource(Res.string.amount_percent, formatNumber(value))
         }
+
+        GoalKind.RULES -> {
+            stringResource(Res.string.amount_percent, formatNumber(value * Goal.PERCENT))
+        }
     }
 
 /** A pace: per week for frequency (days per day reads badly), per day otherwise. */
@@ -151,6 +140,7 @@ fun GoalKind.label(): StringResource =
         GoalKind.CONSISTENCY -> Res.string.kind_consistency
         GoalKind.OUTCOME -> Res.string.kind_outcome
         GoalKind.COMPOUND -> Res.string.kind_compound
+        GoalKind.RULES -> Res.string.kind_rules
     }
 
 fun GoalPeriod.label(): StringResource =
@@ -169,31 +159,4 @@ fun GoalState.label(): StringResource =
         GoalState.COMPLETED -> Res.string.state_completed
         GoalState.ABANDONED -> Res.string.state_abandoned
         GoalState.ARCHIVED -> Res.string.state_archived
-    }
-
-fun LinkType.label(): StringResource =
-    when (this) {
-        LinkType.PROJECT -> Res.string.link_project
-        LinkType.TASK -> Res.string.link_task
-        LinkType.ROUTINE -> Res.string.link_routine
-        LinkType.CATEGORY -> Res.string.link_category
-        LinkType.TAG -> Res.string.link_tag
-        LinkType.KEYWORD -> Res.string.link_keyword
-        LinkType.TEMPLATE -> Res.string.link_template
-    }
-
-fun Confidence.label(): StringResource =
-    when (this) {
-        Confidence.LOW -> Res.string.confidence_low
-        Confidence.MEDIUM -> Res.string.confidence_medium
-        Confidence.HIGH -> Res.string.confidence_high
-    }
-
-fun Reached.label(): StringResource? =
-    when (this) {
-        Reached.NONE -> null
-        Reached.MINIMUM -> Res.string.reached_minimum
-        Reached.TARGET -> Res.string.reached_target
-        Reached.IDEAL -> Res.string.reached_ideal
-        Reached.BONUS -> Res.string.reached_bonus
     }

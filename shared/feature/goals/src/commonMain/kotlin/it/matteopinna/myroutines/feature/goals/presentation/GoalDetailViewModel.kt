@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.feature.goals.domain.GoalDashboard
 import it.matteopinna.myroutines.feature.goals.domain.GoalDashboardStore
 import it.matteopinna.myroutines.feature.goals.domain.GoalEvaluator
 import it.matteopinna.myroutines.feature.goals.domain.GoalEvent
+import it.matteopinna.myroutines.feature.goals.domain.GoalHost
 import it.matteopinna.myroutines.feature.goals.domain.GoalLink
 import it.matteopinna.myroutines.feature.goals.domain.GoalRepository
 import it.matteopinna.myroutines.feature.goals.domain.GoalState
@@ -36,13 +37,14 @@ import kotlin.time.Clock
 
 /** One goal: its evaluation, links, milestones, manual progress and history. Every change is saved at once. */
 class GoalDetailViewModel(
-    private val goalId: String,
-    private val repository: GoalRepository,
+    internal val goalId: String,
+    internal val repository: GoalRepository,
     private val clock: Clock,
     private val zones: ZoneProvider,
     private val dashboardStore: GoalDashboardStore,
+    internal val host: GoalHost? = null,
 ) : ViewModel() {
-    private val queue = MessageQueue()
+    internal val queue = MessageQueue()
     val messages = queue.messages
     val today: LocalDate get() = clock.today(zones.current())
 
@@ -177,7 +179,7 @@ class GoalDetailViewModel(
         }
     }
 
-    private fun save(write: suspend () -> Outcome<*>) {
+    internal fun save(write: suspend () -> Outcome<*>) {
         viewModelScope.launch { queue.reportFailure(write()) }
     }
 

@@ -94,7 +94,11 @@ fun GoalEditor(
 
         KindSection(form, viewModel.isNew, viewModel::update)
 
-        LevelsSection(form, viewModel::update)
+        if (form.kind == GoalKind.RULES) {
+            RulesEditor(form.rules) { rules -> viewModel.update { it.copy(rules = rules) } }
+        } else {
+            LevelsSection(form, viewModel::update)
+        }
         if (form.kind != GoalKind.COMPOUND) {
             val parents by viewModel.parents.collectAsStateWithLifecycle()
             ParentSection(form, parents, viewModel::update)

@@ -40,5 +40,5 @@ object GoalPushes {
             .sortedWith(compareBy({ !it.offTrack }, { it.title }))
 
     private val NEEDS_PUSH = setOf(RiskLevel.AT_RISK, RiskLevel.OFF_TRACK)
-    private val TIME_KINDS = setOf(GoalKind.TIME, GoalKind.FREQUENCY, GoalKind.CONSISTENCY)
+    private val TIME_KINDS = setOf(GoalKind.TIME, GoalKind.FREQUENCY, GoalKind.CONSISTENCY, GoalKind.RULES)
 }
