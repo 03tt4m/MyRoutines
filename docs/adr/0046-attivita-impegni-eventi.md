@@ -31,6 +31,8 @@ Oggi: `task` ha `planned_date` e una stima; un'attività con orario è un blocco
 
 ### Cosa va su Google
 
+Precisazione di Matteo del 2026-12-08, che prevale sulla tabella: ogni attività con giorno e ora va su Calendar, anche rapida o normale (Tasks non tiene le ore), e lascia Tasks quando la copia esiste; il Planner propone da solo soltanto le attività senza giorno.
+
 | Attività | Google Tasks | Google Calendar |
 |---|---|---|
 | Rapida o normale, senza giorno | sì, senza data | no |

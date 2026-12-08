@@ -14,7 +14,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A0.1 | Conferma di uscita dagli editor con modifiche non salvate (tasto indietro e chiusura) | [ ] |
 | A0.2 | Ctrl+A in Attività funziona solo se qualcosa nell'elenco ha il focus: decidere se deve valere sempre | [ ] |
 | B1.1 | ADR 0046: scelta del calendario per categoria (`google_calendar.category_map`) e per evento, con la sua schermata | [ ] |
-| B1.2 | ADR 0046: cancellare da Google Calendar la copia di un'attività la rende non schedulata | [ ] |
+| B1.5 | Elenco nel Planner delle attività con un giorno scelto ma senza ora, per collocarle a mano | [ ] |
 | B1.3 | ADR 0046: conversione di un impegno in attività (`origin_event`, elenco cronologico), "Da riprogrammare" in Oggi e domanda nella Revisione | [ ] |
 | B1.4 | ADR 0046: cancellare un impegno importato (Cestino, ripristino su Google da verificare sulla documentazione) | [ ] |
 
