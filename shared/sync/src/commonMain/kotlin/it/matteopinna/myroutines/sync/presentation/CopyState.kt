@@ -34,6 +34,7 @@ data class CopyState(
     val projects: List<CopyRuleProject> = emptyList(),
     val categoryRules: Map<String, Boolean> = emptyMap(),
     val projectRules: Map<String, Boolean> = emptyMap(),
+    val categoryCalendars: Map<String, String> = emptyMap(),
     val timeoutHours: Int = CopySettings.DEFAULT_TIMEOUT_HOURS,
     val cleaning: Boolean = false,
     val devices: List<CopyDeviceRow> = emptyList(),

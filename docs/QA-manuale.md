@@ -623,3 +623,5 @@ Mai provato su Windows reale.
 - [ ] Con la copia spenta resta su Google Tasks con il giorno.
 - [ ] Cancellare la copia da Google Calendar: l'attività resta, senza giorno né ora, e torna su Tasks.
 - [ ] Il Planner non propone attività con un giorno scelto; propone quelle senza.
+- [ ] Oggi: un'attività con ora fissata passata compare in Da riprogrammare entro un minuto, non anche in Da fare oggi.
+- [ ] Impostazioni > Google Calendar > Calendario per categoria: la copia va nel calendario scelto e torna nel predefinito togliendo la scelta.

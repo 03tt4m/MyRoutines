@@ -289,6 +289,8 @@ Selezione multipla:
 
 Scorrimento rapido (Android): trascina una riga per completarla o riaprirla, nell'altro verso per eliminarla.
 
+In Oggi, **Da riprogrammare** raccoglie le attività con un giorno passato, o con l'ora fissata di oggi già trascorsa, ancora aperte: non si spostano da sole. Aprile per scegliere un nuovo giorno, completarle o eliminarle; la Revisione di fine giornata le elenca tra quelle non fatte.
+
 Con [Google Tasks](#google-tasks) collegato, le attività aperte si trovano anche su Google, tranne quelle fissate a un giorno e un'ora e già copiate su Google Calendar.
 
 ### Criteri di completamento delle attività e regole per modello
@@ -570,7 +572,7 @@ Le categorie, nell'ordine in cui compaiono:
    - Collegato: l'account, l'ultimo aggiornamento, le modifiche da mandare a Google e gli eventuali problemi. Se l'accesso scade o lo togli da Google compare di nuovo Collega Google Calendar.
    - Aggiorna ora: non serve di solito, l'app controlla da sola.
    - Calendari: per ognuno Mostra (lo scarica e lo fa vedere), Nel Planner (i suoi impegni occupano tempo), Modificabile dall'app (solo per i calendari dove puoi scrivere) e cosa far vedere: Tutti i dettagli, Solo il titolo, Solo "Occupato". All'inizio sono accesi i calendari che vedi già su Google e nessuno è modificabile: per creare o cambiare eventi Google dall'app accendi Modificabile dall'app sul calendario che ti serve.
-   - Copia su Google (uguale su tutti i dispositivi): scegli il calendario Google dove copiare gli eventi di MyRoutines, oppure Non copiare. Copia anche i blocchi aggiunge i blocchi; Regole per categorie e progetti permette di includere o escludere gli eventi collegati. Copia le routine programmate è un'opzione separata. Togli le copie da Google spegne la copia e cancella da Google gli eventi copiati.
+   - Copia su Google (uguale su tutti i dispositivi): scegli il calendario Google dove copiare gli eventi di MyRoutines, oppure Non copiare. Copia anche i blocchi aggiunge i blocchi; Regole per categorie e progetti permette di includere o escludere gli eventi collegati. Calendario per categoria manda eventi e attività di una categoria in un calendario diverso da quello predefinito (se quel calendario non è modificabile dal dispositivo che copia, si usa il predefinito). Copia le routine programmate è un'opzione separata. Togli le copie da Google spegne la copia e cancella da Google gli eventi copiati.
    - Chi copia: i dispositivi con Google Calendar collegato, in ordine; le frecce cambiano l'ordine. Copia il primo; se non si fa sentire per il tempo scelto in Passa al successivo dopo (6, 12, 24 o 48 ore), copia il successivo. Accanto a ciascuno: Copia adesso, Di riserva, Non si fa sentire, Non vede il calendario scelto.
    - Modifiche messe da parte: compare se una tua modifica non è arrivata su Google perché nel frattempo l'evento è cambiato o è stato eliminato lì, o perché Google l'ha rifiutata. Riapplica la mia la manda di nuovo, Lascia stare tiene la versione di Google.
    - Scollega: toglie l'accesso e cancella gli eventi Google da questo dispositivo. Su Google non cambia niente. Se ci sono modifiche non ancora inviate l'app lo dice prima.

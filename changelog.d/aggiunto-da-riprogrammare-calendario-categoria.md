@@ -1,0 +1,2 @@
+- Oggi: sezione Da riprogrammare per le attività pianificate e non fatte.
+- Google Calendar: calendario di destinazione scelto per categoria.

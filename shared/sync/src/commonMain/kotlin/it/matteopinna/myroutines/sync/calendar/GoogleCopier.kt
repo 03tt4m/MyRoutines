@@ -53,6 +53,7 @@ internal class GoogleCopier(
     private suspend fun copyTo(target: String, writable: Set<String>): CopyReport {
         val blocks = settings.observe(CopySettings.BLOCKS).first() == "1"
         val rules = CopyRulePreferences.decode(settings.observe(CopySettings.RULES).first())
+        val calendars = CategoryCalendars.decode(settings.observe(CopySettings.CATEGORY_CALENDARS).first())
         var report = CopyReport()
         queries.selectCopyCandidates().executeAsList().forEach { row ->
             val source = row.source()
@@ -60,28 +61,45 @@ internal class GoogleCopier(
             // a time of its own already has its copy.
             val ofTask = row.task_id != null
             val doubled = ofTask && row.task_planned_minute != null
+            val destination = CategoryCalendars.destination(calendars, source.categoryIds, target, writable)
             val copy =
                 if (row.deleted_at == null && !doubled && rules.shouldCopy(source)) {
-                    EventCopies.copyOf(source, target, blocks || ofTask)
+                    EventCopies.copyOf(source, destination, blocks || ofTask)
                 } else {
                     null
                 }
             report =
-                reconcile(report, row.id, copy, copy?.googleId, row.copy_calendar_id, row.copy_hash, target, writable)
+                reconcile(
+                    report,
+                    row.id,
+                    copy,
+                    copy?.googleId,
+                    row.copy_calendar_id,
+                    row.copy_hash,
+                    destination,
+                    writable,
+                )
         }
         val routines = copyRoutinesTo(target, writable, settings.observe(CopySettings.ROUTINES).first() == "1")
-        return report + routines + copyTasksTo(target, writable, rules)
+        return report + routines + copyTasksTo(target, writable, rules, calendars)
     }
 
     /** Tasks with a duration at a fixed time; their copy rules are those of events. */
-    private suspend fun copyTasksTo(target: String, writable: Set<String>, rules: CopyRulePreferences): CopyReport {
+    private suspend fun copyTasksTo(
+        target: String,
+        writable: Set<String>,
+        rules: CopyRulePreferences,
+        calendars: Map<String, String>,
+    ): CopyReport {
         var report = CopyReport()
         queries.selectTaskCopyCandidates().executeAsList().forEach { row ->
             val source = row.source(zones)?.takeIf(rules::shouldCopy)
-            val copy = source?.let { EventCopies.copyOf(it, target, includeBlocks = false) }
+            val destination =
+                source?.let { CategoryCalendars.destination(calendars, it.categoryIds, target, writable) } ?: target
+            val copy = source?.let { EventCopies.copyOf(it, destination, includeBlocks = false) }
             val key = TASK_COPY_PREFIX + row.id
             val googleId = EventCopies.googleId(row.id)
-            report = reconcile(report, key, copy, googleId, row.copy_calendar_id, row.copy_hash, target, writable)
+            report = reconcile(report, key, copy, googleId, row.copy_calendar_id, row.copy_hash, destination, writable)
         }
         return report
     }

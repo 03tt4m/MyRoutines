@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
+import it.matteopinna.myroutines.sync.calendar.CategoryCalendars
 import it.matteopinna.myroutines.sync.calendar.CopyRulePreferences
 import it.matteopinna.myroutines.sync.calendar.CopySettings
 import it.matteopinna.myroutines.sync.calendar.GoogleCopyOverview
@@ -39,8 +40,16 @@ class GoogleCopyViewModel(
         }
 
     private val choicesWithRules =
-        combine(settings.observeCopyChoices(), ruleOptions) { choice, options ->
-            choice.copy(categories = options.categories, projects = options.projects)
+        combine(
+            settings.observeCopyChoices(),
+            ruleOptions,
+            settings.observe(CopySettings.CATEGORY_CALENDARS),
+        ) { choice, options, calendars ->
+            choice.copy(
+                categories = options.categories,
+                projects = options.projects,
+                categoryCalendars = CategoryCalendars.decode(calendars),
+            )
         }
 
     val state: StateFlow<CopyState> =
@@ -71,6 +80,19 @@ class GoogleCopyViewModel(
             val projects = rules.projects.toMutableMap()
             if (copy == null) projects.remove(projectId) else projects[projectId] = copy
             rules.copy(projects = projects)
+        }
+
+    /** Null puts the category back on the default calendar. */
+    fun setCategoryCalendar(categoryId: String, calendarId: String?) =
+        change {
+            copyRulesMutex.withLock {
+                val map =
+                    CategoryCalendars
+                        .decode(settings.observe(CopySettings.CATEGORY_CALENDARS).first())
+                        .toMutableMap()
+                if (calendarId == null) map.remove(categoryId) else map[categoryId] = calendarId
+                settings.put(CopySettings.CATEGORY_CALENDARS, CategoryCalendars.encode(map))
+            }
         }
 
     fun setTimeout(hours: Int) = change { settings.put(CopySettings.TIMEOUT_HOURS, hours.toString()) }

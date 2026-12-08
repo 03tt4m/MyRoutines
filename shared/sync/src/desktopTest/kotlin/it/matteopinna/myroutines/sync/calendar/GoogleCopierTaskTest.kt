@@ -84,7 +84,31 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
             assertEquals(0, copier.run().copied)
         }
 
-    private fun task(minutes: Long, minute: Long) {
+    @Test
+    fun aCategoryCalendarWinsOverTheDefaultWhileItCanBeWritten() =
+        runTest {
+            calendar(CALENDAR)
+            calendar("casa@example.com")
+            database.labelQueries.insertCategory("c1", "Casa", 0, 0, 0, 0)
+            task(minutes = 30, minute = 540, category = "c1")
+            enable(CALENDAR)
+            settings.put(CopySettings.CATEGORY_CALENDARS, "c1=casa@example.com")
+
+            copier.run()
+            assertTrue(("casa@example.com" to googleId) in google.events)
+
+            settings.put(CopySettings.CATEGORY_CALENDARS, "c1=gone@example.com")
+            copier.run()
+            assertEquals(
+                CALENDAR,
+                database.googleCopyQueries
+                    .selectLiveCopies()
+                    .executeAsOne()
+                    .calendar_id,
+            )
+        }
+
+    private fun task(minutes: Long, minute: Long, category: String? = null) {
         database.taskQueries.insert(
             eventId,
             null,
@@ -102,7 +126,7 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
             clock.millis,
             clock.millis,
             null,
-            null,
+            category,
             "TARGET",
             null,
             null,

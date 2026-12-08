@@ -32,6 +32,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.today_agenda
 import it.matteopinna.myroutines.feature.tasks.resources.today_empty
 import it.matteopinna.myroutines.feature.tasks.resources.today_inbox_count
+import it.matteopinna.myroutines.feature.tasks.resources.today_reschedule
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -104,8 +105,22 @@ private fun LazyListScope.agendaItems(current: TodayUiState, viewModel: TodayVie
             )
         }
     }
+    if (current.toReschedule.isNotEmpty()) {
+        item(key = "reschedule-header") { SectionHeader(stringResource(Res.string.today_reschedule)) }
+        items(current.toReschedule, key = { "reschedule-${it.id}" }) { task ->
+            TaskRow(
+                task = task,
+                today = current.today,
+                onToggle = { viewModel.toggleCompleted(task) },
+                onOpen = { onOpenTask(task.id) },
+                modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
+            )
+        }
+    }
     if (current.agenda.isEmpty()) {
-        item(key = "empty") { EmptyState(stringResource(Res.string.today_empty)) }
+        if (current.toReschedule.isEmpty()) {
+            item(key = "empty") { EmptyState(stringResource(Res.string.today_empty)) }
+        }
     } else {
         item(key = "agenda") { SectionHeader(stringResource(Res.string.today_agenda)) }
         items(current.agenda, key = { it.id }) { task ->
