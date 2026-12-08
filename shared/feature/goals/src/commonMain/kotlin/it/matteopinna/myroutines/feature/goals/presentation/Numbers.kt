@@ -24,3 +24,20 @@ fun parseNumber(text: String): Double? =
         .takeIf { it.isNotEmpty() }
         ?.toDoubleOrNull()
         ?.takeIf { !it.isNaN() && !it.isInfinite() }
+
+private const val CLOCK_MINUTES = 60
+
+/** "0:30" or "-1:15" as minutes; null for anything else. */
+fun parseClock(text: String): Double? {
+    val match = Regex("""(-?)(\d{1,5}):([0-5]\d)""").matchEntire(text.trim()) ?: return null
+    val (sign, hours, minutes) = match.destructured
+    val total = hours.toInt() * CLOCK_MINUTES + minutes.toInt()
+    return (if (sign.isEmpty()) total else -total).toDouble()
+}
+
+/** Minutes as "h:mm". */
+fun formatClock(minutes: Double): String {
+    val total = abs(minutes.roundToLong())
+    val sign = if (minutes.roundToLong() < 0) "-" else ""
+    return "$sign${total / CLOCK_MINUTES}:" + (total % CLOCK_MINUTES).toString().padStart(2, '0')
+}

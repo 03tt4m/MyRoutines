@@ -32,14 +32,17 @@ internal fun TimeLeftBlock(task: Task, details: TaskDetails, onChange: (TaskDeta
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         if (left.trackedMinutes > 0) {
             Text(
-                stringResource(Res.string.editor_time_tracked, left.trackedMinutes),
+                stringResource(Res.string.editor_time_tracked, hoursAndMinutes(left.trackedMinutes)),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
         remaining?.let {
-            Text(stringResource(Res.string.editor_remaining, it), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(Res.string.editor_remaining, hoursAndMinutes(it)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
-        MinutesField(
+        DurationField(
             label = stringResource(Res.string.editor_remaining_written),
             minutes = details.remainingMinutes,
             onMinutes = { onChange(details.copy(remainingMinutes = it)) },

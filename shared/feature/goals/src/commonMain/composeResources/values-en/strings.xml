@@ -130,7 +130,7 @@
     <string name="link_options_empty">There's nothing of this type to link.</string>
 
     <string name="entry_add">Add progress</string>
-    <string name="entry_amount_minutes">Minutes</string>
+    <string name="entry_amount_minutes">Minutes or h:mm</string>
     <string name="entry_amount_days">Days</string>
     <string name="entry_amount">Quantity</string>
     <string name="entry_amount_percent">Percentage points</string>
@@ -177,7 +177,7 @@
     <string name="editor_none">None</string>
     <string name="editor_levels">Levels</string>
     <string name="editor_levels_hint">The minimum is the level not to drop below, the ideal the one to aim for if all goes well. Both are optional.</string>
-    <string name="editor_hours">hours</string>
+    <string name="editor_hours">h:mm</string>
     <string name="editor_percent">%</string>
     <string name="editor_days">days</string>
     <string name="editor_reason">Why are you changing the goal or due date? (optional)</string>
@@ -255,5 +255,12 @@
     <string name="link_template">Template</string>
     <string name="milestone_after">Opens after</string>
     <string name="milestone_waiting">Opens after %1$s</string>
+    <string name="check_unreadable">Unreadable value.</string>
+    <string name="check_target">The target must be greater than zero.</string>
+    <string name="check_minimum">The minimum must be between zero and the target.</string>
+    <string name="check_ideal">The ideal cannot be below the target.</string>
+    <string name="check_bonus">The bonus cannot be below the ideal or the target.</string>
+    <string name="check_maximum">The maximum cannot be below the other levels.</string>
+    <string name="check_due_before_start">The deadline is before the start.</string>
 </resources>
 

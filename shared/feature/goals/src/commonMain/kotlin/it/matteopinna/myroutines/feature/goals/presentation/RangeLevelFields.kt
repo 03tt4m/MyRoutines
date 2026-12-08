@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.resources.Res
 import it.matteopinna.myroutines.feature.goals.resources.editor_levels_hint
 import it.matteopinna.myroutines.feature.goals.resources.level_bonus
@@ -22,12 +24,15 @@ internal fun RangeLevelFields(
     suffix: String,
     onChange: ((GoalForm) -> GoalForm) -> Unit,
 ) {
+    // The decimal keyboard of a phone has no colon.
+    val keyboard = if (form.kind == GoalKind.TIME) KeyboardType.Text else KeyboardType.Decimal
     Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         LevelField(
             stringResource(Res.string.level_minimum),
             form.minimum,
             suffix,
             Modifier.weight(1f),
+            keyboard,
         ) { text ->
             onChange { it.copy(minimum = text) }
         }
@@ -36,6 +41,7 @@ internal fun RangeLevelFields(
             form.target,
             suffix,
             Modifier.weight(1f),
+            keyboard,
         ) { text ->
             onChange { it.copy(target = text) }
         }
@@ -44,12 +50,13 @@ internal fun RangeLevelFields(
             form.ideal,
             suffix,
             Modifier.weight(1f),
+            keyboard,
         ) { text ->
             onChange { it.copy(ideal = text) }
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        LevelField(stringResource(Res.string.level_bonus), form.bonus, suffix, Modifier.weight(1f)) { text ->
+        LevelField(stringResource(Res.string.level_bonus), form.bonus, suffix, Modifier.weight(1f), keyboard) { text ->
             onChange { it.copy(bonus = text) }
         }
         LevelField(
@@ -57,6 +64,7 @@ internal fun RangeLevelFields(
             form.maximum,
             suffix,
             Modifier.weight(1f),
+            keyboard,
         ) { text ->
             onChange { it.copy(maximum = text) }
         }

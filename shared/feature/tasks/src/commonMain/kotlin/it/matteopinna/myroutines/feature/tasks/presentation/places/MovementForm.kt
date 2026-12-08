@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Delete
@@ -31,12 +30,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.DurationField
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import it.matteopinna.myroutines.feature.tasks.resources.movements_add
@@ -132,12 +131,10 @@ internal fun MovementForm(places: List<Place>, onAdd: (String, String, Int) -> U
         PlaceChoice(stringResource(Res.string.movements_from), places, from, onSelected = { fromId = it })
         PlaceChoice(stringResource(Res.string.movements_to), places, to, onSelected = { toId = it })
         TravelSection(from, to) { minutes = it.toString() }
-        OutlinedTextField(
-            value = minutes,
-            onValueChange = { text -> minutes = text.filter(Char::isDigit).take(4) },
-            label = { Text(stringResource(Res.string.movements_minutes)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        DurationField(
+            label = stringResource(Res.string.movements_minutes),
+            minutes = minutes.toIntOrNull(),
+            onMinutes = { minutes = it?.toString().orEmpty() },
             modifier = Modifier.fillMaxWidth(),
         )
         Button(

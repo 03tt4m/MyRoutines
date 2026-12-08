@@ -5,19 +5,7 @@ import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 
 internal fun Goal.toForm(): GoalForm {
     fun text(value: Double?): String =
-        value
-            ?.let {
-                formatNumber(
-                    if (kind ==
-                        GoalKind.TIME
-                    ) {
-                        it / DECIMAL_MINUTES_PER_HOUR
-                    } else {
-                        it
-                    },
-                    decimals = 2,
-                )
-            }.orEmpty()
+        value?.let { if (kind == GoalKind.TIME) formatClock(it) else formatNumber(it, decimals = 2) }.orEmpty()
     return GoalForm(
         title = title,
         kind = kind,

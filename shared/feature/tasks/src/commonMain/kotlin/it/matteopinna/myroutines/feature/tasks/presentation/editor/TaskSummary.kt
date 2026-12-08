@@ -58,6 +58,6 @@ private fun Int?.clockSuffix(): String =
             )}:${(it % MINUTES_PER_HOUR).toString().padStart(2, '0')}"
         }.orEmpty()
 
-private fun hoursAndMinutes(total: Int): String =
+internal fun hoursAndMinutes(total: Int): String =
     "${total / MINUTES_PER_HOUR}:" +
         (total % MINUTES_PER_HOUR).toString().padStart(2, '0') + " h"

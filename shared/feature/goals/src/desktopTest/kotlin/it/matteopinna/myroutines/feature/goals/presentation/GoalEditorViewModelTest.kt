@@ -146,7 +146,7 @@ class GoalEditorViewModelTest {
         runTest {
             val id = create()
             val viewModel = editor(id)
-            assertEquals("2", viewModel.form.value!!.target)
+            assertEquals("2:00", viewModel.form.value!!.target)
             viewModel.update { it.copy(title = "Ripassare") }
             assertFalse(viewModel.changesPlan)
             viewModel.update { it.copy(target = "3", reason = "esame vicino") }

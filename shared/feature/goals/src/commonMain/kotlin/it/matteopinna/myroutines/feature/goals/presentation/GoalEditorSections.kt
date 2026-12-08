@@ -161,4 +161,5 @@ internal fun LevelsSection(
             RangeLevelFields(form, suffix, onChange)
         }
     }
+    form.levelsProblem()?.let { ProblemText(stringResource(it.message())) }
 }

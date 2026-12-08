@@ -184,7 +184,7 @@ internal fun EntryDialog(
                             }
                         },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardOptions = KeyboardOptions(keyboardType = amountKeyboard(goal.kind)),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Hint(stringResource(if (measure) Res.string.entry_measure_hint else Res.string.entry_negative_hint))
@@ -205,7 +205,9 @@ internal fun EntryDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(day, parseNumber(amount), note) }) { Text(stringResource(Res.string.add)) }
+            TextButton(
+                onClick = { onConfirm(day, parseAmount(goal.kind, amount), note) },
+            ) { Text(stringResource(Res.string.add)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )

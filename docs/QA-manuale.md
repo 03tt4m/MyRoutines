@@ -671,3 +671,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Con zero progetti, categorie e luoghi i menu si aprono senza errori.
 - [ ] Tag: scrivi un nome nuovo e tocca Aggiungi; scrivendo un nome esistente non compare.
 - [ ] Evento interno e impegno Google: Progetto, Nuovo progetto: l'evento risulta collegato.
+
+## 53. Controlli in tempo reale e ore e minuti (2026-12-08)
+
+- [ ] Obiettivo di tempo: scrivi 0:30 come obiettivo giornaliero, Salva, riapri: c'è 0:30. Prova anche 1,5.
+- [ ] A: la tastiera dei livelli di tempo permette di scrivere i due punti.
+- [ ] Minimo sopra l'obiettivo, ideale sotto l'obiettivo, testo "0:", scadenza prima dell'inizio: il motivo compare subito.
+- [ ] Registrazione a mano su un obiettivo di tempo: 0:20 e 20 valgono venti minuti.
+- [ ] Attività con stima: tempo rimanente scritto in ore e minuti; spostamento tra luoghi in ore e minuti.
