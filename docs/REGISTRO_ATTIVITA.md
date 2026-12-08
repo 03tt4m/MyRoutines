@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-08 21:30 (Europe/Rome), Claude:** controlli in tempo reale sui livelli e sulle date degli obiettivi, tempo come h:mm negli obiettivi, durate in ore e minuti per tempo rimanente e spostamenti (A2.3). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §53.
 - **2026-12-08 21:25 (Europe/Rome), Claude:** creazione di progetti, categorie, luoghi e tag dal selettore, in attività ed eventi (A2.2). Controlli: comando completo di REGOLE §6.1 verde, KoinGraphTest compreso. Da provare: QA-manuale §52.
 - **2026-12-08 21:25 (Europe/Rome), Claude:** dopo il merge della PR 265: Ctrl+A in Attività vale su tutta la schermata e lascia il testo ai campi (A0.2), Zona pericolosa per le cancellazioni definitive e apostrofi senza barra (A2.6). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §51.
 - **2026-12-08 21:00 (Europe/Rome), Claude:** blocco 2 (editor), prima parte, branch `claude/project-thread-u2q09i`: pagina di dettaglio separata dal modulo di modifica per attività, eventi (anche Google), routine e progetti (gli obiettivi l'avevano già), Salva e Annulla ovunque, conferma di uscita con modifiche non salvate; le attività non si salvano più mentre si scrive (`EditorMode`, `UnsavedChanges`, `TaskForm`, `ProjectForm`). Controlli: comando completo di REGOLE §6.1 verde. Da provare: QA-manuale §50. Restano i punti A2.2-A2.6 di PIANO.md.

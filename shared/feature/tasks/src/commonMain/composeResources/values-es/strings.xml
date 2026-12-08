@@ -143,9 +143,9 @@
     <string name="editor_earliest_date">No antes del</string>
     <string name="editor_earliest_after_due">El día es posterior al vencimiento: mientras siga así, las dos fechas no se guardan.</string>
     <string name="editor_planned_before_earliest">Está planificada antes del día en que se puede hacer.</string>
-    <string name="editor_time_tracked">Tiempo registrado: %1$d minutos</string>
-    <string name="editor_remaining">Restante: %1$d minutos</string>
-    <string name="editor_remaining_written">Restante escrito a mano (minutos)</string>
+    <string name="editor_time_tracked">Tiempo registrado: %1$s</string>
+    <string name="editor_remaining">Restante: %1$s</string>
+    <string name="editor_remaining_written">Restante escrito a mano</string>
     <string name="editor_remaining_hint">Vacío: estimación menos tiempo registrado. Un valor escrito baja con el tiempo registrado desde ese momento.</string>
     <string name="editor_preferred_date">Día preferido</string>
     <string name="editor_start_after_due">El inicio es posterior al vencimiento: mientras siga así, las dos fechas no se guardan.</string>
@@ -697,7 +697,7 @@
     <string name="movements_section">Desplazamientos</string>
     <string name="movements_from">Desde</string>
     <string name="movements_to">Hasta</string>
-    <string name="movements_minutes">Duración en minutos</string>
+    <string name="movements_minutes">Duración</string>
     <string name="movements_add">Añadir desplazamiento</string>
     <string name="movements_choose">Elegir</string>
     <string name="movements_delete">Eliminar desplazamiento</string>

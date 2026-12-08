@@ -130,7 +130,7 @@
     <string name="link_options_empty">No hay nada de este tipo que vincular.</string>
 
     <string name="entry_add">Añadir progreso</string>
-    <string name="entry_amount_minutes">Minutos</string>
+    <string name="entry_amount_minutes">Minutos o h:mm</string>
     <string name="entry_amount_days">Días</string>
     <string name="entry_amount">Cantidad</string>
     <string name="entry_amount_percent">Puntos porcentuales</string>
@@ -177,7 +177,7 @@
     <string name="editor_none">Ninguno</string>
     <string name="editor_levels">Niveles</string>
     <string name="editor_levels_hint">El mínimo es el nivel del que no bajar, el ideal al que apuntar si todo va bien. Son opcionales.</string>
-    <string name="editor_hours">horas</string>
+    <string name="editor_hours">h:mm</string>
     <string name="editor_percent">%</string>
     <string name="editor_days">días</string>
     <string name="editor_reason">¿Por qué cambias el objetivo o el vencimiento? (opcional)</string>
@@ -255,4 +255,11 @@
     <string name="link_template">Plantilla</string>
     <string name="milestone_after">Se abre después de</string>
     <string name="milestone_waiting">Se abre después de %1$s</string>
+    <string name="check_unreadable">Valor ilegible.</string>
+    <string name="check_target">El objetivo debe ser mayor que cero.</string>
+    <string name="check_minimum">El mínimo debe estar entre cero y el objetivo.</string>
+    <string name="check_ideal">El ideal no puede estar por debajo del objetivo.</string>
+    <string name="check_bonus">El extra no puede estar por debajo del ideal o del objetivo.</string>
+    <string name="check_maximum">El máximo no puede estar por debajo de los otros niveles.</string>
+    <string name="check_due_before_start">La fecha límite es anterior al inicio.</string>
 </resources>

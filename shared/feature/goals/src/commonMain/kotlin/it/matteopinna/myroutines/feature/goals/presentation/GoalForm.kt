@@ -42,15 +42,28 @@ data class GoalForm(
 
     fun start(): Double? = if (kind == GoalKind.OUTCOME) parseNumber(startValue) else null
 
-    /** Time levels are typed in hours and kept in whole minutes, so editing never drifts by rounding. */
+    /** Time levels are typed as "h:mm" or as hours, and kept in whole minutes. */
     private fun parseLevel(text: String): Double? =
-        parseNumber(text)?.let {
-            if (kind ==
-                GoalKind.TIME
-            ) {
-                (it * DECIMAL_MINUTES_PER_HOUR).roundToInt().toDouble()
-            } else {
-                it
-            }
+        when {
+            kind != GoalKind.TIME -> parseNumber(text)
+            ':' in text -> parseClock(text)
+            else -> parseNumber(text)?.let { (it * DECIMAL_MINUTES_PER_HOUR).roundToInt().toDouble() }
         }
+
+    /** What is wrong with the levels as typed so far; null while nothing is. */
+    fun levelsProblem(): LevelsProblem? {
+        val typed =
+            if (hasRange) listOf(minimum, target, ideal, bonus, maximum) else listOf(target)
+        if (typed.any { it.isNotBlank() && parseLevel(it) == null }) return LevelsProblem.UNREADABLE
+        return when (levels()?.validate()?.field) {
+            "target" -> LevelsProblem.TARGET
+            "minimum" -> LevelsProblem.MINIMUM
+            "ideal" -> LevelsProblem.IDEAL
+            "bonus" -> LevelsProblem.BONUS
+            "maximum" -> LevelsProblem.MAXIMUM
+            else -> null
+        }
+    }
 }
+
+enum class LevelsProblem { UNREADABLE, TARGET, MINIMUM, IDEAL, BONUS, MAXIMUM }

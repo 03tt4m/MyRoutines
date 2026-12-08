@@ -143,9 +143,9 @@
     <string name="editor_earliest_date">Not before</string>
     <string name="editor_earliest_after_due">The day is after the due date: while it stays like this the two dates aren't saved.</string>
     <string name="editor_planned_before_earliest">It's planned before the day it can be done.</string>
-    <string name="editor_time_tracked">Tracked time: %1$d minutes</string>
-    <string name="editor_remaining">Remaining: %1$d minutes</string>
-    <string name="editor_remaining_written">Remaining entered by hand (minutes)</string>
+    <string name="editor_time_tracked">Tracked time: %1$s</string>
+    <string name="editor_remaining">Remaining: %1$s</string>
+    <string name="editor_remaining_written">Remaining written by hand</string>
     <string name="editor_remaining_hint">Empty: estimate minus tracked time. An entered value goes down with the time tracked from that moment.</string>
     <string name="editor_preferred_date">Preferred day</string>
     <string name="editor_start_after_due">The start is after the due date: while it stays like this the two dates aren't saved.</string>
@@ -697,7 +697,7 @@
     <string name="movements_section">Travel</string>
     <string name="movements_from">From</string>
     <string name="movements_to">To</string>
-    <string name="movements_minutes">Duration in minutes</string>
+    <string name="movements_minutes">Duration</string>
     <string name="movements_add">Add trip</string>
     <string name="movements_choose">Choose</string>
     <string name="movements_delete">Delete trip</string>

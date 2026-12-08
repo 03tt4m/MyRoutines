@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.Goal
 import it.matteopinna.myroutines.feature.goals.resources.Res
+import it.matteopinna.myroutines.feature.goals.resources.check_due_before_start
 import it.matteopinna.myroutines.feature.goals.resources.editor_color
 import it.matteopinna.myroutines.feature.goals.resources.editor_due
 import it.matteopinna.myroutines.feature.goals.resources.editor_none
@@ -80,6 +81,9 @@ internal fun DetailsCard(
                 noneLabel = none,
                 onChange = { date -> onChange { it.copy(dueDate = date) } },
             )
+            if (form.dueDate != null && form.dueDate < form.startDate) {
+                ProblemText(stringResource(Res.string.check_due_before_start))
+            }
             LabelColorPicker(stringResource(Res.string.editor_color), form.color) { color ->
                 onChange { it.copy(color = color) }
             }
@@ -93,6 +97,7 @@ internal fun LevelField(
     value: String,
     suffix: String,
     modifier: Modifier,
+    keyboard: KeyboardType = KeyboardType.Decimal,
     onChange: (String) -> Unit,
 ) {
     OutlinedTextField(
@@ -101,7 +106,7 @@ internal fun LevelField(
         label = { Text(label) },
         suffix = suffix.takeIf { it.isNotBlank() }?.let { { Text(it) } },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
         modifier = modifier,
     )
 }
