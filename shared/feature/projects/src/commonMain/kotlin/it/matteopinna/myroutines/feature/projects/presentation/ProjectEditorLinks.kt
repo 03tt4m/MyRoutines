@@ -34,5 +34,5 @@ fun ProjectEditorViewModel.toggleTag(tag: Label) = tagActions.toggleTag(tag)
 /** Links the tag with this name, creating it when it does not exist yet. */
 fun ProjectEditorViewModel.addTag(name: String) = tagActions.addTag(name)
 
-/** Creates a new category with this name and saves it. The list is refreshed via the categories flow. */
+/** Creates a category and picks it for the project being edited. */
 fun ProjectEditorViewModel.addCategory(name: String) = tagActions.addCategory(name)

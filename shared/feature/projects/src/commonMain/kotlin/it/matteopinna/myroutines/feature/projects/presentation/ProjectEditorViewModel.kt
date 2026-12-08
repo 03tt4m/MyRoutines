@@ -84,7 +84,10 @@ class ProjectEditorViewModel(
         )
     internal val linkActions = ProjectLinkActions(projectId, details, calendarLinks, queue, viewModelScope)
     private val milestoneActions = ProjectMilestoneActions(projectId, tasks, details, queue, viewModelScope)
-    internal val tagActions = ProjectTagActions(projectId, labels, streams.stored, queue, viewModelScope)
+    internal val tagActions =
+        ProjectTagActions(projectId, labels, streams.stored, queue, viewModelScope) { id ->
+            update { it.copy(categoryId = id) }
+        }
 
     val projectTasks: StateFlow<List<Task>> = streams.projectTasks
 

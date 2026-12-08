@@ -99,6 +99,18 @@ class ProjectEditorLinksTest : ProjectViewModelsFixture() {
         }
 
     @Test
+    fun aNewProjectCreatesACategoryAndPicksIt() =
+        runTest {
+            val viewModel = editor("")
+            viewModel.draft.await { it != null }
+
+            viewModel.addCategory("Casa")
+
+            val category = viewModel.categories.await { it.isNotEmpty() }.single()
+            assertEquals(category.id, viewModel.draft.await { it?.categoryId != null }!!.categoryId)
+        }
+
+    @Test
     fun theSavedProjectBecomesATemplateOnlyWithAName() =
         runTest {
             val viewModel = editor(project("Tesi"))

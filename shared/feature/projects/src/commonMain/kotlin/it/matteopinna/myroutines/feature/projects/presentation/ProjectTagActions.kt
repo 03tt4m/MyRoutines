@@ -16,6 +16,7 @@ internal class ProjectTagActions(
     private val stored: StateFlow<Project?>,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
+    private val selectCategory: (String) -> Unit,
 ) {
     private val isNew: Boolean = projectId.isBlank()
 
@@ -51,12 +52,14 @@ internal class ProjectTagActions(
         }
     }
 
-    /** Creates a new category with this name and saves it. The list is refreshed via the categories flow. */
+    /** Creates a category and picks it for the draft; categories do not depend on the project being saved. */
     fun addCategory(name: String) {
-        if (name.isBlank() || isNew) return
+        if (name.isBlank()) return
         scope.launch {
             when (val outcome = labels.saveCategory(Label("", name, 0))) {
-                is Outcome.Success -> {}
+                is Outcome.Success<String> -> {
+                    selectCategory(outcome.value)
+                }
 
                 is Outcome.Failure -> {
                     queue.reportFailure(outcome)
