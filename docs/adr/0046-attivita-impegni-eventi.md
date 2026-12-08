@@ -78,6 +78,13 @@ Migrazione `48.sqm` (database 49), una sola:
 - Il Cestino degli impegni è la tabella locale `google_trash` (migrazione `49.sqm`): vale solo sul dispositivo che ha eliminato, come la cache degli eventi.
 - La scelta del calendario per singolo elemento è l'impostazione sincronizzata `google_calendar.item_map`, senza nuove colonne.
 
+## Scelte del blocco Planner (2026-12-08)
+
+- Conferma, trascinamento e scelta dell'ora scrivono `planned_*`; "Metti nel calendario" continua a salvare proposte.
+- Orari senza proposte: impostazioni del dispositivo `planner.blocked.*` (data, giorno della settimana, ogni giorno), come la disponibilità.
+- `task.can_anticipate` (`51.sqm`, payload attività 13): una versione precedente lo ignora. Spostando prima un'attività, il giorno originale resta in `preferred_date`.
+- L'elenco degli impegni da trasformare resta nel Calendario.
+
 ## Alternative scartate
 
 - Tipo separato per "attività con durata" e per "evento": Matteo li definisce la stessa cosa, e due tabelle duplicherebbero sync, Google e Planner.

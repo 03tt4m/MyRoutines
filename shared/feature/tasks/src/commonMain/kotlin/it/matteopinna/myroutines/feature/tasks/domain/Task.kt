@@ -64,6 +64,7 @@ data class Task(
     val dueMinute: Int? = null,
     /** The Google commitment the task was made from (ADR 0046). */
     val originEvent: String? = null,
+    val canAnticipate: Boolean = false,
 ) {
     /** The minutes to count for the task, from the fixed estimate or the range. */
     val expectedMinutes: Int? get() = expectedMinutes(estimateMinutes, estimateMinMinutes, estimateMaxMinutes)

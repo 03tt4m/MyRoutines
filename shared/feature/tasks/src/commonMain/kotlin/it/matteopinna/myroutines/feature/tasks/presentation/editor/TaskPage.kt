@@ -62,6 +62,7 @@ internal fun TaskPage(
         Text(task.title, style = MaterialTheme.typography.titleLarge)
         EditorCard { StateSelector(task.state, viewModel::setState) }
         TaskSummary(viewModel, task)
+        DoneAtRow(viewModel, task)
         if (task.plannedMinute != null && task.originEvent == null) {
             ItemCalendarPicker(
                 viewModel.taskId,

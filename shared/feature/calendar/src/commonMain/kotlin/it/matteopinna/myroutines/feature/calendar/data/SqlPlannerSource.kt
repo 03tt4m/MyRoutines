@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.database.write
+import it.matteopinna.myroutines.feature.calendar.domain.PlannerPlacements
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
@@ -40,7 +41,8 @@ internal class SqlPlannerSource(
     private val dispatchers: AppDispatchers,
     private val tasks: TaskSync,
     private val blocker: DependencyBlocker,
-) : PlannerSource {
+) : PlannerSource,
+    PlannerPlacements by SqlPlannerPlacements(database, settings, dispatchers, tasks) {
     override fun observeCandidates(): Flow<List<Candidate>> =
         combine(
             database.taskQueries
@@ -69,6 +71,9 @@ internal class SqlPlannerSource(
                     estimateMaxMinutes = it.estimate_max_minutes?.toInt(),
                     opportunistic = it.opportunistic != 0L,
                     earliestDate = it.earliest_date?.let(LocalDate::parse),
+                    placeId = it.place_id,
+                    canAnticipate = it.can_anticipate != 0L,
+                    unblocks = it.unblocks.toInt(),
                     timeLeft =
                         TimeLeft(
                             trackedMinutes = (it.tracked_ms / MILLIS_PER_MINUTE).toInt(),

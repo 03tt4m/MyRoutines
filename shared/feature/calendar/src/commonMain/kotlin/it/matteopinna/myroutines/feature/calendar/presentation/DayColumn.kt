@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -45,6 +46,8 @@ internal fun DayColumn(
     onItemMove: ((CalendarItem, Int, Int) -> Unit)?,
     onDragActive: (Boolean) -> Unit,
     modifier: Modifier,
+    blocked: List<IntRange> = emptyList(),
+    drop: GridDrop? = null,
 ) {
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     val density = LocalDensity.current
@@ -53,7 +56,9 @@ internal fun DayColumn(
     val currentOnSlotClick by rememberUpdatedState(onSlotClick)
     BoxWithConstraints(
         modifier
+            .onGloballyPositioned { drop?.column(it, hourPx) }
             .drawBehind {
+                drawBlocked(blocked, hourPx, lineColor)
                 repeat(24) { hour ->
                     val y = hour * hourPx
                     drawLine(lineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)

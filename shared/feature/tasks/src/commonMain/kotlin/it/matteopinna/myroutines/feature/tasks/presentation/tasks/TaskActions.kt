@@ -13,8 +13,17 @@ import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_deleted
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_parent_changed
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+
+/** [at] is what the dialog starts from. */
+data class DoneRequest(
+    val task: Task,
+    val at: LocalDateTime,
+)
 
 /** Completion and deletion with undo, shared by Tasks, Today, projects and the editor. */
 class TaskActions(
@@ -23,6 +32,7 @@ class TaskActions(
     parentCompletion: ParentCompletionSettings,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
+    private val now: () -> LocalDateTime,
 ) {
     private val completion = TaskCompletionFlow(repository, dependencies, parentCompletion, queue, scope)
     private val moves = TaskMoveFlow(repository, queue, scope, completion::complete)
@@ -31,12 +41,36 @@ class TaskActions(
     val parentCompletionRequest: StateFlow<ParentCompletionRequest?> = completion.parentCompletionRequest
     val stateReasonRequest: StateFlow<StateReasonRequest?> = moves.stateReasonRequest
 
+    private val doneRequest = MutableStateFlow<DoneRequest?>(null)
+
+    /** A task planned for later was just done: when was it? */
+    val doneEarly: StateFlow<DoneRequest?> = doneRequest
+
+    /** Asks when a completed task was done, starting from [current] or now. */
+    fun askWhenDone(task: Task, current: LocalDateTime? = null) {
+        doneRequest.value = DoneRequest(task, current ?: now())
+    }
+
+    fun confirmDone(day: LocalDate, minute: Int?) {
+        val request = doneRequest.value ?: return
+        doneRequest.value = null
+        scope.launch { queue.reportFailure(repository.recordDone(request.task.id, day, minute)) }
+    }
+
+    fun dismissDone() {
+        doneRequest.value = null
+    }
+
     fun toggleCompleted(task: Task) {
         if (task.isCompleted) completion.setState(task.id, TaskState.TODO) else complete(task)
     }
 
     /** Completes the task, asking first when it still waits for strict or recommended prerequisites. */
-    fun complete(task: Task) = completion.complete(task)
+    fun complete(task: Task) {
+        val planned = task.plannedDate
+        if (planned != null && planned > now().date) askWhenDone(task)
+        completion.complete(task)
+    }
 
     fun confirmBypass(reason: String) = completion.confirmBypass(reason)
 

@@ -1,0 +1,2 @@
+-- A task that may be done before its planned day.
+ALTER TABLE task ADD COLUMN can_anticipate INTEGER NOT NULL DEFAULT 0;

@@ -54,13 +54,13 @@ internal class TaskWriter(
             project_id = details.projectId,
             category_id = details.categoryId,
             tier = details.tier.name,
-            place_id = livePlace(details.placeId),
-            next_place_id = livePlace(details.nextPlaceId),
+            place_id = database.livePlace(details.placeId),
+            next_place_id = database.livePlace(details.nextPlaceId),
         )
         if (details.context != null || details.energy != null) {
             tasks.setContextEnergy(context = details.context?.name, energy = details.energy?.name, id = id)
         }
-        milestoneOf(details)?.let { tasks.setMilestone(milestoneId = it, id = id) }
+        database.milestoneOf(details)?.let { tasks.setMilestone(milestoneId = it, id = id) }
         tasks.setSchedule(
             startDate = details.startDate?.toString(),
             preferredDate = details.preferredDate?.toString(),
@@ -77,6 +77,7 @@ internal class TaskWriter(
             size = details.keptSize.name,
             plannedMinute = details.plannedMinute?.takeIf { details.plannedDate != null }?.toLong(),
             dueMinute = details.dueMinute?.takeIf { details.dueDate != null }?.toLong(),
+            canAnticipate = details.canAnticipate.toLong(),
             id = id,
         )
         history.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
@@ -100,9 +101,9 @@ internal class TaskWriter(
             originalDueDate = originalDueAfter(current, details.dueDate),
             context = details.context?.name,
             energy = details.energy?.name,
-            milestoneId = milestoneOf(details),
-            placeId = livePlace(details.placeId),
-            nextPlaceId = livePlace(details.nextPlaceId),
+            milestoneId = database.milestoneOf(details),
+            placeId = database.livePlace(details.placeId),
+            nextPlaceId = database.livePlace(details.nextPlaceId),
             startDate = details.startDate?.toString(),
             preferredDate = details.preferredDate?.toString(),
             estimateMin = details.estimateMinMinutes?.toLong(),
@@ -115,6 +116,7 @@ internal class TaskWriter(
             size = details.keptSize.name,
             plannedMinute = details.plannedMinute?.takeIf { details.plannedDate != null }?.toLong(),
             dueMinute = details.dueMinute?.takeIf { details.dueDate != null }?.toLong(),
+            canAnticipate = details.canAnticipate.toLong(),
             updatedAt = now(),
             id = current.id,
         )
@@ -165,23 +167,6 @@ internal class TaskWriter(
             written.toLong() == current.remaining_minutes -> current.remaining_baseline_minutes
             else -> minutesOf(tasks.selectTrackedTimeOf(current.id).executeAsOne()).toLong()
         }
-
-    /** [id] if that place still exists: an editor draft may hold one deleted meanwhile. */
-    private fun livePlace(id: String?): String? =
-        id?.takeIf {
-            database.placeQueries
-                .selectById(it)
-                .executeAsOneOrNull()
-                ?.let { row -> row.deleted_at == null } ==
-                true
-        }
-
-    /** The milestone of [details] if it belongs to its project and still exists; otherwise none. */
-    private fun milestoneOf(details: TaskDetails): String? {
-        val id = details.milestoneId ?: return null
-        val milestone = database.projectMilestoneQueries.selectById(id).executeAsOneOrNull() ?: return null
-        return id.takeIf { milestone.deleted_at == null && milestone.project_id == details.projectId }
-    }
 
     fun record(id: String) {
         val row = tasks.selectById(id).executeAsOne()

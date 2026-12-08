@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventDays
+import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
@@ -48,6 +49,9 @@ internal data class PlannerDayData(
     val upcomingBusy: Map<LocalDate, List<IntRange>>,
     val routines: List<RoutinePlanCandidate>,
     val routineVariants: Map<String, RoutineVariant>,
+    val blocked: List<IntRange> = emptyList(),
+    /** Tasks the stored proposal of another day, today or later, already holds. */
+    val placedElsewhere: Set<String> = emptySet(),
 )
 
 private data class SetupData(
@@ -122,22 +126,35 @@ internal class PlannerInputs(
                         day to busyOn(day, list.flatMap { it.toItems(day, day, zone) } + others)
                     }
                 }
-            combine(
-                events.observeBetween(selected, selected),
-                feed.observe(selected, selected, zone),
-                setup,
-                upcoming,
-            ) { list, others, daySetup, busy ->
-                PlannerDayData(
-                    events = list,
-                    others = others,
-                    profile = daySetup.profile,
-                    availability = daySetup.availability,
-                    situation = daySetup.situation,
-                    upcomingBusy = busy,
-                    routines = daySetup.routines,
-                    routineVariants = daySetup.routineVariants,
-                )
+            val today = clock.now().toLocalDateTime(zone).date
+            val elsewhere =
+                events.observeBetween(today, maxOf(today, to)).map { list ->
+                    list
+                        .filter {
+                            it.origin == EventOrigin.PLANNER && it.startDate != selected && it.startDate >= today
+                        }.mapNotNullTo(mutableSetOf()) { it.taskId }
+                }
+            val limits = combine(source.observeBlockedHours(selected), elsewhere, ::Pair)
+            val base =
+                combine(
+                    events.observeBetween(selected, selected),
+                    feed.observe(selected, selected, zone),
+                    setup,
+                    upcoming,
+                ) { list, others, daySetup, busy ->
+                    PlannerDayData(
+                        events = list,
+                        others = others,
+                        profile = daySetup.profile,
+                        availability = daySetup.availability,
+                        situation = daySetup.situation,
+                        upcomingBusy = busy,
+                        routines = daySetup.routines,
+                        routineVariants = daySetup.routineVariants,
+                    )
+                }
+            combine(base, limits) { data, (blocked, placed) ->
+                data.copy(blocked = blocked, placedElsewhere = placed)
             }
         }
 

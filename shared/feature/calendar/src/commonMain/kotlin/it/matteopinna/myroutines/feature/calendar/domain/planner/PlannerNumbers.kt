@@ -22,6 +22,7 @@ internal const val GOAL_OFF_TRACK_POINTS = 25
 internal const val GOAL_AT_RISK_POINTS = 15
 internal const val ESSENTIAL_POINTS = 40
 internal const val OPTIONAL_PENALTY = -20
+internal const val UNBLOCKS_POINTS = 30
 internal const val WEIGHT_PARTS = 4
 
 internal const val MIN_CAPACITY = 5

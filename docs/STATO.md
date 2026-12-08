@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-08 21:45 (Europe/Rome), Claude: blocco 2 completo, ultima PR in attesa di merge.
+Aggiornato: 2026-12-08 22:16 (Europe/Rome), Claude: blocco 3 (Planner) in PR, in attesa di merge.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,19 +13,19 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #268.
-- **Database:** versione 51 (`50.sqm`).
+- **`main`:** PR fino alla #269.
+- **Database:** versione 52 (`51.sqm`) con la PR del blocco 3.
 - **Ultima pre-release:** `0.9.0-alpha.2` (`v0.9.0-alpha.2`, 2026-12-07; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
 - **Fase:** prove manuali di Matteo sulla 0.9.0-alpha.2.
 
 ## In corso
 
-- **Chi e dove:** Claude, chiusura del blocco 1 (ADR 0046) sul branch `claude/project-thread-m6ikyj`, PR aperta. Resta B1.3 in PIANO.md; poi il blocco 2 (editor).
+- **Chi e dove:** Claude, blocco 3 (Planner) sul branch `claude/project-thread-sb3ihv`. Poi il blocco 4 (checklist e progetti), dopo l'ok di Matteo.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Merge delle correzioni del blocco 0 e prove di [QA-manuale.md](QA-manuale.md) §45.
+- Merge del blocco 3 e prove di [QA-manuale.md](QA-manuale.md) §55.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).
 - Pubblicare `firebase/database.rules.json` nel Realtime Database (ADR 0042).

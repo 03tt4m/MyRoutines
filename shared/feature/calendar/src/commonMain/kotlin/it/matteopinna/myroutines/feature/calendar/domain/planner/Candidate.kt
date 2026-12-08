@@ -104,6 +104,11 @@ data class Candidate(
     /** Not before this day, and the time already spent or left (ADR 0022). */
     val earliestDate: LocalDate? = null,
     val timeLeft: TimeLeft = TimeLeft(),
+    val placeId: String? = null,
+    /** May be shown before its planned day, apart from the plan. */
+    val canAnticipate: Boolean = false,
+    /** How many open tasks cannot start until this one is done. */
+    val unblocks: Int = 0,
 ) {
     /** How long a block for it should be: what is left of the estimate; null when nothing was estimated. */
     val plannedLength: Int?
@@ -160,4 +165,5 @@ enum class Reason {
     CONTEXT_ELSEWHERE,
     ENERGY_FITS,
     ENERGY_TOO_HIGH,
+    UNBLOCKS,
 }

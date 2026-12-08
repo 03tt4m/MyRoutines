@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlan
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerScoring
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
@@ -53,14 +54,13 @@ internal fun buildPlannerState(
             .filter { it.kind == EventKind.BLOCK }
             .mapNotNullTo(mutableSetOf()) { it.blockOwner() }
     val adjustedOthers = adjustRoutineItems(data.others, data.routines, data.routineVariants, zone)
-    val busy = busyOn(day, eventItems + adjustedOthers)
+    val busy = busyOn(day, eventItems + adjustedOthers) + data.blocked
+    val taken = scheduledTasks + data.placedElsewhere + excludedIds
     val scored =
         candidates
             // A day the user chose is never changed: the task is proposed a time on that day only (ADR 0046).
-            .filter {
-                (it.plannedDate == null || it.plannedDate == day) && it.hasStartedBy(day) && it.id !in scheduledTasks &&
-                    it.id !in excludedIds
-            }.map { PlannerScoring.score(it, day, data.situation, weights) }
+            .filter { (it.plannedDate == null || it.plannedDate == day) && it.hasStartedBy(day) && it.id !in taken }
+            .map { PlannerScoring.score(it, day, data.situation, weights) }
     val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored)
     val hasOverride =
         data.routines.any { candidate ->
@@ -69,31 +69,13 @@ internal fun buildPlannerState(
         }
     val overloadForAdvice =
         if (hasOverride) {
-            val defaultBusy = busyOn(day, eventItems + data.others)
+            val defaultBusy = busyOn(day, eventItems + data.others) + data.blocked
             val defaultPlan = DayPlanner.plan(data.availability, fromMinute, defaultBusy, scored)
             maxOf(plan.deficitMinutes, defaultPlan.deficitMinutes)
         } else {
             plan.deficitMinutes
         }
-    val routineItems =
-        data.routines.map { candidate ->
-            val chosen =
-                data.routineVariants[candidate.routineId]?.takeIf { it in candidate.availableVariants }
-                    ?: candidate.defaultVariant
-            val advice =
-                RoutineVariantAdvisor.advise(
-                    routine = candidate,
-                    profile = data.profile,
-                    situation = data.situation,
-                    overloadMinutes = overloadForAdvice,
-                    freeMinutes = plan.freeMinutes,
-                )
-            PlannerRoutineItem(
-                advice = advice,
-                selectedVariant = chosen,
-                isOverride = chosen != candidate.defaultVariant,
-            )
-        }
+    val routineItems = routineItemsFor(data, plan, overloadForAdvice)
     val byTask = plan.blocks.associateBy { it.scored.candidate.id }
     val proposal = plan.blocks.map { it.toItem(day) }
     val stored = replaceable.mapNotNullTo(mutableSetOf()) { event -> event.blockKey() }
@@ -115,8 +97,37 @@ internal fun buildPlannerState(
         saved = stored == proposed,
         replanning = replanning(day, now.date, plan.left, candidates, data, weights),
         routines = routineItems,
+        early = earlyFor(day, candidates),
+        blocked = data.blocked,
     )
 }
+
+private fun routineItemsFor(data: PlannerDayData, plan: DayPlan, overloadForAdvice: Int): List<PlannerRoutineItem> =
+    data.routines.map { candidate ->
+        val chosen =
+            data.routineVariants[candidate.routineId]?.takeIf { it in candidate.availableVariants }
+                ?: candidate.defaultVariant
+        val advice =
+            RoutineVariantAdvisor.advise(
+                routine = candidate,
+                profile = data.profile,
+                situation = data.situation,
+                overloadMinutes = overloadForAdvice,
+                freeMinutes = plan.freeMinutes,
+            )
+        PlannerRoutineItem(
+            advice = advice,
+            selectedVariant = chosen,
+            isOverride = chosen != candidate.defaultVariant,
+        )
+    }
+
+/** Planned later and doable early, or meant for [day] and now planned for another one. */
+private fun earlyFor(day: LocalDate, candidates: List<Candidate>): List<Candidate> =
+    candidates.filter {
+        val planned = it.plannedDate ?: return@filter false
+        planned != day && it.hasStartedBy(day) && ((it.canAnticipate && planned > day) || it.preferredDate == day)
+    }
 
 private fun adjustRoutineItems(
     others: List<CalendarItem>,

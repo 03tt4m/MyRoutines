@@ -18,7 +18,12 @@ val CalendarItem.isMovable: Boolean
     get() =
         when (ref) {
             is ItemRef.Event -> !recurring && type in MOVABLE_TYPES
+
             is ItemRef.Google -> editable
+
+            // A task at a time, confirmed or only proposed.
+            is ItemRef.Task -> !allDay && !done && (type == ItemType.PLANNED_TASK || type == ItemType.BLOCK)
+
             else -> false
         }
 

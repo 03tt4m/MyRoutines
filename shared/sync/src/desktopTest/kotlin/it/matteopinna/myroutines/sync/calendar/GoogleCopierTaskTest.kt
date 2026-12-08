@@ -131,7 +131,7 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
             null,
             null,
         )
-        database.taskQueries.setKind("TIMED", minute, null, eventId)
+        database.taskQueries.setKind("TIMED", minute, null, 0, eventId)
     }
 
     private fun kotlinx.serialization.json.JsonObject.time(end: String): String =

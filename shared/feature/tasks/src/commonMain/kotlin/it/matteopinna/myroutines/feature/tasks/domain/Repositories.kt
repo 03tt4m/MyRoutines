@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.domain
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.ConversionType
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 interface InboxRepository {
@@ -57,6 +58,9 @@ interface TaskRepository : TaskCriteriaRepository {
      * untouched. [reason] goes to the state history (a skip, a dependency bypassed).
      */
     suspend fun setState(id: String, state: TaskState, reason: String? = null): Outcome<Unit>
+
+    /** When a completed task was really done: the day and, if said, the time (ADR 0046). */
+    suspend fun recordDone(id: String, day: LocalDate, minute: Int?): Outcome<Unit>
 
     /**
      * Completes the task and its open subtasks in one transaction, recording the state history of each.

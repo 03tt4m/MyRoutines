@@ -42,6 +42,9 @@ data class PlannerUiState(
     val replanning: List<ProposedMove> = emptyList(),
     /** Planned or active routines on this day with variant recommendations (spec §4, §7). */
     val routines: List<PlannerRoutineItem> = emptyList(),
+    /** Planned later and marked as doable early, or meant for this day and moved. */
+    val early: List<Candidate> = emptyList(),
+    val blocked: List<IntRange> = emptyList(),
 ) {
     val canPlan: Boolean get() = day >= today
 }

@@ -55,6 +55,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.reason_planned_earli
 import it.matteopinna.myroutines.feature.calendar.resources.reason_planned_today
 import it.matteopinna.myroutines.feature.calendar.resources.reason_preferred_today
 import it.matteopinna.myroutines.feature.calendar.resources.reason_priority
+import it.matteopinna.myroutines.feature.calendar.resources.reason_unblocks
 import it.matteopinna.myroutines.feature.calendar.resources.save
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
@@ -160,4 +161,5 @@ internal fun Reason.label(): StringResource =
         Reason.CONTEXT_ELSEWHERE -> Res.string.reason_context_elsewhere
         Reason.ENERGY_FITS -> Res.string.reason_energy_fits
         Reason.ENERGY_TOO_HIGH -> Res.string.reason_energy_too_high
+        Reason.UNBLOCKS -> Res.string.reason_unblocks
     }

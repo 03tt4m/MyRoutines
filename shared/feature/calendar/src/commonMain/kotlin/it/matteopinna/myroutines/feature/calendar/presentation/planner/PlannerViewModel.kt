@@ -17,9 +17,11 @@ import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
+import it.matteopinna.myroutines.feature.calendar.domain.planner.WaitingTask
 import it.matteopinna.myroutines.feature.calendar.presentation.EventMover
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_done
@@ -102,6 +104,16 @@ class PlannerViewModel(
     private val routineCommands = PlannerRoutineCommands(source, routines, state, queue, viewModelScope)
     private val writer = PlanWriter(events, zones, state, queue, viewModelScope)
     private val morning = MorningPlan(events, source, zones, state, writer, queue, viewModelScope)
+
+    internal val schedule = PlannerSchedule(source, events, state, queue, viewModelScope)
+
+    val waiting: StateFlow<List<WaitingTask>> =
+        source.observeWaiting().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    fun saveBlockedHours(ranges: List<IntRange>, scope: BlockedScope) {
+        val current = day.value
+        viewModelScope.launch { source.setBlockedHours(current, ranges, scope) }
+    }
 
     /** Whether to put today's proposal in front of the user (spec §7). */
     val shouldProposeMorningPlan: StateFlow<Boolean> = morning.shouldPropose

@@ -24,6 +24,7 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun ParentCompletionDialog(actions: TaskActions) {
+    DoneWhenDialog(actions)
     val request by actions.parentCompletionRequest.collectAsStateWithLifecycle()
     val current = request ?: return
     AlertDialog(

@@ -1,6 +1,10 @@
 package it.matteopinna.myroutines.app.shell
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
@@ -17,6 +21,7 @@ import it.matteopinna.myroutines.feature.projects.presentation.ProjectsScreen
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditor
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
@@ -103,7 +108,16 @@ internal fun PlannerDestination(
 ) {
     PlannerScreen(
         title = title,
-        onOpenTask = shell::openTask,
+        taskPage = { taskId, onClose, pageModifier ->
+            var shown by remember(taskId) { mutableStateOf(taskId) }
+            TaskEditor(
+                taskId = shown,
+                onClose = onClose,
+                onOpenSubtask = { shown = it },
+                modifier = pageModifier,
+                onStartTimer = shell::startTimer,
+            )
+        },
         onOpenCalendar = { shell.navigate(Destination.CALENDAR) },
         onOpenRun = shell::openRun,
         onOpenRoutines = { shell.navigate(Destination.ROUTINES) },

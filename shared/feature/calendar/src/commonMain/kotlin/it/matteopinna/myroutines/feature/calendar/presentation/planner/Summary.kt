@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
@@ -30,6 +29,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_applied
 import it.matteopinna.myroutines.feature.calendar.resources.planner_apply
 import it.matteopinna.myroutines.feature.calendar.resources.planner_availability
+import it.matteopinna.myroutines.feature.calendar.resources.planner_confirm_all
 import it.matteopinna.myroutines.feature.calendar.resources.planner_essential_left
 import it.matteopinna.myroutines.feature.calendar.resources.planner_overload
 import it.matteopinna.myroutines.feature.calendar.resources.planner_past
@@ -70,12 +70,9 @@ internal fun ProfileRow(profile: DayProfile, onSelected: (DayProfile) -> Unit, o
 internal fun Summary(
     state: PlannerUiState,
     onApply: () -> Unit,
+    onConfirmAll: () -> Unit,
     onApplyReplanning: () -> Unit,
     onDismissReplanning: () -> Unit,
-    onSelectRoutineVariant: (String, RoutineVariant) -> Unit,
-    onStartRoutine: (String, RoutineVariant) -> Unit,
-    onResumeRun: (String) -> Unit,
-    onOpenRoutines: () -> Unit,
 ) {
     val plan = state.plan
     Column(
@@ -117,17 +114,12 @@ internal fun Summary(
             if (state.replanning.isNotEmpty()) {
                 Replanning(state, onApplyReplanning, onDismissReplanning)
             }
-            RoutinePlannerPanel(
-                routines = state.routines,
-                isToday = state.day == state.today,
-                onSelectVariant = onSelectRoutineVariant,
-                onStartRoutine = onStartRoutine,
-                onResumeRun = onResumeRun,
-                onOpenRoutines = onOpenRoutines,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 Button(onClick = onApply, enabled = !state.saved) {
                     Text(stringResource(if (state.saved) Res.string.planner_applied else Res.string.planner_apply))
+                }
+                if (plan.blocks.any { !it.scored.candidate.forGoal }) {
+                    OutlinedButton(onClick = onConfirmAll) { Text(stringResource(Res.string.planner_confirm_all)) }
                 }
             }
         }

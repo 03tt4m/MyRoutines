@@ -128,7 +128,7 @@ class ConvertedCommitmentsTest : GoogleCalendarSyncFixture() {
             null,
             null,
         )
-        database.taskQueries.setKind("TIMED", minute.toLong(), null, TASK)
+        database.taskQueries.setKind("TIMED", minute.toLong(), null, 0, TASK)
         database.taskQueries.setOrigin(
             ProjectCalendarEventReference.google(OWNER, EVENT).encode(),
             clock.millis,

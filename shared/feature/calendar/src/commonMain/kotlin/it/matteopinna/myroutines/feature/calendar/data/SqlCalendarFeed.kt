@@ -170,6 +170,7 @@ internal class SqlCalendarFeed(
         allDay = true,
         done = done,
         hardDeadline = hardDeadline,
+        color = category_color.toInt(),
     )
 
     private fun SelectBetween.toItem(zone: TimeZone) =

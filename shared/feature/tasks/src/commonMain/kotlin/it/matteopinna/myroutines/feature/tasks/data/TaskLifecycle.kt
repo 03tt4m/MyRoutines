@@ -10,7 +10,14 @@ import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.toInstant
 import kotlin.time.Clock
+
+private const val NOON_MINUTE = 12 * 60
+private const val SECONDS_PER_MINUTE = 60
 
 /** Changes of state and deletion of tasks, with their history and what they do to a repeating series. */
 internal class TaskLifecycle(
@@ -58,6 +65,23 @@ internal class TaskLifecycle(
             }
         return outcome.map { created -> created.forEach { reminders.copy(it.templateId, it.id) } }
     }
+
+    suspend fun recordDone(id: String, day: LocalDate, minute: Int?): Outcome<Unit> =
+        writing {
+            val current = tasks.selectById(id).executeAsOneOrNull()
+            if (current?.state == TaskState.COMPLETED.name) {
+                val at = LocalDateTime(day, LocalTime.fromSecondOfDay((minute ?: NOON_MINUTE) * SECONDS_PER_MINUTE))
+                tasks.setDone(
+                    completedAt = at.toInstant(zones.current()).toEpochMilliseconds(),
+                    plannedDate = day.toString(),
+                    plannedMinute = minute?.toLong(),
+                    updatedAt = now(),
+                    id = id,
+                )
+                writer.record(id)
+            }
+            emptyList<CreatedOccurrence>()
+        }.map {}
 
     suspend fun completeWithChildren(id: String): Outcome<Unit> {
         val outcome =

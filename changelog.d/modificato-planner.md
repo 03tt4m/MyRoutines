@@ -1,0 +1,4 @@
+- Il Planner mostra la giornata a ore come vista principale; le impostazioni del giorno stanno dietro l'ingranaggio.
+- Puoi mettere le attività a mano trascinandole sull'ora, confermare gli orari proposti e aprire un'attività senza uscire dal Planner.
+- Orari senza proposte (pranzo, notte), priorità a parole invece del punteggio, attività anticipabili e bloccate in sezioni a parte.
+- Completando un'attività prevista più avanti l'app chiede quando l'hai fatta.

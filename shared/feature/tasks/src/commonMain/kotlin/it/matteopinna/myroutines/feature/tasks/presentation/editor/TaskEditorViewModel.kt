@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /**
@@ -63,7 +64,11 @@ class TaskEditorViewModel(
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    internal val actions = TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope)
+    internal val zone get() = zones.current()
+    internal val actions =
+        TaskActions(repository, dependencies, parentCompletion, queue, viewModelScope) {
+            clock.now().toLocalDateTime(zones.current())
+        }
     internal val customValues = CustomValues(fields, taskId, FieldScope.TASK, queue, viewModelScope)
 
     val today: LocalDate = clock.today(zones.current())

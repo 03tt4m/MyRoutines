@@ -111,7 +111,7 @@
     <string name="state_TODO">To do</string>
     <string name="state_PLANNED">Planned</string>
     <string name="state_IN_PROGRESS">In progress</string>
-    <string name="state_WAITING">Waiting</string>
+    <string name="state_WAITING">Waiting on someone</string>
     <string name="state_BLOCKED">Blocked</string>
     <string name="state_DELEGATED">Delegated</string>
     <string name="state_SUSPENDED">On hold</string>
@@ -129,7 +129,7 @@
     <string name="filter_all">All</string>
     <string name="view_all">All</string>
     <string name="view_ready">Ready</string>
-    <string name="view_waiting">Waiting</string>
+    <string name="view_waiting">Waiting on someone</string>
     <string name="view_blocked">Blocked</string>
     <string name="tasks_view_empty">There's nothing in this view. Try another view or remove the filter.</string>
 

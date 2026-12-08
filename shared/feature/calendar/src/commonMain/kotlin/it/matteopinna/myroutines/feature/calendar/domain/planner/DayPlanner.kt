@@ -25,14 +25,15 @@ object DayPlanner {
         val free = slots.sumOf { it.last - it.first }
         val capacity = free * availability.capacityPercent / 100
         val ordered =
-            candidates.sortedWith(
-                compareBy<Scored>(
-                    { it.candidate.fillsLeftoverOnly },
-                    { it.candidate.tier.ordinal },
-                    { -it.score },
-                    { it.candidate.title },
-                ),
-            )
+            candidates
+                .sortedWith(
+                    compareBy<Scored>(
+                        { it.candidate.fillsLeftoverOnly },
+                        { it.candidate.tier.ordinal },
+                        { -it.score },
+                        { it.candidate.title },
+                    ),
+                ).groupedByPlace()
         val blocks = mutableListOf<ProposedBlock>()
         val left = mutableListOf<Scored>()
         var used = 0
@@ -60,6 +61,17 @@ object DayPlanner {
             availability.defaultTaskMinutes,
         )
     }
+
+    /**
+     * Tasks of the same place stay together, where the best of them is; those without a place keep their
+     * own rank. Tiers are not mixed.
+     */
+    private fun List<Scored>.groupedByPlace(): List<Scored> =
+        groupBy { it.candidate.fillsLeftoverOnly to it.candidate.tier }
+            .values
+            .flatMap { band ->
+                band.groupBy { it.candidate.placeId ?: "task:${it.candidate.id}" }.values.flatten()
+            }
 
     /** [start]..[end] minus the busy ranges, as a mutable list of free ranges. */
     internal fun freeSlots(start: Int, end: Int, busy: List<IntRange>): MutableList<IntRange> {

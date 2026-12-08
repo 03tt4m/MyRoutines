@@ -9,9 +9,11 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictSeverity
+import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
+import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.isMovable
 import it.matteopinna.myroutines.feature.calendar.domain.movedBy
@@ -21,6 +23,8 @@ import it.matteopinna.myroutines.feature.calendar.resources.event_moved_over
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 import kotlin.math.roundToInt
 
 /**
@@ -32,7 +36,7 @@ internal class EventMover(
     private val events: EventRepository,
     private val google: GoogleEventRepository,
     feed: CalendarFeed,
-    planner: PlannerSource,
+    private val planner: PlannerSource,
     zones: ZoneProvider,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
@@ -44,7 +48,29 @@ internal class EventMover(
         when (val ref = item.ref) {
             is ItemRef.Event -> moveEvent(ref, days, minutes)
             is ItemRef.Google -> moveGoogle(ref, days, minutes)
+            is ItemRef.Task -> moveTask(ref.id, item, days, minutes)
             else -> Unit
+        }
+    }
+
+    /** Dragging a task is choosing its time (ADR 0046). */
+    private fun moveTask(id: String, item: CalendarItem, days: Int, minutes: Int) {
+        val day = item.start.date.plus(days, DateTimeUnit.DAY)
+        val minute = (item.start.hour * MINUTES_PER_HOUR + item.start.minute + minutes).coerceIn(0, LAST_MINUTE)
+        scope.launch {
+            val outcome = planner.planAt(id, day, minute)
+            if (outcome is Outcome.Success) {
+                val back = item.start.hour * MINUTES_PER_HOUR + item.start.minute
+                // A proposal had no time of its own: undoing leaves only the day it had on screen.
+                val earlier = back.takeIf { item.type == ItemType.PLANNED_TASK }
+                queue.send(
+                    UserMessage(Res.string.event_moved, undo = {
+                        scope.launch { queue.reportFailure(planner.planAt(id, item.start.date, earlier)) }
+                    }),
+                )
+            } else {
+                queue.reportFailure(outcome)
+            }
         }
     }
 
@@ -76,6 +102,11 @@ internal class EventMover(
         scope.launch {
             val before = events.observe(ref.id).first()
             if (before == null || before.recurrence.repeats) return@launch
+            val task = before.taskId
+            if (task != null && before.origin == EventOrigin.PLANNER) {
+                confirmProposal(task, before, before.movedBy(days, minutes))
+                return@launch
+            }
             val after = before.movedBy(days, minutes)
             val error: AppError? = after.validate()
             if (error != null) {
@@ -89,6 +120,25 @@ internal class EventMover(
                 queue.reportFailure(saved)
             }
         }
+    }
+
+    /** Dragging a stored proposal confirms the task at its new time; undo brings back the proposal. */
+    private suspend fun confirmProposal(task: String, before: CalendarEvent, after: CalendarEvent) {
+        val time = after.startTime ?: return
+        val outcome = planner.planAt(task, after.startDate, time.hour * MINUTES_PER_HOUR + time.minute)
+        if (outcome !is Outcome.Success) {
+            queue.reportFailure(outcome)
+            return
+        }
+        queue.reportFailure(events.delete(before.id))
+        queue.send(
+            UserMessage(Res.string.event_moved, undo = {
+                scope.launch {
+                    queue.reportFailure(planner.planAt(task, before.startDate, null))
+                    queue.reportFailure(events.restore(before.id))
+                }
+            }),
+        )
     }
 
     private suspend fun movedMessage(
@@ -127,3 +177,4 @@ internal fun dragToMove(dxPx: Float, dyPx: Float, hourPx: Float, columnPx: Float
 }
 
 private const val MINUTES_PER_HOUR = 60
+private const val LAST_MINUTE = 24 * 60 - DRAG_SNAP_MINUTES

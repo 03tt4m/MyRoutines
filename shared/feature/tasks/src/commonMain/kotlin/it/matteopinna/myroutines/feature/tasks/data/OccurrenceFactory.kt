@@ -58,6 +58,7 @@ internal class OccurrenceFactory(
             size = template.size,
             plannedMinute = template.planned_minute.takeIf { usesPlanned },
             dueMinute = template.due_minute.takeUnless { usesPlanned },
+            canAnticipate = template.can_anticipate,
             id = id,
         )
         database.taskStateChangeQueries.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
