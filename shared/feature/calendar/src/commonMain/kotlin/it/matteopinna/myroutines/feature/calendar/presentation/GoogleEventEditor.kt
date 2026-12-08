@@ -127,7 +127,7 @@ internal fun GoogleEventEditor(
     )
 }
 
-/** Linking to a project and turning into a task act at once, so they live on the page, not in the form. */
+/** Linking to a project, copying and turning into a task act at once, so they live on the page, not in the form. */
 @Composable
 private fun GoogleEventPage(
     current: CalendarEvent?,
@@ -143,6 +143,11 @@ private fun GoogleEventPage(
         current == null -> Unit
         editable -> EventPage(current, viewModel.today, projectName = null)
         event != null -> ReadOnlyCard(event, current, viewModel.today, viewModel)
+    }
+    // The read-only card already carries its own copy buttons.
+    if (editable && event != null && !event.masked) {
+        CopyToAppButton(viewModel)
+        if (event.projectReference != null) KeepUpdatedButton(viewModel)
     }
     ConvertButton(event) { viewModel.toTask(onClose) }
 }
