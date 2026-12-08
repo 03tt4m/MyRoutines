@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-// Steps of a routine run: the guided current step, the list, editing and the closing dialogs.
+// Steps of a routine run: the guided current step, the list and the closing dialogs.
 
 @Composable
 internal fun GuidedStep(
@@ -97,9 +97,7 @@ private fun CurrentStep(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             Button(onClick = { onDone(step) }) { Text(stringResource(Res.string.step_done)) }
-            if (step.requirement.canSkip) {
-                OutlinedButton(onClick = { onSkip(step) }) { Text(stringResource(Res.string.skip)) }
-            }
+            OutlinedButton(onClick = { onSkip(step) }) { Text(stringResource(Res.string.skip)) }
         }
         run.steps
             .drop(index + 1)
@@ -114,14 +112,8 @@ private fun CurrentStep(
     }
 }
 
-/** What the checklist can do with a step; [None] for a closed run. */
+/** What the checklist can do with a step; a run never changes which steps it has. */
 internal data class StepActions(
     val onToggle: (RunStep) -> Unit,
-    val onSkip: (RunStep) -> Unit,
-    val onMove: (RunStep, Int) -> Unit,
-    val onRemove: (RunStep) -> Unit,
-) {
-    companion object {
-        val None = StepActions({}, {}, { _, _ -> }, {})
-    }
-}
+    val onSkip: ((RunStep) -> Unit)? = null,
+)

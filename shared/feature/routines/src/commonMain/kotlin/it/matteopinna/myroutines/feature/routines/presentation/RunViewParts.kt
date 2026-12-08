@@ -17,9 +17,6 @@ import it.matteopinna.myroutines.feature.routines.resources.abandon
 import it.matteopinna.myroutines.feature.routines.resources.abandon_text
 import it.matteopinna.myroutines.feature.routines.resources.abandon_title
 import it.matteopinna.myroutines.feature.routines.resources.close
-import it.matteopinna.myroutines.feature.routines.resources.run_save_template
-import it.matteopinna.myroutines.feature.routines.resources.run_save_template_text
-import it.matteopinna.myroutines.feature.routines.resources.run_save_template_title
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -38,11 +35,14 @@ internal fun RunHeader(
         }
         Column(Modifier.weight(1f)) {
             Text(run.title, style = MaterialTheme.typography.titleLarge)
-            if (run.state.isActive && state.routine != null) {
+            if (run.state.isActive && state.routine?.hasVariantChoice == true) {
                 VariantMenu(run.variant, state.routine, onSelected = onChangeVariant)
             } else {
                 Text(
-                    variantName(run.variant, state.routine) + " · " + stringResource(run.state.label()),
+                    listOfNotNull(
+                        variantName(run.variant, state.routine).takeIf { state.routine?.hasVariantChoice == true },
+                        stringResource(run.state.label()).takeUnless { run.state.isActive },
+                    ).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -61,20 +61,6 @@ internal fun AbandonRunDialog(
         title = stringResource(Res.string.abandon_title),
         text = stringResource(Res.string.abandon_text),
         confirm = stringResource(Res.string.abandon),
-        onDismiss = onDismiss,
-        onConfirm = onConfirm,
-    )
-}
-
-@Composable
-internal fun SaveTemplateDialog(
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    ConfirmDialog(
-        title = stringResource(Res.string.run_save_template_title),
-        text = stringResource(Res.string.run_save_template_text),
-        confirm = stringResource(Res.string.run_save_template),
         onDismiss = onDismiss,
         onConfirm = onConfirm,
     )

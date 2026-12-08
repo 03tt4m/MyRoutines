@@ -54,6 +54,13 @@ data class Routine(
         )
     }
 
+    /** Whether choosing a variant changes anything: named variants, or steps that differ between them. */
+    val hasVariantChoice: Boolean
+        get() = variantNames.isNotEmpty() || variants.map { stepsFor(it).map(RoutineStep::id) }.distinct().size > 1
+
+    /** A single step: done with one tick, without opening a run. */
+    val isQuick: Boolean get() = steps.count { !it.isPhase } == 1
+
     fun isPlannedOn(day: LocalDate): Boolean = schedule.isPlannedOn(day)
 
     /**

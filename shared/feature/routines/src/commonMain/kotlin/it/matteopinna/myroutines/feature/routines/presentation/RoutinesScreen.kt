@@ -34,6 +34,9 @@ private const val EDIT = "edit:"
 private const val RUN = "run:"
 private const val HISTORY = "history:"
 
+/** A run opened from the history: "past:<routine>|<run>". */
+private const val PAST = "past:"
+
 private const val LIST_SHARE = 0.46f
 
 /**
@@ -87,6 +90,8 @@ fun RoutinesScreen(
             onStart = { routine, variant -> viewModel.start(routine, variant) { runId -> selection = RUN + runId } },
             onResume = { selection = RUN + it.id },
             onSkip = viewModel::skipToday,
+            onTick = viewModel::tick,
+            onHistory = { selection = HISTORY + it.id },
             modifier = listModifier,
         )
     }
@@ -94,9 +99,13 @@ fun RoutinesScreen(
     RoutinePanes(modifier, selection, list, detail, onBack = { selection = selection?.let(::backFrom) })
 }
 
-/** Where system back leads from a selection: the history returns to its routine, the rest to the list. */
+/** Where system back leads: a past run to the history, the history to its routine, the rest to the list. */
 internal fun backFrom(selection: String): String? =
-    if (selection.startsWith(HISTORY)) EDIT + selection.removePrefix(HISTORY) else null
+    when {
+        selection.startsWith(PAST) -> HISTORY + selection.removePrefix(PAST).substringBefore('|')
+        selection.startsWith(HISTORY) -> EDIT + selection.removePrefix(HISTORY)
+        else -> null
+    }
 
 /** What the selection points at: a run, the history of a routine or its editor. */
 @Composable
@@ -112,12 +121,16 @@ private fun RoutineDetail(
             RunView(runId = current.removePrefix(RUN), onClose = close)
         }
 
+        current.startsWith(PAST) -> {
+            RunView(runId = current.substringAfter('|'), onClose = { onSelect(backFrom(current)) })
+        }
+
         current.startsWith(HISTORY) -> {
             val routineId = current.removePrefix(HISTORY)
             RoutineHistory(
                 routineId = routineId,
                 onClose = { onSelect(EDIT + routineId) },
-                onOpenRun = { onSelect(RUN + it) },
+                onOpenRun = { onSelect("$PAST$routineId|$it") },
             )
         }
 

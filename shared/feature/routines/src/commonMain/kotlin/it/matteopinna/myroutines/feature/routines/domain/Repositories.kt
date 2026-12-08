@@ -40,15 +40,6 @@ interface RunRepository {
 
     suspend fun setStep(runId: String, stepId: String, state: StepState): Outcome<Unit>
 
-    /** Adds a step to this run only; the template stays as it is. */
-    suspend fun addStep(runId: String, title: String): Outcome<Unit>
-
-    /** Takes a step not done yet out of this run only. */
-    suspend fun removeStep(runId: String, stepId: String): Outcome<Unit>
-
-    /** Moves a step up (-1) or down (+1) in this run only. */
-    suspend fun moveStep(runId: String, stepId: String, offset: Int): Outcome<Unit>
-
     /** Switches the run to [variant]: steps already done or skipped stay, the others follow the variant. */
     suspend fun changeVariant(runId: String, variant: Variant): Outcome<Unit>
 
@@ -57,9 +48,6 @@ interface RunRepository {
 
     /** Keeps the run as it is after a template change, so the app stops proposing the update. */
     suspend fun keepVersion(runId: String): Outcome<Unit>
-
-    /** Writes the run's steps back to the template: the explicit "Salva nel modello" (spec §4 Execution). */
-    suspend fun saveToTemplate(runId: String): Outcome<Unit>
 
     suspend fun pause(runId: String): Outcome<Unit>
 
@@ -76,4 +64,19 @@ interface RunRepository {
 
     /** Marks today's planned occurrence as skipped, so it does not break the streak. */
     suspend fun skipToday(routineId: String): Outcome<Unit>
+
+    /** Records the routine as done on [day], today or in the past, with every step done. Returns the run id. */
+    suspend fun recordDone(routineId: String, day: LocalDate): Outcome<String>
+
+    /** Takes back today's completions, as when the tick of a quick routine is removed. */
+    suspend fun undoToday(routineId: String): Outcome<Unit>
+
+    /** Corrects a step of a closed run; the outcome follows the mandatory steps. */
+    suspend fun correctStep(runId: String, stepId: String, done: Boolean): Outcome<Unit>
+
+    /** Corrects the outcome of a closed run: completed, partial or skipped. */
+    suspend fun correctOutcome(runId: String, state: RunState): Outcome<Unit>
+
+    /** Deletes a closed run and its entry in the Activity Ledger. */
+    suspend fun deleteRun(runId: String): Outcome<Unit>
 }

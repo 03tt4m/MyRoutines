@@ -6,7 +6,6 @@ import it.matteopinna.myroutines.core.routine.RepeatUnit
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.routines.domain.CompletionRule
-import it.matteopinna.myroutines.feature.routines.domain.Requirement
 import it.matteopinna.myroutines.feature.routines.domain.RunSource
 import it.matteopinna.myroutines.feature.routines.domain.RunState
 import it.matteopinna.myroutines.feature.routines.domain.StepState
@@ -96,23 +95,6 @@ class SqlRoutineRepositoriesTest : SqlRoutineRepositoriesFixture() {
             val runId = started(routine)
             clock.advance(3.minutes)
             assertEquals(RunState.PARTIAL, assertIs<Outcome.Success<RunState>>(runs.finish(runId, "")).value)
-        }
-
-    @Test
-    fun stepAddedDuringARunIsOptionalAndOnlyInThatRun() =
-        runTest {
-            val routine = saved()
-            val runId = started(routine)
-            runs.addStep(runId, "Annaffiare le piante")
-            val run = runs.observe(runId).first()!!
-            assertEquals(Requirement.OPTIONAL, run.steps.last().requirement)
-            assertEquals(
-                4,
-                routines
-                    .observe(routine.id)
-                    .first()!!
-                    .steps.size,
-            )
         }
 
     @Test

@@ -106,8 +106,6 @@
     <string name="step_over">Previsti %1$s: prenditi il tempo che serve</string>
     <string name="next_step">Poi: %1$s</string>
     <string name="all_done">Hai fatto tutti i passi.</string>
-    <string name="run_new_step">Aggiungi un passo solo per questa volta</string>
-    <string name="run_ended">Questa esecuzione è chiusa.</string>
     <string name="finish">Termina</string>
     <string name="finish_title">Terminare la routine?</string>
     <string name="finish_complete">Tutti i passi obbligatori sono fatti: la routine conta come completata.</string>
@@ -159,11 +157,6 @@
 
     <string name="run_variant_change">Cambia variante</string>
     <string name="run_variant_changed">Variante cambiata: i passi già fatti restano.</string>
-    <string name="run_save_template">Salva nel modello</string>
-    <string name="run_save_template_title">Salvare nel modello?</string>
-    <string name="run_save_template_text">Ordine, nomi e passi aggiunti o tolti in questa esecuzione diventano il modello per le prossime volte. I passi aggiunti entrano in tutte le varianti; quelli delle altre varianti restano come sono.</string>
-    <string name="run_template_saved">Modello aggiornato.</string>
-    <string name="run_remove_step">Togli il passo</string>
     <string name="run_template_changed">Il modello di questa routine è cambiato mentre era in corso.</string>
     <string name="run_template_apply">Aggiorna i passi da fare</string>
     <string name="run_template_keep">Tieni com'è</string>
@@ -232,5 +225,13 @@
     <string name="finish_missing_result">il risultato</string>
     <string name="finish_one_is_enough">Ne basta uno.</string>
     <string name="history_result">Risultato raggiunto</string>
+    <string name="finish_left_out">Non hai fatto questi passaggi: %1$s</string>
+    <string name="past_hint">Puoi correggere l'esito e i passaggi fatti.</string>
+    <string name="past_delete">Elimina questa volta</string>
+    <string name="past_delete_title">Eliminare questa volta?</string>
+    <string name="past_delete_text">Sparisce dallo storico e dal Registro attività.</string>
+    <string name="open_history">Storico</string>
+    <string name="quick_done">Fatta oggi</string>
+    <string name="history_add">Aggiungi un giorno fatto</string>
 </resources>
 

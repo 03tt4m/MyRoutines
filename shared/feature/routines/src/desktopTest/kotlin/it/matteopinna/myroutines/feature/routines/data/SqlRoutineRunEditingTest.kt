@@ -13,10 +13,12 @@ import it.matteopinna.myroutines.feature.routines.domain.StepState
 import it.matteopinna.myroutines.feature.routines.domain.Variant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
@@ -92,54 +94,24 @@ class SqlRoutineRunEditingTest : SqlRoutineRepositoriesFixture() {
         }
 
     @Test
-    fun removedMovedAndAddedStepsGoToTheTemplateOnlyWhenAsked() =
+    fun aDayInThePastCanBeAddedCorrectedAndDeleted() =
         runTest {
             val routine = saved()
-            val runId = started(routine)
-            val before = runs.observe(runId).first()!!
-            runs.removeStep(runId, before.steps[1].id)
-            runs.moveStep(runId, before.steps[2].id, -1)
-            runs.addStep(runId, "Acqua")
-            assertEquals(
-                4,
-                routines
-                    .observe(routine.id)
-                    .first()!!
-                    .steps.size,
-            )
-            val run = runs.observe(runId).first()!!
-            assertEquals(listOf("Vestirsi", "Bagno", "Acqua"), run.steps.map { it.title })
-            assertEquals(listOf("Doccia"), run.removed.map { it.title })
+            val day = LocalDate(2020, 1, 6)
+            val runId = assertIs<Outcome.Success<String>>(runs.recordDone(routine.id, day)).value
+            val added = runs.observe(runId).first()!!
+            assertEquals(RunState.COMPLETED, added.state)
+            assertEquals(day, added.day)
+            assertTrue(added.steps.filterNot { it.isPhase }.all { it.state == StepState.DONE })
 
-            runs.saveToTemplate(runId)
-            val saved = routines.observe(routine.id).first()!!
-            // Skincare is only in FULL: it keeps its place among the run's steps.
-            assertEquals(listOf("Vestirsi", "Skincare", "Bagno", "Acqua"), saved.steps.map { it.title })
-            val water =
-                runs
-                    .observe(runId)
-                    .first()!!
-                    .steps
-                    .last()
-            assertEquals(saved.steps.last().id, water.stepId)
-            assertEquals(saved.version, runs.observe(runId).first()!!.templateVersion)
-        }
+            runs.correctStep(runId, added.steps[1].id, done = false)
+            assertEquals(RunState.PARTIAL, runs.observe(runId).first()!!.state)
+            runs.correctOutcome(runId, RunState.SKIPPED)
+            assertEquals(RunState.SKIPPED, runs.observe(runId).first()!!.state)
 
-    @Test
-    fun aDoneStepCannotBeRemoved() =
-        runTest {
-            val routine = saved()
-            val runId = started(routine)
-            val shower = runs.observe(runId).first()!!.steps[1]
-            runs.setStep(runId, shower.id, StepState.DONE)
-            runs.removeStep(runId, shower.id)
-            assertEquals(
-                3,
-                runs
-                    .observe(runId)
-                    .first()!!
-                    .steps.size,
-            )
+            runs.deleteRun(runId)
+            assertNull(runs.observe(runId).first())
+            assertTrue(runs.observeHistory(routine.id, 10).first().isEmpty())
         }
 
     @Test

@@ -45,6 +45,7 @@ fun TodayRoutines(
                 onStart = { variant -> viewModel.start(item.routine, variant, onOpenRun) },
                 onResume = { onOpenRun(it.id) },
                 onSkip = { viewModel.skipToday(item.routine) },
+                onTick = { viewModel.tick(item.routine, it) },
                 showStreak = false,
             )
         }

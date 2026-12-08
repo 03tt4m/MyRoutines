@@ -73,3 +73,9 @@ WHERE id = :id;
 setTemplateVersion:
 UPDATE routine_run SET template_version = :templateVersion, updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
+
+setOutcome:
+UPDATE routine_run SET state = :state, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setDeleted:
+UPDATE routine_run SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

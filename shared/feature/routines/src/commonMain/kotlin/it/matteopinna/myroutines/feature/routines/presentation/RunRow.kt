@@ -50,7 +50,7 @@ internal fun RunRow(
         )
         val details =
             buildList {
-                add(variantName(run.variant, routine))
+                if (routine?.hasVariantChoice == true) add(variantName(run.variant, routine))
                 run.declared.quantity?.let { add("$it ${routine?.quantityUnit.orEmpty()}".trim()) }
                 if (run.declared.resultReached == true) add(stringResource(Res.string.history_result))
                 run.endedAt?.let { add(clockText(run.activeTimeAt(it))) }

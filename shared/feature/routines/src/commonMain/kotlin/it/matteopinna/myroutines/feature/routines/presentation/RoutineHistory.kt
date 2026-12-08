@@ -17,9 +17,13 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,8 +33,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.domain.RoutineInsights
@@ -43,6 +50,7 @@ import it.matteopinna.myroutines.feature.routines.domain.Streaks
 import it.matteopinna.myroutines.feature.routines.domain.Variant
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.close
+import it.matteopinna.myroutines.feature.routines.resources.history_add
 import it.matteopinna.myroutines.feature.routines.resources.history_duration
 import it.matteopinna.myroutines.feature.routines.resources.history_duration_none
 import it.matteopinna.myroutines.feature.routines.resources.history_empty
@@ -62,6 +70,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -83,12 +92,15 @@ data class RoutineHistoryState(
 
 /** Spec §4 Instance/history and routine metrics, for one routine. */
 class RoutineHistoryViewModel(
-    routineId: String,
+    private val routineId: String,
     routines: RoutineRepository,
-    runs: RunRepository,
+    private val runs: RunRepository,
     clock: Clock,
     private val zones: ZoneProvider,
 ) : ViewModel() {
+    private val queue = MessageQueue()
+    val messages = queue.messages
+
     private val today = clock.today(zones.current())
 
     val state: StateFlow<RoutineHistoryState?> =
@@ -103,6 +115,9 @@ class RoutineHistoryViewModel(
                 )
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** Adds a day on which the routine was done. */
+    fun addDay(day: LocalDate) = viewModelScope.launch { queue.reportFailure(runs.recordDone(routineId, day)) }
 }
 
 @Composable
@@ -111,6 +126,8 @@ internal fun RoutineHistory(routineId: String, onClose: () -> Unit, onOpenRun: (
         koinViewModel<RoutineHistoryViewModel>(key = "routine-history-$routineId") { parametersOf(routineId) }
     val loaded by viewModel.state.collectAsStateWithLifecycle()
     val spacing = AppTheme.spacing
+    var adding by remember { mutableStateOf(false) }
+    ShowMessages(viewModel.messages)
     LazyColumn(
         Modifier
             .fillMaxSize()
@@ -132,9 +149,17 @@ internal fun RoutineHistory(routineId: String, onClose: () -> Unit, onOpenRun: (
         val state = loaded ?: return@LazyColumn
         item { Metrics(state) }
         item { SectionHeader(stringResource(Res.string.history_runs)) }
+        item { OutlinedButton(onClick = { adding = true }) { Text(stringResource(Res.string.history_add)) } }
         if (state.runs.isEmpty()) item { EmptyState(stringResource(Res.string.history_empty)) }
         items(state.runs, key = { it.id }) { run -> RunRow(run, state.routine, state.today) { onOpenRun(run.id) } }
         item { Spacer(Modifier.height(48.dp)) }
+    }
+    val today = loaded?.today
+    if (adding && today != null) {
+        DatePickDialog(today, onDismiss = { adding = false }) {
+            adding = false
+            viewModel.addDay(it)
+        }
     }
 }
 
@@ -179,7 +204,7 @@ private fun Metrics(state: RoutineHistoryState) {
             stringResource(Res.string.history_interruptions),
             stringResource(Res.string.history_interruptions_value, stats.interruptions),
         )
-        if (stats.variants.isNotEmpty()) {
+        if (stats.variants.isNotEmpty() && state.routine.hasVariantChoice) {
             val names = Variant.entries.associateWith { variantName(it, state.routine) }
             Metric(
                 stringResource(Res.string.history_variants),
