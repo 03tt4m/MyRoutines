@@ -9,58 +9,86 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TaskEditorViewModelTest : TaskEditorViewModelFixture() {
+    private val TaskEditorViewModel.form get() = draft.value!!.details
+
     @Test
-    fun theDraftStartsFromTheStoredTask() =
+    fun theFormStartsCleanFromTheStoredTask() =
         runTest {
             val viewModel = editor(create("Relazione"))
 
-            assertEquals("Relazione", viewModel.draft.value!!.title)
+            assertEquals("Relazione", viewModel.form.title)
+            assertFalse(viewModel.dirty.value)
         }
 
     @Test
-    fun typedTextIsSavedOnlyAfterAPause() =
+    fun nothingIsWrittenBeforeSave() =
         runTest {
             val id = create("Relazione")
             val viewModel = editor(id)
 
-            viewModel.update(viewModel.draft.value!!.copy(title = "Relazione finale"), debounce = true)
-            advanceTimeBy(200)
+            viewModel.update(viewModel.form.copy(title = "Relazione finale"))
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertTrue(viewModel.dirty.value)
             assertEquals("Relazione", stored(id).title)
-            advanceTimeBy(300)
+
+            var saved = false
+            viewModel.save { saved = true }
             runCurrent()
 
+            assertTrue(saved)
             assertEquals("Relazione finale", stored(id).title)
+            assertNull(viewModel.draft.value)
         }
 
     @Test
-    fun closingTheEditorSavesWhatIsPending() =
+    fun cancelDropsTheChangesAndTheNextFormStartsFromTheStoredTask() =
         runTest {
             val id = create("Relazione")
             val viewModel = editor(id)
-            viewModel.update(viewModel.draft.value!!.copy(notes = "bozza"), debounce = true)
+            viewModel.update(viewModel.form.copy(notes = "bozza"))
 
-            viewModel.flush()
-            runCurrent()
+            viewModel.discard()
+            viewModel.startEdit()
 
-            assertEquals("bozza", stored(id).notes)
+            assertEquals("", viewModel.form.notes)
+            assertEquals("", stored(id).notes)
         }
 
     @Test
-    fun aBlankTitleIsShownButNeverStored() =
+    fun aBlankTitleCannotBeSaved() =
         runTest {
             val id = create("Relazione")
             val viewModel = editor(id)
+            viewModel.update(viewModel.form.copy(title = " "))
 
-            viewModel.update(viewModel.draft.value!!.copy(title = " "))
+            viewModel.save {}
             runCurrent()
 
-            assertEquals(" ", viewModel.draft.value!!.title)
+            assertEquals(" ", viewModel.form.title)
             assertEquals("Relazione", stored(id).title)
+        }
+
+    @Test
+    fun tagsAreLinkedOnSave() =
+        runTest {
+            val id = create("Trasloco")
+            val viewModel = editor(id)
+
+            viewModel.addTag("  ")
+            viewModel.addTag("casa")
+            runCurrent()
+            assertTrue(stored(id).tags.isEmpty())
+            viewModel.save {}
+            runCurrent()
+
+            assertEquals(listOf("casa"), stored(id).tags.map { it.name })
         }
 
     @Test
@@ -82,23 +110,14 @@ class TaskEditorViewModelTest : TaskEditorViewModelFixture() {
         }
 
     @Test
-    fun subtasksAndTagsAreAddedAndBlankNamesIgnored() =
+    fun subtasksAreAddedAtOnceAndBlankNamesIgnored() =
         runTest {
             val viewModel = editor(create("Trasloco"))
 
             viewModel.addSubtask(" ")
             viewModel.addSubtask("Scatole")
-            assertEquals(listOf("Scatole"), viewModel.subtasks.first { it.isNotEmpty() }.map { it.title })
-            viewModel.addTag("  ")
-            viewModel.addTag("casa")
-            val tag =
-                viewModel.task
-                    .first { it?.tags?.isNotEmpty() == true }!!
-                    .tags
-                    .single()
-            viewModel.toggleTag(tag)
 
-            assertTrue(viewModel.task.first { it?.tags?.isEmpty() == true } != null)
+            assertEquals(listOf("Scatole"), viewModel.subtasks.first { it.isNotEmpty() }.map { it.title })
         }
 
     @Test

@@ -6,7 +6,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.Task
-import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomFieldsCard
 
 @Composable
 internal fun ProjectOverviewSection(
@@ -20,11 +19,8 @@ internal fun ProjectOverviewSection(
     val overview by viewModel.overview.collectAsStateWithLifecycle()
     val time by viewModel.time.collectAsStateWithLifecycle()
     val milestones by viewModel.milestones.collectAsStateWithLifecycle()
-    ProjectFields(project, categories, viewModel)
-    if (!viewModel.isNew) {
-        val fields by viewModel.customValues.state.collectAsStateWithLifecycle()
-        CustomFieldsCard(fields, viewModel.today, viewModel.customValues::set)
-    }
+    ProjectStateChips(project.state, viewModel::setState)
+    ProjectSummary(project, categories, viewModel)
     overview?.takeIf { !viewModel.isNew }?.let {
         ProjectOverviewCard(it, time, viewModel.today, onOpenTask)
     }

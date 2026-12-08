@@ -16,6 +16,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.error_interval
 import it.matteopinna.myroutines.feature.calendar.resources.error_title
 import it.matteopinna.myroutines.feature.calendar.resources.error_until
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
+import it.matteopinna.myroutines.feature.calendar.resources.event_goal_logged
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
@@ -89,5 +90,11 @@ internal class EventEditorWrites(
                 else -> Res.string.error_end
             }
         queue.send(UserMessage(text))
+    }
+
+    suspend fun logGoalBlock(eventId: String, day: LocalDate) {
+        val outcome = events.logGoalBlock(eventId, day)
+        if (outcome is Outcome.Failure) return queue.reportFailure(outcome)
+        queue.send(UserMessage(Res.string.event_goal_logged))
     }
 }

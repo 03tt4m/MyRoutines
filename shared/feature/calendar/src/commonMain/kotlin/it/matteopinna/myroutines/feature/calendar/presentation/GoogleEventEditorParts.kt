@@ -14,6 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.CancelButton
+import it.matteopinna.myroutines.designsystem.component.EditButton
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictConfirmationPolicy
@@ -35,6 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun GoogleEditorHeader(
     onClose: () -> Unit,
     onDelete: (() -> Unit)?,
+    onEdit: (() -> Unit)?,
     onSave: (() -> Unit)?,
     saveEnabled: Boolean,
 ) {
@@ -43,12 +46,14 @@ internal fun GoogleEditorHeader(
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
         }
         Row(Modifier.weight(1f)) {}
+        if (onEdit != null) EditButton(onEdit)
         if (onDelete != null) {
             IconButton(onClick = onDelete) {
                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
             }
         }
         if (onSave != null) {
+            CancelButton(onClose)
             Button(onClick = onSave, enabled = saveEnabled) { Text(stringResource(Res.string.save)) }
         }
     }

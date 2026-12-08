@@ -38,7 +38,7 @@ import kotlin.test.BeforeTest
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** Characterization of the task editor as it behaves today. */
+/** The task page and its form, over an in-memory database. */
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class TaskEditorViewModelFixture {
     internal val clock =
@@ -117,7 +117,8 @@ abstract class TaskEditorViewModelFixture {
         viewModel.task.launchIn(backgroundScope)
         viewModel.checklist.launchIn(backgroundScope)
         viewModel.subtasks.launchIn(backgroundScope)
-        viewModel.draft.first { it != null }
+        viewModel.task.first { it != null }
+        viewModel.startEdit()
         return viewModel
     }
 

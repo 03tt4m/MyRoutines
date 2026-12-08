@@ -35,4 +35,9 @@
     <string name="energy_medium">Medium energy</string>
     <string name="energy_high">High energy</string>
     <string name="label_color_name">Color %1$d</string>
+    <string name="unsaved_title">Leave without saving?</string>
+    <string name="unsaved_text">The changes made here will be lost.</string>
+    <string name="unsaved_discard">Discard</string>
+    <string name="unsaved_keep">Keep editing</string>
+    <string name="action_edit">Edit</string>
 </resources>

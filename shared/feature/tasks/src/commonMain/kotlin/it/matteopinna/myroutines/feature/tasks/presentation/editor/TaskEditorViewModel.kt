@@ -30,27 +30,20 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskRepository
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import it.matteopinna.myroutines.feature.tasks.domain.TemplateRepository
-import it.matteopinna.myroutines.feature.tasks.domain.details
-import it.matteopinna.myroutines.feature.tasks.domain.storableOver
 import it.matteopinna.myroutines.feature.tasks.presentation.fields.CustomValues
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.STOP_TIMEOUT_MS
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TaskActions
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
 /**
- * Edits one task. Text fields are saved shortly after typing stops, so the user never has to press
- * "Salva" and nothing is lost if the app is closed (local-first).
+ * One task. Its fields and tags are edited in a form saved with "Salva"; state, checklist, subtasks,
+ * repetition and prerequisites are actions on the task page and are saved as they happen.
  */
 class TaskEditorViewModel(
     val taskId: String,
@@ -125,47 +118,35 @@ class TaskEditorViewModel(
     /** Suggested estimate in minutes, learned from the Activity Ledger (B3 part 1, spec §7). */
     val suggestedEstimateMinutes: StateFlow<Int?> = streams.suggestedEstimateMinutes
 
-    private val _draft = MutableStateFlow<TaskDetails?>(null)
+    private val form = TaskForm(taskId, repository, labels, customValues, streams.task, queue, viewModelScope)
 
-    /** What the editor shows: the user's pending edits, or the stored task once loaded. */
-    val draft: StateFlow<TaskDetails?> = _draft.asStateFlow()
+    /** The form being edited, or null while the task is only shown. */
+    val draft: StateFlow<TaskDraft?> = form.draft
 
-    private var pendingSave: Job? = null
+    /** True when leaving the form would lose something. */
+    val dirty: StateFlow<Boolean> = form.dirty
 
     /** Milestones of the project in the draft, open ones and the one already chosen. */
     val milestones: StateFlow<List<ProjectMilestone>> =
         projectDetails
-            .followDraft(_draft)
+            .followDraft(form.draft.map { it?.details })
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
-    init {
-        viewModelScope.launch { _draft.value = task.filterNotNull().first().details() }
-    }
+    fun startEdit() = form.start()
 
-    fun update(details: TaskDetails, debounce: Boolean = false) {
-        _draft.value = details
-        pendingSave?.cancel()
-        pendingSave =
-            viewModelScope.launch {
-                if (debounce) delay(SAVE_DEBOUNCE_MS)
-                // A blank title is shown while typing but never stored: the last valid title stays.
-                if (details.title.isBlank()) return@launch
-                // The same for fields that contradict each other while being changed (see [storableOver]).
-                val storable = task.value?.let(details::storableOver) ?: details
-                queue.reportFailure(repository.updateDetails(taskId, storable))
-            }
-    }
+    fun update(details: TaskDetails) = form.update(details)
 
-    /** Saves a pending edit right away; the editor calls it when it closes. */
-    fun flush() {
-        customValues.flush()
-        val details = _draft.value ?: return
-        if (pendingSave?.isActive == true) update(details, debounce = false)
-    }
+    fun toggleTag(tag: Label) = form.toggleTag(tag)
+
+    /** Puts the tag with this name in the form, creating it when it does not exist yet. */
+    fun addTag(name: String) = form.addTag(name)
+
+    fun discard() = form.discard()
+
+    fun save(onSaved: () -> Unit) = form.save(onSaved)
 
     /** Copies the task as it is now into a new template. */
     fun saveAsTemplate(name: String, description: String) {
-        flush()
         viewModelScope.launch {
             queue.saveTaskTemplate(templates, taskId, name, description)
         }
@@ -191,9 +172,5 @@ class TaskEditorViewModel(
     /** Moves this task under [newParentId] (only shown for tasks without children). */
     fun moveUnder(newParentId: String) {
         task.value?.let { actions.moveUnder(it, newParentId) }
-    }
-
-    private companion object {
-        const val SAVE_DEBOUNCE_MS = 400L
     }
 }

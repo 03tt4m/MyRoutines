@@ -6,43 +6,31 @@ import it.matteopinna.myroutines.feature.tasks.domain.Label
 import it.matteopinna.myroutines.feature.tasks.domain.LabelRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/** Tags and categories of one project; [stored] is the saved project, whose tags they change. */
+/** Tags and categories picked in the project form; a new name is created at once, the link waits for "Salva". */
 internal class ProjectTagActions(
-    private val projectId: String,
     private val labels: LabelRepository,
-    private val stored: StateFlow<Project?>,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
-    private val selectCategory: (String) -> Unit,
+    private val update: ((Project) -> Project) -> Unit,
 ) {
-    private val isNew: Boolean = projectId.isBlank()
+    fun toggleTag(tag: Label) =
+        update { project ->
+            val linked = project.tags.any { it.id == tag.id }
+            project.copy(tags = if (linked) project.tags.filterNot { it.id == tag.id } else project.tags + tag)
+        }
 
-    fun toggleTag(tag: Label) {
-        val current =
-            stored.value
-                ?.tags
-                .orEmpty()
-                .map { it.id }
-                .toSet()
-        setTags(if (tag.id in current) current - tag.id else current + tag.id)
-    }
-
-    /** Links the tag with this name, creating it when it does not exist yet. */
+    /** Picks the tag with this name, creating it when it does not exist yet. */
     fun addTag(name: String) {
-        if (name.isBlank() || isNew) return
+        if (name.isBlank()) return
         scope.launch {
             when (val outcome = labels.tagNamed(name)) {
                 is Outcome.Success<String> -> {
-                    setTags(
-                        stored.value
-                            ?.tags
-                            .orEmpty()
-                            .map { it.id }
-                            .toSet() + outcome.value,
-                    )
+                    val tag = Label(outcome.value, name.trim(), 0)
+                    update { project ->
+                        if (project.tags.any { it.id == tag.id }) project else project.copy(tags = project.tags + tag)
+                    }
                 }
 
                 is Outcome.Failure -> {
@@ -57,19 +45,9 @@ internal class ProjectTagActions(
         if (name.isBlank()) return
         scope.launch {
             when (val outcome = labels.saveCategory(Label("", name, 0))) {
-                is Outcome.Success<String> -> {
-                    selectCategory(outcome.value)
-                }
-
-                is Outcome.Failure -> {
-                    queue.reportFailure(outcome)
-                }
+                is Outcome.Success<String> -> update { it.copy(categoryId = outcome.value) }
+                is Outcome.Failure -> queue.reportFailure(outcome)
             }
         }
-    }
-
-    private fun setTags(ids: Set<String>) {
-        if (isNew) return
-        scope.launch { queue.reportFailure(labels.setProjectTags(projectId, ids)) }
     }
 }

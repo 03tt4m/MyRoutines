@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.core.project.ProjectCalendarProject
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.designsystem.component.EditTracker
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
@@ -24,12 +25,13 @@ import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
-import it.matteopinna.myroutines.feature.calendar.domain.seriesEditScopes
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -37,6 +39,8 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlin.time.Clock
+
+private const val STOP_TIMEOUT_MS = 5_000L
 
 /**
  * A Google Calendar event: an existing one by local id ([eventId]), or a new one in [newCalendarId] starting
@@ -65,11 +69,7 @@ class GoogleEventEditorViewModel(
     val conflictConfirmationPolicy: StateFlow<ConflictConfirmationPolicy> =
         conflictConfirmationSettings
             .observe()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-                ConflictConfirmationPolicy.DEFAULT,
-            )
+            .whileShown(ConflictConfirmationPolicy.DEFAULT)
 
     private val mutableStored = MutableStateFlow<GoogleEvent?>(null)
 
@@ -93,23 +93,39 @@ class GoogleEventEditorViewModel(
     val targetCalendar: StateFlow<String?> = mutableTargetCalendar
 
     val calendars: StateFlow<List<GoogleCalendarRef>> =
-        repository
-            .observeWritableCalendars()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+        repository.observeWritableCalendars().whileShown(emptyList())
+
+    private val tracker =
+        EditTracker(
+            combine(mutableDraft, mutableTargetCalendar) { event, calendar -> event?.to(calendar) },
+            viewModelScope,
+        )
+
+    /** True when leaving the form would lose something. */
+    val dirty: StateFlow<Boolean> = tracker.dirty
+    private val newStartText = newStart
 
     init {
-        viewModelScope.launch {
-            if (isNew) {
-                val start = newStart.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse)
-                mutableDraft.value = newGoogleDraft(start, today, zones.current())
-            } else {
-                val event = repository.observe(eventId).first()
-                mutableStored.value = event
-                mutableDraft.value = event?.event
-                mutableTargetCalendar.value = event?.calendar?.id
-                link.load(event)
-            }
+        viewModelScope.launch { load() }
+    }
+
+    /** "Annulla", and after a save: the form goes back to what is stored. */
+    fun discard() {
+        viewModelScope.launch { load() }
+    }
+
+    private suspend fun load() {
+        if (isNew) {
+            val start = newStartText.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse)
+            mutableDraft.value = newGoogleDraft(start, today, zones.current())
+        } else {
+            val event = repository.observe(eventId).first()
+            mutableStored.value = event
+            mutableTargetCalendar.value = event?.calendar?.id
+            mutableDraft.value = event?.event
+            link.load(event)
         }
+        tracker.mark(mutableDraft.value?.to(mutableTargetCalendar.value))
     }
 
     /**
@@ -121,7 +137,6 @@ class GoogleEventEditorViewModel(
             .follow(mutableDraft, googleRef(eventId)) { it.copy(title = "x", recurrence = Recurrence.NONE) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConflictCheck.NONE)
 
-    /** Moves the draft to a proposed free time, keeping everything else. */
     fun moveTo(slot: TimeSlot) = update { it.movedTo(slot, zones.current()) }
 
     fun setTargetCalendar(calendarId: String) {
@@ -130,24 +145,18 @@ class GoogleEventEditorViewModel(
 
     fun setProject(projectId: String?) = link.set(projectId)
 
-    /** Turns the commitment into a task and closes the card. */
     fun toTask(onDone: () -> Unit) = link.toTask(onDone)
 
     fun update(transform: (CalendarEvent) -> CalendarEvent) = mutableDraft.update { it?.let(transform) }
 
-    /** Saves this visible Google occurrence as an independent event in MyRoutines. */
+    /** An independent copy in MyRoutines. */
     fun copyToApp() = copies.copy()
 
-    /** Imports the visible occurrence and keeps it linked to this Google source on this device. */
+    /** A copy that stays linked to this Google source on this device. */
     fun importAndKeepUpdated() = copies.importAndKeepUpdated()
 
     /** For an occurrence of a series, the choices to offer on save; null when there is nothing to ask. */
-    fun seriesScopes(): List<EditScope>? {
-        val original = mutableStored.value?.takeIf { it.occurrence } ?: return null
-        val edited = mutableDraft.value ?: return null
-        if (edited == original.event) return null
-        return seriesEditScopes(original.event, edited, ruleKnown = original.seriesRecurrence != null)
-    }
+    fun seriesScopes(): List<EditScope>? = seriesScopesFor(mutableStored.value, mutableDraft.value)
 
     /** [scope] matters only for an occurrence of a series. */
     fun save(scope: EditScope = EditScope.THIS, onSaved: () -> Unit) {
@@ -163,8 +172,14 @@ class GoogleEventEditorViewModel(
                     repository.saveChange(eventId, current, original, scope, mutableTargetCalendar.value)
                 }
             when (outcome) {
-                is Outcome.Success -> onSaved()
-                is Outcome.Failure -> queue.reportGoogleFailure(outcome)
+                is Outcome.Success -> {
+                    load()
+                    onSaved()
+                }
+
+                is Outcome.Failure -> {
+                    queue.reportGoogleFailure(outcome)
+                }
             }
         }
     }
@@ -174,16 +189,12 @@ class GoogleEventEditorViewModel(
         viewModelScope.launch {
             val outcome = repository.delete(eventId)
             if (outcome is Outcome.Failure) return@launch queue.reportFailure(outcome)
-            queue.send(
-                UserMessage(Res.string.event_deleted) {
-                    viewModelScope.launch { queue.reportFailure(repository.undoDelete(eventId)) }
-                },
-            )
+            val undo = { viewModelScope.launch { queue.reportFailure(repository.undoDelete(eventId)) } }
+            queue.send(UserMessage(Res.string.event_deleted) { undo() })
             onDeleted()
         }
     }
 
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
-    }
+    private fun <T> Flow<T>.whileShown(initial: T): StateFlow<T> =
+        stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initial)
 }

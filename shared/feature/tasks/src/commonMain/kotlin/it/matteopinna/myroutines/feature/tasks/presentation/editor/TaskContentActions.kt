@@ -51,37 +51,4 @@ internal class TaskContentActions(
         if (title.isBlank()) return
         scope.launch { queue.reportFailure(repository.create(TaskDetails(title = title), parentId = taskId)) }
     }
-
-    fun toggleTag(tag: Label) {
-        val current =
-            task.value
-                ?.tags
-                .orEmpty()
-                .map { it.id }
-                .toSet()
-        val wanted = if (tag.id in current) current - tag.id else current + tag.id
-        scope.launch { queue.reportFailure(labels.setTaskTags(taskId, wanted)) }
-    }
-
-    /** Links the tag with this name, creating it when it does not exist yet. */
-    fun addTag(name: String) {
-        if (name.isBlank()) return
-        scope.launch {
-            when (val outcome = labels.tagNamed(name)) {
-                is Outcome.Success -> {
-                    val current =
-                        task.value
-                            ?.tags
-                            .orEmpty()
-                            .map { it.id }
-                            .toSet()
-                    queue.reportFailure(labels.setTaskTags(taskId, current + outcome.value))
-                }
-
-                is Outcome.Failure -> {
-                    queue.reportFailure(outcome)
-                }
-            }
-        }
-    }
 }

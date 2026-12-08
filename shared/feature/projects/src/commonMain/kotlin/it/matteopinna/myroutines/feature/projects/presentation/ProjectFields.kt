@@ -52,15 +52,6 @@ internal fun ProjectFields(project: Project, categories: List<Label>, viewModel:
         label = { Text(stringResource(Res.string.project_objective)) },
         modifier = Modifier.fillMaxWidth(),
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        ProjectState.entries.forEach { state ->
-            FilterChip(
-                selected = project.state == state,
-                onClick = { viewModel.setState(state) },
-                label = { Text(stringResource(state.label())) },
-            )
-        }
-    }
     EditorCard {
         PrioritySelector(project.priority) { priority -> viewModel.update { it.copy(priority = priority) } }
         DateRow(stringResource(Res.string.project_start), project.startDate, viewModel.today) { date ->
@@ -90,16 +81,13 @@ internal fun ProjectFields(project: Project, categories: List<Label>, viewModel:
             color = { it.color },
             onSelected = { parent -> viewModel.update { it.copy(parentId = parent?.id) } },
         )
-        if (!viewModel.isNew) {
-            val stored by viewModel.stored.collectAsStateWithLifecycle()
-            val tags by viewModel.tags.collectAsStateWithLifecycle()
-            TagsEditor(
-                linked = stored?.tags.orEmpty(),
-                all = tags,
-                onToggle = viewModel::toggleTag,
-                onAdd = viewModel::addTag,
-            )
-        }
+        val tags by viewModel.tags.collectAsStateWithLifecycle()
+        TagsEditor(
+            linked = tags.filter { tag -> project.tags.any { it.id == tag.id } },
+            all = tags,
+            onToggle = viewModel::toggleTag,
+            onAdd = viewModel::addTag,
+        )
     }
     OutlinedTextField(
         value = project.notes,
@@ -108,6 +96,21 @@ internal fun ProjectFields(project: Project, categories: List<Label>, viewModel:
         minLines = 3,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/** Where the project stands, changed with one tap on its page. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ProjectStateChips(current: ProjectState, onState: (ProjectState) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        ProjectState.entries.forEach { state ->
+            FilterChip(
+                selected = current == state,
+                onClick = { onState(state) },
+                label = { Text(stringResource(state.label())) },
+            )
+        }
+    }
 }
 
 /** The milestone to reach next; tapping it opens the milestones. */
