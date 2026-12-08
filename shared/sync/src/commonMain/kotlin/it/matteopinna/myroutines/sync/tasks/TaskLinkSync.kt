@@ -22,7 +22,7 @@ internal class TaskLinkSync(
             return
         }
         when {
-            task.deleted_at != null || task.isOnCalendar() -> deleteOnGoogle(link, remote, report)
+            task.deleted_at != null || task.isOnCalendar(database) -> deleteOnGoogle(link, remote, report)
             !followsParent(task) -> if (parentIsKnown(task)) deleteOnGoogle(link, remote, report)
             remote?.deleted == true -> trashHere(link, report)
             else -> merge(link, task, remote, report)
@@ -74,7 +74,7 @@ internal class TaskLinkSync(
     private fun followsParent(task: Task): Boolean {
         val parentId = task.parent_id ?: return true
         val parent = database.taskQueries.selectById(parentId).executeAsOneOrNull() ?: return false
-        return parent.parent_id == null && parent.deleted_at == null && !parent.isOnCalendar() &&
+        return parent.parent_id == null && parent.deleted_at == null && !parent.isOnCalendar(database) &&
             store.link(parentId) != null
     }
 

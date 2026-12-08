@@ -29,6 +29,9 @@ internal class GoogleCopier(
     private val presence = CopyPresence(database, outbox, settings, device)
     private val links = CopyLinks(database, api, outbox, clock)
 
+    /** What a download says about copies of tasks removed on Google. */
+    val deletions = TaskCopyDeletions(database, outbox, presence, clock)
+
     suspend fun run(): CopyReport {
         val target = settings.observe(CopySettings.CALENDAR).first().orEmpty()
         val cleanup = settings.observe(CopySettings.CLEANUP).first() == "1"
@@ -53,9 +56,13 @@ internal class GoogleCopier(
         var report = CopyReport()
         queries.selectCopyCandidates().executeAsList().forEach { row ->
             val source = row.source()
+            // A block of a task is its day and time, so it goes even with blocks off (ADR 0046); a task with
+            // a time of its own already has its copy.
+            val ofTask = row.task_id != null
+            val doubled = ofTask && row.task_planned_minute != null
             val copy =
-                if (row.deleted_at == null && rules.shouldCopy(source)) {
-                    EventCopies.copyOf(source, target, blocks)
+                if (row.deleted_at == null && !doubled && rules.shouldCopy(source)) {
+                    EventCopies.copyOf(source, target, blocks || ofTask)
                 } else {
                     null
                 }

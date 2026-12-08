@@ -166,12 +166,11 @@ UPDATE task SET title = :title, notes = :notes, due_date = :dueDate, original_du
     updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
 
--- Open tasks that belong on Google Tasks (ADR 0046): all but those with a duration and a fixed day and time,
--- which are on Calendar instead; parents first.
+-- Open tasks, for Google Tasks (ADR 0046): those already copied on Calendar are left out by the caller;
+-- parents first.
 selectForGoogleTasks:
 SELECT * FROM task
 WHERE deleted_at IS NULL AND state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
-    AND (size <> 'TIMED' OR planned_date IS NULL OR planned_minute IS NULL)
 ORDER BY parent_id IS NOT NULL, position, created_at;
 
 updateState:

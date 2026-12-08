@@ -143,6 +143,15 @@ abstract class GoogleTasksFixture {
         )
     }
 
+    /** The copier's link: the task is on Calendar. */
+    internal fun onCalendar(id: String, copied: Boolean = true) {
+        if (copied) {
+            database.googleCopyQueries.upsertCopy("task:$id", "calendar", "hash", clock.millis)
+        } else {
+            database.googleCopyQueries.markCopyDeleted(clock.millis, "task:$id")
+        }
+    }
+
     internal fun setEstimate(id: String, minutes: Long?) {
         driver.execute(null, "UPDATE task SET estimate_minutes = ${minutes ?: "NULL"} WHERE id = '$id'", 0)
     }

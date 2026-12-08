@@ -14,6 +14,7 @@ class GoogleTasksUploadTest : GoogleTasksFixture() {
             task("free", notes = "latte", due = "2026-12-10")
             task("timed", estimate = 30)
             fix("timed", "2026-12-11")
+            onCalendar("timed")
 
             pass()
             pass()
@@ -63,6 +64,18 @@ class GoogleTasksUploadTest : GoogleTasksFixture() {
         }
 
     @Test
+    fun aFixedTimeWithoutACopyStaysOnTasks() =
+        runTest {
+            ready()
+            task("a")
+            fix("a", "2026-12-11")
+
+            pass()
+
+            assertEquals(1, google.live("inbox").size)
+        }
+
+    @Test
     fun theCategoryListWinsOverTheDefault() =
         runTest {
             ready()
@@ -103,11 +116,13 @@ class GoogleTasksUploadTest : GoogleTasksFixture() {
             clock.millis += MINUTE
             setEstimate("parent", 45)
             fix("parent", "2026-12-11")
+            onCalendar("parent")
             pass()
             assertTrue(google.live("inbox").isEmpty())
             assertNull(store.link("parent"))
 
             fix("parent", null)
+            onCalendar("parent", copied = false)
             pass()
             assertEquals(2, google.live("inbox").size)
         }

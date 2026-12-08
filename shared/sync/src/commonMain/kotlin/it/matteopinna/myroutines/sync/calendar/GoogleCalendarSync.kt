@@ -24,7 +24,7 @@ internal class GoogleCalendarSync(
     private val calendarList = GoogleCalendarList(database, api, ids, clock)
     private val series = GoogleSeriesPush(database, api, zones)
     private val push = GooglePush(database, api, zones, cache, series, GoogleSeriesSplit(database, api, zones, series))
-    private val download = GoogleDownload(database, api, clock, importSync, cache)
+    private val download = GoogleDownload(database, api, clock, importSync, cache, copier?.deletions)
 
     suspend fun run(): CalendarReport {
         calendarList.refresh()

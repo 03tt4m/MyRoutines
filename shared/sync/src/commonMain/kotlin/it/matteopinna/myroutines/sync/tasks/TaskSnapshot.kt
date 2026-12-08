@@ -1,6 +1,8 @@
 package it.matteopinna.myroutines.sync.tasks
 
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Task
+import it.matteopinna.myroutines.sync.calendar.TASK_COPY_PREFIX
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -17,8 +19,16 @@ private val closedStates = setOf("COMPLETED", "CANCELLED", "ARCHIVED")
 
 internal fun Task.isClosed(): Boolean = state in closedStates
 
-/** A task with a duration and a fixed day and time is on Calendar, not on Google Tasks (ADR 0046). */
-internal fun Task.isOnCalendar(): Boolean = size == "TIMED" && planned_date != null && planned_minute != null
+/**
+ * A task with a fixed day and time leaves Google Tasks once its copy is on Calendar (ADR 0046): without a copy
+ * (copy off, or excluded by a rule) it stays on Tasks with its day.
+ */
+internal fun Task.isOnCalendar(database: MyRoutinesDatabase): Boolean =
+    planned_date != null && planned_minute != null &&
+        database.googleCopyQueries
+            .selectCopy(TASK_COPY_PREFIX + id)
+            .executeAsOneOrNull()
+            ?.let { it.deleted_at == null } == true
 
 /** The shared fields as Google can hold them. */
 internal fun Task.snapshot(): TaskSnapshot =

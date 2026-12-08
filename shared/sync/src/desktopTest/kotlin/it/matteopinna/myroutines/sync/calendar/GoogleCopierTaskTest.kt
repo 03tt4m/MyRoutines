@@ -1,8 +1,10 @@
 package it.matteopinna.myroutines.sync.calendar
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -46,6 +48,40 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
             database.taskQueries.setDeleted(clock.millis, clock.millis, eventId)
 
             assertEquals(1, copier.run().removed)
+        }
+
+    @Test
+    fun deletingTheCopyOnGoogleTakesTheTaskOffThePlanOnce() =
+        runTest {
+            calendar(CALENDAR)
+            task(minutes = 30, minute = 540)
+            enable(CALENDAR)
+            copier.run()
+            val gone =
+                listOf(
+                    buildJsonObject {
+                        put("id", googleId)
+                        put("status", "cancelled")
+                    },
+                )
+
+            copier.deletions.apply("another", gone)
+            assertEquals(
+                540L,
+                database.taskQueries
+                    .selectById(eventId)
+                    .executeAsOne()
+                    .planned_minute,
+            )
+
+            copier.deletions.apply(CALENDAR, gone)
+            copier.deletions.apply(CALENDAR, gone)
+
+            val task = database.taskQueries.selectById(eventId).executeAsOne()
+            assertEquals(null, task.planned_date)
+            assertEquals(null, task.planned_minute)
+            assertEquals(null, task.deleted_at)
+            assertEquals(0, copier.run().copied)
         }
 
     private fun task(minutes: Long, minute: Long) {
