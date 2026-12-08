@@ -54,6 +54,7 @@ class TrashViewModel(
                     TrashKind.ROUTINE -> routines.restore(item.id)
                     TrashKind.GOAL -> goals.restore(item.id)
                     TrashKind.INBOX -> inbox.restore(item.id)
+                    TrashKind.COMMITMENT -> trash.restoreCommitment(item.id)
                 }
             report(outcome, Res.string.trash_restored)
         }

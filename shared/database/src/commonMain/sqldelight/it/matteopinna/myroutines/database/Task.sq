@@ -137,6 +137,13 @@ WHERE deleted_at IS NULL AND origin_event IS NOT NULL AND planned_date IS NOT NU
 selectWithOrigin:
 SELECT id FROM task WHERE origin_event IS NOT NULL;
 
+-- Open tasks the user gave a day to: the ones gone by are "to reschedule".
+selectScheduledOpen:
+SELECT id, title, planned_date, planned_minute, size, coalesce(estimate_minutes, estimate_min_minutes) AS minutes
+FROM task
+WHERE deleted_at IS NULL AND planned_date IS NOT NULL AND state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+ORDER BY planned_date, planned_minute;
+
 setCompletionRule:
 UPDATE task SET completion_rule = :rule, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 

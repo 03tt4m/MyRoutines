@@ -17,10 +17,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
@@ -86,8 +88,9 @@ internal fun ColumnScope.PlannerPanes(
             onItemMove = viewModel::moveItem,
         )
     }
+    val late by viewModel.toReschedule.collectAsStateWithLifecycle()
     val priorities: @Composable (Modifier) -> Unit = { paneModifier ->
-        PriorityList(current, onOpenTask, viewModel::toggleExcluded, paneModifier)
+        PriorityList(current, late, onOpenTask, viewModel::toggleExcluded, paneModifier)
     }
     if (twoPanes) {
         Row(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {

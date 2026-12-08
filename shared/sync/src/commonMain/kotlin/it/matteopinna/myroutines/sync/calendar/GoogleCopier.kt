@@ -29,7 +29,6 @@ internal class GoogleCopier(
     private val presence = CopyPresence(database, outbox, settings, device)
     private val links = CopyLinks(database, api, outbox, clock)
 
-    /** What a download says about copies of tasks removed on Google. */
     val deletions = TaskCopyDeletions(database, outbox, presence, clock)
 
     suspend fun run(): CopyReport {
@@ -54,14 +53,15 @@ internal class GoogleCopier(
         val blocks = settings.observe(CopySettings.BLOCKS).first() == "1"
         val rules = CopyRulePreferences.decode(settings.observe(CopySettings.RULES).first())
         val calendars = CategoryCalendars.decode(settings.observe(CopySettings.CATEGORY_CALENDARS).first())
+        val chosen = CategoryCalendars.decode(settings.observe(CopySettings.ITEM_CALENDARS).first())
         var report = CopyReport()
         queries.selectCopyCandidates().executeAsList().forEach { row ->
             val source = row.source()
-            // A block of a task is its day and time, so it goes even with blocks off (ADR 0046); a task with
-            // a time of its own already has its copy.
+            // A task's block is its day and time: it goes even with blocks off, unless the task has its own copy.
             val ofTask = row.task_id != null
             val doubled = ofTask && row.task_planned_minute != null
-            val destination = CategoryCalendars.destination(calendars, source.categoryIds, target, writable)
+            val destination =
+                CategoryCalendars.destination(calendars, source.categoryIds, target, writable, chosen[row.id])
             val copy =
                 if (row.deleted_at == null && !doubled && rules.shouldCopy(source)) {
                     EventCopies.copyOf(source, destination, blocks || ofTask)
@@ -81,7 +81,7 @@ internal class GoogleCopier(
                 )
         }
         val routines = copyRoutinesTo(target, writable, settings.observe(CopySettings.ROUTINES).first() == "1")
-        return report + routines + copyTasksTo(target, writable, rules, calendars)
+        return report + routines + copyTasksTo(target, writable, rules, calendars, chosen)
     }
 
     /** Tasks with a duration at a fixed time; their copy rules are those of events. */
@@ -90,12 +90,13 @@ internal class GoogleCopier(
         writable: Set<String>,
         rules: CopyRulePreferences,
         calendars: Map<String, String>,
+        chosen: Map<String, String>,
     ): CopyReport {
         var report = CopyReport()
         queries.selectTaskCopyCandidates().executeAsList().forEach { row ->
             val source = row.source(zones)?.takeIf(rules::shouldCopy)
-            val destination =
-                source?.let { CategoryCalendars.destination(calendars, it.categoryIds, target, writable) } ?: target
+            val categories = source?.categoryIds.orEmpty()
+            val destination = CategoryCalendars.destination(calendars, categories, target, writable, chosen[row.id])
             val copy = source?.let { EventCopies.copyOf(it, destination, includeBlocks = false) }
             val key = TASK_COPY_PREFIX + row.id
             val googleId = EventCopies.googleId(row.id)

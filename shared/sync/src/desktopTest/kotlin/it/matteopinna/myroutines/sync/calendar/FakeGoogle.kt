@@ -133,12 +133,15 @@ internal class FakeGoogle {
                             val id = path.substringAfterLast('/')
                             val current = events[id]?.second
                             when {
-                                current == null || current["status"]?.jsonPrimitive?.content == "cancelled" -> {
+                                current == null || (current.isCancelled() && "confirmed" !in body) -> {
                                     404 to
                                         "{}"
                                 }
 
-                                request.headers[HttpHeaders.IfMatch] != current["etag"]?.jsonPrimitive?.content -> {
+                                request.headers[HttpHeaders.IfMatch].let {
+                                    it != null &&
+                                        it != current["etag"]?.jsonPrimitive?.content
+                                } -> {
                                     412 to
                                         "{}"
                                 }
@@ -191,3 +194,5 @@ internal class FakeGoogle {
             }.toString()
     }
 }
+
+private fun JsonObject.isCancelled() = this["status"]?.jsonPrimitive?.content == "cancelled"

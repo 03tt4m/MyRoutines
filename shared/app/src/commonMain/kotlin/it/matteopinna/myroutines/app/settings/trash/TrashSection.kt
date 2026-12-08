@@ -36,6 +36,7 @@ import it.matteopinna.myroutines.app.resources.trash_deleted_on
 import it.matteopinna.myroutines.app.resources.trash_empty
 import it.matteopinna.myroutines.app.resources.trash_empty_all
 import it.matteopinna.myroutines.app.resources.trash_hint
+import it.matteopinna.myroutines.app.resources.trash_kind_commitment
 import it.matteopinna.myroutines.app.resources.trash_kind_event
 import it.matteopinna.myroutines.app.resources.trash_kind_goal
 import it.matteopinna.myroutines.app.resources.trash_kind_inbox
@@ -172,4 +173,5 @@ private fun TrashKind.label(): StringResource =
         TrashKind.ROUTINE -> Res.string.trash_kind_routine
         TrashKind.GOAL -> Res.string.trash_kind_goal
         TrashKind.INBOX -> Res.string.trash_kind_inbox
+        TrashKind.COMMITMENT -> Res.string.trash_kind_commitment
     }

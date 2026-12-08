@@ -15,6 +15,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
+import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
@@ -90,6 +92,12 @@ class PlannerViewModel(
             replanDismissed,
         ) { state, dismissed -> if (dismissed) state.copy(replanning = emptyList()) else state }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** What the user scheduled and has gone by: never moved on its own (ADR 0046). */
+    val toReschedule: StateFlow<List<ScheduledTask>> =
+        combine(source.observeScheduled(), state.filterNotNull()) { tasks, current ->
+            tasks.filter { it.needsRescheduling(current.now) }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     private val routineCommands = PlannerRoutineCommands(source, routines, state, queue, viewModelScope)
     private val writer = PlanWriter(events, zones, state, queue, viewModelScope)

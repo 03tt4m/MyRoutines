@@ -15,6 +15,8 @@ UNION ALL
 SELECT 'goal', id, title, deleted_at FROM goal WHERE deleted_at IS NOT NULL
 UNION ALL
 SELECT 'inbox_item', id, raw_text, deleted_at FROM inbox_item WHERE deleted_at IS NOT NULL
+UNION ALL
+SELECT 'google_trash', id, title, deleted_at FROM google_trash WHERE restore_pending = 0
 ORDER BY deleted_at DESC;
 
 selectExpired:
@@ -28,4 +30,6 @@ SELECT 'routine', id, deleted_at FROM routine WHERE deleted_at < :cutoff
 UNION ALL
 SELECT 'goal', id, deleted_at FROM goal WHERE deleted_at < :cutoff
 UNION ALL
-SELECT 'inbox_item', id, deleted_at FROM inbox_item WHERE deleted_at < :cutoff;
+SELECT 'inbox_item', id, deleted_at FROM inbox_item WHERE deleted_at < :cutoff
+UNION ALL
+SELECT 'google_trash', id, deleted_at FROM google_trash WHERE deleted_at < :cutoff AND restore_pending = 0;

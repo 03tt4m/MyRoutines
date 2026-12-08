@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.ItemCalendarPicker
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
@@ -25,8 +26,11 @@ import it.matteopinna.myroutines.feature.tasks.presentation.tasks.BypassDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.ParentCompletionDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.StateReasonDialog
 import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.editor_google_calendar
+import it.matteopinna.myroutines.feature.tasks.resources.editor_google_calendar_auto
 import it.matteopinna.myroutines.feature.tasks.resources.editor_title
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -84,6 +88,14 @@ fun TaskEditor(
         WorkFitCard(current, update)
         PlaceCard(places, current, update)
         SchedulingCard(viewModel, loadedTask, current, update)
+        if (current.plannedMinute != null && loadedTask.originEvent == null) {
+            ItemCalendarPicker(
+                taskId,
+                koinInject(),
+                stringResource(Res.string.editor_google_calendar),
+                stringResource(Res.string.editor_google_calendar_auto),
+            )
+        }
         AdvancedSection(taskId, current, viewModel.today, update)
 
         TaskRepeatBlock(viewModel, rule, loadedTask, current)
