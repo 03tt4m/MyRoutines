@@ -39,7 +39,6 @@ fun main(args: Array<String>) {
     val appInfo = AppInfo(versionName = System.getProperty("myroutines.version") ?: "dev")
     val windowsSettings = koin.get<WindowsSettingsRepository>()
     val shortcuts = startShortcuts(koin, windowsSettings)
-    val startInTray = LaunchOptions.startsInTray(args)
     val authenticator = WindowsHelloAuthenticator()
     val language = DesktopLanguage(koin.get())
 
@@ -47,7 +46,7 @@ fun main(args: Array<String>) {
         val windowState = rememberWindowState(width = 1280.dp, height = 820.dp)
         val trayState = rememberTrayState()
         val scope = rememberCoroutineScope()
-        var visible by remember { mutableStateOf(!(startInTray && isTraySupported)) }
+        var visible by remember { mutableStateOf(!(LaunchOptions.startsInTray(args) && isTraySupported)) }
         var raiseTick by remember { mutableStateOf(0) }
         var mini by remember { mutableStateOf<MiniMode?>(null) }
         var hintShown by remember { mutableStateOf(false) }

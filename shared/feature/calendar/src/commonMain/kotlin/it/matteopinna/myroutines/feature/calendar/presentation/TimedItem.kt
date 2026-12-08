@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -51,6 +52,8 @@ internal fun TimedItem(
         autoScroll?.held = drag.takeIf { active }
         onDragActive(active)
     }
+    // An item removed while held (by a sync, for example) must not leave the grid scrolling.
+    DisposableEffect(drag) { onDispose { if (autoScroll?.held == drag) autoScroll.held = null } }
     val movable =
         if (onMove == null) {
             Modifier
