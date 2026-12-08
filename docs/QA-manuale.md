@@ -697,3 +697,13 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Orari senza proposte su ogni giorno e su un giorno solo; il Planner non ci propone nulla.
 - [ ] Completa un'attività prevista più avanti: chiede quando, e l'evento si sposta.
 - [ ] Un'attività Anticipabile e una bloccata compaiono nelle loro sezioni.
+
+## 56. Checklist e progetti, blocco 4 (2026-12-08)
+
+- [ ] A e W: trascina una voce di checklist dalle tre righe, in un'attività e in Checklist; l'ordine resta riaprendo.
+- [ ] Sotto-passaggi su due livelli: spuntando il padre si spuntano; il contrario no. Svuota le spunte.
+- [ ] Sezioni: creane due, sposta una voce, rinomina; controlla sull'altro dispositivo dopo la sincronizzazione.
+- [ ] Progetto con sottoprogetti: totali e Mostra tutte le attività.
+- [ ] Completa l'ultima attività e apri il progetto: chiede se chiuderlo; Non ora non chiude.
+- [ ] A e W: Carica un file su Drive da Documenti, aprilo dal collegamento; senza Drive collegato compare l'avviso.
+- [ ] Aggiorna da una versione precedente (database 52): le checklist esistenti ci sono ancora.

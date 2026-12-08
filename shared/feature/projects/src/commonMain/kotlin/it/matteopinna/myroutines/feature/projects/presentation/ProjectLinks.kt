@@ -5,4 +5,5 @@ internal class ProjectLinks(
     val onOpenInTasks: (String) -> Unit,
     val onOpenRoutines: () -> Unit,
     val onOpenGoals: () -> Unit,
+    val onAttachFile: suspend (projectId: String, projectName: String) -> ProjectAttachment,
 )

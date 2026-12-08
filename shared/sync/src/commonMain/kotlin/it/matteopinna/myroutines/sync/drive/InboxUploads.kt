@@ -34,6 +34,15 @@ interface DriveUploads {
 
     /** Puts the file in the app's Inbox folder and returns the link that opens it. */
     suspend fun upload(name: String, mimeType: String, content: ByteArray): String
+
+    /** Puts the file in the folder of one project and returns the link that opens it. */
+    suspend fun uploadToProject(
+        projectId: String,
+        projectName: String,
+        name: String,
+        mimeType: String,
+        content: ByteArray,
+    ): String = upload(name, mimeType, content)
 }
 
 /** Writes the link in the Inbox. */

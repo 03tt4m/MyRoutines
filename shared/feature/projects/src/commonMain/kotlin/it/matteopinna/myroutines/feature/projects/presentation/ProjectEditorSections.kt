@@ -27,20 +27,22 @@ internal fun ProjectOverviewSection(
     NextMilestone(milestones, viewModel.today) { onSection(ProjectSection.MILESTONES) }
     val subprojects by viewModel.subprojects.collectAsStateWithLifecycle()
     SubprojectsList(subprojects) { onOpenProject(it.id) }
+    val family by viewModel.family.collectAsStateWithLifecycle()
+    family?.let { ProjectFamilyCard(it, onOpenTask) }
 }
 
 @Composable
 internal fun ProjectDocsSection(
+    project: Project,
     viewModel: ProjectEditorViewModel,
     links: ProjectLinks,
 ) {
     val projectLinks by viewModel.links.collectAsStateWithLifecycle()
     val routines by viewModel.routines.collectAsStateWithLifecycle()
-    val goals by viewModel.goals.collectAsStateWithLifecycle()
+    val uploading by viewModel.linkActions.uploading.collectAsStateWithLifecycle()
     ProjectDocsPanel(
         projectLinks,
         routines,
-        goals,
         DocsActions(
             onAddLink = viewModel::addLink,
             onUpdateLink = viewModel::updateLink,
@@ -48,7 +50,8 @@ internal fun ProjectDocsSection(
             onRemove = viewModel::removeLink,
             onOpenFailed = viewModel::reportOpenFailure,
             onOpenRoutines = links.onOpenRoutines,
-            onOpenGoals = links.onOpenGoals,
+            uploading = uploading,
+            onAttachFile = { viewModel.linkActions.attach { links.onAttachFile(project.id, project.name) } },
         ),
     )
 }

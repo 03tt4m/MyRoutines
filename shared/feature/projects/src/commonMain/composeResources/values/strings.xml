@@ -573,7 +573,7 @@
     <plurals name="template_count_reminders"><item quantity="one">%1$d promemoria</item><item quantity="other">%1$d promemoria</item></plurals>
     <string name="template_repeats">si ripete</string>
     <!-- Nested projects, project tags and history -->
-    <string name="project_parent">Dentro il progetto</string>
+    <string name="project_parent">Sottoprogetto di</string>
     <string name="project_no_parent">Nessuno</string>
     <string name="project_error_parent">Un progetto non può stare dentro sé stesso o dentro un suo sottoprogetto.</string>
     <string name="project_subprojects">Sottoprogetti</string>
@@ -605,5 +605,19 @@
     <string name="state_history_reason">Motivo: %1$s</string>
     <string name="duplicate_title">Duplica con nuove date</string>
     <string name="duplicate_project_hint">Nasce un nuovo progetto con tappe, collegamenti e attività ancora aperte, a partire dal giorno scelto.</string>
+    <string name="project_section_goals">Obiettivi</string>
+    <string name="docs_attach_file">Carica un file su Drive</string>
+    <string name="docs_attaching">Caricamento in corso…</string>
+    <string name="docs_drive_missing">Drive non è collegato su questo dispositivo: collegalo da Impostazioni, Backup.</string>
+    <string name="docs_file_too_large">Il file supera i 50 MB.</string>
+    <string name="docs_upload_failed">Caricamento non riuscito. Controlla la connessione e riprova.</string>
+    <string name="family_title">Con i sottoprogetti</string>
+    <string name="family_subprojects_closed">Sottoprogetti chiusi: %1$d di %2$d</string>
+    <string name="family_show_tasks">Mostra tutte le attività</string>
+    <string name="family_hide_tasks">Nascondi le attività</string>
+    <string name="close_project_title">Chiudere il progetto?</string>
+    <string name="close_project_text">In «%1$s» non resta niente da fare.</string>
+    <string name="close_project_yes">Chiudi il progetto</string>
+    <string name="close_project_later">Non ora</string>
 </resources>
 

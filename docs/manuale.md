@@ -266,7 +266,7 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Progetto, Categoria, Tag | I tag si creano anche da qui |
 | Tappa | Compare quando il progetto ha delle tappe; cambiando progetto la tappa si toglie |
 | Campi personalizzati | Compaiono quando ne hai creati in Impostazioni > Modelli e campi (vedi sotto) |
-| Checklist | Voci da spuntare, riordinabili |
+| Checklist | Voci da spuntare, con livelli e sezioni (vedi 4.11) |
 | Sotto-attività | Attività annidate |
 | Ripetizione | Vedi sotto |
 | Dipendenze | Vedi sotto |
@@ -340,9 +340,13 @@ Un progetto raccoglie le attività con un obiettivo comune, come la tesi o un tr
 - Documenti: link a pagine web, file e cartelle di Google Drive (il file resta su Drive, nell'app c'è solo il collegamento) e routine collegate al progetto. Aggiungi un link chiede indirizzo e titolo: senza titolo usa il nome del sito, senza https:// lo aggiunge da sola. Toccando un link si apre nel browser; un link a Drive ha l'icona della cartella. Collega una routine sceglie tra le routine esistenti; toccandola si va alle Routine. Sotto ci sono gli obiettivi che contano il progetto: si collegano dalla scheda dell'obiettivo.
 - Analisi: le ultime 8 settimane, da lunedì a domenica, con il tempo registrato e le attività completate per settimana, e il confronto tra la stima delle attività fatte e il tempo registrato sul progetto.
 - Storico: cosa è successo al progetto, dal più recente e diviso per giorno: creato (e da quale modello), rinominato, cambi di stato, priorità, inizio e scadenza, spostato dentro un altro progetto, tappe aggiunte, raggiunte, riaperte o eliminate, attività completate. Lo storico non si modifica.
-- Dentro il progetto: nella Panoramica scegli un altro progetto aperto per metterci dentro questo, e premi Salva (il campo è nel modulo che si apre con Modifica). Non si può mettere un progetto dentro sé stesso o dentro un suo sottoprogetto. Nell'elenco i progetti interni stanno sotto il loro, rientrati; nella Panoramica del progetto più grande c'è Sottoprogetti, con l'avanzamento di ciascuno: toccalo per aprirlo. Eliminando un progetto, i suoi sottoprogetti salgono di un livello.
+- Sottoprogetto di: nella Panoramica scegli un altro progetto aperto per metterci dentro questo, e premi Salva (il campo è nel modulo che si apre con Modifica). Non si può mettere un progetto dentro sé stesso o dentro un suo sottoprogetto. Nell'elenco i progetti interni stanno sotto il loro, rientrati; nella Panoramica del progetto più grande c'è Sottoprogetti, con l'avanzamento di ciascuno: toccalo per aprirlo. Eliminando un progetto, i suoi sottoprogetti salgono di un livello.
 - Tag: nella Panoramica di un progetto salvato puoi aggiungere tag come per le attività; si salvano con Salva, come gli altri campi, e compaiono nell'elenco dei progetti.
 - Campi personalizzati del progetto: nella Panoramica, sotto i campi, se ne hai creati per i progetti in Impostazioni > Modelli e campi.
+- Con i sottoprogetti: se il progetto ne ha, nella Panoramica vedi quanti sono chiusi, l'avanzamento complessivo e, con Mostra tutte le attività, quelle fatte e da fare di tutta la famiglia.
+- Chiusura: aprendo un progetto in cui non resta niente da fare (nemmeno sottoprogetti aperti) l'app chiede se chiuderlo.
+- Obiettivi: hanno una scheda propria, separata dai Documenti.
+- File: in Documenti, Carica un file su Drive mette il file (fino a 50 MB) nella cartella "MyRoutines - nome del progetto" e aggiunge il collegamento che lo apre. Serve Drive collegato (Impostazioni > Backup). Togliendo il collegamento il file resta su Drive.
 - Modello di progetto: dai tre puntini in alto, Salva come modello copia obiettivo, note, priorità, categoria, colore, tag, campi personalizzati, tappe, documenti e le attività aperte con checklist, sotto-attività, ripetizione e promemoria. Le date contano dall'inizio del progetto (o da oggi se non c'è). In Impostazioni > Modelli e campi puoi creare da zero un modello con obiettivo, note, priorità, valori dei campi personalizzati, scadenza relativa, tappe e attività iniziali; la scadenza si calcola dalla data scelta quando usi il modello. Nell'elenco dei progetti, Da modello chiede il modello, il nome e il giorno di inizio. Il nuovo progetto è indipendente dal modello.
 - Tappe, documenti, collegamenti, tag, storico, campi personalizzati e modelli passano sugli altri dispositivi con la sincronizzazione e finiscono nel backup. Per un evento Google si sincronizza solo il riferimento necessario a riconoscerlo: titolo, orari e note arrivano dalla cache locale, che resta fuori dalla sync e dal backup.
 - Eliminare un progetto non elimina le sue attività: restano, senza progetto e senza tappa. Tappe e documenti del progetto vengono eliminati; gli eventi del calendario vengono solo scollegati e restano nel calendario.
@@ -515,10 +519,18 @@ Percorso: Pianificazione > Checklist. Su Android si apre da Menu.
 Le checklist di questa sezione stanno per conto loro: non sono attività, non hanno date e non entrano nel Planner. Sono diverse dalla checklist che trovi nell'editor di un'attività.
 
 - Per crearne una scrivi il nome in basso e tocca Aggiungi.
-- Toccando una checklist si aprono le sue voci. Scrivi in Nuova voce e tocca Aggiungi; la casella a sinistra di una voce la segna come fatta o la riapre.
-- Il cestino elimina una voce o l'intera checklist, dopo una conferma.
-- Nomi di checklist e voci non si possono modificare.
+- Toccando una checklist si aprono le sue voci. Scrivi in Aggiungi voce e conferma; la casella segna la voce come fatta o la riapre. Le spunte restano finché non le togli.
+- Il resto vale anche per la checklist di un'attività (sezione "Voci, livelli e sezioni" qui sotto).
+- Eliminare una voce o l'intera checklist da questa sezione chiede conferma. Il nome della checklist non si può modificare.
 - Le checklist passano sugli altri dispositivi con la sincronizzazione.
+
+#### Voci, livelli e sezioni
+
+- Riordino: trascina la voce dalle tre righe a sinistra; prende il posto e il livello della voce su cui la lasci, con i suoi sotto-passaggi.
+- Menu della voce (tre puntini): aggiungi un sotto-passaggio, rinomina, rientra o porta su di un livello, sposta su o giù, sposta in una sezione, rimuovi. Rimuovendo una voce i suoi sotto-passaggi salgono di un livello.
+- Spuntando una voce si spuntano anche i suoi sotto-passaggi; spuntarli tutti non spunta la voce sopra, e togliere la spunta sopra non tocca quelle sotto.
+- Sezioni: Nuova sezione, dai un nome e aggiungi la prima voce (una sezione senza voci non resta). Accanto al titolo ci sono Aggiungi voce e Rinomina sezione.
+- Svuota le spunte, dopo conferma, rimette tutte le voci da fare.
 
 ### 4.12 Luoghi e spostamenti
 

@@ -573,7 +573,7 @@
     <plurals name="template_count_reminders"><item quantity="one">%1$d reminder</item><item quantity="other">%1$d reminders</item></plurals>
     <string name="template_repeats">repeats</string>
     <!-- Nested projects, project tags and history -->
-    <string name="project_parent">Inside project</string>
+    <string name="project_parent">Sub-project of</string>
     <string name="project_no_parent">None</string>
     <string name="project_error_parent">A project can't sit inside itself or inside one of its subprojects.</string>
     <string name="project_subprojects">Subprojects</string>
@@ -605,5 +605,19 @@
     <string name="state_history_reason">Reason: %1$s</string>
     <string name="duplicate_title">Duplicate with new dates</string>
     <string name="duplicate_project_hint">A new project is created with milestones, links and the tasks still open, starting on the chosen day.</string>
+    <string name="project_section_goals">Goals</string>
+    <string name="docs_attach_file">Upload a file to Drive</string>
+    <string name="docs_attaching">Uploading…</string>
+    <string name="docs_drive_missing">Drive is not connected on this device: connect it in Settings, Backup.</string>
+    <string name="docs_file_too_large">The file is larger than 50 MB.</string>
+    <string name="docs_upload_failed">Upload failed. Check the connection and try again.</string>
+    <string name="family_title">Including sub-projects</string>
+    <string name="family_subprojects_closed">Sub-projects closed: %1$d of %2$d</string>
+    <string name="family_show_tasks">Show all tasks</string>
+    <string name="family_hide_tasks">Hide tasks</string>
+    <string name="close_project_title">Close the project?</string>
+    <string name="close_project_text">Nothing is left to do in "%1$s".</string>
+    <string name="close_project_yes">Close project</string>
+    <string name="close_project_later">Not now</string>
 </resources>
 

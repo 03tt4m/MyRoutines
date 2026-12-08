@@ -573,7 +573,7 @@
     <plurals name="template_count_reminders"><item quantity="one">%1$d recordatorio</item><item quantity="other">%1$d recordatorios</item></plurals>
     <string name="template_repeats">se repite</string>
     <!-- Nested projects, project tags and history -->
-    <string name="project_parent">Dentro del proyecto</string>
+    <string name="project_parent">Subproyecto de</string>
     <string name="project_no_parent">Ninguno</string>
     <string name="project_error_parent">Un proyecto no puede estar dentro de sí mismo ni de uno de sus subproyectos.</string>
     <string name="project_subprojects">Subproyectos</string>
@@ -605,5 +605,19 @@
     <string name="state_history_reason">Motivo: %1$s</string>
     <string name="duplicate_title">Duplicar con nuevas fechas</string>
     <string name="duplicate_project_hint">Se crea un proyecto nuevo con hitos, enlaces y las tareas aún abiertas, a partir del día elegido.</string>
+    <string name="project_section_goals">Objetivos</string>
+    <string name="docs_attach_file">Subir un archivo a Drive</string>
+    <string name="docs_attaching">Subiendo…</string>
+    <string name="docs_drive_missing">Drive no está conectado en este dispositivo: conéctalo en Ajustes, Copia de seguridad.</string>
+    <string name="docs_file_too_large">El archivo supera los 50 MB.</string>
+    <string name="docs_upload_failed">No se pudo subir. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="family_title">Con los subproyectos</string>
+    <string name="family_subprojects_closed">Subproyectos cerrados: %1$d de %2$d</string>
+    <string name="family_show_tasks">Mostrar todas las tareas</string>
+    <string name="family_hide_tasks">Ocultar las tareas</string>
+    <string name="close_project_title">¿Cerrar el proyecto?</string>
+    <string name="close_project_text">En «%1$s» no queda nada por hacer.</string>
+    <string name="close_project_yes">Cerrar proyecto</string>
+    <string name="close_project_later">Ahora no</string>
 </resources>
 
