@@ -4,6 +4,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.project.ProjectCalendarLinkRepository
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.projects.domain.ChecklistChoice
 import it.matteopinna.myroutines.feature.projects.domain.ProjectDetailsRepository
 import it.matteopinna.myroutines.feature.projects.domain.ProjectLink
 import it.matteopinna.myroutines.feature.projects.domain.RoutineChoice
@@ -19,7 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/** Documents, routines and calendar events attached to one project. */
+/** Documents, routines, checklists and calendar events attached to one project. */
 internal class ProjectLinkActions(
     private val projectId: String,
     private val details: ProjectDetailsRepository,
@@ -92,6 +93,11 @@ internal class ProjectLinkActions(
     fun linkRoutine(routine: RoutineChoice) {
         if (isNew) return
         scope.launch { queue.reportFailure(details.addRoutine(projectId, routine.id)) }
+    }
+
+    fun linkChecklist(checklist: ChecklistChoice) {
+        if (isNew) return
+        scope.launch { queue.reportFailure(details.addChecklist(projectId, checklist.id)) }
     }
 
     fun removeLink(link: ProjectLink) {

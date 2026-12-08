@@ -23,6 +23,7 @@ internal class ShellState(
     pendingTimerTaskId: MutableState<String?>,
     pendingRunId: MutableState<String?>,
     pendingProjectFilter: MutableState<String?>,
+    pendingChecklistId: MutableState<String?>,
     pendingDraft: MutableState<InboxDraft?>,
     focusRequested: MutableState<Boolean>,
     focusing: MutableState<Boolean>,
@@ -34,6 +35,7 @@ internal class ShellState(
     var pendingTimerTaskId by pendingTimerTaskId
     var pendingRunId by pendingRunId
     var pendingProjectFilter by pendingProjectFilter
+    var pendingChecklistId by pendingChecklistId
     var pendingDraft by pendingDraft
     var focusRequested by focusRequested
 
@@ -60,6 +62,11 @@ internal class ShellState(
         navigate(Destination.TASKS)
     }
 
+    fun openChecklist(id: String) {
+        pendingChecklistId = id
+        navigate(Destination.CHECKLIST)
+    }
+
     fun convert(draft: InboxDraft) {
         pendingDraft = draft
         when (draft.type) {
@@ -83,6 +90,7 @@ internal fun rememberShellState(navigate: (Destination) -> Unit): ShellState {
     val pendingTimerTaskId = rememberSaveable { mutableStateOf<String?>(null) }
     val pendingRunId = rememberSaveable { mutableStateOf<String?>(null) }
     val pendingProjectFilter = rememberSaveable { mutableStateOf<String?>(null) }
+    val pendingChecklistId = rememberSaveable { mutableStateOf<String?>(null) }
     val pendingDraft = rememberSaveable(stateSaver = InboxDraftSaver) { mutableStateOf<InboxDraft?>(null) }
     val focusRequested = remember { mutableStateOf(false) }
     val focusing = remember { mutableStateOf(false) }
@@ -96,6 +104,7 @@ internal fun rememberShellState(navigate: (Destination) -> Unit): ShellState {
             pendingTimerTaskId,
             pendingRunId,
             pendingProjectFilter,
+            pendingChecklistId,
             pendingDraft,
             focusRequested,
             focusing,

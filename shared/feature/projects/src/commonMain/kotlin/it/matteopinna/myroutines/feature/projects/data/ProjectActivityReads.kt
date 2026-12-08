@@ -5,6 +5,7 @@ import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.time.MS_PER_MINUTE
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.feature.projects.domain.ChecklistChoice
 import it.matteopinna.myroutines.feature.projects.domain.LinkedGoal
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEntry
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEventKind
@@ -16,7 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlin.time.Instant
 
-/** What a project page only reads: routines to link, linked goals, logged time and history. */
+/** What a project page only reads: routines and checklists to link, linked goals, logged time and history. */
 internal class ProjectActivityReads(
     private val database: MyRoutinesDatabase,
     private val dispatchers: AppDispatchers,
@@ -24,6 +25,11 @@ internal class ProjectActivityReads(
     fun observeRoutines(): Flow<List<RoutineChoice>> =
         database.routineQueries.selectAll().asFlow().mapToList(dispatchers.io).map { rows ->
             rows.map { RoutineChoice(it.id, it.title) }.sortedBy { it.title.lowercase() }
+        }
+
+    fun observeChecklists(): Flow<List<ChecklistChoice>> =
+        database.standaloneChecklistQueries.selectAll().asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.map { ChecklistChoice(it.id, it.title) }.sortedBy { it.title.lowercase() }
         }
 
     fun observeGoals(projectId: String): Flow<List<LinkedGoal>> =

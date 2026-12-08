@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
@@ -33,12 +34,15 @@ import it.matteopinna.myroutines.feature.projects.domain.ProjectLink
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.cancel
 import it.matteopinna.myroutines.feature.projects.resources.docs_add_link
+import it.matteopinna.myroutines.feature.projects.resources.docs_checklist
+import it.matteopinna.myroutines.feature.projects.resources.docs_checklist_deleted
 import it.matteopinna.myroutines.feature.projects.resources.docs_drive
 import it.matteopinna.myroutines.feature.projects.resources.docs_edit
 import it.matteopinna.myroutines.feature.projects.resources.docs_link_title
 import it.matteopinna.myroutines.feature.projects.resources.docs_link_url
 import it.matteopinna.myroutines.feature.projects.resources.docs_link_url_hint
 import it.matteopinna.myroutines.feature.projects.resources.docs_open
+import it.matteopinna.myroutines.feature.projects.resources.docs_open_checklist
 import it.matteopinna.myroutines.feature.projects.resources.docs_open_routines
 import it.matteopinna.myroutines.feature.projects.resources.docs_remove
 import it.matteopinna.myroutines.feature.projects.resources.docs_routine
@@ -51,14 +55,19 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun LinkRow(link: ProjectLink, onOpen: () -> Unit, onEdit: () -> Unit, onRemove: () -> Unit) {
     val routine = link.kind == ProjectLinkKind.ROUTINE
+    val checklist = link.kind == ProjectLinkKind.CHECKLIST
+    val inApp = routine || checklist
     val icon =
         when {
+            checklist -> Icons.Rounded.Done
             routine -> Icons.Rounded.Refresh
             link.isDrive -> ProjectIcons.Folder
             else -> ProjectIcons.Link
         }
     val subtitle =
         when {
+            checklist && link.targetTitle == null -> stringResource(Res.string.docs_checklist_deleted)
+            checklist -> stringResource(Res.string.docs_checklist)
             routine && link.targetTitle == null -> stringResource(Res.string.docs_routine_deleted)
             routine -> stringResource(Res.string.docs_routine)
             link.isDrive -> stringResource(Res.string.docs_drive)
@@ -72,7 +81,7 @@ internal fun LinkRow(link: ProjectLink, onOpen: () -> Unit, onEdit: () -> Unit, 
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f).heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpen)) {
                 Text(
-                    if (routine) link.targetTitle ?: link.title else link.title,
+                    if (inApp) link.targetTitle ?: link.title else link.title,
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -90,11 +99,15 @@ internal fun LinkRow(link: ProjectLink, onOpen: () -> Unit, onEdit: () -> Unit, 
                     Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     contentDescription =
                         stringResource(
-                            if (routine) Res.string.docs_open_routines else Res.string.docs_open,
+                            when {
+                                routine -> Res.string.docs_open_routines
+                                checklist -> Res.string.docs_open_checklist
+                                else -> Res.string.docs_open
+                            },
                         ),
                 )
             }
-            if (!routine) {
+            if (!inApp) {
                 IconButton(
                     onClick = onEdit,
                 ) { Icon(Icons.Rounded.Edit, contentDescription = stringResource(Res.string.docs_edit)) }

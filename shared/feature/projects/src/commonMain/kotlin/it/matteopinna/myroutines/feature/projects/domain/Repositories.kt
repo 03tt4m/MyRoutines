@@ -53,12 +53,17 @@ interface ProjectDetailsRepository : MilestoneSource {
 
     suspend fun addRoutine(projectId: String, routineId: String): Outcome<String>
 
+    suspend fun addChecklist(projectId: String, checklistId: String): Outcome<String>
+
     suspend fun updateLink(id: String, title: String, url: String?): Outcome<Unit>
 
     suspend fun deleteLink(id: String): Outcome<Unit>
 
     /** Routines that can be linked, by title. */
     fun observeRoutines(): Flow<List<RoutineChoice>>
+
+    /** Checklists that can be linked, by title. */
+    fun observeChecklists(): Flow<List<ChecklistChoice>>
 
     /** Goals that count the project. */
     fun observeGoals(projectId: String): Flow<List<LinkedGoal>>

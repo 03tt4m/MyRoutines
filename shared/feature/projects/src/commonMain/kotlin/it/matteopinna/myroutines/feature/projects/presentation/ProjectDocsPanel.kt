@@ -1,17 +1,15 @@
 package it.matteopinna.myroutines.feature.projects.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -25,22 +23,26 @@ import androidx.compose.ui.platform.LocalUriHandler
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.projects.domain.ChecklistChoice
 import it.matteopinna.myroutines.feature.projects.domain.ProjectLink
 import it.matteopinna.myroutines.feature.projects.domain.RoutineChoice
 import it.matteopinna.myroutines.feature.projects.resources.Res
+import it.matteopinna.myroutines.feature.projects.resources.docs_add_checklist
 import it.matteopinna.myroutines.feature.projects.resources.docs_add_link
 import it.matteopinna.myroutines.feature.projects.resources.docs_add_routine
+import it.matteopinna.myroutines.feature.projects.resources.docs_checklists_empty
 import it.matteopinna.myroutines.feature.projects.resources.docs_empty
 import it.matteopinna.myroutines.feature.projects.resources.docs_links
 import it.matteopinna.myroutines.feature.projects.resources.docs_routines_empty
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectLinkKind
 import org.jetbrains.compose.resources.stringResource
 
-/** Pages, Drive files and folders, and routines of the project (spec §3 Notes/files). */
+/** Pages, Drive files and folders, routines and checklists of the project (spec §3 Notes/files). */
 @Composable
 internal fun ProjectDocsPanel(
     links: List<ProjectLink>,
     routines: List<RoutineChoice>,
+    checklists: List<ChecklistChoice>,
     actions: DocsActions,
 ) {
     var adding by remember { mutableStateOf(false) }
@@ -49,7 +51,7 @@ internal fun ProjectDocsPanel(
     val open = { url: String -> runCatching { uriHandler.openUri(url) }.onFailure { actions.onOpenFailed() } }
 
     SectionHeader(stringResource(Res.string.docs_links))
-    AddLinkButtons(links, routines, onAddLink = { adding = true }, onLinkRoutine = actions.onLinkRoutine)
+    AddLinkButtons(links, routines, checklists, actions, onAddLink = { adding = true })
     AttachFileButton(actions.uploading, actions.onAttachFile)
     val documentLinks = links.filter { it.kind != ProjectLinkKind.CALENDAR_EVENT }
     if (documentLinks.isEmpty()) EmptyState(stringResource(Res.string.docs_empty))
@@ -60,6 +62,7 @@ internal fun ProjectDocsPanel(
                 when (link.kind) {
                     ProjectLinkKind.URL -> link.url?.let(open)
                     ProjectLinkKind.ROUTINE -> actions.onOpenRoutines()
+                    ProjectLinkKind.CHECKLIST -> link.targetId?.let(actions.onOpenChecklist)
                     ProjectLinkKind.CALENDAR_EVENT -> Unit
                 }
             },
@@ -84,47 +87,37 @@ internal fun ProjectDocsPanel(
     }
 }
 
-/** Adds an address, or links one of the routines not linked yet. */
+/** Adds an address, or links one of the routines and checklists not linked yet. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddLinkButtons(
     links: List<ProjectLink>,
     routines: List<RoutineChoice>,
+    checklists: List<ChecklistChoice>,
+    actions: DocsActions,
     onAddLink: () -> Unit,
-    onLinkRoutine: (RoutineChoice) -> Unit,
 ) {
-    var picking by remember { mutableStateOf(false) }
+    val linked = links.mapNotNullTo(mutableSetOf()) { it.targetId }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         OutlinedButton(onClick = onAddLink) {
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Text(stringResource(Res.string.docs_add_link), Modifier.padding(start = ButtonDefaults.IconSpacing))
         }
-        Box {
-            val linked = links.mapNotNullTo(mutableSetOf()) { it.targetId }
-            val available = routines.filterNot { it.id in linked }
-            OutlinedButton(onClick = { picking = true }) {
-                Icon(
-                    Icons.Rounded.Refresh,
-                    contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.IconSize),
-                )
-                Text(stringResource(Res.string.docs_add_routine), Modifier.padding(start = ButtonDefaults.IconSpacing))
-            }
-            DropdownMenu(expanded = picking, onDismissRequest = { picking = false }) {
-                if (available.isEmpty()) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.docs_routines_empty)) },
-                        enabled = false,
-                        onClick = {},
-                    )
-                }
-                available.forEach { routine ->
-                    DropdownMenuItem(text = { Text(routine.title) }, onClick = {
-                        picking = false
-                        onLinkRoutine(routine)
-                    })
-                }
-            }
-        }
+        LinkPicker(
+            label = stringResource(Res.string.docs_add_routine),
+            icon = Icons.Rounded.Refresh,
+            empty = stringResource(Res.string.docs_routines_empty),
+            choices = routines.filterNot { it.id in linked },
+            title = { it.title },
+            onPick = actions.onLinkRoutine,
+        )
+        LinkPicker(
+            label = stringResource(Res.string.docs_add_checklist),
+            icon = Icons.Rounded.Done,
+            empty = stringResource(Res.string.docs_checklists_empty),
+            choices = checklists.filterNot { it.id in linked },
+            title = { it.title },
+            onPick = actions.onLinkChecklist,
+        )
     }
 }

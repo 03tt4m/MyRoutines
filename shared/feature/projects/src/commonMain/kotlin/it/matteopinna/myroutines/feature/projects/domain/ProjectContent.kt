@@ -22,7 +22,7 @@ data class ProjectLink(
     val title: String,
     val url: String? = null,
     val targetId: String? = null,
-    /** Current title of the routine; null when it was deleted. */
+    /** Current title of the routine or checklist; null when it was deleted. */
     val targetTitle: String? = null,
 ) {
     val isDrive: Boolean get() = url?.let(::isDriveUrl) == true
@@ -62,12 +62,6 @@ data class LinkedGoal(
     val id: String,
     val title: String,
     val state: String,
-)
-
-/** A routine that can be linked to a project. */
-data class RoutineChoice(
-    val id: String,
-    val title: String,
 )
 
 /** A Ledger entry on one of the project's tasks (spec §3 Projects "activity"). */

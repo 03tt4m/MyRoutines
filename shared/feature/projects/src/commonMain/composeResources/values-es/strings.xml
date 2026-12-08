@@ -471,6 +471,11 @@
     <string name="docs_routine">Rutina</string>
     <string name="docs_routine_deleted">Rutina eliminada</string>
     <string name="docs_routines_empty">No hay rutinas que vincular.</string>
+    <string name="docs_add_checklist">Vincular una lista</string>
+    <string name="docs_checklist">Lista de verificación</string>
+    <string name="docs_checklist_deleted">Lista eliminada</string>
+    <string name="docs_checklists_empty">No hay listas para vincular.</string>
+    <string name="docs_open_checklist">Abrir la lista</string>
     <string name="docs_open_routines">Ir a las rutinas</string>
     <string name="docs_goals">Objetivos vinculados</string>
     <string name="docs_goals_empty">Ningún objetivo cuenta este proyecto. Lo vinculas desde la ficha de un objetivo.</string>

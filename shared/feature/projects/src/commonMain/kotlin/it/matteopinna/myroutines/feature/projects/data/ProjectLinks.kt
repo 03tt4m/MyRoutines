@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
-/** Web addresses and routines a project links to. */
+/** Web addresses, routines and checklists a project links to. */
 internal class ProjectLinks(
     private val database: MyRoutinesDatabase,
     private val rows: ProjectLinkRows,
@@ -31,7 +31,7 @@ internal class ProjectLinks(
                     title = it.title,
                     url = it.url,
                     targetId = it.target_id,
-                    targetTitle = it.routine_title,
+                    targetTitle = it.target_title,
                 )
             }
         }
@@ -51,6 +51,18 @@ internal class ProjectLinks(
         return insertLink(projectId, ProjectLinkKind.ROUTINE, routine.title, url = null, targetId = routineId)
     }
 
+    suspend fun addChecklist(projectId: String, checklistId: String): Outcome<String> {
+        val checklist =
+            database.standaloneChecklistQueries
+                .selectById(checklistId)
+                .executeAsOneOrNull()
+                ?.takeIf { it.deleted_at == null }
+                ?: return Outcome.Failure(
+                    AppError.Validation("checklist", "Checklist not found", AppError.Validation.Reason.NOT_FOUND),
+                )
+        return insertLink(projectId, ProjectLinkKind.CHECKLIST, checklist.title, url = null, targetId = checklistId)
+    }
+
     private suspend fun insertLink(
         projectId: String,
         kind: ProjectLinkKind,
@@ -66,8 +78,8 @@ internal class ProjectLinks(
         if (title.isBlank()) return emptyTitle()
         return database.write(dispatchers) {
             val current = links.selectById(id).executeAsOneOrNull() ?: return@write
-            // A routine link keeps no address: only its title changes.
-            val kept = if (current.kind == ProjectLinkKind.ROUTINE.name) null else url ?: current.url
+            // Only an address link has an address: the others change their title alone.
+            val kept = if (current.kind == ProjectLinkKind.URL.name) url ?: current.url else null
             links.update(title = title.trim(), url = kept, updatedAt = now(), id = id)
             rows.record(id)
         }

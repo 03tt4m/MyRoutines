@@ -97,6 +97,32 @@ class SqlProjectDetailsRepositoryTest : SqlProjectDetailsRepositoryFixture() {
         }
 
     @Test
+    fun aLinkedChecklistFollowsItsTitleAndSurvivesDeletion() =
+        runTest {
+            val projectId = ok(projects.save(Project(id = "", name = "Tesi")))
+            database.standaloneChecklistQueries.insert("c1", "Valigia", 1, 1)
+            val link = ok(details.addChecklist(projectId, "c1"))
+            assertEquals(listOf("Valigia"), details.observeChecklists().first().map { it.title })
+
+            database.standaloneChecklistQueries.update(title = "Zaino", updated_at = 2, id = "c1")
+            ok(details.updateLink(link, "Valigia", "https://example.com"))
+            val linked = details.observeLinks(projectId).first().single()
+            assertEquals(ProjectLinkKind.CHECKLIST, linked.kind)
+            assertEquals("Zaino", linked.targetTitle)
+            assertNull(linked.url)
+
+            database.standaloneChecklistQueries.setDeleted(deletedAt = 5, updatedAt = 5, id = "c1")
+            assertNull(
+                details
+                    .observeLinks(projectId)
+                    .first()
+                    .single()
+                    .targetTitle,
+            )
+            assertIs<Outcome.Failure>(details.addChecklist(projectId, "c1"))
+        }
+
+    @Test
     fun linksKeepAddressesAndRoutinesWithTheirCurrentTitle() =
         runTest {
             val projectId = ok(projects.save(Project(id = "", name = "Tesi")))

@@ -39,14 +39,18 @@ internal fun ProjectDocsSection(
 ) {
     val projectLinks by viewModel.links.collectAsStateWithLifecycle()
     val routines by viewModel.routines.collectAsStateWithLifecycle()
+    val checklists by viewModel.checklists.collectAsStateWithLifecycle()
     val uploading by viewModel.linkActions.uploading.collectAsStateWithLifecycle()
     ProjectDocsPanel(
         projectLinks,
         routines,
+        checklists,
         DocsActions(
             onAddLink = viewModel::addLink,
             onUpdateLink = viewModel::updateLink,
             onLinkRoutine = viewModel::linkRoutine,
+            onLinkChecklist = viewModel::linkChecklist,
+            onOpenChecklist = links.onOpenChecklist,
             onRemove = viewModel::removeLink,
             onOpenFailed = viewModel::reportOpenFailure,
             onOpenRoutines = links.onOpenRoutines,

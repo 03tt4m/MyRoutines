@@ -21,7 +21,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A0.2 | Ctrl+A in Attività funziona solo se qualcosa nell'elenco ha il focus: decidere se deve valere sempre | [x] (2026-12-08, Claude, scelta di Matteo: vale sempre nella schermata) |
 | A3 | Blocco 3: Planner (disposizione, dettaglio senza uscire, trascinamento, orari senza proposte, colori, livelli, anticipabili, bloccate, quando è stata fatta) | [x] (2026-12-08, Claude, branch `claude/project-thread-sb3ihv`), in attesa del merge. Tragitti e controllo dei luoghi nel blocco 7 |
 | A4 | Blocco 4: checklist (livelli, sezioni, trascinamento, svuotamento) e progetti (obiettivi separati, panoramica con sottoprogetti, chiusura, file su Drive) | [x] (2026-12-08, Claude, branch `claude/project-thread-sb3ihv`), in attesa del merge |
-| A4.1 | Collegare una checklist a un progetto (punto 70; le routine si collegano già da Documenti) | [ ] da decidere con Matteo |
+| A4.1 | Collegare una checklist a un progetto (punto 70; le routine si collegano già da Documenti) | [x] fatto (PR in attesa di merge) |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [ ] |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
