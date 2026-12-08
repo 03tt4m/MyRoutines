@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-07 18:15 (Europe/Rome), Claude: pre-release 0.9.0-alpha.2 con il Realtime Database configurato.
+Aggiornato: 2026-12-08 11:37 (Europe/Rome), Claude: correzioni dei bug bloccanti (blocco 0) in PR, in attesa del merge.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -20,11 +20,13 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In corso
 
-- **Chi e dove:** nessun lavoro di codice in corso.
+- **Chi e dove:** Claude, blocco 0 dei bug sul branch `claude/project-thread-m6ikyj`, PR aperta; Matteo rivede intanto il blocco 1.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
+- Merge delle correzioni del blocco 0 e prove di [QA-manuale.md](QA-manuale.md) §45.
+- Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).
 - Pubblicare `firebase/database.rules.json` nel Realtime Database (ADR 0042).
 - Creare la chiave openrouteservice (manuale, Tempo di tragitto).
