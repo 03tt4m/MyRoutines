@@ -13,7 +13,7 @@
     <string name="custom_from">From %1$s</string>
     <string name="custom_to">to %1$s</string>
 
-    <string name="empty">There\'s nothing in this period yet. Statistics fill up as you use timers, tasks and routines.</string>
+    <string name="empty">There's nothing in this period yet. Statistics fill up as you use timers, tasks and routines.</string>
 
     <string name="tile_tracked">Tracked time</string>
     <string name="tile_focus">Focus</string>
@@ -39,14 +39,14 @@
     <string name="section_goals">Goals</string>
     <string name="section_reviews">Daily reviews</string>
 
-    <string name="insights_hidden">You\'ve hidden the insights.</string>
+    <string name="insights_hidden">You've hidden the insights.</string>
     <string name="insights_show">Show insights</string>
     <string name="insights_hide">Hide insights</string>
     <string name="insights_none">Nothing to report for now: a bit more data is needed.</string>
     <string name="insights_muted">%1$d types hidden</string>
     <string name="insights_unmute">Show them again</string>
     <string name="insight_dismiss">Hide for this period</string>
-    <string name="insight_mute">Don\'t show this type again</string>
+    <string name="insight_mute">Don't show this type again</string>
     <string name="insight_why">Why</string>
     <string name="nature_fact">Fact</string>
     <string name="nature_hypothesis">Hypothesis</string>
@@ -56,14 +56,14 @@
     <string name="confidence_high">high confidence</string>
     <string name="insight_time_up">You tracked %1$d% more time than in the previous period.</string>
     <string name="insight_time_down">You tracked %1$d% less time than in the previous period.</string>
-    <string name="insight_best_hours">You seem to focus best between %1$d and %2$d: that\'s where %3$d% of your Focus falls.</string>
+    <string name="insight_best_hours">You seem to focus best between %1$d and %2$d: that's where %3$d% of your Focus falls.</string>
     <string name="insight_estimates_low">Your estimates are tight: the median is %1$d% longer than expected. Try leaving some margin.</string>
     <string name="insight_estimates_high">Your estimates are generous: the median is %1$d% shorter than expected. You can plan a bit more.</string>
     <string name="insight_interruption_cause">What interrupts you most: %1$s, %2$d times out of %3$d.</string>
     <string name="insight_plan_too_full">On planned days you did %1$d% of the planned time. Try planning less.</string>
     <string name="insight_routine_slipping">%1$s: completed %2$d times out of %3$d.</string>
     <string name="why_time">Compares the time in the activity log for this period and the previous one, over the same days.</string>
-    <string name="why_best_hours">Based on %1$d timer sessions: it\'s the two-hour window with the most Focus time. It gets more reliable with more data.</string>
+    <string name="why_best_hours">Based on %1$d timer sessions: it's the two-hour window with the most Focus time. It gets more reliable with more data.</string>
     <string name="why_estimates">Based on %1$d completed tasks with an estimate and tracked time. I use the median, so a one-off case weighs little.</string>
     <string name="why_interruption_cause">Counts the interruptions you gave a reason for during the timer, %1$d in this period.</string>
     <string name="why_plan_too_full">Compares the Planner blocks with the time tracked on the same %1$d days.</string>
@@ -122,7 +122,7 @@
     <string name="goals_changes">Scaled down %1$d, paused %2$d</string>
     <string name="layout_customize">Customize</string>
     <string name="layout_title">Statistics sections</string>
-    <string name="layout_hint">The summary tiles always stay on top; a section with no data in the period doesn\'t show anyway.</string>
+    <string name="layout_hint">The summary tiles always stay on top; a section with no data in the period doesn't show anyway.</string>
     <string name="layout_preset_full">Full</string>
     <string name="layout_preset_essential">Essential</string>
     <string name="overlap_once">Count overlapping time once</string>

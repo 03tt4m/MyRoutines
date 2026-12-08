@@ -13,11 +13,11 @@
     <string name="error_end_before_start">Not saved: the end comes before the start.</string>
     <string name="error_out_of_range">Not saved: a value is out of range. Check numbers and durations.</string>
     <string name="error_cycle">Not saved: this would create a loop, with an item waiting on itself.</string>
-    <string name="error_duplicate_name">Not saved: there\'s already an item with this name.</string>
+    <string name="error_duplicate_name">Not saved: there's already an item with this name.</string>
     <string name="error_not_found">Not found: maybe it was deleted, possibly from another device.</string>
     <string name="error_conflict">Not saved: it changed in the meantime. Reopen it and try again.</string>
     <string name="error_invalid">Not saved: check the values you entered.</string>
-    <string name="error_save">Couldn\'t save. Try again.</string>
+    <string name="error_save">Couldn't save. Try again.</string>
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Cancel</string>
     <string name="dialog_close">Close</string>
