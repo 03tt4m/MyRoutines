@@ -790,5 +790,11 @@
     <string name="checklist_confirm">Conferma</string>
     <string name="checklist_cancel">Annulla</string>
     <string name="checklist_name_field">Nome</string>
+    <string name="series_scope_title">Modifica a un’attività ripetuta</string>
+    <string name="series_scope_text">Vale solo per questa o anche per le successive?</string>
+    <string name="series_scope_one">Solo questa</string>
+    <string name="series_scope_following">Questa e le successive</string>
+    <string name="template_repeat_end">Fine delle ripetizioni</string>
+    <string name="template_use_task">Nuova attività da modello</string>
 </resources>
 

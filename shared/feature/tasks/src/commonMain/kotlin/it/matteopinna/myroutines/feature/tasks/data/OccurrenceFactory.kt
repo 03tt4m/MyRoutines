@@ -20,7 +20,10 @@ internal class OccurrenceFactory(
 ) {
     private val tasks = store.tasks
 
-    fun create(template: TaskRow, recurrenceId: String, day: LocalDate): String {
+    fun create(latest: TaskRow, recurrenceId: String, day: LocalDate): String {
+        // A change made only to the latest occurrence is not passed on.
+        val base = SeriesFields.decode(latest.series_base)
+        val template = base?.onto(latest) ?: latest
         val id = ids.newId()
         val now = store.now()
         // The occurrence day goes where the series keeps it: the deadline, or the planned day.
@@ -63,7 +66,7 @@ internal class OccurrenceFactory(
         )
         database.taskStateChangeQueries.insert(id, null, TaskState.TODO.name, now, outbox.deviceId(), null)
         store.record(id)
-        copyTags(template.id, id, now)
+        copyTags(base?.tagIds ?: linkedTags(template.id), id, now)
         copyChecklist(template.id, id, now)
         copyDependencies(template.id, id, now)
         return id
@@ -130,11 +133,18 @@ internal class OccurrenceFactory(
         }
     }
 
-    private fun copyTags(from: String, to: String, now: Long) {
+    private fun linkedTags(taskId: String): List<String> =
+        database.labelQueries
+            .selectTaskTagLinks(taskId)
+            .executeAsList()
+            .filter { it.deleted_at == null }
+            .map { it.tag_id }
+
+    private fun copyTags(tagIds: List<String>, to: String, now: Long) {
         val labels = database.labelQueries
-        labels.selectTaskTagLinks(from).executeAsList().filter { it.deleted_at == null }.forEach { link ->
+        tagIds.forEach { tagId ->
             val id = ids.newId()
-            labels.insertTaskTag(id, to, link.tag_id, now, now)
+            labels.insertTaskTag(id, to, tagId, now, now)
             val row = labels.selectTaskTagLink(id).executeAsOne()
             outbox.record(
                 SyncPayloads.TASK_TAG,

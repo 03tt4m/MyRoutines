@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.data
 
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.rule.RuleNodeCodec
+import it.matteopinna.myroutines.database.Task_recurrence
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
 import kotlinx.datetime.LocalDate
@@ -23,7 +24,7 @@ internal class SeriesRules(
             if (existing == null || existing.deleted_at != null) {
                 create(task, rule, start)
             } else {
-                change(existing.id, rule, start)
+                change(existing, rule, start, today)
                 existing.id
             }
         store.recordSeries(id)
@@ -40,7 +41,7 @@ internal class SeriesRules(
             days = rule.storedDays(),
             anchor = rule.anchor.name,
             start_date = start.toString(),
-            next_date = firstNext(rule, start)?.toString(),
+            next_date = firstNext(rule, start, start)?.toString(),
             until_date = rule.until?.toString(),
             max_count = rule.maxCount?.toLong(),
             generated = 1,
@@ -64,17 +65,20 @@ internal class SeriesRules(
         return id
     }
 
-    private fun change(id: String, rule: RecurrenceRule, start: LocalDate) {
+    private fun change(row: Task_recurrence, rule: RecurrenceRule, edited: LocalDate, today: LocalDate) {
         val now = store.now()
-        // The rule is re-aligned to the latest occurrence, so changing the weekdays never goes back in time.
-        val latest = store.latestDate(id) ?: start
+        val moved = !rule.hasSameDates(row.toRule())
+        if (moved) dropAfter(row, maxOf(edited, today), now)
+        // The rule is re-aligned to the latest occurrence left, so a new schedule never goes back in time.
+        val latest = store.latestDate(row.id) ?: edited
+        val nextDate = if (moved) firstNext(rule, latest, maxOf(latest, today))?.toString() else row.next_date
         series.updateRule(
             frequency = rule.frequency.name,
             interval = rule.interval.toLong(),
             days = rule.storedDays(),
             anchor = rule.anchor.name,
-            startDate = latest.toString(),
-            nextDate = firstNext(rule, latest)?.toString(),
+            startDate = if (moved) latest.toString() else row.start_date,
+            nextDate = nextDate,
             untilDate = rule.until?.toString(),
             maxCount = rule.maxCount?.toLong(),
             horizonDays = rule.horizonDays.toLong(),
@@ -82,10 +86,21 @@ internal class SeriesRules(
             keepDays = rule.keepDays?.toLong(),
             condition = RuleNodeCodec.encode(rule.condition),
             updatedAt = now,
-            id = id,
+            id = row.id,
         )
-        series.setEnded(endedAt = null, updatedAt = now, id = id)
+        series.setEnded(endedAt = null, updatedAt = now, id = row.id)
     }
+
+    /** Takes back the open occurrences planned for after [day]: the new schedule creates its own. */
+    private fun dropAfter(row: Task_recurrence, day: LocalDate, now: Long) {
+        val later = store.openOccurrences(row.id).filter { it.occurrence_date.orEmpty() > day.toString() }
+        if (later.isEmpty()) return
+        store.delete(later, now)
+        series.advance(nextDate = row.next_date, generated = row.generated - later.size, updatedAt = now, id = row.id)
+    }
+
+    private fun RecurrenceRule.hasSameDates(other: RecurrenceRule): Boolean =
+        copy(horizonDays = 0, missed = other.missed, keepDays = other.keepDays) == other.copy(horizonDays = 0)
 
     /** The day a new series repeats from. Without dates it is today, or the start when that is later. */
     private fun anchorDay(task: TaskRow, today: LocalDate): LocalDate =
@@ -94,6 +109,6 @@ internal class SeriesRules(
             ?: today
 
     /** Series counted from completion wait for the first one to be closed. */
-    private fun firstNext(rule: RecurrenceRule, from: LocalDate): LocalDate? =
-        if (rule.anchor == RepeatAnchor.SCHEDULE) rule.nextAfter(from, from) else null
+    private fun firstNext(rule: RecurrenceRule, start: LocalDate, after: LocalDate): LocalDate? =
+        if (rule.anchor == RepeatAnchor.SCHEDULE) rule.nextAfter(after, start) else null
 }

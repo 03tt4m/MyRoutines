@@ -76,9 +76,9 @@ fun ProjectsScreen(
             templates = templates,
             today = viewModel.today,
             onDismiss = { fromTemplate = false },
-            onCreate = { template, name, start ->
+            onCreate = { template, name, start, until ->
                 fromTemplate = false
-                viewModel.createFromTemplate(template, name, start) { selected = it }
+                viewModel.createFromTemplate(template, name, start, until) { selected = it }
             },
         )
     }

@@ -163,6 +163,15 @@ interface RecurrenceRepository {
     /** Makes the task repeat, or changes its rule. Only top-level tasks repeat. */
     suspend fun setRule(taskId: String, rule: RecurrenceRule): Outcome<Unit>
 
+    /** What the occurrence passes on to the next ones, taken before editing it; null without a series. */
+    suspend fun snapshot(taskId: String): String?
+
+    /**
+     * After editing the occurrence: carries the change to the open ones after it ([following]), or keeps it
+     * out of the next ones. Days are never carried.
+     */
+    suspend fun applyEdit(taskId: String, before: String, following: Boolean): Outcome<Unit>
+
     /** Stops creating occurrences. Existing ones stay, with their history. */
     suspend fun stop(taskId: String): Outcome<Unit>
 

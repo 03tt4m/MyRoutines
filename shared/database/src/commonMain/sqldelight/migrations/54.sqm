@@ -1,0 +1,2 @@
+-- What the next occurrences copy when one was changed on its own; empty to copy the task itself.
+ALTER TABLE task ADD COLUMN series_base TEXT NOT NULL DEFAULT '';

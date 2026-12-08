@@ -23,6 +23,7 @@ internal class TemplateProjectBuilder(
         name: String,
         start: LocalDate,
         templateId: String? = null,
+        repeatUntil: LocalDate? = null,
     ): Built {
         val now = clock.now().toEpochMilliseconds()
         val projectId = insertProject(blueprint, templateName, name, start, now)
@@ -40,7 +41,7 @@ internal class TemplateProjectBuilder(
         val built =
             blueprint.tasks.map { item ->
                 val milestone = item.milestone?.let(milestoneIds::getOrNull)
-                tasks.task(item, projectId, milestone, anchor = start, templateId = templateId)
+                tasks.task(item, projectId, milestone, start, templateId, RepeatWindow(repeatUntil))
             }
         return Built(projectId, built.flatMap { it.reminders }, built.flatMap { it.occurrences })
     }

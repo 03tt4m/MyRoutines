@@ -30,6 +30,12 @@ class TaskRecurrences(
     private val generator =
         SeriesGenerator(clock, zones, signals, store, OccurrenceFactory(database, outbox, ids, store), upkeep)
 
+    private val edits = SeriesEdits(database, outbox, ids, store)
+
+    fun snapshot(taskId: String): String? = edits.snapshot(taskId)
+
+    fun applyEdit(taskId: String, before: String, following: Boolean) = edits.apply(taskId, before, following)
+
     /** Makes [task] the first occurrence of a new series, or changes the rule of its series. */
     fun setRule(task: TaskRow, rule: RecurrenceRule, today: LocalDate): List<CreatedOccurrence> =
         ensure(rules.write(task, rule, today), today)

@@ -30,7 +30,6 @@ class SqlProjectDetailsRepositoryTest : SqlProjectDetailsRepositoryFixture() {
             ok(tasks.create(TaskDetails(title = "Capitolo 2", projectId = projectId, milestoneId = draft)))
             ok(tasks.create(TaskDetails(title = "Senza tappa", projectId = projectId)))
             tasks.setState(first, TaskState.COMPLETED)
-
             val list = details.observeMilestones(projectId).first()
 
             assertEquals(listOf("Bozza", "Consegna"), list.map { it.title })

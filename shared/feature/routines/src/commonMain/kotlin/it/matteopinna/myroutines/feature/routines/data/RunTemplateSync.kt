@@ -1,21 +1,14 @@
 package it.matteopinna.myroutines.feature.routines.data
 
-import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
-import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.feature.routines.domain.RoutineStep
 import it.matteopinna.myroutines.feature.routines.domain.RunReshaper
 import it.matteopinna.myroutines.feature.routines.domain.RunSlot
-import it.matteopinna.myroutines.feature.routines.domain.TemplateFromRun
 import it.matteopinna.myroutines.feature.routines.domain.Variant
-import kotlinx.coroutines.flow.map
-import kotlin.time.Duration.Companion.minutes
 
-/** How a run in progress and its template exchange changes. */
+/** How a run in progress follows its template. */
 internal class RunTemplateSync(
     private val rows: RunRows,
-    private val templates: SqlRoutineRepository,
-    private val ids: IdGenerator,
 ) {
     private val runs = rows.runs
     private val runSteps = rows.steps
@@ -44,28 +37,6 @@ internal class RunTemplateSync(
             val row = rows.activeRow(runId) ?: return@writing
             val routine = rows.loadRoutine(row.routine_id) ?: return@writing
             rows.markVersion(runId, routine.version)
-        }
-
-    suspend fun saveToTemplate(runId: String): Outcome<Unit> =
-        rows.writingOutcome {
-            val row =
-                rows.activeRow(runId) ?: return@writingOutcome Outcome.Failure(AppError.NotFound("routine_run", runId))
-            val routine =
-                rows.loadRoutine(row.routine_id)
-                    ?: return@writingOutcome Outcome.Failure(AppError.NotFound("routine", row.routine_id))
-            val run = row.toDomain(runSteps.selectForRun(runId).executeAsList())
-            val (steps, links) = TemplateFromRun.merge(routine.steps, run, ids::newId)
-            val updated = routine.copy(steps = steps)
-            updated.validate()?.let { return@writingOutcome Outcome.Failure(it) }
-            templates.saveInTransaction(updated)
-            // The run's new steps now come from the template, so a later update does not add them twice.
-            val now = rows.nowMs()
-            links.forEach { (runStepId, templateStepId) ->
-                runSteps.setStepId(stepId = templateStepId, updatedAt = now, id = runStepId)
-                rows.recordStep(runStepId)
-            }
-            rows.markVersion(runId, rows.loadRoutine(row.routine_id)?.version ?: routine.version)
-            Outcome.Success(Unit)
         }
 
     /** Applies [RunReshaper] to the run: removes, refreshes, adds and renumbers in one go. */

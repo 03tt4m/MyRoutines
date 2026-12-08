@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -166,6 +167,8 @@ class TasksViewModel(
         }
     }
 
+    val today: LocalDate get() = clock.today(zones.current())
+
     val taskTemplates: StateFlow<List<ItemTemplate>> =
         templates
             .observe(
@@ -173,10 +176,10 @@ class TasksViewModel(
             ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     /** A new task from [template]; while filtering by project it goes into that project. */
-    fun addFromTemplate(template: ItemTemplate, onCreated: (String) -> Unit) {
+    fun addFromTemplate(template: ItemTemplate, repeatUntil: LocalDate? = null, onCreated: (String) -> Unit) {
         viewModelScope.launch {
             val projectId = (state.value?.filter as? TaskFilter.ByProject)?.id
-            when (val outcome = templates.createTask(template.id, projectId)) {
+            when (val outcome = templates.createTask(template.id, projectId, repeatUntil)) {
                 is Outcome.Success -> onCreated(outcome.value)
                 is Outcome.Failure -> queue.send(UserMessage(Res.string.template_error))
             }

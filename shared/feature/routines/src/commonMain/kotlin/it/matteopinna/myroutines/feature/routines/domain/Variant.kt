@@ -69,8 +69,6 @@ enum class Requirement {
     CONDITIONAL,
     ;
 
-    val canSkip: Boolean get() = this == RECOMMENDED || this == OPTIONAL
-
     companion object {
         fun fromStorage(value: String): Requirement = entries.firstOrNull { it.name == value } ?: MANDATORY
     }

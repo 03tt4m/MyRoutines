@@ -129,35 +129,6 @@ class RoutineEngineTest : RoutineEngineFixture() {
     }
 
     @Test
-    fun savingARunToTheTemplateKeepsOtherVariantsInPlace() {
-        val template =
-            listOf(
-                RoutineStep("s1", "Doccia"),
-                RoutineStep("s2", "Skincare", variants = setOf(Variant.FULL)),
-                RoutineStep("s3", "Vestirsi"),
-                RoutineStep("s4", "Caffè"),
-            )
-        // A STANDARD run: Vestirsi moved first, Doccia renamed, Caffè removed, a step added after Doccia.
-        val run =
-            run(
-                steps =
-                    listOf(
-                        runStep("r3", "s3", title = "Vestirsi"),
-                        runStep("r1", "s1", title = "Doccia fredda"),
-                        runStep("r9", null, requirement = Requirement.OPTIONAL, title = "Acqua"),
-                    ),
-                removed = listOf(runStep("r4", "s4", title = "Caffè")),
-            )
-        var next = 0
-        val (steps, links) = TemplateFromRun.merge(template, run) { "t${++next}" }
-        assertEquals(listOf("s3", "s2", "s1", "t1"), steps.map { it.id })
-        assertEquals("Doccia fredda", steps[2].title)
-        assertEquals(Variant.ALL, steps[3].variants)
-        assertEquals(Requirement.OPTIONAL, steps[3].requirement)
-        assertEquals(mapOf("r9" to "t1"), links)
-    }
-
-    @Test
     fun usualMinutesIsTheMedianOfRecentCompletedRuns() {
         val completed = { minutes: Int -> run(emptyList(), RunState.COMPLETED, minutes = minutes) }
         assertNull(RoutineInsights.usualMinutes(listOf(completed(10), completed(20)), Variant.STANDARD))

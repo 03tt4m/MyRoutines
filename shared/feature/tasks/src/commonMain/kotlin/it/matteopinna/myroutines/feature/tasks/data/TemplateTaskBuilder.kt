@@ -36,6 +36,7 @@ internal class TemplateTaskBuilder(
         milestoneId: String?,
         anchor: LocalDate,
         templateId: String? = null,
+        repeat: RepeatWindow? = null,
     ): Built {
         val now = clock.now().toEpochMilliseconds()
         val taskId =
@@ -54,7 +55,7 @@ internal class TemplateTaskBuilder(
         }
         parts.labels.linkTaskTags(taskId, blueprint.tagIds.toSet(), now)
         blueprint.fields.forEach { (field, value) -> parts.fields.writeValue(field, taskId, value, now) }
-        val occurrences = startSeries(blueprint, taskId, anchor)
+        val occurrences = startSeries(blueprint, taskId, anchor, repeat)
         val specs = blueprint.reminders.mapNotNull { it.toSpec() }
         return Built(taskId, listOf(taskId to specs).filter { it.second.isNotEmpty() }, occurrences)
     }
@@ -92,10 +93,16 @@ internal class TemplateTaskBuilder(
             size = TaskSize.fromStorage(blueprint.size),
         )
 
-    private fun startSeries(blueprint: TaskBlueprint, taskId: String, anchor: LocalDate): List<CreatedOccurrence> {
-        val rule = blueprint.rule?.toRule() ?: return emptyList()
+    private fun startSeries(
+        blueprint: TaskBlueprint,
+        taskId: String,
+        anchor: LocalDate,
+        repeat: RepeatWindow?,
+    ): List<CreatedOccurrence> {
+        val stored = blueprint.rule?.toRule() ?: return emptyList()
         val row = database.taskQueries.selectById(taskId).executeAsOne()
         val start = (row.due_date ?: row.planned_date)?.let(LocalDate::parse) ?: anchor
+        val rule = repeat?.limit(stored, start) ?: stored
         if (rule.validate(start) != null) return emptyList()
         return parts.recurrences.setRule(row, rule, clock.today(zones.current()))
     }

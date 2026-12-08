@@ -44,7 +44,7 @@ internal class SqlRunRepository(
         RunRows(database, payloads, ids, clock, dispatchers, StepConditions(database, signals, clock, zones))
     private val lifecycle = RunLifecycle(database, outbox, ledger, rows, ids, zones, clock)
     private val stepEdits = RunStepEdits(rows)
-    private val templateSync = RunTemplateSync(rows, templates, ids)
+    private val templateSync = RunTemplateSync(rows)
     private val history = RunHistoryEdits(database, outbox, ledger, rows, ids, zones, clock)
     private val runs = rows.runs
     private val runSteps = rows.steps

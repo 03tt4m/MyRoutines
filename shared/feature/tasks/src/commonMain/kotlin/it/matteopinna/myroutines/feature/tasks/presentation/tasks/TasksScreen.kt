@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -15,7 +16,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
+import it.matteopinna.myroutines.feature.tasks.presentation.templates.RepeatEndDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateMenu
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -58,6 +61,13 @@ fun TasksScreen(
             onOpenTaskHandled()
         }
     }
+    var repeating by remember { mutableStateOf<ItemTemplate?>(null) }
+    repeating?.let { template ->
+        RepeatEndDialog(viewModel.today, onDismiss = { repeating = null }) { until ->
+            repeating = null
+            viewModel.addFromTemplate(template, until) { open(it) }
+        }
+    }
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
     ParentCompletionDialog(viewModel.actions)
@@ -74,7 +84,11 @@ fun TasksScreen(
                 selectedId = selectedId.takeIf { wide },
                 templateMenu =
                     TemplateMenu(templates) { template ->
-                        viewModel.addFromTemplate(template) { open(it) }
+                        if (template.summary.repeats) {
+                            repeating = template
+                        } else {
+                            viewModel.addFromTemplate(template) { open(it) }
+                        }
                     },
                 actions = taskListActions(viewModel) { open(it) },
                 modifier = listModifier,

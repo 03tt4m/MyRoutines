@@ -49,6 +49,3 @@ setContent:
 UPDATE routine_run_step SET
     title = :title, requirement = :requirement, minutes = :minutes, updated_at = :updatedAt, version = version + 1
 WHERE id = :id;
-
-setStepId:
-UPDATE routine_run_step SET step_id = :stepId, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

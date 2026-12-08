@@ -25,12 +25,13 @@ data class PastSchedule(
         private fun parse(entry: String): PastSchedule? {
             val parts = entry.split('|')
             if (parts.size != FIELDS) return null
+            val (until, days, unit, interval, anchor) = parts
             return PastSchedule(
-                until = date(parts[0]) ?: return null,
-                days = daysFromBits(parts[1].toIntOrNull() ?: 0),
-                unit = RepeatUnit.fromStorage(parts[2]),
-                interval = parts[3].toIntOrNull() ?: 1,
-                anchor = date(parts[4]),
+                until = date(until) ?: return null,
+                days = daysFromBits(days.toIntOrNull() ?: 0),
+                unit = RepeatUnit.fromStorage(unit),
+                interval = interval.toIntOrNull() ?: 1,
+                anchor = date(anchor),
             )
         }
 

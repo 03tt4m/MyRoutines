@@ -21,7 +21,8 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A0.2 | Ctrl+A in Attività funziona solo se qualcosa nell'elenco ha il focus: decidere se deve valere sempre | [x] (2026-12-08, Claude, scelta di Matteo: vale sempre nella schermata) |
 | A3 | Blocco 3: Planner (disposizione, dettaglio senza uscire, trascinamento, orari senza proposte, colori, livelli, anticipabili, bloccate, quando è stata fatta) | [x] (2026-12-08, Claude, branch `claude/project-thread-sb3ihv`), in attesa del merge. Tragitti e controllo dei luoghi nel blocco 7 |
 | A4 | Blocco 4: checklist (livelli, sezioni, trascinamento, svuotamento) e progetti (obiettivi separati, panoramica con sottoprogetti, chiusura, file su Drive) | [x] (2026-12-08, Claude, branch `claude/project-thread-sb3ihv`), in attesa del merge |
-| A4.1 | Collegare una checklist a un progetto (punto 70; le routine si collegano già da Documenti) | [x] fatto (PR in attesa di merge) |
+| A4.1 | Collegare una checklist a un progetto (punto 70; le routine si collegano già da Documenti) | [x] fatto (#272) |
+| A5 | Blocco 5: routine (storico, rapide, esecuzione, cambio giorni; punti 25-27, 87, 95) e attività ripetute (78-80) | [x] (2026-12-08, Claude), in attesa del merge |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [ ] |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
@@ -75,7 +76,7 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 ## Fatti da conoscere prima di lavorare
 
 - Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/47.sqm`: il database è alla versione 48. Una nuova migrazione si chiama `48.sqm` e porta il database a 49.
-- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 11`), routine in `shared/feature/routines/.../data/RoutinePayloads.kt` (`VERSION = 5`), promemoria in `NotificationPayloads` (`REMINDER_VERSION = 2`), regole in `AutomationPayloads` (`VERSION = 1`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
+- Versioni dei payload di sync: attività in `shared/database/.../database/task/TaskSync.kt` (`PAYLOAD_VERSION = 14`), routine in `shared/feature/routines/.../data/RoutinePayloads.kt` (`VERSION = 6`), promemoria in `NotificationPayloads` (`REMINDER_VERSION = 2`), regole in `AutomationPayloads` (`VERSION = 1`), le altre tabelle del modulo attività e dei progetti in `shared/feature/tasks/.../data/SyncPayloads.kt` e `shared/feature/projects/.../data/ProjectPayloads.kt` (versione unica, `SyncPayloads.VERSION = 8`), registro in `database/ledger/ActivityLedger.kt` (`PAYLOAD_VERSION = 5`), modelli in `TemplatePayloads.kt` (`VERSION = 1`).
 - Backup: `shared/database/src/commonMain/kotlin/.../database/backup/` (`BackupSnapshot.kt`, `SqliteTables.kt`, `BackupCodec.kt`).
 - Moduli Gradle: `:apps:android`, `:apps:desktop`, `:shared:core`, `:shared:database`, `:shared:designsystem`, `:shared:app`, `:shared:notifications`, `:shared:sync`, `:shared:feature:{tasks,projects,timer,routines,calendar,goals,analytics,search}`. L'unica dipendenza tra feature è `projects` verso `tasks` (ADR 0018).
 - Test del grafo DI: `shared/app/src/desktopTest/.../app/di/KoinGraphTest.kt`. Ingresso delle impostazioni: `shared/app/src/commonMain/.../app/settings/SettingsHub.kt`.

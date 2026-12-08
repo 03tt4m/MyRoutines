@@ -41,14 +41,13 @@ internal class SeriesGenerator(
         val schedule = rule.anchor == RepeatAnchor.SCHEDULE
         var next = row.next_date?.let(LocalDate::parse)
         if (schedule && rule.missed == MissedOccurrences.SKIP) next = latestDue(rule, next, start, today)
-        val completionHorizon = !schedule && rule.horizonDays > 0
         val run =
             SeriesRun(
                 recurrenceId = row.id,
                 rule = rule,
                 start = start,
                 horizon = today.plus(rule.horizonDays, DateTimeUnit.DAY),
-                existingDates = if (completionHorizon) occurrenceDates(row.id) else mutableSetOf(),
+                existingDates = occurrenceDates(row.id),
                 next = next,
                 generated = row.generated,
             )
@@ -67,8 +66,8 @@ internal class SeriesGenerator(
             run.next = null
             return false
         }
-        if (run.completionHorizon && day.toString() in run.existingDates) {
-            run.next = rule.nextFromCompletion(day)
+        if (day.toString() in run.existingDates) {
+            run.next = following(rule, day, run.start)
             return true
         }
         if (!isDue(run, day)) return false
@@ -88,7 +87,7 @@ internal class SeriesGenerator(
     private fun create(run: SeriesRun, day: LocalDate): Boolean {
         val template = tasks.selectLatestOccurrence(run.recurrenceId).executeAsOneOrNull() ?: return false
         run.created += CreatedOccurrence(factory.create(template, run.recurrenceId, day), template.id)
-        if (run.completionHorizon) run.existingDates += day.toString()
+        run.existingDates += day.toString()
         run.generated++
         run.next = following(run.rule, day, run.start)
         return true

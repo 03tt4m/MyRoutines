@@ -44,9 +44,21 @@ interface TemplateRepository {
     /** A new project like [projectId] with its open tasks, all dates moved so that it starts on [start]. */
     suspend fun duplicateProject(projectId: String, name: String, start: LocalDate): Outcome<String>
 
-    /** A new task from the template; [projectId] overrides the template's project. Returns its id. */
-    suspend fun createTask(templateId: String, projectId: String? = null): Outcome<String>
+    /**
+     * A new task from the template; [projectId] overrides the template's project. A repeating one ends on
+     * [repeatUntil], one week after its first day when not given. Returns its id.
+     */
+    suspend fun createTask(
+        templateId: String,
+        projectId: String? = null,
+        repeatUntil: LocalDate? = null,
+    ): Outcome<String>
 
     /** A new project from the template, its dates counted from [start]. Returns its id. */
-    suspend fun createProject(templateId: String, name: String, start: LocalDate): Outcome<String>
+    suspend fun createProject(
+        templateId: String,
+        name: String,
+        start: LocalDate,
+        repeatUntil: LocalDate? = null,
+    ): Outcome<String>
 }

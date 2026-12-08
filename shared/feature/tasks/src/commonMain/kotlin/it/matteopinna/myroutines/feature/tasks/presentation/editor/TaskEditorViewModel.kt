@@ -126,6 +126,8 @@ class TaskEditorViewModel(
 
     private val form = TaskForm(taskId, repository, labels, customValues, streams.task, queue, viewModelScope)
 
+    internal val seriesSave = TaskSeriesSave(taskId, recurrence, form, queue, viewModelScope)
+
     internal val quickCreate =
         TaskQuickCreate(projectRepository, labels, placeRepository, form, queue, viewModelScope)
 
@@ -152,7 +154,7 @@ class TaskEditorViewModel(
 
     fun discard() = form.discard()
 
-    fun save(onSaved: () -> Unit) = form.save(onSaved)
+    fun save(onSaved: () -> Unit) = seriesSave.save(task.value, rule.value != null, onSaved)
 
     /** Copies the task as it is now into a new template. */
     fun saveAsTemplate(name: String, description: String) {

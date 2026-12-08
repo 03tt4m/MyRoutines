@@ -1,0 +1,138 @@
+package it.matteopinna.myroutines.feature.tasks.data
+
+import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.SyncOperation
+import it.matteopinna.myroutines.database.SyncOutbox
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+
+/** Spreads a change made to one occurrence, or keeps it from spreading. Runs inside the caller's transaction. */
+internal class SeriesEdits(
+    private val database: MyRoutinesDatabase,
+    private val outbox: SyncOutbox,
+    private val ids: IdGenerator,
+    private val store: SeriesStore,
+) {
+    private val tasks = store.tasks
+    private val labels = database.labelQueries
+
+    /** What [taskId] passes on to later occurrences; null when it belongs to no series. */
+    fun snapshot(taskId: String): String? {
+        val row = tasks.selectById(taskId).executeAsOneOrNull()?.takeIf { it.recurrence_id != null } ?: return null
+        return SeriesFields.encode(SeriesFields.of(row, tagIds(row.id)))
+    }
+
+    /** [taskId] was edited since [before] was taken. */
+    fun apply(taskId: String, before: String, following: Boolean) {
+        val row = tasks.selectById(taskId).executeAsOneOrNull() ?: return
+        val series = row.recurrence_id ?: return
+        val old = SeriesFields.decode(before) ?: return
+        val new = SeriesFields.of(row, tagIds(taskId))
+        if (old == new) return
+        if (!following) {
+            if (row.series_base.isEmpty()) setBase(taskId, before)
+            return
+        }
+        patchBase(taskId, row.series_base, old, new)
+        val date = row.occurrence_date ?: return
+        store
+            .openOccurrences(series)
+            .filter { it.id != taskId && it.occurrence_date.orEmpty() > date }
+            .forEach { other ->
+                write(other.id, SeriesFields.of(other, tagIds(other.id)).patched(old, new))
+                patchBase(other.id, other.series_base, old, new)
+            }
+    }
+
+    private fun patchBase(taskId: String, base: String, old: SeriesFields, new: SeriesFields) {
+        val stored = SeriesFields.decode(base) ?: return
+        setBase(taskId, SeriesFields.encode(stored.patched(old, new)))
+    }
+
+    private fun setBase(taskId: String, base: String) {
+        tasks.setSeriesBase(base = base, updatedAt = store.now(), id = taskId)
+        store.record(taskId)
+    }
+
+    private fun write(taskId: String, fields: SeriesFields) {
+        tasks.setSeriesContent(
+            title = fields.title,
+            notes = fields.notes,
+            priority = fields.priority,
+            asap = fields.asap,
+            hardDeadline = fields.hardDeadline,
+            estimate = fields.estimate,
+            projectId = fields.projectId,
+            categoryId = fields.categoryId,
+            tier = fields.tier,
+            context = fields.context,
+            energy = fields.energy,
+            milestoneId = fields.milestoneId,
+            placeId = fields.placeId,
+            nextPlaceId = fields.nextPlaceId,
+            estimateMin = fields.estimateMin,
+            estimateMax = fields.estimateMax,
+            opportunistic = fields.opportunistic,
+            difficulty = fields.difficulty,
+            size = fields.size,
+            plannedMinute = fields.plannedMinute,
+            dueMinute = fields.dueMinute,
+            canAnticipate = fields.canAnticipate,
+            updatedAt = store.now(),
+            id = taskId,
+        )
+        store.record(taskId)
+        setTags(taskId, fields.tagIds.toSet())
+    }
+
+    private fun tagIds(taskId: String): List<String> =
+        labels
+            .selectTaskTagLinks(taskId)
+            .executeAsList()
+            .filter { it.deleted_at == null }
+            .map { it.tag_id }
+            .sorted()
+
+    private fun setTags(taskId: String, wanted: Set<String>) {
+        val now = store.now()
+        val links = labels.selectTaskTagLinks(taskId).executeAsList().filter { it.deleted_at == null }
+        links.filter { it.tag_id !in wanted }.forEach {
+            labels.setTaskTagDeleted(deletedAt = now, updatedAt = now, id = it.id)
+            recordTag(it.id)
+        }
+        (wanted - links.map { it.tag_id }.toSet()).forEach { tagId ->
+            val id = ids.newId()
+            labels.insertTaskTag(id, taskId, tagId, now, now)
+            recordTag(id)
+        }
+    }
+
+    private fun recordTag(id: String) {
+        val link = labels.selectTaskTagLink(id).executeAsOne()
+        val operation = if (link.deleted_at == null) SyncOperation.UPSERT else SyncOperation.DELETE
+        outbox.record(
+            SyncPayloads.TASK_TAG,
+            id,
+            link.version,
+            operation,
+            SyncPayloads.taskTag(link),
+            SyncPayloads.VERSION,
+        )
+    }
+}
+
+/** This, with every field that differs between [old] and [new] taken from [new]. */
+private fun SeriesFields.patched(old: SeriesFields, new: SeriesFields): SeriesFields {
+    val before = old.asJson()
+    val changed = new.asJson().filter { (key, value) -> before[key] != value }
+    return Json.decodeFromJsonElement(SeriesFields.serializer(), JsonObject(asJson() + changed))
+}
+
+private fun SeriesFields.asJson(): JsonObject =
+    SeriesFields.json
+        .encodeToJsonElement(
+            SeriesFields.serializer(),
+            this,
+        ).jsonObject

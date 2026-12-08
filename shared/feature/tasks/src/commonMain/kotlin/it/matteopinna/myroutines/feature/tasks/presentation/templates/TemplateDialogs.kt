@@ -35,6 +35,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.template_description
 import it.matteopinna.myroutines.feature.tasks.resources.template_name
 import it.matteopinna.myroutines.feature.tasks.resources.template_pick
 import it.matteopinna.myroutines.feature.tasks.resources.template_project_name
+import it.matteopinna.myroutines.feature.tasks.resources.template_repeat_end
 import it.matteopinna.myroutines.feature.tasks.resources.template_repeats
 import it.matteopinna.myroutines.feature.tasks.resources.template_start
 import it.matteopinna.myroutines.feature.tasks.resources.template_use_project
@@ -96,12 +97,15 @@ fun ProjectFromTemplateDialog(
     templates: List<ItemTemplate>,
     today: LocalDate,
     onDismiss: () -> Unit,
-    onCreate: (template: ItemTemplate, name: String, start: LocalDate) -> Unit,
+    onCreate: (template: ItemTemplate, name: String, start: LocalDate, repeatUntil: LocalDate?) -> Unit,
 ) {
     var chosen by rememberSaveable { mutableStateOf(templates.firstOrNull()?.id) }
     var name by rememberSaveable { mutableStateOf(templates.firstOrNull()?.name.orEmpty()) }
     var start by rememberSaveable { mutableStateOf(today.toString()) }
+    var chosenEnd by rememberSaveable { mutableStateOf<String?>(null) }
     val template = templates.firstOrNull { it.id == chosen }
+    val end = chosenEnd?.let(LocalDate::parse) ?: defaultRepeatEnd(LocalDate.parse(start))
+    val repeats = template?.summary?.repeats == true
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.template_use_project)) },
@@ -141,11 +145,16 @@ fun ProjectFromTemplateDialog(
                 DateRow(stringResource(Res.string.template_start), LocalDate.parse(start), today) { date ->
                     start = (date ?: today).toString()
                 }
+                if (repeats) {
+                    DateRow(stringResource(Res.string.template_repeat_end), end, today) { date ->
+                        chosenEnd = date?.toString()
+                    }
+                }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { template?.let { onCreate(it, name, LocalDate.parse(start)) } },
+                onClick = { template?.let { onCreate(it, name, LocalDate.parse(start), end.takeIf { repeats }) } },
                 enabled = template != null && name.isNotBlank(),
             ) { Text(stringResource(Res.string.template_create)) }
         },
