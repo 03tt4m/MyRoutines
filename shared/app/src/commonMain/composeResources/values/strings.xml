@@ -361,9 +361,9 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="permission_notifications">Notifiche</string>
     <string name="permission_notifications_text">Servono per gli avvisi dei timer e i promemoria. Dalla schermata di sistema scegli anche il suono di ogni tipo di avviso.</string>
     <string name="permission_alarms">Allarmi precisi</string>
-    <string name="permission_alarms_text">Fanno suonare timer e promemoria all\'ora esatta.</string>
+    <string name="permission_alarms_text">Fanno suonare timer e promemoria all'ora esatta.</string>
     <string name="permission_battery">Batteria senza limiti</string>
-    <string name="permission_battery_text">Se il telefono limita l\'app in sottofondo gli avvisi possono arrivare in ritardo. Nell\'elenco di sistema scegli MyRoutines e togli i limiti.</string>
+    <string name="permission_battery_text">Se il telefono limita l'app in sottofondo gli avvisi possono arrivare in ritardo. Nell'elenco di sistema scegli MyRoutines e togli i limiti.</string>
     <string name="permission_granted">Consentito</string>
     <string name="permission_missing">Non consentito</string>
     <string name="permission_open">Apri le impostazioni</string>
