@@ -100,6 +100,7 @@ class OpenRouteService(
                 TravelMode.CAR -> "driving-car"
                 TravelMode.BIKE -> "cycling-regular"
                 TravelMode.FOOT -> "foot-walking"
+                else -> return TravelResult.Unavailable
             }
         val answer =
             http

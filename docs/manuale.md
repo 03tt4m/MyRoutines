@@ -548,7 +548,8 @@ Un luogo è un posto tuo, con un nome e un indirizzo facoltativo, per esempio la
 - La matita accanto a un luogo lo carica nel modulo: cambialo e tocca Salva.
 - Il cestino lo elimina, dopo una conferma: le attività che lo usano restano senza quel luogo e gli spostamenti che lo toccano vengono eliminati.
 - Spostamenti: scegli Da, A e la durata in minuti, poi Aggiungi spostamento. Servono almeno due luoghi diversi. Il cestino elimina uno spostamento. I tempi si calcolano da soli dagli indirizzi (serve la chiave, vedi sotto) e si rifanno se cambi un indirizzo; gli spostamenti già nel calendario non cambiano.
-- Nel Planner, Sveglia e spostamenti: scegli a che ora ti svegli e dove parti (di solito Casa). Per ogni impegno con un luogo salvato elenca il tragitto da inserire, con il 20% in più e almeno 5 minuti; si inserisce nel calendario solo se confermi, e da quel momento il Planner non mette altro in quel tempo. Gli spostamenti vanno anche su Google con i blocchi.
+- Nel Planner, Sveglia e spostamenti: scegli a che ora ti svegli e dove parti (di solito Casa). Per ogni impegno con un luogo salvato elenca il tragitto da inserire, con il 20% in più e almeno 5 minuti; si inserisce nel calendario solo se confermi, e da quel momento il Planner non mette altro in quel tempo. Gli spostamenti vanno anche su Google con i blocchi. Per ogni tragitto puoi scegliere Auto, Bici o A piedi e il tempo si ricalcola. Sotto, Vicino a… elenca le attività con un luogo che si trovano entro 20 minuti in auto dal luogo di un impegno e più vicine che tornando a Casa, le più vicine per prime: sono solo suggerimenti.
+- In Luoghi, nel modulo dei tragitti scegli il mezzo: Auto, Bici e A piedi si calcolano dagli indirizzi; Treno, Aereo e Nave li scrivi tu con la durata e non si ricalcolano se cambia un indirizzo. Il tragitto salvato per una coppia di luoghi è uno solo e il Planner usa quello.
 
 Nell'editor di un'attività scegli Luogo e Luogo successivo dai menu; Nessuno toglie la scelta senza eliminare il luogo. La scelta resta nelle volte successive di un'attività che si ripete e nei modelli. I luoghi e gli spostamenti passano sugli altri dispositivi con la sincronizzazione, e il Planner li usa come descritto sopra.
 
@@ -890,7 +891,7 @@ Percorso: Impostazioni > Diagnostica.
 - Intelligenza artificiale: il Planner funziona solo con le sue regole, senza assistente.
 - Timer: l'audio personale vale per il dispositivo, non per singolo preset.
 - Lingue: le date scritte a parole nell'Inbox si riconoscono solo in italiano.
-- Gli spostamenti entrano nel calcolo del Planner solo dopo che li hai inseriti dalla scheda Sveglia e spostamenti. Il tragitto è calcolato in auto, i suggerimenti per vicinanza non ci sono ancora.
+- Gli spostamenti entrano nel calcolo del Planner solo dopo che li hai inseriti dalla scheda Sveglia e spostamenti. Le attività vicine sono suggerimenti: non si inseriscono da sole, e la posizione durante il giorno si ricava dagli impegni con un luogo salvato, non dalla posizione del telefono.
 - Google Calendar: il primo giorno e la ripetizione di una serie si cambiano nell'app solo quando la regola è riconosciuta; combinazioni non supportate si cambiano in Google Calendar. Su Windows, con l'app chiusa del tutto (non nel tray), Google Calendar non si aggiorna e la copia non parte.
 - Modelli: cambiare un modello di attività o di progetto non aggiorna ciò che è già stato creato.
 - Integrazioni con GitHub, Notion e Health Connect: non ci sono.

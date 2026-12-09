@@ -796,4 +796,7 @@
     <string name="series_scope_following">Esta y las siguientes</string>
     <string name="template_repeat_end">Fin de las repeticiones</string>
     <string name="template_use_task">Nueva tarea desde plantilla</string>
+    <string name="travel_train">Tren</string>
+    <string name="travel_plane">Avión</string>
+    <string name="travel_ship">Barco</string>
 </resources>

@@ -1,6 +1,21 @@
 package it.matteopinna.myroutines.core.travel
 
-enum class TravelMode { CAR, BIKE, FOOT }
+/** CAR, BIKE and FOOT are worked out from the addresses; TRAIN, PLANE and SHIP are typed by hand. */
+enum class TravelMode(
+    val calculated: Boolean,
+) {
+    CAR(true),
+    BIKE(true),
+    FOOT(true),
+    TRAIN(false),
+    PLANE(false),
+    SHIP(false),
+    ;
+
+    companion object {
+        fun fromStorage(value: String): TravelMode = entries.firstOrNull { it.name == value } ?: CAR
+    }
+}
 
 sealed interface TravelResult {
     data class Found(
