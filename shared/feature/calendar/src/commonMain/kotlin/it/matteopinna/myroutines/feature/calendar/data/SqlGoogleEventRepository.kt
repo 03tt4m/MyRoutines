@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.data
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
+import it.matteopinna.myroutines.core.calendar.GoogleEventColors
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
@@ -107,6 +108,7 @@ internal class SqlGoogleEventRepository(
                 created_at = now,
                 updated_at = now,
             )
+            queries.setEventColorId(GoogleEventColors.idFor(event.color), id)
             id
         }
     }
@@ -130,6 +132,7 @@ internal class SqlGoogleEventRepository(
                 updated_at = now(),
                 id = id,
             )
+            queries.setEventColorId(GoogleEventColors.idFor(event.color), id)
             if (calendarId != null && calendarId != row.calendar_id && row.recurring_id == null) {
                 queries.moveLocal(calendarId, now(), id)
             }

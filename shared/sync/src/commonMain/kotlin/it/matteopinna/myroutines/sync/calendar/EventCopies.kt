@@ -37,7 +37,7 @@ internal object EventCopies {
     fun isCopy(googleId: String): Boolean = COPY_ID.matches(googleId)
 
     /** Null when the event is not copied: margins, blocks and trips unless asked, a series with no occurrence left. */
-    fun copyOf(source: CopySource, calendarId: String, includeBlocks: Boolean): EventCopy? {
+    fun copyOf(source: CopySource, calendarId: String, includeBlocks: Boolean, colorId: String? = null): EventCopy? {
         val copied = source.kind == "EVENT" || (source.kind in setOf("BLOCK", "TRAVEL") && includeBlocks)
         if (!copied) return null
         val zone = runCatching { TimeZone.of(source.timeZone) }.getOrDefault(TimeZone.UTC)
@@ -60,6 +60,7 @@ internal object EventCopies {
                 put("summary", source.title)
                 put("description", source.notes)
                 put("location", source.location)
+                colorId?.let { put("colorId", it) }
                 if (allDay) {
                     putJsonObject("start") { put("date", start.toString()) }
                     putJsonObject("end") { put("date", end.plus(1, DateTimeUnit.DAY).toString()) }

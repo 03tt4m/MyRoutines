@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.di
 
 import it.matteopinna.myroutines.core.automation.AutomationActionHandler
+import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
@@ -52,7 +53,8 @@ val calendarModule =
         single { ConflictConfirmationSettings(get()) }
         single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get(), get()) }
         single<ProjectCalendarEventSource> { SqlProjectCalendarEventSource(get(), get()) }
-        single { CommitmentConversion(get(), get(), get()) }
+        single { GoogleColorLabels(get()) }
+        single { CommitmentConversion(get(), get(), get(), get()) }
         single { SqlCalendarFeed(get(), get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class
         single { ProfileAutomationHandler(get(), get(), get()) } bind AutomationActionHandler::class

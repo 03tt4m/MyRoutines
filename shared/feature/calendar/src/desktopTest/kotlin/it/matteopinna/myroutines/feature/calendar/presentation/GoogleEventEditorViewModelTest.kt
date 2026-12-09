@@ -1,9 +1,11 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.task.ExternalTaskChange
 import it.matteopinna.myroutines.core.task.ExternalTaskWriter
 import it.matteopinna.myroutines.core.task.ImportedTask
@@ -102,7 +104,7 @@ class GoogleEventEditorViewModelTest {
                 MemoryProjectLinks(),
                 ConflictConfirmationSettings(store),
                 events,
-                CommitmentConversion(NoTasks, ids, SystemZoneProvider),
+                CommitmentConversion(NoTasks, ids, SystemZoneProvider, GoogleColorLabels(NoSettings)),
             )
         viewModel.draft.first { it != null }
         return viewModel
@@ -162,4 +164,11 @@ private object NoTasks : ExternalTaskWriter {
     override suspend fun change(id: String, change: ExternalTaskChange) = Outcome.Success(Unit)
 
     override suspend fun trash(id: String) = Outcome.Success(Unit)
+}
+
+/** Settings that hold nothing: no colour has a category. */
+private object NoSettings : KeyValueStore {
+    override fun observe(key: String): kotlinx.coroutines.flow.Flow<String?> = kotlinx.coroutines.flow.flowOf(null)
+
+    override suspend fun put(key: String, value: String) = Unit
 }

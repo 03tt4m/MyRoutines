@@ -1,11 +1,11 @@
 package it.matteopinna.myroutines.sync.calendar
 
+import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.sync.config.DeviceDescription
-import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.coroutines.flow.first
 import kotlin.time.Clock
 
@@ -28,6 +28,7 @@ internal class GoogleCopier(
     private val queries get() = database.googleCopyQueries
     private val presence = CopyPresence(database, outbox, settings, device)
     private val links = CopyLinks(database, api, outbox, clock)
+    private val reconciler = CopyReconciler(api, links)
 
     val deletions = TaskCopyDeletions(database, outbox, presence, clock)
 
@@ -54,6 +55,7 @@ internal class GoogleCopier(
         val rules = CopyRulePreferences.decode(settings.observe(CopySettings.RULES).first())
         val calendars = CategoryCalendars.decode(settings.observe(CopySettings.CATEGORY_CALENDARS).first())
         val chosen = CategoryCalendars.decode(settings.observe(CopySettings.ITEM_CALENDARS).first())
+        val colors = GoogleColorLabels(settings)
         var report = CopyReport()
         queries.selectCopyCandidates().executeAsList().forEach { row ->
             val source = row.source()
@@ -64,12 +66,12 @@ internal class GoogleCopier(
                 CategoryCalendars.destination(calendars, source.categoryIds, target, writable, chosen[row.id])
             val copy =
                 if (row.deleted_at == null && !doubled && rules.shouldCopy(source)) {
-                    EventCopies.copyOf(source, destination, blocks || ofTask)
+                    EventCopies.copyOf(source, destination, blocks || ofTask, colors.colorOf(source.categoryIds))
                 } else {
                     null
                 }
             report =
-                reconcile(
+                reconciler.reconcile(
                     report,
                     row.id,
                     copy,
@@ -92,15 +94,34 @@ internal class GoogleCopier(
         calendars: Map<String, String>,
         chosen: Map<String, String>,
     ): CopyReport {
+        val colors = GoogleColorLabels(settings)
         var report = CopyReport()
         queries.selectTaskCopyCandidates().executeAsList().forEach { row ->
             val source = row.source(zones)?.takeIf(rules::shouldCopy)
             val categories = source?.categoryIds.orEmpty()
             val destination = CategoryCalendars.destination(calendars, categories, target, writable, chosen[row.id])
-            val copy = source?.let { EventCopies.copyOf(it, destination, includeBlocks = false) }
+            val copy =
+                source?.let {
+                    EventCopies.copyOf(
+                        it,
+                        destination,
+                        includeBlocks = false,
+                        colorId = colors.colorOf(categories),
+                    )
+                }
             val key = TASK_COPY_PREFIX + row.id
             val googleId = EventCopies.googleId(row.id)
-            report = reconcile(report, key, copy, googleId, row.copy_calendar_id, row.copy_hash, destination, writable)
+            report =
+                reconciler.reconcile(
+                    report,
+                    key,
+                    copy,
+                    googleId,
+                    row.copy_calendar_id,
+                    row.copy_hash,
+                    destination,
+                    writable,
+                )
         }
         return report
     }
@@ -111,50 +132,11 @@ internal class GoogleCopier(
             val copy = if (row.deleted_at == null && enabled) row.routineCopy(target, zones) else null
             val key = routineCopyKey(row.id)
             val googleId = EventCopies.googleId(row.id)
-            report = reconcile(report, key, copy, googleId, row.copy_calendar_id, row.copy_hash, target, writable)
+            report =
+                reconciler.reconcile(report, key, copy, googleId, row.copy_calendar_id, row.copy_hash, target, writable)
         }
         return report
     }
-
-    /** Brings one copy in line with [copy]: written, moved, removed or left as it is. Adds the outcome to [report]. */
-    private suspend fun reconcile(
-        report: CopyReport,
-        key: String,
-        copy: EventCopy?,
-        googleId: String?,
-        current: String?,
-        currentHash: String?,
-        target: String,
-        writable: Set<String>,
-    ): CopyReport =
-        when {
-            copy != null && current == target && currentHash == copy.hash -> {
-                report
-            }
-
-            copy != null -> {
-                val id = requireNotNull(googleId)
-                tryOn(report) {
-                    if (current != null && current != target && current in writable) {
-                        api.delete(current, id, notifyGuests = false)
-                    }
-                    api.upsert(target, id, copy.body)
-                    links.save(key, target, copy.hash)
-                    report.copy(copied = report.copied + 1)
-                }
-            }
-
-            current != null -> {
-                tryOn(report) {
-                    links.remove(key, current, writable)
-                    report.copy(removed = report.removed + 1)
-                }
-            }
-
-            else -> {
-                report
-            }
-        }
 
     private suspend fun removeAll(writable: Set<String>): CopyReport {
         var report = CopyReport()
@@ -166,7 +148,7 @@ internal class GoogleCopier(
             .map { row -> row.id to row.calendar_id }
             .forEach { (id, calendar) ->
                 report =
-                    tryOn(report) {
+                    reconciler.tryOn(report) {
                         links.remove(id, calendar, writable)
                         report.copy(removed = report.removed + 1)
                     }
@@ -179,22 +161,11 @@ internal class GoogleCopier(
         return report
     }
 
-    /** Google refusing one event (400, 403) skips it for this pass; anything else stops the pass. */
-    private suspend fun tryOn(report: CopyReport, action: suspend () -> CopyReport): CopyReport =
-        try {
-            action()
-        } catch (error: CloudException.Server) {
-            if (error.status != HTTP_BAD_REQUEST && error.status != HTTP_FORBIDDEN) throw error
-            report.copy(refused = report.refused + 1)
-        }
-
     private fun routineCopyKey(id: String): String = ROUTINE_COPY_PREFIX + id
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
 
     private companion object {
         val WRITER_ROLES = setOf("owner", "writer")
-        const val HTTP_BAD_REQUEST = 400
-        const val HTTP_FORBIDDEN = 403
     }
 }

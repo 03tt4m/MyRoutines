@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.data
 
+import it.matteopinna.myroutines.core.calendar.GoogleEventColors
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventReference
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.SelectEventsBetween
@@ -33,7 +34,7 @@ internal class GoogleEventMapper(
             start = start,
             end = end,
             allDay = allDay,
-            color = calendar_color.toInt(),
+            color = GoogleEventColors.argbOf(color_id).takeIf { it != 0 } ?: calendar_color.toInt(),
             recurring = recurring_id != null,
             location = if (privacy == PRIVACY_FULL) location else "",
             editable =
@@ -64,6 +65,7 @@ internal class GoogleEventMapper(
                 notes = if (masked) "" else notes,
                 location = if (masked) "" else location,
                 recurrence = rule ?: Recurrence.NONE,
+                color = GoogleEventColors.argbOf(color_id),
             )
         return GoogleEvent(
             id = id,
