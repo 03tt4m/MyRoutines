@@ -6,6 +6,8 @@
 -- auto_next: when it ends, the next Pomodoro phase starts by itself. Both are copied from the preset at start.
 -- plan: "work,rest,rounds,step" in seconds, for INTERVALS and PROGRESSIVE sessions (ADR 0027); null otherwise.
 -- sound_profile: how the alerts sound (STANDARD, SOFT, STRONG, VIBRATION, SILENT), copied at start.
+-- ringer_device_id: the one device that sounds the alerts; empty means the device that started the timer.
+-- alerted_at: when an alert last sounded; writing it tells the other devices that the moment has passed.
 CREATE TABLE timer_session (
     id TEXT NOT NULL PRIMARY KEY,
     kind TEXT NOT NULL,
@@ -29,7 +31,9 @@ CREATE TABLE timer_session (
     auto_next INTEGER NOT NULL DEFAULT 0,
     notes TEXT NOT NULL DEFAULT '',
     plan TEXT,
-    sound_profile TEXT NOT NULL DEFAULT 'STANDARD'
+    sound_profile TEXT NOT NULL DEFAULT 'STANDARD',
+    ringer_device_id TEXT NOT NULL DEFAULT '',
+    alerted_at INTEGER
 );
 
 CREATE INDEX timer_session_state ON timer_session(state, deleted_at);
@@ -69,3 +73,9 @@ WHERE id = :id;
 -- Every session still open, newest first: more than one only after offline starts on two devices (ADR 0009).
 selectAllActive:
 SELECT * FROM timer_session WHERE state != 'ENDED' AND deleted_at IS NULL ORDER BY started_at DESC;
+
+setRinger:
+UPDATE timer_session SET ringer_device_id = :deviceId, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+markAlerted:
+UPDATE timer_session SET alerted_at = :alertedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

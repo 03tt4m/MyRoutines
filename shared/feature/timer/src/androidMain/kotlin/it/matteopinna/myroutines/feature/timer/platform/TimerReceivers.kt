@@ -46,6 +46,8 @@ class TimerAlarmReceiver : BroadcastReceiver() {
             // A Pomodoro past its target keeps running (overtime) and a plan has a next phase: redraw them.
             surface.show(active)
             // Last, so that a long sound never delays the next alarm.
+            // Writing it tells the other devices that this moment has passed, so their backup does not sound.
+            active?.let { timer.markAlerted(it.id, now) }
             if (playHere) koin.get<TimerAlertSound>().play(sound)
         }
     }

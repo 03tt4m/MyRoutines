@@ -7,7 +7,7 @@ import java.io.File
 
 fun desktopTimerModule(dataDirectory: File) =
     module {
-        single { DesktopTimerSurface(get(), get(), get(), get(), get()) }
+        single { DesktopTimerSurface(get(), get(), get(), get(), get(), get(), get()) }
         single<TimerSoundPlayer> { DesktopTimerSoundPlayer(dataDirectory) }
         single<AmbientPlayer> { DesktopAmbientPlayer() }
         single<TimerSurface> { get<DesktopTimerSurface>() }

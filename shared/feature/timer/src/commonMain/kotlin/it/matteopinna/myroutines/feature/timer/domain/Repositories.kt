@@ -42,6 +42,12 @@ interface TimerRepository {
 
     suspend fun updateNotes(id: String, notes: String): Outcome<Unit>
 
+    /** Makes this device the one that sounds the alerts of the session. */
+    suspend fun claimRinger(id: String): Outcome<Unit>
+
+    /** Records that an alert sounded at [at], so the other devices drop that moment. */
+    suspend fun markAlerted(id: String, at: Instant): Outcome<Unit>
+
     /** Throws the session away: nothing goes to the ledger. */
     suspend fun discard(id: String): Outcome<Unit>
 

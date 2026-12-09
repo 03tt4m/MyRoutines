@@ -194,4 +194,7 @@
     <string name="channel_alerts_app_still">Temporizador: sonido de la app, sin vibración</string>
     <string name="ambient_playing">Sonido ambiental</string>
     <string name="timer_other_device">Iniciado en otro dispositivo</string>
+    <string name="timer_rings_here">Suena este dispositivo</string>
+    <string name="timer_rings_elsewhere">Suena otro dispositivo</string>
+    <string name="timer_ring_here">Pasar a este dispositivo</string>
 </resources>

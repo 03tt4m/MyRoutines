@@ -28,6 +28,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A8 | Blocco 7b: mezzi di viaggio (auto, bici, a piedi, treno, aereo, nave) e attività vicine suggerite nella scheda spostamenti | [x] (#276) |
 | A9 | Blocco 8: modifica delle voci dell'Inbox, Appunti (nuova nota, rimetti in Inbox, trasforma in attività), ricerca su appunti e checklist (punti 21, 22, 40-42). Restano allegati su Drive e note con formattazione, suggerimenti di conversione migliori | [x] (#277) |
 | A10 | Blocco 9, parte 1: suono dei promemoria e del timer scelto nelle impostazioni di sistema, avviso di fine timer che si toglie da solo, indicazione del dispositivo che ha avviato il timer (punti 5, 92, 93). Restano audio ambientale, un solo dispositivo che suona (punto 20), reattività della sync | [x] (2026-12-09, Claude), in attesa del merge |
+| A11 | Blocco 9, parte 2: un solo dispositivo suona (`ringer_device_id`, "Passa a questo dispositivo", l'altro fa da riserva dopo 30 s), attesa della sincronizzazione dopo una modifica da 5 s a 1 s | [x] (2026-12-09, Claude) |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [ ] |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
@@ -74,6 +75,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 9 | B2: Google Tasks | 1 | [x] (2026-12-05, Claude, #207) |
 | 10 | B7: registro attività più ricco | 1 | [x] (2026-12-05, Claude, #208) |
 | 11 | B3 parte 2: Planner con IA | da pianificare | posticipato (Matteo, 2026-12-06) |
+| 13 | Audio ambientale con campioni CC0 aggiunti all'app | da pianificare | posticipato (Matteo, 2026-12-09); servono file audio nuovi |
 | 12 | Note in stile Notion (pagine con blocchi e collegamenti) | da pianificare | posticipato (Matteo, 2026-12-09), come l'IA nel Planner; serve prima un ADR |
 | - | R7: detekt | 1 | [x] (2026-12-05, Claude, #209) |
 

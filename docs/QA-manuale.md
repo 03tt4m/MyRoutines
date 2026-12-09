@@ -760,3 +760,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Android: Impostazioni > Promemoria e notifiche > Suono dei promemoria apre le impostazioni del canale; cambia il suono e controlla un promemoria. Lo stesso per il timer.
 - [ ] Android: fai scadere un timer senza toccare la notifica: sparisce da sola dopo circa un minuto.
 - [ ] Avvia un timer sul PC: sul telefono, nel Timer, compare "Avviato su un altro dispositivo" (e viceversa).
+
+## 64. Un solo dispositivo suona, sincronizzazione (2026-12-09)
+
+- [ ] Avvia un timer di 2 minuti sul telefono, poi apri il Timer sul PC: il PC dice "Suona questo dispositivo", il telefono "Suona un altro dispositivo". Alla fine suona solo il PC.
+- [ ] Avvia un timer sul PC, apri il Timer sul telefono e premi "Passa a questo dispositivo": suona solo il telefono.
+- [ ] Avvia un timer sul telefono, apri il Timer sul PC e chiudi l'app del PC prima della fine: il telefono suona con circa 30 secondi di ritardo.
+- [ ] Cambia il titolo di un'attività sul PC: sul telefono arriva dopo circa un secondo (con le regole del segnale immediato pubblicate).

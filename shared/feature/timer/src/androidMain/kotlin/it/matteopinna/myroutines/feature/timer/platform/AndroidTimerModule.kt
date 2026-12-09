@@ -6,7 +6,7 @@ import org.koin.dsl.module
 
 fun androidTimerModule(config: AndroidTimerConfig) =
     module {
-        single { AndroidTimerSurface(get(), config, get(), get(), get(), get(), get(), get()) }
+        single { AndroidTimerSurface(get(), config, get(), get(), get(), get(), get(), get(), get()) }
         single<TimerSoundPlayer> { AndroidTimerSoundPlayer(get()) }
         single<AmbientPlayer> { AndroidAmbientPlayer(get(), get()) }
         single { config }
