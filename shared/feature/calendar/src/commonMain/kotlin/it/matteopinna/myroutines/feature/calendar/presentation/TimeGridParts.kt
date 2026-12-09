@@ -33,29 +33,21 @@ private const val ALL_DAY_VISIBLE = 3
 @Composable
 internal fun DayHeader(day: LocalDate, today: LocalDate, single: Boolean, modifier: Modifier) {
     val isToday = day == today
-    Column(modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val colors = MaterialTheme.colorScheme
+    val label = if (single) day.longLabel(today) else "${day.dayOfWeek.shortName()} ${day.day}"
+    Box(
+        modifier
+            .background(if (isToday) colors.primaryContainer else colors.surfaceContainer)
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
         Text(
-            if (single) day.longLabel(today) else day.dayOfWeek.shortName(),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (isToday) colors.onPrimaryContainer else colors.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (!single) {
-            Box(
-                Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    day.day.toString(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (isToday) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
     }
 }
 

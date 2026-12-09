@@ -1,0 +1,1 @@
+- Calendario e Planner: la griglia oraria sta in una scheda con bordo sottile, l'intestazione dei giorni è su fondo tonale e il giorno di oggi è evidenziato in Menta chiaro, come nei mockup.
