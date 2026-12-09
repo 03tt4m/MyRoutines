@@ -1,14 +1,20 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -38,33 +44,64 @@ internal fun ListHeader(
                 TextButton(onClick = actions.onStartSelecting) { Text(stringResource(Res.string.action_select)) }
             }
         }
+        if (state != null) {
+            FilterPanel {
+                if (state.hasTasks) {
+                    SavedViewsRow(state.savedViews, state.activeSavedView, savedViewActions)
+                }
+                if (state.hasTasks) ViewRow(state.view, actions.onView)
+                FilterRow(state, actions.onFilter)
+                FitRow(state, actions.onFit)
+                ScheduleRow(state, actions.onSchedule)
+                if (state != null) {
+                    CustomFieldFilterRow(
+                        state.customFieldChoices,
+                        state.customFieldFilters,
+                        actions.onCustomFieldFilters,
+                    )
+                }
+                if (state.hasTasks) {
+                    DisplayRow(
+                        grouping = state.grouping,
+                        layout = state.layout,
+                        customFieldChoices = state.customFieldChoices,
+                        customFieldGroupingId = state.customFieldGroupingId,
+                        onGrouping = actions.onGrouping,
+                        onCustomFieldGrouping = actions.onCustomFieldGrouping,
+                        onLayout = actions.onLayout,
+                    )
+                }
+            }
+        }
         CaptureField(
             placeholder = stringResource(Res.string.tasks_new_placeholder),
             actionLabel = stringResource(Res.string.tasks_new),
             onSubmit = onAdd,
             modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax),
         )
-        if (state != null && state.hasTasks) {
-            SavedViewsRow(state.savedViews, state.activeSavedView, savedViewActions)
-        }
-        if (state != null && state.hasTasks) ViewRow(state.view, actions.onView)
-        if (state != null) FilterRow(state, actions.onFilter)
-        if (state != null) FitRow(state, actions.onFit)
-        if (state != null) ScheduleRow(state, actions.onSchedule)
-        if (state != null) {
-            CustomFieldFilterRow(state.customFieldChoices, state.customFieldFilters, actions.onCustomFieldFilters)
-        }
-        if (state != null && state.hasTasks) {
-            DisplayRow(
-                grouping = state.grouping,
-                layout = state.layout,
-                customFieldChoices = state.customFieldChoices,
-                customFieldGroupingId = state.customFieldGroupingId,
-                onGrouping = actions.onGrouping,
-                onCustomFieldGrouping = actions.onCustomFieldGrouping,
-                onLayout = actions.onLayout,
-            )
-        }
         Spacer(Modifier.height(AppTheme.spacing.cardGap))
+    }
+}
+
+/** Search and filters in one tonal card with a hairline border, as in the mockups. */
+@Composable
+private fun FilterPanel(content: @Composable () -> Unit) {
+    Surface(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .widthIn(
+                    max = LayoutWidths.contentMax,
+                ).padding(bottom = AppTheme.spacing.cardGap),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            Modifier.padding(AppTheme.spacing.cardGap),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        ) {
+            content()
+        }
     }
 }

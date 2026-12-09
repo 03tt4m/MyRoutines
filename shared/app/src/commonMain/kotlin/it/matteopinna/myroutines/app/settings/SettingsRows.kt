@@ -23,11 +23,11 @@ import it.matteopinna.myroutines.app.resources.settings_scope_device
 import it.matteopinna.myroutines.app.resources.settings_scope_shared
 import it.matteopinna.myroutines.core.storage.SettingScope
 import it.matteopinna.myroutines.designsystem.component.SectionCard
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+/** Page title of a settings section (Space Grotesk title) with where the choice applies as a quiet label. */
 @Composable
 internal fun SectionTitle(title: StringResource, scope: SettingScope) {
     val scopeLabel =
@@ -35,7 +35,14 @@ internal fun SectionTitle(title: StringResource, scope: SettingScope) {
             SettingScope.DEVICE -> stringResource(Res.string.settings_scope_device)
             SettingScope.SHARED -> stringResource(Res.string.settings_scope_shared)
         }
-    SectionHeader(text = stringResource(title) + " · " + scopeLabel)
+    Column(Modifier.padding(top = AppTheme.spacing.sectionGap)) {
+        Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
+        Text(
+            scopeLabel,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable

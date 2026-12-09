@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.app.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,13 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.settings_advanced_hint
 import it.matteopinna.myroutines.app.resources.settings_advanced_show
 import it.matteopinna.myroutines.app.resources.settings_clear_search
 import it.matteopinna.myroutines.app.resources.settings_no_results
 import it.matteopinna.myroutines.app.resources.settings_search
-import it.matteopinna.myroutines.designsystem.settings.SettingsHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.designsystem.settings.SettingsSection
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -73,26 +74,23 @@ internal fun SettingsSearchResults(
     }
 }
 
-/** One card per category and the switch for the advanced items, as siblings of the hub column. */
+/** One card per group and the switch for the advanced items, as siblings of the hub column. */
 @Composable
 internal fun SettingsCategories(
-    pages: List<SettingsPage>,
     entries: List<SettingsEntry>,
     showAdvanced: Boolean,
     onShowAdvanced: (Boolean) -> Unit,
-    onOpen: (SettingsSection) -> Unit,
-    selected: SettingsSection? = null,
+    onOpen: (SettingsGroup) -> Unit,
+    selected: SettingsGroup? = null,
 ) {
-    SettingsSection.entries.forEach { section ->
-        val hasVisible = entries.any { it.section == section && (showAdvanced || !it.advanced) }
+    SettingsGroup.entries.forEach { group ->
+        val hasVisible = entries.any { it.section in group.sections && (showAdvanced || !it.advanced) }
         if (hasVisible) {
-            var header: SettingsHeader? = null
-            for (page in pages) if (page.section == section) header = page.header() ?: header
             CategoryCard(
-                title = header?.title.orEmpty(),
-                description = header?.description.orEmpty(),
-                onClick = { onOpen(section) },
-                selected = section == selected,
+                title = stringResource(group.title),
+                description = stringResource(group.hint),
+                onClick = { onOpen(group) },
+                selected = group == selected,
             )
         }
     }
@@ -128,9 +126,10 @@ private fun CategoryCard(
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         color =
             if (selected) {
-                MaterialTheme.colorScheme.secondaryContainer
+                MaterialTheme.colorScheme.primaryContainer
             } else {
                 MaterialTheme.colorScheme.surfaceContainerLow
             },
@@ -141,7 +140,7 @@ private fun CategoryCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(
                     description,
                     style = MaterialTheme.typography.bodySmall,

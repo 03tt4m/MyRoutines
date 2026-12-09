@@ -374,4 +374,18 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="settings_today_view">Today view</string>
     <string name="today_view_timeline">Day schedule</string>
     <string name="today_view_blocks">Blocks</string>
+    <string name="hub_group_account">Account and services</string>
+    <string name="hub_group_account_hint">Google, calendars, tasks and sync</string>
+    <string name="hub_group_appearance">Appearance</string>
+    <string name="hub_group_appearance_hint">Theme, home screen and features</string>
+    <string name="hub_group_planning">Planning</string>
+    <string name="hub_group_planning_hint">Tasks, Planner, labels and templates</string>
+    <string name="hub_group_notifications">Notifications and sounds</string>
+    <string name="hub_group_notifications_hint">Reminders, sounds and permissions</string>
+    <string name="hub_group_security">Security and privacy</string>
+    <string name="hub_group_security_hint">Lock, shared data and services</string>
+    <string name="hub_group_data">Data</string>
+    <string name="hub_group_data_hint">Backup, trash and diagnostics</string>
+    <string name="hub_group_desktop">Desktop and about</string>
+    <string name="hub_group_desktop_hint">Windows, shortcuts and version</string>
 </resources>

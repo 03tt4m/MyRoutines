@@ -374,4 +374,18 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="settings_today_view">Vista de Hoy</string>
     <string name="today_view_timeline">Agenda del día</string>
     <string name="today_view_blocks">Bloques</string>
+    <string name="hub_group_account">Cuenta y servicios</string>
+    <string name="hub_group_account_hint">Google, calendarios, tareas y sincronización</string>
+    <string name="hub_group_appearance">Aspecto</string>
+    <string name="hub_group_appearance_hint">Tema, pantalla de inicio y funciones</string>
+    <string name="hub_group_planning">Planificación</string>
+    <string name="hub_group_planning_hint">Tareas, Planner, etiquetas y plantillas</string>
+    <string name="hub_group_notifications">Notificaciones y sonidos</string>
+    <string name="hub_group_notifications_hint">Recordatorios, sonidos y permisos</string>
+    <string name="hub_group_security">Seguridad y privacidad</string>
+    <string name="hub_group_security_hint">Bloqueo, datos compartidos y servicios</string>
+    <string name="hub_group_data">Datos</string>
+    <string name="hub_group_data_hint">Copia, papelera y diagnóstico</string>
+    <string name="hub_group_desktop">Escritorio e información</string>
+    <string name="hub_group_desktop_hint">Ventanas, atajos y versión</string>
 </resources>

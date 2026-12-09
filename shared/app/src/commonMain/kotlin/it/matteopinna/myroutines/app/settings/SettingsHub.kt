@@ -42,7 +42,7 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
     var query by rememberSaveable { mutableStateOf("") }
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
     var openName by rememberSaveable { mutableStateOf<String?>(null) }
-    val open = openName?.let { name -> SettingsSection.entries.firstOrNull { it.name == name } }
+    val open = openName?.let { name -> SettingsGroup.entries.firstOrNull { it.name == name } }
 
     val koin = getKoin()
     val modulePages = remember(koin) { koin.getAll<SettingsPage>() }
@@ -55,7 +55,7 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
         }
     val openSection: (SettingsSection) -> Unit = {
         query = ""
-        openName = it.name
+        openName = SettingsGroup.of(it).name
     }
     // System back leaves the search or the open category before leaving Settings.
     BackHandler(enabled = query.isNotBlank() || open != null) {
@@ -81,7 +81,7 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
 private fun TwoPaneHub(
     pages: List<SettingsPage>,
     entries: List<SettingsEntry>,
-    open: SettingsSection?,
+    open: SettingsGroup?,
     query: String,
     showAdvanced: Boolean,
     onQuery: (String) -> Unit,
@@ -90,14 +90,14 @@ private fun TwoPaneHub(
 ) {
     val spacing = AppTheme.spacing
     val searching = query.isNotBlank()
-    val shown = open ?: entries.firstOrNull { showAdvanced || !it.advanced }?.section
+    val shown = open ?: SettingsGroup.entries.firstOrNull()
     Row(horizontalArrangement = Arrangement.spacedBy(spacing.sectionGap)) {
         Column(
             modifier = Modifier.width(CATEGORIES_WIDTH),
             verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
         ) {
             SettingsSearchField(query, onQuery)
-            SettingsCategories(pages, entries, showAdvanced, onShowAdvanced, { onOpenName(it.name) }, shown)
+            SettingsCategories(entries, showAdvanced, onShowAdvanced, { onOpenName(it.name) }, shown)
         }
         Column(
             modifier = Modifier.weight(1f).widthIn(max = LayoutWidths.contentMax),
@@ -106,8 +106,9 @@ private fun TwoPaneHub(
             if (searching) {
                 SettingsSearchResults(pages, filterEntries(entries, query, showAdvanced))
             } else if (shown != null) {
-                val visibleIds = entries.filter { it.section == shown && (showAdvanced || !it.advanced) }.map { it.id }
-                SectionPages(pages.filter { it.section == shown }, visibleIds.toSet())
+                val visibleIds =
+                    entries.filter { it.section in shown.sections && (showAdvanced || !it.advanced) }.map { it.id }
+                SectionPages(pages.filter { it.section in shown.sections }, visibleIds.toSet())
             }
         }
     }
@@ -119,7 +120,7 @@ private val CATEGORIES_WIDTH = 300.dp
 private fun HubContent(
     pages: List<SettingsPage>,
     entries: List<SettingsEntry>,
-    open: SettingsSection?,
+    open: SettingsGroup?,
     query: String,
     showAdvanced: Boolean,
     onQuery: (String) -> Unit,
@@ -135,10 +136,10 @@ private fun HubContent(
         if (open != null && !searching) {
             BackButton(onBack = { onOpenName(null) })
             SectionPages(
-                pages = pages.filter { it.section == open },
+                pages = pages.filter { it.section in open.sections },
                 visibleIds =
                     entries
-                        .filter { it.section == open && (showAdvanced || !it.advanced) }
+                        .filter { it.section in open.sections && (showAdvanced || !it.advanced) }
                         .map { it.id }
                         .toSet(),
             )
@@ -152,7 +153,6 @@ private fun HubContent(
         } else {
             SuggestionsCard()
             SettingsCategories(
-                pages = pages,
                 entries = entries,
                 showAdvanced = showAdvanced,
                 onShowAdvanced = onShowAdvanced,

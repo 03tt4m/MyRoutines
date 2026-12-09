@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.WaitingTask
 import it.matteopinna.myroutines.feature.calendar.presentation.EventMover
+import it.matteopinna.myroutines.feature.calendar.presentation.EventResizer
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_done
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -59,6 +60,7 @@ class PlannerViewModel(
     private val queue = MessageQueue()
     val messages = queue.messages
     private val mover = EventMover(events, google, feed, source, zones, queue, viewModelScope)
+    private val resizer = EventResizer(events, google, queue, viewModelScope)
     private val day = MutableStateFlow(clock.today(zones.current()))
     private val excluded = MutableStateFlow<Set<String>>(emptySet())
     private val replanDismissed = MutableStateFlow(false)
@@ -127,6 +129,8 @@ class PlannerViewModel(
 
     /** Drag, keyboard or screen-reader move of a stored event or block (proposals are not stored yet). */
     fun moveItem(item: CalendarItem, days: Int, minutes: Int) = mover.move(item, days, minutes)
+
+    fun resizeItem(item: CalendarItem, minutes: Int) = resizer.resize(item, minutes)
 
     fun shiftDay(days: Int) {
         day.value = day.value.plus(days, DateTimeUnit.DAY)
