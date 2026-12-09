@@ -1,0 +1,463 @@
+<!DOCTYPE html><html lang="it"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Routine — Crea e Modifica (Windows Chiaro)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'label-blue': '#3B82F6',
+        'label-emerald': '#10B981',
+        'label-amber': '#F59E0B',
+        'label-coral': '#EF4444',
+        'label-pink': '#EC4899',
+        'label-cyan': '#06B6D4',
+        'label-teal': '#14B8A6',
+        'label-slate': '#64748B',
+        'light-primary': '#006C49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D2F7E5',
+        'light-on-primary-container': '#003824',
+        'light-background': '#F3F5F8',
+        'light-on-background': '#121417',
+        'light-surface': '#F3F5F8',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F8F9FB',
+        'light-surface-container-high': '#EDEFF3',
+        'light-surface-container-highest': '#E6E9EE',
+        'light-on-surface': '#121417',
+        'light-on-surface-variant': '#4A5260',
+        'light-outline': '#7A828E',
+        'light-outline-variant': '#D5D9DF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-positive': '#127A55',
+        'light-negative': '#B4441B',
+        'light-info': '#4F6B8F',
+        'light-warning': '#8A5E00',
+        'dark-primary': '#7BE0B0',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#16382B',
+        'dark-on-primary-container': '#7BE0B0',
+        'dark-background': '#000000',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#000000',
+        'dark-surface-container-low': '#171B22',
+        'dark-surface-container': '#1C222B',
+        'dark-surface-container-high': '#222832',
+        'dark-surface-container-highest': '#252C36',
+        'dark-on-surface': '#E8EAED',
+        'dark-on-surface-variant': '#9AA3AE',
+        'dark-outline': '#707B88',
+        'dark-outline-variant': '#2A313C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-positive': '#7BE0B0',
+        'dark-negative': '#FFAA6B',
+        'dark-info': '#9AB0CC',
+        'dark-warning': '#FFD36B',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barra contestuale superiore -->
+    <header class="sticky top-0 z-20 bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-5xl mx-auto px-gutter-lg lg:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="#routine" aria-label="Torna alle Routine" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Routine</span>
+          </a>
+
+          <div role="tablist" aria-label="Modalità editor" class="inline-flex items-center p-gutter-xs rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+            <button id="routine-tab-create" type="button" role="tab" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Nuova</span>
+            </button>
+            <button id="routine-tab-edit" type="button" role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Modifica</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Annulla</span>
+          </button>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" form="routine-editor-form" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Salva routine</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Corpo centrato a 2 colonne -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-gutter-lg lg:px-page-margin py-gutter-xl">
+      <form id="routine-editor-form" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Colonna sinistra (7 col): Identità, Pianificazione e Passi -->
+        <section aria-label="Dettagli della routine" class="lg:col-span-7 flex flex-col gap-gutter-xl min-w-0">
+
+          <!-- Blocco 1: Nome, Fascia e Pianificazione -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <label for="routine-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Nome della routine</label>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary" id="routine-mode-badge">Nuova routine</span>
+              </div>
+              <input id="routine-name" type="text" value="Routine del mattino" placeholder="Es. Routine del mattino, Studio serale..." class="w-full rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline px-gutter-md py-gutter-sm font-title text-title-lg text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            </div>
+
+            <!-- Fascia / Contesto -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Fascia o contesto</span>
+              <div id="routine-category-group" class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" data-cat="Mattina" aria-pressed="true" class="routine-cat-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">Mattina</button>
+                <button type="button" data-cat="Studio" aria-pressed="false" class="routine-cat-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Studio</button>
+                <button type="button" data-cat="Allenamento" aria-pressed="false" class="routine-cat-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Allenamento</button>
+                <button type="button" data-cat="Sera" aria-pressed="false" class="routine-cat-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Sera</button>
+                <button type="button" data-cat="Altro" aria-pressed="false" class="routine-cat-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Altro</button>
+              </div>
+            </div>
+
+            <!-- Frequenza, Giorni e Orario -->
+            <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="routine-freq" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Frequenza</label>
+                  <select id="routine-freq" class="w-full rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                    <option value="Ogni giorno" selected>Ogni giorno</option>
+                    <option value="Giorni feriali">Nei giorni feriali (lun–ven)</option>
+                    <option value="Giorni specifici">Giorni specifici</option>
+                    <option value="Su richiesta">Nessun giorno fisso</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="routine-time" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Orario previsto</label>
+                  <input id="routine-time" type="text" value="07:00" class="w-full rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-primary dark:text-dark-primary tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                </div>
+              </div>
+
+              <!-- Giorni della settimana -->
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" data-day="Lun" aria-pressed="true" class="routine-day-btn w-10 h-9 rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Lun</button>
+                <button type="button" data-day="Mar" aria-pressed="true" class="routine-day-btn w-10 h-9 rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Mar</button>
+                <button type="button" data-day="Mer" aria-pressed="true" class="routine-day-btn w-10 h-9 rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Mer</button>
+                <button type="button" data-day="Gio" aria-pressed="true" class="routine-day-btn w-10 h-9 rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Gio</button>
+                <button type="button" data-day="Ven" aria-pressed="true" class="routine-day-btn w-10 h-9 rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Ven</button>
+                <button type="button" data-day="Sab" aria-pressed="true" class="routine-day-btn w-10 h-9 rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Sab</button>
+                <button type="button" data-day="Dom" aria-pressed="true" class="routine-day-btn w-10 h-9 rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Dom</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Blocco 2: Costruttore passi della sequenza -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-0.5">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Passi della sequenza</h2>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Definisci l&#39;ordine, la durata e i passi facoltativi</span>
+              </div>
+              <span id="routine-steps-summary" data-design-text-token="label-md" class="font-label text-label-md text-light-primary dark:text-dark-primary tabular-nums">5 passi · 25 min</span>
+            </div>
+
+            <ul id="routine-steps-list" class="flex flex-col gap-gutter-xs"></ul>
+
+            <!-- Aggiungi nuovo passo -->
+            <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Aggiungi passo</span>
+              <div class="grid grid-cols-12 gap-gutter-xs items-center">
+                <input id="new-step-title" type="text" placeholder="Nome del passo..." aria-label="Nome del nuovo passo" class="col-span-6 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                <input id="new-step-mins" type="number" min="1" value="5" aria-label="Durata in minuti" class="col-span-2 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                <select id="new-step-req" aria-label="Obbligatorietà passo" class="col-span-2 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-xs py-gutter-sm font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                  <option value="true" selected>Obblig.</option>
+                  <option value="false">Facolt.</option>
+                </select>
+                <button id="add-step-btn" type="button" class="col-span-2 py-gutter-sm px-gutter-sm rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md inline-flex items-center justify-center gap-1">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+                  <span>Aggiungi</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Colonna destra (5 col): Anteprima, Varianti e Comportamento -->
+        <aside aria-label="Anteprima e opzioni" class="lg:col-span-5 flex flex-col gap-gutter-xl min-w-0">
+
+          <!-- Anteprima scheda routine -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Anteprima nell&#39;elenco</span>
+            <div class="rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-primary dark:border-dark-primary p-gutter-lg flex flex-col gap-gutter-xs">
+              <h3 id="routine-preview-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">Routine del mattino</h3>
+              <p id="routine-preview-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Mattina · Ogni giorno · 07:00 · 25 min</p>
+              <span id="routine-preview-steps" data-design-text-token="label-md" class="font-label text-label-md text-light-primary dark:text-dark-primary tabular-nums">5 passi pronti da eseguire</span>
+            </div>
+          </div>
+
+          <!-- Varianti di esecuzione -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Varianti</h2>
+              <button type="button" class="inline-flex items-center gap-0.5 text-light-primary dark:text-dark-primary hover:underline">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Nuova variante</span>
+              </button>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Standard (completa)</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">5 passi · 25 min</span>
+              </div>
+              <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Rapida (giorni pieni)</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3 passi · 10 min</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Esecuzione e promemoria -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Esecuzione e promemoria</h2>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Vista di avvio predefinita</span>
+              <div class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high">
+                <button type="button" class="py-gutter-xs px-gutter-md rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">Guidata</button>
+                <button type="button" class="py-gutter-xs px-gutter-md rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Lista</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <label for="routine-notif" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Promemoria</label>
+              <select id="routine-notif" class="rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                <option selected>All&#39;orario previsto (07:00)</option>
+                <option>10 minuti prima</option>
+                <option>Nessun promemoria</option>
+              </select>
+            </div>
+          </div>
+        </aside>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var steps = [
+        { title: 'Bicchiere d\'acqua e luce naturale', mins: 3, required: true },
+        { title: 'Revisione rapida agenda di oggi', mins: 2, required: true },
+        { title: 'Stretching e mobilità 10 minuti', mins: 10, required: true },
+        { title: 'Doccia fredda e colazione', mins: 10, required: true },
+        { title: 'Prepara scrivania e avvia Timer', mins: 5, required: false }
+      ];
+
+      var listEl = document.getElementById('routine-steps-list');
+      var summaryEl = document.getElementById('routine-steps-summary');
+      var nameInput = document.getElementById('routine-name');
+      var freqSelect = document.getElementById('routine-freq');
+      var timeInput = document.getElementById('routine-time');
+      var previewTitle = document.getElementById('routine-preview-title');
+      var previewMeta = document.getElementById('routine-preview-meta');
+      var previewSteps = document.getElementById('routine-preview-steps');
+      var currentCat = 'Mattina';
+
+      function totalMinutes() {
+        return steps.reduce(function (acc, s) { return acc + (s.required ? s.mins : 0); }, 0);
+      }
+
+      function syncPreview() {
+        var mins = totalMinutes();
+        var title = (nameInput && nameInput.value.trim()) || 'Nuova routine';
+        var freq = (freqSelect && freqSelect.value) || 'Ogni giorno';
+        var time = (timeInput && timeInput.value.trim()) || '07:00';
+        if (summaryEl) summaryEl.textContent = steps.length + ' passi · ' + mins + ' min';
+        if (previewTitle) previewTitle.textContent = title;
+        if (previewMeta) previewMeta.textContent = currentCat + ' · ' + freq + ' · ' + time + ' · ' + mins + ' min';
+        if (previewSteps) previewSteps.textContent = steps.length + ' passi pronti da eseguire';
+      }
+
+      function renderSteps() {
+        if (!listEl) return;
+        listEl.innerHTML = '';
+        steps.forEach(function (step, idx) {
+          var li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant';
+          li.innerHTML =
+            '<div class="flex items-center gap-gutter-sm min-w-0">' +
+              '<span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">drag_indicator</span>' +
+              '<span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">' + step.title + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-xs shrink-0">' +
+              '<span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs py-0.5 rounded-xs bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + step.mins + ' min</span>' +
+              '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + (step.required ? 'Obblig.' : 'Facolt.') + '</span>' +
+              '<button type="button" data-move="up" aria-label="Sposta su" class="w-7 h-7 inline-flex items-center justify-center rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-base" aria-hidden="true">arrow_upward</span></button>' +
+              '<button type="button" data-move="down" aria-label="Sposta giù" class="w-7 h-7 inline-flex items-center justify-center rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-base" aria-hidden="true">arrow_downward</span></button>' +
+              '<button type="button" data-remove="true" aria-label="Rimuovi passo" class="w-7 h-7 inline-flex items-center justify-center rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error"><span class="material-symbols-outlined text-base" aria-hidden="true">close</span></button>' +
+            '</div>';
+
+          var upBtn = li.querySelector('[data-move="up"]');
+          var downBtn = li.querySelector('[data-move="down"]');
+          var rmBtn = li.querySelector('[data-remove="true"]');
+          if (upBtn) upBtn.addEventListener('click', function () {
+            if (idx > 0) {
+              var tmp = steps[idx - 1]; steps[idx - 1] = steps[idx]; steps[idx] = tmp;
+              renderSteps();
+            }
+          });
+          if (downBtn) downBtn.addEventListener('click', function () {
+            if (idx < steps.length - 1) {
+              var tmp = steps[idx + 1]; steps[idx + 1] = steps[idx]; steps[idx] = tmp;
+              renderSteps();
+            }
+          });
+          if (rmBtn) rmBtn.addEventListener('click', function () {
+            steps.splice(idx, 1);
+            renderSteps();
+          });
+          listEl.appendChild(li);
+        });
+        syncPreview();
+      }
+
+      var addBtn = document.getElementById('add-step-btn');
+      var newTitle = document.getElementById('new-step-title');
+      var newMins = document.getElementById('new-step-mins');
+      var newReq = document.getElementById('new-step-req');
+      if (addBtn) {
+        addBtn.addEventListener('click', function () {
+          var t = (newTitle && newTitle.value.trim()) || 'Nuovo passo';
+          var m = Math.max(1, Number((newMins && newMins.value) || 5));
+          var r = !newReq || newReq.value === 'true';
+          steps.push({ title: t, mins: m, required: r });
+          if (newTitle) newTitle.value = '';
+          renderSteps();
+        });
+      }
+
+      var activeCatCls = ['bg-light-primary-container', 'dark:bg-dark-primary-container', 'text-light-on-primary-container', 'dark:text-dark-on-primary-container'];
+      var idleCatCls = ['border', 'border-light-outline-variant', 'dark:border-dark-outline-variant', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant'];
+      var catBtns = Array.prototype.slice.call(document.querySelectorAll('.routine-cat-btn'));
+      catBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentCat = btn.getAttribute('data-cat') || 'Mattina';
+          catBtns.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            activeCatCls.forEach(function (c) { b.classList.toggle(c, active); });
+            idleCatCls.forEach(function (c) { b.classList.toggle(c, !active); });
+          });
+          syncPreview();
+        });
+      });
+
+      var dayBtns = Array.prototype.slice.call(document.querySelectorAll('.routine-day-btn'));
+      var activeDayCls = ['bg-light-primary-container', 'dark:bg-dark-primary-container', 'text-light-on-primary-container', 'dark:text-dark-on-primary-container'];
+      var idleDayCls = ['bg-light-surface-container', 'dark:bg-dark-surface-container', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant'];
+      dayBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var next = btn.getAttribute('aria-pressed') !== 'true';
+          btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+          activeDayCls.forEach(function (c) { btn.classList.toggle(c, next); });
+          idleDayCls.forEach(function (c) { btn.classList.toggle(c, !next); });
+        });
+      });
+
+      if (nameInput) nameInput.addEventListener('input', syncPreview);
+      if (freqSelect) freqSelect.addEventListener('change', syncPreview);
+      if (timeInput) timeInput.addEventListener('input', syncPreview);
+
+      renderSteps();
+    })();
+  </script>
+
+
+</body></html>

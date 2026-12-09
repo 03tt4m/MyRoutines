@@ -8,8 +8,8 @@ import androidx.compose.ui.unit.dp
  * every screen switches at the same size: list and detail side by side from [wideFrom], one column below.
  */
 object LayoutWidths {
-    /** From this width a page shows two panes; below it, one column. */
-    val wideFrom: Dp = 1000.dp
+    /** From this width (a tablet or a window) a page shows two panes; below it, one column. */
+    val wideFrom: Dp = 840.dp
 
     /** The list pane of a list-and-detail page (the guide says up to 46% and at most 580 dp). */
     val listMax: Dp = 580.dp

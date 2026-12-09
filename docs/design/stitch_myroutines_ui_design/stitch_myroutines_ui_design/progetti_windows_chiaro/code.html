@@ -1,0 +1,971 @@
+<!DOCTYPE html><html lang="it"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progetti — MyRoutines (Windows Cruscotto Chiaro)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'label-blue': '#3B82F6',
+        'label-emerald': '#10B981',
+        'label-amber': '#F59E0B',
+        'label-coral': '#EF4444',
+        'label-pink': '#EC4899',
+        'label-cyan': '#06B6D4',
+        'label-teal': '#14B8A6',
+        'label-slate': '#64748B',
+        'light-primary': '#006C49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D2F7E5',
+        'light-on-primary-container': '#003824',
+        'light-background': '#F3F5F8',
+        'light-on-background': '#121417',
+        'light-surface': '#F3F5F8',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F8F9FB',
+        'light-surface-container-high': '#EDEFF3',
+        'light-surface-container-highest': '#E6E9EE',
+        'light-on-surface': '#121417',
+        'light-on-surface-variant': '#4A5260',
+        'light-outline': '#7A828E',
+        'light-outline-variant': '#D5D9DF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-positive': '#127A55',
+        'light-negative': '#B4441B',
+        'light-info': '#4F6B8F',
+        'light-warning': '#8A5E00',
+        'dark-primary': '#7BE0B0',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#16382B',
+        'dark-on-primary-container': '#7BE0B0',
+        'dark-background': '#000000',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#000000',
+        'dark-surface-container-low': '#171B22',
+        'dark-surface-container': '#1C222B',
+        'dark-surface-container-high': '#222832',
+        'dark-surface-container-highest': '#252C36',
+        'dark-on-surface': '#E8EAED',
+        'dark-on-surface-variant': '#9AA3AE',
+        'dark-outline': '#707B88',
+        'dark-outline-variant': '#2A313C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-positive': '#7BE0B0',
+        'dark-negative': '#FFAA6B',
+        'dark-info': '#9AB0CC',
+        'dark-warning': '#FFD36B',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barra laterale Windows (Cruscotto) -->
+    <aside class="w-full lg:w-60 shrink-0 min-h-0 lg:min-h-[1024px] bg-light-surface-container dark:bg-dark-surface-container border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-lg pt-gutter-xl pb-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">MyRoutines</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Annota</span>
+            </button>
+
+            <button type="button" class="w-full inline-flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="inline-flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">search</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Cerca</span>
+              </span>
+              <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ctrl+K</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigazione principale -->
+        <!-- COMPONENT: list-interactive -->
+        <nav aria-label="Menu principale" class="flex flex-col gap-gutter-md pb-gutter-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Principale</span>
+            <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col">
+              <li>
+                <a href="#oggi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">home</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Oggi</span>
+                </a>
+              </li>
+              <li>
+                <a href="#inbox" class="h-10 px-gutter-lg flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="flex items-center gap-gutter-md">
+                    <span class="material-symbols-outlined text-xl" aria-hidden="true">mail</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">Inbox</span>
+                  </span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">4</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Pianificazione</span>
+            <ul class="flex flex-col">
+              <li>
+                <a href="#planner" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">star</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Planner</span>
+                </a>
+              </li>
+              <li>
+                <a href="#settimana" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">edit</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Settimana</span>
+                </a>
+              </li>
+              <li>
+                <a href="#revisione" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">done_all</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Revisione</span>
+                </a>
+              </li>
+              <li>
+                <a href="#attivita" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Attività</span>
+                </a>
+              </li>
+              <li>
+                <a href="#progetti" aria-current="page" class="h-10 px-gutter-lg flex items-center gap-gutter-md bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">
+                  <span class="material-symbols-outlined text-xl text-light-primary dark:text-dark-primary" aria-hidden="true">format_list_bulleted</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Progetti</span>
+                </a>
+              </li>
+              <li>
+                <a href="#obiettivi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">track_changes</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Obiettivi</span>
+                </a>
+              </li>
+              <li>
+                <a href="#calendario" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">calendar_today</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Calendario</span>
+                </a>
+              </li>
+              <li>
+                <a href="#timer" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">play_arrow</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Timer</span>
+                </a>
+              </li>
+              <li>
+                <a href="#routine" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">autorenew</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Routine</span>
+                </a>
+              </li>
+              <li>
+                <a href="#statistiche" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">bar_chart</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Statistiche</span>
+                </a>
+              </li>
+              <li>
+                <a href="#checklist" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">checklist</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Checklist</span>
+                </a>
+              </li>
+              <li>
+                <a href="#luoghi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Luoghi</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Strumenti</span>
+            <ul class="flex flex-col">
+              <li>
+                <a href="#notifiche" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">notifications</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Notifiche</span>
+                </a>
+              </li>
+              <li>
+                <a href="#impostazioni" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">settings</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md">Impostazioni</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-positive dark:text-dark-positive hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Tutto sincronizzato</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area principale Cruscotto -->
+    <main class="flex-1 min-w-0 px-gutter-lg lg:px-page-margin pt-gutter-xl pb-24 flex flex-col gap-section">
+      <!-- Disposizione larga a 2 colonne: Elenco ad albero a sinistra (~45%), Dettaglio/Editor a destra -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Colonna sinistra: Elenco Progetti -->
+        <section aria-label="Elenco progetti" class="lg:col-span-5 flex flex-col gap-gutter-lg min-w-0">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface dark:text-dark-on-surface">Progetti</h1>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" class="px-gutter-sm py-gutter-sm rounded-sm text-light-primary dark:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Da modello</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-90">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Nuovo progetto</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Albero progetti aperti -->
+          <div class="flex flex-col gap-gutter-sm" id="proj-tree-list">
+            <!-- Progetto 1 (selezionato) -->
+            <button type="button" data-project-card data-project-id="tesi" aria-pressed="true" class="w-full text-left rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-primary dark:border-dark-primary p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-label-blue shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Tesi magistrale in Data Science</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Studio</span>
+                <span aria-hidden="true">·</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-label-blue shrink-0" aria-hidden="true"></span>
+                  <span>#tesi</span>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">6 di 11</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: 55%"></div>
+              </div>
+            </button>
+
+            <!-- Sottoprogetto rientrato di 20px (pl-5) -->
+            <div class="pl-5">
+              <button type="button" data-project-card data-project-id="capitolo3" aria-pressed="false" class="w-full text-left rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-transparent hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-label-cyan shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Capitolo 3 — Analisi empirica</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Studio</span>
+                  <span aria-hidden="true">·</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">2 di 5</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: 40%"></div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Progetto 2 (In pausa) -->
+            <button type="button" data-project-card data-project-id="trasloco" aria-pressed="false" class="w-full text-left rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-transparent hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-label-amber shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Trasloco appartamento Navigli</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-warning dark:text-dark-warning">In pausa</span>
+                <span aria-hidden="true">·</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Casa</span>
+                <span aria-hidden="true">·</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-label-amber shrink-0" aria-hidden="true"></span>
+                  <span>#casa</span>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">4 di 9</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: 44%"></div>
+              </div>
+            </button>
+
+            <!-- Progetto 3 -->
+            <button type="button" data-project-card data-project-id="portfolio" aria-pressed="false" class="w-full text-left rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-transparent hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-label-emerald shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Rilancio sito portfolio</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Lavoro</span>
+                <span aria-hidden="true">·</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-label-emerald shrink-0" aria-hidden="true"></span>
+                  <span>#lavoro</span>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">5 di 7</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: 71%"></div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Sezione Chiusi -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Chiusi</span>
+            <button type="button" data-project-card data-project-id="statistica" aria-pressed="false" class="w-full text-left rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-transparent hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high p-gutter-lg flex flex-col gap-gutter-xs opacity-80 hover:opacity-100 transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-label-slate shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Esame Statistica Avanzata</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Completato · 12 di 12</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Colonna destra: Dettaglio progetto (sola visualizzazione + interazione fasi/sottoattività) -->
+        <section aria-label="Dettaglio progetto" class="lg:col-span-7 flex flex-col gap-gutter-lg min-w-0">
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-xl flex flex-col gap-gutter-lg">
+            <!-- Barra azioni in alto -->
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span id="proj-status-badge" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Attivo</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span id="proj-cat-dot" class="w-2 h-2 rounded-full bg-label-blue" aria-hidden="true"></span>
+                  <span id="proj-cat-label" data-design-text-token="label-md" class="font-label text-label-md">Studio</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <a href="../progetti-editor-windows-chiaro/ProgettiEditorWindowsChiaro.html" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Modifica</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Nome e obiettivo (sola visualizzazione) -->
+            <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <h2 id="proj-title-display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Tesi magistrale in Data Science</h2>
+              <p id="proj-goal" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Consegnare la bozza completa al relatore entro il 20 dicembre.</p>
+            </div>
+
+            <!-- Barra chip sezioni -->
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Panoramica</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Fasi e attività</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Tappe</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Calendario</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Registro</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Documenti</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Analisi</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Storico</span>
+              </button>
+            </div>
+
+            <!-- Riepilogo metadati (sola visualizzazione) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md rounded-md bg-light-surface-container dark:bg-dark-surface-container p-gutter-md border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Priorità</span>
+                <span id="proj-priority-display" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Alta</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Orizzonte</span>
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span id="proj-start-date">15 ott 2026</span>
+                  <span aria-hidden="true"> → </span>
+                  <span id="proj-end-date" class="text-light-primary dark:text-dark-primary">20 dic 2026</span>
+                </span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tag</span>
+                <div id="proj-tags-display" class="flex flex-wrap items-center gap-gutter-xs">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-2 h-2 rounded-full bg-label-blue" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">#tesi</span>
+                  </span>
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-2 h-2 rounded-full bg-label-cyan" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">#università</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fasi e sottoattività del progetto (interattiva) -->
+            <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col gap-gutter-md border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Fasi e sottoattività</span>
+                  <span id="proj-phases-summary" data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3 fasi · 6 di 11 completate</span>
+                </div>
+              </div>
+
+              <div id="proj-phases-list" class="flex flex-col gap-gutter-md">
+                <!-- Fase 1 (Completata) -->
+                <div class="rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span class="material-symbols-outlined text-lg text-light-positive dark:text-dark-positive shrink-0" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">Fase 1 · Revisione bibliografica e dataset</span>
+                    </div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-positive dark:text-dark-positive tabular-nums shrink-0">3 di 3</span>
+                  </div>
+                  <ul class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant pl-6">
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" checked class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-through truncate">Raccolta 18 paper su modelli di serie storiche</span>
+                      </label>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">02:00</span>
+                    </li>
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" checked class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-through truncate">Pulizia dataset ISTAT e gestione valori mancanti</span>
+                      </label>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">01:30</span>
+                    </li>
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" checked class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-through truncate">Stesura indice e scaletta capitoli con relatore</span>
+                      </label>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">00:45</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- Fase 2 (In corso) -->
+                <div class="rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-primary dark:border-dark-primary p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span class="material-symbols-outlined text-lg text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">pending</span>
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">Fase 2 · Analisi empirica e modelli</span>
+                    </div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary tabular-nums shrink-0">3 di 5</span>
+                  </div>
+                  <ul class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant pl-6">
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" checked class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-through truncate">Addestramento modello baseline ARIMA</span>
+                      </label>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">02:00</span>
+                    </li>
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" checked class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-through truncate">Validazione incrociata su finestra mobile</span>
+                      </label>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">01:45</span>
+                    </li>
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" checked class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-through truncate">Esportazione tabelle metriche RMSE e MAE</span>
+                      </label>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">01:00</span>
+                    </li>
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">Consegna grafici sperimentali al relatore</span>
+                      </label>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary tabular-nums shrink-0">Domani · 01:30</span>
+                    </li>
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">Stesura sezione commento ai risultati</span>
+                      </label>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">02:00</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- Fase 3 (Da iniziare) -->
+                <div class="rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">Fase 3 · Revisione finale e impaginazione</span>
+                    </div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">0 di 3</span>
+                  </div>
+                  <ul class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant pl-6">
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">Controllo citazioni BibTeX e appendici</span>
+                      </label>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">01:00</span>
+                    </li>
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">Esportazione PDF/A e verifica margini stampa</span>
+                      </label>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">00:45</span>
+                    </li>
+                    <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                      <label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">Invio bozza definitiva al relatore</span>
+                      </label>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">20 dic · 00:30</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Riepilogo avanzamento e note (sola visualizzazione) -->
+            <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col gap-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Salute del progetto</span>
+                <span id="proj-health-summary" data-design-text-token="label-md" class="font-label text-label-md text-light-positive dark:text-dark-positive tabular-nums">6 di 11 attività · 14 h 30 min</span>
+              </div>
+              <p id="proj-health-next" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Prossima scadenza: Consegna grafici sperimentali (domani, 18:00).</p>
+            </div>
+
+            <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col gap-gutter-xs border border-light-outline-variant dark:border-dark-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Note</span>
+              <p id="proj-notes" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Verificare i grafici di regressione con il prof. Conti giovedì mattina. Mantenere il dataset pulito nella cartella condivisa.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var projects = {
+        tesi: {
+          title: 'Tesi magistrale in Data Science',
+          goal: 'Consegnare la bozza completa al relatore entro il 20 dicembre.',
+          status: 'Attivo',
+          priority: 'Alta',
+          start: '15 ott 2026',
+          end: '20 dic 2026',
+          category: 'Studio',
+          catDot: 'bg-label-blue',
+          health: '6 di 11 attività · 14 h 30 min',
+          next: 'Prossima scadenza: Consegna grafici sperimentali (domani, 18:00).',
+          notes: 'Verificare i grafici di regressione con il prof. Conti giovedì mattina. Mantenere il dataset pulito nella cartella condivisa.',
+          phases: [
+            {
+              name: 'Fase 1 · Revisione bibliografica e dataset',
+              tasks: [
+                { title: 'Raccolta 18 paper su modelli di serie storiche', meta: '02:00', done: true },
+                { title: 'Pulizia dataset ISTAT e gestione valori mancanti', meta: '01:30', done: true },
+                { title: 'Stesura indice e scaletta capitoli con relatore', meta: '00:45', done: true }
+              ]
+            },
+            {
+              name: 'Fase 2 · Analisi empirica e modelli',
+              active: true,
+              tasks: [
+                { title: 'Addestramento modello baseline ARIMA', meta: '02:00', done: true },
+                { title: 'Validazione incrociata su finestra mobile', meta: '01:45', done: true },
+                { title: 'Esportazione tabelle metriche RMSE e MAE', meta: '01:00', done: true },
+                { title: 'Consegna grafici sperimentali al relatore', meta: 'Domani · 01:30', done: false, highlight: true },
+                { title: 'Stesura sezione commento ai risultati', meta: '02:00', done: false }
+              ]
+            },
+            {
+              name: 'Fase 3 · Revisione finale e impaginazione',
+              tasks: [
+                { title: 'Controllo citazioni BibTeX e appendici', meta: '01:00', done: false },
+                { title: 'Esportazione PDF/A e verifica margini stampa', meta: '00:45', done: false },
+                { title: 'Invio bozza definitiva al relatore', meta: '20 dic · 00:30', done: false }
+              ]
+            }
+          ]
+        },
+        capitolo3: {
+          title: 'Capitolo 3 — Analisi empirica',
+          goal: 'Completare i test sui modelli predittivi e redigere le tabelle comparative.',
+          status: 'Attivo',
+          priority: 'Alta',
+          start: '01 nov 2026',
+          end: '14 dic 2026',
+          category: 'Studio',
+          catDot: 'bg-label-cyan',
+          health: '2 di 5 attività · 6 h 15 min',
+          next: 'Prossima scadenza: Notebook confronto modelli XGBoost (10 dic, 17:00).',
+          notes: 'Usare seed fisso 42 per garantire la riproducibilità dei grafici nel capitolo.',
+          phases: [
+            {
+              name: 'Fase 1 · Preparazione esperimenti',
+              tasks: [
+                { title: 'Split temporale train/validation/test', meta: '01:00', done: true },
+                { title: 'Normalizzazione feature macroeconomiche', meta: '00:45', done: true }
+              ]
+            },
+            {
+              name: 'Fase 2 · Valutazione e scrittura',
+              active: true,
+              tasks: [
+                { title: 'Notebook confronto modelli XGBoost', meta: '10 dic · 02:00', done: false, highlight: true },
+                { title: 'Generazione grafici residui ad alta risoluzione', meta: '01:00', done: false },
+                { title: 'Redazione paragrafo 3.4 sulla robustezza', meta: '01:30', done: false }
+              ]
+            }
+          ]
+        },
+        trasloco: {
+          title: 'Trasloco appartamento Navigli',
+          goal: 'Completare scatoloni, volture utenze e consegna chiavi entro metà gennaio.',
+          status: 'In pausa',
+          priority: 'Media',
+          start: '20 nov 2026',
+          end: '15 gen 2027',
+          category: 'Casa',
+          catDot: 'bg-label-amber',
+          health: '4 di 9 attività · 9 h 00 min',
+          next: 'In pausa fino alla conferma della data del rogito.',
+          notes: 'Preventivo ditta traslochi salvato nei documenti: confermare fascia mattutina.',
+          phases: [
+            {
+              name: 'Fase 1 · Selezione e imballaggio',
+              tasks: [
+                { title: 'Svuotare libreria studio ed etichettare scatole', meta: '02:30', done: true },
+                { title: 'Separare oggetti da donare o portare in cantina', meta: '01:30', done: true },
+                { title: 'Acquisto nastro telato e pluriball', meta: '00:30', done: true }
+              ]
+            },
+            {
+              name: 'Fase 2 · Utenze e logistica',
+              active: true,
+              tasks: [
+                { title: 'Richiesta preventivo ditta traslochi', meta: '00:45', done: true },
+                { title: 'Voltura luce, gas e fibra ottica', meta: '01:00', done: false, highlight: true },
+                { title: 'Prenotazione furgone per mobili grandi', meta: '00:45', done: false }
+              ]
+            },
+            {
+              name: 'Fase 3 · Consegna e sistemazione',
+              tasks: [
+                { title: 'Pulizia finale vecchio appartamento', meta: '02:00', done: false },
+                { title: 'Lettura contatori e riconsegna chiavi', meta: '00:30', done: false },
+                { title: 'Montaggio scrivania e postazione PC', meta: '01:30', done: false }
+              ]
+            }
+          ]
+        },
+        portfolio: {
+          title: 'Rilancio sito portfolio',
+          goal: 'Pubblicare la nuova versione con 4 casi studio aggiornati entro fine mese.',
+          status: 'Attivo',
+          priority: 'Media',
+          start: '01 dic 2026',
+          end: '31 dic 2026',
+          category: 'Lavoro',
+          catDot: 'bg-label-emerald',
+          health: '5 di 7 attività · 8 h 15 min',
+          next: 'Prossima scadenza: Impaginazione pagine e test mobile (22 dic).',
+          notes: 'Esportare tutte le schermate dei casi studio in formato WebP leggero.',
+          phases: [
+            {
+              name: 'Fase 1 · Contenuti e casi studio',
+              tasks: [
+                { title: 'Selezione dei 4 progetti principali', meta: '01:00', done: true },
+                { title: 'Scrittura testi e metriche di impatto', meta: '02:00', done: true },
+                { title: 'Ottimizzazione immagini e mockup', meta: '01:15', done: true }
+              ]
+            },
+            {
+              name: 'Fase 2 · Sviluppo e pubblicazione',
+              active: true,
+              tasks: [
+                { title: 'Layout homepage e griglia progetti', meta: '01:30', done: true },
+                { title: 'Pagina contatti e link diretti', meta: '00:45', done: true },
+                { title: 'Test responsive mobile e accessibilità', meta: '22 dic · 01:00', done: false, highlight: true },
+                { title: 'Deploy finale e verifica dominio', meta: '31 dic · 00:45', done: false }
+              ]
+            }
+          ]
+        },
+        statistica: {
+          title: 'Esame Statistica Avanzata',
+          goal: 'Superare scritto e orale con preparazione completa su inferenza e regressione.',
+          status: 'Completato',
+          priority: 'Alta',
+          start: '01 set 2026',
+          end: '28 nov 2026',
+          category: 'Studio',
+          catDot: 'bg-label-slate',
+          health: '12 di 12 attività · 24 h 00 min',
+          next: 'Progetto completato: tutte le fasi e sottoattività risultano chiuse.',
+          notes: 'Appunti e formulari archiviati per eventuale riferimento nella tesi.',
+          phases: [
+            {
+              name: 'Fase 1 · Teoria e dimostrazioni',
+              tasks: [
+                { title: 'Ripasso stimatori di massima verosimiglianza', meta: '03:00', done: true },
+                { title: 'Sintesi test di ipotesi non parametrici', meta: '02:00', done: true }
+              ]
+            },
+            {
+              name: 'Fase 2 · Esercitazioni e simulazioni',
+              tasks: [
+                { title: 'Svolgimento 6 temi d’esame degli anni passati', meta: '04:00', done: true },
+                { title: 'Simulazione prova orale con colleghi', meta: '01:30', done: true }
+              ]
+            }
+          ]
+        }
+      };
+
+      var cards = document.querySelectorAll('[data-project-card]');
+      var titleDisplay = document.getElementById('proj-title-display');
+      var goalDisplay = document.getElementById('proj-goal');
+      var statusBadge = document.getElementById('proj-status-badge');
+      var priorityDisplay = document.getElementById('proj-priority-display');
+      var startEl = document.getElementById('proj-start-date');
+      var endEl = document.getElementById('proj-end-date');
+      var catDot = document.getElementById('proj-cat-dot');
+      var catLabel = document.getElementById('proj-cat-label');
+      var phasesSummary = document.getElementById('proj-phases-summary');
+      var phasesList = document.getElementById('proj-phases-list');
+      var healthSummary = document.getElementById('proj-health-summary');
+      var healthNext = document.getElementById('proj-health-next');
+      var notesDisplay = document.getElementById('proj-notes');
+
+      function renderPhases(proj) {
+        if (!phasesList) return;
+        var totalTasks = 0;
+        var doneTasks = 0;
+        proj.phases.forEach(function (ph) {
+          ph.tasks.forEach(function (t) {
+            totalTasks += 1;
+            if (t.done) doneTasks += 1;
+          });
+        });
+        if (phasesSummary) {
+          phasesSummary.textContent = proj.phases.length + ' fasi · ' + doneTasks + ' di ' + totalTasks + ' completate';
+        }
+
+        phasesList.innerHTML = proj.phases.map(function (ph, pIdx) {
+          var phDone = ph.tasks.filter(function (t) { return t.done; }).length;
+          var phTotal = ph.tasks.length;
+          var isComplete = phDone === phTotal && phTotal > 0;
+          var iconName = isComplete ? 'check_circle' : (ph.active ? 'pending' : 'radio_button_unchecked');
+          var iconColor = isComplete
+            ? 'text-light-positive dark:text-dark-positive'
+            : (ph.active ? 'text-light-primary dark:text-dark-primary' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+          var borderClass = ph.active
+            ? 'border-light-primary dark:border-dark-primary'
+            : 'border-light-outline-variant dark:border-dark-outline-variant';
+
+          var itemsHtml = ph.tasks.map(function (t, tIdx) {
+            var textClass = t.done
+              ? 'text-light-on-surface-variant dark:text-dark-on-surface-variant line-through'
+              : 'text-light-on-surface dark:text-dark-on-surface';
+            var metaClass = t.highlight && !t.done
+              ? 'font-label text-label-sm text-light-primary dark:text-dark-primary'
+              : 'font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+            return (
+              '<li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">' +
+                '<label class="flex items-center gap-gutter-sm min-w-0 cursor-pointer">' +
+                  '<input type="checkbox" data-phase-idx="' + pIdx + '" data-task-idx="' + tIdx + '"' + (t.done ? ' checked' : '') + ' class="w-4 h-4 rounded-xs border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0">' +
+                  '<span data-design-text-token="body-sm" class="font-body text-body-sm ' + textClass + ' truncate">' + t.title + '</span>' +
+                '</label>' +
+                '<span class="' + metaClass + ' tabular-nums shrink-0">' + t.meta + '</span>' +
+              '</li>'
+            );
+          }).join('');
+
+          return (
+            '<div class="rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border ' + borderClass + ' p-gutter-md flex flex-col gap-gutter-sm">' +
+              '<div class="flex items-center justify-between gap-gutter-sm">' +
+                '<div class="flex items-center gap-gutter-sm min-w-0">' +
+                  '<span class="material-symbols-outlined text-lg ' + iconColor + ' shrink-0" aria-hidden="true">' + iconName + '</span>' +
+                  '<span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">' + ph.name + '</span>' +
+                '</div>' +
+                '<span data-design-text-token="label-sm" class="font-label text-label-sm ' + iconColor + ' tabular-nums shrink-0">' + phDone + ' di ' + phTotal + '</span>' +
+              '</div>' +
+              '<ul class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant pl-6">' +
+                itemsHtml +
+              '</ul>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      var currentProjectId = 'tesi';
+
+      function selectProject(id) {
+        var proj = projects[id];
+        if (!proj) return;
+        currentProjectId = id;
+
+        cards.forEach(function (c) {
+          var isMatch = c.getAttribute('data-project-id') === id;
+          c.setAttribute('aria-pressed', String(isMatch));
+          if (isMatch) {
+            c.classList.add('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'border-light-primary', 'dark:border-dark-primary');
+            c.classList.remove('bg-light-surface-container-low', 'dark:bg-dark-surface-container-low', 'border-transparent');
+          } else {
+            c.classList.remove('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'border-light-primary', 'dark:border-dark-primary');
+            c.classList.add('bg-light-surface-container-low', 'dark:bg-dark-surface-container-low', 'border-transparent');
+          }
+        });
+
+        if (titleDisplay) titleDisplay.textContent = proj.title;
+        if (goalDisplay) goalDisplay.textContent = proj.goal;
+        if (statusBadge) {
+          var badgeSpan = statusBadge.querySelector('span');
+          if (badgeSpan) badgeSpan.textContent = proj.status;
+        }
+        if (priorityDisplay) priorityDisplay.textContent = proj.priority;
+        if (startEl) startEl.textContent = proj.start;
+        if (endEl) endEl.textContent = proj.end;
+        if (catLabel) catLabel.textContent = proj.category;
+        if (catDot) catDot.className = 'w-2 h-2 rounded-full ' + proj.catDot;
+        if (healthSummary) healthSummary.textContent = proj.health;
+        if (healthNext) healthNext.textContent = proj.next;
+        if (notesDisplay) notesDisplay.textContent = proj.notes;
+
+        renderPhases(proj);
+      }
+
+      cards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          selectProject(card.getAttribute('data-project-id'));
+        });
+      });
+
+      if (phasesList) {
+        phasesList.addEventListener('change', function (e) {
+          var target = e.target;
+          if (target && target.matches('input[type="checkbox"][data-phase-idx]')) {
+            var pIdx = Number(target.getAttribute('data-phase-idx'));
+            var tIdx = Number(target.getAttribute('data-task-idx'));
+            var proj = projects[currentProjectId];
+            if (proj && proj.phases[pIdx] && proj.phases[pIdx].tasks[tIdx]) {
+              proj.phases[pIdx].tasks[tIdx].done = target.checked;
+              renderPhases(proj);
+            }
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -2,6 +2,8 @@
 
 Le regole grafiche di MyBudget 2.0, con i valori del codice. La prima parte è la grafica Windows "Cruscotto" (`desktopApp/.../ui/Tema.kt`). La seconda parte è Android (`ui/Tema.kt`, `androidApp/`). In fondo ci sono le regole comuni alle due app. I nomi dei ruoli sono quelli di Material 3, quindi le regole si possono riusare in Compose come in HTML/CSS.
 
+> **Aggiornamento del 2026-12-09 (ri-design dai mockup Stitch).** Lo stile è uno solo per Windows e Android: valgono i colori, i font e le superfici di "Cruscotto" (sezione Windows) su entrambe le piattaforme, con Menta come colore principale di serie e tutti gli otto colori disponibili ovunque. Font: Commissioner per testi e controlli, Space Grotesk per titoli e numeri grandi, Space Mono per scorciatoie e codici, cifre sempre tabellari. Resta diverso solo lo spazio (margini 28 dp su Windows e 16 dp su Android, tra schede 12 e 8). Temi: Chiaro, Scuro, con l'opzione AMOLED (sfondo nero puro, schede grigie). Android tablet: da 840 dp di larghezza le pagine passano a due pannelli come su Windows, con la barra in basso al posto di quella laterale. Dove la sezione Android sotto dice altro (grigi neutri, Roboto, niente menta), vale questo avviso. Il colore di sistema (Material You) resta da riportare nelle impostazioni.
+
 # Windows: "Cruscotto"
 
 ## Idea di fondo

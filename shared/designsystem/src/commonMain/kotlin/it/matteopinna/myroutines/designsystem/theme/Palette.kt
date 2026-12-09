@@ -49,36 +49,6 @@ internal object Palette {
             onSurface = Color(0xFF121417),
             onSurfaceVariant = Color(0xFF4A5260),
         )
-    val mobileDark =
-        Neutrals(
-            background = Color(0xFF1C1C1C),
-            surfaceLowest = Color(0xFF141414),
-            surfaceLow = Color(0xFF222222),
-            surface = Color(0xFF262626),
-            surfaceHigh = Color(0xFF2C2C2C),
-            surfaceHighest = Color(0xFF323232),
-            surfaceVariant = Color(0xFF2E2E2E),
-            selection = Color(0xFF2C2C2C),
-            outlineVariant = Color(0xFF464646),
-            outline = Color(0xFF8C8C8C),
-            onSurface = Color(0xFFE6E6E6),
-            onSurfaceVariant = Color(0xFFC4C4C4),
-        )
-    val mobileLight =
-        Neutrals(
-            background = Color(0xFFEDEDED),
-            surfaceLowest = Color(0xFFFFFFFF),
-            surfaceLow = Color(0xFFF5F5F5),
-            surface = Color(0xFFF1F1F1),
-            surfaceHigh = Color(0xFFEAEAEA),
-            surfaceHighest = Color(0xFFE4E4E4),
-            surfaceVariant = Color(0xFFE0E0E0),
-            selection = Color(0xFFEAEAEA),
-            outlineVariant = Color(0xFFC8C8C8),
-            outline = Color(0xFF7A7A7A),
-            onSurface = Color(0xFF1C1C1C),
-            onSurfaceVariant = Color(0xFF4A4A4A),
-        )
 
     /** Chart series colours, identical on both platforms: a category keeps its colour everywhere. */
     val chart =

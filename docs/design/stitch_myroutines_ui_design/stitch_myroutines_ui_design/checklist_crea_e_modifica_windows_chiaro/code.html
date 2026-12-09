@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="it"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checklist — Crea e Modifica (Windows Chiaro)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'label-blue': '#3B82F6',
+        'label-emerald': '#10B981',
+        'label-amber': '#F59E0B',
+        'label-coral': '#EF4444',
+        'label-pink': '#EC4899',
+        'label-cyan': '#06B6D4',
+        'label-teal': '#14B8A6',
+        'label-slate': '#64748B',
+        'light-primary': '#006C49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D2F7E5',
+        'light-on-primary-container': '#003824',
+        'light-background': '#F3F5F8',
+        'light-on-background': '#121417',
+        'light-surface': '#F3F5F8',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F8F9FB',
+        'light-surface-container-high': '#EDEFF3',
+        'light-surface-container-highest': '#E6E9EE',
+        'light-on-surface': '#121417',
+        'light-on-surface-variant': '#4A5260',
+        'light-outline': '#7A828E',
+        'light-outline-variant': '#D5D9DF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-positive': '#127A55',
+        'light-negative': '#B4441B',
+        'light-info': '#4F6B8F',
+        'light-warning': '#8A5E00',
+        'dark-primary': '#7BE0B0',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#16382B',
+        'dark-on-primary-container': '#7BE0B0',
+        'dark-background': '#000000',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#000000',
+        'dark-surface-container-low': '#171B22',
+        'dark-surface-container': '#1C222B',
+        'dark-surface-container-high': '#222832',
+        'dark-surface-container-highest': '#252C36',
+        'dark-on-surface': '#E8EAED',
+        'dark-on-surface-variant': '#9AA3AE',
+        'dark-outline': '#707B88',
+        'dark-outline-variant': '#2A313C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-positive': '#7BE0B0',
+        'dark-negative': '#FFAA6B',
+        'dark-info': '#9AB0CC',
+        'dark-warning': '#FFD36B',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barra contestuale superiore -->
+    <header class="sticky top-0 z-20 bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-5xl mx-auto px-gutter-lg lg:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="#checklist" aria-label="Torna alle Checklist" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Checklist</span>
+          </a>
+
+          <div role="tablist" aria-label="Modalità editor" class="inline-flex items-center p-gutter-xs rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+            <button id="cl-tab-create" type="button" role="tab" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Nuova</span>
+            </button>
+            <button id="cl-tab-edit" type="button" role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Modifica</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Annulla</span>
+          </button>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" form="checklist-editor-form" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Salva checklist</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Corpo centrato a 2 colonne -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-gutter-lg lg:px-page-margin py-gutter-xl">
+      <form id="checklist-editor-form" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Colonna sinistra (7 col): Identità e Voci -->
+        <section aria-label="Dettagli della checklist" class="lg:col-span-7 flex flex-col gap-gutter-xl min-w-0">
+
+          <!-- Blocco 1: Nome, Contesto e Note -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <label for="cl-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Nome della checklist</label>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary" id="cl-mode-badge">Nuova checklist</span>
+              </div>
+              <input id="cl-name" type="text" value="Controllo pre-consegna tesi" placeholder="Es. Controllo pre-consegna, Valigia..." class="w-full rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline px-gutter-md py-gutter-sm font-title text-title-lg text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            </div>
+
+            <!-- Categoria / Contesto -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Contesto</span>
+              <div id="cl-category-group" class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" data-cat="Studio" aria-pressed="true" class="cl-cat-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">Studio</button>
+                <button type="button" data-cat="Lavoro" aria-pressed="false" class="cl-cat-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Lavoro</button>
+                <button type="button" data-cat="Viaggi" aria-pressed="false" class="cl-cat-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Viaggi</button>
+                <button type="button" data-cat="Casa" aria-pressed="false" class="cl-cat-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Casa</button>
+                <button type="button" data-cat="Generale" aria-pressed="false" class="cl-cat-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">Generale</button>
+              </div>
+            </div>
+
+            <!-- Note opzionali -->
+            <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <label for="cl-notes" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Note (opzionale)</label>
+              <textarea id="cl-notes" rows="2" placeholder="Indicazioni utili da ricordare prima di completare la checklist..." class="w-full rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">Verifica finale prima del caricamento su portale ateneo.</textarea>
+            </div>
+          </div>
+
+          <!-- Blocco 2: Costruttore voci della checklist -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-0.5">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Voci della checklist</h2>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Aggiungi, riordina o rimuovi gli elementi</span>
+              </div>
+              <span id="cl-items-summary" data-design-text-token="label-md" class="font-label text-label-md text-light-primary dark:text-dark-primary tabular-nums">4 voci</span>
+            </div>
+
+            <ul id="cl-items-list" class="flex flex-col gap-gutter-xs"></ul>
+
+            <!-- Aggiungi nuova voce -->
+            <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Aggiungi voce</span>
+              <div class="flex items-center gap-gutter-xs">
+                <input id="new-cl-item" type="text" placeholder="Scrivi una nuova voce..." aria-label="Nuova voce checklist" class="flex-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                <button id="add-cl-item-btn" type="button" class="py-gutter-sm px-gutter-md rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md inline-flex items-center justify-center gap-1 shrink-0">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+                  <span>Aggiungi</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Colonna destra (5 col): Anteprima, Collegamenti e Opzioni -->
+        <aside aria-label="Anteprima e opzioni" class="lg:col-span-5 flex flex-col gap-gutter-xl min-w-0">
+
+          <!-- Anteprima scheda checklist -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Anteprima nell&#39;elenco</span>
+            <div class="rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-primary dark:border-dark-primary p-gutter-lg flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-xl text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">checklist</span>
+                  <h3 id="cl-preview-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Controllo pre-consegna tesi</h3>
+                </span>
+                <span id="cl-preview-count" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary tabular-nums shrink-0">0/4</span>
+              </div>
+              <p id="cl-preview-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Studio · 4 voci pronte</p>
+            </div>
+          </div>
+
+          <!-- Opzioni e collegamenti -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Opzioni checklist</h2>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="cl-link" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Collega a progetto o routine</label>
+              <select id="cl-link" class="w-full rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                <option selected>Progetto: Tesi magistrale</option>
+                <option>Routine: Routine del mattino</option>
+                <option>Routine: Studio profondo tesi</option>
+                <option>Nessun collegamento</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <label for="cl-reset" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ripristina spunte</label>
+              <select id="cl-reset" class="rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant pl-gutter-md pr-8 py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                <option selected>Solo manuale</option>
+                <option>Ogni giorno</option>
+                <option>Ogni settimana</option>
+              </select>
+            </div>
+
+            <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-light-error dark:text-dark-error hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Elimina checklist</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var items = [
+        'Verificare numerazione figure e tabelle',
+        'Controllare riferimenti bibliografici APA',
+        'Esportare PDF/A con font incorporati',
+        'Caricare bozza finale sul portale ateneo'
+      ];
+
+      var listEl = document.getElementById('cl-items-list');
+      var summaryEl = document.getElementById('cl-items-summary');
+      var nameInput = document.getElementById('cl-name');
+      var previewTitle = document.getElementById('cl-preview-title');
+      var previewCount = document.getElementById('cl-preview-count');
+      var previewMeta = document.getElementById('cl-preview-meta');
+      var currentCat = 'Studio';
+
+      function syncPreview() {
+        var title = (nameInput && nameInput.value.trim()) || 'Nuova checklist';
+        if (summaryEl) summaryEl.textContent = items.length + ' voci';
+        if (previewTitle) previewTitle.textContent = title;
+        if (previewCount) previewCount.textContent = '0/' + items.length;
+        if (previewMeta) previewMeta.textContent = currentCat + ' · ' + items.length + ' voci pronte';
+      }
+
+      function renderItems() {
+        if (!listEl) return;
+        listEl.innerHTML = '';
+        items.forEach(function (text, idx) {
+          var li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant';
+          li.innerHTML =
+            '<div class="flex items-center gap-gutter-sm min-w-0">' +
+              '<span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">drag_indicator</span>' +
+              '<span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">' + text + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-xs shrink-0">' +
+              '<button type="button" data-move="up" aria-label="Sposta su" class="w-7 h-7 inline-flex items-center justify-center rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-base" aria-hidden="true">arrow_upward</span></button>' +
+              '<button type="button" data-move="down" aria-label="Sposta giù" class="w-7 h-7 inline-flex items-center justify-center rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-base" aria-hidden="true">arrow_downward</span></button>' +
+              '<button type="button" data-remove="true" aria-label="Rimuovi voce" class="w-7 h-7 inline-flex items-center justify-center rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error"><span class="material-symbols-outlined text-base" aria-hidden="true">close</span></button>' +
+            '</div>';
+
+          var upBtn = li.querySelector('[data-move="up"]');
+          var downBtn = li.querySelector('[data-move="down"]');
+          var rmBtn = li.querySelector('[data-remove="true"]');
+          if (upBtn) upBtn.addEventListener('click', function () {
+            if (idx > 0) {
+              var tmp = items[idx - 1]; items[idx - 1] = items[idx]; items[idx] = tmp;
+              renderItems();
+            }
+          });
+          if (downBtn) downBtn.addEventListener('click', function () {
+            if (idx < items.length - 1) {
+              var tmp = items[idx + 1]; items[idx + 1] = items[idx]; items[idx] = tmp;
+              renderItems();
+            }
+          });
+          if (rmBtn) rmBtn.addEventListener('click', function () {
+            items.splice(idx, 1);
+            renderItems();
+          });
+          listEl.appendChild(li);
+        });
+        syncPreview();
+      }
+
+      var addBtn = document.getElementById('add-cl-item-btn');
+      var newInput = document.getElementById('new-cl-item');
+      if (addBtn) {
+        addBtn.addEventListener('click', function () {
+          var val = (newInput && newInput.value.trim()) || 'Nuova voce';
+          items.push(val);
+          if (newInput) newInput.value = '';
+          renderItems();
+        });
+      }
+
+      var activeCatCls = ['bg-light-primary-container', 'dark:bg-dark-primary-container', 'text-light-on-primary-container', 'dark:text-dark-on-primary-container'];
+      var idleCatCls = ['border', 'border-light-outline-variant', 'dark:border-dark-outline-variant', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant'];
+      var catBtns = Array.prototype.slice.call(document.querySelectorAll('.cl-cat-btn'));
+      catBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentCat = btn.getAttribute('data-cat') || 'Studio';
+          catBtns.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            activeCatCls.forEach(function (c) { b.classList.toggle(c, active); });
+            idleCatCls.forEach(function (c) { b.classList.toggle(c, !active); });
+          });
+          syncPreview();
+        });
+      });
+
+      if (nameInput) nameInput.addEventListener('input', syncPreview);
+
+      renderItems();
+    })();
+  </script>
+
+
+</body></html>

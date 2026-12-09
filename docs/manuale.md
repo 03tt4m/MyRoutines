@@ -627,7 +627,7 @@ Le categorie, nell'ordine in cui compaiono:
    - Tema: Sistema, Chiaro, Scuro, Programmato. Con Programmato il tema è chiaro tra due orari (predefiniti dalle 7 alle 20) e scuro nel resto del giorno; scegli gli orari con "Chiaro dalle" e "Chiaro fino alle". Il tema cambia da solo quando arriva l'orario, anche con l'app aperta. Per chi usa Sistema non cambia nulla.
    - Nero pieno (AMOLED): solo lo sfondo diventa nero, le schede restano grigie.
    - Densità: Compatta, Standard, Comoda. Cambia lo spazio tra righe, pulsanti e schede in tutte le pagine.
-   - Colore principale: il colore di pulsanti, voce attiva del menu e grafici. Su Windows Menta (predefinito), Blu, Verde, Rosso, Marrone, Ambra, Petrolio, Ardesia; su Android gli stessi senza Menta, con Blu predefinito. I colori con un significato (ritardo, avviso, errore) non cambiano. Ripristina lo riporta al predefinito.
+   - Colore principale: il colore di pulsanti, voce attiva del menu e grafici. Menta (predefinito), Blu, Verde, Rosso, Marrone, Ambra, Petrolio, Ardesia, uguali su Windows e Android. I colori con un significato (ritardo, avviso, errore) non cambiano. Ripristina lo riporta al predefinito.
    - Riduci movimento: le liste non scorrono più per mettersi a posto, le righe saltano direttamente al loro posto.
 4. Home (uguale su tutti i dispositivi)
    - Pagina iniziale: Oggi o Planner.

@@ -1,0 +1,702 @@
+<!DOCTYPE html><html lang="it" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario — MyRoutines (Windows Scuro AMOLED)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'label-blue': '#3B82F6',
+        'label-emerald': '#10B981',
+        'label-amber': '#F59E0B',
+        'label-coral': '#EF4444',
+        'label-pink': '#EC4899',
+        'label-cyan': '#06B6D4',
+        'label-teal': '#14B8A6',
+        'label-slate': '#64748B',
+        'light-primary': '#006C49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D2F7E5',
+        'light-on-primary-container': '#003824',
+        'light-background': '#F3F5F8',
+        'light-on-background': '#121417',
+        'light-surface': '#F3F5F8',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F8F9FB',
+        'light-surface-container-high': '#EDEFF3',
+        'light-surface-container-highest': '#E6E9EE',
+        'light-on-surface': '#121417',
+        'light-on-surface-variant': '#4A5260',
+        'light-outline': '#7A828E',
+        'light-outline-variant': '#D5D9DF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-positive': '#127A55',
+        'light-negative': '#B4441B',
+        'light-info': '#4F6B8F',
+        'light-warning': '#8A5E00',
+        'dark-primary': '#7BE0B0',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#16382B',
+        'dark-on-primary-container': '#7BE0B0',
+        'dark-background': '#000000',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#000000',
+        'dark-surface-container-low': '#171B22',
+        'dark-surface-container': '#1C222B',
+        'dark-surface-container-high': '#222832',
+        'dark-surface-container-highest': '#252C36',
+        'dark-on-surface': '#E8EAED',
+        'dark-on-surface-variant': '#9AA3AE',
+        'dark-outline': '#707B88',
+        'dark-outline-variant': '#2A313C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-positive': '#7BE0B0',
+        'dark-negative': '#FFAA6B',
+        'dark-info': '#9AB0CC',
+        'dark-warning': '#FFD36B',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined,.material-symbols-rounded,.material-symbols-sharp,.material-icons{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;}</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-full lg:w-60 shrink-0 min-h-0 lg:min-h-[1024px] bg-light-surface-container dark:bg-dark-surface-container border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-lg pt-gutter-xl pb-gutter-md flex flex-col gap-gutter-md">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">MyRoutines</span>
+          <div class="flex flex-col gap-gutter-sm">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Annota</span>
+            </button>
+            <button type="button" class="w-full inline-flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-lg" aria-hidden="true">search</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Cerca</span></span>
+              <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ctrl+K</kbd>
+            </button>
+          </div>
+        </div>
+        <nav aria-label="Menu principale" class="flex flex-col gap-gutter-md pb-gutter-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Principale</span>
+            <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col">
+              <li><a href="#oggi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">home</span><span data-design-text-token="body-md" class="font-body text-body-md">Oggi</span></a></li>
+              <li><a href="#inbox" class="h-10 px-gutter-lg flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="flex items-center gap-gutter-md"><span class="material-symbols-outlined text-xl" aria-hidden="true">mail</span><span data-design-text-token="body-md" class="font-body text-body-md">Inbox</span></span><span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">4</span></a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Pianificazione</span>
+            <ul class="flex flex-col">
+              <li><a href="#planner" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">star</span><span data-design-text-token="body-md" class="font-body text-body-md">Planner</span></a></li>
+              <li><a href="#settimana" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">edit</span><span data-design-text-token="body-md" class="font-body text-body-md">Settimana</span></a></li>
+              <li><a href="#revisione" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">done_all</span><span data-design-text-token="body-md" class="font-body text-body-md">Revisione</span></a></li>
+              <li><a href="#attivita" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">check_circle</span><span data-design-text-token="body-md" class="font-body text-body-md">Attività</span></a></li>
+              <li><a href="#progetti" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">format_list_bulleted</span><span data-design-text-token="body-md" class="font-body text-body-md">Progetti</span></a></li>
+              <li><a href="#obiettivi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">track_changes</span><span data-design-text-token="body-md" class="font-body text-body-md">Obiettivi</span></a></li>
+              <li><a href="#calendario" aria-current="page" class="h-10 px-gutter-lg flex items-center gap-gutter-md bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface"><span class="material-symbols-outlined text-xl text-light-primary dark:text-dark-primary" aria-hidden="true">calendar_today</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Calendario</span></a></li>
+              <li><a href="#timer" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">play_arrow</span><span data-design-text-token="body-md" class="font-body text-body-md">Timer</span></a></li>
+              <li><a href="#routine" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">autorenew</span><span data-design-text-token="body-md" class="font-body text-body-md">Routine</span></a></li>
+              <li><a href="#statistiche" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">bar_chart</span><span data-design-text-token="body-md" class="font-body text-body-md">Statistiche</span></a></li>
+              <li><a href="#checklist" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">checklist</span><span data-design-text-token="body-md" class="font-body text-body-md">Checklist</span></a></li>
+              <li><a href="#luoghi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">location_on</span><span data-design-text-token="body-md" class="font-body text-body-md">Luoghi</span></a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Strumenti</span>
+            <ul class="flex flex-col">
+              <li><a href="#notifiche" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">notifications</span><span data-design-text-token="body-md" class="font-body text-body-md">Notifiche</span></a></li>
+              <li><a href="#impostazioni" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">settings</span><span data-design-text-token="body-md" class="font-body text-body-md">Impostazioni</span></a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="p-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-positive dark:text-dark-positive">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Tutto sincronizzato</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area principale Calendario -->
+    <main class="flex-1 min-w-0 px-gutter-lg lg:px-page-margin pt-gutter-xl pb-24 flex flex-col gap-gutter-lg">
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-lg">
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface dark:text-dark-on-surface">Calendario</h1>
+          <div class="flex items-center gap-gutter-xs p-gutter-xs rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Giorno</span></button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">3 giorni</span></button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"><span data-design-text-token="label-sm" class="font-label text-label-sm">Settimana</span></button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Mese</span></button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Agenda</span></button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="label-md" class="font-label text-label-md">Oggi</span></button>
+            <button type="button" aria-label="Periodo precedente" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span></button>
+            <button type="button" aria-label="Periodo successivo" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span></button>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">30 nov – 6 dic 2026</span>
+          </div>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Nuovo</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Griglia settimanale stile Google Calendar a sinistra + Editor evento a destra -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <section aria-label="Griglia settimana" class="lg:col-span-8 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-x-auto">
+          <div class="min-w-[640px]">
+            <!-- Intestazione giorni -->
+            <div class="grid grid-cols-[88px_repeat(7,minmax(0,1fr))] border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container tabular-nums">
+              <div class="px-gutter-xs py-gutter-sm flex items-end justify-end">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">GMT+1</span>
+              </div>
+              <div class="py-gutter-sm text-center border-l border-light-outline-variant dark:border-dark-outline-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Lun 30</span></div>
+              <div class="py-gutter-sm text-center border-l border-light-outline-variant dark:border-dark-outline-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Mar 1</span></div>
+              <div class="py-gutter-sm text-center border-l border-light-outline-variant dark:border-dark-outline-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Mer 2</span></div>
+              <div class="py-gutter-sm text-center border-l border-light-outline-variant dark:border-dark-outline-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Gio 3</span></div>
+              <div class="py-gutter-sm text-center border-l border-light-outline-variant dark:border-dark-outline-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Ven 4</span></div>
+              <div class="py-gutter-sm text-center border-l border-light-outline-variant dark:border-dark-outline-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Sab 5</span></div>
+              <div class="py-gutter-sm text-center border-l border-light-outline-variant dark:border-dark-outline-variant bg-light-primary-container dark:bg-dark-primary-container"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-container dark:text-dark-on-primary-container block">Dom 6</span></div>
+            </div>
+
+            <!-- Riga Tutto il giorno (eventi e attività) -->
+            <div class="grid grid-cols-[88px_repeat(7,minmax(0,1fr))] border-b border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low">
+              <div class="px-gutter-xs py-gutter-sm flex items-center justify-end">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Tutto il giorno</span>
+              </div>
+              <div id="cal-allday-row" class="col-span-7 grid grid-cols-7 divide-x divide-light-outline-variant dark:divide-dark-outline-variant"></div>
+            </div>
+
+            <!-- Griglia 24 ore (00:00 - 23:00) -->
+            <div id="cal-time-grid" class="relative grid grid-cols-[88px_repeat(7,minmax(0,1fr))] tabular-nums">
+              <!-- Colonna orari -->
+              <div id="cal-hours-col" class="flex flex-col"></div>
+              <!-- 7 colonne giorno -->
+              <div id="cal-days-cols" class="col-span-7 grid grid-cols-7 divide-x divide-light-outline-variant dark:divide-dark-outline-variant relative"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Editor creazione / modifica elemento a destra -->
+        <section aria-label="Editor evento" class="lg:col-span-4 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs min-w-0">
+              <button type="button" aria-label="Chiudi" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span></button>
+              <span id="cal-editor-badge" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary truncate">Nuovo elemento</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="Elimina" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-lg" aria-hidden="true">delete</span></button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"><span data-design-text-token="label-lg" class="font-label text-label-lg">Salva</span></button>
+            </div>
+          </div>
+
+          <input id="cal-editor-title" type="text" value="Blocco scrittura tesi" placeholder="Aggiungi titolo..." aria-label="Titolo evento" class="w-full rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline px-gutter-md py-gutter-sm font-title text-title-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+
+          <!-- Tipo elemento: Evento, Attività, Tempo riservato, Spostamento -->
+          <div id="cal-kind-group" class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+            <button type="button" data-kind="evento" id="cal-kind-evento" aria-pressed="false" class="cal-kind-btn py-gutter-xs px-gutter-sm rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Evento</span></button>
+            <button type="button" data-kind="attività" id="cal-kind-attivita" aria-pressed="true" class="cal-kind-btn py-gutter-xs px-gutter-sm rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"><span data-design-text-token="label-sm" class="font-label text-label-sm">Attività</span></button>
+            <button type="button" data-kind="tempo-riservato" id="cal-kind-riservato" aria-pressed="false" class="cal-kind-btn py-gutter-xs px-gutter-sm rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Tempo riservato</span></button>
+            <button type="button" data-kind="spostamento" id="cal-kind-spostamento" aria-pressed="false" class="cal-kind-btn py-gutter-xs px-gutter-sm rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Spostamento</span></button>
+          </div>
+
+          <!-- Spunte contestuali: Tutto il giorno (Evento/Attività) + Attività rapida (solo Attività) -->
+          <div id="cal-flags-row" class="flex flex-wrap items-center gap-gutter-md">
+            <label id="cal-allday-wrap" class="inline-flex items-center gap-gutter-xs cursor-pointer">
+              <input id="cal-allday-check" type="checkbox" class="rounded-xs border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-primary dark:text-dark-primary focus:ring-0">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Tutto il giorno</span>
+            </label>
+            <label id="cal-quick-wrap" class="inline-flex items-center gap-gutter-xs cursor-pointer">
+              <input id="cal-quick-check" type="checkbox" class="rounded-xs border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-primary dark:text-dark-primary focus:ring-0">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Attività rapida</span>
+            </label>
+          </div>
+
+          <!-- Date e orari -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm tabular-nums">
+            <div class="grid grid-cols-12 gap-gutter-xs items-center">
+              <span data-design-text-token="label-sm" class="col-span-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Inizio</span>
+              <input id="cal-start-date" type="text" value="06 dic 2026" aria-label="Data di inizio" class="col-span-5 rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+              <input id="cal-start-time" type="text" value="16:00" aria-label="Orario di inizio" class="col-span-4 rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-primary dark:text-dark-primary focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            </div>
+
+            <div id="cal-end-row" class="grid grid-cols-12 gap-gutter-xs items-center">
+              <span data-design-text-token="label-sm" class="col-span-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Fine</span>
+              <input id="cal-end-date" type="text" value="06 dic 2026" aria-label="Data di fine" class="col-span-5 rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+              <input id="cal-end-time" type="text" value="17:30" aria-label="Orario di fine" class="col-span-4 rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-primary dark:text-dark-primary focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            </div>
+
+            <!-- Ripetizione identica a Google Calendar -->
+            <div class="pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">repeat</span>
+              <select id="cal-repeat-select" aria-label="Ripetizione" class="w-full rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                <option value="none">Non si ripete</option>
+                <option value="daily">Ogni giorno</option>
+                <option value="weekly" selected>Ogni settimana di domenica</option>
+                <option value="monthly">Ogni mese (1ª domenica)</option>
+                <option value="yearly">Ogni anno il 6 dic</option>
+                <option value="weekdays">Tutti i giorni feriali (lun–ven)</option>
+                <option value="custom">Personalizza...</option>
+              </select>
+            </div>
+
+            <!-- Riga personalizza ripetizione -->
+            <div id="cal-repeat-custom" class="hidden rounded-xs bg-light-surface-container dark:bg-dark-surface-container p-gutter-sm flex flex-wrap items-center gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ogni</span>
+              <input type="number" min="1" value="1" aria-label="Intervallo ripetizione" class="w-14 rounded-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-xs py-0.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">
+              <select aria-label="Unità ripetizione" class="rounded-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-xs py-0.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                <option>settimane</option>
+                <option>giorni</option>
+                <option>mesi</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Luogo, Progetto e Tag -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">location_on</span>
+              <select id="cal-place-select" aria-label="Luogo" class="w-full rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                <option value>Nessun luogo</option>
+                <option value="Casa" selected>Casa</option>
+                <option value="Aula B2">Università — Aula B2</option>
+                <option value="Biblioteca">Biblioteca</option>
+                <option value="Parco Sempione">Parco Sempione</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">folder</span>
+              <select id="cal-project-select" aria-label="Progetto" class="w-full rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                <option value>Nessun progetto</option>
+                <option value="tesi" selected>Tesi magistrale in Data Science</option>
+                <option value="statistica">Esame Statistica Avanzata</option>
+                <option value="trasloco">Trasloco appartamento Navigli</option>
+                <option value="routine">Routine e visite annuali</option>
+              </select>
+            </div>
+
+            <div class="flex items-start gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">sell</span>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-xs bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">
+                  <span class="w-2 h-2 rounded-full bg-label-blue" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">#tesi</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-xs bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">
+                  <span class="w-2 h-2 rounded-full bg-label-emerald" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">#focus</span>
+                </span>
+                <button type="button" class="inline-flex items-center gap-0.5 px-gutter-sm py-0.5 rounded-xs border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary">
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Tag</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifiche, Partecipazione e Note -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+            <!-- Gestore notifiche -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">notifications</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Notifiche</span>
+                </span>
+                <button id="cal-add-notif" type="button" class="inline-flex items-center gap-0.5 text-light-primary dark:text-dark-primary">
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Aggiungi</span>
+                </button>
+              </div>
+              <div id="cal-notif-list" class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container px-gutter-sm py-1">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">15 minuti prima</span>
+                  <button type="button" aria-label="Rimuovi notifica" class="text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-sm" aria-hidden="true">close</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Partecipazione (mia risposta) -->
+            <div class="pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">how_to_reg</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Partecipazione</span>
+                </span>
+                <div id="cal-rsvp-group" class="inline-flex items-center gap-1" role="group" aria-label="La mia partecipazione">
+                  <button type="button" data-rsvp="si" aria-pressed="true" class="cal-rsvp-btn px-gutter-sm py-0.5 rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Sì</button>
+                  <button type="button" data-rsvp="forse" aria-pressed="false" class="cal-rsvp-btn px-gutter-sm py-0.5 rounded-xs bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Forse</button>
+                  <button type="button" data-rsvp="no" aria-pressed="false" class="cal-rsvp-btn px-gutter-sm py-0.5 rounded-xs bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">No</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Disponibilità</span>
+                <select aria-label="Disponibilità" class="rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-xs py-0.5 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                  <option selected>Occupato</option>
+                  <option>Disponibile</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Note -->
+            <div class="pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <label for="cal-notes" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Note</label>
+              <textarea id="cal-notes" rows="2" placeholder="Aggiungi note o dettagli..." class="w-full rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">Completare la revisione del capitolo 2 prima della call.</textarea>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var HOUR_H = 40;
+      var dayNames = ['Lun 30', 'Mar 1', 'Mer 2', 'Gio 3', 'Ven 4', 'Sab 5', 'Dom 6'];
+
+      var allDayItems = [
+        { day: 0, title: 'Bozza capitolo', kind: 'attività', color: 'bg-label-emerald text-light-on-surface', place: 'Casa' },
+        { day: 2, title: 'Festa dipart.', kind: 'evento', color: 'bg-label-pink text-light-on-surface', place: 'Ateneo' },
+        { day: 4, title: 'Backup mensile', kind: 'attività', color: 'bg-label-cyan text-light-on-surface', place: 'PC' },
+        { day: 6, title: 'Piano settim.', kind: 'attività', color: 'bg-label-blue text-light-on-surface', place: 'Casa' }
+      ];
+
+      var timedItems = [
+        { day: 0, start: '09:00', end: '11:00', title: 'Lab Data Science', kind: 'evento', color: 'bg-label-blue text-light-on-surface', place: 'Aula B2' },
+        { day: 0, start: '15:00', end: '16:30', title: 'Revisione codice', kind: 'attività', color: 'bg-label-teal text-light-on-surface', place: 'Casa' },
+        { day: 1, start: '08:30', end: '09:30', title: 'Corsa al parco', kind: 'attività', color: 'bg-label-emerald text-light-on-surface', place: 'Parco Sempione' },
+        { day: 1, start: '11:00', end: '12:30', title: 'Call relatore', kind: 'evento', color: 'bg-label-amber text-light-on-surface', place: 'Online' },
+        { day: 1, start: '18:00', end: '19:30', title: 'Spesa', kind: 'attività', color: 'bg-label-cyan text-light-on-surface', place: 'Esselunga' },
+        { day: 2, start: '09:30', end: '11:30', title: 'Studio statistica', kind: 'attività', color: 'bg-label-blue text-light-on-surface', place: 'Biblioteca' },
+        { day: 2, start: '14:30', end: '16:00', title: 'Seminario AI', kind: 'evento', color: 'bg-label-coral text-light-on-surface', place: 'Aula Magna' },
+        { day: 3, start: '10:00', end: '11:30', title: 'Analisi dataset', kind: 'attività', color: 'bg-label-emerald text-light-on-surface', place: 'Casa' },
+        { day: 3, start: '16:00', end: '17:30', title: 'Palestra', kind: 'attività', color: 'bg-label-teal text-light-on-surface', place: 'Virgin Active' },
+        { day: 4, start: '09:00', end: '10:30', title: 'Ricevimento', kind: 'evento', color: 'bg-label-amber text-light-on-surface', place: 'Ufficio 14' },
+        { day: 4, start: '14:00', end: '15:30', title: 'Riordino note', kind: 'attività', color: 'bg-label-emerald text-light-on-surface', place: 'Casa' },
+        { day: 5, start: '10:30', end: '12:30', title: 'Commissioni', kind: 'attività', color: 'bg-label-cyan text-light-on-surface', place: 'Navigli' },
+        { day: 5, start: '19:30', end: '21:30', title: 'Cena amici', kind: 'evento', color: 'bg-label-pink text-light-on-surface', place: 'Brera' },
+        { day: 6, start: '10:00', end: '11:00', title: 'Caffè Giulia', kind: 'evento', color: 'bg-label-coral text-light-on-surface', place: 'Centro' },
+        { day: 6, start: '16:00', end: '17:30', title: 'Blocco scrittura tesi', kind: 'attività', color: 'bg-label-blue text-light-on-surface', place: 'Casa', selected: true }
+      ];
+
+      function toMin(hhmm) {
+        var parts = hhmm.split(':');
+        return Number(parts[0]) * 60 + Number(parts[1]);
+      }
+
+      var dayDates = ['30 nov 2026', '01 dic 2026', '02 dic 2026', '03 dic 2026', '04 dic 2026', '05 dic 2026', '06 dic 2026'];
+
+      var titleInput = document.getElementById('cal-editor-title');
+      var badgeEl = document.getElementById('cal-editor-badge');
+      var kindBtns = Array.prototype.slice.call(document.querySelectorAll('.cal-kind-btn'));
+      var flagsRow = document.getElementById('cal-flags-row');
+      var allDayWrap = document.getElementById('cal-allday-wrap');
+      var allDayCheck = document.getElementById('cal-allday-check');
+      var quickWrap = document.getElementById('cal-quick-wrap');
+      var quickCheck = document.getElementById('cal-quick-check');
+      var startDateInput = document.getElementById('cal-start-date');
+      var startTimeInput = document.getElementById('cal-start-time');
+      var endRow = document.getElementById('cal-end-row');
+      var endDateInput = document.getElementById('cal-end-date');
+      var endTimeInput = document.getElementById('cal-end-time');
+      var repeatSelect = document.getElementById('cal-repeat-select');
+      var repeatCustom = document.getElementById('cal-repeat-custom');
+      var placeSelect = document.getElementById('cal-place-select');
+      var notifList = document.getElementById('cal-notif-list');
+      var addNotifBtn = document.getElementById('cal-add-notif');
+
+      var activePill = ['bg-light-primary-container', 'dark:bg-dark-primary-container', 'text-light-on-primary-container', 'dark:text-dark-on-primary-container'];
+      var idlePill = ['text-light-on-surface-variant', 'dark:text-dark-on-surface-variant'];
+      var currentKind = 'attività';
+
+      function setActiveKind(kind) {
+        currentKind = kind;
+        kindBtns.forEach(function (btn) {
+          var active = btn.getAttribute('data-kind') === kind;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          activePill.forEach(function (c) { btn.classList.toggle(c, active); });
+          idlePill.forEach(function (c) { btn.classList.toggle(c, !active); });
+        });
+        syncEditorVisibility();
+      }
+
+      function syncEditorVisibility() {
+        var canAllDay = currentKind === 'evento' || currentKind === 'attività';
+        var canQuick = currentKind === 'attività';
+
+        if (!canAllDay && allDayCheck) allDayCheck.checked = false;
+        if (!canQuick && quickCheck) quickCheck.checked = false;
+
+        if (allDayWrap) allDayWrap.classList.toggle('hidden', !canAllDay);
+        if (quickWrap) quickWrap.classList.toggle('hidden', !canQuick);
+        if (flagsRow) flagsRow.classList.toggle('hidden', !canAllDay && !canQuick);
+
+        var isAllDay = canAllDay && allDayCheck && allDayCheck.checked;
+        var isQuick = canQuick && quickCheck && quickCheck.checked;
+
+        if (startTimeInput) startTimeInput.classList.toggle('hidden', isAllDay);
+        if (endTimeInput) endTimeInput.classList.toggle('hidden', isAllDay);
+        if (endRow) endRow.classList.toggle('hidden', isQuick);
+
+        if (startDateInput) {
+          startDateInput.classList.toggle('col-span-9', isAllDay);
+          startDateInput.classList.toggle('col-span-5', !isAllDay);
+        }
+        if (endDateInput) {
+          endDateInput.classList.toggle('col-span-9', isAllDay);
+          endDateInput.classList.toggle('col-span-5', !isAllDay);
+        }
+      }
+
+      kindBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setActiveKind(btn.getAttribute('data-kind'));
+        });
+      });
+
+      if (allDayCheck) allDayCheck.addEventListener('change', syncEditorVisibility);
+      if (quickCheck) quickCheck.addEventListener('change', syncEditorVisibility);
+
+      if (repeatSelect && repeatCustom) {
+        repeatSelect.addEventListener('change', function () {
+          repeatCustom.classList.toggle('hidden', repeatSelect.value !== 'custom');
+        });
+      }
+
+      function wireNotifRemove(btn) {
+        btn.addEventListener('click', function () {
+          var row = btn.closest('div');
+          if (row && row.parentNode) row.parentNode.removeChild(row);
+        });
+      }
+
+      if (notifList) {
+        Array.prototype.slice.call(notifList.querySelectorAll('button')).forEach(wireNotifRemove);
+      }
+
+      var notifPresets = ['30 minuti prima', '1 ora prima', '1 giorno prima', '10 minuti prima'];
+      var notifIdx = 0;
+      if (addNotifBtn && notifList) {
+        addNotifBtn.addEventListener('click', function () {
+          var label = notifPresets[notifIdx % notifPresets.length];
+          notifIdx += 1;
+          var row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container px-gutter-sm py-1';
+          row.innerHTML =
+            '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">' + label + '</span>' +
+            '<button type="button" aria-label="Rimuovi notifica" class="text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-sm" aria-hidden="true">close</span></button>';
+          var rm = row.querySelector('button');
+          if (rm) wireNotifRemove(rm);
+          notifList.appendChild(row);
+        });
+      }
+
+      var rsvpBtns = Array.prototype.slice.call(document.querySelectorAll('.cal-rsvp-btn'));
+      var rsvpIdleBg = ['bg-light-surface-container', 'dark:bg-dark-surface-container'];
+      rsvpBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var chosen = btn.getAttribute('data-rsvp');
+          rsvpBtns.forEach(function (b) {
+            var active = b.getAttribute('data-rsvp') === chosen;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            activePill.forEach(function (c) { b.classList.toggle(c, active); });
+            idlePill.concat(rsvpIdleBg).forEach(function (c) { b.classList.toggle(c, !active); });
+          });
+        });
+      });
+
+      function selectItem(item) {
+        if (badgeEl) badgeEl.textContent = 'Modifica elemento';
+        if (titleInput) titleInput.value = item.title;
+        var dateLabel = dayDates[item.day] || '06 dic 2026';
+        if (startDateInput) startDateInput.value = dateLabel;
+        if (endDateInput) endDateInput.value = dateLabel;
+        if (startTimeInput && item.start) startTimeInput.value = item.start;
+        if (endTimeInput && item.end) endTimeInput.value = item.end;
+        if (allDayCheck) allDayCheck.checked = !item.start;
+        if (quickCheck) quickCheck.checked = false;
+        if (placeSelect) {
+          var targetPlace = item.place || '';
+          var hasOpt = Array.prototype.slice.call(placeSelect.options).some(function (o) { return o.value === targetPlace; });
+          if (!hasOpt && targetPlace) {
+            var opt = document.createElement('option');
+            opt.value = targetPlace;
+            opt.textContent = targetPlace;
+            placeSelect.appendChild(opt);
+          }
+          placeSelect.value = targetPlace;
+        }
+        setActiveKind(item.kind || 'evento');
+      }
+
+      syncEditorVisibility();
+
+      // Render riga Tutto il giorno
+      var allDayRow = document.getElementById('cal-allday-row');
+      if (allDayRow) {
+        for (var d = 0; d < 7; d++) {
+          var cell = document.createElement('div');
+          cell.className = 'p-gutter-xs flex flex-col gap-1 min-h-[38px] min-w-0' + (d === 6 ? ' bg-light-surface-container dark:bg-dark-surface-container' : '');
+          allDayItems.filter(function (it) { return it.day === d; }).forEach(function (it) {
+            var pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'w-full min-w-0 overflow-hidden text-left px-1.5 py-0.5 rounded-xs flex items-center gap-1 ' + it.color;
+            var icon = it.kind === 'attività' ? 'check_circle' : 'event';
+            pill.innerHTML =
+              '<span class="material-symbols-outlined text-xs shrink-0" aria-hidden="true">' + icon + '</span>' +
+              '<span data-design-text-token="label-sm" class="font-label text-label-sm truncate">' + it.title + '</span>';
+            pill.addEventListener('click', function () { selectItem(it); });
+            cell.appendChild(pill);
+          });
+          allDayRow.appendChild(cell);
+        }
+      }
+
+      // Render colonna ore (00:00 - 23:00)
+      var hoursCol = document.getElementById('cal-hours-col');
+      if (hoursCol) {
+        for (var h = 0; h < 24; h++) {
+          var slot = document.createElement('div');
+          slot.style.height = HOUR_H + 'px';
+          slot.className = 'pr-gutter-xs flex items-start justify-end';
+          var label = (h < 10 ? '0' : '') + h + ':00';
+          slot.innerHTML = '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant -mt-2">' + (h === 0 ? '' : label) + '</span>';
+          hoursCol.appendChild(slot);
+        }
+      }
+
+      // Render 7 colonne giorno con linee orarie e blocchi colorati
+      var daysCols = document.getElementById('cal-days-cols');
+      if (daysCols) {
+        for (var dayIdx = 0; dayIdx < 7; dayIdx++) {
+          var col = document.createElement('div');
+          col.style.height = (24 * HOUR_H) + 'px';
+          col.className = 'relative min-w-0' + (dayIdx === 6 ? ' bg-light-surface-container dark:bg-dark-surface-container' : '');
+
+          // Linee orarie
+          for (var hr = 0; hr < 24; hr++) {
+            var line = document.createElement('div');
+            line.style.height = HOUR_H + 'px';
+            line.className = 'border-b border-light-outline-variant dark:border-dark-outline-variant';
+            col.appendChild(line);
+          }
+
+          // Linea ora corrente su Dom 6 (12:45)
+          if (dayIdx === 6) {
+            var nowTop = (12 + 45 / 60) * HOUR_H;
+            var nowLine = document.createElement('div');
+            nowLine.style.top = nowTop + 'px';
+            nowLine.className = 'absolute inset-x-0 z-10 flex items-center pointer-events-none';
+            nowLine.innerHTML = '<span class="w-2 h-2 rounded-full bg-light-error dark:bg-dark-error -ml-1"></span><span class="flex-1 h-0.5 bg-light-error dark:bg-dark-error"></span>';
+            col.appendChild(nowLine);
+          }
+
+          // Blocchi colorati
+          timedItems.filter(function (it) { return it.day === dayIdx; }).forEach(function (it) {
+            var startMin = toMin(it.start);
+            var endMin = toMin(it.end);
+            var topPx = (startMin / 60) * HOUR_H + 1;
+            var heightPx = Math.max(26, ((endMin - startMin) / 60) * HOUR_H - 2);
+            var block = document.createElement('button');
+            block.type = 'button';
+            block.style.top = topPx + 'px';
+            block.style.height = heightPx + 'px';
+            block.className = 'absolute inset-x-1 rounded-xs px-1.5 py-0.5 text-left flex flex-col justify-start overflow-hidden ' + it.color + (it.selected ? ' ring-2 ring-light-primary dark:ring-dark-primary' : '');
+            var iconName = it.kind === 'attività' ? 'check_circle' : 'event';
+            block.innerHTML =
+              '<div class="flex items-center gap-1 min-w-0">' +
+                '<span class="material-symbols-outlined text-xs shrink-0" aria-hidden="true">' + iconName + '</span>' +
+                '<span data-design-text-token="label-sm" class="font-label text-label-sm truncate">' + it.title + '</span>' +
+              '</div>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm leading-tight tabular-nums">' + it.start + '–' + it.end + '</span>';
+            block.addEventListener('click', function () { selectItem(it); });
+            col.appendChild(block);
+          });
+
+          daysCols.appendChild(col);
+        }
+      }
+    })();
+  </script>
+
+
+</body></html>

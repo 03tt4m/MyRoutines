@@ -89,11 +89,10 @@ internal class AppearanceSettingsPage(
             if ("density" in visibleIds) DensityRow(settings.appearance.density, actions::onDensitySelected)
             if ("text_size" in visibleIds) TextSizeRow(settings.appearance.textSize, actions::onTextSizeSelected)
             if ("accent" in visibleIds) {
-                val style = AppTheme.platformStyle
                 AccentPicker(
                     title = stringResource(Res.string.settings_accent),
-                    choices = Accent.choices(style),
-                    selected = settings.appearance.accent ?: Accent.default(style),
+                    choices = Accent.choices,
+                    selected = settings.appearance.accent ?: Accent.default,
                     onSelected = actions::onAccentSelected,
                 )
             }

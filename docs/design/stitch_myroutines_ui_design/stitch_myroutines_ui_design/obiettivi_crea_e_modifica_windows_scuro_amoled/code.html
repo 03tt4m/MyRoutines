@@ -1,0 +1,792 @@
+<!DOCTYPE html><html lang="it" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obiettivi — Crea e Modifica (Windows Scuro AMOLED)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'label-blue': '#3B82F6',
+        'label-emerald': '#10B981',
+        'label-amber': '#F59E0B',
+        'label-coral': '#EF4444',
+        'label-pink': '#EC4899',
+        'label-cyan': '#06B6D4',
+        'label-teal': '#14B8A6',
+        'label-slate': '#64748B',
+        'light-primary': '#006C49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D2F7E5',
+        'light-on-primary-container': '#003824',
+        'light-background': '#F3F5F8',
+        'light-on-background': '#121417',
+        'light-surface': '#F3F5F8',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F8F9FB',
+        'light-surface-container-high': '#EDEFF3',
+        'light-surface-container-highest': '#E6E9EE',
+        'light-on-surface': '#121417',
+        'light-on-surface-variant': '#4A5260',
+        'light-outline': '#7A828E',
+        'light-outline-variant': '#D5D9DF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-positive': '#127A55',
+        'light-negative': '#B4441B',
+        'light-info': '#4F6B8F',
+        'light-warning': '#8A5E00',
+        'dark-primary': '#7BE0B0',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#16382B',
+        'dark-on-primary-container': '#7BE0B0',
+        'dark-background': '#000000',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#000000',
+        'dark-surface-container-low': '#171B22',
+        'dark-surface-container': '#1C222B',
+        'dark-surface-container-high': '#222832',
+        'dark-surface-container-highest': '#252C36',
+        'dark-on-surface': '#E8EAED',
+        'dark-on-surface-variant': '#9AA3AE',
+        'dark-outline': '#707B88',
+        'dark-outline-variant': '#2A313C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-positive': '#7BE0B0',
+        'dark-negative': '#FFAA6B',
+        'dark-info': '#9AB0CC',
+        'dark-warning': '#FFD36B',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barra contestuale superiore -->
+    <header class="sticky top-0 z-20 bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-5xl mx-auto px-gutter-lg lg:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="#obiettivi" aria-label="Torna agli Obiettivi" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Obiettivi</span>
+          </a>
+
+          <div role="tablist" aria-label="Modalità editor" class="inline-flex items-center p-gutter-xs rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+            <button id="goal-tab-create" type="button" role="tab" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Nuovo</span>
+            </button>
+            <button id="goal-tab-edit" type="button" role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Modifica</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm text-light-primary dark:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Da modello</span>
+          </button>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Annulla</span>
+          </button>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" form="goal-editor-form" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" id="goal-submit-label">Salva</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Corpo centrato a 2 colonne -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-gutter-lg lg:px-page-margin py-gutter-xl">
+      <form id="goal-editor-form" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Colonna sinistra (7 col): Identità, Periodo e Condizioni articolate -->
+        <section aria-label="Dettagli dell&#39;obiettivo" class="lg:col-span-7 flex flex-col gap-gutter-xl min-w-0">
+
+          <!-- Blocco 1: Nome, Frequenza e Date -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <label for="goal-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Nome dell&#39;obiettivo</label>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary" id="goal-mode-badge">Nuovo obiettivo</span>
+              </div>
+              <input id="goal-name" type="text" placeholder="Es. Leggere prima di dormire" value="Leggere prima di dormire" class="w-full bg-transparent border-0 border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm px-0 font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                Definisci l&#39;orizzonte di verifica e combina una o più condizioni per considerare l&#39;obiettivo raggiunto.
+              </p>
+            </div>
+
+            <!-- Frequenza di verifica -->
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Frequenza di verifica</span>
+              <div id="goal-frequency-group" class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" data-frequency="Ogni giorno" aria-pressed="false" class="goal-freq-btn px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Ogni giorno</span>
+                </button>
+                <button type="button" data-frequency="Ogni settimana" aria-pressed="true" class="goal-freq-btn px-gutter-md py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Ogni settimana</span>
+                </button>
+                <button type="button" data-frequency="Ogni mese" aria-pressed="false" class="goal-freq-btn px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Ogni mese</span>
+                </button>
+                <button type="button" data-frequency="Periodo fisso" aria-pressed="false" class="goal-freq-btn px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Periodo fisso</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Date -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="goal-start-date" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Data di inizio</label>
+                <div class="flex items-center justify-between rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm">
+                  <input id="goal-start-date" type="text" value="01 dic 2026" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums focus:ring-0">
+                  <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">calendar_today</span>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="goal-end-date" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Scadenza (opzionale)</label>
+                <div class="flex items-center justify-between rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm">
+                  <input id="goal-end-date" type="text" value="31 dic 2026" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums focus:ring-0">
+                  <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">event</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Blocco 2: Condizioni articolate -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Condizioni dell&#39;obiettivo</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Combina regole con <strong class="font-label text-light-on-surface dark:text-dark-on-surface">E</strong> oppure <strong class="font-label text-light-on-surface dark:text-dark-on-surface">O</strong> e annida gruppi per logiche complesse.
+                </p>
+              </div>
+              <span id="goal-conditions-count" data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">3 condizioni · 1 gruppo</span>
+            </div>
+
+            <!-- Esempi rapidi -->
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-xs">Esempi:</span>
+              <button type="button" data-preset="annidato" aria-pressed="true" class="goal-preset-btn px-gutter-sm py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Gruppo E + O</span>
+              </button>
+              <button type="button" data-preset="lettura" aria-pressed="false" class="goal-preset-btn px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">20 min/g · 4 g/sett</span>
+              </button>
+              <button type="button" data-preset="allenamento" aria-pressed="false" class="goal-preset-btn px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">4 volte/sett + &lt; 7h</span>
+              </button>
+              <button type="button" data-preset="semplice" aria-pressed="false" class="goal-preset-btn px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Soglia singola</span>
+              </button>
+            </div>
+
+            <!-- Albero dinamico di gruppi e condizioni -->
+            <div id="goal-conditions-list" class="flex flex-col gap-gutter-sm"></div>
+
+            <!-- Riepilogo leggibile -->
+            <div class="rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-lg text-light-primary dark:text-dark-primary shrink-0 mt-0.5" aria-hidden="true">rule</span>
+              <p id="goal-rules-summary" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty">
+                Meno di 07:00 complessivo · E · (Almeno 4 occorrenze a settimana · O · Almeno 03:00 a settimana)
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Colonna destra (5 col): Anteprima, Aspetto e Collegamenti -->
+        <aside aria-label="Anteprima e collegamenti" class="lg:col-span-5 flex flex-col gap-gutter-xl min-w-0">
+
+          <!-- Anteprima scheda obiettivo -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Anteprima nell&#39;elenco</span>
+            <div class="rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-primary dark:border-dark-primary p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="flex items-center gap-gutter-sm min-w-0">
+                  <span id="goal-preview-dot" class="w-2.5 h-2.5 rounded-full bg-label-blue shrink-0" aria-hidden="true"></span>
+                  <span id="goal-preview-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Leggere prima di dormire</span>
+                </span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm shrink-0">In linea</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span id="goal-preview-metric" data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums text-pretty">Almeno 00:20/giorno · 4 g/sett</span>
+                <span id="goal-preview-frequency" data-design-text-token="body-sm" class="font-body text-body-sm shrink-0">Ogni settimana</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: 15%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aspetto, Collegamenti e Stato -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Aspetto e collegamenti</h2>
+
+            <!-- Colore -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Colore</span>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <button type="button" aria-label="Blu" class="w-7 h-7 rounded-full bg-label-blue ring-2 ring-offset-2 ring-light-primary dark:ring-dark-primary inline-flex items-center justify-center text-light-on-primary">
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">check</span>
+                </button>
+                <button type="button" aria-label="Smeraldo" class="w-7 h-7 rounded-full bg-label-emerald"></button>
+                <button type="button" aria-label="Ambra" class="w-7 h-7 rounded-full bg-label-amber"></button>
+                <button type="button" aria-label="Corallo" class="w-7 h-7 rounded-full bg-label-coral"></button>
+                <button type="button" aria-label="Rosa" class="w-7 h-7 rounded-full bg-label-pink"></button>
+                <button type="button" aria-label="Ciano" class="w-7 h-7 rounded-full bg-label-cyan"></button>
+                <button type="button" aria-label="Ottanio" class="w-7 h-7 rounded-full bg-label-teal"></button>
+                <button type="button" aria-label="Ardesia" class="w-7 h-7 rounded-full bg-label-slate"></button>
+              </div>
+            </div>
+
+            <!-- Progetto collegato -->
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <label for="goal-project-select" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Progetto collegato (opzionale)</label>
+              <select id="goal-project-select" aria-label="Progetto collegato" class="w-full rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                <option value>Nessun progetto collegato</option>
+                <option value="tesi" selected>Tesi magistrale in Data Science</option>
+                <option value="trasloco">Trasloco appartamento Navigli</option>
+                <option value="statistica">Esame Statistica Avanzata</option>
+                <option value="routine">Routine e visite annuali</option>
+              </select>
+            </div>
+
+            <!-- Tag collegati -->
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tag</span>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-xs py-gutter-xs rounded-xs bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">
+                  <span class="w-2 h-2 rounded-full bg-label-blue" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">#tesi</span>
+                  <button type="button" aria-label="Rimuovi tag tesi" class="inline-flex items-center justify-center w-5 h-5 rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-sm" aria-hidden="true">close</span></button>
+                </span>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-xs border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Aggiungi tag</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Stato obiettivo -->
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Stato</span>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Attivo</span>
+                </button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">In pausa</span>
+                </button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Completato</span>
+                </button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Annullato</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Azione distruttiva isolata in modalità Modifica -->
+          <div id="goal-danger-zone" class="hidden rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Vuoi eliminare questo obiettivo?</span>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-error dark:text-dark-error hover:bg-light-error-container dark:hover:bg-dark-error-container">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Elimina obiettivo</span>
+            </button>
+          </div>
+
+        </aside>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var tabCreate = document.getElementById('goal-tab-create');
+      var tabEdit = document.getElementById('goal-tab-edit');
+      var submitLabel = document.getElementById('goal-submit-label');
+      var modeBadge = document.getElementById('goal-mode-badge');
+      var dangerZone = document.getElementById('goal-danger-zone');
+      var activeClasses = ['bg-light-primary-container', 'dark:bg-dark-primary-container', 'text-light-on-primary-container', 'dark:text-dark-on-primary-container'];
+      var idleClasses = ['text-light-on-surface-variant', 'dark:text-dark-on-surface-variant'];
+
+      function setMode(isEdit) {
+        tabCreate.setAttribute('aria-selected', String(!isEdit));
+        tabEdit.setAttribute('aria-selected', String(isEdit));
+        if (isEdit) {
+          activeClasses.forEach(function (c) { tabEdit.classList.add(c); tabCreate.classList.remove(c); });
+          idleClasses.forEach(function (c) { tabCreate.classList.add(c); tabEdit.classList.remove(c); });
+          submitLabel.textContent = 'Salva modifiche';
+          modeBadge.textContent = 'Modifica obiettivo';
+          dangerZone.classList.remove('hidden');
+        } else {
+          activeClasses.forEach(function (c) { tabCreate.classList.add(c); tabEdit.classList.remove(c); });
+          idleClasses.forEach(function (c) { tabEdit.classList.add(c); tabCreate.classList.remove(c); });
+          submitLabel.textContent = 'Salva';
+          modeBadge.textContent = 'Nuovo obiettivo';
+          dangerZone.classList.add('hidden');
+        }
+      }
+
+      if (tabCreate && tabEdit) {
+        tabCreate.addEventListener('click', function () { setMode(false); });
+        tabEdit.addEventListener('click', function () { setMode(true); });
+      }
+
+      var nameInput = document.getElementById('goal-name');
+      var previewTitle = document.getElementById('goal-preview-title');
+      if (nameInput && previewTitle) {
+        nameInput.addEventListener('input', function () {
+          previewTitle.textContent = nameInput.value.trim() || 'Nuovo obiettivo';
+        });
+      }
+
+      // Frequenza di verifica
+      var freqBtns = document.querySelectorAll('.goal-freq-btn');
+      var previewFrequency = document.getElementById('goal-preview-frequency');
+      var pillSelected = ['bg-light-primary-container', 'dark:bg-dark-primary-container', 'text-light-on-primary-container', 'dark:text-dark-on-primary-container'];
+      var pillIdle = ['bg-light-surface-container', 'dark:bg-dark-surface-container', 'border', 'border-light-outline-variant', 'dark:border-dark-outline-variant', 'text-light-on-surface', 'dark:text-dark-on-surface', 'hover:bg-light-surface-container-high', 'dark:hover:bg-dark-surface-container-high'];
+
+      freqBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          freqBtns.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            pillSelected.forEach(function (c) { b.classList.toggle(c, active); });
+            pillIdle.forEach(function (c) { b.classList.toggle(c, !active); });
+          });
+          if (previewFrequency) {
+            previewFrequency.textContent = btn.getAttribute('data-frequency') || 'Ogni settimana';
+          }
+        });
+      });
+
+      // Condizioni articolate con E / O e gruppi annidati
+      function cloneTree(node) {
+        return JSON.parse(JSON.stringify(node));
+      }
+
+      var presets = {
+        annidato: {
+          title: 'Allenamento settimanale',
+          tree: {
+            type: 'group',
+            logic: 'E',
+            items: [
+              { type: 'cond', metric: 'Tempo (hh:mm)', operator: 'Meno di', value: '07:00', period: 'complessivo' },
+              {
+                type: 'group',
+                logic: 'O',
+                items: [
+                  { type: 'cond', metric: 'Occorrenze', operator: 'Almeno', value: '4', period: 'a settimana' },
+                  { type: 'cond', metric: 'Tempo (hh:mm)', operator: 'Almeno', value: '03:00', period: 'a settimana' }
+                ]
+              }
+            ]
+          }
+        },
+        lettura: {
+          title: 'Leggere prima di dormire',
+          tree: {
+            type: 'group',
+            logic: 'E',
+            items: [
+              { type: 'cond', metric: 'Tempo (hh:mm)', operator: 'Almeno', value: '00:20', period: 'al giorno' },
+              { type: 'cond', metric: 'Giorni attivi', operator: 'Almeno', value: '4', period: 'a settimana' }
+            ]
+          }
+        },
+        allenamento: {
+          title: 'Allenamento settimanale',
+          tree: {
+            type: 'group',
+            logic: 'E',
+            items: [
+              { type: 'cond', metric: 'Occorrenze', operator: 'Almeno', value: '4', period: 'a settimana' },
+              { type: 'cond', metric: 'Tempo (hh:mm)', operator: 'Meno di', value: '07:00', period: 'complessivo' }
+            ]
+          }
+        },
+        semplice: {
+          title: 'Ore di studio tesi',
+          tree: {
+            type: 'group',
+            logic: 'E',
+            items: [
+              { type: 'cond', metric: 'Tempo (hh:mm)', operator: 'Almeno', value: '20:00', period: 'a settimana' }
+            ]
+          }
+        }
+      };
+
+      var rootGroup = cloneTree(presets.annidato.tree);
+      if (nameInput && previewTitle) {
+        nameInput.value = presets.annidato.title;
+        previewTitle.textContent = presets.annidato.title;
+      }
+
+      var listEl = document.getElementById('goal-conditions-list');
+      var countEl = document.getElementById('goal-conditions-count');
+      var summaryEl = document.getElementById('goal-rules-summary');
+      var previewMetricEl = document.getElementById('goal-preview-metric');
+      var presetBtns = document.querySelectorAll('.goal-preset-btn');
+
+      var metrics = ['Tempo (hh:mm)', 'Occorrenze', 'Giorni attivi', 'Quantità'];
+      var operators = ['Almeno', 'Meno di', 'Esattamente'];
+      var periods = ['al giorno', 'a settimana', 'al mese', 'complessivo'];
+
+      function buildOptions(items, selected) {
+        return items.map(function (item) {
+          return '<option value="' + item + '"' + (item === selected ? ' selected' : '') + '>' + item + '</option>';
+        }).join('');
+      }
+
+      function formatCondition(c) {
+        var metricLabel = c.metric === 'Tempo (hh:mm)' ? '' : ' ' + c.metric.toLowerCase();
+        return c.operator + ' ' + (c.value || '0') + metricLabel + ' ' + c.period;
+      }
+
+      function formatTree(node, isRoot) {
+        if (node.type === 'cond') return formatCondition(node);
+        var parts = node.items.map(function (child) {
+          return formatTree(child, false);
+        });
+        var joined = parts.join(' · ' + node.logic + ' · ');
+        return !isRoot && node.items.length > 1 ? '(' + joined + ')' : joined;
+      }
+
+      function countStats(node) {
+        if (node.type === 'cond') return { conds: 1, groups: 0 };
+        var res = { conds: 0, groups: 1 };
+        node.items.forEach(function (child) {
+          var sub = countStats(child);
+          res.conds += sub.conds;
+          res.groups += sub.groups;
+        });
+        return res;
+      }
+
+      function updateSummary() {
+        var text = formatTree(rootGroup, true);
+        if (summaryEl) summaryEl.textContent = text;
+        if (previewMetricEl) previewMetricEl.textContent = text;
+        if (countEl) {
+          var stats = countStats(rootGroup);
+          var nestedGroups = Math.max(0, stats.groups - 1);
+          var condText = stats.conds === 1 ? '1 condizione' : stats.conds + ' condizioni';
+          var groupText = nestedGroups === 0 ? '' : (nestedGroups === 1 ? ' · 1 gruppo' : ' · ' + nestedGroups + ' gruppi');
+          countEl.textContent = condText + groupText;
+        }
+      }
+
+      function getNodeByPath(path) {
+        var cur = rootGroup;
+        for (var i = 0; i < path.length; i++) {
+          cur = cur.items[path[i]];
+        }
+        return cur;
+      }
+
+      function renderGroup(group, path, depth) {
+        var isRoot = depth === 0;
+        var wrapper = document.createElement('div');
+        wrapper.className = isRoot
+          ? 'flex flex-col gap-gutter-sm'
+          : 'rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant border-l-2 border-l-light-primary dark:border-l-dark-primary p-gutter-md flex flex-col gap-gutter-sm';
+
+        // Barra operatore del gruppo (E / O)
+        var bar = document.createElement('div');
+        bar.className = 'flex flex-wrap items-center justify-between gap-gutter-sm';
+
+        var leftBar = document.createElement('div');
+        leftBar.className = 'flex items-center gap-gutter-sm';
+
+        var titleSpan = document.createElement('span');
+        titleSpan.setAttribute('data-design-text-token', 'label-sm');
+        titleSpan.className = 'font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        titleSpan.textContent = isRoot ? 'Regola principale' : 'Sottogruppo';
+        leftBar.appendChild(titleSpan);
+
+        var toggle = document.createElement('div');
+        toggle.className = 'inline-flex items-center p-0.5 rounded-xs bg-light-surface-container-highest dark:bg-dark-surface-container-highest';
+        ['E', 'O'].forEach(function (op) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          var active = group.logic === op;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.className = active
+            ? 'px-gutter-sm py-0.5 rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm'
+            : 'px-gutter-sm py-0.5 rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm';
+          btn.setAttribute('data-design-text-token', 'label-sm');
+          btn.textContent = op === 'E' ? 'E (tutte)' : 'O (almeno una)';
+          btn.addEventListener('click', function () {
+            group.logic = op;
+            renderTree();
+            updateSummary();
+          });
+          toggle.appendChild(btn);
+        });
+        leftBar.appendChild(toggle);
+        bar.appendChild(leftBar);
+
+        if (!isRoot) {
+          var parentGroup = getNodeByPath(path.slice(0, -1));
+          if (parentGroup && parentGroup.items.length > 1) {
+            var removeGroupBtn = document.createElement('button');
+            removeGroupBtn.type = 'button';
+            removeGroupBtn.setAttribute('aria-label', 'Rimuovi gruppo');
+            removeGroupBtn.className = 'inline-flex items-center justify-center w-6 h-6 rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high';
+            removeGroupBtn.innerHTML = '<span class="material-symbols-outlined text-base" aria-hidden="true">close</span>';
+            removeGroupBtn.addEventListener('click', function () {
+              parentGroup.items.splice(path[path.length - 1], 1);
+              renderTree();
+              updateSummary();
+            });
+            bar.appendChild(removeGroupBtn);
+          }
+        }
+        wrapper.appendChild(bar);
+
+        // Elementi del gruppo
+        group.items.forEach(function (item, idx) {
+          if (idx > 0) {
+            var connector = document.createElement('div');
+            connector.className = 'flex items-center gap-gutter-sm px-gutter-sm';
+            var opBadgeClass = group.logic === 'O'
+              ? 'px-gutter-sm py-gutter-xs rounded-xs bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm'
+              : 'px-gutter-sm py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm';
+            connector.innerHTML =
+              '<span class="h-px flex-1 bg-light-outline-variant dark:bg-dark-outline-variant"></span>' +
+              '<span data-design-text-token="label-sm" class="' + opBadgeClass + '">' + group.logic + '</span>' +
+              '<span class="h-px flex-1 bg-light-outline-variant dark:bg-dark-outline-variant"></span>';
+            wrapper.appendChild(connector);
+          }
+
+          if (item.type === 'group') {
+            wrapper.appendChild(renderGroup(item, path.concat(idx), depth + 1));
+          } else {
+            var card = document.createElement('div');
+            card.className = 'rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm';
+
+            var header = document.createElement('div');
+            header.className = 'flex items-center justify-between gap-gutter-sm';
+            header.innerHTML =
+              '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Condizione</span>';
+
+            if (group.items.length > 1) {
+              var removeBtn = document.createElement('button');
+              removeBtn.type = 'button';
+              removeBtn.setAttribute('aria-label', 'Rimuovi condizione');
+              removeBtn.className = 'inline-flex items-center justify-center w-6 h-6 rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high';
+              removeBtn.innerHTML = '<span class="material-symbols-outlined text-base" aria-hidden="true">close</span>';
+              removeBtn.addEventListener('click', function () {
+                group.items.splice(idx, 1);
+                renderTree();
+                updateSummary();
+              });
+              header.appendChild(removeBtn);
+            }
+            card.appendChild(header);
+
+            var grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 sm:grid-cols-12 gap-gutter-sm';
+            grid.innerHTML =
+              '<div class="sm:col-span-4 flex flex-col gap-gutter-xs">' +
+                '<label data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Metrica</label>' +
+                '<select data-field="metric" class="w-full rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">' +
+                  buildOptions(metrics, item.metric) +
+                '</select>' +
+              '</div>' +
+              '<div class="sm:col-span-3 flex flex-col gap-gutter-xs">' +
+                '<label data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Vincolo</label>' +
+                '<select data-field="operator" class="w-full rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">' +
+                  buildOptions(operators, item.operator) +
+                '</select>' +
+              '</div>' +
+              '<div class="sm:col-span-2 flex flex-col gap-gutter-xs">' +
+                '<label data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Valore</label>' +
+                '<input type="text" data-field="value" value="' + item.value + '" class="w-full rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">' +
+              '</div>' +
+              '<div class="sm:col-span-3 flex flex-col gap-gutter-xs">' +
+                '<label data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Orizzonte</label>' +
+                '<select data-field="period" class="w-full rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">' +
+                  buildOptions(periods, item.period) +
+                '</select>' +
+              '</div>';
+
+            grid.querySelectorAll('select[data-field], input[data-field]').forEach(function (el) {
+              var evt = el.tagName === 'INPUT' ? 'input' : 'change';
+              el.addEventListener(evt, function () {
+                item[el.getAttribute('data-field')] = el.value;
+                updateSummary();
+              });
+            });
+
+            card.appendChild(grid);
+            wrapper.appendChild(card);
+          }
+        });
+
+        // Azioni del gruppo: + Aggiungi condizione, + Aggiungi gruppo
+        var actions = document.createElement('div');
+        actions.className = 'flex flex-wrap items-center gap-gutter-xs pt-gutter-xs';
+
+        var addCondBtn = document.createElement('button');
+        addCondBtn.type = 'button';
+        addCondBtn.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change';
+        addCondBtn.innerHTML = '<span class="material-symbols-outlined text-base" aria-hidden="true">add</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Aggiungi condizione</span>';
+        addCondBtn.addEventListener('click', function () {
+          group.items.push({ type: 'cond', metric: 'Tempo (hh:mm)', operator: 'Almeno', value: '00:30', period: 'al giorno' });
+          renderTree();
+          updateSummary();
+        });
+        actions.appendChild(addCondBtn);
+
+        if (depth < 2) {
+          var addGroupBtn = document.createElement('button');
+          addGroupBtn.type = 'button';
+          addGroupBtn.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change';
+          addGroupBtn.innerHTML = '<span class="material-symbols-outlined text-base" aria-hidden="true">account_tree</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Aggiungi gruppo</span>';
+          addGroupBtn.addEventListener('click', function () {
+            group.items.push({
+              type: 'group',
+              logic: group.logic === 'E' ? 'O' : 'E',
+              items: [
+                { type: 'cond', metric: 'Occorrenze', operator: 'Almeno', value: '2', period: 'a settimana' },
+                { type: 'cond', metric: 'Tempo (hh:mm)', operator: 'Almeno', value: '01:30', period: 'a settimana' }
+              ]
+            });
+            renderTree();
+            updateSummary();
+          });
+          actions.appendChild(addGroupBtn);
+        }
+
+        wrapper.appendChild(actions);
+        return wrapper;
+      }
+
+      function renderTree() {
+        if (!listEl) return;
+        listEl.innerHTML = '';
+        listEl.appendChild(renderGroup(rootGroup, [], 0));
+      }
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-preset');
+          var p = presets[key];
+          if (!p) return;
+          presetBtns.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            pillSelected.forEach(function (c) { b.classList.toggle(c, active); });
+            pillIdle.forEach(function (c) { b.classList.toggle(c, !active); });
+          });
+          rootGroup = cloneTree(p.tree);
+          if (nameInput && previewTitle) {
+            nameInput.value = p.title;
+            previewTitle.textContent = p.title;
+          }
+          renderTree();
+          updateSummary();
+        });
+      });
+
+      renderTree();
+      updateSummary();
+    })();
+  </script>
+
+
+</body></html>

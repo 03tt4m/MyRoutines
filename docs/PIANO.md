@@ -81,6 +81,33 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 
 R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (REL) si fa solo se Matteo la chiede.
 
+## Ri-design della grafica (mockup Stitch)
+
+**Richiesta di Matteo del 2026-12-09.** Riprodurre i mockup in `docs/design/stitch_myroutines_ui_design/` (21 schermate in chiaro e scuro AMOLED per Windows, Android telefono e Android tablet), si può aggiungere ma in generale non togliere. Decisioni dello stesso giorno:
+
+- Uno stile unico su tutte le piattaforme: stessi colori, font (Commissioner, Space Grotesk, Space Mono) e componenti; cambiano solo disposizione e spazi. Colore principale a scelta tra più palette, di serie Menta, più il colore di sistema su Android.
+- Temi: Chiaro e Scuro con opzione AMOLED (sfondo nero puro, schede grigie).
+- Android tablet: stessa app, disposizione a due pannelli da 840 dp di larghezza (`LayoutWidths.wideFrom`); la barra in basso resta.
+- Oggi: la "giornata a fascia oraria" dei mockup e la vista a blocchi restano entrambe, scelta in Impostazioni; la prima è quella consigliata.
+- Planner: livelli di urgenza (critica, molto urgente, urgente, media, non urgente) senza punteggio né "perché" visibili; toccando il livello si legge il motivo.
+- Modifica e creazione separate dalla visualizzazione (attività, checklist, progetti, obiettivi, routine), come nei mockup.
+- Impostazioni da zero (nessun mockup): account e servizi Google insieme, Aspetto, Home, Notifiche e suoni, Timer e Focus, Calendario e pianificazione, Sicurezza e privacy, Dati con Zona pericolosa, Scorciatoie e Windows, Informazioni; su Windows due pannelli. In più: riordino delle voci del menu di Windows.
+- Funzioni dei mockup che il codice non ha: si fanno quelle con modifiche minime alla logica; le altre sono nell'elenco "Da fare dopo i mockup" qui sotto, con come cambierà la grafica. "Blocca fascia" (tempo riservato, per esempio la pausa pranzo) si fa.
+- Gruppi grandi di schermate, una PR per gruppo.
+
+| # | Gruppo | Stato |
+|---|---|---|
+| G1 | Fondamenta (colori, font, tablet) e navigazione: barra laterale e barra in basso come nei mockup | [x] (2026-12-09, Claude), in attesa del merge; colore di sistema e riordino del menu in G5 |
+| G2 | Oggi (vista a blocchi e a fascia oraria), Inbox, Checklist, Luoghi, Notifiche | [ ] |
+| G3 | Attività, Progetti, Obiettivi: elenco, dettaglio, modifica e creazione separati | [ ] |
+| G4 | Planner (con Blocca fascia), Settimana, Revisione, Calendario, Timer, Routine, Statistiche | [ ] |
+| G5 | Impostazioni da zero, colore di sistema, riordino del menu di Windows, tasto indietro per sottopagine | [ ] |
+
+**Da fare dopo i mockup** (modifiche sostanziali alla logica; da riempire man mano che si guardano le schermate): voci qui sotto.
+
+- Il tasto indietro di Android dalle impostazioni (Menu, Impostazioni, Aspetto) non è stato riprodotto nel codice: `SettingsHub` ha già il suo `BackHandler`. Si ricostruisce in G5 mettendo le sezioni delle impostazioni nella cronologia di `BackStack`.
+- Sidebar Windows: contatore dell'Inbox accanto alla voce (nei mockup "Inbox 4"); richiede il conteggio dell'Inbox nel guscio, in G2.
+
 ## Fatti da conoscere prima di lavorare
 
 - Ultima migrazione: `shared/database/src/commonMain/sqldelight/migrations/47.sqm`: il database è alla versione 48. Una nuova migrazione si chiama `48.sqm` e porta il database a 49.

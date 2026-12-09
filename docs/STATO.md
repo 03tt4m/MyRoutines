@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-09 08:08 (Europe/Rome), Claude: blocco 9, parte 2 (un solo dispositivo suona, sincronizzazione più rapida) in PR, in attesa di merge.
+Aggiornato: 2026-12-09 08:37 (Europe/Rome), Claude: ri-design grafica dai mockup Stitch, gruppo G1 (stile unico, tablet) in PR, in attesa di merge.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,19 +13,19 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #278.
+- **`main`:** PR fino alla #279.
 - **Database:** versione 58 (`57.sqm`) dal blocco 9.
 - **Ultima pre-release:** `0.9.0-alpha.2` (`v0.9.0-alpha.2`, 2026-12-07; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
 - **Fase:** prove manuali di Matteo sulla 0.9.0-alpha.2.
 
 ## In corso
 
-- **Chi e dove:** Claude, blocco 9 (notifiche e timer) sul branch `claude/project-thread-sb3ihv`. Parte 1 unita (#278). Parte 2 in PR: un solo dispositivo suona e sincronizzazione più rapida. Posticipato: audio ambientale con campioni CC0. La grafica si rifà alla fine, dai mockup Stitch.
+- **Chi e dove:** Claude, ri-design della grafica dai mockup Stitch (gruppi G1-G5 in [PIANO.md](PIANO.md)) sul branch `claude/project-thread-sb3ihv`. Blocco 9 chiuso (#278, #279). G1 in PR. Posticipato: audio ambientale con campioni CC0.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Merge del blocco 9 e prove di [QA-manuale.md](QA-manuale.md) §55-§64.
+- Merge di G1 e prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).
 - Pubblicare `firebase/database.rules.json` nel Realtime Database (ADR 0042).

@@ -1,0 +1,420 @@
+<!DOCTYPE html><html lang="it"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attività — MyRoutines (Windows Chiaro)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'label-blue': '#3B82F6',
+        'label-emerald': '#10B981',
+        'label-amber': '#F59E0B',
+        'label-coral': '#EF4444',
+        'label-pink': '#EC4899',
+        'label-cyan': '#06B6D4',
+        'label-teal': '#14B8A6',
+        'label-slate': '#64748B',
+        'light-primary': '#006C49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D2F7E5',
+        'light-on-primary-container': '#003824',
+        'light-background': '#F3F5F8',
+        'light-on-background': '#121417',
+        'light-surface': '#F3F5F8',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F8F9FB',
+        'light-surface-container-high': '#EDEFF3',
+        'light-surface-container-highest': '#E6E9EE',
+        'light-on-surface': '#121417',
+        'light-on-surface-variant': '#4A5260',
+        'light-outline': '#7A828E',
+        'light-outline-variant': '#D5D9DF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-positive': '#127A55',
+        'light-negative': '#B4441B',
+        'light-info': '#4F6B8F',
+        'light-warning': '#8A5E00',
+        'dark-primary': '#7BE0B0',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#16382B',
+        'dark-on-primary-container': '#7BE0B0',
+        'dark-background': '#000000',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#000000',
+        'dark-surface-container-low': '#171B22',
+        'dark-surface-container': '#1C222B',
+        'dark-surface-container-high': '#222832',
+        'dark-surface-container-highest': '#252C36',
+        'dark-on-surface': '#E8EAED',
+        'dark-on-surface-variant': '#9AA3AE',
+        'dark-outline': '#707B88',
+        'dark-outline-variant': '#2A313C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-positive': '#7BE0B0',
+        'dark-negative': '#FFAA6B',
+        'dark-info': '#9AB0CC',
+        'dark-warning': '#FFD36B',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined,.material-symbols-rounded,.material-symbols-sharp,.material-icons{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;}</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-full lg:w-60 shrink-0 min-h-0 lg:min-h-[1024px] bg-light-surface-container dark:bg-dark-surface-container border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-lg pt-gutter-xl pb-gutter-md flex flex-col gap-gutter-md">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">MyRoutines</span>
+          <div class="flex flex-col gap-gutter-sm">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Annota</span>
+            </button>
+            <button type="button" class="w-full inline-flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-lg" aria-hidden="true">search</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Cerca</span></span>
+              <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ctrl+K</kbd>
+            </button>
+          </div>
+        </div>
+        <nav aria-label="Menu principale" class="flex flex-col gap-gutter-md pb-gutter-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Principale</span>
+            <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col">
+              <li><a href="#oggi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">home</span><span data-design-text-token="body-md" class="font-body text-body-md">Oggi</span></a></li>
+              <li><a href="#inbox" class="h-10 px-gutter-lg flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="flex items-center gap-gutter-md"><span class="material-symbols-outlined text-xl" aria-hidden="true">mail</span><span data-design-text-token="body-md" class="font-body text-body-md">Inbox</span></span><span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">4</span></a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Pianificazione</span>
+            <ul class="flex flex-col">
+              <li><a href="#planner" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">star</span><span data-design-text-token="body-md" class="font-body text-body-md">Planner</span></a></li>
+              <li><a href="#settimana" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">edit</span><span data-design-text-token="body-md" class="font-body text-body-md">Settimana</span></a></li>
+              <li><a href="#revisione" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">done_all</span><span data-design-text-token="body-md" class="font-body text-body-md">Revisione</span></a></li>
+              <li><a href="#attivita" aria-current="page" class="h-10 px-gutter-lg flex items-center gap-gutter-md bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface"><span class="material-symbols-outlined text-xl text-light-primary dark:text-dark-primary" aria-hidden="true">check_circle</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Attività</span></a></li>
+              <li><a href="#progetti" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">format_list_bulleted</span><span data-design-text-token="body-md" class="font-body text-body-md">Progetti</span></a></li>
+              <li><a href="#obiettivi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">track_changes</span><span data-design-text-token="body-md" class="font-body text-body-md">Obiettivi</span></a></li>
+              <li><a href="#calendario" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">calendar_today</span><span data-design-text-token="body-md" class="font-body text-body-md">Calendario</span></a></li>
+              <li><a href="#timer" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">play_arrow</span><span data-design-text-token="body-md" class="font-body text-body-md">Timer</span></a></li>
+              <li><a href="#routine" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">autorenew</span><span data-design-text-token="body-md" class="font-body text-body-md">Routine</span></a></li>
+              <li><a href="#statistiche" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">bar_chart</span><span data-design-text-token="body-md" class="font-body text-body-md">Statistiche</span></a></li>
+              <li><a href="#checklist" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">checklist</span><span data-design-text-token="body-md" class="font-body text-body-md">Checklist</span></a></li>
+              <li><a href="#luoghi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">location_on</span><span data-design-text-token="body-md" class="font-body text-body-md">Luoghi</span></a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Strumenti</span>
+            <ul class="flex flex-col">
+              <li><a href="#notifiche" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">notifications</span><span data-design-text-token="body-md" class="font-body text-body-md">Notifiche</span></a></li>
+              <li><a href="#impostazioni" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">settings</span><span data-design-text-token="body-md" class="font-body text-body-md">Impostazioni</span></a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="p-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-positive dark:text-dark-positive">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Tutto sincronizzato</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Layout a 2 colonne da 1000px: elenco a sinistra + editor attività a destra -->
+    <main class="flex-1 min-w-0 px-gutter-lg lg:px-page-margin pt-gutter-xl pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Colonna sinistra: Elenco attività -->
+        <section aria-label="Elenco attività" class="lg:col-span-6 flex flex-col gap-gutter-lg min-w-0">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface dark:text-dark-on-surface">Attività</h1>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-sm text-light-primary dark:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span data-design-text-token="label-lg" class="font-label text-label-lg">Da modello</span></button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-sm text-light-primary dark:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span data-design-text-token="label-lg" class="font-label text-label-lg">Seleziona</span></button>
+            </div>
+          </header>
+
+          <!-- Barra di ricerca e filtri intuitivi -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="flex-1 relative flex items-center">
+                <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+                <input type="search" placeholder="Cerca attività per titolo, #tag, progetto o luogo..." aria-label="Cerca attività" class="w-full rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest border border-light-outline-variant dark:border-dark-outline-variant pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+              </div>
+              <button type="button" aria-pressed="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container shrink-0">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">tune</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Filtri</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-1.5 py-0.5 rounded-xs bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary tabular-nums">2</span>
+              </button>
+            </div>
+
+            <!-- Stato -->
+            <div class="grid grid-cols-4 gap-gutter-xs p-gutter-xs rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"><span data-design-text-token="label-md" class="font-label text-label-md">Tutte</span></button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Pronte</span></button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">In attesa</span></button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Bloccate</span></button>
+            </div>
+
+            <!-- Filtri rapidi chiari + viste salvate -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-xs py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Vista: Esami dicembre</span>
+                  <button type="button" aria-label="Rimuovi vista" class="inline-flex items-center justify-center w-5 h-5 rounded-xs"><span class="material-symbols-outlined text-sm" aria-hidden="true">close</span></button>
+                </span>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-primary dark:border-dark-primary text-light-on-surface dark:text-dark-on-surface">
+                  <span class="w-2 h-2 rounded-full bg-label-blue" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Progetto: Tesi</span>
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Luogo</span>
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">expand_more</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Priorità</span>
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">expand_more</span>
+                </button>
+                <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-primary dark:text-dark-primary"><span data-design-text-token="label-sm" class="font-label text-label-sm">Salva vista</span></button>
+              </div>
+            </div>
+
+            <!-- Raggruppamento e modalità vista -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <button type="button" class="inline-flex items-center gap-gutter-xs text-light-primary dark:text-dark-primary"><span data-design-text-token="label-md" class="font-label text-label-md">Raggruppa per: Data</span><span class="material-symbols-outlined text-base" aria-hidden="true">expand_more</span></button>
+              <div class="flex items-center p-gutter-xs rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+                <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"><span data-design-text-token="label-sm" class="font-label text-label-sm">Elenco</span></button>
+                <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Bacheca</span></button>
+                <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Timeline</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aggiunta rapida -->
+          <div class="flex items-center gap-gutter-sm">
+            <input type="text" placeholder="Nuova attività rapida..." aria-label="Nuova attività rapida" class="flex-1 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            <button type="button" aria-label="Nuova attività" class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">add</span>
+            </button>
+          </div>
+
+          <!-- Sezione In ritardo -->
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-negative dark:text-dark-negative">In ritardo</h2>
+            <ul class="flex flex-col gap-gutter-xs">
+              <!-- Selezionata nell'editor -->
+              <li class="rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-primary dark:border-dark-primary px-gutter-lg py-gutter-md flex items-start justify-between gap-gutter-md">
+                <div class="flex items-start gap-gutter-md min-w-0">
+                  <span class="material-symbols-outlined text-xl text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5" aria-hidden="true">check_box_outline_blank</span>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Inviare bozza capitolo 3 al relatore</span>
+                    <div class="flex flex-wrap items-center gap-x-gutter-sm gap-y-gutter-xs tabular-nums">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-negative dark:text-dark-negative">Scade ieri</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">· 2 di 3 · Al computer ·</span>
+                      <span class="inline-flex items-center gap-gutter-xs"><span class="w-2 h-2 rounded-full bg-label-blue" aria-hidden="true"></span><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">#tesi</span></span>
+                    </div>
+                  </div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-warning dark:text-dark-warning shrink-0 pt-0.5">Alta</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Sezione Oggi -->
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Oggi</h2>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low px-gutter-lg py-gutter-md flex items-start justify-between gap-gutter-md">
+                <div class="flex items-start gap-gutter-md min-w-0">
+                  <span class="material-symbols-outlined text-xl text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5" aria-hidden="true">check_box_outline_blank</span>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Preparare scaletta lezione di lunedì</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-warning dark:text-dark-warning tabular-nums">Scade oggi · Casa · Energia media</span>
+                  </div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-warning dark:text-dark-warning shrink-0 pt-0.5">Alta</span>
+              </li>
+              <li class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low px-gutter-lg py-gutter-md flex items-start justify-between gap-gutter-md">
+                <div class="flex items-start gap-gutter-md min-w-0">
+                  <span class="material-symbols-outlined text-xl text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5" aria-hidden="true">check_box_outline_blank</span>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Pianificazione settimanale e controllo spese</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Per oggi · Si ripete · Al computer</span>
+                  </div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 pt-0.5">Media</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Colonna destra: Dettagli attività (sola visualizzazione) -->
+        <section aria-label="Dettagli attività" class="lg:col-span-6 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-lg min-w-0">
+          <!-- Barra in alto dettagli -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" aria-label="Chiudi" class="w-9 h-9 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+              </button>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">visibility</span>Sola visualizzazione
+              </span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-light-primary dark:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Avvia timer</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Modifica</span>
+              </button>
+              <button type="button" aria-label="Altre azioni" class="w-9 h-9 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">more_vert</span></button>
+            </div>
+          </div>
+
+          <!-- Titolo e progetto in sola lettura -->
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Inviare bozza capitolo 3 al relatore</h2>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                <span class="w-2 h-2 rounded-full bg-label-blue" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tesi · #tesi</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Riquadro 1: Stato, Priorità, Nel piano (sola lettura) -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Stato</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">In corso</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Priorità</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-warning dark:text-dark-warning">Alta</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Nel piano della giornata</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">Essenziale</span>
+            </div>
+          </div>
+
+          <!-- Riquadro 4: Pianificazione -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-sm tabular-nums">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Scadenza</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-negative dark:text-dark-negative">05/12/2026</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Stima (minuti)</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">45 min</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Dove si fa</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Al computer</span>
+            </div>
+          </div>
+
+          <!-- Checklist in sola lettura -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Checklist</h3>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">2 di 3 completate</span>
+            </div>
+            <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm py-gutter-xs">
+                <span class="material-symbols-outlined text-lg text-light-primary dark:text-dark-primary" style="font-variation-settings:&#39;FILL&#39; 1;" aria-hidden="true">check_box</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md line-through text-light-on-surface-variant dark:text-dark-on-surface-variant">Controllare grafici sezione 3.2</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm py-gutter-xs">
+                <span class="material-symbols-outlined text-lg text-light-primary dark:text-dark-primary" style="font-variation-settings:&#39;FILL&#39; 1;" aria-hidden="true">check_box</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md line-through text-light-on-surface-variant dark:text-dark-on-surface-variant">Aggiornare indice analitico</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm py-gutter-xs">
+                <span class="material-symbols-outlined text-lg text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">check_box_outline_blank</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Esportare PDF e allegare all&#39;email</span>
+              </div>
+            </div>
+          </div>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Premi <strong class="font-label text-light-on-surface dark:text-dark-on-surface">Modifica</strong> per cambiare titolo, stato, priorità, pianificazione o checklist.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>
