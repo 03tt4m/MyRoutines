@@ -1,2 +1,0 @@
-- Android: in Impostazioni > Promemoria e notifiche, scegli il suono di promemoria e timer tra quelli del telefono.
-- Timer: l'avviso di fine timer si toglie da solo dopo un minuto; se il timer è stato avviato da un altro dispositivo, lo dice.

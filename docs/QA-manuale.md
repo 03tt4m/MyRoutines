@@ -832,3 +832,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Cambia su Google titolo, note, orario o durata di un impegno già convertito: dopo la sincronizzazione l'attività mostra i nuovi valori.
 - [ ] Cambia la stessa cosa su Google e nell'app prima della sincronizzazione: vince l'app.
 - [ ] Un impegno convertito senza invitati a cui Google aggiunge invitati dopo non viene più spostato dall'app.
+
+## 74. Aggiornamento alla 0.10.0 alpha 1 (2026-12-09)
+
+- [ ] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.9.0-alpha.2: dati, impostazioni e promemoria restano (il database passa alla versione 59).
+- [ ] La versione mostrata in Impostazioni > Informazioni è 0.10.0-alpha.1.
+- [ ] Le prove delle sezioni §52-§73 non ancora spuntate vanno fatte su questa versione.

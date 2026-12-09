@@ -1,1 +1,0 @@
-- Grafica: stesso stile su Windows e Android (colori Cruscotto, font Commissioner e Space Grotesk, Menta di serie); sui tablet le pagine usano due pannelli da 840 dp.

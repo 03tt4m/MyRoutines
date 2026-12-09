@@ -1,3 +1,0 @@
-- Planner: scegli sveglia e luogo di partenza; l'app propone gli spostamenti verso gli impegni (con il 20% in più) e li inserisce solo se confermi.
-- Luoghi: i tempi di tragitto si calcolano da soli dagli indirizzi e si rifanno se un indirizzo cambia; il passato resta com'era.
-- Calendario: Spostamento chiede Da e A, Margine non vuole il titolo, il luogo si sceglie tra quelli salvati; gli spostamenti vanno su Google con i blocchi.

@@ -1,1 +1,0 @@
-- Su Android, Impostazioni > Permessi dice cosa manca per avere gli avvisi in orario e apre la schermata di sistema.
