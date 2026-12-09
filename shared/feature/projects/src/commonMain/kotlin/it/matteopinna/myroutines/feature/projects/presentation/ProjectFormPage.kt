@@ -37,7 +37,7 @@ internal fun ProjectFormFields(project: Project, viewModel: ProjectEditorViewMod
         modifier = Modifier.fillMaxWidth(),
     )
     val categories by viewModel.categories.collectAsStateWithLifecycle()
-    if (viewModel.isNew) ProjectStateChips(project.state, viewModel::setState)
+    ProjectStateChips(project.state, viewModel::setState)
     ProjectFields(project, categories, viewModel)
     if (!viewModel.isNew) {
         val fields by viewModel.customValues.state.collectAsStateWithLifecycle()

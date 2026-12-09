@@ -53,7 +53,13 @@ import it.matteopinna.myroutines.feature.tasks.presentation.editor.EditorCard
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun LinkRow(link: ProjectLink, onOpen: () -> Unit, onEdit: () -> Unit, onRemove: () -> Unit) {
+internal fun LinkRow(
+    link: ProjectLink,
+    onOpen: () -> Unit,
+    onEdit: () -> Unit,
+    onRemove: () -> Unit,
+    canEdit: Boolean = true,
+) {
     val routine = link.kind == ProjectLinkKind.ROUTINE
     val checklist = link.kind == ProjectLinkKind.CHECKLIST
     val inApp = routine || checklist
@@ -107,13 +113,15 @@ internal fun LinkRow(link: ProjectLink, onOpen: () -> Unit, onEdit: () -> Unit, 
                         ),
                 )
             }
-            if (!inApp) {
+            if (!inApp && canEdit) {
                 IconButton(
                     onClick = onEdit,
                 ) { Icon(Icons.Rounded.Edit, contentDescription = stringResource(Res.string.docs_edit)) }
             }
-            IconButton(onClick = onRemove) {
-                Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.docs_remove))
+            if (canEdit) {
+                IconButton(onClick = onRemove) {
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.docs_remove))
+                }
             }
         }
     }

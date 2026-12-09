@@ -94,7 +94,7 @@ internal fun ProjectEditor(
         )
         if (mode.editing) {
             ProjectFormFields(project, viewModel)
-            if (!viewModel.isNew) ProjectEditSections(project.id, viewModel, links, onOpenTask)
+            if (!viewModel.isNew) ProjectEditSections(project, viewModel, links, onOpenTask)
         } else {
             ProjectPageBody(project, section, { section = it }, viewModel, links, onOpenProject, onOpenTask)
         }
