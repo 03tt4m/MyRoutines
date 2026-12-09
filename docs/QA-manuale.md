@@ -792,3 +792,22 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] "Modifica" nel dettaglio apre lo stesso modulo con i valori attuali; Annulla con modifiche chiede conferma; "Elimina" chiede conferma.
 - [ ] Ripristina spunte "Ogni giorno": spunta una voce, il giorno dopo aprendo l'app è di nuovo da fare; "Ogni settimana" lo fa dal lunedì; "Solo manuale" non cancella mai.
 - [ ] Dopo l'aggiornamento le checklist esistenti si aprono come prima (senza contesto, Solo manuale).
+
+## 68. Scelte rapide nel modulo dell'attività, ri-design G3 (2026-12-09)
+
+- [ ] Modifica di un'attività: in cima alla pianificazione "Scelta rapida" con Oggi, Domani, Non pianificata; toccare Oggi imposta "Pianificata per" a oggi, Non pianificata la toglie (e toglie l'ora).
+- [ ] "Durata rapida" 0:15, 0:30, 0:45, 1:00, 2:00: toccarne una imposta la stima fissa; ritoccarla la toglie.
+- [ ] Salva e riapri: i valori scelti sono quelli mostrati nel dettaglio.
+
+## 69. Blocca fascia nel Planner, ri-design G4 (2026-12-09)
+
+- [ ] Planner: tocca un orario libero della linea del tempo: tra le scelte compare "Blocca fascia"; scegli "Fino a che ora" e la fascia si colora come orario senza proposte solo per quel giorno.
+- [ ] Il Planner non propone più attività dentro la fascia bloccata, ma puoi metterci attività a mano.
+- [ ] Impostazioni del giorno > Orari senza proposte: la fascia appena bloccata compare in elenco e si può rimuovere.
+
+## 70. Impostazioni a due pannelli, ri-design G5 (2026-12-09)
+
+- [ ] Windows (finestra larga) e tablet: Impostazioni mostra le categorie a sinistra e la pagina scelta a destra; all'apertura c'è già una categoria aperta.
+- [ ] La ricerca in alto a sinistra filtra le voci e i risultati compaiono a destra; "Mostra impostazioni avanzate" aggiunge le voci avanzate.
+- [ ] Telefono o finestra stretta: come prima, un elenco di categorie e Indietro per tornare.
+- [ ] Android: da Menu > Impostazioni > Aspetto il tasto Indietro torna alle categorie e poi al Menu (se non succede, segnalarlo).

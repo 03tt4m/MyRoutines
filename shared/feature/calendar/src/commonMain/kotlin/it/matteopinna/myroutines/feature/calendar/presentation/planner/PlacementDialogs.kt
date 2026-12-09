@@ -14,15 +14,23 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedHours
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import it.matteopinna.myroutines.feature.calendar.presentation.timeText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.close
+import it.matteopinna.myroutines.feature.calendar.resources.planner_block_slot
+import it.matteopinna.myroutines.feature.calendar.resources.planner_blocked_to
 import it.matteopinna.myroutines.feature.calendar.resources.planner_choose_time
 import it.matteopinna.myroutines.feature.calendar.resources.planner_empty
 import it.matteopinna.myroutines.feature.calendar.resources.planner_place_at
@@ -41,7 +49,9 @@ internal fun PlacementDialogs(
     timing: String?,
     onClose: () -> Unit,
 ) {
-    if (slot != null && current.canPlan) {
+    // The hour a "Blocca fascia" started from; the dialog then asks where the block ends.
+    var blockFrom by remember { mutableStateOf<Int?>(null) }
+    if (slot != null && current.canPlan && blockFrom == null) {
         val tasks = current.ranked.map { it.first.candidate }.filterNot { it.forGoal }
         AlertDialog(
             onDismissRequest = onClose,
@@ -64,6 +74,28 @@ internal fun PlacementDialogs(
                 }
             },
             confirmButton = { TextButton(onClick = onClose) { Text(stringResource(Res.string.close)) } },
+            dismissButton = {
+                TextButton(onClick = { blockFrom = slot }) { Text(stringResource(Res.string.planner_block_slot)) }
+            },
+        )
+    }
+    blockFrom?.let { from ->
+        val limit = 24 * MINUTES_PER_HOUR - 1
+        TimePickDialog(
+            title = stringResource(Res.string.planner_blocked_to),
+            initial = minOf(from + MINUTES_PER_HOUR, limit).toTime(),
+            onDismiss = {
+                blockFrom = null
+                onClose()
+            },
+            onConfirm = {
+                val end = it.hour * MINUTES_PER_HOUR + it.minute
+                if (end > from) {
+                    viewModel.saveBlockedHours(current.blocked + BlockedHours.of(from, end), BlockedScope.THIS_DAY)
+                }
+                blockFrom = null
+                onClose()
+            },
         )
     }
     if (timing != null) {

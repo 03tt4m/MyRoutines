@@ -826,5 +826,10 @@
     <string name="checklist_progress">%1$d of %2$d done</string>
     <string name="checklist_empty">No checklists. Create one for things to tick off, with no dates.</string>
     <string name="checklist_pick">Pick a checklist from the list.</string>
+    <string name="editor_quick_when">Quick pick</string>
+    <string name="editor_quick_today">Today</string>
+    <string name="editor_quick_tomorrow">Tomorrow</string>
+    <string name="editor_quick_none">Not planned</string>
+    <string name="editor_quick_duration">Quick duration</string>
 </resources>
 

@@ -81,6 +81,7 @@ internal fun SettingsCategories(
     showAdvanced: Boolean,
     onShowAdvanced: (Boolean) -> Unit,
     onOpen: (SettingsSection) -> Unit,
+    selected: SettingsSection? = null,
 ) {
     SettingsSection.entries.forEach { section ->
         val hasVisible = entries.any { it.section == section && (showAdvanced || !it.advanced) }
@@ -91,6 +92,7 @@ internal fun SettingsCategories(
                 title = header?.title.orEmpty(),
                 description = header?.description.orEmpty(),
                 onClick = { onOpen(section) },
+                selected = section == selected,
             )
         }
     }
@@ -120,12 +122,18 @@ private fun CategoryCard(
     title: String,
     description: String,
     onClick: () -> Unit,
+    selected: Boolean,
 ) {
     val spacing = AppTheme.spacing
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color =
+            if (selected) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(

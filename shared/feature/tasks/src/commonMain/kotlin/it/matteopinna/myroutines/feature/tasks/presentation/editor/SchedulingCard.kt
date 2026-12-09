@@ -29,6 +29,8 @@ internal fun SchedulingCard(
     update: (TaskDetails) -> Unit,
 ) {
     EditorCard {
+        QuickWhenChips(current, viewModel.today, update)
+        QuickDurationChips(current, update)
         DateRow(
             label = stringResource(Res.string.editor_due),
             date = current.dueDate,
