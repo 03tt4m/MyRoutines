@@ -807,4 +807,23 @@
     <string name="inbox_edit_title">Editar la entrada</string>
     <string name="today_timeline">Agenda del día</string>
     <string name="today_all_day">Todo el día</string>
+    <string name="checklist_new">Nueva lista</string>
+    <string name="checklist_edit">Editar</string>
+    <string name="checklist_save">Guardar lista</string>
+    <string name="checklist_context">Contexto</string>
+    <string name="checklist_context_study">Estudio</string>
+    <string name="checklist_context_work">Trabajo</string>
+    <string name="checklist_context_travel">Viajes</string>
+    <string name="checklist_context_home">Casa</string>
+    <string name="checklist_context_general">General</string>
+    <string name="checklist_notes">Notas (opcional)</string>
+    <string name="checklist_reset_every">Restablecer marcas</string>
+    <string name="checklist_reset_manual">Solo manual</string>
+    <string name="checklist_reset_daily">Cada día</string>
+    <string name="checklist_reset_weekly">Cada semana</string>
+    <string name="checklist_items_title">Elementos de la lista</string>
+    <string name="checklist_items_hint">Los elementos se añaden, ordenan y quitan desde la página de la lista.</string>
+    <string name="checklist_progress">%1$d de %2$d completadas</string>
+    <string name="checklist_empty">Sin listas. Crea una para cosas que marcar, sin fechas.</string>
+    <string name="checklist_pick">Elige una lista.</string>
 </resources>

@@ -15,6 +15,10 @@ CREATE TABLE standalone_checklist_item (
 
 CREATE INDEX standalone_checklist_item_checklist ON standalone_checklist_item(checklist_id, deleted_at, position);
 
+progress:
+SELECT checklist_id, count(*) AS total, coalesce(sum(done), 0) AS done
+FROM standalone_checklist_item WHERE deleted_at IS NULL GROUP BY checklist_id;
+
 selectForChecklist:
 SELECT * FROM standalone_checklist_item WHERE checklist_id = ? AND deleted_at IS NULL ORDER BY position;
 

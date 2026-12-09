@@ -9,6 +9,10 @@ internal fun it.matteopinna.myroutines.database.Standalone_checklist.toDomain():
         updatedAt = updated_at,
         deletedAt = deleted_at,
         version = version,
+        context = context,
+        notes = notes,
+        resetEvery = ChecklistReset.entries.firstOrNull { it.name == reset_every } ?: ChecklistReset.MANUAL,
+        lastResetDay = last_reset_day,
     )
 
 /** Converts a database row to the domain model. */

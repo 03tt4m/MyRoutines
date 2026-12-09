@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
 private const val ENTITY = "standalone_checklist"
@@ -50,6 +51,31 @@ internal class SqlStandaloneChecklistRepository(
     override fun observeItems(checklistId: String): Flow<List<StandaloneChecklistItem>> =
         items.selectForChecklist(checklistId).asFlow().mapToList(dispatchers.io).map { rows ->
             rows.map { it.toItemDomain() }
+        }
+
+    override fun observeProgress(): Flow<Map<String, ChecklistProgress>> =
+        items.progress().asFlow().mapToList(dispatchers.io).map { rows ->
+            rows.associate { it.checklist_id to ChecklistProgress(done = it.done.toInt(), total = it.total.toInt()) }
+        }
+
+    override suspend fun resetDue(today: LocalDate): Outcome<Unit> =
+        database.write(dispatchers) {
+            val periodStart = { reset: ChecklistReset -> periodStartDay(today, reset) }
+            checklists.selectAll().executeAsList().map { it.toDomain() }.forEach { list ->
+                if (list.resetEvery == ChecklistReset.MANUAL ||
+                    list.lastResetDay >= periodStart(list.resetEvery)
+                ) {
+                    return@forEach
+                }
+                items
+                    .selectForChecklist(
+                        list.id,
+                    ).executeAsList()
+                    .filter { it.done != 0L }
+                    .forEach { tick(it.id, false) }
+                checklists.setLastReset(day = today.toEpochDays(), updatedAt = now(), id = list.id)
+                record(list.id)
+            }
         }
 
     override suspend fun save(checklist: StandaloneChecklist): Outcome<String> =
@@ -130,6 +156,13 @@ internal class SqlStandaloneChecklistRepository(
         } else {
             checklists.update(title = checklist.title, updated_at = now, id = id)
         }
+        // Written in the same transaction, before the row is queued, so the version stays the one just bumped.
+        checklists.setDetails(
+            context = checklist.context,
+            notes = checklist.notes,
+            resetEvery = checklist.resetEvery.name,
+            id = id,
+        )
         record(id)
         return id
     }
@@ -179,3 +212,10 @@ fun standaloneChecklistRepository(
     clock: Clock,
 ): StandaloneChecklistRepository =
     SqlStandaloneChecklistRepository(database, outbox, ids, dispatchers, clock)
+
+/** First day of the period [today] belongs to: today itself, or the Monday of its week. */
+internal fun periodStartDay(today: LocalDate, reset: ChecklistReset): Long =
+    when (reset) {
+        ChecklistReset.WEEKLY -> today.toEpochDays() - (today.dayOfWeek.ordinal)
+        else -> today.toEpochDays()
+    }

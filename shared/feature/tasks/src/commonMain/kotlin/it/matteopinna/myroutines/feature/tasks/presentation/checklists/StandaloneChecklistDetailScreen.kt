@@ -2,46 +2,71 @@ package it.matteopinna.myroutines.feature.tasks.presentation.checklists
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.checklist.ChecklistPlace
+import it.matteopinna.myroutines.database.ChecklistProgress
 import it.matteopinna.myroutines.database.StandaloneChecklist
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_edit
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_item_delete_text
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_item_delete_title
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_progress
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
+/** A checklist open for use: its items to tick, reorder and extend; "Modifica" opens the form for its details. */
 @Composable
-fun StandaloneChecklistDetailScreen(
-    viewModel: StandaloneChecklistViewModel = koinViewModel(),
+internal fun StandaloneChecklistDetailScreen(
+    viewModel: StandaloneChecklistViewModel,
     checklist: StandaloneChecklist,
+    progress: ChecklistProgress?,
+    onEdit: () -> Unit,
     onBack: () -> Unit,
+    showBack: Boolean,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val items by viewModel
-        .observeItems(
-            checklist.id,
-        ).collectAsStateWithLifecycle(lifecycle = lifecycle, initialValue = emptyList())
+        .observeItems(checklist.id)
+        .collectAsStateWithLifecycle(lifecycle = lifecycle, initialValue = emptyList())
     var confirmDeleteItemId by remember { mutableStateOf<String?>(null) }
+    val colors = MaterialTheme.colorScheme
 
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ChecklistTopBar(checklist.title, onBack)
-
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        if (showBack) ChecklistTopBar(checklist.title, onBack)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                if (!showBack) Text(checklist.title, style = MaterialTheme.typography.titleLarge)
+                val subtitle =
+                    listOfNotNull(
+                        ChecklistContext.fromStored(checklist.context)?.let { stringResource(it.label) },
+                        stringResource(Res.string.checklist_progress, progress?.done ?: 0, progress?.total ?: 0),
+                    )
+                Text(
+                    subtitle.joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+            OutlinedButton(onClick = onEdit) { Text(stringResource(Res.string.checklist_edit)) }
+        }
+        if (checklist.notes.isNotBlank()) {
+            Text(checklist.notes, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             ChecklistEditor(
                 entries =

@@ -807,5 +807,24 @@
     <string name="inbox_edit_title">Modifica la voce</string>
     <string name="today_timeline">Scaletta della giornata</string>
     <string name="today_all_day">Tutto il giorno</string>
+    <string name="checklist_new">Nuova checklist</string>
+    <string name="checklist_edit">Modifica</string>
+    <string name="checklist_save">Salva checklist</string>
+    <string name="checklist_context">Contesto</string>
+    <string name="checklist_context_study">Studio</string>
+    <string name="checklist_context_work">Lavoro</string>
+    <string name="checklist_context_travel">Viaggi</string>
+    <string name="checklist_context_home">Casa</string>
+    <string name="checklist_context_general">Generale</string>
+    <string name="checklist_notes">Note (facoltativo)</string>
+    <string name="checklist_reset_every">Ripristina spunte</string>
+    <string name="checklist_reset_manual">Solo manuale</string>
+    <string name="checklist_reset_daily">Ogni giorno</string>
+    <string name="checklist_reset_weekly">Ogni settimana</string>
+    <string name="checklist_items_title">Voci della checklist</string>
+    <string name="checklist_items_hint">Le voci si aggiungono, riordinano e tolgono dalla pagina della checklist.</string>
+    <string name="checklist_progress">%1$d di %2$d completate</string>
+    <string name="checklist_empty">Nessuna checklist. Creane una per le cose da spuntare, senza date.</string>
+    <string name="checklist_pick">Scegli una checklist dall'elenco.</string>
 </resources>
 

@@ -1,53 +1,53 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.checklists
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Done
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.database.ChecklistProgress
 import it.matteopinna.myroutines.database.StandaloneChecklist
+import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.PageHeader
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.resources.Res
-import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete_text
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete_title
-import it.matteopinna.myroutines.feature.tasks.resources.checklist_name
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_empty
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_new
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_pick
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/** What the right-hand pane (or the whole page on a phone) shows. */
+private enum class Pane { NONE, DETAIL, EDIT, CREATE }
+
+/**
+ * The checklists: the list with each one's progress, the open checklist beside it (a wide window) or in its
+ * place (phone), and a separate form to create or change one. [openId] opens one when a link asked for it.
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun StandaloneChecklistScreen(
     viewModel: StandaloneChecklistViewModel = koinViewModel(),
-    onBack: () -> Unit,
     openId: String? = null,
     onOpened: () -> Unit = {},
 ) {
@@ -56,94 +56,138 @@ fun StandaloneChecklistScreen(
         lifecycle = lifecycle,
         initialValue = emptyList(),
     )
-    var newTitle by remember { mutableStateOf("") }
+    val progress by viewModel.progress.collectAsStateWithLifecycle(lifecycle = lifecycle, initialValue = emptyMap())
+    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var paneName by rememberSaveable { mutableStateOf(Pane.NONE.name) }
     var confirmDeleteId by remember { mutableStateOf<String?>(null) }
-    var selectedChecklistId by remember { mutableStateOf<String?>(null) }
+    val pane = Pane.valueOf(paneName)
+    val show: (Pane) -> Unit = { paneName = it.name }
 
-    // A link from elsewhere opens its checklist once.
     LaunchedEffect(openId) {
         if (openId != null) {
-            selectedChecklistId = openId
+            selectedId = openId
+            show(Pane.DETAIL)
             onOpened()
         }
     }
+    // A checklist that is gone (deleted, or not loaded yet) closes its pane.
+    val selected = lists.firstOrNull { it.id == selectedId }
+    val effective = if (selected == null && pane != Pane.CREATE) Pane.NONE else pane
 
-    // A checklist that is not there (not loaded yet, or deleted) leaves the list on screen.
-    val selected = lists.firstOrNull { it.id == selectedChecklistId }
-    if (selected == null) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ChecklistTopBar(stringResource(Res.string.checklist_title), onBack)
-            ChecklistList(lists, onOpen = { selectedChecklistId = it }, onDelete = { confirmDeleteId = it })
-            NewEntryRow(
-                value = newTitle,
-                placeholder = Res.string.checklist_name,
-                onValueChange = { newTitle = it },
-                onAdd = viewModel::saveChecklist,
-            )
-        }
-
-        confirmDeleteId?.let { id ->
-            ConfirmChecklistDelete(
-                title = Res.string.checklist_delete_title,
-                text = Res.string.checklist_delete_text,
-                onDismiss = { confirmDeleteId = null },
-            ) {
-                viewModel.deleteChecklist(id)
-                confirmDeleteId = null
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wide = LayoutWidths.isWide(maxWidth)
+        val spacing = AppTheme.spacing
+        Column(Modifier.fillMaxSize().padding(horizontal = spacing.pageHorizontal)) {
+            PageHeader(stringResource(Res.string.checklist_title)) {
+                Button(onClick = { show(Pane.CREATE) }) { Text(stringResource(Res.string.checklist_new)) }
+            }
+            if (!wide && effective != Pane.NONE) {
+                BackHandler { show(if (effective == Pane.EDIT) Pane.DETAIL else Pane.NONE) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sectionGap)) {
+                if (wide || effective == Pane.NONE) {
+                    Column(Modifier.widthIn(max = if (wide) LayoutWidths.listMax else LayoutWidths.contentMax)) {
+                        ChecklistList(lists, progress, selectedId) {
+                            selectedId = it
+                            show(Pane.DETAIL)
+                        }
+                    }
+                }
+                if (wide || effective != Pane.NONE) {
+                    Column(Modifier.weight(1f, fill = false).widthIn(max = LayoutWidths.contentMax)) {
+                        ChecklistPane(
+                            pane = effective,
+                            selected = selected,
+                            progress = progress[selected?.id],
+                            viewModel = viewModel,
+                            showBack = !wide,
+                            show = show,
+                            onCreated = {
+                                selectedId = it
+                                show(Pane.DETAIL)
+                            },
+                            onAskDelete = { confirmDeleteId = it },
+                        )
+                    }
+                }
             }
         }
-    } else {
-        BackHandler { selectedChecklistId = null }
-        StandaloneChecklistDetailScreen(
-            checklist = selected,
-            onBack = { selectedChecklistId = null },
-        )
+    }
+
+    confirmDeleteId?.let { id ->
+        ConfirmChecklistDelete(
+            title = Res.string.checklist_delete_title,
+            text = Res.string.checklist_delete_text,
+            onDismiss = { confirmDeleteId = null },
+        ) {
+            viewModel.deleteChecklist(id)
+            confirmDeleteId = null
+            selectedId = null
+            show(Pane.NONE)
+        }
     }
 }
 
 @Composable
-private fun ColumnScope.ChecklistList(
-    lists: List<StandaloneChecklist>,
-    onOpen: (String) -> Unit,
-    onDelete: (String) -> Unit,
+private fun ChecklistPane(
+    pane: Pane,
+    selected: StandaloneChecklist?,
+    progress: ChecklistProgress?,
+    viewModel: StandaloneChecklistViewModel,
+    showBack: Boolean,
+    show: (Pane) -> Unit,
+    onCreated: (String) -> Unit,
+    onAskDelete: (String) -> Unit,
 ) {
-    // Without a weight a long list would push the field below off the screen.
-    LazyColumn(
-        modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-    ) {
-        items(
-            items = lists,
-            key = { it.id },
-        ) { checklist: StandaloneChecklist ->
-            ListItem(
-                headlineContent = { Text(checklist.title) },
-                leadingContent = { Icon(Icons.Rounded.Done, contentDescription = null) },
-                trailingContent = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TextButton(onClick = { onDelete(checklist.id) }) {
-                            Icon(
-                                Icons.Rounded.Delete,
-                                contentDescription = stringResource(Res.string.checklist_delete),
-                            )
-                        }
-                    }
-                },
-                colors =
-                    ListItemDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(
-                            min = 48.dp,
-                        ).clickable(role = Role.Button) { onOpen(checklist.id) },
+    when {
+        pane == Pane.CREATE -> {
+            ChecklistForm(
+                initial = null,
+                onSave = { draft, titles -> viewModel.create(draft, titles, onCreated) },
+                onClose = { show(if (selected != null) Pane.DETAIL else Pane.NONE) },
+                onDelete = null,
             )
         }
+
+        selected != null && pane == Pane.EDIT -> {
+            ChecklistForm(
+                initial = selected,
+                onSave = { draft, _ ->
+                    viewModel.update(draft)
+                    show(Pane.DETAIL)
+                },
+                onClose = { show(Pane.DETAIL) },
+                onDelete = { onAskDelete(selected.id) },
+            )
+        }
+
+        selected != null -> {
+            StandaloneChecklistDetailScreen(
+                viewModel = viewModel,
+                checklist = selected,
+                progress = progress,
+                onEdit = { show(Pane.EDIT) },
+                onBack = { show(Pane.NONE) },
+                showBack = showBack,
+            )
+        }
+
+        else -> {
+            EmptyState(stringResource(Res.string.checklist_pick))
+        }
+    }
+}
+
+@Composable
+private fun ChecklistList(
+    lists: List<StandaloneChecklist>,
+    progress: Map<String, ChecklistProgress>,
+    selectedId: String?,
+    onOpen: (String) -> Unit,
+) {
+    if (lists.isEmpty()) {
+        EmptyState(stringResource(Res.string.checklist_empty))
+    } else {
+        ChecklistCards(lists, progress, selectedId, onOpen)
     }
 }

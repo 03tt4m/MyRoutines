@@ -395,3 +395,4 @@ Tabella spostata da `STATO.md` il 2026-12-04. Le funzioni successive si leggono 
 | - | Codifica dei file (T0.1): BOM e doppia codifica rimossi, `RepositoryEncodingTest` li blocca; `gradle.properties` di nuovo letto per intero; test degli obiettivi di nuovo compilabili | #161 | 33 |
 | B4 | Progetti in un modulo separato `shared/feature/projects` (ADR 0018), senza cambi per chi usa l'app | #169, #170 | 33 |
 | A11 | Blocco 9, parte 2: timer con un solo dispositivo che suona e passaggio con "Passa a questo dispositivo" (migrazione 57, payload dei timer versione 4), sincronizzazione dopo una modifica in 1 s invece di 5 s | PR del blocco 9, parte 2 | 33 |
+| G2 | Checklist: migrazione 58 (contesto, note, ripristino spunte), elenco con avanzamento, dettaglio e modulo separati | PR G2, parte 2 | 33 |

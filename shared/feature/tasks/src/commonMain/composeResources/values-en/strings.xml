@@ -807,5 +807,24 @@
     <string name="inbox_edit_title">Edit entry</string>
     <string name="today_timeline">Day schedule</string>
     <string name="today_all_day">All day</string>
+    <string name="checklist_new">New checklist</string>
+    <string name="checklist_edit">Edit</string>
+    <string name="checklist_save">Save checklist</string>
+    <string name="checklist_context">Context</string>
+    <string name="checklist_context_study">Study</string>
+    <string name="checklist_context_work">Work</string>
+    <string name="checklist_context_travel">Travel</string>
+    <string name="checklist_context_home">Home</string>
+    <string name="checklist_context_general">General</string>
+    <string name="checklist_notes">Notes (optional)</string>
+    <string name="checklist_reset_every">Clear ticks</string>
+    <string name="checklist_reset_manual">Manual only</string>
+    <string name="checklist_reset_daily">Every day</string>
+    <string name="checklist_reset_weekly">Every week</string>
+    <string name="checklist_items_title">Checklist items</string>
+    <string name="checklist_items_hint">Add, reorder and remove items from the checklist page.</string>
+    <string name="checklist_progress">%1$d of %2$d done</string>
+    <string name="checklist_empty">No checklists. Create one for things to tick off, with no dates.</string>
+    <string name="checklist_pick">Pick a checklist from the list.</string>
 </resources>
 
