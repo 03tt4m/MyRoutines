@@ -22,6 +22,7 @@ fun TaskEditor(
     onStartTimer: (String) -> Unit = {},
     isNew: Boolean = false,
     onCreated: () -> Unit = {},
+    onEditingChange: (Boolean) -> Unit = {},
 ) {
     val viewModel = koinViewModel<TaskEditorViewModel>(key = "task-editor-$taskId") { parametersOf(taskId) }
     val task by viewModel.task.collectAsStateWithLifecycle()
@@ -33,8 +34,9 @@ fun TaskEditor(
 
     val ready = task != null
     LaunchedEffect(taskId, isNew, ready) { if (isNew && ready) viewModel.startEdit() }
-    val loaded = task ?: return
     val editing = draft
+    LaunchedEffect(editing != null) { onEditingChange(editing != null) }
+    val loaded = task ?: return
     if (editing == null) {
         TaskPage(viewModel, loaded, onClose, onOpenSubtask, onStartTimer, modifier)
     } else {

@@ -151,7 +151,10 @@ private fun RoutineDetail(
     }
 }
 
-/** One page at a time: the list, or the editor, the run or the history full page; back returns to the list. */
+/**
+ * Wide window: the list stays beside a run or the history (reading); the editor of a routine is a page of its own.
+ * Narrow window or phone: one page at a time. Back returns to the list.
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun RoutinePanes(
@@ -161,11 +164,25 @@ private fun RoutinePanes(
     detail: @Composable (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    Box(modifier.fillMaxSize()) {
-        if (current == null) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val wide = maxWidth >= LayoutWidths.wideFrom
+        val listWidth = minOf(maxWidth * LIST_SHARE, LayoutWidths.listMax)
+        val writing = current != null && current.startsWith(EDIT)
+        if (current != null) BackHandler { onBack() }
+        if (wide) {
+            Row(Modifier.fillMaxSize()) {
+                if (!writing) list(Modifier.width(listWidth).fillMaxHeight(), true)
+                Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
+                    if (current == null) {
+                        EmptyState(stringResource(Res.string.select_hint), Modifier.padding(top = 72.dp))
+                    } else {
+                        detail(current)
+                    }
+                }
+            }
+        } else if (current == null) {
             list(Modifier.fillMaxSize(), false)
         } else {
-            BackHandler { onBack() }
             detail(current)
         }
     }

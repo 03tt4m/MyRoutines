@@ -871,6 +871,6 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 
 ## 79. Editor in pagine separate (2026-12-09)
 
-- [ ] Attività, Progetti, Obiettivi, Routine, Checklist: toccando un elemento o "Nuovo", si apre una pagina a schermo intero (Windows e Android); la freccia o Esc tornano all'elenco, che occupa tutta la larghezza.
+- [ ] Attività, Progetti, Obiettivi, Routine, Checklist (Windows, finestra larga): toccando un elemento il dettaglio compare a destra dell'elenco in sola visualizzazione; «Modifica» e «Nuovo» aprono una pagina a schermo intero, Annulla o Salva tornano al dettaglio con l'elenco. Sul telefono ogni passaggio è una pagina.
 - [ ] Attività, "Nuova attività": il modulo mostra titolo, quando e durata, note e "Aggiungi altro"; Salva la tiene, Annulla la scarta del tutto, senza Cestino.
 - [ ] Progetto > Tappe e Obiettivo > Nuova tappa: la modifica è una pagina con Annulla e Salva, non una finestrella.

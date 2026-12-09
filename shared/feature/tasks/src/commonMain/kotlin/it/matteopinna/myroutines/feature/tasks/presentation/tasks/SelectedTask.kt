@@ -8,6 +8,8 @@ internal class SelectedTask(
     /** The task just made with "Nuova attività", while its first form is open. */
     val newId: String? = null,
     val onCreated: () -> Unit = {},
+    /** Whether the open task is in its form (a page of its own) rather than being read. */
+    val onEditing: (Boolean) -> Unit = {},
 ) {
     val id: String? get() = trail.lastOrNull()
 
