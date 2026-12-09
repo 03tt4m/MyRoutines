@@ -11,21 +11,26 @@ import it.matteopinna.myroutines.app.platform.LocalFileTransfer
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.empty_inbox
 import it.matteopinna.myroutines.app.settings.AppSettings
+import it.matteopinna.myroutines.app.settings.TodayView
 import it.matteopinna.myroutines.core.inbox.ConversionType
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEvents
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewScreen
+import it.matteopinna.myroutines.feature.calendar.presentation.todayEventSlots
 import it.matteopinna.myroutines.feature.goals.presentation.TodayGoals
 import it.matteopinna.myroutines.feature.projects.presentation.ProjectsScreen
 import it.matteopinna.myroutines.feature.routines.presentation.RoutinesScreen
+import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutineNow
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
+import it.matteopinna.myroutines.feature.routines.presentation.todayRoutineSlots
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditor
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
+import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayTimelineScreen
 import it.matteopinna.myroutines.feature.timer.presentation.TimerScreen
 import it.matteopinna.myroutines.sync.drive.DriveUploads
 import org.jetbrains.compose.resources.stringResource
@@ -39,6 +44,23 @@ internal fun TodayDestination(
     modifier: Modifier,
 ) {
     val onNavigate = shell.navigate
+    if (settings.home.todayView == TodayView.TIMELINE) {
+        TodayTimelineScreen(
+            title = title,
+            onOpenTask = shell::openTask,
+            onOpenInbox = { onNavigate(Destination.INBOX) },
+            extraSlots =
+                todayEventSlots(onOpenCalendar = { onNavigate(Destination.CALENDAR) }) +
+                    todayRoutineSlots(
+                        onOpenRun = shell::openRun,
+                        onOpenRoutines = { onNavigate(Destination.ROUTINES) },
+                    ),
+            modifier = modifier,
+            now = { TodayRoutineNow(onOpenRun = shell::openRun) },
+            goals = { TodayGoals(onOpenGoals = { onNavigate(Destination.GOALS) }) },
+        )
+        return
+    }
     TodayScreen(
         title = title,
         onOpenTask = shell::openTask,

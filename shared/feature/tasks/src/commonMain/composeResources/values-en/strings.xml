@@ -805,5 +805,7 @@
     <string name="notes_moved">Put back in the Inbox</string>
     <string name="notes_task_made">Task created</string>
     <string name="inbox_edit_title">Edit entry</string>
+    <string name="today_timeline">Day schedule</string>
+    <string name="today_all_day">All day</string>
 </resources>
 

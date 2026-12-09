@@ -34,7 +34,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-enum class CenterFilter { ALL, UNREAD, SNOOZED }
+enum class CenterFilter { ALL, UNREAD, SNOOZED, UPCOMING }
 
 data class UpcomingReminder(
     val title: String,
@@ -55,6 +55,7 @@ data class CenterState(
                 CenterFilter.ALL -> entries
                 CenterFilter.UNREAD -> entries.filter { it.isUnread }
                 CenterFilter.SNOOZED -> entries.filter { it.isSnoozed }
+                CenterFilter.UPCOMING -> emptyList()
             }
 }
 

@@ -44,6 +44,8 @@ interface SettingsActions {
 
     fun onStartPageSelected(page: StartPage)
 
+    fun onTodayViewSelected(view: TodayView)
+
     fun onTodayLayoutChanged(layout: TodayLayout)
 
     fun onHomeReset()
@@ -94,6 +96,8 @@ class AppViewModel(
     override fun onAppearanceReset() = launch { appearanceRepository.reset() }
 
     override fun onStartPageSelected(page: StartPage) = launch { homeRepository.setStartPage(page) }
+
+    override fun onTodayViewSelected(view: TodayView) = launch { homeRepository.setTodayView(view) }
 
     override fun onTodayLayoutChanged(layout: TodayLayout) = launch { homeRepository.setTodayLayout(layout) }
 

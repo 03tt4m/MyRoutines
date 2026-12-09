@@ -805,5 +805,7 @@
     <string name="notes_moved">Rimessa nell\'Inbox</string>
     <string name="notes_task_made">Attività creata</string>
     <string name="inbox_edit_title">Modifica la voce</string>
+    <string name="today_timeline">Scaletta della giornata</string>
+    <string name="today_all_day">Tutto il giorno</string>
 </resources>
 

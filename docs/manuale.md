@@ -113,7 +113,9 @@ Mostra la giornata in blocchi, che puoi accendere, spegnere e riordinare:
 | Obiettivi | Gli obiettivi da seguire, con lo stato di avanzamento |
 | Attività | Da fare oggi: le attività in ritardo, quelle che scadono oggi e quelle segnate Appena possibile |
 
-Come cambiare i blocchi: Impostazioni > Home > Sezioni di Oggi. Per ogni blocco puoi spegnerlo e spostarlo su o giù.
+Vista di Oggi: Impostazioni > Home > Vista di Oggi sceglie tra "Giornata a fascia oraria" (di serie) e "A blocchi". Nella giornata a fascia oraria, in alto compare la routine in corso con Riprendi; poi la scaletta della giornata mette in ordine di orario gli eventi (prima quelli di tutto il giorno), le routine al loro orario abituale (quelle senza orario in fondo) e le attività con un orario fissato; sotto restano le attività senza orario. Su una finestra larga o un tablet, a destra ci sono l'Inbox da sistemare, le attività in ritardo e gli obiettivi.
+
+Come cambiare i blocchi (vista a blocchi): Impostazioni > Home > Sezioni di Oggi. Per ogni blocco puoi spegnerlo e spostarlo su o giù.
 
 Con una finestra larga (sul computer, o su un tablet in orizzontale) la pagina si divide in due colonne: a sinistra Inbox da smistare e Attività, a destra Eventi, Routine e Obiettivi, nell'ordine che hai scelto.
 

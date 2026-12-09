@@ -805,4 +805,6 @@
     <string name="notes_moved">Devuelto a la bandeja de entrada</string>
     <string name="notes_task_made">Tarea creada</string>
     <string name="inbox_edit_title">Editar la entrada</string>
+    <string name="today_timeline">Agenda del día</string>
+    <string name="today_all_day">Todo el día</string>
 </resources>

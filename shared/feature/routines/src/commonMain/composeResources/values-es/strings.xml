@@ -235,4 +235,6 @@
     <string name="history_add">Añadir un día hecho</string>
     <string name="first_day_title">¿A partir de qué día?</string>
     <string name="first_day_text">Los días pasados quedan como estaban. Elige el primer día de la nueva frecuencia.</string>
+    <string name="today_now">Ahora</string>
+    <string name="today_now_step">Paso %1$d de %2$d</string>
 </resources>

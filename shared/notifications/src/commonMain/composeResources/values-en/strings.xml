@@ -94,5 +94,6 @@
     <string name="sound_hint">The sound is chosen in the channel's system settings, where your phone's sounds are.</string>
     <string name="sound_reminders">Reminder sound</string>
     <string name="sound_timer">Timer sound</string>
+    <string name="upcoming_empty">Nothing coming up in the next 24 hours.</string>
 </resources>
 
