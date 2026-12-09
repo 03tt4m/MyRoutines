@@ -826,5 +826,10 @@
     <string name="checklist_progress">%1$d di %2$d completate</string>
     <string name="checklist_empty">Nessuna checklist. Creane una per le cose da spuntare, senza date.</string>
     <string name="checklist_pick">Scegli una checklist dall'elenco.</string>
+    <string name="editor_quick_when">Scelta rapida</string>
+    <string name="editor_quick_today">Oggi</string>
+    <string name="editor_quick_tomorrow">Domani</string>
+    <string name="editor_quick_none">Non pianificata</string>
+    <string name="editor_quick_duration">Durata rapida</string>
 </resources>
 

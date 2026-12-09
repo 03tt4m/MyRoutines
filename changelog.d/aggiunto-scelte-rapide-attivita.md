@@ -1,0 +1,1 @@
+- Modulo dell'attività: scelte rapide per il giorno pianificato (Oggi, Domani, Non pianificata) e per la durata (da 15 minuti a 2 ore).

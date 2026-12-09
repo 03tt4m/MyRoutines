@@ -826,4 +826,9 @@
     <string name="checklist_progress">%1$d de %2$d completadas</string>
     <string name="checklist_empty">Sin listas. Crea una para cosas que marcar, sin fechas.</string>
     <string name="checklist_pick">Elige una lista.</string>
+    <string name="editor_quick_when">Elección rápida</string>
+    <string name="editor_quick_today">Hoy</string>
+    <string name="editor_quick_tomorrow">Mañana</string>
+    <string name="editor_quick_none">Sin planificar</string>
+    <string name="editor_quick_duration">Duración rápida</string>
 </resources>
