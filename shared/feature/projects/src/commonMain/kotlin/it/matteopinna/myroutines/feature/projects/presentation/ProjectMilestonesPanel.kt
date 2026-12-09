@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.LocalSubPage
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.projects.resources.Res
@@ -80,7 +81,7 @@ internal class MilestoneActions(
 /** Milestones in order: the open ones by date first, the reached ones after. */
 @Composable
 internal fun ProjectMilestonesPanel(milestones: List<ProjectMilestone>, today: LocalDate, actions: MilestoneActions) {
-    var editing by remember { mutableStateOf<ProjectMilestone?>(null) }
+    val subPage = LocalSubPage.current
     var deleting by remember { mutableStateOf<ProjectMilestone?>(null) }
     if (milestones.isNotEmpty()) {
         Text(
@@ -100,15 +101,16 @@ internal fun ProjectMilestonesPanel(milestones: List<ProjectMilestone>, today: L
             milestone,
             today,
             onReached = { actions.onReached(milestone, it) },
-            onEdit = { editing = milestone },
+            onEdit = {
+                subPage?.open {
+                    MilestonePage(milestone, today, onCancel = subPage.close) {
+                        actions.onSave(it)
+                        subPage.close()
+                    }
+                }
+            },
             onDelete = { deleting = milestone },
         )
-    }
-    editing?.let { milestone ->
-        MilestoneDialog(milestone, today, onDismiss = { editing = null }) {
-            actions.onSave(it)
-            editing = null
-        }
     }
     deleting?.let { milestone ->
         AlertDialog(

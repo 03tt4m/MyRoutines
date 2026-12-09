@@ -868,3 +868,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.10.0-alpha.1: dati, impostazioni e promemoria restano (il database resta alla versione 60).
 - [ ] La versione mostrata in Impostazioni > Informazioni è 0.10.0-alpha.2.
 - [ ] Le prove delle sezioni §75-§77 e quelle non ancora spuntate vanno fatte su questa versione.
+
+## 79. Editor in pagine separate (2026-12-09)
+
+- [ ] Attività, Progetti, Obiettivi, Routine, Checklist: toccando un elemento o "Nuovo", si apre una pagina a schermo intero (Windows e Android); la freccia o Esc tornano all'elenco, che occupa tutta la larghezza.
+- [ ] Attività, "Nuova attività": il modulo mostra titolo, quando e durata, note e "Aggiungi altro"; Salva la tiene, Annulla la scarta del tutto, senza Cestino.
+- [ ] Progetto > Tappe e Obiettivo > Nuova tappa: la modifica è una pagina con Annulla e Salva, non una finestrella.

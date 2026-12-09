@@ -67,7 +67,7 @@ internal fun GoalDetailDialog(
         }
 
         DetailDialog.AddMilestone -> {
-            MilestoneDialog(
+            MilestonePage(
                 goal = goal,
                 today = today,
                 onDismiss = onDismiss,

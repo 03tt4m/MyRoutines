@@ -5,6 +5,9 @@ internal class SelectedTask(
     val trail: List<String>,
     private val onTrail: (List<String>) -> Unit,
     val onStartTimer: (String) -> Unit,
+    /** The task just made with "Nuova attività", while its first form is open. */
+    val newId: String? = null,
+    val onCreated: () -> Unit = {},
 ) {
     val id: String? get() = trail.lastOrNull()
 

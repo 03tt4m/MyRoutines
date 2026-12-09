@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,6 +20,8 @@ fun TaskEditor(
     onOpenSubtask: (String) -> Unit,
     modifier: Modifier = Modifier,
     onStartTimer: (String) -> Unit = {},
+    isNew: Boolean = false,
+    onCreated: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<TaskEditorViewModel>(key = "task-editor-$taskId") { parametersOf(taskId) }
     val task by viewModel.task.collectAsStateWithLifecycle()
@@ -28,11 +31,13 @@ fun TaskEditor(
     ParentCompletionDialog(viewModel.actions)
     StateReasonDialog(viewModel.actions)
 
+    val ready = task != null
+    LaunchedEffect(taskId, isNew, ready) { if (isNew && ready) viewModel.startEdit() }
     val loaded = task ?: return
     val editing = draft
     if (editing == null) {
         TaskPage(viewModel, loaded, onClose, onOpenSubtask, onStartTimer, modifier)
     } else {
-        TaskFormPage(viewModel, loaded, editing, modifier)
+        TaskFormPage(viewModel, loaded, editing, modifier, isNew, onCreated, onClose)
     }
 }

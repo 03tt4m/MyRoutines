@@ -107,6 +107,7 @@ private fun TaskListContent(
                 actions.onCustomFieldGrouping,
                 actions.onLayout,
                 actions.onStartSelecting,
+                actions.onNew,
                 templateMenu,
             ),
             actions.savedViews,

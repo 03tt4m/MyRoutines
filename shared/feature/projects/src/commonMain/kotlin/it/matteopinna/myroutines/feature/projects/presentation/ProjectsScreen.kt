@@ -21,6 +21,7 @@ import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.SubPageHost
 import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.projects.resources.Res
@@ -84,12 +85,11 @@ fun ProjectsScreen(
     }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val wide = maxWidth >= LayoutWidths.wideFrom
         val list: @Composable (Modifier) -> Unit = { listModifier ->
             ProjectList(
                 title = title,
                 state = state,
-                selectedId = selected.takeIf { wide },
+                selectedId = null,
                 onNew = {
                     inboxDraft = null
                     selected = NEW
@@ -99,7 +99,6 @@ fun ProjectsScreen(
                 modifier = listModifier,
             )
         }
-        val listWidth = minOf(maxWidth * 0.46f, LayoutWidths.listMax)
         val current = selected
         val detail: @Composable (String) -> Unit = { id ->
             val prefill = inboxDraft.takeIf { id == NEW }
@@ -119,22 +118,11 @@ fun ProjectsScreen(
                 links = ProjectLinks(onOpenInTasks, onOpenRoutines, onOpenChecklist, onOpenGoals, onAttachFile),
             )
         }
-        if (wide) {
-            Row(Modifier.fillMaxSize()) {
-                list(Modifier.width(listWidth).fillMaxHeight())
-                Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
-                    if (current == null) {
-                        EmptyState(stringResource(Res.string.project_select_hint), Modifier.padding(top = 72.dp))
-                    } else {
-                        detail(current)
-                    }
-                }
-            }
-        } else if (current == null) {
+        if (current == null) {
             list(Modifier.fillMaxSize())
         } else {
             BackHandler { selected = null }
-            detail(current)
+            SubPageHost { detail(current) }
         }
     }
 }

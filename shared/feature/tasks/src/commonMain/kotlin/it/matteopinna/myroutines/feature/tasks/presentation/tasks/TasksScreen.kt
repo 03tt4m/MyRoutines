@@ -20,15 +20,16 @@ import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.RepeatEndDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateMenu
+import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.tasks_new
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-
-private val BOARD_EDITOR_WIDTH = 480.dp
 
 private val TRAIL_SAVER = listSaver<List<String>, String>(save = { it }, restore = { it })
 
 /**
- * Wide window: list on the left, editor of the selected task on the right (style guide "elenco e dettaglio").
- * Narrow window or phone: the editor replaces the list, and back returns to it.
+ * The editor is a page of its own on every window and phone (Stitch mockups): it replaces the list,
+ * and back returns to it.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -46,6 +47,8 @@ fun TasksScreen(
     val templates by viewModel.taskTemplates.collectAsStateWithLifecycle()
     var trail by rememberSaveable(stateSaver = TRAIL_SAVER) { mutableStateOf(emptyList<String>()) }
     val selectedId = trail.lastOrNull()
+    // A task made with "Nuova attività" is opened straight in its form; Annulla there removes it again.
+    var newId by rememberSaveable { mutableStateOf<String?>(null) }
     val open: (String?) -> Unit = { trail = listOfNotNull(it) }
     // A task opened from elsewhere (Oggi) becomes the selection once.
     // A project page asked for its tasks: the list opens filtered on it, with the device's board or timeline.
@@ -74,14 +77,12 @@ fun TasksScreen(
     StateReasonDialog(viewModel.actions)
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val wide = maxWidth >= LayoutWidths.wideFrom
-        // Board and timeline need the whole width; the list leaves room for the editor.
-        val fullWidth = state?.layout?.let { it != TaskLayout.LIST } == true
+        val newTitle = stringResource(Res.string.tasks_new)
         val list: @Composable (Modifier) -> Unit = { listModifier ->
             TaskList(
                 title = title,
                 state = state,
-                selectedId = selectedId.takeIf { wide },
+                selectedId = null,
                 templateMenu =
                     TemplateMenu(templates) { template ->
                         if (template.summary.repeats) {
@@ -90,15 +91,16 @@ fun TasksScreen(
                             viewModel.addFromTemplate(template) { open(it) }
                         }
                     },
-                actions = taskListActions(viewModel) { open(it) },
+                actions =
+                    taskListActions(viewModel, { open(it) }) {
+                        viewModel.add(newTitle) { id ->
+                            newId = id
+                            open(id)
+                        }
+                    },
                 modifier = listModifier,
             )
         }
-        val editor = SelectedTask(trail, { trail = it }, onStartTimer)
-        when {
-            wide && fullWidth -> FullWidthPanes(list, editor, minOf(maxWidth * 0.4f, BOARD_EDITOR_WIDTH))
-            wide -> ListAndDetailPanes(list, editor, minOf(maxWidth * 0.46f, LayoutWidths.listMax))
-            else -> SinglePane(list, editor)
-        }
+        SinglePane(list, SelectedTask(trail, { trail = it }, onStartTimer, newId) { newId = null })
     }
 }

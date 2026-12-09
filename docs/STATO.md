@@ -20,6 +20,8 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In corso
 
+- **Blocco 1 (2026-12-09 sera):** editor in pagine separate e creazione essenziale, branch `claude/blocco1-editor-pagine`, PR aperta. Seguono i blocchi 2-7 (Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione Routine e Checklist), una PR ciascuno.
+
 - **Chi e dove:** Claude, correzioni Windows C1-C6 in [PIANO.md](PIANO.md) (grafica fedele ai mockup, Impostazioni nuove, Planner) sul branch `claude/project-thread-sb3ihv`; C1-C3 in PR. Blocco 9 chiuso (#278, #279). G1 in PR. Posticipato: audio ambientale con campioni CC0.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
