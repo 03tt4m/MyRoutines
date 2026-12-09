@@ -349,7 +349,6 @@
     <string name="planner_place_at">Cosa metti alle %1$s?</string>
     <string name="planner_placed">Orario confermato</string>
     <string name="planner_unplaced">Tolta dalla programmazione</string>
-    <string name="planner_past_only_done">Nel passato vanno solo le cose già fatte: segnala completata e indica quando</string>
     <string name="planner_move_here">Metti qui</string>
     <string name="planner_early">Si possono anticipare</string>
     <string name="planner_early_row">%1$s · prevista il %2$s</string>

@@ -349,7 +349,6 @@
     <string name="planner_place_at">What goes at %1$s?</string>
     <string name="planner_placed">Time confirmed</string>
     <string name="planner_unplaced">Removed from the schedule</string>
-    <string name="planner_past_only_done">Only done things go in the past: complete it and say when</string>
     <string name="planner_move_here">Move here</string>
     <string name="planner_early">Can be done early</string>
     <string name="planner_early_row">%1$s · planned for %2$s</string>

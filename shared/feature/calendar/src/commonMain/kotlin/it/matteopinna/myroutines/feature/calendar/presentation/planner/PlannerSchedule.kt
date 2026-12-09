@@ -7,7 +7,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.planner_past_only_done
 import it.matteopinna.myroutines.feature.calendar.resources.planner_placed
 import it.matteopinna.myroutines.feature.calendar.resources.planner_unplaced
 import kotlinx.coroutines.CoroutineScope
@@ -24,13 +23,9 @@ internal class PlannerSchedule(
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
 ) {
-    /** Puts a task on the day shown, at [minute]. A time already gone is only for what has been done. */
+    /** Puts a task on the day shown, at [minute]; a time already gone is fine, it is how what was done gets written. */
     fun placeAt(taskId: String, minute: Int) {
         val current = state.value ?: return
-        if (current.day < current.today || minute < pastLimit(current)) {
-            scope.launch { queue.send(UserMessage(Res.string.planner_past_only_done)) }
-            return
-        }
         place(listOf(taskId to minute), current.day)
     }
 
@@ -62,9 +57,6 @@ internal class PlannerSchedule(
         }
     }
 
-    private fun pastLimit(current: PlannerUiState): Int =
-        if (current.day == current.today) current.now.hour * MINUTES + current.now.minute else 0
-
     private fun place(tasks: List<Pair<String, Int>>, day: LocalDate) {
         if (tasks.isEmpty()) return
         scope.launch {
@@ -85,9 +77,5 @@ internal class PlannerSchedule(
                 .forEach { queue.reportFailure(events.delete(it.id)) }
             queue.send(UserMessage(Res.string.planner_placed))
         }
-    }
-
-    private companion object {
-        const val MINUTES = 60
     }
 }
