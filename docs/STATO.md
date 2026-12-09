@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-09 15:25 (Europe/Rome), Claude: preparata la release 0.10.0-alpha.1 (versione, CHANGELOG), in attesa del merge di Matteo e del lancio del workflow Release.
+Aggiornato: 2026-12-09 16:55 (Europe/Rome), Claude: correzioni Windows C1-C3 (calendario interattivo, colori Google, orari passati) pronte in PR; seguono C4-C6.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -14,13 +14,13 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 ## Situazione
 
 - **`main`:** PR fino alla #285 (più la PR della release 0.10.0-alpha.1 appena aperta).
-- **Database:** versione 59 (`58.sqm`).
+- **Database:** versione 60 (`59.sqm`, colonna `google_event.color_id`; non ancora su `main`).
 - **Ultima pre-release:** `0.9.0-alpha.2` (`v0.9.0-alpha.2`, 2026-12-07; APK, MSI, zip portatile e checksum). Candidata: `0.10.0-alpha.1` (versione e CHANGELOG pronti nella PR di release; il tag nasce dal workflow `Release`). Vedi [release.md](release.md).
 - **Fase:** release 0.10.0-alpha.1; poi prove manuali di Matteo.
 
 ## In corso
 
-- **Chi e dove:** Claude, ri-design della grafica dai mockup Stitch (gruppi G1-G5 in [PIANO.md](PIANO.md)) sul branch `claude/project-thread-sb3ihv`. Blocco 9 chiuso (#278, #279). G1 in PR. Posticipato: audio ambientale con campioni CC0.
+- **Chi e dove:** Claude, correzioni Windows C1-C6 in [PIANO.md](PIANO.md) (grafica fedele ai mockup, Impostazioni nuove, Planner) sul branch `claude/project-thread-sb3ihv`; C1-C3 in PR. Blocco 9 chiuso (#278, #279). G1 in PR. Posticipato: audio ambientale con campioni CC0.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
