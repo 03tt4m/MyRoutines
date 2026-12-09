@@ -46,6 +46,9 @@ fun CalendarScreen(
     onOpenActivity: () -> Unit,
     modifier: Modifier = Modifier,
     conversion: InboxConversion = InboxConversion(),
+    /** An item asked for from another page, shown as if it had been tapped here. */
+    openRef: ItemRef? = null,
+    onOpened: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<CalendarViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -54,6 +57,12 @@ fun CalendarScreen(
     var inboxDraft by rememberInboxDraft(conversion) { editing = EditorTarget("", "", "").encode() }
 
     var reserved by remember { mutableStateOf<CalendarItem?>(null) }
+    LaunchedEffect(openRef) {
+        val target = openRef?.editorTarget() ?: return@LaunchedEffect
+        viewModel.goToday()
+        editing = target
+        onOpened()
+    }
     val openItem: (CalendarItem) -> Unit = { item ->
         inboxDraft = null
         when (val ref = item.ref) {

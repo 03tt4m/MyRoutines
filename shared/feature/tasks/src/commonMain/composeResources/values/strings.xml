@@ -809,6 +809,11 @@
     <string name="notes_moved">Rimessa nell\'Inbox</string>
     <string name="notes_task_made">Attività creata</string>
     <string name="inbox_edit_title">Modifica la voce</string>
+    <string name="today_now">ADESSO</string>
+    <string name="today_next">Prossimo: %1$s alle %2$s</string>
+    <string name="today_now_free">Niente in programma adesso.</string>
+    <string name="today_completed">Attività completate (%1$d)</string>
+    <string name="today_detail">Dettaglio</string>
     <string name="today_timeline">Scaletta della giornata</string>
     <string name="today_all_day">Tutto il giorno</string>
     <string name="checklist_new">Nuova checklist</string>

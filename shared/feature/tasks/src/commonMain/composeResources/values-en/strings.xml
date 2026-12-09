@@ -809,6 +809,11 @@
     <string name="notes_moved">Put back in the Inbox</string>
     <string name="notes_task_made">Task created</string>
     <string name="inbox_edit_title">Edit entry</string>
+    <string name="today_now">NOW</string>
+    <string name="today_next">Next: %1$s at %2$s</string>
+    <string name="today_now_free">Nothing planned right now.</string>
+    <string name="today_completed">Completed tasks (%1$d)</string>
+    <string name="today_detail">Details</string>
     <string name="today_timeline">Day schedule</string>
     <string name="today_all_day">All day</string>
     <string name="checklist_new">New checklist</string>

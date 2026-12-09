@@ -1,0 +1,1 @@
+- Oggi: barra «ADESSO» con quello che è previsto in questo momento (o il prossimo), linea dell'ora nella scaletta, sezione richiudibile «Attività completate», riepilogo a lato della voce toccata (foglio dal basso sul telefono); un secondo tocco o «Dettaglio» la apre in Attività o in Calendario.

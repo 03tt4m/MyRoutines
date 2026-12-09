@@ -13,6 +13,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,25 +66,39 @@ fun TodayTimelineScreen(
     StateReasonDialog(viewModel.actions)
     val current = state ?: return
 
-    val row: @Composable (Task) -> Unit = { task ->
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var completedOpen by rememberSaveable { mutableStateOf(false) }
+
+    val row: @Composable (Task, () -> Unit) -> Unit = { task, onTap ->
         TaskRow(
             task = task,
             today = current.today,
             onToggle = { viewModel.toggleCompleted(task) },
-            onOpen = { onOpenTask(task.id) },
+            onOpen = onTap,
             modifier = Modifier.widthIn(max = LayoutWidths.contentMax),
         )
     }
+    val openRow: @Composable (Task) -> Unit = { task -> row(task) { onOpenTask(task.id) } }
     val timed = current.agenda.filter { it.plannedMinute != null && it.plannedDate == current.today }
     val untimed = current.agenda - timed.toSet()
-    val slots =
-        (extraSlots + timed.map { task -> TimelineSlot("task-${task.id}", task.plannedMinute) { row(task) } })
-            .sortedBy { it.sortKey }
+    val taskSlots = timed.map { task -> taskSlot(task, current.today, onOpenTask, row) }
+    val slots = (extraSlots + taskSlots).sortedBy { it.sortKey }
+    // A second tap on the selected entry opens it where it lives.
+    val tap: (TimelineSlot) -> Unit = { slot ->
+        val summary = slot.summary
+        if (summary != null && selected == slot.key) {
+            selected = null
+            summary.open()
+        } else if (summary != null) {
+            selected = slot.key
+        }
+    }
 
     val main: LazyListScope.() -> Unit = {
         item(key = "now") { now() }
-        scheduleItems(slots)
-        untimedItems(current.toReschedule, untimed, row)
+        scheduleItems(slots, current.nowMinute, tap)
+        untimedItems(current.toReschedule, untimed, slots.isEmpty(), openRow)
+        completedItems(current.completed, completedOpen, { completedOpen = !completedOpen }, openRow)
     }
     val side: LazyListScope.() -> Unit = {
         if (current.inboxCount > 0) {
@@ -94,12 +111,25 @@ fun TodayTimelineScreen(
         overdueItem(current, viewModel)
         item(key = "goals") { goals() }
     }
-    TimelineLayout(title, main, side, modifier)
+    val bar: @Composable () -> Unit = {
+        NowBar(nowSchedule(slots, current.nowMinute)) { entry ->
+            slots.firstOrNull { it.summary === entry }?.let(tap)
+        }
+    }
+    val overview = slots.firstOrNull { it.key == selected }?.summary
+    TimelineLayout(title, TimelineParts(bar, main, side, overview, { selected = null }), modifier)
 }
 
-private fun LazyListScope.scheduleItems(slots: List<TimelineSlot>) {
+private fun LazyListScope.scheduleItems(slots: List<TimelineSlot>, nowMinute: Int, onTap: (TimelineSlot) -> Unit) {
     if (slots.isEmpty()) return
     item(key = "schedule-header") { SectionHeader(stringResource(Res.string.today_timeline)) }
+    val at = nowLineIndex(slots, nowMinute)
+    slotRows(slots.take(at), onTap)
+    item(key = "now-line") { NowLine(nowMinute) }
+    slotRows(slots.drop(at), onTap)
+}
+
+private fun LazyListScope.slotRows(slots: List<TimelineSlot>, onTap: (TimelineSlot) -> Unit) {
     items(slots, key = { it.key }) { slot ->
         val minute = slot.minute
         val time =
@@ -109,18 +139,27 @@ private fun LazyListScope.scheduleItems(slots: List<TimelineSlot>) {
                 else -> ""
             }
         TimelineRow(time) {
-            slot.content()
+            slot.content { onTap(slot) }
         }
     }
 }
 
-private fun LazyListScope.untimedItems(late: List<Task>, untimed: List<Task>, row: @Composable (Task) -> Unit) {
+private fun LazyListScope.untimedItems(
+    late: List<Task>,
+    untimed: List<Task>,
+    nothingScheduled: Boolean,
+    row: @Composable (Task) -> Unit,
+) {
     if (late.isNotEmpty()) {
         item(key = "reschedule-header") { SectionHeader(stringResource(Res.string.today_reschedule)) }
         items(late, key = { "reschedule-${it.id}" }) { row(it) }
     }
     if (untimed.isEmpty()) {
-        if (late.isEmpty()) item(key = "empty") { EmptyState(stringResource(Res.string.today_empty)) }
+        if (late.isEmpty() &&
+            nothingScheduled
+        ) {
+            item(key = "empty") { EmptyState(stringResource(Res.string.today_empty)) }
+        }
     } else {
         item(key = "agenda") { SectionHeader(stringResource(Res.string.today_agenda)) }
         items(untimed, key = { it.id }) { row(it) }
@@ -139,52 +178,3 @@ private fun LazyListScope.overdueItem(current: TodayUiState, viewModel: TodayVie
         )
     }
 }
-
-@Composable
-private fun TimelineLayout(
-    title: String,
-    main: LazyListScope.() -> Unit,
-    side: LazyListScope.() -> Unit,
-    modifier: Modifier,
-) {
-    val spacing = AppTheme.spacing
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        if (LayoutWidths.isWide(maxWidth)) {
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(spacing.sectionGap)) {
-                LazyColumn(
-                    modifier = Modifier.weight(1f).widthIn(max = LayoutWidths.contentMax).fillMaxHeight(),
-                    contentPadding = PaddingValues(start = spacing.pageHorizontal, bottom = BOTTOM_SPACE),
-                    verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
-                ) {
-                    item(key = "header") { PageHeader(title = title) }
-                    main()
-                }
-                LazyColumn(
-                    modifier = Modifier.widthIn(max = LayoutWidths.sideMax).weight(0.8f).fillMaxHeight(),
-                    contentPadding =
-                        PaddingValues(
-                            end = spacing.pageHorizontal,
-                            top = HEADER_OFFSET,
-                            bottom = BOTTOM_SPACE,
-                        ),
-                    verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
-                    content = side,
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding =
-                    PaddingValues(start = spacing.pageHorizontal, end = spacing.pageHorizontal, bottom = BOTTOM_SPACE),
-                verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
-            ) {
-                item(key = "header") { PageHeader(title = title) }
-                side()
-                main()
-            }
-        }
-    }
-}
-
-private val HEADER_OFFSET = 72.dp
-private val BOTTOM_SPACE = 96.dp

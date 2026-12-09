@@ -62,7 +62,19 @@ class TimelineSlot(
     val key: String,
     val minute: Int?,
     val allDay: Boolean = false,
-    val content: @Composable () -> Unit,
+    /** What the overview beside the schedule says about the entry; null for entries without one. */
+    val summary: SlotSummary? = null,
+    /** [onTap] selects the entry; entries without a [summary] may ignore it. */
+    val content: @Composable (onTap: () -> Unit) -> Unit,
 ) {
     val sortKey: Int get() = if (allDay) -1 else minute ?: Int.MAX_VALUE
 }
+
+/** The relevant facts of a schedule entry, and how to open it where it lives. */
+class SlotSummary(
+    val title: String,
+    val startMinute: Int?,
+    val endMinute: Int?,
+    val details: List<String>,
+    val open: () -> Unit,
+)

@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.core.inbox.ConversionType
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.InboxDraftSaver
+import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 
 /** What the shell has open and what it is still handing over to a section. */
 internal class ShellState(
@@ -27,6 +28,7 @@ internal class ShellState(
     pendingDraft: MutableState<InboxDraft?>,
     focusRequested: MutableState<Boolean>,
     focusing: MutableState<Boolean>,
+    pendingEvent: MutableState<ItemRef?>,
 ) {
     var capturing by capturing
     var searching by searching
@@ -38,9 +40,15 @@ internal class ShellState(
     var pendingChecklistId by pendingChecklistId
     var pendingDraft by pendingDraft
     var focusRequested by focusRequested
+    var pendingEvent by pendingEvent
 
     /** Focus hides navigation so only the running session is on screen (spec §6 Focus mode). */
     var focusing by focusing
+
+    fun openEvent(ref: ItemRef) {
+        pendingEvent = ref
+        navigate(Destination.CALENDAR)
+    }
 
     fun openTask(id: String) {
         pendingTaskId = id
@@ -94,6 +102,7 @@ internal fun rememberShellState(navigate: (Destination) -> Unit): ShellState {
     val pendingDraft = rememberSaveable(stateSaver = InboxDraftSaver) { mutableStateOf<InboxDraft?>(null) }
     val focusRequested = remember { mutableStateOf(false) }
     val focusing = remember { mutableStateOf(false) }
+    val pendingEvent = remember { mutableStateOf<ItemRef?>(null) }
     return remember {
         ShellState(
             navigate,
@@ -108,6 +117,7 @@ internal fun rememberShellState(navigate: (Destination) -> Unit): ShellState {
             pendingDraft,
             focusRequested,
             focusing,
+            pendingEvent,
         )
     }
 }
