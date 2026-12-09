@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -32,50 +29,43 @@ import it.matteopinna.myroutines.automation.resources.automation_then
 import it.matteopinna.myroutines.automation.resources.automation_when
 import it.matteopinna.myroutines.core.automation.AutomationAction
 import it.matteopinna.myroutines.core.automation.AutomationActionType
+import it.matteopinna.myroutines.designsystem.component.FormPage
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
-import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
-/** Creates or edits a rule: what starts it, the conditions, the actions and whether to ask first. */
+/** Creates or edits a rule on its own page: what starts it, the conditions, the actions and whether to ask first. */
 @Composable
-internal fun RuleEditorDialog(initial: AutomationRule, viewModel: AutomationViewModel, onDismiss: () -> Unit) {
+internal fun RuleEditorPage(initial: AutomationRule, viewModel: AutomationViewModel, onDismiss: () -> Unit) {
     var rule by remember(initial.id) { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.automation_name)) },
-        text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
-            ) {
-                OutlinedTextField(
-                    value = rule.name,
-                    onValueChange = { rule = rule.copy(name = it) },
-                    label = { Text(stringResource(Res.string.automation_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Section(Res.string.automation_when) {
-                    TriggerFields(rule.trigger, viewModel) {
-                        rule =
-                            rule.copy(trigger = it)
-                    }
+    FormPage(
+        title = stringResource(Res.string.automation_name),
+        saveLabel = stringResource(Res.string.automation_save),
+        cancelLabel = stringResource(Res.string.automation_cancel),
+        canSave = true,
+        onSave = { viewModel.save(rule, onSaved = onDismiss) },
+        onCancel = onDismiss,
+        scrolls = false,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
+            OutlinedTextField(
+                value = rule.name,
+                onValueChange = { rule = rule.copy(name = it) },
+                label = { Text(stringResource(Res.string.automation_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Section(Res.string.automation_when) {
+                TriggerFields(rule.trigger, viewModel) {
+                    rule =
+                        rule.copy(trigger = it)
                 }
-                Section(
-                    Res.string.automation_if,
-                ) { ConditionFields(rule.conditions) { rule = rule.copy(conditions = it) } }
-                Section(Res.string.automation_then) { ActionList(rule, viewModel) { rule = it } }
-                ConfirmRow(rule) { rule = it }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { viewModel.save(rule, onSaved = onDismiss) }) {
-                Text(stringResource(Res.string.automation_save))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.automation_cancel)) } },
-    )
+            Section(Res.string.automation_if) { ConditionFields(rule.conditions) { rule = rule.copy(conditions = it) } }
+            Section(Res.string.automation_then) { ActionList(rule, viewModel) { rule = it } }
+            ConfirmRow(rule) { rule = it }
+        }
+    }
 }
 
 @Composable

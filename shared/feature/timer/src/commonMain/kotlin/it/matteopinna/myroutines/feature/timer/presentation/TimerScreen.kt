@@ -110,7 +110,8 @@ fun TimerScreen(
         }
     }
 
-    TimerLayout(title, timerPane, logPane, modifier)
+    // Adding or correcting an entry takes the whole page; the timer comes back on Salva or Annulla.
+    if (editing == null || logState == null) TimerLayout(title, timerPane, logPane, modifier)
 
     TimerDialogs(timerState, summary, presetEditing, timerViewModel, onPresetDone = { presetEditing = null })
 

@@ -46,7 +46,7 @@ internal fun ActivityEditingDialog(
     onDone: () -> Unit,
 ) {
     if (currentEditing != null && log != null) {
-        ActivityDialog(
+        ActivityPage(
             initial = currentEditing.activity,
             day = log.day,
             isToday = log.day == log.today,

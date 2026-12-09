@@ -46,6 +46,10 @@ internal fun AutomationSettingsSection() {
     val recent by viewModel.recent.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<AutomationRule?>(null) }
 
+    editing?.let { rule ->
+        RuleEditorPage(rule, viewModel, onDismiss = { editing = null })
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(stringResource(Res.string.automation_title), style = MaterialTheme.typography.titleMedium)
         Text(
@@ -79,9 +83,6 @@ internal fun AutomationSettingsSection() {
             Text(stringResource(Res.string.automation_recent), style = MaterialTheme.typography.labelLarge)
             recent.take(RECENT_SHOWN).forEach { RunRow(it) }
         }
-    }
-    editing?.let { rule ->
-        RuleEditorDialog(rule, viewModel, onDismiss = { editing = null })
     }
 }
 

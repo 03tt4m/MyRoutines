@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.presentation.templates
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,25 +41,33 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
     var deletingTemplate by remember { mutableStateOf<ItemTemplate?>(null) }
     var creating by remember { mutableStateOf<TemplateKind?>(null) }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        if (taskFields.isEmpty() && projectFields.isEmpty()) Hint(stringResource(Res.string.fields_empty))
-        FieldListSection(FieldScope.TASK, taskFields, onEdit = { editing = it }, onMove = viewModel::moveField)
-        FieldListSection(FieldScope.PROJECT, projectFields, onEdit = { editing = it }, onMove = viewModel::moveField)
-        if (taskTemplates.isEmpty() && projectTemplates.isEmpty()) Hint(stringResource(Res.string.templates_empty))
-        TemplateListSection(
-            Res.string.templates_tasks,
-            taskTemplates,
-            onCreate = { creating = TemplateKind.TASK },
-            onRename = { renaming = it },
-            onDelete = { deletingTemplate = it },
-        )
-        TemplateListSection(
-            Res.string.templates_projects,
-            projectTemplates,
-            onCreate = { creating = TemplateKind.PROJECT },
-            onRename = { renaming = it },
-            onDelete = { deletingTemplate = it },
-        )
+    // The creation page takes the place of the lists until Salva or Annulla.
+    if (creating == null) {
+        Column(
+            modifier,
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        ) {
+            if (taskFields.isEmpty() && projectFields.isEmpty()) Hint(stringResource(Res.string.fields_empty))
+            FieldListSection(
+                FieldScope.TASK,
+                taskFields,
+                onEdit = { editing = it },
+                onMove = viewModel::moveField,
+            )
+            FieldListSection(
+                FieldScope.PROJECT,
+                projectFields,
+                onEdit = { editing = it },
+                onMove = viewModel::moveField,
+            )
+            TemplateLists(
+                taskTemplates,
+                projectTemplates,
+                onCreate = { creating = it },
+                onRename = { renaming = it },
+                onDelete = { deletingTemplate = it },
+            )
+        }
     }
 
     creating?.let { kind ->
@@ -100,4 +109,31 @@ fun TemplatesManager(modifier: Modifier = Modifier) {
             viewModel.deleteTemplate(template)
         }
     }
+}
+
+@Composable
+private fun ColumnScope.TemplateLists(
+    taskTemplates: List<ItemTemplate>,
+    projectTemplates: List<ItemTemplate>,
+    onCreate: (TemplateKind) -> Unit,
+    onRename: (ItemTemplate) -> Unit,
+    onDelete: (ItemTemplate) -> Unit,
+) {
+    if (taskTemplates.isEmpty() && projectTemplates.isEmpty()) {
+        Hint(stringResource(Res.string.templates_empty))
+    }
+    TemplateListSection(
+        Res.string.templates_tasks,
+        taskTemplates,
+        onCreate = { onCreate(TemplateKind.TASK) },
+        onRename = onRename,
+        onDelete = onDelete,
+    )
+    TemplateListSection(
+        Res.string.templates_projects,
+        projectTemplates,
+        onCreate = { onCreate(TemplateKind.PROJECT) },
+        onRename = onRename,
+        onDelete = onDelete,
+    )
 }

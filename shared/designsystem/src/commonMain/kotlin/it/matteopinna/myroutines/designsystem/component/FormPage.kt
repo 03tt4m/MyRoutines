@@ -28,14 +28,15 @@ fun FormPage(
     onSave: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    /** False when the page sits inside something that already scrolls (the settings hub). */
+    scrolls: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val spacing = AppTheme.spacing
     BackHandler(onBack = onCancel)
     Column(
         modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .then(if (scrolls) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier)
             .padding(horizontal = spacing.pageHorizontal)
             .widthIn(max = LayoutWidths.contentMax),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
