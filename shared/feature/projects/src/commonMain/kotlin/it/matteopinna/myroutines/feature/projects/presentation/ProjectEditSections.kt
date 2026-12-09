@@ -5,8 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.feature.projects.resources.Res
+import it.matteopinna.myroutines.feature.projects.resources.project_section_calendar
+import it.matteopinna.myroutines.feature.projects.resources.project_section_docs
 import it.matteopinna.myroutines.feature.projects.resources.project_section_milestones
 import it.matteopinna.myroutines.feature.projects.resources.project_section_tasks
+import it.matteopinna.myroutines.feature.tasks.domain.Project
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -15,7 +18,7 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun ProjectEditSections(
-    projectId: String,
+    project: Project,
     viewModel: ProjectEditorViewModel,
     links: ProjectLinks,
     onOpenTask: (String) -> Unit,
@@ -34,6 +37,10 @@ internal fun ProjectEditSections(
             onDelete = viewModel::deleteMilestone,
         ),
     )
+    SectionHeader(stringResource(Res.string.project_section_docs))
+    ProjectDocsSection(project, viewModel, links, canEdit = true)
+    SectionHeader(stringResource(Res.string.project_section_calendar))
+    ProjectCalendarSection(viewModel, tasks, milestones, onOpenTask, canEdit = true)
     SectionHeader(stringResource(Res.string.project_section_tasks))
     ProjectTasksPanel(
         tasks = tasks,
@@ -43,6 +50,6 @@ internal fun ProjectEditSections(
         onAdd = viewModel::addTaskTo,
         onToggle = viewModel::toggleTask,
         onOpenTask = onOpenTask,
-        onOpenInTasks = { links.onOpenInTasks(projectId) },
+        onOpenInTasks = { links.onOpenInTasks(project.id) },
     )
 }

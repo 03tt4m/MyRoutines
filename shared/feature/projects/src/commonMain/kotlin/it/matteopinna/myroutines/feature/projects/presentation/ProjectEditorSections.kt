@@ -1,11 +1,14 @@
 package it.matteopinna.myroutines.feature.projects.presentation
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectMilestone
 import it.matteopinna.myroutines.feature.tasks.domain.Task
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ProjectOverviewSection(
@@ -19,7 +22,7 @@ internal fun ProjectOverviewSection(
     val overview by viewModel.overview.collectAsStateWithLifecycle()
     val time by viewModel.time.collectAsStateWithLifecycle()
     val milestones by viewModel.milestones.collectAsStateWithLifecycle()
-    ProjectStateChips(project.state, viewModel::setState)
+    Text(stringResource(project.realState().label()), style = MaterialTheme.typography.titleMedium)
     ProjectSummary(project, categories, viewModel)
     overview?.takeIf { !viewModel.isNew }?.let {
         ProjectOverviewCard(it, time, viewModel.today, onOpenTask)
@@ -36,6 +39,7 @@ internal fun ProjectDocsSection(
     project: Project,
     viewModel: ProjectEditorViewModel,
     links: ProjectLinks,
+    canEdit: Boolean = false,
 ) {
     val projectLinks by viewModel.links.collectAsStateWithLifecycle()
     val routines by viewModel.routines.collectAsStateWithLifecycle()
@@ -57,6 +61,7 @@ internal fun ProjectDocsSection(
             uploading = uploading,
             onAttachFile = { viewModel.linkActions.attach { links.onAttachFile(project.id, project.name) } },
         ),
+        canEdit = canEdit,
     )
 }
 
@@ -66,6 +71,7 @@ internal fun ProjectCalendarSection(
     tasks: List<Task>,
     milestones: List<ProjectMilestone>,
     onOpenTask: (String) -> Unit,
+    canEdit: Boolean = false,
 ) {
     val calendarEventLinks by viewModel.calendarEventLinks.collectAsStateWithLifecycle()
     ProjectCalendarPanel(
@@ -77,5 +83,6 @@ internal fun ProjectCalendarSection(
         onOpenTask = onOpenTask,
         onLinkEvent = viewModel::linkCalendarEvent,
         onUnlinkEvent = viewModel::unlinkCalendarEvent,
+        canEdit = canEdit,
     )
 }

@@ -38,6 +38,7 @@ internal fun ProjectCalendarPanel(
     onOpenTask: (String) -> Unit,
     onLinkEvent: (ProjectCalendarEventReference) -> Unit,
     onUnlinkEvent: (ProjectCalendarEventReference) -> Unit,
+    canEdit: Boolean = true,
 ) {
     var shownText by rememberSaveable { mutableStateOf(today.toString()) }
     var selectedText by rememberSaveable { mutableStateOf(today.toString()) }
@@ -61,8 +62,17 @@ internal fun ProjectCalendarPanel(
         selectedText = today.toString()
     }
     MonthGrid(weeks, shown, selected, today) { selectedText = it.toString() }
-    TextButton(onClick = { addingEvent = true }) { Text(stringResource(Res.string.calendar_events_link)) }
-    DayAgenda(weeks.flatten().firstOrNull { it.date == selected }, selected, today, onToggle, onOpenTask, onUnlinkEvent)
+    if (canEdit) TextButton(onClick = { addingEvent = true }) { Text(stringResource(Res.string.calendar_events_link)) }
+    DayAgenda(
+        weeks.flatten().firstOrNull {
+            it.date == selected
+        },
+        selected,
+        today,
+        onToggle,
+        onOpenTask,
+        onUnlinkEvent.takeIf { canEdit },
+    )
 
     if (addingEvent) {
         LinkEventDialog(candidates, onLink = onLinkEvent, onDismiss = { addingEvent = false })

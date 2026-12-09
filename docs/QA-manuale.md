@@ -874,6 +874,7 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Attività, Progetti, Obiettivi, Routine, Checklist (Windows, finestra larga): toccando un elemento il dettaglio compare a destra dell'elenco in sola visualizzazione; «Modifica» e «Nuovo» aprono una pagina a schermo intero, Annulla o Salva tornano al dettaglio con l'elenco. Sul telefono ogni passaggio è una pagina.
 - [ ] Attività: nella vista non ci sono pulsanti per aggiungere checklist, prerequisiti o sottoattività; compaiono in «Modifica» (sezione «Aggiungi altro»). Lo stato mostrato segue l'attività: con giorno e ora è «Programmata», con un prerequisito aperto «Bloccata».
 - [ ] Elenco Attività: in attesa o bloccate, completate, annullate e archiviate sono gruppi distinti. Elenco Progetti: in pausa, completati, annullati e archiviati idem.
+- [ ] Progetto: lo stato mostrato è «Completato» se tutte le attività sono fatte; in «Modifica» si sceglie in pausa, annullato, archiviato. Documenti, link ed eventi del calendario nella vista non hanno pulsanti di aggiunta o rimozione.
 - [ ] Progetto: nella vista tappe e attività non hanno campi di aggiunta né modifica; compaiono in «Modifica».
 - [ ] Attività, "Nuova attività": il modulo mostra titolo, quando e durata, note e "Aggiungi altro"; Salva la tiene, Annulla la scarta del tutto, senza Cestino.
 - [ ] Progetto > Tappe e Obiettivo > Nuova tappa: la modifica è una pagina con Annulla e Salva, non una finestrella.
