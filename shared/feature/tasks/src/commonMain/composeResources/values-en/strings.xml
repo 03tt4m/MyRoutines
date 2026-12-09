@@ -49,6 +49,7 @@
     <string name="inbox_deleted">Item deleted</string>
     <string name="inbox_converted">Moved to tasks</string>
 
+    <string name="tasks_filters">Filters</string>
     <string name="tasks_new">New task</string>
     <string name="tasks_new_placeholder">What do you need to do?</string>
     <string name="tasks_completed">Task completed</string>

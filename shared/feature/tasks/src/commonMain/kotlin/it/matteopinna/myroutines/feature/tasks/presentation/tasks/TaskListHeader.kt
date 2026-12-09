@@ -12,6 +12,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
@@ -54,9 +58,11 @@ internal fun ListHeader(
                 }
                 if (state.hasTasks) ViewRow(state.view, actions.onView)
                 FilterRow(state, actions.onFilter)
-                FitRow(state, actions.onFit)
-                ScheduleRow(state, actions.onSchedule)
-                if (state != null) {
+                var open by rememberSaveable { mutableStateOf(state.extraFilterCount() > 0) }
+                FiltersToggle(state.extraFilterCount()) { open = !open }
+                if (open) {
+                    FitRow(state, actions.onFit)
+                    ScheduleRow(state, actions.onSchedule)
                     CustomFieldFilterRow(
                         state.customFieldChoices,
                         state.customFieldFilters,

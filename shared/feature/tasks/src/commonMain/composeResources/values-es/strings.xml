@@ -49,6 +49,7 @@
     <string name="inbox_deleted">Elemento eliminado</string>
     <string name="inbox_converted">Movida a las tareas</string>
 
+    <string name="tasks_filters">Filtros</string>
     <string name="tasks_new">Nueva tarea</string>
     <string name="tasks_new_placeholder">¿Qué tienes que hacer?</string>
     <string name="tasks_completed">Tarea completada</string>

@@ -49,6 +49,7 @@
     <string name="inbox_deleted">Voce eliminata</string>
     <string name="inbox_converted">Spostata nelle attività</string>
 
+    <string name="tasks_filters">Filtri</string>
     <string name="tasks_new">Nuova attività</string>
     <string name="tasks_new_placeholder">Cosa devi fare?</string>
     <string name="tasks_completed">Attività completata</string>
