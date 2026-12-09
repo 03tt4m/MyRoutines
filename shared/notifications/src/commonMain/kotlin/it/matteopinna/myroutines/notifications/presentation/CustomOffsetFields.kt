@@ -3,14 +3,12 @@ package it.matteopinna.myroutines.notifications.presentation
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.notifications.resources.Res
 import it.matteopinna.myroutines.notifications.resources.reminder_amount
 import it.matteopinna.myroutines.notifications.resources.reminder_days_before
@@ -57,14 +55,13 @@ private fun UnitSelector(selected: Int, onSelect: (Int) -> Unit) {
             stringResource(Res.string.reminder_unit_hours),
             stringResource(Res.string.reminder_unit_days),
         )
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        UNITS.forEachIndexed { index, value ->
-            SegmentedButton(
-                selected = selected == value,
-                onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(index, UNITS.size),
-                label = { Text(labels[index]) },
-            )
-        }
-    }
+    SegmentedPills(
+        options = labels,
+        selected = UNITS.indexOfFirst { value -> selected == value },
+        onSelected = { chosen ->
+            val value = UNITS[chosen]
+            onSelect(value)
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
