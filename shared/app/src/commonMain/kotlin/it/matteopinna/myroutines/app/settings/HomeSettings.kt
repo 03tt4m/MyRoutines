@@ -15,6 +15,9 @@ enum class StartPage(
     PLANNER(Destination.PLANNER),
 }
 
+/** How Oggi is laid out: a schedule by time of day, or separate blocks. */
+enum class TodayView { TIMELINE, BLOCKS }
+
 /** Order of all Today blocks plus the ones the user switched off. */
 data class TodayLayout(
     val sections: SectionLayout<TodaySection> = SectionLayout(TodaySection.default),
@@ -43,6 +46,7 @@ data class TodayLayout(
 data class HomeSettings(
     val startPage: StartPage = StartPage.TODAY,
     val today: TodayLayout = TodayLayout(),
+    val todayView: TodayView = TodayView.TIMELINE,
 )
 
 /** Home layout is shared across devices ([SettingKeys.shared]). */
@@ -54,14 +58,18 @@ class HomeSettingsRepository(
             store.observe(SettingKeys.startPage.key),
             store.observe(SettingKeys.todayOrder.key),
             store.observe(SettingKeys.todayHidden.key),
-        ) { page, order, hidden ->
+            store.observe(SettingKeys.todayView.key),
+        ) { page, order, hidden, view ->
             HomeSettings(
                 startPage = StartPage.entries.firstOrNull { it.name == page } ?: StartPage.TODAY,
                 today = TodayLayout.decode(order, hidden),
+                todayView = TodayView.entries.firstOrNull { it.name == view } ?: TodayView.TIMELINE,
             )
         }
 
     suspend fun setStartPage(page: StartPage) = store.put(SettingKeys.startPage.key, page.name)
+
+    suspend fun setTodayView(view: TodayView) = store.put(SettingKeys.todayView.key, view.name)
 
     suspend fun setTodayLayout(layout: TodayLayout) {
         store.put(SettingKeys.todayOrder.key, layout.encodeOrder())
@@ -72,5 +80,6 @@ class HomeSettingsRepository(
         val defaults = HomeSettings()
         setStartPage(defaults.startPage)
         setTodayLayout(defaults.today)
+        setTodayView(defaults.todayView)
     }
 }

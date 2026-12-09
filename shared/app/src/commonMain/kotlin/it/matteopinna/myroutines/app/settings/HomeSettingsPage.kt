@@ -24,11 +24,14 @@ import it.matteopinna.myroutines.app.resources.settings_move_up
 import it.matteopinna.myroutines.app.resources.settings_start_page
 import it.matteopinna.myroutines.app.resources.settings_today_sections
 import it.matteopinna.myroutines.app.resources.settings_today_sections_hint
+import it.matteopinna.myroutines.app.resources.settings_today_view
 import it.matteopinna.myroutines.app.resources.today_section_agenda
 import it.matteopinna.myroutines.app.resources.today_section_events
 import it.matteopinna.myroutines.app.resources.today_section_goals
 import it.matteopinna.myroutines.app.resources.today_section_inbox
 import it.matteopinna.myroutines.app.resources.today_section_routines
+import it.matteopinna.myroutines.app.resources.today_view_blocks
+import it.matteopinna.myroutines.app.resources.today_view_timeline
 import it.matteopinna.myroutines.core.storage.SettingScope
 import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.settings.SettingsHeader
@@ -55,6 +58,7 @@ internal class HomeSettingsPage(
             stringResource(Res.string.settings_home) + " " + stringResource(Res.string.settings_home_keywords)
         return listOf(
             SettingsItem("start_page", stringResource(Res.string.settings_start_page), keywords),
+            SettingsItem("today_view", stringResource(Res.string.settings_today_view), keywords),
             SettingsItem(
                 "today_sections",
                 stringResource(Res.string.settings_today_sections),
@@ -73,6 +77,7 @@ internal class HomeSettingsPage(
             ) {
                 StartPageRow(settings.home.startPage, actions::onStartPageSelected)
             }
+            if ("today_view" in visibleIds) TodayViewRow(settings.home.todayView, actions::onTodayViewSelected)
             if ("today_sections" in
                 visibleIds
             ) {
@@ -94,6 +99,24 @@ private fun StartPageRow(selected: StartPage, onSelected: (StartPage) -> Unit) {
                 when (it) {
                     StartPage.TODAY -> Res.string.destination_today
                     StartPage.PLANNER -> Res.string.destination_planner
+                },
+            )
+        },
+        onSelected = onSelected,
+    )
+}
+
+@Composable
+private fun TodayViewRow(selected: TodayView, onSelected: (TodayView) -> Unit) {
+    ChoiceRow(
+        title = stringResource(Res.string.settings_today_view),
+        options = TodayView.entries,
+        selected = selected,
+        label = {
+            stringResource(
+                when (it) {
+                    TodayView.TIMELINE -> Res.string.today_view_timeline
+                    TodayView.BLOCKS -> Res.string.today_view_blocks
                 },
             )
         },

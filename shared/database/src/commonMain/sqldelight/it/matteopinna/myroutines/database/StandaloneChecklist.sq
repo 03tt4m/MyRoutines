@@ -5,7 +5,11 @@ CREATE TABLE standalone_checklist (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    context TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    reset_every TEXT NOT NULL DEFAULT 'MANUAL',
+    last_reset_day INTEGER NOT NULL DEFAULT 0
 );
 
 selectAll:
@@ -19,6 +23,12 @@ INSERT INTO standalone_checklist(id, title, created_at, updated_at) VALUES (?, ?
 
 update:
 UPDATE standalone_checklist SET title = :title, updated_at = :updated_at, version = version + 1 WHERE id = :id;
+
+setDetails:
+UPDATE standalone_checklist SET context = :context, notes = :notes, reset_every = :resetEvery WHERE id = :id;
+
+setLastReset:
+UPDATE standalone_checklist SET last_reset_day = :day, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 
 setDeleted:
 UPDATE standalone_checklist SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

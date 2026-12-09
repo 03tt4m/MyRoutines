@@ -113,7 +113,9 @@ Mostra la giornata in blocchi, che puoi accendere, spegnere e riordinare:
 | Obiettivi | Gli obiettivi da seguire, con lo stato di avanzamento |
 | Attività | Da fare oggi: le attività in ritardo, quelle che scadono oggi e quelle segnate Appena possibile |
 
-Come cambiare i blocchi: Impostazioni > Home > Sezioni di Oggi. Per ogni blocco puoi spegnerlo e spostarlo su o giù.
+Vista di Oggi: Impostazioni > Home > Vista di Oggi sceglie tra "Giornata a fascia oraria" (di serie) e "A blocchi". Nella giornata a fascia oraria, in alto compare la routine in corso con Riprendi; poi la scaletta della giornata mette in ordine di orario gli eventi (prima quelli di tutto il giorno), le routine al loro orario abituale (quelle senza orario in fondo) e le attività con un orario fissato; sotto restano le attività senza orario. Su una finestra larga o un tablet, a destra ci sono l'Inbox da sistemare, le attività in ritardo e gli obiettivi.
+
+Come cambiare i blocchi (vista a blocchi): Impostazioni > Home > Sezioni di Oggi. Per ogni blocco puoi spegnerlo e spostarlo su o giù.
 
 Con una finestra larga (sul computer, o su un tablet in orizzontale) la pagina si divide in due colonne: a sinistra Inbox da smistare e Attività, a destra Eventi, Routine e Obiettivi, nell'ordine che hai scelto.
 
@@ -266,7 +268,7 @@ Aprire i dettagli: tocca l'attività. Su Windows i dettagli compaiono accanto al
 | Progetto, Categoria, Tag | I tag si creano anche da qui |
 | Tappa | Compare quando il progetto ha delle tappe; cambiando progetto la tappa si toglie |
 | Campi personalizzati | Compaiono quando ne hai creati in Impostazioni > Modelli e campi (vedi sotto) |
-| Checklist | Voci da spuntare, con livelli e sezioni (vedi 4.11) |
+| Checklist | Voci da spuntare, con livelli e sezioni, contesto, note e ripristino automatico delle spunte (vedi 4.11) |
 | Sotto-attività | Attività annidate |
 | Ripetizione | Vedi sotto |
 | Dipendenze | Vedi sotto |
@@ -524,10 +526,11 @@ Percorso: Pianificazione > Checklist. Su Android si apre da Menu.
 
 Le checklist di questa sezione stanno per conto loro: non sono attività, non hanno date e non entrano nel Planner. Sono diverse dalla checklist che trovi nell'editor di un'attività.
 
-- Per crearne una scrivi il nome in basso e tocca Aggiungi.
-- Toccando una checklist si aprono le sue voci. Scrivi in Aggiungi voce e conferma; la casella segna la voce come fatta o la riapre. Le spunte restano finché non le togli.
+- L'elenco mostra ogni checklist con il contesto e l'avanzamento ("2/4"). Per crearne una tocca Nuova checklist: nel modulo scegli nome, Contesto (Studio, Lavoro, Viaggi, Casa, Generale), Note e Ripristina spunte, poi aggiungi le prime voci e tocca Salva checklist.
+- Toccando una checklist si aprono le sue voci. Scrivi in Aggiungi voce e conferma; la casella segna la voce come fatta o la riapre. Modifica apre il modulo per cambiare nome, contesto, note e ripristino.
+- Ripristina spunte: Solo manuale (le spunte restano finché non le togli), Ogni giorno o Ogni settimana (dal lunedì): aprendo l'app in un nuovo giorno o settimana le voci tornano da fare.
 - Il resto vale anche per la checklist di un'attività (sezione "Voci, livelli e sezioni" qui sotto).
-- Eliminare una voce o l'intera checklist da questa sezione chiede conferma. Il nome della checklist non si può modificare.
+- Eliminare una voce o l'intera checklist da questa sezione chiede conferma.
 - Le checklist passano sugli altri dispositivi con la sincronizzazione.
 
 #### Voci, livelli e sezioni

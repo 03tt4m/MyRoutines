@@ -98,7 +98,7 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 | # | Gruppo | Stato |
 |---|---|---|
 | G1 | Fondamenta (colori, font, tablet) e navigazione: barra laterale e barra in basso come nei mockup | [x] (2026-12-09, Claude), in attesa del merge; colore di sistema e riordino del menu in G5 |
-| G2 | Oggi (vista a blocchi e a fascia oraria), Inbox, Checklist, Luoghi, Notifiche | [ ] |
+| G2 | Oggi (vista a blocchi e a fascia oraria), Inbox, Checklist, Luoghi, Notifiche | [ ] in corso: Oggi a fascia oraria e filtro "In arrivo" delle Notifiche fatti (2026-12-09, Claude); Checklist fatta (2026-12-09: migrazione 58, elenco con avanzamento, editor separato con contesto, note e "Ripristina spunte"); restano Inbox e Luoghi (allineamento ai mockup), contatore Inbox nella barra laterale. Da rivalutare in futuro: riquadro "Focus 25m" in Oggi (omesso per scelta di Matteo), collegamento di una checklist a progetto o routine dal suo editor (oggi si collega dal progetto) |
 | G3 | Attività, Progetti, Obiettivi: elenco, dettaglio, modifica e creazione separati | [ ] |
 | G4 | Planner (con Blocca fascia), Settimana, Revisione, Calendario, Timer, Routine, Statistiche | [ ] |
 | G5 | Impostazioni da zero, colore di sistema, riordino del menu di Windows, tasto indietro per sottopagine | [ ] |

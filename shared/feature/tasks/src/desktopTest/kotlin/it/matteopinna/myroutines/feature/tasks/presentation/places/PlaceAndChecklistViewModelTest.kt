@@ -3,8 +3,10 @@ package it.matteopinna.myroutines.feature.tasks.presentation.places
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.StandaloneChecklist
 import it.matteopinna.myroutines.database.placeRepository
 import it.matteopinna.myroutines.database.standaloneChecklistRepository
 import it.matteopinna.myroutines.feature.tasks.presentation.checklists.StandaloneChecklistViewModel
@@ -64,9 +66,16 @@ class PlaceAndChecklistViewModelTest {
     fun anItemOfAChecklistCanBeTicked() =
         runTest {
             val viewModel =
-                StandaloneChecklistViewModel(standaloneChecklistRepository(database, outbox, ids, dispatchers, clock))
+                StandaloneChecklistViewModel(
+                    standaloneChecklistRepository(database, outbox, ids, dispatchers, clock),
+                    clock,
+                    SystemZoneProvider,
+                )
 
-            viewModel.saveChecklist("Valigia")
+            viewModel.create(
+                StandaloneChecklist("", "Valigia", 0, 0, null, 0),
+                emptyList(),
+            ) {}
             val checklist = viewModel.checklists.first { it.isNotEmpty() }.single()
             val events = viewModel.events(checklist.id) {}
             events.onAdd("Documenti", null, "")

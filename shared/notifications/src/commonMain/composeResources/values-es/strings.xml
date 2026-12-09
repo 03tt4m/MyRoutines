@@ -94,4 +94,5 @@
     <string name="sound_hint">El sonido se elige en los ajustes del sistema del canal, donde están los sonidos del teléfono.</string>
     <string name="sound_reminders">Sonido de los recordatorios</string>
     <string name="sound_timer">Sonido del temporizador</string>
+    <string name="upcoming_empty">Nada previsto en las próximas 24 horas.</string>
 </resources>

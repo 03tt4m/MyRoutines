@@ -47,6 +47,7 @@ import it.matteopinna.myroutines.notifications.resources.mark_all_read
 import it.matteopinna.myroutines.notifications.resources.reminders_disabled
 import it.matteopinna.myroutines.notifications.resources.upcoming
 import it.matteopinna.myroutines.notifications.resources.upcoming_at
+import it.matteopinna.myroutines.notifications.resources.upcoming_empty
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -72,12 +73,14 @@ fun NotificationCenterScreen(title: String, modifier: Modifier = Modifier) {
         if (!state.preferences.enabled) {
             item { Muted(stringResource(Res.string.reminders_disabled), Modifier.padding(top = 8.dp)) }
         }
-        if (state.filter == CenterFilter.ALL && state.upcoming.isNotEmpty()) {
+        if (state.filter in setOf(CenterFilter.ALL, CenterFilter.UPCOMING) && state.upcoming.isNotEmpty()) {
             item { SectionHeader(stringResource(Res.string.upcoming)) }
             items(state.upcoming) { next -> UpcomingRow(next, zone, today) }
         }
         val visible = state.visible
-        if (state.loaded && visible.isEmpty()) {
+        if (state.loaded && state.filter == CenterFilter.UPCOMING && state.upcoming.isEmpty()) {
+            item { EmptyState(stringResource(Res.string.upcoming_empty)) }
+        } else if (state.loaded && state.filter != CenterFilter.UPCOMING && visible.isEmpty()) {
             item {
                 EmptyState(
                     stringResource(
@@ -129,6 +132,7 @@ private fun CenterFilterRow(selected: CenterFilter, onSelected: (CenterFilter) -
                 CenterFilter.ALL to stringResource(Res.string.filter_all),
                 CenterFilter.UNREAD to stringResource(Res.string.filter_unread),
                 CenterFilter.SNOOZED to stringResource(Res.string.filter_snoozed),
+                CenterFilter.UPCOMING to stringResource(Res.string.upcoming),
             )
         CenterFilter.entries.forEach { filter ->
             FilterChip(

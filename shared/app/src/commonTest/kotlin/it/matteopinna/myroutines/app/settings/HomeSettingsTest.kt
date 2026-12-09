@@ -15,6 +15,7 @@ class HomeSettingsTest {
             HomeSettingsRepository(InMemoryStore()).observe().test {
                 val settings = awaitItem()
                 assertEquals(StartPage.TODAY, settings.startPage)
+                assertEquals(TodayView.TIMELINE, settings.todayView)
                 assertEquals(TodaySection.entries, settings.today.visible)
             }
         }
@@ -35,9 +36,26 @@ class HomeSettingsTest {
         }
 
     @Test
+    fun persistsTheTodayView() =
+        runTest {
+            val repository = HomeSettingsRepository(InMemoryStore())
+            repository.setTodayView(TodayView.BLOCKS)
+            repository.observe().test { assertEquals(TodayView.BLOCKS, awaitItem().todayView) }
+        }
+
+    @Test
+    fun unknownStoredTodayViewFallsBackToTimeline() =
+        runTest {
+            val store = InMemoryStore()
+            store.put(SettingKeys.todayView.key, "ALTRO")
+            HomeSettingsRepository(store).observe().test { assertEquals(TodayView.TIMELINE, awaitItem().todayView) }
+        }
+
+    @Test
     fun resetRestoresDefaults() =
         runTest {
             val repository = HomeSettingsRepository(InMemoryStore())
+            repository.setTodayView(TodayView.BLOCKS)
             repository.setStartPage(StartPage.PLANNER)
             repository.setTodayLayout(TodayLayout().toggled(TodaySection.INBOX))
             repository.reset()

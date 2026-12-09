@@ -776,3 +776,19 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Tema Scuro con AMOLED: sfondo nero, schede grigie.
 - [ ] Windows: le scorciatoie (Ctrl+/) sono scritte in carattere a spaziatura fissa.
 - [ ] Tablet o finestra stretta: da 840 dp le pagine (Inbox, Attività, Oggi) passano a due pannelli; sotto, una colonna.
+
+## 66. Oggi a fascia oraria e Notifiche, ri-design G2 (2026-12-09)
+
+- [ ] Oggi (Windows e Android): la scaletta mostra eventi, routine e attività con orario in ordine di ora; gli eventi di tutto il giorno stanno in cima con "Tutto il giorno".
+- [ ] Oggi: con una routine in corso compare in alto il riquadro "Adesso" con "Passo X di Y" e Riprendi riapre l'esecuzione.
+- [ ] Oggi: su finestra larga (o tablet) Inbox, ritardo e obiettivi stanno nella colonna a destra; su telefono sono sopra la scaletta.
+- [ ] Impostazioni > Home > Vista di Oggi: "A blocchi" riporta la vista di prima; la scelta vale anche sull'altro dispositivo.
+- [ ] Notifiche: il filtro "In arrivo" mostra solo i promemoria delle prossime 24 ore, o "Niente in arrivo nelle prossime 24 ore."
+
+## 67. Checklist, ri-design G2 (2026-12-09)
+
+- [ ] Checklist: l'elenco mostra ogni checklist con il suo contesto e l'avanzamento "2/4"; su finestra larga il dettaglio sta a destra, su telefono sostituisce l'elenco e Indietro torna all'elenco.
+- [ ] "Nuova checklist" apre un modulo separato: nome, Contesto (Studio, Lavoro, Viaggi, Casa, Generale), Note, Ripristina spunte, prime voci; "Salva checklist" la crea e la apre.
+- [ ] "Modifica" nel dettaglio apre lo stesso modulo con i valori attuali; Annulla con modifiche chiede conferma; "Elimina" chiede conferma.
+- [ ] Ripristina spunte "Ogni giorno": spunta una voce, il giorno dopo aprendo l'app è di nuovo da fare; "Ogni settimana" lo fa dal lunedì; "Solo manuale" non cancella mai.
+- [ ] Dopo l'aggiornamento le checklist esistenti si aprono come prima (senza contesto, Solo manuale).

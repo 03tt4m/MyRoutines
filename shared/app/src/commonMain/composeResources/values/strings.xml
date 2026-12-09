@@ -371,4 +371,7 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="permission_intro_text">Per avvisarti MyRoutines ha bisogno delle notifiche. Puoi cambiare idea in Impostazioni &gt; Permessi.</string>
     <string name="permission_intro_later">Non ora</string>
     <string name="trash_kind_commitment">Impegno</string>
+    <string name="settings_today_view">Vista di Oggi</string>
+    <string name="today_view_timeline">Giornata a fascia oraria</string>
+    <string name="today_view_blocks">A blocchi</string>
 </resources>

@@ -235,5 +235,7 @@
     <string name="history_add">Add a day you did it</string>
     <string name="first_day_title">Starting which day?</string>
     <string name="first_day_text">Past days stay as they were. Pick the first day of the new frequency.</string>
+    <string name="today_now">Now</string>
+    <string name="today_now_step">Step %1$d of %2$d</string>
 </resources>
 

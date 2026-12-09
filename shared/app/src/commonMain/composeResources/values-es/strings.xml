@@ -371,4 +371,7 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="permission_intro_text">MyRoutines necesita las notificaciones para avisarte. Puedes cambiar de idea en Ajustes &gt; Permisos.</string>
     <string name="permission_intro_later">Ahora no</string>
     <string name="trash_kind_commitment">Compromiso</string>
+    <string name="settings_today_view">Vista de Hoy</string>
+    <string name="today_view_timeline">Agenda del día</string>
+    <string name="today_view_blocks">Bloques</string>
 </resources>
