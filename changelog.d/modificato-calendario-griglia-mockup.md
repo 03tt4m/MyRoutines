@@ -2,3 +2,4 @@
 - Calendario: le viste (Giorno, 3 giorni, Settimana, Mese, Agenda) sono un selettore a segmenti; Nuovo è pieno in Menta; la riga degli eventi di tutto il giorno ha la sua etichetta.
 - Attività: nuova ricerca per titolo, #tag, progetto e note nella scheda dei filtri; i selettori di vista e di elenco, bacheca e timeline sono a segmenti come nei mockup.
 - Selettori a segmenti uniformi in tutta l'app (Inbox, Impostazioni, editor delle attività, promemoria, Timer, stile del calendario): la scelta attiva ha il fondo Menta chiaro come nei mockup.
+- Barra laterale di Windows: fondo tonale con bordo a destra, voci a tutta larghezza con la voce attiva su fondo evidenziato e icona colorata, pulsanti Annota e Cerca con gli angoli dei mockup.
