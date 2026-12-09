@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,8 +61,14 @@ fun TaskRow(
             modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
-                .background(if (selected || picked) colors.secondaryContainer else colors.surfaceContainerLow)
-                .combinedClickable(
+                .background(if (selected || picked) colors.surfaceContainerHigh else colors.surfaceContainerLow)
+                .then(
+                    if (selected || picked) {
+                        Modifier.border(1.dp, colors.primary, MaterialTheme.shapes.medium)
+                    } else {
+                        Modifier
+                    },
+                ).combinedClickable(
                     onClick = { if (selecting || ctrlDown) onPick() else onOpen() },
                     onLongClick = onPick.takeIf { longPressPicks },
                     onLongClickLabel = pickLabel.takeIf { longPressPicks },
