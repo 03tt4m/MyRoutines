@@ -1,3 +1,0 @@
-- Oggi: la scaletta della giornata è a schede con barra colorata e tipo dell'impegno (Evento, Blocco, Google Calendar), come nei mockup.
-- Attività: il pulsante "Filtri" con il numero dei filtri attivi apre contesto/energia, pianificazione e campi personalizzati.
-- Sviluppo: avviando il desktop con `-Dmyroutines.style=mobile` si vede l'aspetto di smartphone e tablet su una finestra ridimensionata.

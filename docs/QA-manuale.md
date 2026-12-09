@@ -862,3 +862,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Calendario: la griglia sta in una scheda con bordo; l'intestazione mostra "Lun 30" e oggi è evidenziato; il selettore delle viste è a segmenti; la riga "Tutto il giorno" ha l'etichetta.
 - [ ] Attività: scrivi nella ricerca un titolo, poi #tag, poi un progetto: la lista si restringe e torna intera cancellando; funziona anche in Bacheca e Timeline.
 - [ ] Attività: filtri nella scheda con bordo; riga selezionata con bordo Menta; stesso aspetto in tema chiaro, scuro e AMOLED.
+
+## 78. Aggiornamento alla 0.10.0 alpha 2 (2026-12-09)
+
+- [ ] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.10.0-alpha.1: dati, impostazioni e promemoria restano (il database resta alla versione 60).
+- [ ] La versione mostrata in Impostazioni > Informazioni è 0.10.0-alpha.2.
+- [ ] Le prove delle sezioni §75-§77 e quelle non ancora spuntate vanno fatte su questa versione.
