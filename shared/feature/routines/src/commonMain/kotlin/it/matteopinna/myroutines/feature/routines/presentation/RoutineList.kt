@@ -33,7 +33,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.EmptyState
-import it.matteopinna.myroutines.designsystem.component.FilledTonalButton
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -74,7 +73,7 @@ internal fun RoutineList(
     ) {
         item {
             PageHeader(title = title) {
-                FilledTonalButton(onClick = onNew) {
+                Button(onClick = onNew) {
                     Icon(
                         Icons.Rounded.Add,
                         contentDescription = null,

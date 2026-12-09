@@ -4,3 +4,4 @@
 - Selettori a segmenti uniformi in tutta l'app (Inbox, Impostazioni, editor delle attività, promemoria, Timer, stile del calendario): la scelta attiva ha il fondo Menta chiaro come nei mockup.
 - Barra laterale di Windows: fondo tonale con bordo a destra, voci a tutta larghezza con la voce attiva su fondo evidenziato e icona colorata, pulsanti Annota e Cerca con gli angoli dei mockup.
 - Pulsanti con gli angoli dei mockup (non più a pillola) in tutta l'app, campo di cattura pieno con pulsante Aggiungi separato, selettore Elenco/Griglia del Planner a segmenti.
+- Inbox e Appunti: la modifica di una voce o di un appunto si apre in una pagina dedicata con Annulla e Salva, non più in una finestrella. Nuovo progetto, nuovo obiettivo e nuova routine hanno il pulsante pieno in Menta.

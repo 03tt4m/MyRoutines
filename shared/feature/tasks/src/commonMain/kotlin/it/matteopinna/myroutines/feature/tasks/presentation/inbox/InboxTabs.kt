@@ -12,11 +12,11 @@ import org.jetbrains.compose.resources.stringResource
 
 /** What is still to sort, and what was kept as ideas, notes, links and references. */
 @Composable
-internal fun InboxTabs(selected: Int, onSelect: (Int) -> Unit) {
+internal fun InboxTabs(selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
     SegmentedPills(
         options = listOf(stringResource(Res.string.inbox_tab_inbox), stringResource(Res.string.inbox_tab_notes)),
         selected = selected,
         onSelected = onSelect,
-        modifier = Modifier.widthIn(max = 384.dp),
+        modifier = modifier.widthIn(max = 384.dp),
     )
 }

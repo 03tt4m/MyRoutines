@@ -27,8 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.EmptyState
-import it.matteopinna.myroutines.designsystem.component.FilledTonalButton
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
@@ -153,7 +153,7 @@ private fun GoalList(
     ) {
         item {
             PageHeader(title = title) {
-                FilledTonalButton(onClick = onNew) {
+                Button(onClick = onNew) {
                     Icon(
                         Icons.Rounded.Add,
                         contentDescription = null,

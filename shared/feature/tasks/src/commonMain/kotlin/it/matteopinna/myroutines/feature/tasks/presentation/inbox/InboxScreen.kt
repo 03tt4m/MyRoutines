@@ -81,57 +81,58 @@ fun InboxScreen(
     var editingInbox by remember { mutableStateOf<InboxItem?>(null) }
     ShowMessages(viewModel.messages)
     ShowMessages(notesModel.messages)
+    CollectEvents(viewModel, onOpenTask, onConvert)
     val spacing = AppTheme.spacing
 
-    // Two collectors: a collect never returns, so each flow needs its own effect.
-    LaunchedEffect(viewModel) { viewModel.openTaskEvents.collect(onOpenTask) }
-    LaunchedEffect(viewModel) { viewModel.conversionEvents.collect(onConvert) }
-
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = spacing.pageHorizontal, end = spacing.pageHorizontal, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
-    ) {
-        item(key = "header") {
-            Column {
-                PageHeader(title = title)
-                CaptureField(
-                    placeholder = stringResource(Res.string.capture_placeholder),
-                    actionLabel = stringResource(Res.string.capture_button),
-                    onSubmit = viewModel::capture,
-                    modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax),
-                )
-                Spacer(Modifier.height(spacing.cardGap))
-                InboxTabs(tab) { tab = it }
-                Spacer(Modifier.height(spacing.cardGap))
+    // Editing an entry or a note takes the whole page; the list returns on Salva or Annulla.
+    if (editingInbox == null && editing == null) {
+        LazyColumn(
+            modifier = modifier.fillMaxSize(),
+            contentPadding =
+                PaddingValues(start = spacing.pageHorizontal, end = spacing.pageHorizontal, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing.denseRowGap),
+        ) {
+            item(key = "header") {
+                Column {
+                    PageHeader(title = title)
+                    CaptureField(
+                        placeholder = stringResource(Res.string.capture_placeholder),
+                        actionLabel = stringResource(Res.string.capture_button),
+                        onSubmit = viewModel::capture,
+                        modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax),
+                    )
+                    Spacer(Modifier.height(spacing.cardGap))
+                    InboxTabs(tab) { tab = it }
+                    Spacer(Modifier.height(spacing.cardGap))
+                }
             }
-        }
-        if (tab == 1) {
-            notesItems(notes, filter, { filter = it }, { editing = it }, notesModel)
-        } else {
-            val current = items
-            when {
-                current == null -> {
-                    Unit
-                }
+            if (tab == 1) {
+                notesItems(notes, filter, { filter = it }, { editing = it }, notesModel)
+            } else {
+                val current = items
+                when {
+                    current == null -> {
+                        Unit
+                    }
 
-                current.isEmpty() -> {
-                    item(key = "empty") { EmptyState(emptyText) }
-                }
+                    current.isEmpty() -> {
+                        item(key = "empty") { EmptyState(emptyText) }
+                    }
 
-                else -> {
-                    items(current, key = { it.id }) { item ->
-                        InboxRow(
-                            item = item,
-                            suggestion = suggestions[item.id],
-                            onConvertToTask = { viewModel.convertToTask(item) },
-                            onConvert = { type -> viewModel.convertTo(item, type) },
-                            onKeep = { kind -> viewModel.convertToNote(item, kind) },
-                            onApply = { viewModel.apply(item, it) },
-                            onDelete = { viewModel.delete(item) },
-                            onEdit = { editingInbox = item },
-                            modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
-                        )
+                    else -> {
+                        items(current, key = { it.id }) { item ->
+                            InboxRow(
+                                item = item,
+                                suggestion = suggestions[item.id],
+                                onConvertToTask = { viewModel.convertToTask(item) },
+                                onConvert = { type -> viewModel.convertTo(item, type) },
+                                onKeep = { kind -> viewModel.convertToNote(item, kind) },
+                                onApply = { viewModel.apply(item, it) },
+                                onDelete = { viewModel.delete(item) },
+                                onEdit = { editingInbox = item },
+                                modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
+                            )
+                        }
                     }
                 }
             }
@@ -162,6 +163,13 @@ private fun InboxDialogs(
     onDismissInbox: () -> Unit,
     onDismissNote: () -> Unit,
 ) {
-    inbox?.let { InboxEditDialog(it, onSaveInbox, onDismissInbox) }
-    note?.let { NoteEditorDialog(it, onSaveNote, onDismissNote) }
+    inbox?.let { InboxEditPage(it, onSaveInbox, onDismissInbox) }
+    note?.let { NoteEditorPage(it, onSaveNote, onDismissNote) }
+}
+
+/** Two collectors: a collect never returns, so each flow needs its own effect. */
+@Composable
+private fun CollectEvents(viewModel: InboxViewModel, onOpenTask: (String) -> Unit, onConvert: (InboxDraft) -> Unit) {
+    LaunchedEffect(viewModel) { viewModel.openTaskEvents.collect(onOpenTask) }
+    LaunchedEffect(viewModel) { viewModel.conversionEvents.collect(onConvert) }
 }

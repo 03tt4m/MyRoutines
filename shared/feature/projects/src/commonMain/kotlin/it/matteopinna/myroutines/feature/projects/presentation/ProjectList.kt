@@ -26,9 +26,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.EmptyState
-import it.matteopinna.myroutines.designsystem.component.FilledTonalButton
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.TextButton
@@ -70,7 +70,7 @@ internal fun ProjectList(
                 if (onFromTemplate != null) {
                     TextButton(onClick = onFromTemplate) { Text(stringResource(Res.string.template_from)) }
                 }
-                FilledTonalButton(onClick = onNew) {
+                Button(onClick = onNew) {
                     Icon(
                         Icons.Rounded.Add,
                         contentDescription = null,
