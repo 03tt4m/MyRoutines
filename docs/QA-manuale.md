@@ -904,3 +904,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Un evento con colore proprio mostra la barretta del calendario a sinistra (griglia, mese, elenco).
 - [ ] Elimina un impegno Google: una sola conferma; «Elimina» lo toglie anche da Google, «Solo dall'app» lo lascia su Google e non ricompare dopo la sincronizzazione.
 - [ ] Eliminando un evento dell'app o un'attività compare la conferma.
+
+## 84. Sincronizza e Google Tasks (2026-12-10)
+
+- [ ] «Sincronizza»: un cambiamento fatto su Google Calendar o Tasks compare subito nell'app.
+- [ ] Attività con ora e durata 10 o 15 minuti: sta su Google Tasks, non su Calendar. Con 30 minuti: sta su Calendar.
+- [ ] Esporta in CSV le attività e apri il file.

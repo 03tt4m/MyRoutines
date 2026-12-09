@@ -108,6 +108,16 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
             )
         }
 
+    @Test
+    fun aTaskOfAQuarterOfAnHourStaysInGoogleTasks() =
+        runTest {
+            calendar(CALENDAR)
+            task(minutes = 15, minute = 540)
+            enable(CALENDAR)
+
+            assertEquals(0, copier.run().copied)
+        }
+
     private fun task(minutes: Long, minute: Long, category: String? = null) {
         database.taskQueries.insert(
             eventId,

@@ -35,6 +35,7 @@ import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.createHttpClient
 import it.matteopinna.myroutines.sync.remote.createRealtimeHttpClient
 import it.matteopinna.myroutines.sync.reset.DataReset
+import it.matteopinna.myroutines.sync.tasks.TasksCoordinator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -62,6 +63,7 @@ val syncModule =
         single { SyncEngine(get(), get(), get(), get(), get(), get(), get()) }
         single { DataReset(get(), get(), get(), get(), get(), get()) }
         single {
+            val koin = this
             SyncCoordinator(
                 get(),
                 get(),
@@ -71,7 +73,12 @@ val syncModule =
                 get(),
                 get(),
                 get(),
-            )
+            ).also { coordinator ->
+                coordinator.refreshGoogle = {
+                    koin.get<CalendarCoordinator>().request()
+                    koin.get<TasksCoordinator>().request()
+                }
+            }
         }
         viewModelOf(::SyncViewModel)
 
