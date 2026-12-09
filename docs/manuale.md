@@ -101,6 +101,8 @@ Campi personalizzati di un solo elemento. In fondo al modulo di un'attività o d
 
 ### 3.1 Oggi
 
+In alto la barra **ADESSO** dice cosa è previsto in questo momento (o il prossimo impegno). Nella scaletta una linea segna l'ora attuale. Toccando un evento o un'attività compare il riepilogo a lato (sul telefono dal basso); un secondo tocco o **Dettaglio** apre l'attività in Attività o l'evento nel Calendario. Sotto, **Attività completate** raccoglie quelle finite oggi.
+
 Percorso: Principale > Oggi. È la pagina iniziale, se non la cambi (Impostazioni > Home > Pagina iniziale).
 
 Mostra la giornata in blocchi, che puoi accendere, spegnere e riordinare:

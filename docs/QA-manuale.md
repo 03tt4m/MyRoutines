@@ -891,3 +891,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Planner: il menu «Parti da» è sempre visibile e cambiarlo aggiorna i tragitti.
 - [ ] Orario riservato con nome e luogo: compare nel Calendario con l'etichetta e si modifica da lì.
 - [ ] Impegno con luogo nel pomeriggio e attività dello stesso luogo: il Planner la propone subito prima dell'impegno.
+
+## 82. Oggi: adesso, completate, riepilogo (2026-12-10)
+
+- [ ] La barra ADESSO mostra la voce in corso (due se sovrapposte) e il prossimo impegno con l'ora.
+- [ ] La linea dell'ora sta tra le voci già iniziate e quelle successive.
+- [ ] Completando un'attività compare in «Attività completate».
+- [ ] Un tocco su evento o attività mostra il riepilogo a lato (telefono: foglio dal basso); doppio tocco o «Dettaglio» apre l'attività in Attività o l'evento nel Calendario.

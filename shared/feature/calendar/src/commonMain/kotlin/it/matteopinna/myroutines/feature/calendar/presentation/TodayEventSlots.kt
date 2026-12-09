@@ -26,25 +26,37 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.SlotSummary
 import it.matteopinna.myroutines.designsystem.component.TimelineSlot
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
+import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 private const val MINUTES_PER_HOUR = 60
 
-/** Today's events and blocks as entries of the day schedule on Oggi; a tap opens the Calendar. */
+/** Today's events and blocks as entries of the day schedule on Oggi; [onOpen] shows one in the Calendar. */
 @Composable
-fun todayEventSlots(onOpenCalendar: () -> Unit): List<TimelineSlot> {
+fun todayEventSlots(onOpen: (ItemRef) -> Unit): List<TimelineSlot> {
     val viewModel = koinViewModel<TodayEventsViewModel>()
     val items by viewModel.items.collectAsStateWithLifecycle()
     return items.map { item ->
+        val start = item.start.hour * MINUTES_PER_HOUR + item.start.minute
+        val end = item.end.hour * MINUTES_PER_HOUR + item.end.minute
         TimelineSlot(
             key = "event-${item.key}",
-            minute = item.start.hour * MINUTES_PER_HOUR + item.start.minute,
+            minute = start,
             allDay = item.allDay,
-        ) { EventSlotContent(item, onOpenCalendar) }
+            summary =
+                SlotSummary(
+                    title = item.title,
+                    startMinute = start.takeUnless { item.allDay },
+                    endMinute = end.takeIf { !item.allDay && item.end.date == item.start.date },
+                    details = listOfNotNull(stringResource(item.typeLabel()), item.location.takeIf { it.isNotBlank() }),
+                    open = { onOpen(item.ref) },
+                ),
+        ) { onTap -> EventSlotContent(item, onTap) }
     }
 }
 

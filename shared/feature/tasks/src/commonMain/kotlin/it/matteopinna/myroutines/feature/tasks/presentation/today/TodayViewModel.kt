@@ -37,6 +37,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 private const val MINUTE_MS = 60_000L
+private const val MINUTES_PER_HOUR = 60
 
 data class TodayUiState(
     val today: LocalDate,
@@ -47,6 +48,9 @@ data class TodayUiState(
     val overdueProposal: List<Task> = emptyList(),
     /** Scheduled by the user, gone by and still open; not repeated in [agenda]. */
     val toReschedule: List<Task> = emptyList(),
+    /** Finished today, the latest first. */
+    val completed: List<Task> = emptyList(),
+    val nowMinute: Int = 0,
 )
 
 class TodayViewModel(
@@ -80,11 +84,14 @@ class TodayViewModel(
             val now = clock.now().toLocalDateTime(zones.current())
             val gone = tasks.filter { it.needsRescheduling(now) }
             val goneIds = gone.mapTo(mutableSetOf()) { it.id }
+            val completed = tasks.filter { it.isCompleted && it.completedAt?.localDate(zones.current()) == today }
             TodayUiState(
                 toReschedule = gone,
                 today = today,
                 agenda = todayAgenda(tasks, today).filterNot { it.id in goneIds },
-                completedToday = tasks.count { it.isCompleted && it.completedAt?.localDate(zones.current()) == today },
+                completedToday = completed.size,
+                completed = completed.sortedByDescending { it.completedAt },
+                nowMinute = now.hour * MINUTES_PER_HOUR + now.minute,
                 inboxCount = captures.size,
                 overdueProposal = if (policy == OverduePolicy.MARK || dismissed) emptyList() else late,
             )

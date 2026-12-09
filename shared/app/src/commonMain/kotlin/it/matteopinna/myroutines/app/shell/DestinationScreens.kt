@@ -50,7 +50,7 @@ internal fun TodayDestination(
             onOpenTask = shell::openTask,
             onOpenInbox = { onNavigate(Destination.INBOX) },
             extraSlots =
-                todayEventSlots(onOpenCalendar = { onNavigate(Destination.CALENDAR) }) +
+                todayEventSlots(onOpen = shell::openEvent) +
                     todayRoutineSlots(
                         onOpenRun = shell::openRun,
                         onOpenRoutines = { onNavigate(Destination.ROUTINES) },
@@ -181,6 +181,8 @@ internal fun CalendarDestination(
         onOpenRoutines = { shell.navigate(Destination.ROUTINES) },
         onOpenActivity = { shell.navigate(Destination.TIMER) },
         conversion = conversion.only(ConversionType.EVENT),
+        openRef = shell.pendingEvent,
+        onOpened = { shell.pendingEvent = null },
         modifier = modifier,
     )
 }
