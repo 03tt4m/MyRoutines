@@ -1,0 +1,2 @@
+ALTER TABLE timer_session ADD COLUMN ringer_device_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE timer_session ADD COLUMN alerted_at INTEGER;

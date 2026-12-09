@@ -24,7 +24,7 @@ import kotlin.time.Instant
 
 internal class SqlTimerRepository(
     private val database: MyRoutinesDatabase,
-    outbox: SyncOutbox,
+    private val outbox: SyncOutbox,
     ledger: LedgerWriter,
     presets: PresetLookup,
     ids: IdGenerator,
@@ -138,6 +138,22 @@ internal class SqlTimerRepository(
             val row = sessions.selectById(id).executeAsOneOrNull() ?: return@writing
             if (row.state == STATE_ENDED) return@writing
             phases.end(with(rows) { row.toDomain() }, clock.now(), discarded = true)
+        }
+
+    override suspend fun claimRinger(id: String): Outcome<Unit> =
+        writing {
+            val row = sessions.selectById(id).executeAsOneOrNull() ?: return@writing
+            if (row.state == STATE_ENDED || row.ringer_device_id == outbox.deviceId()) return@writing
+            sessions.setRinger(outbox.deviceId(), clock.now().toEpochMilliseconds(), id)
+            rows.recordSession(id)
+        }
+
+    override suspend fun markAlerted(id: String, at: Instant): Outcome<Unit> =
+        writing {
+            val row = sessions.selectById(id).executeAsOneOrNull() ?: return@writing
+            if (row.state == STATE_ENDED) return@writing
+            sessions.markAlerted(at.toEpochMilliseconds(), clock.now().toEpochMilliseconds(), id)
+            rows.recordSession(id)
         }
 
     override suspend fun settle(now: Instant): Outcome<Unit> = writing { phases.settle(now) }

@@ -19,8 +19,9 @@ internal object TimerPayloads {
     /**
      * 2: sessions gained preset and automatic transitions, activities the interruption count.
      * 3: sessions and presets gained the plan of interval timers and the sound profile (ADR 0027).
+     * 4: sessions gained the device that sounds the alerts and when one last sounded.
      */
-    const val VERSION = 3L
+    const val VERSION = 4L
     const val REALTIME_PRIORITY = 10L
 
     private val json = Json { encodeDefaults = true }
@@ -51,6 +52,8 @@ internal object TimerPayloads {
                 notes = row.notes,
                 plan = row.plan,
                 soundProfile = row.sound_profile,
+                ringerDeviceId = row.ringer_device_id,
+                alertedAt = row.alerted_at,
             ),
         )
 
@@ -166,6 +169,8 @@ internal data class TimerSessionPayload(
     val notes: String = "",
     val plan: String? = null,
     val soundProfile: String = "STANDARD",
+    val ringerDeviceId: String = "",
+    val alertedAt: Long? = null,
 )
 
 @Serializable

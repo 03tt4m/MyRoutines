@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import it.matteopinna.myroutines.core.lock.LockScreenPrivacy
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.feature.timer.domain.TimerKind
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.domain.alertPoints
@@ -23,6 +24,8 @@ import it.matteopinna.myroutines.notifications.platform.TimerDoNotDisturb
 import it.matteopinna.myroutines.notifications.platform.hideOnLockScreen
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** What the app module supplies: the status bar icon and the screen a notification opens. */
 data class AndroidTimerConfig(
@@ -43,6 +46,7 @@ class AndroidTimerSurface(
     private val privacy: LockScreenPrivacy,
     private val sound: TimerAlertSound,
     private val doNotDisturb: TimerDoNotDisturb,
+    private val outbox: SyncOutbox,
 ) : TimerSurface {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val alarms = TimerAlarms(context, clock)
@@ -56,7 +60,8 @@ class AndroidTimerSurface(
             alarms.cancel()
             return
         }
-        alarms.schedule(session)
+        // The device that does not sound the alerts only backs the other one up, a little later.
+        alarms.schedule(session, if (session.ringsOn(outbox.deviceId())) Duration.ZERO else BACKUP_DELAY)
         if (!canNotify()) return
         notifications.notify(ONGOING_ID, ongoing(session))
     }
@@ -170,5 +175,6 @@ class AndroidTimerSurface(
         const val ONGOING_ID = 1001
         const val ALERT_ID = 1002
         const val ALERT_TIMEOUT_MS = 60_000L
+        val BACKUP_DELAY = 30.seconds
     }
 }

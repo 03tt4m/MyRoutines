@@ -593,6 +593,7 @@ Il numero di notifiche non lette si vede accanto a Notifiche (sul telefono anche
 Solo Android: in Impostazioni > Promemoria e notifiche, il riquadro Sistema dice se la batteria limita l'app e apre le impostazioni per toglierlo. Da lì puoi anche attivare Non disturbare mentre il timer è in corso (serve consentire l'accesso); durante le pause si spegne. Sotto ci sono Suono dei promemoria e Suono del timer: aprono le impostazioni di sistema del canale, dove scegli uno dei suoni del telefono (Android non lascia cambiarlo dall'app). Il promemoria di fine timer si toglie da solo dopo un minuto.
 
 Sul Timer, se la sessione in corso è stata avviata da un altro dispositivo compare "Avviato su un altro dispositivo".
+Di un timer in corso suona un solo dispositivo: di solito quello che lo ha avviato. Aprendo il Timer su un altro dispositivo, il timer passa lì; il pulsante "Passa a questo dispositivo" lo riporta dove sei. Se il dispositivo che suona è chiuso o non raggiungibile, l'altro suona con 30 secondi di ritardo. Le modifiche arrivano agli altri dispositivi circa un secondo dopo averle fatte (se le regole del segnale immediato sono pubblicate).
 
 Le automazioni possono partire anche quando inizia un evento del calendario (con una parola del titolo, se vuoi filtrare) e quando nel Planner segni un luogo per oggi: in questo caso non si usa il GPS.
 

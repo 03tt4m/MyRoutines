@@ -7,6 +7,7 @@ import android.content.Intent
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
 import it.matteopinna.myroutines.feature.timer.domain.alertPoints
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 private const val ALARM_REQUEST = 2001
@@ -29,7 +30,8 @@ internal class TimerAlarms(
         store.edit().clear().apply()
     }
 
-    fun schedule(session: TimerSession) {
+    /** [delay] puts the alarm of a device that does not sound the alerts after the one that does (a backup). */
+    fun schedule(session: TimerSession, delay: Duration = Duration.ZERO) {
         val now = clock.now()
         val next = session.alertPoints(now).firstOrNull()
         if (next == null || session.target == null) {
@@ -38,7 +40,7 @@ internal class TimerAlarms(
         }
         val slot = PendingAlarm.slotForNext(last(), now)
         val intent = alarmIntent(session.copy(events = emptyList()), slot)
-        val at = next.at.toEpochMilliseconds()
+        val at = (next.at + delay).toEpochMilliseconds()
         if (alarms.canScheduleExactAlarms()) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
         } else {

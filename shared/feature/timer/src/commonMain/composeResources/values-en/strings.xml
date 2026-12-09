@@ -194,5 +194,8 @@
     <string name="channel_alerts_app_still">Timer: app sound, no vibration</string>
     <string name="ambient_playing">Ambient sound</string>
     <string name="timer_other_device">Started on another device</string>
+    <string name="timer_rings_here">This device sounds the alerts</string>
+    <string name="timer_rings_elsewhere">Another device sounds the alerts</string>
+    <string name="timer_ring_here">Switch to this device</string>
 </resources>
 

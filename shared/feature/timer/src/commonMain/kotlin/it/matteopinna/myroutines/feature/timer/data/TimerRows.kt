@@ -69,6 +69,7 @@ internal class TimerRows(
             deviceId = device_id,
             plan = IntervalPlan.decode(plan),
             sound = SoundProfile.fromStorage(sound_profile),
+            ringerDeviceId = ringer_device_id,
         )
     }
 

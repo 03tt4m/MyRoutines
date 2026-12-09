@@ -1,0 +1,2 @@
+- Timer: di un timer in corso suona un solo dispositivo, quello che lo ha avviato o quello dove apri il Timer; "Passa a questo dispositivo" cambia chi suona, l'altro fa da riserva.
+- Sincronizzazione: le modifiche partono dopo un secondo invece di cinque.

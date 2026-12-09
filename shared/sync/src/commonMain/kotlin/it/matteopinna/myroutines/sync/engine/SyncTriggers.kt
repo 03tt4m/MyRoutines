@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
-private const val CHANGE_DEBOUNCE_MS = 5_000L
+private const val CHANGE_DEBOUNCE_MS = 1_000L
 private const val PERIOD_MS = 10 * 60 * 1000L
 
 /** What asks for a sync on its own: local changes, the passing of time and the signal of another device. */

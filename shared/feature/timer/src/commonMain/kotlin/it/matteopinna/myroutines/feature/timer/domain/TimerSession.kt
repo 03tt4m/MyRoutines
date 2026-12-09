@@ -66,7 +66,15 @@ data class TimerSession(
     /** The scheme of an interval or progressive timer; null for every other kind. */
     val plan: IntervalPlan? = null,
     val sound: SoundProfile = SoundProfile.STANDARD,
+    /** The device that sounds the alerts; empty means the one that started the timer. */
+    val ringerDeviceId: String = "",
 ) {
+    /** True when this device is the one that sounds the alerts (a session with no owner sounds everywhere). */
+    fun ringsOn(thisDevice: String): Boolean {
+        val ringer = ringerDeviceId.ifBlank { deviceId }
+        return ringer.isBlank() || ringer == thisDevice
+    }
+
     fun elapsedAt(now: Instant): Duration = TimerMath.runningTime(events, now)
 
     /** The stretch of the plan [now] falls in, for interval and progressive timers. */
