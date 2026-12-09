@@ -5,8 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -18,8 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import it.matteopinna.myroutines.designsystem.component.FormPage
 import it.matteopinna.myroutines.designsystem.component.Hint
-import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.Goal
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
@@ -42,7 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** A new milestone. Its threshold, typed like the goal's levels, makes it reach itself (goals without period). */
 @Composable
-internal fun MilestoneDialog(
+internal fun MilestonePage(
     goal: Goal,
     today: LocalDate,
     onDismiss: () -> Unit,
@@ -54,11 +55,21 @@ internal fun MilestoneDialog(
     var threshold by remember { mutableStateOf("") }
     var due by remember { mutableStateOf<LocalDate?>(null) }
     val automatic = goal.period == GoalPeriod.NONE
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.milestone_new)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+    val parsed =
+        parseNumber(threshold)?.let { if (goal.kind == GoalKind.TIME) it * DECIMAL_MINUTES_PER_HOUR else it }
+    FormPage(
+        title = stringResource(Res.string.milestone_new),
+        saveLabel = stringResource(Res.string.add),
+        cancelLabel = stringResource(Res.string.cancel),
+        canSave = title.isNotBlank(),
+        onSave = { onConfirm(title, parsed?.takeIf { automatic && it > 0 }, due, after) },
+        onCancel = onDismiss,
+    ) {
+        Card(Modifier.fillMaxWidth()) {
+            Column(
+                Modifier.padding(AppTheme.spacing.cardPadding),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            ) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
@@ -92,27 +103,8 @@ internal fun MilestoneDialog(
                 )
                 AfterPicker(others, after) { after = it }
             }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = title.isNotBlank(),
-                onClick = {
-                    val value =
-                        parseNumber(threshold)?.let {
-                            if (goal.kind ==
-                                GoalKind.TIME
-                            ) {
-                                it * DECIMAL_MINUTES_PER_HOUR
-                            } else {
-                                it
-                            }
-                        }
-                    onConfirm(title, value?.takeIf { automatic && it > 0 }, due, after)
-                },
-            ) { Text(stringResource(Res.string.add)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
-    )
+        }
+    }
 }
 
 /** "Opens after": the milestone to reach first, if any. */

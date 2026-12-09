@@ -151,7 +151,7 @@ private fun RoutineDetail(
     }
 }
 
-/** List and detail side by side when wide; otherwise one at a time, with back returning to the list. */
+/** One page at a time: the list, or the editor, the run or the history full page; back returns to the list. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun RoutinePanes(
@@ -161,21 +161,8 @@ private fun RoutinePanes(
     detail: @Composable (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val wide = maxWidth >= LayoutWidths.wideFrom
-        val listWidth = minOf(maxWidth * LIST_SHARE, LayoutWidths.listMax)
-        if (wide) {
-            Row(Modifier.fillMaxSize()) {
-                list(Modifier.width(listWidth).fillMaxHeight(), true)
-                Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
-                    if (current == null) {
-                        EmptyState(stringResource(Res.string.select_hint), Modifier.padding(top = 72.dp))
-                    } else {
-                        detail(current)
-                    }
-                }
-            }
-        } else if (current == null) {
+    Box(modifier.fillMaxSize()) {
+        if (current == null) {
             list(Modifier.fillMaxSize(), false)
         } else {
             BackHandler { onBack() }

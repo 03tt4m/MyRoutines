@@ -1,0 +1,3 @@
+- Attività, Progetti, Obiettivi, Routine, Checklist e Calendario: aprire, creare o modificare un elemento apre sempre una pagina a schermo intero, su Windows e su Android. L'elenco occupa tutta la larghezza quando non c'è niente aperto.
+- Le tappe di un progetto e di un obiettivo si modificano in una pagina propria invece che in una finestrella.
+- Attività: nuovo pulsante «Nuova attività» che apre un modulo essenziale (titolo, quando e durata, note) con «Aggiungi altro» per il resto.

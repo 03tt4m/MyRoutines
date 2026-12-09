@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.TextButton
@@ -44,6 +45,7 @@ internal fun ListHeader(
     Column {
         PageHeader(title = title) {
             FromTemplateButton(actions.templateMenu)
+            Button(onClick = actions.onNew) { Text(stringResource(Res.string.tasks_new)) }
             // The timeline has no rows to pick, so no selection there.
             val canSelect = state != null && !state.isEmpty && state.layout != TaskLayout.TIMELINE
             if (canSelect && state?.selection?.active != true) {

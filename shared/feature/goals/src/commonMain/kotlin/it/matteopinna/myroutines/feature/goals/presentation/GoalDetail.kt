@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -95,6 +96,14 @@ fun GoalDetail(
     }
 
     dialog?.let { open ->
-        GoalDetailDialog(open, status, links, options, dashboard, isOverride, viewModel, onClose) { dialog = null }
+        // A new milestone is a page of its own, laid over the goal; the rest are small questions.
+        val page: @Composable () -> Unit = {
+            GoalDetailDialog(open, status, links, options, dashboard, isOverride, viewModel, onClose) { dialog = null }
+        }
+        if (open == DetailDialog.AddMilestone) {
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { page() }
+        } else {
+            page()
+        }
     }
 }

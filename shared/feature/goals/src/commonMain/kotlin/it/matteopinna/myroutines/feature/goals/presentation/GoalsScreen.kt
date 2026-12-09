@@ -66,14 +66,12 @@ fun GoalsScreen(
         }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val wide = maxWidth >= LayoutWidths.wideFrom
-        val listWidth = minOf(maxWidth * 0.45f, LayoutWidths.listMax)
         val current = selected
         val list: @Composable (Modifier) -> Unit = { listModifier ->
             GoalList(
                 title = title,
                 state = state,
-                selectedId = current.takeIf { wide },
+                selectedId = null,
                 onNew = {
                     inboxDraft = null
                     selected = NEW
@@ -114,18 +112,7 @@ fun GoalsScreen(
                 )
             }
         }
-        if (wide) {
-            Row(Modifier.fillMaxSize()) {
-                list(Modifier.width(listWidth).fillMaxHeight())
-                Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
-                    if (current == null) {
-                        EmptyState(stringResource(Res.string.goals_select_hint), Modifier.padding(top = 72.dp))
-                    } else {
-                        detail(current)
-                    }
-                }
-            }
-        } else if (current == null) {
+        if (current == null) {
             list(Modifier.fillMaxSize())
         } else {
             BackHandler {

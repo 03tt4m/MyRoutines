@@ -19,5 +19,6 @@ internal class HeaderActions(
     val onCustomFieldGrouping: (String) -> Unit,
     val onLayout: (TaskLayout) -> Unit,
     val onStartSelecting: () -> Unit,
+    val onNew: () -> Unit,
     val templateMenu: TemplateMenu,
 )

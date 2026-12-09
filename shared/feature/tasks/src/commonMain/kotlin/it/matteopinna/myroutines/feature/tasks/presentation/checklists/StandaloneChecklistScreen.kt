@@ -75,32 +75,31 @@ fun StandaloneChecklistScreen(
     val effective = if (selected == null && pane != Pane.CREATE) Pane.NONE else pane
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = LayoutWidths.isWide(maxWidth)
         val spacing = AppTheme.spacing
         Column(Modifier.fillMaxSize().padding(horizontal = spacing.pageHorizontal)) {
             PageHeader(stringResource(Res.string.checklist_title)) {
                 Button(onClick = { show(Pane.CREATE) }) { Text(stringResource(Res.string.checklist_new)) }
             }
-            if (!wide && effective != Pane.NONE) {
+            if (effective != Pane.NONE) {
                 BackHandler { show(if (effective == Pane.EDIT) Pane.DETAIL else Pane.NONE) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.sectionGap)) {
-                if (wide || effective == Pane.NONE) {
-                    Column(Modifier.widthIn(max = if (wide) LayoutWidths.listMax else LayoutWidths.contentMax)) {
-                        ChecklistList(lists, progress, selectedId) {
+                if (effective == Pane.NONE) {
+                    Column(Modifier.widthIn(max = LayoutWidths.contentMax)) {
+                        ChecklistList(lists, progress, null) {
                             selectedId = it
                             show(Pane.DETAIL)
                         }
                     }
                 }
-                if (wide || effective != Pane.NONE) {
+                if (effective != Pane.NONE) {
                     Column(Modifier.weight(1f, fill = false).widthIn(max = LayoutWidths.contentMax)) {
                         ChecklistPane(
                             pane = effective,
                             selected = selected,
                             progress = progress[selected?.id],
                             viewModel = viewModel,
-                            showBack = !wide,
+                            showBack = true,
                             show = show,
                             onCreated = {
                                 selectedId = it

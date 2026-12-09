@@ -29,47 +29,12 @@ private fun SelectedTaskEditor(
         onClose = selection::back,
         onOpenSubtask = selection::openSubtask,
         onStartTimer = selection.onStartTimer,
+        isNew = id == selection.newId,
+        onCreated = selection.onCreated,
     )
 }
 
-/** The board or timeline takes the whole width; the editor opens beside it only while a task is open. */
-@Composable
-internal fun FullWidthPanes(
-    list: @Composable (Modifier) -> Unit,
-    selection: SelectedTask,
-    editorWidth: Dp,
-) {
-    Row(Modifier.fillMaxSize()) {
-        list(Modifier.weight(1f).fillMaxHeight())
-        val id = selection.id
-        if (id != null) {
-            Box(Modifier.width(editorWidth).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
-                SelectedTaskEditor(id, selection)
-            }
-        }
-    }
-}
-
-@Composable
-internal fun ListAndDetailPanes(
-    list: @Composable (Modifier) -> Unit,
-    selection: SelectedTask,
-    listWidth: Dp,
-) {
-    Row(Modifier.fillMaxSize()) {
-        list(Modifier.width(listWidth).fillMaxHeight())
-        Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
-            val id = selection.id
-            if (id == null) {
-                EmptyState(stringResource(Res.string.editor_select_hint), Modifier.padding(top = 72.dp))
-            } else {
-                SelectedTaskEditor(id, selection)
-            }
-        }
-    }
-}
-
-/** Narrow window or phone: the editor replaces the list, and back returns to it. */
+/** The editor is a page of its own: it replaces the list, and back returns to it. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun SinglePane(

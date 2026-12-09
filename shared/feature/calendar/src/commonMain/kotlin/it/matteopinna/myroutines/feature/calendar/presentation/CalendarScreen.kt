@@ -27,10 +27,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import kotlinx.datetime.LocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 
-private val SIDE_EDITOR_FROM = 1000.dp
-
-private val SIDE_EDITOR_WIDTH = 440.dp
-
 private val WEEK_FROM = 720.dp
 
 /**
@@ -75,7 +71,6 @@ fun CalendarScreen(
     }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val sideEditor = maxWidth >= SIDE_EDITOR_FROM
         val startView = if (maxWidth >= WEEK_FROM) CalendarView.WEEK else CalendarView.THREE_DAYS
         LaunchedEffect(startView) { viewModel.setDefaultView(startView) }
         val target = editing?.let(EditorTarget::decode)
@@ -98,25 +93,21 @@ fun CalendarScreen(
             }
         }
 
-        if (target != null && !sideEditor) {
+        if (target != null) {
+            // Creating or changing an event is a page of its own, never a panel beside the grid.
             BackHandler(onBack = close)
             editor(target, Modifier)
         } else {
-            Row(Modifier.fillMaxSize()) {
-                CalendarPane(
-                    title = title,
-                    state = state,
-                    viewModel = viewModel,
-                    onItemClick = openItem,
-                    onNew = newAt,
-                    onNewRange = newRange,
-                    preview = preview.takeIf { target != null },
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-                if (target != null) {
-                    Box(Modifier.width(SIDE_EDITOR_WIDTH).fillMaxHeight()) { editor(target, Modifier) }
-                }
-            }
+            CalendarPane(
+                title = title,
+                state = state,
+                viewModel = viewModel,
+                onItemClick = openItem,
+                onNew = newAt,
+                onNewRange = newRange,
+                preview = null,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }

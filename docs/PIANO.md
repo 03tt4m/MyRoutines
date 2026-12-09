@@ -42,6 +42,18 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | C5 | Grafica fedele ai mockup: controllate a schermo su Windows tutte le schermate (Oggi a schede, Filtri con contatore in Attività, Impostazioni, Calendario, Timer, Routine, Statistiche, Checklist, Luoghi, Notifiche, Progetti, Settimana, Revisione); smartphone e tablet visti con lo stile mobile su finestra ridimensionata (l'emulatore Android non parte: manca l'accelerazione). Resta da vedere sul telefono vero (barre di sistema, tocco) | [x] (2026-12-09, Claude) |
 | C6 | Impostazioni da zero: 7 gruppi (Account e servizi, Aspetto, Pianificazione, Notifiche e suoni, Sicurezza e privacy, Dati, Desktop e Info), Google Calendar e Google Tasks in un'unica sottosezione, Gmail fuori | [x] (2026-12-09, Claude) per la struttura; grafica delle pagine con C5 |
 
+**Richiesta di Matteo del 2026-12-09 (sera, 0.10.0-alpha.3):** 23 modifiche in 7 blocchi, una PR ciascuno, in quest'ordine.
+
+| # | Lavoro | Stato |
+|---|---|---|
+| D1 | Editor in pagine separate (Attività, Progetti, Obiettivi, Routine, Checklist, Calendario), creazione essenziale con "Aggiungi altro", tappe in pagina, liste a tutta larghezza | [x] (2026-12-09, Claude), in PR. Restano passi routine e voci checklist in pagina propria |
+| D2 | Luoghi: togliere "Luogo successivo", luoghi codificati anche negli eventi, indirizzo libero o luogo salvato, luogo salvato come indirizzo su Google Calendar | [ ] |
+| D3 | Planner: ore riservate visibili con etichetta, modificabili, anche nel Calendario e lette dal Planner, con luogo; "da dove inizio"; spostamenti subito nel calendario (evento Google, calendario e colore scelti nelle impostazioni) con approvazione; attività proposta nello stesso luogo prima di un impegno | [ ] |
+| D4 | Oggi: Attività completate, linea "adesso", barra "ora", pannello laterale con dettaglio (doppio tocco apre Calendario o Attività) | [ ] |
+| D5 | Calendari Google: barretta sottile del calendario più colore evento; conferma unica prima di eliminare, elimina da app e Google insieme o solo dall'app | [ ] |
+| D6 | Sync: scrittura automatica verso Google Calendar e Tasks, lettura a richiesta e ogni N minuti; verifica import/export attività; attività normali e rapide solo Task (max 15 min), con durata in Google Calendar | [ ] |
+| D7 | Esecuzione Routine e Checklist in pagina dedicata (routine a passi, checklist a elenco) | [ ] |
+
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
 
 | # | Lavoro | Stato |

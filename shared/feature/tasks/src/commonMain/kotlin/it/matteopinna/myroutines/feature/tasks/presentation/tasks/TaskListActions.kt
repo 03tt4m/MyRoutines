@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.TaskView
 /** Everything the task list can ask for, so that its layouts receive one object instead of two dozen callbacks. */
 internal class TaskListActions(
     val onAdd: (String) -> Unit,
+    val onNew: () -> Unit,
     val onToggle: (Task) -> Unit,
     val onOpen: (Task) -> Unit,
     val onFilter: (TaskFilter?) -> Unit,
@@ -41,8 +42,10 @@ internal class TaskListActions(
 internal fun taskListActions(
     viewModel: TasksViewModel,
     select: (String) -> Unit,
+    onNew: () -> Unit,
 ) = TaskListActions(
     onAdd = { viewModel.add(it) },
+    onNew = onNew,
     onToggle = viewModel::toggleCompleted,
     onOpen = { select(it.id) },
     onFilter = viewModel::setFilter,

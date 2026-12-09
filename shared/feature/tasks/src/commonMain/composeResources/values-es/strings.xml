@@ -834,4 +834,6 @@
     <string name="editor_quick_none">Sin planificar</string>
     <string name="editor_quick_duration">Duración rápida</string>
     <string name="tasks_search_placeholder">Buscar por título, #etiqueta, proyecto o notas</string>
+    <string name="editor_add_more">Añadir más: prioridad, lugar, proyecto, etiquetas…</string>
+    <string name="editor_less">Menos detalles</string>
 </resources>
