@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerAutomation
+import it.matteopinna.myroutines.feature.calendar.domain.planner.ReservedTime
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.WaitingTask
 import it.matteopinna.myroutines.feature.calendar.domain.review.LoggedActivity
@@ -96,11 +97,16 @@ interface PlannerPlacements {
     /** The names the user gave to some of the kept-free times of [day]. */
     fun observeBlockedNames(day: LocalDate): Flow<Map<IntRange, String>> = flowOf(emptyMap())
 
+    /** The kept-free times of [day] with their names and places. */
+    fun observeReserved(day: LocalDate): Flow<List<ReservedTime>> = flowOf(emptyList())
+
+    /** [locations] null keeps the places already given to the ranges that are left. */
     suspend fun setBlockedHours(
         day: LocalDate,
         ranges: List<IntRange>,
         scope: BlockedScope,
         names: Map<IntRange, String> = emptyMap(),
+        locations: Map<IntRange, String>? = null,
     ) = Unit
 
     /** The day and time the user chose; a null day takes the task out of the schedule (ADR 0046). */

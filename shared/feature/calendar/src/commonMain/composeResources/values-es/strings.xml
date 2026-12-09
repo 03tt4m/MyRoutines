@@ -21,6 +21,9 @@
     <string name="more_items">+%1$d</string>
     <string name="recurring">Se repite</string>
     <string name="type_event">Evento</string>
+    <string name="type_reserved">Tiempo reservado</string>
+    <string name="reserved_place">Lugar</string>
+    <string name="reserved_free">Liberar este tiempo</string>
     <string name="type_block">Bloque</string>
     <string name="type_buffer">Margen</string>
     <string name="type_travel">Desplazamiento</string>

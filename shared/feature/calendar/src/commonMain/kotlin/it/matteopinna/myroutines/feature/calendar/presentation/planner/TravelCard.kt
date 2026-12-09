@@ -68,7 +68,8 @@ internal fun TravelCard(current: PlannerUiState, onSituation: (DaySituation) -> 
     val start =
         places.firstOrNull { it.id == situation.startPlaceId }
             ?: places.firstOrNull { it.title.equals(HOME, ignoreCase = true) }
-    val timed = current.timeline.filter { !it.allDay && !it.proposed && it.start.date == current.day }
+    // A proposed task at a place counts too: the trip is made before it.
+    val timed = current.timeline.filter { !it.allDay && it.start.date == current.day }
     val arrivals = timed.filter { it.type == ItemType.TRAVEL }.mapTo(mutableSetOf()) { it.end.time.minuteOfDay() }
     val visits = timed.filter { it.type != ItemType.TRAVEL && it.location.isNotBlank() }
     val stops =

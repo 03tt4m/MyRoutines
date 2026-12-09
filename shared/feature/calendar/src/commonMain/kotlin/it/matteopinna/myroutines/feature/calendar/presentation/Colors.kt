@@ -24,6 +24,10 @@ internal fun CalendarItem.colors(): ItemColors {
                 blockColors(proposed)
             }
 
+            ItemType.RESERVED -> {
+                ItemColors(scheme.surfaceContainerHigh, scheme.onSurfaceVariant)
+            }
+
             ItemType.BUFFER, ItemType.TRAVEL -> {
                 ItemColors(scheme.surfaceContainerHighest, scheme.onSurfaceVariant)
             }
@@ -102,6 +106,7 @@ internal fun CalendarItem.markColor(): Color =
         ItemType.DEADLINE -> if (hardDeadline) AppTheme.semanticColors.negative else AppTheme.semanticColors.warning
         ItemType.ACTIVITY -> AppTheme.semanticColors.positive
         ItemType.BLOCK -> MaterialTheme.colorScheme.primary
+        ItemType.RESERVED -> MaterialTheme.colorScheme.outline
         ItemType.ROUTINE -> MaterialTheme.colorScheme.tertiary
         ItemType.PLANNED_TASK -> MaterialTheme.colorScheme.secondary
         ItemType.BUFFER, ItemType.TRAVEL -> MaterialTheme.colorScheme.outline

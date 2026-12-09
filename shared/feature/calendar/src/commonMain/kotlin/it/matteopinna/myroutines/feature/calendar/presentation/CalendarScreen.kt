@@ -53,6 +53,7 @@ fun CalendarScreen(
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var inboxDraft by rememberInboxDraft(conversion) { editing = EditorTarget("", "", "").encode() }
 
+    var reserved by remember { mutableStateOf<CalendarItem?>(null) }
     val openItem: (CalendarItem) -> Unit = { item ->
         inboxDraft = null
         when (val ref = item.ref) {
@@ -61,6 +62,7 @@ fun CalendarScreen(
             is ItemRef.Routine -> onOpenRoutines()
             is ItemRef.Activity -> onOpenActivity()
             is ItemRef.Google -> editing = EditorTarget.google(ref.id).encode()
+            is ItemRef.Reserved -> reserved = item
         }
     }
     var preview by remember { mutableStateOf<GridPreview?>(null) }
@@ -98,6 +100,7 @@ fun CalendarScreen(
             }
         }
 
+        reserved?.let { ReservedHost(it, viewModel) { reserved = null } }
         if (target != null && !sideEditor) {
             BackHandler(onBack = close)
             editor(target, Modifier)
@@ -119,6 +122,25 @@ fun CalendarScreen(
             }
         }
     }
+}
+
+/** The dialog of a kept-free time the user tapped. */
+@Composable
+private fun ReservedHost(item: CalendarItem, viewModel: CalendarViewModel, onClose: () -> Unit) {
+    val ref = item.ref as? ItemRef.Reserved ?: return
+    ReservedDialog(
+        name = item.title.takeIf { it != item.location }.orEmpty(),
+        location = item.location,
+        onDismiss = onClose,
+        onSave = { name, place ->
+            viewModel.saveReserved(ref, name, place, remove = false)
+            onClose()
+        },
+        onFree = {
+            viewModel.saveReserved(ref, "", "", remove = true)
+            onClose()
+        },
+    )
 }
 
 /** The editor of the event or Google event the target names. */

@@ -17,6 +17,7 @@ object DayPlanner {
         fromMinute: Int,
         busy: List<IntRange>,
         candidates: List<Scored>,
+        anchors: List<PlaceAnchor> = emptyList(),
     ): DayPlan {
         val buffer = availability.bufferMinutes
         val start = maxOf(availability.start.minuteOfDay(), fromMinute)
@@ -40,16 +41,24 @@ object DayPlanner {
         ordered.forEach { scored ->
             val length = scored.candidate.plannedLength ?: availability.defaultTaskMinutes
             val essential = scored.candidate.tier == PlanTier.ESSENTIAL
-            val index = slots.indexOfFirst { it.last - it.first >= length }
+            val before = slotBeforeSamePlace(slots, scored.candidate, anchors, length, buffer)
+            val index = before ?: slots.indexOfFirst { it.last - it.first >= length }
             if (index < 0 || (!essential && used + length > capacity)) {
                 left += scored
                 return@forEach
             }
             val slot = slots[index]
-            blocks += ProposedBlock(scored, slot.first, slot.first + length)
+            if (before != null) {
+                // Right before the commitment of the same place, so the trip is made once, before both.
+                blocks += ProposedBlock(scored, slot.last - length, slot.last)
+                val rest = slot.last - length - buffer
+                if (rest > slot.first) slots[index] = slot.first..rest else slots.removeAt(index)
+            } else {
+                blocks += ProposedBlock(scored, slot.first, slot.first + length)
+                val rest = slot.first + length + buffer
+                if (rest < slot.last) slots[index] = rest..slot.last else slots.removeAt(index)
+            }
             used += length
-            val rest = slot.first + length + buffer
-            if (rest < slot.last) slots[index] = rest..slot.last else slots.removeAt(index)
         }
         return DayPlan(
             blocks.sortedBy {
@@ -60,6 +69,19 @@ object DayPlanner {
             capacity,
             availability.defaultTaskMinutes,
         )
+    }
+
+    /** The free slot that ends where a commitment at the task's own place begins, when the task fits in it. */
+    private fun slotBeforeSamePlace(
+        slots: List<IntRange>,
+        candidate: Candidate,
+        anchors: List<PlaceAnchor>,
+        length: Int,
+        buffer: Int,
+    ): Int? {
+        val place = candidate.placeTitle ?: return null
+        val starts = anchors.filter { it.place.equals(place, ignoreCase = true) }.map { it.startMinute - buffer }
+        return slots.indexOfFirst { it.last in starts && it.last - it.first >= length }.takeIf { it >= 0 }
     }
 
     /**

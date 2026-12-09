@@ -20,6 +20,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantA
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.UpcomingDay
+import it.matteopinna.myroutines.feature.calendar.domain.planner.placeAnchors
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -61,7 +62,8 @@ internal fun buildPlannerState(
             // A day the user chose is never changed: the task is proposed a time on that day only (ADR 0046).
             .filter { (it.plannedDate == null || it.plannedDate == day) && it.hasStartedBy(day) && it.id !in taken }
             .map { PlannerScoring.score(it, day, data.situation, weights) }
-    val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored)
+    val anchors = (eventItems + adjustedOthers).placeAnchors(day)
+    val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored, anchors)
     val hasOverride =
         data.routines.any { candidate ->
             val chosen = data.routineVariants[candidate.routineId]
@@ -70,7 +72,7 @@ internal fun buildPlannerState(
     val overloadForAdvice =
         if (hasOverride) {
             val defaultBusy = busyOn(day, eventItems + data.others) + data.blocked
-            val defaultPlan = DayPlanner.plan(data.availability, fromMinute, defaultBusy, scored)
+            val defaultPlan = DayPlanner.plan(data.availability, fromMinute, defaultBusy, scored, anchors)
             maxOf(plan.deficitMinutes, defaultPlan.deficitMinutes)
         } else {
             plan.deficitMinutes

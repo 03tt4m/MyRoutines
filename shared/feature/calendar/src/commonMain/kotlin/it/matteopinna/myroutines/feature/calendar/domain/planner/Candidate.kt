@@ -105,6 +105,8 @@ data class Candidate(
     val earliestDate: LocalDate? = null,
     val timeLeft: TimeLeft = TimeLeft(),
     val placeId: String? = null,
+    /** The name of [placeId], which is how events say where they are. */
+    val placeTitle: String? = null,
     /** May be shown before its planned day, apart from the plan. */
     val canAnticipate: Boolean = false,
     /** How many open tasks cannot start until this one is done. */

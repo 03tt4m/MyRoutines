@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
@@ -26,6 +27,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.type_google
 import it.matteopinna.myroutines.feature.calendar.resources.type_google_free
 import it.matteopinna.myroutines.feature.calendar.resources.type_hard_deadline
 import it.matteopinna.myroutines.feature.calendar.resources.type_planned
+import it.matteopinna.myroutines.feature.calendar.resources.type_reserved
 import it.matteopinna.myroutines.feature.calendar.resources.type_routine
 import it.matteopinna.myroutines.feature.calendar.resources.type_travel
 import it.matteopinna.myroutines.feature.calendar.resources.view_agenda
@@ -40,6 +42,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val MONTHS =
     listOf(
@@ -158,10 +161,15 @@ internal fun Frequency.label(): StringResource =
         Frequency.YEARLY -> Res.string.repeat_yearly
     }
 
+/** The title, or what the item is when it has none (a kept-free time nobody named). */
+@Composable
+internal fun CalendarItem.displayTitle(): String = title.ifBlank { stringResource(typeLabel()) }
+
 internal fun CalendarItem.typeLabel(): StringResource =
     when (type) {
         ItemType.EVENT -> Res.string.type_event
         ItemType.BLOCK -> Res.string.type_block
+        ItemType.RESERVED -> Res.string.type_reserved
         ItemType.BUFFER -> Res.string.type_buffer
         ItemType.TRAVEL -> Res.string.type_travel
         ItemType.DEADLINE -> if (hardDeadline) Res.string.type_hard_deadline else Res.string.type_deadline

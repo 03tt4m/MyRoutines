@@ -20,7 +20,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 internal fun ItemChip(item: CalendarItem, onClick: (CalendarItem) -> Unit, modifier: Modifier = Modifier) {
     val colors = item.colors()
     Text(
-        item.title,
+        item.displayTitle(),
         style = MaterialTheme.typography.labelSmall,
         color = colors.content,
         maxLines = 1,
