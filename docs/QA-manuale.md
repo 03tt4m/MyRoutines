@@ -811,3 +811,8 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] La ricerca in alto a sinistra filtra le voci e i risultati compaiono a destra; "Mostra impostazioni avanzate" aggiunge le voci avanzate.
 - [ ] Telefono o finestra stretta: come prima, un elenco di categorie e Indietro per tornare.
 - [ ] Android: da Menu > Impostazioni > Aspetto il tasto Indietro torna alle categorie e poi al Menu (se non succede, segnalarlo).
+
+## 71. Contatore Inbox (2026-12-09)
+
+- [ ] Windows: accanto a Inbox nella barra laterale compare il numero di voci da sistemare; sparisce a zero.
+- [ ] Android: lo stesso numero sull'icona Inbox della barra in basso; salvando un appunto al volo sale, convertendolo scende.

@@ -1,0 +1,1 @@
+- Inbox: il numero di voci da sistemare compare accanto alla voce nella barra laterale e sull'icona della barra in basso.
