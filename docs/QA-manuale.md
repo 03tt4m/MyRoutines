@@ -824,3 +824,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Blocca fascia dalla griglia o dall'elenco: dopo l'ora di fine chiede un nome facoltativo (es. "Pausa pranzo"); la fascia compare con quel nome e "Rinomina" lo cambia.
 - [ ] Le fasce già salvate prima (senza nome) compaiono come "Tempo bloccato" e restano in Impostazioni del giorno > Orari senza proposte.
 - [ ] Oggi: il pulsante è "Conferma piano da ora" e sotto c'è "Giornata già iniziata: i blocchi prima delle hh:mm restano invariati."; domani o dopo resta "Conferma tutto".
+
+## 73. Impegni con invitati e modifiche fatte su Google (2026-12-09, B1.3; con un account Google vero)
+
+- [ ] Calendario > impegno Google con invitati > "Trasforma in attività": compare l'avviso con il numero di invitati; confermando diventa un'attività che tiene giorno e ora.
+- [ ] Sposta quell'attività: l'evento si sposta su Google e gli invitati ricevono l'aggiornamento.
+- [ ] Cambia su Google titolo, note, orario o durata di un impegno già convertito: dopo la sincronizzazione l'attività mostra i nuovi valori.
+- [ ] Cambia la stessa cosa su Google e nell'app prima della sincronizzazione: vince l'app.
+- [ ] Un impegno convertito senza invitati a cui Google aggiunge invitati dopo non viene più spostato dall'app.

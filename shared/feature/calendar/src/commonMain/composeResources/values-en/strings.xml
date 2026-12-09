@@ -405,4 +405,5 @@
     <string name="planner_view_grid">Grid</string>
     <string name="planner_confirm_from_now">Confirm plan from now</string>
     <string name="planner_started_hint">The day has started: blocks before %1$s stay as they are.</string>
+    <string name="google_convert_guests">Turning it into a task ties it to the app: if you move the task, the event moves and Google sends the guests an update. If you change it on Google, the task follows. Turn it into a task anyway?</string>
 </resources>

@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.task.ExternalTaskWriter
 import it.matteopinna.myroutines.core.task.ImportedTask
+import it.matteopinna.myroutines.core.task.OriginCopy
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
 import kotlinx.datetime.LocalDateTime
@@ -29,9 +30,13 @@ class CommitmentConversion(
     }
 }
 
-/** Only a timed commitment of one's own, without guests, can become a task. */
+/** Only a timed commitment the app may change can become a task; with guests the user is asked first. */
 internal val GoogleEvent.canBecomeTask: Boolean
-    get() = editable && guests == 0 && projectReference != null && event.startTime != null
+    get() = editable && projectReference != null && event.startTime != null
+
+/** What the commitment says, as the sync compares it: title, notes, start and end in epoch milliseconds. */
+fun commitmentFingerprint(title: String, notes: String, startMillis: Long, endMillis: Long): String =
+    "$title|$notes|$startMillis|$endMillis"
 
 /** The task keeps the instant of the commitment, written as day and time of this device ([zone]). */
 internal fun GoogleEvent.asTask(id: String, title: String, zone: TimeZone): ImportedTask? {
@@ -49,5 +54,21 @@ internal fun GoogleEvent.asTask(id: String, title: String, zone: TimeZone): Impo
         plannedMinute = local.hour * MINUTES_PER_HOUR + local.minute,
         durationMinutes = (to - from).inWholeMinutes.toInt().coerceAtLeast(0),
         originEvent = projectReference?.encode(),
+        originCopy =
+            projectReference?.calendarId?.let {
+                OriginCopy(
+                    calendarId = it,
+                    fingerprint =
+                        commitmentFingerprint(
+                            event.title.ifBlank {
+                                title
+                            },
+                            event.notes,
+                            from.toEpochMilliseconds(),
+                            to.toEpochMilliseconds(),
+                        ),
+                    guestsConfirmed = guests > 0,
+                )
+            },
     )
 }

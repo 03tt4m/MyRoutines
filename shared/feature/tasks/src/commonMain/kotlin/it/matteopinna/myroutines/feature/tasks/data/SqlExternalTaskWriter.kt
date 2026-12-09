@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.core.task.ImportedTask
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.database.calendar.recordGoogleCopy
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
@@ -20,7 +21,7 @@ import kotlin.time.Clock
 /** Applies changes from Google Tasks (ADR 0016) with the same rules as the app's own screens. */
 internal class SqlExternalTaskWriter(
     private val database: MyRoutinesDatabase,
-    outbox: SyncOutbox,
+    private val outbox: SyncOutbox,
     ids: IdGenerator,
     private val clock: Clock,
     zones: ZoneProvider,
@@ -49,6 +50,16 @@ internal class SqlExternalTaskWriter(
             task.originEvent?.let {
                 tasks.setOrigin(originEvent = it, updatedAt = clock.now().toEpochMilliseconds(), id = task.id)
                 writer.record(task.id)
+            }
+            task.originCopy?.let { copy ->
+                val now = clock.now().toEpochMilliseconds()
+                val key = TASK_COPY_PREFIX + task.id
+                val mark = if (copy.guestsConfirmed) GUESTS_CONFIRMED else ""
+                database.googleCopyQueries.upsertCopy(key, copy.calendarId, mark + copy.fingerprint, now)
+                database.googleCopyQueries
+                    .selectCopy(key)
+                    .executeAsOneOrNull()
+                    ?.let(outbox::recordGoogleCopy)
             }
         }
 
@@ -79,5 +90,7 @@ internal class SqlExternalTaskWriter(
 
     private companion object {
         const val REASON = "Google Tasks"
+        const val TASK_COPY_PREFIX = "task:"
+        const val GUESTS_CONFIRMED = "g|"
     }
 }
