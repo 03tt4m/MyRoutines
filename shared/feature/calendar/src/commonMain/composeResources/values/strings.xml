@@ -384,4 +384,10 @@
     <string name="travel_from">Da</string>
     <string name="travel_to">A</string>
     <string name="travel_time_unknown">Tempo non disponibile: controlla indirizzi e chiave in Luoghi.</string>
+    <string name="travel_mode_car">Auto</string>
+    <string name="travel_mode_bike">Bici</string>
+    <string name="travel_mode_foot">A piedi</string>
+    <string name="travel_mode_other">Inserito a mano</string>
+    <string name="travel_nearby">Vicino a %1$s</string>
+    <string name="travel_nearby_task">%1$s (%2$d min)</string>
 </resources>

@@ -19,25 +19,43 @@ class TravelBook(
         return known?.duration_minutes?.toInt() ?: compute(from, to)
     }
 
+    /** How the known trip between two places is made, if there is one. */
+    suspend fun modeOf(from: Place, to: Place): TravelMode? =
+        places
+            .observeMovements(from.id, to.id)
+            .first()
+            .firstOrNull()
+            ?.let { TravelMode.fromStorage(it.mode) }
+
+    /** Works the trip out again in another [mode] and keeps it as the one for this route. */
+    suspend fun switchMode(from: Place, to: Place, mode: TravelMode): Int? = compute(from, to, mode)
+
     /** After an address changes: the old times of this place go and are asked again. */
     suspend fun refresh(placeId: String) {
         val all = places.observeAllPlaces().first()
         val changed = all.firstOrNull { it.id == placeId } ?: return
-        places
-            .observeMovements()
-            .first()
-            .filter { it.from_place_id == placeId || it.to_place_id == placeId }
-            .forEach { places.deleteMovement(it.id) }
+        val moves =
+            places.observeMovements().first().filter {
+                it.from_place_id == placeId || it.to_place_id == placeId
+            }
+        val byId = all.associateBy { it.id }
+        // Trips worked out are asked again, in the same way; those typed by hand are the user's and stay.
+        moves.forEach { move ->
+            val mode = TravelMode.fromStorage(move.mode)
+            val from = byId[move.from_place_id]
+            val to = byId[move.to_place_id]
+            if (mode.calculated && from != null && to != null) compute(from, to, mode)
+        }
         all.filter { it.id != placeId }.forEach { other ->
-            compute(changed, other)
-            compute(other, changed)
+            if (moves.none { it.from_place_id == placeId && it.to_place_id == other.id }) compute(changed, other)
+            if (moves.none { it.from_place_id == other.id && it.to_place_id == placeId }) compute(other, changed)
         }
     }
 
-    private suspend fun compute(from: Place, to: Place): Int? {
+    private suspend fun compute(from: Place, to: Place, mode: TravelMode = TravelMode.CAR): Int? {
         val service = times?.takeIf { it.hasKey() } ?: return null
         if (from.address.isBlank() || to.address.isBlank()) return null
-        val found = service.between(from.address, to.address, TravelMode.CAR) as? TravelResult.Found ?: return null
+        val found = service.between(from.address, to.address, mode) as? TravelResult.Found ?: return null
         val minutes = found.minutes.coerceAtLeast(1)
         places.saveMovement(
             Movement(
@@ -49,6 +67,7 @@ class TravelBook(
                 updated_at = 0,
                 deleted_at = null,
                 version = 0,
+                mode = mode.name,
             ),
         )
         return minutes

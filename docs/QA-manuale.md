@@ -741,3 +741,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Nel Planner di oggi e di domani imposta sveglia e partenza: un impegno con quel luogo propone il tragitto con il 20% in più; confermalo e controlla calendario e Google Calendar.
 - [ ] Evento di tipo Spostamento (Da, A) e Margine (senza titolo); luoghi scelti con un tocco.
 - [ ] Un evento passato con tragitto non cambia dopo aver cambiato l'indirizzo.
+
+## 61. Mezzi di viaggio e attività vicine, blocco 7b (2026-12-09)
+
+- [ ] In Luoghi aggiungi un tragitto Treno o Aereo scrivendo la durata; cambia l'indirizzo di uno dei due luoghi e controlla che resti com'era.
+- [ ] Nella scheda Sveglia e spostamenti cambia un tragitto da Auto a Bici e A piedi: il tempo cambia.
+- [ ] Con un impegno in un luogo diverso da Casa e un'attività con luogo vicino, compare Vicino a… con i minuti; un'attività a casa o lontana non compare.

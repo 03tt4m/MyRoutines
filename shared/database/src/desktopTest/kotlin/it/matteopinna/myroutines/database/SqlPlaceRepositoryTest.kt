@@ -17,7 +17,7 @@ class SqlPlaceRepositoryTest : RepositoryFixture() {
     private suspend fun save(title: String) = assertIs<Outcome.Success<String>>(places.savePlace(place(title))).value
 
     private fun movement(from: String, to: String, minutes: Long = 15) =
-        Movement("", from, to, minutes, 0, 0, null, 1)
+        Movement("", from, to, minutes, 0, 0, null, 1, "CAR")
 
     @Test
     fun aPlaceIsSavedTrimmedChangedAndQueued() =

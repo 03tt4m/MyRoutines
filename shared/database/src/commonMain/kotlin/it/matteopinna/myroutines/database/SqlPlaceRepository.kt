@@ -106,7 +106,10 @@ internal class SqlPlaceRepository(
     }
 
     private fun putMovement(movement: Movement, now: Long): String {
-        val existing = movement.id.takeIf { it.isNotBlank() }?.let { movements.selectById(it).executeAsOneOrNull() }
+        // One trip per route: saving it again changes the one there.
+        val existing =
+            movement.id.takeIf { it.isNotBlank() }?.let { movements.selectById(it).executeAsOneOrNull() }
+                ?: movements.selectForRoute(movement.from_place_id, movement.to_place_id).executeAsList().firstOrNull()
         val id = existing?.id ?: ids.newId()
         if (existing == null) {
             movements.insert(
@@ -116,12 +119,14 @@ internal class SqlPlaceRepository(
                 duration_minutes = movement.duration_minutes.toLong(),
                 created_at = now,
                 updated_at = now,
+                mode = movement.mode,
             )
         } else {
             movements.update(
                 fromPlaceId = movement.from_place_id,
                 toPlaceId = movement.to_place_id,
                 durationMinutes = movement.duration_minutes.toLong(),
+                mode = movement.mode,
                 updatedAt = now,
                 id = id,
             )

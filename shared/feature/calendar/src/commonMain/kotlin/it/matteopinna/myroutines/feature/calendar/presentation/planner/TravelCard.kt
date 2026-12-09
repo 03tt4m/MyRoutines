@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.minuteOfDay
+import it.matteopinna.myroutines.core.travel.TravelMode
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.database.TravelBook
@@ -31,6 +32,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
+import it.matteopinna.myroutines.feature.calendar.domain.planner.NearbyTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.TravelLeg
 import it.matteopinna.myroutines.feature.calendar.domain.planner.TravelStop
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
@@ -51,14 +53,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 private const val HOME = "casa"
-
-/** A place named by its title or its address, however the commitment wrote it. */
-internal fun List<Place>.named(location: String): Place? {
-    val text = location.trim()
-    if (text.isEmpty()) return null
-    return firstOrNull { it.title.equals(text, ignoreCase = true) }
-        ?: firstOrNull { it.address.isNotBlank() && it.address.equals(text, ignoreCase = true) }
-}
 
 private fun clock(minute: Int) = minute.toTime().toString()
 
@@ -82,7 +76,11 @@ internal fun TravelCard(current: PlannerUiState, onSituation: (DaySituation) -> 
         }
     val unknown = visits.filter { places.named(it.location) == null }.map { it.location }.distinct()
     var legs by remember { mutableStateOf(emptyList<TravelLeg>()) }
-    LaunchedEffect(start?.id, stops, arrivals, places) {
+    var modes by remember { mutableStateOf(emptyMap<Pair<String, String>, TravelMode?>()) }
+    var nearby by remember { mutableStateOf(emptyList<Pair<String, List<NearbyTask>>>()) }
+    var again by remember { mutableStateOf(0) }
+    val ranked = current.ranked.map { it.first.candidate }
+    LaunchedEffect(start?.id, stops, arrivals, places, again) {
         val pairs = (listOfNotNull(start?.id) + stops.sortedBy { it.startMinute }.map { it.placeId }).zipWithNext()
         val byId = places.associateBy { it.id }
         val known =
@@ -92,13 +90,25 @@ internal fun TravelCard(current: PlannerUiState, onSituation: (DaySituation) -> 
                 if (a != null && b != null) book.minutes(a, b) else null
             }
         val nowMinute = if (current.day == current.today) current.now.time.minuteOfDay() else 0
+        modes = modesOf(book, byId, known.keys)
+        val home = places.firstOrNull { it.title.equals(HOME, ignoreCase = true) }
+        nearby =
+            nearbyGroups(book, byId, ranked, stops.map { it.placeId }.distinct().filter { it != home?.id }, home?.id)
         legs =
             travelLegs(start?.id, stops, arrivals) { from, to -> known[from to to] }
                 .filter { it.arriveMinute > nowMinute }
     }
     var open by remember { mutableStateOf(false) }
     TextButton(onClick = { open = true }) { Text(stringResource(Res.string.travel_button, legs.size)) }
-    if (open) TravelDialog(current, places, start, legs, unknown, onSituation) { open = false }
+    val scope = rememberCoroutineScope()
+    val byId = places.associateBy { it.id }
+    if (open) {
+        TravelDialog(current, places, start, legs, unknown, modes, nearby, onSituation, onMode = { leg, mode ->
+            val a = byId[leg.fromId]
+            val b = byId[leg.toId]
+            if (a != null && b != null) scope.launch { book.switchMode(a, b, mode).also { again++ } }
+        }) { open = false }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -109,7 +119,10 @@ private fun TravelDialog(
     start: Place?,
     legs: List<TravelLeg>,
     unknown: List<String>,
+    modes: Map<Pair<String, String>, TravelMode?>,
+    nearby: List<Pair<String, List<NearbyTask>>>,
     onSituation: (DaySituation) -> Unit,
+    onMode: (TravelLeg, TravelMode) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val events = koinInject<EventRepository>()
@@ -159,7 +172,9 @@ private fun TravelDialog(
                             stringResource(Res.string.travel_leg, clock(depart), clock(leg.arriveMinute), from, to)
                         },
                     )
+                    if (depart != null) ModeChips(modes[leg.fromId to leg.toId]) { onMode(leg, it) }
                 }
+                NearbySection(nearby)
                 if (unknown.isNotEmpty()) {
                     Hint(stringResource(Res.string.travel_unknown_places, unknown.joinToString(", ")))
                 }

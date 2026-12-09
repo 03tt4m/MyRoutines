@@ -1,10 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.places
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,13 +18,9 @@ import it.matteopinna.myroutines.core.travel.TravelResult
 import it.matteopinna.myroutines.core.travel.TravelTimes
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.designsystem.component.Hint
-import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.travel_address_missing
-import it.matteopinna.myroutines.feature.tasks.resources.travel_bike
 import it.matteopinna.myroutines.feature.tasks.resources.travel_calculate
-import it.matteopinna.myroutines.feature.tasks.resources.travel_car
-import it.matteopinna.myroutines.feature.tasks.resources.travel_foot
 import it.matteopinna.myroutines.feature.tasks.resources.travel_found
 import it.matteopinna.myroutines.feature.tasks.resources.travel_key
 import it.matteopinna.myroutines.feature.tasks.resources.travel_key_hint
@@ -41,16 +33,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-private fun TravelMode.label() =
-    when (this) {
-        TravelMode.CAR -> Res.string.travel_car
-        TravelMode.BIKE -> Res.string.travel_bike
-        TravelMode.FOOT -> Res.string.travel_foot
-    }
-
 /** Asks for the time between two places, or for the key when there is none yet (ADR 0041). */
 @Composable
-internal fun TravelSection(from: Place?, to: Place?, onMinutes: (Int) -> Unit) {
+internal fun TravelSection(from: Place?, to: Place?, mode: TravelMode, onMinutes: (Int) -> Unit) {
     val travel = koinInject<TravelTimes>()
     var hasKey by remember { mutableStateOf(travel.hasKey()) }
     if (!hasKey) {
@@ -60,7 +45,7 @@ internal fun TravelSection(from: Place?, to: Place?, onMinutes: (Int) -> Unit) {
         }
         return
     }
-    TravelCalculator(travel, from, to, onMinutes)
+    TravelCalculator(travel, from, to, mode, onMinutes)
     if (travel.hasBuiltInKey) return
     TextButton(onClick = {
         travel.setKey("")
@@ -85,23 +70,17 @@ private fun TravelKeyField(onSave: (String) -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TravelCalculator(
     travel: TravelTimes,
     from: Place?,
     to: Place?,
+    mode: TravelMode,
     onMinutes: (Int) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var mode by remember { mutableStateOf(TravelMode.CAR) }
     var busy by remember { mutableStateOf(false) }
     var result by remember(from?.id, to?.id, mode) { mutableStateOf<TravelResult?>(null) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        TravelMode.entries.forEach {
-            FilterChip(selected = mode == it, onClick = { mode = it }, label = { Text(stringResource(it.label())) })
-        }
-    }
     val ready = from != null && to != null && from.address.isNotBlank() && to.address.isNotBlank()
     if (!ready) Hint(stringResource(Res.string.travel_address_missing))
     OutlinedButton(

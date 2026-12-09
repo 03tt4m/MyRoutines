@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.presentation.places
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.travel.TravelMode
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
@@ -49,7 +50,7 @@ class PlaceViewModel(
         }
     }
 
-    fun saveMovement(fromPlaceId: String, toPlaceId: String, durationMinutes: Int) {
+    fun saveMovement(fromPlaceId: String, toPlaceId: String, durationMinutes: Int, mode: TravelMode) {
         viewModelScope.launch {
             queue.reportFailure(
                 repository.saveMovement(
@@ -62,6 +63,7 @@ class PlaceViewModel(
                         updated_at = 0,
                         deleted_at = null,
                         version = 0,
+                        mode = mode.name,
                     ),
                 ),
             )

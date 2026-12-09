@@ -796,5 +796,8 @@
     <string name="series_scope_following">Questa e le successive</string>
     <string name="template_repeat_end">Fine delle ripetizioni</string>
     <string name="template_use_task">Nuova attività da modello</string>
+    <string name="travel_train">Treno</string>
+    <string name="travel_plane">Aereo</string>
+    <string name="travel_ship">Nave</string>
 </resources>
 

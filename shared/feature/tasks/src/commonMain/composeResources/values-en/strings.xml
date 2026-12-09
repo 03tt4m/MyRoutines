@@ -796,5 +796,8 @@
     <string name="series_scope_following">This and the following</string>
     <string name="template_repeat_end">Repeat until</string>
     <string name="template_use_task">New task from template</string>
+    <string name="travel_train">Train</string>
+    <string name="travel_plane">Plane</string>
+    <string name="travel_ship">Ship</string>
 </resources>
 

@@ -105,7 +105,18 @@ abstract class TemplatesAndFieldsFixture {
 
     internal suspend fun place(title: String): String = ok(places.savePlace(newPlace(title)))
 
-    internal fun movement(from: String, to: String, minutes: Long) = Movement("", from, to, minutes, 0, 0, null, 0)
+    internal fun movement(from: String, to: String, minutes: Long) =
+        Movement(
+            "",
+            from,
+            to,
+            minutes,
+            0,
+            0,
+            null,
+            0,
+            "CAR",
+        )
 
     internal suspend fun stored(taskId: String) = tasks.observeTask(taskId).first()!!
 }

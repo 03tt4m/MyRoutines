@@ -384,4 +384,10 @@
     <string name="travel_from">From</string>
     <string name="travel_to">To</string>
     <string name="travel_time_unknown">Time not available: check addresses and key in Places.</string>
+    <string name="travel_mode_car">Car</string>
+    <string name="travel_mode_bike">Bike</string>
+    <string name="travel_mode_foot">On foot</string>
+    <string name="travel_mode_other">Typed by hand</string>
+    <string name="travel_nearby">Near %1$s</string>
+    <string name="travel_nearby_task">%1$s (%2$d min)</string>
 </resources>

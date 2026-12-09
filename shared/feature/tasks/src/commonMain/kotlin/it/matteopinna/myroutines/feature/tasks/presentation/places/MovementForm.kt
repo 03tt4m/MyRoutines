@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.core.travel.TravelMode
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
@@ -95,7 +96,10 @@ internal fun MovementItem(movement: Movement, names: Map<String, String>, onDele
     val to = names[movement.to_place_id] ?: "?"
     ListItem(
         headlineContent = { Text(stringResource(Res.string.movements_value, from, to)) },
-        supportingContent = { Text(stringResource(Res.string.movements_minutes) + ": " + movement.duration_minutes) },
+        supportingContent = {
+            val mode = stringResource(TravelMode.fromStorage(movement.mode).label())
+            Text(stringResource(Res.string.movements_minutes) + ": " + movement.duration_minutes + " · " + mode)
+        },
         trailingContent = {
             IconButton(onClick = onDelete) {
                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.movements_delete))
@@ -107,7 +111,7 @@ internal fun MovementItem(movement: Movement, names: Map<String, String>, onDele
 }
 
 @Composable
-internal fun MovementForm(places: List<Place>, onAdd: (String, String, Int) -> Unit) {
+internal fun MovementForm(places: List<Place>, onAdd: (String, String, Int, TravelMode) -> Unit) {
     if (places.size < 2) {
         Text(
             stringResource(Res.string.movements_need_places),
@@ -120,6 +124,8 @@ internal fun MovementForm(places: List<Place>, onAdd: (String, String, Int) -> U
     var fromId by rememberSaveable { mutableStateOf<String?>(null) }
     var toId by rememberSaveable { mutableStateOf<String?>(null) }
     var minutes by rememberSaveable { mutableStateOf("") }
+    var modeName by rememberSaveable { mutableStateOf(TravelMode.CAR.name) }
+    val mode = TravelMode.fromStorage(modeName)
     // A place deleted meanwhile is no longer a choice.
     val from = places.firstOrNull { it.id == fromId }
     val to = places.firstOrNull { it.id == toId }
@@ -130,7 +136,8 @@ internal fun MovementForm(places: List<Place>, onAdd: (String, String, Int) -> U
     ) {
         PlaceChoice(stringResource(Res.string.movements_from), places, from, onSelected = { fromId = it })
         PlaceChoice(stringResource(Res.string.movements_to), places, to, onSelected = { toId = it })
-        TravelSection(from, to) { minutes = it.toString() }
+        ModeChoice(mode) { modeName = it.name }
+        if (mode.calculated) TravelSection(from, to, mode) { minutes = it.toString() }
         DurationField(
             label = stringResource(Res.string.movements_minutes),
             minutes = minutes.toIntOrNull(),
@@ -140,7 +147,7 @@ internal fun MovementForm(places: List<Place>, onAdd: (String, String, Int) -> U
         Button(
             onClick = {
                 if (from != null && to != null) {
-                    onAdd(from.id, to.id, duration)
+                    onAdd(from.id, to.id, duration, mode)
                     minutes = ""
                 }
             },

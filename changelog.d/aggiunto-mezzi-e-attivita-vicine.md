@@ -1,0 +1,2 @@
+- Spostamenti: per ogni tragitto scegli auto, bici o a piedi; treno, aereo e nave li inserisci a mano in Luoghi.
+- Planner: nella scheda Sveglia e spostamenti, "Vicino a…" suggerisce le attività con un luogo entro 20 minuti in auto e più vicine che tornare a casa.

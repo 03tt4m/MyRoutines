@@ -7,7 +7,9 @@ CREATE TABLE movement (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
-    version INTEGER NOT NULL DEFAULT 1
+    version INTEGER NOT NULL DEFAULT 1,
+    -- How the trip is made: CAR, BIKE, FOOT are worked out, TRAIN, PLANE, SHIP are typed by hand.
+    mode TEXT NOT NULL DEFAULT 'CAR'
 );
 
 CREATE INDEX movement_route ON movement(from_place_id, to_place_id, deleted_at);
@@ -26,10 +28,10 @@ selectForRoute:
 SELECT * FROM movement WHERE from_place_id = :fromPlaceId AND to_place_id = :toPlaceId AND deleted_at IS NULL;
 
 insert:
-INSERT INTO movement(id, from_place_id, to_place_id, duration_minutes, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?);
+INSERT INTO movement(id, from_place_id, to_place_id, duration_minutes, created_at, updated_at, mode) VALUES (?, ?, ?, ?, ?, ?, ?);
 
 update:
-UPDATE movement SET from_place_id = :fromPlaceId, to_place_id = :toPlaceId, duration_minutes = :durationMinutes, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+UPDATE movement SET from_place_id = :fromPlaceId, to_place_id = :toPlaceId, duration_minutes = :durationMinutes, mode = :mode, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 
 setDeleted:
 UPDATE movement SET deleted_at = :deletedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
