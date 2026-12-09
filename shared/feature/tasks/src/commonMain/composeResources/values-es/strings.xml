@@ -94,7 +94,10 @@
     <string name="section_asap">Cuanto antes</string>
     <string name="section_upcoming">Próximas</string>
     <string name="section_no_date">Sin fecha</string>
+    <string name="section_on_hold">En espera o bloqueadas</string>
     <string name="section_completed">Completadas</string>
+    <string name="section_cancelled">Canceladas</string>
+    <string name="section_archived">Archivadas</string>
     <string name="tasks_empty">Aquí están las tareas, divididas por vencimiento y prioridad. Añade una desde el campo de arriba.</string>
 
     <string name="today_empty">Nada atrasado y nada que venza hoy. Las tareas que vencen hoy o marcadas como urgentes aparecen aquí.</string>
@@ -462,7 +465,6 @@
     <string name="editor_milestone">Hito</string>
     <string name="editor_no_milestone">Ningún hito</string>
     <string name="editor_place">Lugar</string>
-    <string name="editor_next_place">Lugar siguiente</string>
     <string name="editor_no_place">Ninguno</string>
     <string name="project_section_overview">Resumen</string>
     <string name="project_section_tasks">Tareas</string>

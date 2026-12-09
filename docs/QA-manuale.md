@@ -872,5 +872,15 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 ## 79. Editor in pagine separate (2026-12-09)
 
 - [ ] Attività, Progetti, Obiettivi, Routine, Checklist (Windows, finestra larga): toccando un elemento il dettaglio compare a destra dell'elenco in sola visualizzazione; «Modifica» e «Nuovo» aprono una pagina a schermo intero, Annulla o Salva tornano al dettaglio con l'elenco. Sul telefono ogni passaggio è una pagina.
+- [ ] Attività: nella vista non ci sono pulsanti per aggiungere checklist, prerequisiti o sottoattività; compaiono in «Modifica» (sezione «Aggiungi altro»). Lo stato mostrato segue l'attività: con giorno e ora è «Programmata», con un prerequisito aperto «Bloccata».
+- [ ] Elenco Attività: in attesa o bloccate, completate, annullate e archiviate sono gruppi distinti. Elenco Progetti: in pausa, completati, annullati e archiviati idem.
+- [ ] Progetto: nella vista tappe e attività non hanno campi di aggiunta né modifica; compaiono in «Modifica».
 - [ ] Attività, "Nuova attività": il modulo mostra titolo, quando e durata, note e "Aggiungi altro"; Salva la tiene, Annulla la scarta del tutto, senza Cestino.
 - [ ] Progetto > Tappe e Obiettivo > Nuova tappa: la modifica è una pagina con Annulla e Salva, non una finestrella.
+- [ ] Calendario: creare un evento mostra la pagina dell'editor con la griglia del giorno (accanto su schermo largo, sopra sul telefono) e il blocco fantasma che si aggiorna mentre cambi gli orari; Indietro torna alla griglia.
+
+## 80. Luoghi e indirizzi su Google (2026-12-09)
+
+- [ ] Editor attività: non c'è più «Luogo successivo».
+- [ ] Attività con ora e luogo salvato (con indirizzo in Luoghi): dopo la sincronizzazione, l'evento su Google Calendar ha come luogo l'indirizzo, non il nome.
+- [ ] Evento con luogo scelto dai suggerimenti: su Google compare l'indirizzo salvato; con un indirizzo scritto a mano compare quello.

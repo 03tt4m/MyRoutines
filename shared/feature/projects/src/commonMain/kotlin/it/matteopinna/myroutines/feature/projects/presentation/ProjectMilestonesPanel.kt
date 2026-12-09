@@ -80,7 +80,12 @@ internal class MilestoneActions(
 
 /** Milestones in order: the open ones by date first, the reached ones after. */
 @Composable
-internal fun ProjectMilestonesPanel(milestones: List<ProjectMilestone>, today: LocalDate, actions: MilestoneActions) {
+internal fun ProjectMilestonesPanel(
+    milestones: List<ProjectMilestone>,
+    today: LocalDate,
+    actions: MilestoneActions,
+    canEdit: Boolean = true,
+) {
     val subPage = LocalSubPage.current
     var deleting by remember { mutableStateOf<ProjectMilestone?>(null) }
     if (milestones.isNotEmpty()) {
@@ -89,12 +94,14 @@ internal fun ProjectMilestonesPanel(milestones: List<ProjectMilestone>, today: L
             style = MaterialTheme.typography.bodyMedium,
         )
     }
-    CaptureField(
-        placeholder = stringResource(Res.string.milestone_new_placeholder),
-        actionLabel = stringResource(Res.string.milestone_add),
-        onSubmit = actions.onAdd,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    if (canEdit) {
+        CaptureField(
+            placeholder = stringResource(Res.string.milestone_new_placeholder),
+            actionLabel = stringResource(Res.string.milestone_add),
+            onSubmit = actions.onAdd,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     if (milestones.isEmpty()) EmptyState(stringResource(Res.string.milestones_empty))
     milestones.forEach { milestone ->
         MilestoneCard(
@@ -110,6 +117,7 @@ internal fun ProjectMilestonesPanel(milestones: List<ProjectMilestone>, today: L
                 }
             },
             onDelete = { deleting = milestone },
+            canEdit = canEdit,
         )
     }
     deleting?.let { milestone ->
@@ -135,6 +143,7 @@ private fun MilestoneCard(
     onReached: (Boolean) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    canEdit: Boolean,
 ) {
     val status = milestone.status(today)
     EditorCard {
@@ -161,11 +170,13 @@ private fun MilestoneCard(
                     ).joinToString(" · ")
                 Text(meta, style = MaterialTheme.typography.bodySmall, color = status.color())
             }
-            IconButton(onClick = onEdit) {
-                Icon(Icons.Rounded.Edit, contentDescription = stringResource(Res.string.milestone_edit))
-            }
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.milestone_delete))
+            if (canEdit) {
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Rounded.Edit, contentDescription = stringResource(Res.string.milestone_edit))
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.milestone_delete))
+                }
             }
         }
         val progress = milestone.progress

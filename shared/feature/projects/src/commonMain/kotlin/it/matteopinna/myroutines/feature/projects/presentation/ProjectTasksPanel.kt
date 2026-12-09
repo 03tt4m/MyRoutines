@@ -76,6 +76,8 @@ internal fun ProjectTasksPanel(
     onToggle: (Task) -> Unit,
     onOpenTask: (String) -> Unit,
     onOpenInTasks: () -> Unit,
+    /** False when the page only shows the project: adding tasks is then "Modifica". */
+    canEdit: Boolean = true,
 ) {
     var grouping by rememberSaveable { mutableStateOf(ProjectTaskGrouping.MILESTONE) }
     if (progress != null && progress.total > 0) {
@@ -117,12 +119,14 @@ internal fun ProjectTasksPanel(
             }
         }
     }
-    CaptureField(
-        placeholder = stringResource(Res.string.tasks_new_placeholder),
-        actionLabel = stringResource(Res.string.tasks_new),
-        onSubmit = { onAdd(it, null) },
-        modifier = Modifier.fillMaxWidth(),
-    )
+    if (canEdit) {
+        CaptureField(
+            placeholder = stringResource(Res.string.tasks_new_placeholder),
+            actionLabel = stringResource(Res.string.tasks_new),
+            onSubmit = { onAdd(it, null) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     val sections = projectTaskSections(tasks, milestones, grouping)
     if (sections.isEmpty()) EmptyState(stringResource(Res.string.project_tasks_empty))
     sections.forEach { section ->
@@ -137,7 +141,7 @@ internal fun ProjectTasksPanel(
         section.tasks.forEach { task ->
             TaskRow(task = task, today = today, onToggle = { onToggle(task) }, onOpen = { onOpenTask(task.id) })
         }
-        section.milestone?.let { milestone ->
+        section.milestone?.takeIf { canEdit }?.let { milestone ->
             CaptureField(
                 placeholder = stringResource(Res.string.tasks_new_placeholder),
                 actionLabel = stringResource(Res.string.tasks_new),

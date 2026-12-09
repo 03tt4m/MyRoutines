@@ -1,6 +1,8 @@
 package it.matteopinna.myroutines.feature.tasks.domain
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
@@ -111,5 +113,32 @@ class TaskSectionsTest {
             todayAgenda(tasks, today, AgendaFilter.WITHOUT_OVERDUE).map { it.id },
         )
         assertEquals(emptyList(), todayAgenda(emptyList(), today, AgendaFilter.OVERDUE_ONLY))
+    }
+
+    @Test
+    fun finishedAndPutAsideTasksEachHaveTheirOwnSection() {
+        assertEquals(TaskSection.COMPLETED, sectionOf(task("a", state = TaskState.COMPLETED), today))
+        assertEquals(TaskSection.CANCELLED, sectionOf(task("b", state = TaskState.CANCELLED), today))
+        assertEquals(TaskSection.ARCHIVED, sectionOf(task("c", state = TaskState.ARCHIVED), today))
+    }
+
+    @Test
+    fun blockedTasksSitApartUnlessAlreadyDue() {
+        assertEquals(TaskSection.ON_HOLD, sectionOf(task("a", state = TaskState.BLOCKED), today))
+        assertEquals(
+            TaskSection.ON_HOLD,
+            sectionOf(
+                task("b", due = today.plus(3, kotlinx.datetime.DateTimeUnit.DAY), state = TaskState.WAITING),
+                today,
+            ),
+        )
+        assertEquals(TaskSection.TODAY, sectionOf(task("c", due = today, state = TaskState.BLOCKED), today))
+        assertEquals(
+            TaskSection.OVERDUE,
+            sectionOf(
+                task("d", due = today.minus(1, kotlinx.datetime.DateTimeUnit.DAY), state = TaskState.WAITING),
+                today,
+            ),
+        )
     }
 }

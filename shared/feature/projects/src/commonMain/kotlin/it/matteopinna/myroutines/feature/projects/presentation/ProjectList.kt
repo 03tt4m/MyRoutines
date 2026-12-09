@@ -38,8 +38,11 @@ import it.matteopinna.myroutines.feature.projects.domain.nested
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.progress_of
 import it.matteopinna.myroutines.feature.projects.resources.project_new
-import it.matteopinna.myroutines.feature.projects.resources.projects_closed
 import it.matteopinna.myroutines.feature.projects.resources.projects_empty
+import it.matteopinna.myroutines.feature.projects.resources.projects_group_archived
+import it.matteopinna.myroutines.feature.projects.resources.projects_group_cancelled
+import it.matteopinna.myroutines.feature.projects.resources.projects_group_completed
+import it.matteopinna.myroutines.feature.projects.resources.projects_group_on_hold
 import it.matteopinna.myroutines.feature.projects.resources.template_from
 import it.matteopinna.myroutines.feature.tasks.domain.Project
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
@@ -84,8 +87,9 @@ internal fun ProjectList(
         if (state.open.isEmpty() && state.closed.isEmpty()) {
             item { EmptyState(stringResource(Res.string.projects_empty), Modifier.padding(top = 48.dp)) }
         }
-        // Open projects as a tree: a project inside another one comes right after it, indented.
-        items(nested(state.open), key = { it.project.id }) { (project, depth) ->
+        // Active projects as a tree: a project inside another one comes right after it, indented.
+        val (active, onHold) = state.open.partition { it.state == ProjectState.ACTIVE }
+        items(nested(active), key = { it.project.id }) { (project, depth) ->
             ProjectRow(
                 project,
                 project.id == selectedId,
@@ -95,9 +99,17 @@ internal fun ProjectList(
                 onOpen(project)
             }
         }
-        if (state.closed.isNotEmpty()) {
-            item { SectionHeader(stringResource(Res.string.projects_closed)) }
-            items(state.closed, key = { it.id }) { project ->
+        // Paused, completed, cancelled and archived projects each have their own group.
+        val groups =
+            listOf(
+                Res.string.projects_group_on_hold to onHold,
+                Res.string.projects_group_completed to state.closed.filter { it.state == ProjectState.COMPLETED },
+                Res.string.projects_group_cancelled to state.closed.filter { it.state == ProjectState.CANCELLED },
+                Res.string.projects_group_archived to state.closed.filter { it.state == ProjectState.ARCHIVED },
+            )
+        groups.filter { it.second.isNotEmpty() }.forEach { (title, projects) ->
+            item(key = "group-$title") { SectionHeader(stringResource(title)) }
+            items(projects, key = { it.id }) { project ->
                 ProjectRow(project, project.id == selectedId, null) { onOpen(project) }
             }
         }

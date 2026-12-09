@@ -89,7 +89,7 @@ Toccando un'attività, un evento, una routine, un progetto o un obiettivo vedi i
 
 Alcune cose si fanno direttamente dalla pagina dei dettagli e si salvano subito: lo stato, la checklist, le sotto-attività, la ripetizione, i prerequisiti, i promemoria delle attività, il completamento e, per i progetti, tutto ciò che sta nelle sezioni (attività, tappe, documenti).
 
-Creare dal selettore. Nel modulo di un'attività, i menu Progetto, Categoria, Luogo e Luogo successivo hanno in fondo la voce per crearne uno nuovo; scrivendo un tag che non esiste compare **Aggiungi**. Anche il menu Progetto di un evento ha **Nuovo progetto**. L'elemento nuovo viene salvato subito, anche se poi annulli il modulo.
+Creare dal selettore. Nel modulo di un'attività, i menu Progetto, Categoria e Luogo hanno in fondo la voce per crearne uno nuovo; scrivendo un tag che non esiste compare **Aggiungi**. Anche il menu Progetto di un evento ha **Nuovo progetto**. L'elemento nuovo viene salvato subito, anche se poi annulli il modulo.
 
 Durate e controlli. Il tempo rimanente di un'attività e la durata di uno spostamento si scrivono in ore e minuti. Negli obiettivi di tempo i livelli si scrivono come h:mm (0:30) oppure in ore (0,5); una registrazione a mano come h:mm o in minuti. Se i livelli o le date di un obiettivo non tornano, il motivo compare sotto i campi mentre scrivi.
 
@@ -255,7 +255,7 @@ Aprire i dettagli: tocca l'attività. Su Windows (finestra larga) e sui tablet i
 | Priorità | Nessuna, Bassa, Media, Alta |
 | Nel piano della giornata | Essenziale, Normale, Facoltativa (vedi [Planner](#41-planner)) |
 | Dove si fa | Ovunque (nessun posto), Casa, Università, Palestra, Biblioteca, Al computer, Al telefono, Online, Senza rete |
-| Luogo, Luogo successivo | Dove si svolge l'attività e dove vai dopo, scelti tra i tuoi luoghi, oppure Nessuno (vedi [Luoghi e spostamenti](#412-luoghi-e-spostamenti)) |
+| Luogo | Dove si svolge l'attività, scelto tra i tuoi luoghi, oppure Nessuno (vedi [Luoghi e spostamenti](#412-luoghi-e-spostamenti)) |
 | Energia che serve | Non so, Poca, Media, Molta. Insieme al posto la usa il Planner (vedi [Planner](#41-planner)); le attività che si ripetono la passano alla volta successiva |
 | Appena possibile | Mette l'attività in cima alle priorità, senza occupare spazio nel calendario |
 | Scadenza, Scadenza rigida | La scadenza rigida non viene spostata da sola |
@@ -557,7 +557,7 @@ Un luogo è un posto tuo, con un nome e un indirizzo facoltativo, per esempio la
 - Nel Planner, Sveglia e spostamenti: scegli a che ora ti svegli e dove parti (di solito Casa). Per ogni impegno con un luogo salvato elenca il tragitto da inserire, con il 20% in più e almeno 5 minuti; si inserisce nel calendario solo se confermi, e da quel momento il Planner non mette altro in quel tempo. Gli spostamenti vanno anche su Google con i blocchi. Per ogni tragitto puoi scegliere Auto, Bici o A piedi e il tempo si ricalcola. Sotto, Vicino a… elenca le attività con un luogo che si trovano entro 20 minuti in auto dal luogo di un impegno e più vicine che tornando a Casa, le più vicine per prime: sono solo suggerimenti.
 - In Luoghi, nel modulo dei tragitti scegli il mezzo: Auto, Bici e A piedi si calcolano dagli indirizzi; Treno, Aereo e Nave li scrivi tu con la durata e non si ricalcolano se cambia un indirizzo. Il tragitto salvato per una coppia di luoghi è uno solo e il Planner usa quello.
 
-Nell'editor di un'attività scegli Luogo e Luogo successivo dai menu; Nessuno toglie la scelta senza eliminare il luogo. La scelta resta nelle volte successive di un'attività che si ripete e nei modelli. I luoghi e gli spostamenti passano sugli altri dispositivi con la sincronizzazione, e il Planner li usa come descritto sopra.
+Nell'editor di un'attività scegli il Luogo dal menu (il luogo successivo non si imposta più: lo ricava il Planner dalla giornata); Nessuno toglie la scelta senza eliminare il luogo. La scelta resta nelle volte successive di un'attività che si ripete e nei modelli. I luoghi e gli spostamenti passano sugli altri dispositivi con la sincronizzazione, e il Planner li usa come descritto sopra.
 
 ---
 

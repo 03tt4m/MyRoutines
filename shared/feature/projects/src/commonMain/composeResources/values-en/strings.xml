@@ -143,6 +143,10 @@
 
     <string name="project_new">New project</string>
     <string name="projects_empty">No projects. A project gathers tasks with a shared goal, like a thesis or a move.</string>
+    <string name="projects_group_on_hold">On hold</string>
+    <string name="projects_group_completed">Completed</string>
+    <string name="projects_group_cancelled">Cancelled</string>
+    <string name="projects_group_archived">Archived</string>
     <string name="projects_closed">Closed</string>
     <string name="project_select_hint">Choose a project or create a new one.</string>
     <string name="project_name">Project name</string>
@@ -399,7 +403,6 @@
     <string name="editor_milestone">Milestone</string>
     <string name="editor_no_milestone">No milestone</string>
     <string name="editor_place">Place</string>
-    <string name="editor_next_place">Next place</string>
     <string name="editor_no_place">None</string>
     <string name="editor_places_hint">Create your places under Planning, Places.</string>
     <string name="project_section_overview">Overview</string>

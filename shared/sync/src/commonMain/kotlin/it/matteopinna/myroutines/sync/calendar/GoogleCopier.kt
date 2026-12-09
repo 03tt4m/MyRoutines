@@ -57,8 +57,9 @@ internal class GoogleCopier(
         val chosen = CategoryCalendars.decode(settings.observe(CopySettings.ITEM_CALENDARS).first())
         val colors = GoogleColorLabels(settings)
         var report = CopyReport()
+        val addresses = PlaceAddresses.load(database)
         queries.selectCopyCandidates().executeAsList().forEach { row ->
-            val source = row.source()
+            val source = row.source().let { it.copy(location = addresses.resolve(it.location)) }
             // A task's block is its day and time: it goes even with blocks off, unless the task has its own copy.
             val ofTask = row.task_id != null
             val doubled = ofTask && row.task_planned_minute != null
@@ -96,8 +97,13 @@ internal class GoogleCopier(
     ): CopyReport {
         val colors = GoogleColorLabels(settings)
         var report = CopyReport()
+        val addresses = PlaceAddresses.load(database)
         queries.selectTaskCopyCandidates().executeAsList().forEach { row ->
-            val source = row.source(zones)?.takeIf(rules::shouldCopy)
+            val source =
+                row
+                    .source(zones)
+                    ?.let { it.copy(location = addresses.resolve(it.location)) }
+                    ?.takeIf(rules::shouldCopy)
             val categories = source?.categoryIds.orEmpty()
             val destination = CategoryCalendars.destination(calendars, categories, target, writable, chosen[row.id])
             val copy =

@@ -35,6 +35,7 @@ internal fun ProjectSectionContent(
                 onToggle = viewModel::toggleTask,
                 onOpenTask = onOpenTask,
                 onOpenInTasks = { links.onOpenInTasks(project.id) },
+                canEdit = false,
             )
         }
 
@@ -48,6 +49,7 @@ internal fun ProjectSectionContent(
                     onReached = viewModel::setReached,
                     onDelete = viewModel::deleteMilestone,
                 ),
+                canEdit = false,
             )
         }
 

@@ -143,6 +143,10 @@
 
     <string name="project_new">Nuevo proyecto</string>
     <string name="projects_empty">No hay proyectos. Un proyecto reúne las tareas con un objetivo común, como la tesis o una mudanza.</string>
+    <string name="projects_group_on_hold">En pausa</string>
+    <string name="projects_group_completed">Completados</string>
+    <string name="projects_group_cancelled">Cancelados</string>
+    <string name="projects_group_archived">Archivados</string>
     <string name="projects_closed">Cerrados</string>
     <string name="project_select_hint">Elige un proyecto o crea uno nuevo.</string>
     <string name="project_name">Nombre del proyecto</string>
@@ -399,7 +403,6 @@
     <string name="editor_milestone">Hito</string>
     <string name="editor_no_milestone">Ningún hito</string>
     <string name="editor_place">Lugar</string>
-    <string name="editor_next_place">Lugar siguiente</string>
     <string name="editor_no_place">Ninguno</string>
     <string name="editor_places_hint">Crea tus lugares en Planificación, Lugares.</string>
     <string name="project_section_overview">Resumen</string>
