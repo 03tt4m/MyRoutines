@@ -29,6 +29,9 @@ data class Note(
 interface NoteRepository {
     fun observeAll(): Flow<List<Note>>
 
+    /** A note written directly in Appunti. Returns its id. */
+    suspend fun create(kind: NoteKind, title: String, body: String, url: String): Outcome<String>
+
     suspend fun update(note: Note): Outcome<Unit>
 
     suspend fun delete(id: String): Outcome<Unit>

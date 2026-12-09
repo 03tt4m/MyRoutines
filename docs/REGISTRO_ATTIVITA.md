@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-09 07:04 (Europe/Rome), Claude:** blocco 8: voci dell'Inbox modificabili, Appunti con Nuova nota, Rimetti in Inbox e Trasforma in attività (con Annulla), ricerca su appunti e passi delle checklist. Controlli: spotlessCheck, detekt, desktopTest, build Android e desktop; prove manuali non eseguite (QA §62).
 - **2026-12-09 06:55 (Europe/Rome), Claude:** blocco 7b: mezzo per ogni tragitto (auto, bici, a piedi calcolati; treno, aereo, nave a mano, migrazione `56.sqm`), scelta del mezzo nella scheda spostamenti e in Luoghi, attività vicine (entro 20 minuti e più vicine che tornare a casa) nella scheda. Controlli: spotlessCheck, detekt, desktopTest, build Android e desktop; prove manuali non eseguite (QA §61).
 - **2026-12-09 06:44 (Europe/Rome), Claude:** blocco 7: `TravelBook` (tragitti calcolati dagli indirizzi e rifatti al cambio indirizzo), Sveglia e spostamenti nel Planner con conferma, Spostamento con Da/A, Margine senza titolo, spostamenti copiati su Google con i blocchi. Controlli: spotlessCheck, detekt, desktopTest, build Android e desktop; prove manuali non eseguite (QA §60).
 - **2026-12-08 23:44 (Europe/Rome), Claude:** blocco 6, obiettivi: tipo A condizioni (`55.sqm`, database 56, payload obiettivi 3), Registra tempo con attività ed evento, tipo e ripetizione modificabili, nuovo tag dal collegamento. Controlli: spotlessCheck, detekt, desktopTest, build Android e desktop; prove manuali non eseguite (QA §59).

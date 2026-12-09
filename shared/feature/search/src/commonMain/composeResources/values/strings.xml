@@ -23,5 +23,6 @@
     <string name="detail_due">Scade il %1$s</string>
     <string name="detail_closed">Chiusa</string>
     <string name="detail_archived">In archivio</string>
+    <string name="kind_note">Appunto</string>
 </resources>
 

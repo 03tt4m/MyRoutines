@@ -799,5 +799,11 @@
     <string name="travel_train">Train</string>
     <string name="travel_plane">Plane</string>
     <string name="travel_ship">Ship</string>
+    <string name="notes_new">New note</string>
+    <string name="notes_to_inbox">Put back in To sort</string>
+    <string name="notes_to_task">Turn into a task</string>
+    <string name="notes_moved">Put back in the Inbox</string>
+    <string name="notes_task_made">Task created</string>
+    <string name="inbox_edit_title">Edit entry</string>
 </resources>
 

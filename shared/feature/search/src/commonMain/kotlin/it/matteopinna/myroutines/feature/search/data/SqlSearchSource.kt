@@ -44,6 +44,7 @@ internal class SqlSearchSource(
                     SearchKind.GOAL -> goals(pattern, prefix, archived, limit)
                     SearchKind.ACTIVITY -> activity(pattern, prefix, limit)
                     SearchKind.INBOX -> inbox(pattern, limit)
+                    SearchKind.NOTE -> notes(pattern, limit)
                 }
             }
         }
@@ -107,6 +108,11 @@ internal class SqlSearchSource(
                 title = it.title,
                 date = Instant.fromEpochMilliseconds(it.started_at).toLocalDateTime(zones.current()).date,
             )
+        }
+
+    private fun notes(pattern: String, limit: Long) =
+        queries.searchNotes(pattern, limit).executeAsList().map {
+            SearchResult(kind = SearchKind.NOTE, id = it.id, title = it.title)
         }
 
     private fun inbox(pattern: String, limit: Long) =

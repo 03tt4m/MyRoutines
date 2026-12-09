@@ -69,7 +69,7 @@ val tasksModule =
         single { TaskBehaviourSettingsPage() } bind SettingsPage::class
         single { LabelsSettingsPage() } bind SettingsPage::class
         single { TemplatesSettingsPage() } bind SettingsPage::class
-        single<NoteRepository> { SqlNoteRepository(get(), get(), get(), get()) }
+        single<NoteRepository> { SqlNoteRepository(get(), get(), get(), get(), get()) }
         single<InboxRepository> { SqlInboxRepository(get(), get(), get(), get(), get()) }
         single { TaskRecurrences(get(), get(), get(), get(), get(), get()) }
         single<ReminderCopier> { RepositoryReminderCopier(get()) }

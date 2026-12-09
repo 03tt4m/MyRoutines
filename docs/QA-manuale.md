@@ -747,3 +747,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] In Luoghi aggiungi un tragitto Treno o Aereo scrivendo la durata; cambia l'indirizzo di uno dei due luoghi e controlla che resti com'era.
 - [ ] Nella scheda Sveglia e spostamenti cambia un tragitto da Auto a Bici e A piedi: il tempo cambia.
 - [ ] Con un impegno in un luogo diverso da Casa e un'attività con luogo vicino, compare Vicino a… con i minuti; un'attività a casa o lontana non compare.
+
+## 62. Inbox, Appunti e ricerca, blocco 8 (2026-12-09)
+
+- [ ] In Inbox tocca il testo di una voce: si apre la modifica; Salva cambia il testo, Annulla no.
+- [ ] In Appunti, Nuova nota crea un appunto; la busta lo rimette in Inbox e Annulla lo riporta in Appunti.
+- [ ] La spunta su un appunto crea un'attività con titolo e testo; Annulla elimina l'attività e riporta l'appunto.
+- [ ] La ricerca trova un appunto per titolo o testo e un'attività dal testo di un passo della sua checklist.

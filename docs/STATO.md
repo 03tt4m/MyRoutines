@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-09 06:55 (Europe/Rome), Claude: blocco 7b (mezzi e attività vicine) in PR, in attesa di merge.
+Aggiornato: 2026-12-09 07:04 (Europe/Rome), Claude: blocco 8 (Inbox, Appunti, ricerca) in PR, in attesa di merge.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,19 +13,19 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #275.
+- **`main`:** PR fino alla #276.
 - **Database:** versione 57 (`56.sqm`) dal blocco 7b.
 - **Ultima pre-release:** `0.9.0-alpha.2` (`v0.9.0-alpha.2`, 2026-12-07; APK, MSI, zip portatile e checksum). Vedi [release.md](release.md).
 - **Fase:** prove manuali di Matteo sulla 0.9.0-alpha.2.
 
 ## In corso
 
-- **Chi e dove:** Claude, blocco 7b (mezzi di viaggio e attività vicine) sul branch `claude/project-thread-sb3ihv`. La grafica si rifà alla fine, dai mockup Stitch.
+- **Chi e dove:** Claude, blocco 8 (Inbox, Appunti, ricerca) sul branch `claude/project-thread-sb3ihv`. Poi blocco 9 (notifiche, timer, sync). La grafica si rifà alla fine, dai mockup Stitch.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Merge del blocco 7b e prove di [QA-manuale.md](QA-manuale.md) §55-§61.
+- Merge del blocco 8 e prove di [QA-manuale.md](QA-manuale.md) §55-§62.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).
 - Pubblicare `firebase/database.rules.json` nel Realtime Database (ADR 0042).

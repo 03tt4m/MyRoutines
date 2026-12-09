@@ -125,12 +125,12 @@ Percorso: Principale > Inbox.
 
 L'Inbox raccoglie tutto quello che annoti al volo. Serve a non perdere un'idea senza dover decidere subito dove metterla.
 
-- Per ogni voce: il pulsante Trasforma in (Attività, Progetto, Evento, Routine, Obiettivo) oppure Elimina.
+- Per ogni voce: il pulsante Trasforma in (Attività, Progetto, Evento, Routine, Obiettivo) oppure Elimina. Toccando il testo di una voce si apre la modifica: cambi il testo e premi Salva, oppure Annulla per lasciarla com'era.
 - Attività: la voce si sposta subito tra le Attività e si apre l'editor per completarla (data, durata, progetto…).
 - Progetto, Evento, Routine e Obiettivo: si apre il modulo nuovo di quella sezione, con la prima riga come titolo (nome, per i progetti) e il resto nelle note. La voce lascia l'Inbox solo quando premi Salva; se chiudi o cambi sezione senza salvare resta dov'era. Dopo il salvataggio compare un avviso con Annulla, che elimina l'elemento creato e riporta la voce nell'Inbox. Un evento nato dall'Inbox resta nel calendario interno: la scelta di un calendario Google non compare.
 - Quando nel testo c'è un giorno ("oggi", "domani", "dopodomani", "venerdì", "tra 2 settimane", "15/12") o il nome di un progetto aperto, sotto la voce compare una proposta, per esempio "Proposta: Evento domani alle 15:00". Con un giorno e un'ora ("alle 15", "alle 9.45") propone un evento, altrimenti un'attività con giorno pianificato e progetto. Non succede niente finché non la tocchi; il testo della voce non cambia.
 - Applicando la proposta, quello che diventa un campo esce dal titolo: "Chiamare Marco domani al telefono" crea "Chiamare Marco". Il testo che avevi scritto resta nella voce dell'Inbox.
-- Tieni come (Idea, Nota, Link, Riferimento) toglie la voce dall'Inbox e la mette negli Appunti, con Annulla. Il titolo è la prima riga senza la parola iniziale ("idea:", "nota:", "rif."), il resto è il testo; per un link l'indirizzo è il primo http(s):// del testo. La scheda Appunti, in cima all'Inbox, li elenca con un filtro per tipo; toccane uno per cambiare tipo, titolo, testo o indirizzo, il cestino lo elimina (con Annulla) e per i link Apri apre l'indirizzo. Con un indirizzo web o una parola iniziale come "idea:", "nota:", "rif." la proposta è tenerla come quel tipo.
+- Tieni come (Idea, Nota, Link, Riferimento) toglie la voce dall'Inbox e la mette negli Appunti, con Annulla. Il titolo è la prima riga senza la parola iniziale ("idea:", "nota:", "rif."), il resto è il testo; per un link l'indirizzo è il primo http(s):// del testo. In Appunti, Nuova nota scrive un appunto direttamente, senza passare dall'Inbox. Su ogni appunto, la busta lo rimette nell'Inbox da sistemare (con Annulla) e la spunta lo trasforma in un'attività con titolo e testo dell'appunto (con Annulla); per gli altri tipi (progetto, evento…) rimettilo prima nell'Inbox e usa Trasforma in. La scheda Appunti, in cima all'Inbox, li elenca con un filtro per tipo; toccane uno per cambiare tipo, titolo, testo o indirizzo, il cestino lo elimina (con Annulla) e per i link Apri apre l'indirizzo. Con un indirizzo web o una parola iniziale come "idea:", "nota:", "rif." la proposta è tenerla come quel tipo.
 - Altre proposte, sempre locali e con un tocco: priorità ("urgente", "importante", "subito": alta; "quando puoi", "senza fretta": bassa), durata ("per 30 minuti", "per 2 ore", "per un'ora", "per mezz'ora"), categoria (il suo nome nel testo), tag (#nome di un tag che esiste) e posto ("a casa", "in palestra", "in biblioteca", "all'università", "al computer", "al telefono", "online"). Toccando la proposta l'attività nasce con quei valori.
 - Dopo un'eliminazione compare un avviso con Annulla.
 - Dopo la trasformazione in attività, l'editor si apre automaticamente nella sezione Attività. Il pulsante Indietro riporta alla sezione precedente.
@@ -668,7 +668,7 @@ Annota al volo
 Cerca e comandi
 - Android: il pulsante con la lente in basso a destra.
 - Windows: Cerca nella barra laterale o Ctrl+K.
-- Scrivi almeno due lettere per cercare in Attività, Progetti, Routine, Eventi, Obiettivi, Registro e Inbox. Il filtro Anche archivio include quello che hai archiviato.
+- Scrivi almeno due lettere per cercare in Attività (anche nei passi delle checklist), Progetti, Routine, Eventi, Obiettivi, Registro, Inbox e Appunti. Il filtro Anche archivio include quello che hai archiviato.
 - Scrivendo il nome di una sezione o di un comando (per esempio Annota al volo) lo esegui direttamente: la palette serve anche a spostarsi.
 - Windows: frecce per scegliere, Invio per aprire, Esc per chiudere.
 

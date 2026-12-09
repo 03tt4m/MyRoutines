@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.search.presentation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Create
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -15,6 +16,7 @@ import it.matteopinna.myroutines.feature.search.resources.kind_activity
 import it.matteopinna.myroutines.feature.search.resources.kind_event
 import it.matteopinna.myroutines.feature.search.resources.kind_goal
 import it.matteopinna.myroutines.feature.search.resources.kind_inbox
+import it.matteopinna.myroutines.feature.search.resources.kind_note
 import it.matteopinna.myroutines.feature.search.resources.kind_project
 import it.matteopinna.myroutines.feature.search.resources.kind_routine
 import it.matteopinna.myroutines.feature.search.resources.kind_task
@@ -29,6 +31,7 @@ internal fun SearchKind.label(): StringResource =
         SearchKind.GOAL -> Res.string.kind_goal
         SearchKind.ACTIVITY -> Res.string.kind_activity
         SearchKind.INBOX -> Res.string.kind_inbox
+        SearchKind.NOTE -> Res.string.kind_note
     }
 
 internal fun SearchKind.icon(): ImageVector =
@@ -40,4 +43,5 @@ internal fun SearchKind.icon(): ImageVector =
         SearchKind.GOAL -> Icons.Rounded.Star
         SearchKind.ACTIVITY -> Icons.Rounded.PlayArrow
         SearchKind.INBOX -> Icons.Rounded.MailOutline
+        SearchKind.NOTE -> Icons.Rounded.Create
     }

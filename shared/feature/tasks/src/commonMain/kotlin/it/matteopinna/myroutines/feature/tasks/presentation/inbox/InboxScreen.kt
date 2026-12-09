@@ -78,6 +78,7 @@ fun InboxScreen(
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var filter by rememberSaveable { mutableStateOf<NoteKind?>(null) }
     var editing by remember { mutableStateOf<Note?>(null) }
+    var editingInbox by remember { mutableStateOf<InboxItem?>(null) }
     ShowMessages(viewModel.messages)
     ShowMessages(notesModel.messages)
     val spacing = AppTheme.spacing
@@ -105,7 +106,7 @@ fun InboxScreen(
             }
         }
         if (tab == 1) {
-            notesItems(notes, filter, { filter = it }, { editing = it }, notesModel::delete)
+            notesItems(notes, filter, { filter = it }, { editing = it }, notesModel)
         } else {
             val current = items
             when {
@@ -127,6 +128,7 @@ fun InboxScreen(
                             onKeep = { kind -> viewModel.convertToNote(item, kind) },
                             onApply = { viewModel.apply(item, it) },
                             onDelete = { viewModel.delete(item) },
+                            onEdit = { editingInbox = item },
                             modifier = itemMotion().widthIn(max = LayoutWidths.contentMax),
                         )
                     }
@@ -134,10 +136,31 @@ fun InboxScreen(
             }
         }
     }
-    editing?.let { note ->
-        NoteEditorDialog(note, onSave = {
+    InboxDialogs(
+        editingInbox,
+        editing,
+        onSaveInbox = {
+            editingInbox?.let { item -> viewModel.edit(item, it) }
+            editingInbox = null
+        },
+        onSaveNote = {
             notesModel.save(it)
             editing = null
-        }, onDismiss = { editing = null })
-    }
+        },
+        onDismissInbox = { editingInbox = null },
+        onDismissNote = { editing = null },
+    )
+}
+
+@Composable
+private fun InboxDialogs(
+    inbox: InboxItem?,
+    note: Note?,
+    onSaveInbox: (String) -> Unit,
+    onSaveNote: (Note) -> Unit,
+    onDismissInbox: () -> Unit,
+    onDismissNote: () -> Unit,
+) {
+    inbox?.let { InboxEditDialog(it, onSaveInbox, onDismissInbox) }
+    note?.let { NoteEditorDialog(it, onSaveNote, onDismissNote) }
 }

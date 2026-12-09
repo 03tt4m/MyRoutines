@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,7 +40,10 @@ import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.inbox_delete
 import it.matteopinna.myroutines.feature.tasks.resources.notes_all
 import it.matteopinna.myroutines.feature.tasks.resources.notes_empty
+import it.matteopinna.myroutines.feature.tasks.resources.notes_new
 import it.matteopinna.myroutines.feature.tasks.resources.notes_open
+import it.matteopinna.myroutines.feature.tasks.resources.notes_to_inbox
+import it.matteopinna.myroutines.feature.tasks.resources.notes_to_task
 import org.jetbrains.compose.resources.stringResource
 
 private const val BODY_LINES = 3
@@ -50,8 +55,11 @@ internal fun LazyListScope.notesItems(
     filter: NoteKind?,
     onFilter: (NoteKind?) -> Unit,
     onOpen: (Note) -> Unit,
-    onDelete: (Note) -> Unit,
+    model: NotesViewModel,
 ) {
+    item(key = "notes-new") {
+        TextButton(onClick = { onOpen(model.newNote()) }) { Text(stringResource(Res.string.notes_new)) }
+    }
     item(key = "notes-filter") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilterChip(selected = filter == null, onClick = {
@@ -73,12 +81,18 @@ internal fun LazyListScope.notesItems(
         item(key = "notes-empty") { EmptyState(stringResource(Res.string.notes_empty)) }
     }
     items(shown.orEmpty(), key = { it.id }) { note ->
-        NoteCard(note, onOpen = { onOpen(note) }, onDelete = { onDelete(note) })
+        NoteCard(note, { onOpen(note) }, { model.delete(note) }, { model.backToInbox(note) }, { model.toTask(note) })
     }
 }
 
 @Composable
-private fun NoteCard(note: Note, onOpen: () -> Unit, onDelete: () -> Unit) {
+private fun NoteCard(
+    note: Note,
+    onOpen: () -> Unit,
+    onDelete: () -> Unit,
+    onToInbox: () -> Unit,
+    onToTask: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val links = LocalUriHandler.current
     Column(
@@ -98,6 +112,12 @@ private fun NoteCard(note: Note, onOpen: () -> Unit, onDelete: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f).padding(start = 12.dp),
             )
+            IconButton(onClick = onToInbox) {
+                Icon(Icons.Rounded.MailOutline, contentDescription = stringResource(Res.string.notes_to_inbox))
+            }
+            IconButton(onClick = onToTask) {
+                Icon(Icons.Rounded.CheckCircle, contentDescription = stringResource(Res.string.notes_to_task))
+            }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.inbox_delete))
             }

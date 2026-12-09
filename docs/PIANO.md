@@ -25,7 +25,8 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A5 | Blocco 5: routine (storico, rapide, esecuzione, cambio giorni; punti 25-27, 87, 95) e attività ripetute (78-80) | [x] (#273) |
 | A6 | Blocco 6: obiettivi a condizioni, registra tempo, tutto modificabile, nuovo tag (punti 38, 39, 82-86, 97) | [x] (#274) |
 | A7 | Blocco 7: tragitti automatici, sveglia e partenza, spostamenti con conferma (punti 19, 89, 90, 109) | [x] (#275) |
-| A8 | Blocco 7b: mezzi di viaggio (auto, bici, a piedi, treno, aereo, nave) e attività vicine suggerite nella scheda spostamenti | [x] (2026-12-09, Claude), in attesa del merge |
+| A8 | Blocco 7b: mezzi di viaggio (auto, bici, a piedi, treno, aereo, nave) e attività vicine suggerite nella scheda spostamenti | [x] (#276) |
+| A9 | Blocco 8: modifica delle voci dell'Inbox, Appunti (nuova nota, rimetti in Inbox, trasforma in attività), ricerca su appunti e checklist (punti 21, 22, 40-42). Restano allegati su Drive e note con formattazione, suggerimenti di conversione migliori | [x] (2026-12-09, Claude), in attesa del merge |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [ ] |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.

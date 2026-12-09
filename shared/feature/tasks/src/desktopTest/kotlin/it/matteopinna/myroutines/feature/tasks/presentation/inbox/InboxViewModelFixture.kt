@@ -74,7 +74,7 @@ abstract class InboxViewModelFixture {
 
     internal val labels = SqlLabelRepository(database, outbox, tasks, ids, Clock.System, dispatchers)
 
-    internal val notes = SqlNoteRepository(database, outbox, Clock.System, dispatchers)
+    internal val notes = SqlNoteRepository(database, outbox, ids, Clock.System, dispatchers)
 
     internal fun viewModel() = InboxViewModel(inbox, tasks, projects, labels, notes, clock, SystemZoneProvider)
 

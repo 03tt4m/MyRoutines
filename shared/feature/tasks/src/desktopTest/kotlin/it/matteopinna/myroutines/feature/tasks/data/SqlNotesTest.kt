@@ -28,7 +28,7 @@ class SqlNotesTest {
     private val dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)
     private val outbox = DeviceIdentityFactory.outbox(database, ids, Clock.System)
     private val inbox = SqlInboxRepository(database, outbox, ids, Clock.System, dispatchers)
-    private val notes = SqlNoteRepository(database, outbox, Clock.System, dispatchers)
+    private val notes = SqlNoteRepository(database, outbox, ids, Clock.System, dispatchers)
 
     private suspend fun capture(text: String) = assertIs<Outcome.Success<InboxItem>>(inbox.capture(text)).value.id
 
@@ -94,5 +94,18 @@ class SqlNotesTest {
             assertEquals(NoteKind.REFERENCE, edited.kind)
             assertEquals("Guida buona", edited.title)
             assertEquals("https://example.org", edited.url)
+        }
+
+    @Test
+    fun aNoteWrittenInAppuntiIsKeptAndQueued() =
+        runTest {
+            val before = database.syncOutboxQueries.countPending().executeAsOne()
+
+            val id = assertIs<Outcome.Success<String>>(notes.create(NoteKind.IDEA, " Orto ", "sul balcone", "")).value
+
+            val note = notes.observeAll().first().single()
+            assertEquals(id, note.id)
+            assertEquals("Orto", note.title)
+            assertTrue(database.syncOutboxQueries.countPending().executeAsOne() > before)
         }
 }

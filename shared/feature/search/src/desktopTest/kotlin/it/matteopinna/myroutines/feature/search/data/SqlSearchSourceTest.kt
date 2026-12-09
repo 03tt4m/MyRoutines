@@ -78,6 +78,9 @@ class SqlSearchSourceTest {
             sql(
                 "INSERT INTO inbox_item(id, raw_text, source, created_at, updated_at) VALUES ('i1', 'chiedere analisi al prof', 'APP', 0, 0)",
             )
+            sql(
+                "INSERT INTO note_item(id, kind, title, body, url, created_at, updated_at) VALUES ('n1', 'NOTE', 'Appunti', 'sulla analisi', '', 0, 0)",
+            )
 
             val results = source.search("ANALISI", SearchFilter(), perKind = 10)
 
@@ -85,6 +88,17 @@ class SqlSearchSourceTest {
             assertEquals(LocalDate(2026, 12, 1), results.first { it.id == "t1" }.date)
             assertEquals(LocalDate(1970, 1, 2), results.first { it.id == "a1" }.date)
             assertEquals("Aula analisi", results.first { it.id == "e1" }.location)
+        }
+
+    @Test
+    fun checklistStepsOfATaskAreFound() =
+        runTest {
+            task("t1", "Preparare la cena")
+            sql(
+                "INSERT INTO checklist_item(id, task_id, title, position, created_at, updated_at) VALUES ('c1', 't1', 'comprare zafferano', 0, 0, 0)",
+            )
+
+            assertEquals(listOf("t1"), ids("zafferano"))
         }
 
     @Test

@@ -14,5 +14,5 @@ fun SearchKind.destination(): Destination =
         SearchKind.EVENT -> Destination.CALENDAR
         SearchKind.GOAL -> Destination.GOALS
         SearchKind.ACTIVITY -> Destination.TIMER
-        SearchKind.INBOX -> Destination.INBOX
+        SearchKind.INBOX, SearchKind.NOTE -> Destination.INBOX
     }
