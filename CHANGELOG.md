@@ -6,6 +6,28 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.10.0-alpha.2] - 2026-12-09
+
+### Modificato
+- Calendario e Planner: la griglia oraria sta in una scheda con bordo sottile, l'intestazione dei giorni è su fondo tonale e il giorno di oggi è evidenziato in Menta chiaro, come nei mockup.
+- Calendario: le viste (Giorno, 3 giorni, Settimana, Mese, Agenda) sono un selettore a segmenti; Nuovo è pieno in Menta; la riga degli eventi di tutto il giorno ha la sua etichetta.
+- Attività: nuova ricerca per titolo, #tag, progetto e note nella scheda dei filtri; i selettori di vista e di elenco, bacheca e timeline sono a segmenti come nei mockup.
+- Selettori a segmenti uniformi in tutta l'app (Inbox, Impostazioni, editor delle attività, promemoria, Timer, stile del calendario): la scelta attiva ha il fondo Menta chiaro come nei mockup.
+- Barra laterale di Windows: fondo tonale con bordo a destra, voci a tutta larghezza con la voce attiva su fondo evidenziato e icona colorata, pulsanti Annota e Cerca con gli angoli dei mockup.
+- Pulsanti con gli angoli dei mockup (non più a pillola) in tutta l'app, campo di cattura pieno con pulsante Aggiungi separato, selettore Elenco/Griglia del Planner a segmenti.
+- Inbox e Appunti: la modifica di una voce o di un appunto si apre in una pagina dedicata con Annulla e Salva, non più in una finestrella. Nuovo progetto, nuovo obiettivo e nuova routine hanno il pulsante pieno in Menta.
+- Nuovo modello (attività e progetto), regole di automazione e modifica di una voce del registro del Timer si aprono in una pagina dedicata con Annulla e Salva, non più in una finestrella.
+- Statistiche e Notifiche: periodo e filtri a segmenti; i chip dell'app hanno gli angoli dei mockup; negli spostamenti dei luoghi la durata ora riporta l'unità (min).
+- Calendario: mentre compili un nuovo evento vedi in tempo reale, sulla griglia, dove finirà. Puoi anche trascinare su uno spazio libero di un giorno per creare un evento su quel tratto (a scatti di 15 minuti; con il dito tieni premuto), e trascinare il bordo inferiore di un evento per cambiarne la durata, con Annulla.
+- Calendario e Planner: ora puoi inserire cose a orari già passati, anche oggi, per scrivere ciò che hai già fatto.
+- Google Calendar: i colori degli eventi ora sono quelli veri (Pomodoro, Fenicottero, Mandarino, Banana, Salvia, Basilico, Pavone, Mirtillo, Lavanda, Uva, Grafite), letti da Google e mandati a Google quando cambi un evento. In Impostazioni > Calendario > Colori degli eventi dai un nome a ogni colore e, se vuoi, una categoria: le copie su Google di eventi e attività di quella categoria prendono quel colore, e un impegno di quel colore trasformato in attività prende la categoria.
+- Impostazioni riorganizzate in sette gruppi: Account e servizi, Aspetto, Pianificazione, Notifiche e suoni, Sicurezza e privacy, Dati, Desktop e informazioni. La ricerca e le pagine di prima ci sono ancora, raccolte nel gruppo che le riguarda.
+- Planner su schermo largo: si apre sulla griglia oraria, dove puoi allungare i blocchi dal bordo e trascinare su un tratto libero per inserire qualcosa a quell'ora.
+- Impostazioni: le schede hanno un bordo sottile e il contenuto non tocca più i bordi; i titoli delle sezioni usano il carattere dei titoli del resto dell'app e il gruppo aperto è evidenziato in Menta.
+- Oggi: la scaletta della giornata è a schede con barra colorata e tipo dell'impegno (Evento, Blocco, Google Calendar), come nei mockup.
+- Attività: il pulsante "Filtri" con il numero dei filtri attivi apre contesto/energia, pianificazione e campi personalizzati.
+- Sviluppo: avviando il desktop con `-Dmyroutines.style=mobile` si vede l'aspetto di smartphone e tablet su una finestra ridimensionata.
+
 ## [0.10.0-alpha.1] - 2026-12-09
 
 ### Aggiunto

@@ -1,9 +1,0 @@
-- Calendario e Planner: la griglia oraria sta in una scheda con bordo sottile, l'intestazione dei giorni è su fondo tonale e il giorno di oggi è evidenziato in Menta chiaro, come nei mockup.
-- Calendario: le viste (Giorno, 3 giorni, Settimana, Mese, Agenda) sono un selettore a segmenti; Nuovo è pieno in Menta; la riga degli eventi di tutto il giorno ha la sua etichetta.
-- Attività: nuova ricerca per titolo, #tag, progetto e note nella scheda dei filtri; i selettori di vista e di elenco, bacheca e timeline sono a segmenti come nei mockup.
-- Selettori a segmenti uniformi in tutta l'app (Inbox, Impostazioni, editor delle attività, promemoria, Timer, stile del calendario): la scelta attiva ha il fondo Menta chiaro come nei mockup.
-- Barra laterale di Windows: fondo tonale con bordo a destra, voci a tutta larghezza con la voce attiva su fondo evidenziato e icona colorata, pulsanti Annota e Cerca con gli angoli dei mockup.
-- Pulsanti con gli angoli dei mockup (non più a pillola) in tutta l'app, campo di cattura pieno con pulsante Aggiungi separato, selettore Elenco/Griglia del Planner a segmenti.
-- Inbox e Appunti: la modifica di una voce o di un appunto si apre in una pagina dedicata con Annulla e Salva, non più in una finestrella. Nuovo progetto, nuovo obiettivo e nuova routine hanno il pulsante pieno in Menta.
-- Nuovo modello (attività e progetto), regole di automazione e modifica di una voce del registro del Timer si aprono in una pagina dedicata con Annulla e Salva, non più in una finestrella.
-- Statistiche e Notifiche: periodo e filtri a segmenti; i chip dell'app hanno gli angoli dei mockup; negli spostamenti dei luoghi la durata ora riporta l'unità (min).

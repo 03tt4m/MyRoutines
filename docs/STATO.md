@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-09 16:55 (Europe/Rome), Claude: correzioni Windows C1-C3 (calendario interattivo, colori Google, orari passati) pronte in PR; seguono C4-C6.
+Aggiornato: 2026-12-09 19:15 (Europe/Rome), Claude: preparata la release 0.10.0-alpha.2 (PR 287-291 su `main`).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,10 +13,10 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #285 (più la PR della release 0.10.0-alpha.1 appena aperta).
-- **Database:** versione 60 (`59.sqm`, colonna `google_event.color_id`; non ancora su `main`).
-- **Ultima pre-release:** `0.9.0-alpha.2` (`v0.9.0-alpha.2`, 2026-12-07; APK, MSI, zip portatile e checksum). Candidata: `0.10.0-alpha.1` (versione e CHANGELOG pronti nella PR di release; il tag nasce dal workflow `Release`). Vedi [release.md](release.md).
-- **Fase:** release 0.10.0-alpha.1; poi prove manuali di Matteo.
+- **`main`:** PR fino alla #291 (più la PR della release 0.10.0-alpha.2 appena aperta).
+- **Database:** versione 60 (`59.sqm`, colonna `google_event.color_id`).
+- **Ultima pre-release:** `0.10.0-alpha.1` (`v0.10.0-alpha.1`, 2026-12-09). Candidata: `0.10.0-alpha.2` (versione e CHANGELOG pronti nella PR di release; il tag nasce dal workflow `Release`). Vedi [release.md](release.md).
+- **Fase:** release 0.10.0-alpha.2; poi prove manuali di Matteo.
 
 ## In corso
 
@@ -25,7 +25,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
-- Merge della PR di release 0.10.0-alpha.1, poi lancio del workflow `Release` da `main` (§74 di QA-manuale per la prova di aggiornamento).
+- Merge della PR di release 0.10.0-alpha.2, poi lancio del workflow `Release` da `main` (§78 di QA-manuale per la prova di aggiornamento).
 - Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).
