@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -134,6 +135,9 @@ fun PlacesScreen(
 @Composable
 private fun PlaceItem(place: Place, onEdit: () -> Unit, onDelete: () -> Unit) {
     ListItem(
+        leadingContent = {
+            Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        },
         headlineContent = { Text(place.title) },
         supportingContent = { Text(place.address.ifEmpty { stringResource(Res.string.places_no_address) }) },
         trailingContent = {
