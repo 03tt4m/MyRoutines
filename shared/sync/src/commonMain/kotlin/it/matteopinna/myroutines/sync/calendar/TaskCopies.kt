@@ -27,7 +27,7 @@ internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider): CopySource? {
         id = id,
         title = title,
         notes = notes,
-        location = "",
+        location = place_title.orEmpty(),
         kind = "EVENT",
         startDate = day.toString(),
         startMinute = minute,
