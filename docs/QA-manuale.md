@@ -875,3 +875,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Attività, "Nuova attività": il modulo mostra titolo, quando e durata, note e "Aggiungi altro"; Salva la tiene, Annulla la scarta del tutto, senza Cestino.
 - [ ] Progetto > Tappe e Obiettivo > Nuova tappa: la modifica è una pagina con Annulla e Salva, non una finestrella.
 - [ ] Calendario: creare un evento mostra la pagina dell'editor con la griglia del giorno (accanto su schermo largo, sopra sul telefono) e il blocco fantasma che si aggiorna mentre cambi gli orari; Indietro torna alla griglia.
+
+## 80. Luoghi e indirizzi su Google (2026-12-09)
+
+- [ ] Editor attività: non c'è più «Luogo successivo».
+- [ ] Attività con ora e luogo salvato (con indirizzo in Luoghi): dopo la sincronizzazione, l'evento su Google Calendar ha come luogo l'indirizzo, non il nome.
+- [ ] Evento con luogo scelto dai suggerimenti: su Google compare l'indirizzo salvato; con un indirizzo scritto a mano compare quello.

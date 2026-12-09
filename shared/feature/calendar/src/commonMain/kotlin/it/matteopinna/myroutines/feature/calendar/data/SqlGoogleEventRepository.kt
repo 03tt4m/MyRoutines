@@ -80,6 +80,17 @@ internal class SqlGoogleEventRepository(
                     .map { GoogleCalendarRef(it.id, it.title, it.color.toInt()) }
             }
 
+    /** A saved place goes to Google with the address kept in Places; text typed by hand stays as it is. */
+    private fun withAddress(location: String): String {
+        val text = location.trim()
+        val place =
+            database.placeQueries
+                .selectAll()
+                .executeAsList()
+                .firstOrNull { it.address.isNotBlank() && it.title.trim().equals(text, ignoreCase = true) }
+        return place?.address?.trim() ?: text
+    }
+
     override suspend fun create(calendarId: String, event: CalendarEvent): Outcome<String> {
         event.validate()?.let { return Outcome.Failure(it) }
         return database.write(dispatchers) {
@@ -93,7 +104,7 @@ internal class SqlGoogleEventRepository(
                 etag = null,
                 title = event.title,
                 notes = event.notes,
-                location = event.location,
+                location = withAddress(event.location),
                 start_at = fields.startAt,
                 end_at = fields.endAt,
                 start_date = fields.startDate,
@@ -122,7 +133,7 @@ internal class SqlGoogleEventRepository(
             queries.updateLocal(
                 title = event.title,
                 notes = event.notes,
-                location = event.location,
+                location = withAddress(event.location),
                 start_at = fields.startAt,
                 end_at = fields.endAt,
                 start_date = fields.startDate,

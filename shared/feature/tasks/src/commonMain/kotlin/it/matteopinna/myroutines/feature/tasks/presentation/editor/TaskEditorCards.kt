@@ -54,21 +54,19 @@ internal fun WorkFitCard(
     }
 }
 
-/** Where the task happens and where the user goes next. */
+/** Where the task happens. */
 @Composable
 internal fun PlaceCard(
     places: List<Place>,
     current: TaskDetails,
     update: (TaskDetails) -> Unit,
-    onNewPlace: (name: String, next: Boolean) -> Unit,
+    onNewPlace: (name: String) -> Unit,
 ) {
     EditorCard {
         PlaceSelector(
             places = places,
             placeId = current.placeId,
-            nextPlaceId = current.nextPlaceId,
             onPlaceChanged = { update(current.copy(placeId = it)) },
-            onNextPlaceChanged = { update(current.copy(nextPlaceId = it)) },
             onNewPlace = onNewPlace,
         )
     }

@@ -77,10 +77,11 @@ GROUP BY r.id;
 selectTaskCopyCandidates:
 SELECT t.id, t.title, t.notes, t.state, t.size, t.planned_date, t.planned_minute, t.deleted_at,
     coalesce(t.estimate_minutes, t.estimate_min_minutes) AS duration_minutes,
-    t.project_id, t.category_id, p.category_id AS project_category_id,
+    t.project_id, t.category_id, p.category_id AS project_category_id, pl.title AS place_title,
     c.calendar_id AS copy_calendar_id, c.content_hash AS copy_hash
 FROM task t
 LEFT JOIN project p ON p.id = t.project_id AND p.deleted_at IS NULL
+LEFT JOIN place pl ON pl.id = t.place_id AND pl.deleted_at IS NULL
 LEFT JOIN google_copy c ON c.id = 'task:' || t.id AND c.deleted_at IS NULL
 -- A task born from a commitment has no copy of its own: it moves that event.
 WHERE t.origin_event IS NULL
