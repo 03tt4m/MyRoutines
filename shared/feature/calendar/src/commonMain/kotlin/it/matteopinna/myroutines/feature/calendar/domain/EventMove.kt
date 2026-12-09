@@ -27,6 +27,15 @@ val CalendarItem.isMovable: Boolean
             else -> false
         }
 
+/** What the bottom edge can stretch: a single event or block of the app, or a Google event the user may change. */
+val CalendarItem.isResizable: Boolean
+    get() =
+        when (ref) {
+            is ItemRef.Event -> !recurring && !allDay && type in MOVABLE_TYPES
+            is ItemRef.Google -> editable && !allDay
+            else -> false
+        }
+
 private val MOVABLE_TYPES = setOf(ItemType.EVENT, ItemType.BLOCK, ItemType.BUFFER, ItemType.TRAVEL)
 
 /**
@@ -55,6 +64,19 @@ fun CalendarEvent.movedBy(days: Int, minutes: Int): CalendarEvent {
         origin = owned,
     )
 }
+
+/** The event with its end moved by [minutes], never earlier than [MIN_RESIZE_MINUTES] after the start. */
+fun CalendarEvent.resizedBy(minutes: Int): CalendarEvent {
+    val start = startTime ?: return this
+    val end = endTime ?: return this
+    val from = LocalDateTime(startDate, start)
+    val moved = LocalDateTime(endDate, end).shifted(minutes)
+    val newEnd = if (moved < from.shifted(MIN_RESIZE_MINUTES)) from.shifted(MIN_RESIZE_MINUTES) else moved
+    val owned = if (origin == EventOrigin.PLANNER) EventOrigin.USER else origin
+    return copy(endDate = newEnd.date, endTime = newEnd.time, origin = owned)
+}
+
+const val MIN_RESIZE_MINUTES = 15
 
 // Pure wall-clock arithmetic: UTC has no daylight saving gaps to trip over.
 private fun LocalDateTime.shifted(minutes: Int): LocalDateTime =

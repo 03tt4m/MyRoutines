@@ -53,6 +53,7 @@ CREATE TABLE google_event (
     series INTEGER NOT NULL DEFAULT 0,
     series_rule TEXT,
     pending_rule TEXT,
+    color_id TEXT,
     UNIQUE (calendar_id, google_id)
 );
 
@@ -161,6 +162,10 @@ insertEvent:
 INSERT INTO google_event(id, calendar_id, google_id, etag, title, notes, location, start_at, end_at, start_date, end_date,
     time_zone, busy, recurring_id, guests, can_edit, link, pending, created_at, updated_at)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- The colorId (1-11) of the event on Google; NULL when it takes its calendar's colour.
+setEventColorId:
+UPDATE google_event SET color_id = :colorId WHERE id = :id;
 
 updateFromGoogle:
 UPDATE google_event

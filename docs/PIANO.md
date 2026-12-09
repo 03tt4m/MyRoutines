@@ -31,6 +31,17 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A11 | Blocco 9, parte 2: un solo dispositivo suona (`ringer_device_id`, "Passa a questo dispositivo", l'altro fa da riserva dopo 30 s), attesa della sincronizzazione dopo una modifica da 5 s a 1 s | [x] (2026-12-09, Claude) |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [x] (2026-12-09, Claude); da provare con un account Google vero (QA-manuale §73) |
 
+**Richiesta di Matteo del 2026-12-09 (correzioni Windows, risposte alle 12 domande):** rendere la grafica fedele ai mockup Stitch (chiaro, scuro e AMOLED; Windows e Android), ripensare le Impostazioni, calendario interattivo, colori Google, retroattivo. Una PR per blocco completo, commit separati.
+
+| # | Lavoro | Stato |
+|---|---|---|
+| C1 | Calendario: anteprima in tempo reale del nuovo evento, crea trascinando, ridimensiona dal bordo, orari passati consentiti | [x] (2026-12-09, Claude), nella PR di C1-C3 |
+| C2 | Colori Google nei due sensi: colorId 1-11 letto e inviato, nomi e categorie dei colori nelle Impostazioni, categoria che colora le copie (colori liberi del sito non esposti dalle API) | [x] (2026-12-09, Claude), nella PR di C1-C3 |
+| C3 | Retroattivo: Calendario e Planner accettano orari passati; il registro manuale del Timer li accettava già | [x] (2026-12-09, Claude), nella PR di C1-C3; resta il modulo "segna fatta con data e ora" per le attività rapide |
+| C4 | Planner: trascinamento delle attività sulla griglia, ri-modifica dopo la conferma, luoghi semi-automatici (raggruppamento proposto, scelta confermata dall'utente) | [ ] |
+| C5 | Grafica fedele ai mockup, schermata per schermata nell'ordine dei mockup, tre modalità chiaro, scuro e AMOLED (gli stili si confrontano con `code.html` di ogni mockup; i conflitti con le linee guida li decide Matteo) | [ ] |
+| C6 | Impostazioni da zero: 7 gruppi (Account e servizi, Aspetto, Pianificazione, Notifiche e suoni, Sicurezza e privacy, Dati, Desktop e Info), Google Calendar e Google Tasks in un'unica sottosezione, Gmail fuori | [ ] |
+
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
 
 | # | Lavoro | Stato |

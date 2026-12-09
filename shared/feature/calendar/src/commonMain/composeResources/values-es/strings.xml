@@ -141,6 +141,7 @@
     <string name="scope_all">Todos</string>
     <string name="event_saved">Evento guardado</string>
     <string name="event_moved">Evento movido</string>
+    <string name="event_resized">Duración cambiada</string>
     <string name="event_moved_over">Movido encima de un compromiso: %1$s</string>
     <string name="move_earlier">Adelantar %1$d minutos</string>
     <string name="move_later">Retrasar %1$d minutos</string>
@@ -348,7 +349,6 @@
     <string name="planner_place_at">¿Qué pones a las %1$s?</string>
     <string name="planner_placed">Hora confirmada</string>
     <string name="planner_unplaced">Quitada de la programación</string>
-    <string name="planner_past_only_done">En el pasado solo va lo ya hecho: complétala e indica cuándo</string>
     <string name="planner_move_here">Poner aquí</string>
     <string name="planner_early">Se pueden adelantar</string>
     <string name="planner_early_row">%1$s · prevista el %2$s</string>
@@ -406,4 +406,12 @@
     <string name="planner_confirm_from_now">Confirmar plan desde ahora</string>
     <string name="planner_started_hint">El día ya empezó: los bloques antes de las %1$s no cambian.</string>
     <string name="google_convert_guests">Convertirlo en tarea lo une a la app: si mueves la tarea, el evento se mueve y Google avisa a los invitados. Si lo cambias en Google, la tarea se actualiza. ¿Convertir de todos modos?</string>
+    <string name="google_color_title">Color</string>
+    <string name="google_color_calendar">Color del calendario</string>
+    <string name="google_colors_title">Colores de los eventos</string>
+    <string name="google_colors_description">Ponle nombre a cada color de Google Calendar y, si quieres, una categoría: los eventos de esa categoría toman ese color.</string>
+    <string name="google_colors_keywords">colores etiquetas nombres categorías google calendario evento</string>
+    <string name="google_colors_name_hint">Nombre del color</string>
+    <string name="google_colors_category">Categoría</string>
+    <string name="google_colors_no_category">Sin categoría</string>
 </resources>

@@ -61,6 +61,7 @@ class CalendarViewModel(
     private val queue = MessageQueue()
     val messages = queue.messages
     private val mover = EventMover(events, google, feed, planner, zones, queue, viewModelScope)
+    private val resizer = EventResizer(events, google, queue, viewModelScope)
     private val view = MutableStateFlow<CalendarView?>(null)
     private val anchor = MutableStateFlow(clock.today(zones.current()))
     private val hidden = MutableStateFlow<Set<CalendarLayer>>(emptySet())
@@ -139,6 +140,9 @@ class CalendarViewModel(
 
     /** Drag, keyboard or screen-reader move of an event or block. */
     fun moveItem(item: CalendarItem, days: Int, minutes: Int) = mover.move(item, days, minutes)
+
+    /** Drag of the bottom edge of an event: its end moves by [minutes]. */
+    fun resizeItem(item: CalendarItem, minutes: Int) = resizer.resize(item, minutes)
 
     /** The view to start with when the user never chose one: it depends on the window width. */
     fun setDefaultView(view: CalendarView) {

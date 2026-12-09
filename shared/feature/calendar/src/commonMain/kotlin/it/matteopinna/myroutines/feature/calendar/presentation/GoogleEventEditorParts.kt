@@ -73,7 +73,7 @@ private fun GoogleEvent.canMove(
 internal fun EventCalendarLine(
     newEvent: CalendarEvent?,
     selectedNewCalendar: String?,
-    onSwitchCalendar: (String?, LocalDateTime) -> Unit,
+    onSwitchCalendar: (String?, NewSlot) -> Unit,
     event: GoogleEvent?,
     editable: Boolean,
     calendars: List<GoogleCalendarRef>,
@@ -84,7 +84,7 @@ internal fun EventCalendarLine(
         CalendarChoice(
             calendars = calendars,
             selected = selectedNewCalendar,
-            onSelect = { onSwitchCalendar(it, newEvent.startDateTime()) },
+            onSelect = { onSwitchCalendar(it, newEvent.newSlot()) },
         )
     } else if (event != null && event.canMove(editable, calendars)) {
         MoveChoice(calendars, targetCalendar ?: event.calendar.id, onMove)

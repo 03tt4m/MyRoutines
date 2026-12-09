@@ -61,6 +61,7 @@ internal fun GoogleFields(
         minLines = 3,
         modifier = Modifier.fillMaxWidth(),
     )
+    GoogleColorPicker(draft.color) { argb -> viewModel.update { it.copy(color = argb) } }
     event?.link?.let { OpenInGoogle(it) }
 }
 

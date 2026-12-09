@@ -141,6 +141,7 @@
     <string name="scope_all">Tutti</string>
     <string name="event_saved">Evento salvato</string>
     <string name="event_moved">Evento spostato</string>
+    <string name="event_resized">Durata cambiata</string>
     <string name="event_moved_over">Spostato sopra un impegno: %1$s</string>
     <string name="move_earlier">Anticipa di %1$d minuti</string>
     <string name="move_later">Posticipa di %1$d minuti</string>
@@ -348,7 +349,6 @@
     <string name="planner_place_at">Cosa metti alle %1$s?</string>
     <string name="planner_placed">Orario confermato</string>
     <string name="planner_unplaced">Tolta dalla programmazione</string>
-    <string name="planner_past_only_done">Nel passato vanno solo le cose già fatte: segnala completata e indica quando</string>
     <string name="planner_move_here">Metti qui</string>
     <string name="planner_early">Si possono anticipare</string>
     <string name="planner_early_row">%1$s · prevista il %2$s</string>
@@ -406,4 +406,12 @@
     <string name="planner_confirm_from_now">Conferma piano da ora</string>
     <string name="planner_started_hint">Giornata già iniziata: i blocchi prima delle %1$s restano invariati.</string>
     <string name="google_convert_guests">Trasformarlo in attività lo lega all'app: se sposti l'attività, l'evento si sposta e Google manda l'aggiornamento agli invitati. Se lo cambi su Google, l'attività si aggiorna. Trasformo lo stesso?</string>
+    <string name="google_color_title">Colore</string>
+    <string name="google_color_calendar">Colore del calendario</string>
+    <string name="google_colors_title">Colori degli eventi</string>
+    <string name="google_colors_description">Dai un nome a ogni colore di Google Calendar e, se vuoi, una categoria: gli eventi di quella categoria prendono quel colore.</string>
+    <string name="google_colors_keywords">colori etichette nomi categorie google calendario evento</string>
+    <string name="google_colors_name_hint">Nome del colore</string>
+    <string name="google_colors_category">Categoria</string>
+    <string name="google_colors_no_category">Nessuna categoria</string>
 </resources>

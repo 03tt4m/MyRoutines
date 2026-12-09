@@ -838,3 +838,15 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.9.0-alpha.2: dati, impostazioni e promemoria restano (il database passa alla versione 59).
 - [ ] La versione mostrata in Impostazioni > Informazioni è 0.10.0-alpha.1.
 - [ ] Le prove delle sezioni §52-§73 non ancora spuntate vanno fatte su questa versione.
+
+## 75. Calendario: crea e ridimensiona trascinando, colori Google (2026-12-09)
+
+- [ ] Windows, vista Settimana: trascina con il mouse su uno spazio libero; il riquadro segue a scatti di 15 minuti e, al rilascio, si apre il nuovo evento con quell'orario. Un clic semplice propone ancora l'ora intera sotto il cursore.
+- [ ] Android: tieni premuto su uno spazio libero e trascina; la griglia non scorre mentre disegni il tratto, e scorre normalmente se non tieni premuto.
+- [ ] Apri Nuovo evento e cambia data, ora di inizio e fine: il riquadro sulla griglia si sposta e si allunga in tempo reale; chiudendo il modulo scompare.
+- [ ] Trascina il bordo inferiore di un evento: l'evento si allunga o si accorcia, mai sotto 15 minuti; Annulla riporta la durata di prima. Prova anche su un evento Google modificabile e a cavallo della mezzanotte.
+- [ ] Crea un evento oggi a un orario già passato (clic o trascinamento): si apre e si salva senza blocchi. Fissa nel Planner un'attività a un orario passato di oggi.
+- [ ] Google: cambia il colore di un evento nell'editor (uno dei colori e poi "Colore del calendario"); su Google Calendar compare lo stesso colore e poi torna quello del calendario. Cambia il colore da Google: nell'app l'evento lo prende alla sincronizzazione.
+- [ ] Impostazioni > Calendario > Colori degli eventi: dai un nome a un colore e associa una categoria; il nome compare nel selettore dell'evento. Una nuova attività di quella categoria, con giorno e ora, ha su Google il colore associato.
+- [ ] Aggiorna da un database 0.10.0-alpha.1: gli eventi Google restano, la colonna dei colori si riempie alla prima sincronizzazione.
+

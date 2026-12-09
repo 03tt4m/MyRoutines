@@ -21,13 +21,15 @@ internal class EventDrafts(
     private val zones: ZoneProvider,
     private val prefill: InboxDraft?,
 ) {
-    fun new(newStart: String): CalendarEvent =
-        newEvent(newStart.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse) ?: prefill?.start())
+    fun new(newStart: String): CalendarEvent {
+        val slot = NewSlot.parse(newStart)
+        return newEvent(slot?.start ?: prefill?.start(), slot?.end)
+    }
 
-    private fun newEvent(start: LocalDateTime?): CalendarEvent {
+    private fun newEvent(start: LocalDateTime?, until: LocalDateTime?): CalendarEvent {
         val zone = zones.current()
         val begin = start ?: LocalDateTime(today, LocalTime(DEFAULT_START_HOUR, 0))
-        val end = begin.toInstant(zone).plus(1.hours).toLocalDateTime(zone)
+        val end = until ?: begin.toInstant(zone).plus(1.hours).toLocalDateTime(zone)
         return CalendarEvent(
             id = "",
             title = prefill?.title.orEmpty(),

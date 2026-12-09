@@ -39,6 +39,7 @@ internal fun TimedItem(
     onClick: (CalendarItem) -> Unit,
     onMove: ((days: Int, minutes: Int) -> Unit)?,
     onDragActive: (Boolean) -> Unit,
+    onResize: ((minutes: Int) -> Unit)?,
     hourPx: Float,
     columnPx: Float,
     columns: Int,
@@ -47,6 +48,8 @@ internal fun TimedItem(
     val colors = item.colors()
     val drag = remember { ItemDragState() }
     val currentOnMove = rememberUpdatedState(onMove)
+    val currentOnResize = rememberUpdatedState(onResize)
+    val resize = remember { ResizeState() }
     val autoScroll = LocalGridAutoScroll.current
     val onHeld: (Boolean) -> Unit = { active ->
         autoScroll?.held = drag.takeIf { active }
@@ -62,7 +65,8 @@ internal fun TimedItem(
         }
     Column(
         modifier
-            .zIndex(if (drag.dragging) 1f else 0f)
+            .zIndex(if (drag.dragging || resize.active) 1f else 0f)
+            .stretchBottom(resize)
             .graphicsLayer {
                 translationX = drag.offset.x
                 translationY = drag.offset.y
@@ -71,6 +75,7 @@ internal fun TimedItem(
             .background(if (item.presence == Presence.ABSENT) colors.container.copy(alpha = 0.4f) else colors.container)
             .clickable(role = Role.Button) { onClick(item) }
             .then(movable)
+            .resizeByEdge(hourPx, resize, currentOnResize)
             .padding(horizontal = 4.dp, vertical = 2.dp),
     ) {
         Text(

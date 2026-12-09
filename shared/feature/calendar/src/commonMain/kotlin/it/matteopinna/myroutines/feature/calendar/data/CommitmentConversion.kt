@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.data
 
+import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
+import it.matteopinna.myroutines.core.calendar.GoogleEventColors
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
@@ -23,10 +25,13 @@ class CommitmentConversion(
     private val tasks: ExternalTaskWriter,
     private val ids: IdGenerator,
     private val zones: ZoneProvider,
+    private val colorLabels: GoogleColorLabels,
 ) {
     suspend fun convert(commitment: GoogleEvent, title: String): Outcome<Unit> {
         val task = commitment.asTask(ids.newId(), title, zones.current()) ?: return Outcome.Success(Unit)
-        return tasks.create(task)
+        // The colour the user gave a category on Google brings the category along.
+        val category = colorLabels.categoryOf(GoogleEventColors.idFor(commitment.event.color))
+        return tasks.create(if (category == null) task else task.copy(categoryId = category))
     }
 }
 

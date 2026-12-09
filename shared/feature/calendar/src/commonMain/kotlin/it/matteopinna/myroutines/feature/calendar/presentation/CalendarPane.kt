@@ -52,6 +52,8 @@ internal fun CalendarPane(
     onItemClick: (CalendarItem) -> Unit,
     onNew: (LocalDateTime?) -> Unit,
     modifier: Modifier,
+    onNewRange: ((LocalDateTime, LocalDateTime) -> Unit)? = null,
+    preview: GridPreview? = null,
 ) {
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var listing by rememberSaveable { mutableStateOf(false) }
@@ -86,6 +88,9 @@ internal fun CalendarPane(
                         onDayClick = viewModel::openDay,
                         modifier = content,
                         onItemMove = viewModel::moveItem,
+                        onItemResize = viewModel::resizeItem,
+                        onRangeCreate = onNewRange,
+                        preview = preview,
                     )
                 }
 

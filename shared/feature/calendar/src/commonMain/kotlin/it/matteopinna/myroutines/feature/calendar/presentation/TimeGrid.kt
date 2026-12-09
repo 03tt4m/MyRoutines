@@ -53,6 +53,12 @@ internal fun TimeGrid(
     blocked: List<IntRange> = emptyList(),
     /** Where something dragged from outside the grid may be dropped; one day only. */
     drop: GridDrop? = null,
+    /** Called with whole minutes when the bottom edge of a resizable item is dragged. */
+    onItemResize: ((CalendarItem, minutes: Int) -> Unit)? = null,
+    /** Called with the range dragged on free space of one day, to create something there. */
+    onRangeCreate: ((LocalDateTime, LocalDateTime) -> Unit)? = null,
+    /** The form of a new event, shown as a ghost block while it is edited. */
+    preview: GridPreview? = null,
 ) {
     val scroll = rememberScrollState()
     // The column being dragged in is drawn above its neighbours, so the item stays visible while crossing days.
@@ -109,6 +115,9 @@ internal fun TimeGrid(
                         blocked = blocked,
                         drop = drop,
                         onItemMove = onItemMove,
+                        onItemResize = onItemResize,
+                        onRangeCreate = onRangeCreate,
+                        preview = preview,
                         onDragActive = { active -> draggingDay = if (active) day else null },
                         modifier =
                             Modifier

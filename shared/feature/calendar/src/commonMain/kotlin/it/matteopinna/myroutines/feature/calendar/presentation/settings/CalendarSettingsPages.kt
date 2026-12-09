@@ -1,11 +1,14 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.settings
 
 import androidx.compose.runtime.Composable
+import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsItem
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.designsystem.settings.SettingsSection
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.google_colors_keywords
+import it.matteopinna.myroutines.feature.calendar.resources.google_colors_title
 import it.matteopinna.myroutines.feature.calendar.resources.settings_group_planner
 import it.matteopinna.myroutines.feature.calendar.resources.settings_planner
 import it.matteopinna.myroutines.feature.calendar.resources.settings_planner_keywords
@@ -51,5 +54,32 @@ internal class ConflictConfirmationSettingsPage : SettingsPage {
     @Composable
     override fun Content(visibleIds: Set<String>) {
         ConflictConfirmationSettingsSection()
+    }
+}
+
+/** Names and categories for the colours of Google Calendar events. */
+internal class GoogleColorsSettingsPage : SettingsPage {
+    override val section = SettingsSection.CALENDAR
+    override val position = 2
+
+    @Composable
+    override fun header(): SettingsHeader? = null
+
+    @Composable
+    override fun items() =
+        listOf(
+            SettingsItem(
+                "google-colors",
+                stringResource(Res.string.google_colors_title),
+                stringResource(Res.string.google_colors_keywords),
+            ),
+        )
+
+    @Composable
+    override fun Content(visibleIds: Set<String>) {
+        if ("google-colors" in visibleIds) {
+            SectionHeader(stringResource(Res.string.google_colors_title))
+            GoogleColorsSettingsSection()
+        }
     }
 }
