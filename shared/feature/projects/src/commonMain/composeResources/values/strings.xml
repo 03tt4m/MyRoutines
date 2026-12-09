@@ -403,7 +403,6 @@
     <string name="editor_milestone">Tappa</string>
     <string name="editor_no_milestone">Nessuna tappa</string>
     <string name="editor_place">Luogo</string>
-    <string name="editor_next_place">Luogo successivo</string>
     <string name="editor_no_place">Nessuno</string>
     <string name="editor_places_hint">Crea i tuoi luoghi in Pianificazione, Luoghi.</string>
     <string name="project_section_overview">Panoramica</string>

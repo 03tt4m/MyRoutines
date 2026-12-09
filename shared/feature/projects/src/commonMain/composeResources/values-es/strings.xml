@@ -403,7 +403,6 @@
     <string name="editor_milestone">Hito</string>
     <string name="editor_no_milestone">Ningún hito</string>
     <string name="editor_place">Lugar</string>
-    <string name="editor_next_place">Lugar siguiente</string>
     <string name="editor_no_place">Ninguno</string>
     <string name="editor_places_hint">Crea tus lugares en Planificación, Lugares.</string>
     <string name="project_section_overview">Resumen</string>
