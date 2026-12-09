@@ -47,7 +47,8 @@ internal fun ColumnScope.PlannerPanes(
     var showPriorities by rememberSaveable { mutableStateOf(false) }
     if (!wide) PaneChips(showPriorities) { showPriorities = it }
     val drop = remember { GridDrop() }
-    var gridView by rememberSaveable { mutableStateOf(false) }
+    // The grid is the default where it fits: tasks are dragged onto it.
+    var gridView by rememberSaveable { mutableStateOf(wide) }
     val timeline: @Composable (Modifier) -> Unit = { paneModifier ->
         Column(paneModifier) {
             ViewChips(gridView) { gridView = it }
@@ -67,6 +68,9 @@ internal fun ColumnScope.PlannerPanes(
                 onDayClick = {},
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 onItemMove = viewModel::moveItem,
+                onItemResize = viewModel::resizeItem,
+                // Dragging over free time opens the same choice as a tap there: what to put at that time.
+                onRangeCreate = { start, _ -> actions.tapSlot(start.hour * MINUTES_PER_HOUR + start.minute) },
                 blocked = current.blocked,
                 drop = drop,
             )
