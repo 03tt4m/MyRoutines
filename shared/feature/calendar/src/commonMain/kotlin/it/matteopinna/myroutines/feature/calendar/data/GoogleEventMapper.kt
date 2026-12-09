@@ -35,6 +35,7 @@ internal class GoogleEventMapper(
             end = end,
             allDay = allDay,
             color = GoogleEventColors.argbOf(color_id).takeIf { it != 0 } ?: calendar_color.toInt(),
+            calendarColor = calendar_color.toInt(),
             recurring = recurring_id != null,
             location = if (privacy == PRIVACY_FULL) location else "",
             editable =

@@ -162,6 +162,8 @@
     <string name="editor_checklist_add">Añadir elemento</string>
     <string name="editor_subtasks">Subtareas</string>
     <string name="editor_subtask_add">Añadir subtarea</string>
+    <string name="task_delete_confirm">¿Eliminar «%1$s»?</string>
+    <string name="task_delete_confirm_text">Va a la Papelera, de donde puedes recuperarla.</string>
     <string name="editor_delete">Eliminar tarea</string>
     <string name="editor_more">Más detalles</string>
     <string name="editor_move_up">Subir</string>

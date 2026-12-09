@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.calendar.GoogleEventColors
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.write
@@ -19,6 +20,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.google_busy
 import it.matteopinna.myroutines.feature.calendar.resources.google_untitled
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -38,12 +40,14 @@ internal class SqlGoogleEventRepository(
     private val clock: Clock,
     private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
-    /** "Occupato" and "(senza titolo)": read from the app's strings, replaced in tests (no UI there). */
+    settings: KeyValueStore? = null,
+    // "Occupato" and "(senza titolo)", from the app's strings; tests pass their own.
     private val labels: suspend () -> Pair<String, String> = {
         getString(Res.string.google_busy) to getString(Res.string.google_untitled)
     },
 ) : GoogleEventRepository {
     private val queries get() = database.googleCalendarQueries
+    private val hidden = HiddenGoogleEvents(settings)
     private val rules = GoogleSeriesRules(zones)
     private val mapper = GoogleEventMapper(zones, rules)
     private val series = GoogleSeriesWriter(database, rules, clock)
@@ -55,12 +59,15 @@ internal class SqlGoogleEventRepository(
                 to = to.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone).toEpochMilliseconds() + DAY_MS,
             ).asFlow()
             .mapToList(dispatchers.io)
+            .combine(hidden.observe()) { rows, gone -> rows.filterNot { it.id in gone } }
             .map { rows ->
                 val (busy, untitled) = labels()
                 rows
                     .map { with(mapper) { it.toItem(zone, busy, untitled) } }
                     .filter { it.start.date <= to && it.end.date >= from }
             }
+
+    override suspend fun setHidden(id: String, hidden: Boolean) = this.hidden.set(id, hidden)
 
     override fun observe(id: String): Flow<GoogleEvent?> =
         queries
@@ -80,17 +87,6 @@ internal class SqlGoogleEventRepository(
                     .map { GoogleCalendarRef(it.id, it.title, it.color.toInt()) }
             }
 
-    /** A saved place goes to Google with the address kept in Places; text typed by hand stays as it is. */
-    private fun withAddress(location: String): String {
-        val text = location.trim()
-        val place =
-            database.placeQueries
-                .selectAll()
-                .executeAsList()
-                .firstOrNull { it.address.isNotBlank() && it.title.trim().equals(text, ignoreCase = true) }
-        return place?.address?.trim() ?: text
-    }
-
     override suspend fun create(calendarId: String, event: CalendarEvent): Outcome<String> {
         event.validate()?.let { return Outcome.Failure(it) }
         return database.write(dispatchers) {
@@ -104,7 +100,7 @@ internal class SqlGoogleEventRepository(
                 etag = null,
                 title = event.title,
                 notes = event.notes,
-                location = withAddress(event.location),
+                location = database.withAddress(event.location),
                 start_at = fields.startAt,
                 end_at = fields.endAt,
                 start_date = fields.startDate,
@@ -133,7 +129,7 @@ internal class SqlGoogleEventRepository(
             queries.updateLocal(
                 title = event.title,
                 notes = event.notes,
-                location = withAddress(event.location),
+                location = database.withAddress(event.location),
                 start_at = fields.startAt,
                 end_at = fields.endAt,
                 start_date = fields.startDate,

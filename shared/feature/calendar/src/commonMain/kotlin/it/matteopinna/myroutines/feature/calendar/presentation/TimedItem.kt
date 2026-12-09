@@ -76,7 +76,8 @@ internal fun TimedItem(
             .clickable(role = Role.Button) { onClick(item) }
             .then(movable)
             .resizeByEdge(hourPx, resize, currentOnResize)
-            .padding(horizontal = 4.dp, vertical = 2.dp),
+            .calendarBar(item)
+            .padding(start = 4.dp + item.barPadding, end = 4.dp, top = 2.dp, bottom = 2.dp),
     ) {
         Text(
             item.displayTitle(),

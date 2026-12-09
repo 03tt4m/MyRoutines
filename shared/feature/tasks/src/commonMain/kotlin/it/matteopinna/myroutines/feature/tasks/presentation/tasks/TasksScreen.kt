@@ -17,7 +17,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.feature.tasks.domain.ItemTemplate
+import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskLayout
+import it.matteopinna.myroutines.feature.tasks.presentation.editor.ConfirmTaskDelete
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.RepeatEndDialog
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateMenu
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -74,6 +76,8 @@ fun TasksScreen(
             viewModel.addFromTemplate(template, until) { open(it) }
         }
     }
+    var deleting by remember { mutableStateOf<Task?>(null) }
+    deleting?.let { task -> ConfirmTaskDelete(task.title, { deleting = null }) { viewModel.delete(task) } }
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)
     ParentCompletionDialog(viewModel.actions)
@@ -95,12 +99,17 @@ fun TasksScreen(
                         }
                     },
                 actions =
-                    taskListActions(viewModel, { open(it) }) {
-                        viewModel.add(newTitle) { id ->
-                            newId = id
-                            open(id)
-                        }
-                    },
+                    taskListActions(
+                        viewModel,
+                        select = { open(it) },
+                        onNew = {
+                            viewModel.add(newTitle) { id ->
+                                newId = id
+                                open(id)
+                            }
+                        },
+                        onDelete = { deleting = it },
+                    ),
                 modifier = listModifier,
             )
         }

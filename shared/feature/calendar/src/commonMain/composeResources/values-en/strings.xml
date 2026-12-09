@@ -333,10 +333,12 @@
     <string name="planner_auto_applied">The Planner put today's plan in the calendar</string>
     <string name="planner_for_this_day">Set for this day</string>
     <string name="google_to_task">Turn into a task</string>
+    <string name="google_delete_app_only">App only</string>
+    <string name="google_hidden">Removed from the app. It stays on Google.</string>
+    <string name="event_delete_confirm">Delete the event?</string>
     <string name="google_delete_title">Delete the commitment?</string>
-    <string name="google_delete_first">The commitment is deleted from Google Calendar too.</string>
-    <string name="google_delete_second">Confirm again: it goes to the Trash on this device, where you can restore it.</string>
-    <string name="google_delete_guests">Confirm again: Google notifies the guests. The commitment goes to the Trash on this device.</string>
+    <string name="google_delete_first">The event is deleted from the app and from Google Calendar. It goes to the Trash of this device.</string>
+    <string name="google_delete_guests">Google tells the guests.</string>
     <string name="commitments_title">Commitments</string>
     <string name="commitments_empty">No commitments in the next 30 days.</string>
     <string name="planner_to_reschedule">To reschedule</string>

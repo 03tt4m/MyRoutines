@@ -58,7 +58,7 @@ Instradamento:
 
 - Eliminare un'attività con copia su Calendar elimina anche la copia.
 - Eliminare dal Calendar la copia di un'attività non elimina l'attività: la rende non schedulata (si riprogramma).
-- Eliminare dall'app un evento nato nell'app o un impegno importato è consentito. Per gli importati: doppia conferma; va nel Cestino (ADR 0014) e il ripristino lo ricrea su Calendar. Da verificare prima del codice: Google consente di ripristinare un evento cancellato solo con la richiesta di aggiornamento sull'evento cancellato, per un tempo limitato; altrimenti si ricrea con un nuovo ID e i collegamenti (`origin_event`) vanno aggiornati.
+- Eliminare dall'app un evento nato nell'app o un impegno importato è consentito. Per gli importati: una sola conferma, con «Solo dall'app» (decisione di Matteo del 2026-12-09, supera la doppia conferma); va nel Cestino (ADR 0014) e il ripristino lo ricrea su Calendar. Da verificare prima del codice: Google consente di ripristinare un evento cancellato solo con la richiesta di aggiornamento sull'evento cancellato, per un tempo limitato; altrimenti si ricrea con un nuovo ID e i collegamenti (`origin_event`) vanno aggiornati.
 - Una cancellazione definitiva passa dalla Danger Zone (ADR 0034).
 
 ### Tragitto prima degli impegni

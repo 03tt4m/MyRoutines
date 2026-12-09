@@ -333,10 +333,12 @@
     <string name="planner_auto_applied">El Planner puso el plan de hoy en el calendario</string>
     <string name="planner_for_this_day">Previsto para este día</string>
     <string name="google_to_task">Convertir en tarea</string>
+    <string name="google_delete_app_only">Solo de la app</string>
+    <string name="google_hidden">Quitado de la app. Sigue en Google.</string>
+    <string name="event_delete_confirm">¿Eliminar el evento?</string>
     <string name="google_delete_title">¿Eliminar el compromiso?</string>
-    <string name="google_delete_first">El compromiso también se elimina de Google Calendar.</string>
-    <string name="google_delete_second">Confirma de nuevo: va a la Papelera de este dispositivo, donde puedes restaurarlo.</string>
-    <string name="google_delete_guests">Confirma de nuevo: Google avisa a los invitados. El compromiso va a la Papelera de este dispositivo.</string>
+    <string name="google_delete_first">El evento se elimina de la app y de Google Calendar. Va a la Papelera de este dispositivo.</string>
+    <string name="google_delete_guests">Google avisa a los invitados.</string>
     <string name="commitments_title">Compromisos</string>
     <string name="commitments_empty">No hay compromisos en los próximos 30 días.</string>
     <string name="planner_to_reschedule">Por reprogramar</string>

@@ -32,6 +32,7 @@ internal fun ItemChip(item: CalendarItem, onClick: (CalendarItem) -> Unit, modif
                 .clip(MaterialTheme.shapes.extraSmall)
                 .background(colors.container)
                 .clickable(role = Role.Button) { onClick(item) }
-                .padding(horizontal = 4.dp, vertical = 1.dp),
+                .calendarBar(item)
+                .padding(start = 4.dp + item.barPadding, end = 4.dp, top = 1.dp, bottom = 1.dp),
     )
 }
