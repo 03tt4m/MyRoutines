@@ -1,0 +1,2 @@
+- Impostazioni riorganizzate in sette gruppi: Account e servizi, Aspetto, Pianificazione, Notifiche e suoni, Sicurezza e privacy, Dati, Desktop e informazioni. La ricerca e le pagine di prima ci sono ancora, raccolte nel gruppo che le riguarda.
+- Planner su schermo largo: si apre sulla griglia oraria, dove puoi allungare i blocchi dal bordo e trascinare su un tratto libero per inserire qualcosa a quell'ora.

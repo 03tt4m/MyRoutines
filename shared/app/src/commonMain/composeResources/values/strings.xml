@@ -374,4 +374,18 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="settings_today_view">Vista di Oggi</string>
     <string name="today_view_timeline">Giornata a fascia oraria</string>
     <string name="today_view_blocks">A blocchi</string>
+    <string name="hub_group_account">Account e servizi</string>
+    <string name="hub_group_account_hint">Google, calendari, attività e sincronizzazione</string>
+    <string name="hub_group_appearance">Aspetto</string>
+    <string name="hub_group_appearance_hint">Tema, schermata iniziale e funzioni</string>
+    <string name="hub_group_planning">Pianificazione</string>
+    <string name="hub_group_planning_hint">Attività, Planner, etichette e modelli</string>
+    <string name="hub_group_notifications">Notifiche e suoni</string>
+    <string name="hub_group_notifications_hint">Promemoria, suoni e permessi</string>
+    <string name="hub_group_security">Sicurezza e privacy</string>
+    <string name="hub_group_security_hint">Blocco, dati condivisi e servizi</string>
+    <string name="hub_group_data">Dati</string>
+    <string name="hub_group_data_hint">Backup, cestino e diagnostica</string>
+    <string name="hub_group_desktop">Desktop e informazioni</string>
+    <string name="hub_group_desktop_hint">Finestre, scorciatoie e versione</string>
 </resources>

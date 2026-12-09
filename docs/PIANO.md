@@ -40,7 +40,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | C3 | Retroattivo: Calendario e Planner accettano orari passati; il registro manuale del Timer li accettava già | [x] (2026-12-09, Claude), nella PR di C1-C3; resta il modulo "segna fatta con data e ora" per le attività rapide |
 | C4 | Planner: trascinamento delle attività sulla griglia, ri-modifica dopo la conferma, luoghi semi-automatici (raggruppamento proposto, scelta confermata dall'utente) | [ ] |
 | C5 | Grafica fedele ai mockup, schermata per schermata nell'ordine dei mockup, tre modalità chiaro, scuro e AMOLED (gli stili si confrontano con `code.html` di ogni mockup; i conflitti con le linee guida li decide Matteo) | [ ] |
-| C6 | Impostazioni da zero: 7 gruppi (Account e servizi, Aspetto, Pianificazione, Notifiche e suoni, Sicurezza e privacy, Dati, Desktop e Info), Google Calendar e Google Tasks in un'unica sottosezione, Gmail fuori | [ ] |
+| C6 | Impostazioni da zero: 7 gruppi (Account e servizi, Aspetto, Pianificazione, Notifiche e suoni, Sicurezza e privacy, Dati, Desktop e Info), Google Calendar e Google Tasks in un'unica sottosezione, Gmail fuori | [x] (2026-12-09, Claude) per la struttura; grafica delle pagine con C5 |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
 

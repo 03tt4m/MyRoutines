@@ -850,3 +850,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Impostazioni > Calendario > Colori degli eventi: dai un nome a un colore e associa una categoria; il nome compare nel selettore dell'evento. Una nuova attività di quella categoria, con giorno e ora, ha su Google il colore associato.
 - [ ] Aggiorna da un database 0.10.0-alpha.1: gli eventi Google restano, la colonna dei colori si riempie alla prima sincronizzazione.
 
+## 76. Impostazioni a gruppi e Planner a griglia (2026-12-09)
+
+- [ ] Impostazioni su Windows: sette gruppi a sinistra, il gruppo scelto a destra con tutte le sue pagine; la ricerca trova ancora le voci e apre il gruppo giusto.
+- [ ] Impostazioni su Android: l'elenco mostra sette gruppi; il tasto indietro dal gruppo torna all'elenco.
+- [ ] Planner su Windows (finestra larga): si apre sulla griglia; allunga un blocco dal bordo; trascina su un tratto libero e scegli cosa inserire; conferma il piano e sposta un blocco.
+

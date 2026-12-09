@@ -24,7 +24,6 @@ import it.matteopinna.myroutines.app.resources.settings_advanced_show
 import it.matteopinna.myroutines.app.resources.settings_clear_search
 import it.matteopinna.myroutines.app.resources.settings_no_results
 import it.matteopinna.myroutines.app.resources.settings_search
-import it.matteopinna.myroutines.designsystem.settings.SettingsHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.designsystem.settings.SettingsSection
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -73,26 +72,23 @@ internal fun SettingsSearchResults(
     }
 }
 
-/** One card per category and the switch for the advanced items, as siblings of the hub column. */
+/** One card per group and the switch for the advanced items, as siblings of the hub column. */
 @Composable
 internal fun SettingsCategories(
-    pages: List<SettingsPage>,
     entries: List<SettingsEntry>,
     showAdvanced: Boolean,
     onShowAdvanced: (Boolean) -> Unit,
-    onOpen: (SettingsSection) -> Unit,
-    selected: SettingsSection? = null,
+    onOpen: (SettingsGroup) -> Unit,
+    selected: SettingsGroup? = null,
 ) {
-    SettingsSection.entries.forEach { section ->
-        val hasVisible = entries.any { it.section == section && (showAdvanced || !it.advanced) }
+    SettingsGroup.entries.forEach { group ->
+        val hasVisible = entries.any { it.section in group.sections && (showAdvanced || !it.advanced) }
         if (hasVisible) {
-            var header: SettingsHeader? = null
-            for (page in pages) if (page.section == section) header = page.header() ?: header
             CategoryCard(
-                title = header?.title.orEmpty(),
-                description = header?.description.orEmpty(),
-                onClick = { onOpen(section) },
-                selected = section == selected,
+                title = stringResource(group.title),
+                description = stringResource(group.hint),
+                onClick = { onOpen(group) },
+                selected = group == selected,
             )
         }
     }
