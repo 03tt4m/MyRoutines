@@ -111,6 +111,10 @@ internal fun SidebarItem(destination: Destination, selected: Boolean, compact: B
                 modifier = Modifier.weight(1f),
             )
         }
-        if (destination == Destination.NOTIFICATIONS) UnreadBadge(unreadNotifications())
+        when (destination) {
+            Destination.NOTIFICATIONS -> UnreadBadge(unreadNotifications())
+            Destination.INBOX -> UnreadBadge(inboxToSort())
+            else -> Unit
+        }
     }
 }

@@ -139,7 +139,15 @@ private fun MobileBottomBar(current: Destination, onSelect: (Destination) -> Uni
                 onClick = { onSelect(destination) },
                 icon = {
                     // Notifications live in the Menu on a phone, so the Menu carries their count.
-                    BadgedBox(badge = { if (destination == Destination.MENU) UnreadBadge(unreadNotifications()) }) {
+                    BadgedBox(
+                        badge = {
+                            when (destination) {
+                                Destination.MENU -> UnreadBadge(unreadNotifications())
+                                Destination.INBOX -> UnreadBadge(inboxToSort())
+                                else -> Unit
+                            }
+                        },
+                    ) {
                         Icon(destination.icon, contentDescription = null)
                     }
                 },
