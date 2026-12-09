@@ -183,6 +183,12 @@ UPDATE task SET
 WHERE id = :id;
 
 -- Fields changed on Google Tasks (ADR 0016). A start day after the new deadline is dropped.
+-- A change made on Google to the event of a converted commitment, taken into the task (ADR 0046).
+adoptEvent:
+UPDATE task SET title = :title, notes = :notes, planned_date = :plannedDate, planned_minute = :plannedMinute,
+    estimate_minutes = :estimateMinutes, updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
 applyExternal:
 UPDATE task SET title = :title, notes = :notes, due_date = :dueDate, original_due_date = :originalDueDate,
     due_minute = CASE WHEN :dueDate IS NULL THEN NULL ELSE due_minute END,

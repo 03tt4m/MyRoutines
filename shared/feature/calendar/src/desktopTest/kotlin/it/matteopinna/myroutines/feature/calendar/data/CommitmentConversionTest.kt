@@ -34,9 +34,19 @@ class CommitmentConversionTest {
     }
 
     @Test
-    fun guestsAndAllDayCommitmentsStayCommitments() {
-        assertNull(commitment(LocalTime(9, 0), LocalTime(10, 0), guests = 2).asTask("t", "?", ROME))
+    fun allDayCommitmentsStayCommitments() {
         assertNull(commitment(null, null).asTask("t", "?", ROME))
+    }
+
+    @Test
+    fun aCommitmentWithGuestsBecomesATaskThatRemembersTheyAgreed() {
+        val copy = commitment(LocalTime(9, 0), LocalTime(10, 0), guests = 2).asTask("t", "?", ROME)?.originCopy
+
+        assertEquals(true, copy?.guestsConfirmed)
+        assertEquals(
+            false,
+            commitment(LocalTime(9, 0), LocalTime(10, 0)).asTask("t", "?", ROME)?.originCopy?.guestsConfirmed,
+        )
     }
 
     private fun commitment(

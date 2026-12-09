@@ -405,4 +405,5 @@
     <string name="planner_view_grid">Griglia</string>
     <string name="planner_confirm_from_now">Conferma piano da ora</string>
     <string name="planner_started_hint">Giornata già iniziata: i blocchi prima delle %1$s restano invariati.</string>
+    <string name="google_convert_guests">Trasformarlo in attività lo lega all'app: se sposti l'attività, l'evento si sposta e Google manda l'aggiornamento agli invitati. Se lo cambi su Google, l'attività si aggiorna. Trasformo lo stesso?</string>
 </resources>

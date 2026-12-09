@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,10 +28,14 @@ import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.cancel
 import it.matteopinna.myroutines.feature.calendar.resources.delete
+import it.matteopinna.myroutines.feature.calendar.resources.google_convert_guests
+import it.matteopinna.myroutines.feature.calendar.resources.google_guests_title
 import it.matteopinna.myroutines.feature.calendar.resources.google_to_task
 import it.matteopinna.myroutines.feature.calendar.resources.save
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -152,9 +158,26 @@ private fun GoogleEventPage(
     ConvertButton(event) { viewModel.toTask(onClose) }
 }
 
-/** "Turn into a task", offered only where the commitment can become one (ADR 0046). */
+/** "Turn into a task", offered only where the commitment can become one (ADR 0046). With guests, asks first. */
 @Composable
 private fun ConvertButton(event: GoogleEvent?, onConvert: () -> Unit) {
     if (event?.canBecomeTask != true) return
-    OutlinedButton(onClick = onConvert) { Text(stringResource(Res.string.google_to_task)) }
+    var asking by remember { mutableStateOf(false) }
+    OutlinedButton(onClick = { if (event.guests > 0) asking = true else onConvert() }) {
+        Text(stringResource(Res.string.google_to_task))
+    }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(pluralStringResource(Res.plurals.google_guests_title, event.guests, event.guests)) },
+            text = { Text(stringResource(Res.string.google_convert_guests)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = false
+                    onConvert()
+                }) { Text(stringResource(Res.string.google_to_task)) }
+            },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(Res.string.cancel)) } },
+        )
+    }
 }

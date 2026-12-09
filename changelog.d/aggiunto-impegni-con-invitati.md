@@ -1,0 +1,1 @@
+- Impegni di Google Calendar: si possono trasformare in attività anche con invitati (con conferma), e le modifiche fatte su Google a un impegno già convertito passano nell'attività.

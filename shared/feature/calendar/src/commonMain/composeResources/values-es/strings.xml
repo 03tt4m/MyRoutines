@@ -405,4 +405,5 @@
     <string name="planner_view_grid">Cuadrícula</string>
     <string name="planner_confirm_from_now">Confirmar plan desde ahora</string>
     <string name="planner_started_hint">El día ya empezó: los bloques antes de las %1$s no cambian.</string>
+    <string name="google_convert_guests">Convertirlo en tarea lo une a la app: si mueves la tarea, el evento se mueve y Google avisa a los invitados. Si lo cambias en Google, la tarea se actualiza. ¿Convertir de todos modos?</string>
 </resources>

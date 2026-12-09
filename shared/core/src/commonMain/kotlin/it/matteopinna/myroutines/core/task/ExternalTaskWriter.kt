@@ -20,6 +20,15 @@ data class ImportedTask(
     val durationMinutes: Int? = null,
     /** The Google commitment the task replaces. */
     val originEvent: String? = null,
+    /** What the commitment looked like at conversion, so a later change made on Google can be told apart. */
+    val originCopy: OriginCopy? = null,
+)
+
+/** The link kept for a converted commitment: its calendar, a fingerprint of its content and whether guests agreed. */
+data class OriginCopy(
+    val calendarId: String,
+    val fingerprint: String,
+    val guestsConfirmed: Boolean,
 )
 
 /** What changed outside; null fields stay as they are. */
