@@ -2,11 +2,15 @@ package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.database.ledger.TaskDurationLearner
+import it.matteopinna.myroutines.database.trash.Trash
+import it.matteopinna.myroutines.database.trash.TrashItem
+import it.matteopinna.myroutines.database.trash.TrashKind
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.domain.ChecklistItem
@@ -61,6 +65,7 @@ class TaskEditorViewModel(
     placeRepository: PlaceRepository,
     private val parentCompletion: ParentCompletionSettings,
     durationLearner: TaskDurationLearner,
+    private val trash: Trash? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -168,6 +173,16 @@ class TaskEditorViewModel(
         val current = task.value
         if (state == TaskState.COMPLETED && current != null) return actions.complete(current)
         viewModelScope.launch { queue.reportFailure(repository.setState(taskId, state)) }
+    }
+
+    /** Throws away a task nobody has saved yet: gone for good, not in the Trash. */
+    fun discardNew(onDone: () -> Unit) {
+        viewModelScope.launch {
+            val removed = trash?.purge(listOf(TrashItem(TrashKind.TASK, taskId, "", 0)))
+            // Without the Trash (tests) or if it fails, the ordinary delete still removes it from sight.
+            if (removed == null || removed is Outcome.Failure) task.value?.let(actions::delete)
+            onDone()
+        }
     }
 
     fun delete(onDeleted: () -> Unit) {

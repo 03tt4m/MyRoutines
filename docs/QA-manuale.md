@@ -872,6 +872,6 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 ## 79. Editor in pagine separate (2026-12-09)
 
 - [ ] Attività, Progetti, Obiettivi, Routine, Checklist: toccando un elemento o "Nuovo", si apre una pagina a schermo intero (Windows e Android); la freccia o Esc tornano all'elenco, che occupa tutta la larghezza.
-- [ ] Attività, "Nuova attività": il modulo mostra titolo, quando e durata, note e "Aggiungi altro"; Salva la tiene, Annulla la toglie (la ritrovi nel Cestino).
+- [ ] Attività, "Nuova attività": il modulo mostra titolo, quando e durata, note e "Aggiungi altro"; Salva la tiene, Annulla la scarta del tutto, senza Cestino.
 - [ ] Progetto > Tappe e Obiettivo > Nuova tappa: la modifica è una pagina con Annulla e Salva, non una finestrella.
-- [ ] Calendario: creare o aprire un evento mostra la pagina dell'editor a schermo intero, e Indietro torna alla griglia.
+- [ ] Calendario: creare un evento mostra la pagina dell'editor con la griglia del giorno (accanto su schermo largo, sopra sul telefono) e il blocco fantasma che si aggiorna mentre cambi gli orari; Indietro torna alla griglia.

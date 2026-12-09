@@ -60,7 +60,7 @@ internal fun TaskFormPage(
         unsavedChangesGuard(dirty) {
             viewModel.discard()
             // Leaving the first form of a new task: nothing was asked for, so the empty task goes.
-            if (isNew) viewModel.delete(onClose)
+            if (isNew) viewModel.discardNew(onClose)
         }
     val asking by viewModel.seriesSave.asking.collectAsStateWithLifecycle()
     // The rule is collected so "Salva" knows whether the task repeats.
