@@ -407,4 +407,12 @@
     <string name="planner_confirm_from_now">Confirm plan from now</string>
     <string name="planner_started_hint">The day has started: blocks before %1$s stay as they are.</string>
     <string name="google_convert_guests">Turning it into a task ties it to the app: if you move the task, the event moves and Google sends the guests an update. If you change it on Google, the task follows. Turn it into a task anyway?</string>
+    <string name="google_color_title">Colour</string>
+    <string name="google_color_calendar">Calendar colour</string>
+    <string name="google_colors_title">Event colours</string>
+    <string name="google_colors_description">Name each Google Calendar colour and, if you like, give it a category: events of that category take that colour.</string>
+    <string name="google_colors_keywords">colours labels names categories google calendar event</string>
+    <string name="google_colors_name_hint">Colour name</string>
+    <string name="google_colors_category">Category</string>
+    <string name="google_colors_no_category">No category</string>
 </resources>

@@ -407,4 +407,12 @@
     <string name="planner_confirm_from_now">Conferma piano da ora</string>
     <string name="planner_started_hint">Giornata già iniziata: i blocchi prima delle %1$s restano invariati.</string>
     <string name="google_convert_guests">Trasformarlo in attività lo lega all'app: se sposti l'attività, l'evento si sposta e Google manda l'aggiornamento agli invitati. Se lo cambi su Google, l'attività si aggiorna. Trasformo lo stesso?</string>
+    <string name="google_color_title">Colore</string>
+    <string name="google_color_calendar">Colore del calendario</string>
+    <string name="google_colors_title">Colori degli eventi</string>
+    <string name="google_colors_description">Dai un nome a ogni colore di Google Calendar e, se vuoi, una categoria: gli eventi di quella categoria prendono quel colore.</string>
+    <string name="google_colors_keywords">colori etichette nomi categorie google calendario evento</string>
+    <string name="google_colors_name_hint">Nome del colore</string>
+    <string name="google_colors_category">Categoria</string>
+    <string name="google_colors_no_category">Nessuna categoria</string>
 </resources>

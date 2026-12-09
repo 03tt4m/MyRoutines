@@ -34,6 +34,8 @@ import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewV
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsPage
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.GoogleColorsSettingsPage
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.GoogleColorsSettingsViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsPage
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsViewModel
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
@@ -47,6 +49,8 @@ val calendarModule =
     module {
         single { PlannerSettingsPage() } bind SettingsPage::class
         single { ConflictConfirmationSettingsPage() } bind SettingsPage::class
+        single { GoogleColorsSettingsPage() } bind SettingsPage::class
+        viewModelOf(::GoogleColorsSettingsViewModel)
         single { SqlEventRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<EventRepository> { get<SqlEventRepository>() }
         single<GoogleEventImportRepository> { get<SqlEventRepository>() }

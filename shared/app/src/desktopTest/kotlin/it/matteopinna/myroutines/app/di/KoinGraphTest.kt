@@ -124,6 +124,7 @@ class KoinGraphTest {
             listOf(
                 SettingsSection.CALENDAR to 0,
                 SettingsSection.CALENDAR to 1,
+                SettingsSection.CALENDAR to 2,
                 SettingsSection.GOOGLE_TASKS to 0,
                 SettingsSection.TASKS to 0,
                 SettingsSection.PLANNER to 0,
