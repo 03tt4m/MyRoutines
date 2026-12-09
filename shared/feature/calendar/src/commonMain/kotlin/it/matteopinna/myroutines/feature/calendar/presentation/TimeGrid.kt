@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -70,8 +74,13 @@ internal fun TimeGrid(
         val hour = if (today in days) maxOf(0, now.hour - 1) else FIRST_VISIBLE_HOUR
         scroll.scrollTo(with(density) { (HOUR_HEIGHT * hour).roundToPx() })
     }
-    Column(modifier) {
-        Row(Modifier.fillMaxWidth()) {
+    Column(
+        modifier
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium),
+    ) {
+        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
             Box(Modifier.width(GUTTER))
             days.forEach { day ->
                 DayHeader(
