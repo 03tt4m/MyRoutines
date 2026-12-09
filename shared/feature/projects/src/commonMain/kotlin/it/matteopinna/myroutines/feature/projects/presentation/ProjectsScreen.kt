@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -84,12 +85,15 @@ fun ProjectsScreen(
         )
     }
 
+    var writing by remember { mutableStateOf(false) }
     BoxWithConstraints(modifier.fillMaxSize()) {
+        val wide = maxWidth >= LayoutWidths.wideFrom
+        val listWidth = minOf(maxWidth * 0.46f, LayoutWidths.listMax)
         val list: @Composable (Modifier) -> Unit = { listModifier ->
             ProjectList(
                 title = title,
                 state = state,
-                selectedId = null,
+                selectedId = selected.takeIf { wide },
                 onNew = {
                     inboxDraft = null
                     selected = NEW
@@ -114,11 +118,25 @@ fun ProjectsScreen(
                     selected = it
                 },
                 onOpenProject = { selected = it },
+                onEditingChange = { writing = it },
                 onOpenTask = onOpenTask,
                 links = ProjectLinks(onOpenInTasks, onOpenRoutines, onOpenChecklist, onOpenGoals, onAttachFile),
             )
         }
-        if (current == null) {
+        if (current == null) writing = false
+        if (wide) {
+            // Reading a project stays beside the list; writing one (new or edit) takes the whole page.
+            Row(Modifier.fillMaxSize()) {
+                if (!(writing || current == NEW)) list(Modifier.width(listWidth).fillMaxHeight())
+                Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
+                    if (current == null) {
+                        EmptyState(stringResource(Res.string.project_select_hint), Modifier.padding(top = 72.dp))
+                    } else {
+                        detail(current)
+                    }
+                }
+            }
+        } else if (current == null) {
             list(Modifier.fillMaxSize())
         } else {
             BackHandler { selected = null }

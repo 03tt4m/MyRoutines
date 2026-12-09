@@ -31,7 +31,47 @@ private fun SelectedTaskEditor(
         onStartTimer = selection.onStartTimer,
         isNew = id == selection.newId,
         onCreated = selection.onCreated,
+        onEditingChange = selection.onEditing,
     )
+}
+
+/** The board or timeline takes the whole width; the task opens beside it to be read, and takes the page to be edited. */
+@Composable
+internal fun FullWidthPanes(
+    list: @Composable (Modifier) -> Unit,
+    selection: SelectedTask,
+    editorWidth: Dp,
+    writing: Boolean,
+) {
+    Row(Modifier.fillMaxSize()) {
+        if (!writing) list(Modifier.weight(1f).fillMaxHeight())
+        val id = selection.id
+        if (id != null) {
+            val size = if (writing) Modifier.weight(1f) else Modifier.width(editorWidth)
+            Box(size.fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) { SelectedTaskEditor(id, selection) }
+        }
+    }
+}
+
+/** List on the left, the selected task on the right to read; editing or creating one takes the whole page. */
+@Composable
+internal fun ListAndDetailPanes(
+    list: @Composable (Modifier) -> Unit,
+    selection: SelectedTask,
+    listWidth: Dp,
+    writing: Boolean,
+) {
+    Row(Modifier.fillMaxSize()) {
+        if (!writing) list(Modifier.width(listWidth).fillMaxHeight())
+        Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
+            val id = selection.id
+            if (id == null) {
+                EmptyState(stringResource(Res.string.editor_select_hint), Modifier.padding(top = 72.dp))
+            } else {
+                SelectedTaskEditor(id, selection)
+            }
+        }
+    }
 }
 
 /** The editor is a page of its own: it replaces the list, and back returns to it. */

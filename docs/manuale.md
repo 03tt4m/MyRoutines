@@ -246,7 +246,7 @@ Campi personalizzati: sotto i filtri compaiono i campi che hanno almeno un valor
 
 Aggiungere: scrivi nel campo in alto (Cosa devi fare?) e conferma.
 
-Aprire i dettagli: tocca l'attività. Sia su Windows sia su Android i dettagli sono una pagina a schermo intero, e l'elenco torna con la freccia indietro. «Nuova attività», in alto, apre un modulo di creazione: all'inizio chiede solo titolo, quando e quanto dura, e note; «Aggiungi altro» apre priorità, luogo, progetto, etichette e il resto (Annulla scarta l'attività appena creata). Il campo «Cosa devi fare?» resta per aggiungere al volo. L'editor ha questi campi:
+Aprire i dettagli: tocca l'attività. Su Windows (finestra larga) e sui tablet i dettagli compaiono a destra dell'elenco, in sola visualizzazione; «Modifica» apre il modulo in una pagina a schermo intero. Sul telefono il dettaglio è una pagina, e l'elenco torna con la freccia indietro. «Nuova attività», in alto, apre un modulo di creazione: all'inizio chiede solo titolo, quando e quanto dura, e note; «Aggiungi altro» apre priorità, luogo, progetto, etichette e il resto (Annulla scarta l'attività appena creata). Il campo «Cosa devi fare?» resta per aggiungere al volo. L'editor ha questi campi:
 
 | Campo | Note |
 |---|---|

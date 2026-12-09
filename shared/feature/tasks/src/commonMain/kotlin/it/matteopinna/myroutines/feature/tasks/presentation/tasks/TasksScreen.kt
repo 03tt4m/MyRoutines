@@ -25,6 +25,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.tasks_new
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+private val BOARD_EDITOR_WIDTH = 480.dp
+
 private val TRAIL_SAVER = listSaver<List<String>, String>(save = { it }, restore = { it })
 
 /**
@@ -49,6 +51,7 @@ fun TasksScreen(
     val selectedId = trail.lastOrNull()
     // A task made with "Nuova attività" is opened straight in its form; Annulla there removes it again.
     var newId by rememberSaveable { mutableStateOf<String?>(null) }
+    var writing by remember { mutableStateOf(false) }
     val open: (String?) -> Unit = { trail = listOfNotNull(it) }
     // A task opened from elsewhere (Oggi) becomes the selection once.
     // A project page asked for its tasks: the list opens filtered on it, with the device's board or timeline.
@@ -82,7 +85,7 @@ fun TasksScreen(
             TaskList(
                 title = title,
                 state = state,
-                selectedId = null,
+                selectedId = selectedId.takeIf { maxWidth >= LayoutWidths.wideFrom },
                 templateMenu =
                     TemplateMenu(templates) { template ->
                         if (template.summary.repeats) {
@@ -101,6 +104,14 @@ fun TasksScreen(
                 modifier = listModifier,
             )
         }
-        SinglePane(list, SelectedTask(trail, { trail = it }, onStartTimer, newId) { newId = null })
+        val editor = SelectedTask(trail, { trail = it }, onStartTimer, newId, { newId = null }) { writing = it }
+        if (selectedId == null && writing) writing = false
+        val full = state?.layout?.let { it != TaskLayout.LIST } == true
+        val wide = maxWidth >= LayoutWidths.wideFrom
+        when {
+            wide && full -> FullWidthPanes(list, editor, minOf(maxWidth * 0.4f, BOARD_EDITOR_WIDTH), writing)
+            wide -> ListAndDetailPanes(list, editor, minOf(maxWidth * 0.46f, LayoutWidths.listMax), writing)
+            else -> SinglePane(list, editor)
+        }
     }
 }

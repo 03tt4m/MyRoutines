@@ -66,12 +66,14 @@ fun GoalsScreen(
         }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
+        val wide = maxWidth >= LayoutWidths.wideFrom
+        val listWidth = minOf(maxWidth * 0.45f, LayoutWidths.listMax)
         val current = selected
         val list: @Composable (Modifier) -> Unit = { listModifier ->
             GoalList(
                 title = title,
                 state = state,
-                selectedId = null,
+                selectedId = current.takeIf { wide },
                 onNew = {
                     inboxDraft = null
                     selected = NEW
@@ -112,7 +114,18 @@ fun GoalsScreen(
                 )
             }
         }
-        if (current == null) {
+        if (wide && (current == null || current.isReadOnly(editing))) {
+            Row(Modifier.fillMaxSize()) {
+                list(Modifier.width(listWidth).fillMaxHeight())
+                Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
+                    if (current == null) {
+                        EmptyState(stringResource(Res.string.goals_select_hint), Modifier.padding(top = 72.dp))
+                    } else {
+                        detail(current)
+                    }
+                }
+            }
+        } else if (current == null) {
             list(Modifier.fillMaxSize())
         } else {
             BackHandler {
@@ -122,6 +135,9 @@ fun GoalsScreen(
         }
     }
 }
+
+/** Reading a goal stays beside the list; a new one, or editing, is a page of its own. */
+private fun String.isReadOnly(editing: Boolean) = this != NEW && !editing
 
 @Composable
 private fun GoalList(

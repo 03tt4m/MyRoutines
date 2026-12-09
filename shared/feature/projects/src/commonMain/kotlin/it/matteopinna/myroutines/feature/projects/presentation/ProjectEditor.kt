@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +43,7 @@ internal fun ProjectEditor(
     onOpenTask: (String) -> Unit,
     links: ProjectLinks,
     prefill: InboxDraft? = null,
+    onEditingChange: (Boolean) -> Unit = {},
 ) {
     val viewModel =
         koinViewModel<ProjectEditorViewModel>(key = "project-$projectId-${prefill?.requestId.orEmpty()}") {
@@ -51,6 +53,7 @@ internal fun ProjectEditor(
     val stored by viewModel.stored.collectAsStateWithLifecycle()
     val dirty by viewModel.dirty.collectAsStateWithLifecycle()
     val mode = editorMode(projectId, viewModel.isNew, dirty, viewModel::discard, onClose)
+    LaunchedEffect(mode.editing) { onEditingChange(mode.editing) }
     var section by rememberSaveable(projectId) { mutableStateOf(ProjectSection.OVERVIEW) }
     ShowMessages(viewModel.messages)
     BypassDialog(viewModel.actions)

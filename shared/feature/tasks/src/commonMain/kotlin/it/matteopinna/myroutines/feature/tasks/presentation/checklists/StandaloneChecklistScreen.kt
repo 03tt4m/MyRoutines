@@ -75,6 +75,9 @@ fun StandaloneChecklistScreen(
     val effective = if (selected == null && pane != Pane.CREATE) Pane.NONE else pane
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wide = LayoutWidths.isWide(maxWidth)
+        // Reading a checklist stays beside the list; writing one (new or edit) is a page of its own.
+        val writing = effective == Pane.EDIT || effective == Pane.CREATE
         val spacing = AppTheme.spacing
         Column(Modifier.fillMaxSize().padding(horizontal = spacing.pageHorizontal)) {
             PageHeader(stringResource(Res.string.checklist_title)) {
@@ -84,9 +87,9 @@ fun StandaloneChecklistScreen(
                 BackHandler { show(if (effective == Pane.EDIT) Pane.DETAIL else Pane.NONE) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.sectionGap)) {
-                if (effective == Pane.NONE) {
-                    Column(Modifier.widthIn(max = LayoutWidths.contentMax)) {
-                        ChecklistList(lists, progress, null) {
+                if (effective == Pane.NONE || (wide && !writing)) {
+                    Column(Modifier.widthIn(max = if (wide) LayoutWidths.listMax else LayoutWidths.contentMax)) {
+                        ChecklistList(lists, progress, selectedId.takeIf { wide }) {
                             selectedId = it
                             show(Pane.DETAIL)
                         }
@@ -99,7 +102,7 @@ fun StandaloneChecklistScreen(
                             selected = selected,
                             progress = progress[selected?.id],
                             viewModel = viewModel,
-                            showBack = true,
+                            showBack = !wide || writing,
                             show = show,
                             onCreated = {
                                 selectedId = it
