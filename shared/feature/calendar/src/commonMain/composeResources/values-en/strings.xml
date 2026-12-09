@@ -391,4 +391,18 @@
     <string name="travel_nearby">Near %1$s</string>
     <string name="travel_nearby_task">%1$s (%2$d min)</string>
     <string name="planner_block_slot">Block time</string>
+    <string name="planner_all_day">All day</string>
+    <string name="planner_blocked_default">Kept free</string>
+    <string name="planner_blocked_row">%1$s–%2$s · Left out of the Planner. You can add things here by hand.</string>
+    <string name="planner_fixed">Fixed</string>
+    <string name="planner_free_gap">Free time (%1$s–%2$s · %3$s)</string>
+    <string name="planner_insert">Add</string>
+    <string name="planner_now">NOW %1$s</string>
+    <string name="planner_rename">Rename</string>
+    <string name="planner_suggested">Suggested</string>
+    <string name="planner_band_name">Name of the time</string>
+    <string name="planner_view_list">List</string>
+    <string name="planner_view_grid">Grid</string>
+    <string name="planner_confirm_from_now">Confirm plan from now</string>
+    <string name="planner_started_hint">The day has started: blocks before %1$s stay as they are.</string>
 </resources>

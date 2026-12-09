@@ -99,6 +99,7 @@ internal fun buildPlannerState(
         routines = routineItems,
         early = earlyFor(day, candidates),
         blocked = data.blocked,
+        blockedNames = data.blockedNames,
     )
 }
 

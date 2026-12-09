@@ -93,7 +93,15 @@ interface TaskTargets {
 interface PlannerPlacements {
     fun observeBlockedHours(day: LocalDate): Flow<List<IntRange>> = flowOf(emptyList())
 
-    suspend fun setBlockedHours(day: LocalDate, ranges: List<IntRange>, scope: BlockedScope) = Unit
+    /** The names the user gave to some of the kept-free times of [day]. */
+    fun observeBlockedNames(day: LocalDate): Flow<Map<IntRange, String>> = flowOf(emptyMap())
+
+    suspend fun setBlockedHours(
+        day: LocalDate,
+        ranges: List<IntRange>,
+        scope: BlockedScope,
+        names: Map<IntRange, String> = emptyMap(),
+    ) = Unit
 
     /** The day and time the user chose; a null day takes the task out of the schedule (ADR 0046). */
     suspend fun planAt(taskId: String, day: LocalDate?, minute: Int?): Outcome<Unit> = Outcome.Success(Unit)

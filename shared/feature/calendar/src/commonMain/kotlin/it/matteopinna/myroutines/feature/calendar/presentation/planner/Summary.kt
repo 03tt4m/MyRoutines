@@ -25,11 +25,13 @@ import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
+import it.matteopinna.myroutines.feature.calendar.presentation.timeText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_applied
 import it.matteopinna.myroutines.feature.calendar.resources.planner_apply
 import it.matteopinna.myroutines.feature.calendar.resources.planner_availability
 import it.matteopinna.myroutines.feature.calendar.resources.planner_confirm_all
+import it.matteopinna.myroutines.feature.calendar.resources.planner_confirm_from_now
 import it.matteopinna.myroutines.feature.calendar.resources.planner_essential_left
 import it.matteopinna.myroutines.feature.calendar.resources.planner_overload
 import it.matteopinna.myroutines.feature.calendar.resources.planner_past
@@ -39,6 +41,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_later
 import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_move
 import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_no_room
 import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_title
+import it.matteopinna.myroutines.feature.calendar.resources.planner_started_hint
 import it.matteopinna.myroutines.feature.calendar.resources.planner_summary
 import org.jetbrains.compose.resources.stringResource
 
@@ -119,8 +122,22 @@ internal fun Summary(
                     Text(stringResource(if (state.saved) Res.string.planner_applied else Res.string.planner_apply))
                 }
                 if (plan.blocks.any { !it.scored.candidate.forGoal }) {
-                    OutlinedButton(onClick = onConfirmAll) { Text(stringResource(Res.string.planner_confirm_all)) }
+                    val started = state.day == state.today
+                    OutlinedButton(onClick = onConfirmAll) {
+                        Text(
+                            stringResource(
+                                if (started) Res.string.planner_confirm_from_now else Res.string.planner_confirm_all,
+                            ),
+                        )
+                    }
                 }
+            }
+            if (state.day == state.today) {
+                Text(
+                    stringResource(Res.string.planner_started_hint, timeText(state.now.time)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

@@ -45,6 +45,8 @@ data class PlannerUiState(
     /** Planned later and marked as doable early, or meant for this day and moved. */
     val early: List<Candidate> = emptyList(),
     val blocked: List<IntRange> = emptyList(),
+    /** Names the user gave to some of [blocked], such as "Pausa pranzo". */
+    val blockedNames: Map<IntRange, String> = emptyMap(),
 ) {
     val canPlan: Boolean get() = day >= today
 }

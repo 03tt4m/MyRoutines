@@ -816,3 +816,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 
 - [ ] Windows: accanto a Inbox nella barra laterale compare il numero di voci da sistemare; sparisce a zero.
 - [ ] Android: lo stesso numero sull'icona Inbox della barra in basso; salvando un appunto al volo sale, convertendolo scende.
+
+## 72. Planner a elenco, fasce con nome, Conferma piano da ora (2026-12-09)
+
+- [ ] Planner: il giorno si vede a elenco in ordine di orario (tutto il giorno, eventi, attività proposte, fasce bloccate, "ADESSO hh:mm" oggi); "Griglia" riporta la griglia oraria con il trascinamento.
+- [ ] Tra due cose c'è "Tempo libero (hh:mm–hh:mm · durata)" con "Inserisci" (sceglie cosa metterci) e "Blocca fascia" (la tiene libera solo per quel giorno).
+- [ ] Blocca fascia dalla griglia o dall'elenco: dopo l'ora di fine chiede un nome facoltativo (es. "Pausa pranzo"); la fascia compare con quel nome e "Rinomina" lo cambia.
+- [ ] Le fasce già salvate prima (senza nome) compaiono come "Tempo bloccato" e restano in Impostazioni del giorno > Orari senza proposte.
+- [ ] Oggi: il pulsante è "Conferma piano da ora" e sotto c'è "Giornata già iniziata: i blocchi prima delle hh:mm restano invariati."; domani o dopo resta "Conferma tutto".

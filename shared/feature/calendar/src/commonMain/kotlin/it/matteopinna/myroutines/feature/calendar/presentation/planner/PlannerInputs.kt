@@ -50,6 +50,7 @@ internal data class PlannerDayData(
     val routines: List<RoutinePlanCandidate>,
     val routineVariants: Map<String, RoutineVariant>,
     val blocked: List<IntRange> = emptyList(),
+    val blockedNames: Map<IntRange, String> = emptyMap(),
     /** Tasks the stored proposal of another day, today or later, already holds. */
     val placedElsewhere: Set<String> = emptySet(),
 )
@@ -134,7 +135,14 @@ internal class PlannerInputs(
                             it.origin == EventOrigin.PLANNER && it.startDate != selected && it.startDate >= today
                         }.mapNotNullTo(mutableSetOf()) { it.taskId }
                 }
-            val limits = combine(source.observeBlockedHours(selected), elsewhere, ::Pair)
+            val limits =
+                combine(source.observeBlockedHours(selected), source.observeBlockedNames(selected), elsewhere) {
+                    hours,
+                    names,
+                    placed,
+                    ->
+                    Triple(hours, names, placed)
+                }
             val base =
                 combine(
                     events.observeBetween(selected, selected),
@@ -153,8 +161,8 @@ internal class PlannerInputs(
                         routineVariants = daySetup.routineVariants,
                     )
                 }
-            combine(base, limits) { data, (blocked, placed) ->
-                data.copy(blocked = blocked, placedElsewhere = placed)
+            combine(base, limits) { data, (blocked, names, placed) ->
+                data.copy(blocked = blocked, blockedNames = names, placedElsewhere = placed)
             }
         }
 

@@ -35,8 +35,20 @@ internal class SqlPlannerPlacements(
             settings.observe(blockedKey(EVERY_DAY)),
         ) { own, weekday, every -> BlockedHours.decode(own ?: weekday ?: every) }
 
-    override suspend fun setBlockedHours(day: LocalDate, ranges: List<IntRange>, scope: BlockedScope) {
-        val value = BlockedHours.encode(ranges)
+    override fun observeBlockedNames(day: LocalDate): Flow<Map<IntRange, String>> =
+        combine(
+            settings.observe(blockedKey(day.toString())),
+            settings.observe(blockedKey(day.dayOfWeek.name)),
+            settings.observe(blockedKey(EVERY_DAY)),
+        ) { own, weekday, every -> BlockedHours.decodeNames(own ?: weekday ?: every) }
+
+    override suspend fun setBlockedHours(
+        day: LocalDate,
+        ranges: List<IntRange>,
+        scope: BlockedScope,
+        names: Map<IntRange, String>,
+    ) {
+        val value = BlockedHours.encode(ranges, names)
         val keys =
             when (scope) {
                 BlockedScope.THIS_DAY -> listOf(day.toString())
