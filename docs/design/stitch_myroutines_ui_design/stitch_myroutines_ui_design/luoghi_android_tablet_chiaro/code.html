@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="it"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luoghi — MyRoutines (Android Tablet Chiaro)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'label-blue': '#3B82F6',
+        'label-emerald': '#10B981',
+        'label-amber': '#F59E0B',
+        'label-coral': '#EF4444',
+        'label-pink': '#EC4899',
+        'label-cyan': '#06B6D4',
+        'label-teal': '#14B8A6',
+        'label-slate': '#64748B',
+        'light-primary': '#006C49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D2F7E5',
+        'light-on-primary-container': '#003824',
+        'light-background': '#F3F5F8',
+        'light-on-background': '#121417',
+        'light-surface': '#F3F5F8',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F8F9FB',
+        'light-surface-container-high': '#EDEFF3',
+        'light-surface-container-highest': '#E6E9EE',
+        'light-on-surface': '#121417',
+        'light-on-surface-variant': '#4A5260',
+        'light-outline': '#7A828E',
+        'light-outline-variant': '#D5D9DF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-positive': '#127A55',
+        'light-negative': '#B4441B',
+        'light-info': '#4F6B8F',
+        'light-warning': '#8A5E00',
+        'dark-primary': '#7BE0B0',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#16382B',
+        'dark-on-primary-container': '#7BE0B0',
+        'dark-background': '#000000',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#000000',
+        'dark-surface-container-low': '#171B22',
+        'dark-surface-container': '#1C222B',
+        'dark-surface-container-high': '#222832',
+        'dark-surface-container-highest': '#252C36',
+        'dark-on-surface': '#E8EAED',
+        'dark-on-surface-variant': '#9AA3AE',
+        'dark-outline': '#707B88',
+        'dark-outline-variant': '#2A313C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-positive': '#7BE0B0',
+        'dark-negative': '#FFAA6B',
+        'dark-info': '#9AB0CC',
+        'dark-warning': '#FFD36B',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-xl pt-gutter-xl pb-44 flex flex-col gap-section">
+      <!-- Intestazione -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" aria-label="Indietro" class="w-9 h-9 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+          </button>
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface">Luoghi</h1>
+        </div>
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Nuovo</span>
+        </button>
+      </header>
+
+      <!-- Luoghi salvati -->
+      <section aria-label="Luoghi salvati" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Luoghi salvati</h2>
+        <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-xl text-light-primary dark:text-dark-primary shrink-0 mt-0.5" aria-hidden="true">home</span>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Casa</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Via Verdi 14, Pisa</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Modifica Casa" class="w-9 h-9 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">edit</span>
+            </button>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-xl text-light-primary dark:text-dark-primary shrink-0 mt-0.5" aria-hidden="true">location_on</span>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Università — Polo Fibonacci</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Largo Bruno Pontecorvo 3, Pisa</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Modifica Università" class="w-9 h-9 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">edit</span>
+            </button>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-xl text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">location_on</span>
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Palestra</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Nessun indirizzo</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Modifica Palestra" class="w-9 h-9 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">edit</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Spostamenti -->
+      <section aria-label="Spostamenti" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Spostamenti</h2>
+          <button type="button" class="text-light-primary dark:text-dark-primary inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Aggiungi tratta</span>
+          </button>
+        </div>
+
+        <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-xl text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">directions_bike</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">Casa → Università — Polo Fibonacci</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface tabular-nums shrink-0">25 min</span>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-xl text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">directions_walk</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">Università — Polo Fibonacci → Palestra</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface tabular-nums shrink-0">15 min</span>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-xl text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">directions_walk</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">Palestra → Casa</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface tabular-nums shrink-0">12 min</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pulsanti flottanti impilati (Android) -->
+    <div class="fixed right-gutter-xl bottom-24 z-30 flex flex-col items-end gap-gutter-md">
+      <button type="button" aria-label="Cerca" class="w-11 h-11 rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface flex items-center justify-center">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
+      </button>
+      <button type="button" aria-label="Annota" class="w-14 h-14 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-2xl" aria-hidden="true">add</span>
+      </button>
+    </div>
+
+    <!-- Barra di navigazione inferiore (Android) -->
+    <nav aria-label="Navigazione principale" class="fixed bottom-0 inset-x-0 z-40 h-20 bg-light-surface-container dark:bg-dark-surface-container border-t border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-3xl mx-auto h-full grid grid-cols-5 items-center">
+        <a href="#oggi" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="px-4 py-1 inline-flex items-center justify-center"><span class="material-symbols-outlined text-xl" aria-hidden="true">home</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Oggi</span>
+        </a>
+        <a href="#inbox" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="px-4 py-1 inline-flex items-center justify-center"><span class="material-symbols-outlined text-xl" aria-hidden="true">mail</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inbox</span>
+        </a>
+        <a href="#attivita" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="px-4 py-1 inline-flex items-center justify-center"><span class="material-symbols-outlined text-xl" aria-hidden="true">check_circle</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Attività</span>
+        </a>
+        <a href="#timer" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="px-4 py-1 inline-flex items-center justify-center"><span class="material-symbols-outlined text-xl" aria-hidden="true">play_arrow</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Timer</span>
+        </a>
+        <a href="#menu" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="px-4 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center"><span class="material-symbols-outlined text-xl" aria-hidden="true">menu</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Menu</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+
+</body></html>

@@ -7,9 +7,7 @@ import kotlin.test.assertTrue
 
 class ContrastTest {
     private val variants =
-        PlatformStyle.entries.flatMap { style ->
-            listOf(false, true).map { dark -> Triple(style, dark, "$style dark=$dark") }
-        }
+        listOf(false, true).map { dark -> Pair(dark, "dark=$dark") }
 
     @Test
     fun ratioOfBlackOnWhiteIs21() {
@@ -19,8 +17,8 @@ class ContrastTest {
 
     @Test
     fun bodyTextReachesAaOnEverySurface() {
-        for ((style, dark, name) in variants) {
-            val scheme = colorSchemeOf(style, dark, amoled = false, accent = defaultAccent(style))
+        for ((dark, name) in variants) {
+            val scheme = colorSchemeOf(dark, amoled = false, accent = defaultAccent())
             val surfaces =
                 listOf(
                     scheme.background,
@@ -40,17 +38,15 @@ class ContrastTest {
 
     @Test
     fun amoledKeepsTextReadable() {
-        for (style in PlatformStyle.entries) {
-            val scheme = colorSchemeOf(style, dark = true, amoled = true, accent = defaultAccent(style))
-            assertTrue(contrastRatio(scheme.onSurface, scheme.background) >= CONTRAST_AA_TEXT)
-            assertTrue(contrastRatio(scheme.onSurfaceVariant, scheme.background) >= CONTRAST_AA_TEXT)
-        }
+        val scheme = colorSchemeOf(dark = true, amoled = true, accent = defaultAccent())
+        assertTrue(contrastRatio(scheme.onSurface, scheme.background) >= CONTRAST_AA_TEXT)
+        assertTrue(contrastRatio(scheme.onSurfaceVariant, scheme.background) >= CONTRAST_AA_TEXT)
     }
 
     @Test
     fun accentAndButtonLabelsAreReadable() {
-        for ((style, dark, name) in variants) {
-            val scheme = colorSchemeOf(style, dark, amoled = false, accent = defaultAccent(style))
+        for ((dark, name) in variants) {
+            val scheme = colorSchemeOf(dark, amoled = false, accent = defaultAccent())
             assertTrue(contrastRatio(scheme.onPrimary, scheme.primary) >= CONTRAST_AA_TEXT, "onPrimary $name")
             assertTrue(contrastRatio(scheme.primary, scheme.surfaceContainerLow) >= CONTRAST_AA_LARGE, "primary $name")
             assertTrue(
@@ -62,9 +58,9 @@ class ContrastTest {
 
     @Test
     fun everyAccentTheUserCanPickKeepsButtonsReadable() {
-        for ((style, dark, name) in variants) {
-            for (accent in Accent.choices(style)) {
-                val scheme = colorSchemeOf(style, dark, amoled = false, accent = accent.color)
+        for ((dark, name) in variants) {
+            for (accent in Accent.choices) {
+                val scheme = colorSchemeOf(dark, amoled = false, accent = accent.color)
                 val label = "$name ${accent.name}"
                 assertTrue(contrastRatio(scheme.onPrimary, scheme.primary) >= CONTRAST_AA_TEXT, "onPrimary $label")
                 assertTrue(
@@ -81,9 +77,9 @@ class ContrastTest {
 
     @Test
     fun semanticColorsAreReadableOnCards() {
-        for ((style, dark, name) in variants) {
-            val scheme = colorSchemeOf(style, dark, amoled = false, accent = defaultAccent(style))
-            val semantic = SemanticColors.of(style, dark)
+        for ((dark, name) in variants) {
+            val scheme = colorSchemeOf(dark, amoled = false, accent = defaultAccent())
+            val semantic = SemanticColors.of(dark)
             listOf(semantic.positive, semantic.negative, semantic.neutral, semantic.warning).forEachIndexed {
                 i,
                 color,
@@ -98,8 +94,8 @@ class ContrastTest {
 
     @Test
     fun fieldBordersAreVisible() {
-        for ((style, dark, name) in variants) {
-            val scheme = colorSchemeOf(style, dark, amoled = false, accent = defaultAccent(style))
+        for ((dark, name) in variants) {
+            val scheme = colorSchemeOf(dark, amoled = false, accent = defaultAccent())
             assertTrue(contrastRatio(scheme.outline, scheme.surfaceContainerLow) >= CONTRAST_AA_LARGE, "outline $name")
         }
     }

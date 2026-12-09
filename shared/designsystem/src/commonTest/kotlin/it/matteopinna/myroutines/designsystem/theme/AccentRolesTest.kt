@@ -12,7 +12,6 @@ class AccentRolesTest {
         val roles =
             accentRoles(
                 Accent.MINT.color,
-                PlatformStyle.DESKTOP,
                 dark = true,
                 neutrals = Palette.desktopDark,
             )
@@ -24,7 +23,6 @@ class AccentRolesTest {
         val roles =
             accentRoles(
                 Accent.MINT.color,
-                PlatformStyle.DESKTOP,
                 dark = false,
                 neutrals = Palette.desktopLight,
             )
@@ -32,18 +30,10 @@ class AccentRolesTest {
     }
 
     @Test
-    fun mobileDarkPrimaryIsLighterThanAccent() {
-        val roles =
-            accentRoles(Accent.BLUE.color, PlatformStyle.MOBILE, dark = true, neutrals = Palette.mobileDark)
-        assertTrue(roles.primary.luminance() > Accent.BLUE.color.luminance())
-    }
-
-    @Test
     fun amoledBlackensOnlyTheBackground() {
-        val scheme =
-            colorSchemeOf(PlatformStyle.MOBILE, dark = true, amoled = true, accent = Accent.BLUE.color)
+        val scheme = colorSchemeOf(dark = true, amoled = true, accent = Accent.MINT.color)
         assertEquals(Color.Black, scheme.background)
-        assertEquals(Palette.mobileDark.surfaceLow, scheme.surfaceContainerLow)
+        assertEquals(Palette.desktopDark.surfaceLow, scheme.surfaceContainerLow)
     }
 
     @Test

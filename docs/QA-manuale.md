@@ -10,164 +10,164 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 
 ## 0. Prerequisiti
 
-- [ ] A: installa l'APK **firmato di release** (accesso Google e Calendar non funzionano con APK debug/CI: firma diversa).
-- [ ] W: installa MSI (o zip portatile). SmartScreen: Maggiori informazioni, Esegui comunque.
-- [ ] Firebase: progetto Spark pronto (`docs/setup-account.md` §2).
-- [ ] Realtime DB (§2.5): regole di `firebase/database.rules.json` pubblicate e URL in `MYROUTINES_FIREBASE_DATABASE_URL` **prima** di compilare la build usata per le prove RTDB.
-- [ ] Google Calendar: API abilitata nel progetto; consenso OAuth "In production" (§3.3), altrimenti il permesso scade dopo 7 giorni. Un account di prova con 2 calendari modificabili e uno di sola lettura.
-- [ ] Due dispositivi con lo stesso account Google (telefono + PC).
-- [ ] A: permesso notifiche concesso; allarmi esatti consentiti.
-- [ ] Prima di iniziare: Impostazioni > Backup > Salva un backup su file.
+- [x] A: installa l'APK **firmato di release** (accesso Google e Calendar non funzionano con APK debug/CI: firma diversa).
+- [x] W: installa MSI (o zip portatile). SmartScreen: Maggiori informazioni, Esegui comunque.
+- [x] Firebase: progetto Spark pronto (`docs/setup-account.md` §2).
+- [x] Realtime DB (§2.5): regole di `firebase/database.rules.json` pubblicate e URL in `MYROUTINES_FIREBASE_DATABASE_URL` **prima** di compilare la build usata per le prove RTDB.
+- [x] Google Calendar: API abilitata nel progetto; consenso OAuth "In production" (§3.3), altrimenti il permesso scade dopo 7 giorni. Un account di prova con 2 calendari modificabili e uno di sola lettura.
+- [x] Due dispositivi con lo stesso account Google (telefono + PC).
+- [x] A: permesso notifiche concesso; allarmi esatti consentiti.
+- [x] Prima di iniziare: Impostazioni > Backup > Salva un backup su file.
 
 ## 1. Installazione e primo avvio (manuale §1)
 
-- [ ] A: installa sopra una versione precedente → i dati restano.
-- [ ] W: MSI sopra versione precedente → i dati restano.
-- [ ] Avvio senza account e senza rete: l'app funziona subito.
+- [x] A: installa sopra una versione precedente → i dati restano.
+- [x] W: MSI sopra versione precedente → i dati restano.
+- [x] Avvio senza account e senza rete: l'app funziona subito.
 
 ## 2. Navigazione (§2)
 
-- [ ] A: barra in basso con 5 voci; Menu evidenziato nelle sezioni fuori barra; indietro torna alla sezione precedente.
-- [ ] A: pulsanti Cerca e Annota visibili, spariscono in Focus.
-- [ ] W: barra laterale; sotto 1200 px solo icone; Esc indietro; Ctrl+1..9.
-- [ ] Azione di gruppo distruttiva → avviso con Annulla (W anche Ctrl+Z).
-- [ ] R3 (#180-#184): la shell non cambia: stesse sezioni, scorciatoie da tastiera e globali, palette, apertura da notifica e Focus come prima (A e W).
+- [x] A: barra in basso con 5 voci; Menu evidenziato nelle sezioni fuori barra; indietro torna alla sezione precedente.
+- [x] A: pulsanti Cerca e Annota visibili, spariscono in Focus.
+- [x] W: barra laterale; sotto 1200 px solo icone; Esc indietro; Ctrl+1..9.
+- [x] Azione di gruppo distruttiva → avviso con Annulla (W anche Ctrl+Z).
+- [x] R3 (#180-#184): la shell non cambia: stesse sezioni, scorciatoie da tastiera e globali, palette, apertura da notifica e Focus come prima (A e W).
 
 ## 3. Principale
 
 ### 3.1 Oggi
-- [ ] Blocchi Inbox, Eventi, Routine, Obiettivi, Attività; Impostazioni > Home > Sezioni di Oggi: spegni e riordina → Oggi si aggiorna.
+- [x] Blocchi Inbox, Eventi, Routine, Obiettivi, Attività; Impostazioni > Home > Sezioni di Oggi: spegni e riordina → Oggi si aggiorna.
 - [ ] Step 13: con attività in ritardo e "Proponi di spostarle", riquadro con Sposta a oggi / A domani / Non ora.
 - [ ] Step 13: "Spostale da sole": alla prima apertura del giorno le scadenze flessibili passano a oggi, le rigide solo proposte.
-- [ ] Step 22: eventi Google visibili nel blocco Eventi.
+- [x] Step 22: eventi Google visibili nel blocco Eventi.
 
 ### 3.2 Inbox
-- [ ] Annota → voce in Inbox; Trasforma in > Attività; Elimina + Annulla.
-- [ ] B6, per Progetto, Evento, Routine e Obiettivo: il modulo si apre con titolo e note; Salva toglie la voce dall'Inbox; Annulla nell'avviso elimina l'elemento e riporta all'Inbox con la voce.
-- [ ] B6, per gli stessi quattro tipi: chiudere senza salvare, premere Indietro e cambiare sezione lasciano la voce nell'Inbox; un nuovo elemento creato dopo parte vuoto.
-- [ ] B6: ruotare il telefono con il modulo aperto da una voce non perde il testo; la voce si converte al salvataggio.
-- [ ] B6: "domani alle 15 dentista" propone un evento e il modulo ha giorno e ora; "toner domani" crea un'attività pianificata domani; il nome di un progetto aperto la collega al progetto.
+- [x] Annota → voce in Inbox; Trasforma in > Attività; Elimina + Annulla.
+- [x] B6, per Progetto, Evento, Routine e Obiettivo: il modulo si apre con titolo e note; Salva toglie la voce dall'Inbox; Annulla nell'avviso elimina l'elemento e riporta all'Inbox con la voce.
+- [x] B6, per gli stessi quattro tipi: chiudere senza salvare, premere Indietro e cambiare sezione lasciano la voce nell'Inbox; un nuovo elemento creato dopo parte vuoto.
+- [x] B6: ruotare il telefono con il modulo aperto da una voce non perde il testo; la voce si converte al salvataggio.
+- [x] B6: "domani alle 15 dentista" propone un evento e il modulo ha giorno e ora; "toner domani" crea un'attività pianificata domani; il nome di un progetto aperto la collega al progetto.
 
 ## 4. Pianificazione
 
 ### 4.1 Planner
-- [ ] Piano e Priorità; Perché spiega il punteggio.
+- [x] Piano e Priorità; Perché spiega il punteggio.
 - [ ] Proponi il piano ogni mattina: acceso in Impostazioni > Planner, resta dopo il riavvio; con attività da pianificare compare il riquadro oggi; Applica mette i blocchi, Non ora lo chiude; non torna lo stesso giorno e torna il giorno dopo; spento non compare mai (A e W).
 - [ ] Step 9c: obiettivo A rischio collegato a progetto/tag → attività collegate salgono; Perché mostra "Aiuta un obiettivo a rischio (titolo)".
 - [ ] Step 9d: obiettivo di tempo A rischio senza attività aperte → blocco proposto; Metti nel calendario; nella scheda Segna come fatto → progresso sale; secondo tocco non conta di nuovo; il blocco arriva sull'altro dispositivo con il legame.
 - [ ] Step 13b: attività in ritardo fuori dal piano → proposta di giorno; Sposta così sposta; Non ora la nasconde fino a domani.
-- [ ] Step 19: trascina blocchi nel Planner (A tocco, W mouse).
-- [ ] Step 22: eventi Google occupano tempo; "libero" e calendari fuori dal Planner non lo tolgono.
-- [ ] Come stai e dove sei: energia e posti cambiano il punteggio solo delle attività con contesto o energia, il Perché mostra Si fa dove sei / Si fa altrove / Adatta alla tua energia / Chiede più energia; un secondo tocco toglie l'energia; il menu Dove sei resta aperto mentre spunti; cambiando giorno le scelte sono di quel giorno; su telefono stretto la riga va a capo senza tagli.
-- [ ] Step 7b varianti routine nel Planner: con una routine in programma (con passi in Breve, Standard e Completa) e giornata in sovraccarico o con Poca energia / profilo Recupero, il Planner propone Breve indicando il motivo e il tempo risparmiato; toccando Usa Breve la durata nella timeline si riduce, il tempo libero cresce e le attività escluse entrano nel piano, senza modificare il modello della routine; con Molta energia o profilo Studio/Allenamento coerente senza sovraccarico propone Completa; nel Planner di oggi Avvia / Riprendi apre l'esecuzione nella variante scelta.
-- [ ] R3 (#180-#184): Planner come prima: proposta, applica, proposta del mattino, ripianificazione, varianti delle routine.
+- [x] Step 19: trascina blocchi nel Planner (A tocco, W mouse).
+- [x] Step 22: eventi Google occupano tempo; "libero" e calendari fuori dal Planner non lo tolgono.
+- [x] Come stai e dove sei: energia e posti cambiano il punteggio solo delle attività con contesto o energia, il Perché mostra Si fa dove sei / Si fa altrove / Adatta alla tua energia / Chiede più energia; un secondo tocco toglie l'energia; il menu Dove sei resta aperto mentre spunti; cambiando giorno le scelte sono di quel giorno; su telefono stretto la riga va a capo senza tagli.
+- [x] Step 7b varianti routine nel Planner: con una routine in programma (con passi in Breve, Standard e Completa) e giornata in sovraccarico o con Poca energia / profilo Recupero, il Planner propone Breve indicando il motivo e il tempo risparmiato; toccando Usa Breve la durata nella timeline si riduce, il tempo libero cresce e le attività escluse entrano nel piano, senza modificare il modello della routine; con Molta energia o profilo Studio/Allenamento coerente senza sovraccarico propone Completa; nel Planner di oggi Avvia / Riprendi apre l'esecuzione nella variante scelta.
+- [x] R3 (#180-#184): Planner come prima: proposta, applica, proposta del mattino, ripianificazione, varianti delle routine.
 
 ### 4.2 Settimana
-- [ ] Eventi Google presenti; pianificazione della settimana funziona.
+- [x] Eventi Google presenti; pianificazione della settimana funziona.
 
 ### 4.3 Revisione
-- [ ] Numeri coerenti con la giornata; Sposta tutte a domani; voto e nota; Chiudi / Salta.
+- [x] Numeri coerenti con la giornata; Sposta tutte a domani; voto e nota; Chiudi / Salta.
 
 ### 4.4 Attività
-- [ ] B5 editor (A e W): Stima Fissa e Intervallo, passaggio tra le due, massima sotto la minima (avviso, non salva); in Avanzate Inizio, Giorno preferito, Opportunistica, Difficoltà (secondo tocco toglie); inizio dopo la scadenza (avviso, non salva); chiudi e riapri, i valori restano; su Windows passando da un'attività all'altra la sezione non resta con lo stato della precedente.
-- [ ] B5 filtri: chip Opportunistiche, Non ancora iniziate, Difficoltà N solo dei valori presenti; combinati con vista e progetto; salvati in una vista e ripristinati; su telefono stretto la riga va a capo.
-- [ ] B5 Planner e Settimana: attività con inizio domani assente oggi e presente domani; giorno preferito nel Perché; opportunistica dopo le facoltative; durata da intervallo.
-- [ ] B5 aggiornamento e sync: aggiorna un database esistente (le attività restano); aggiorna tutti i dispositivi, poi imposta i campi e verifica che arrivino sull'altro.
-- [ ] Durata abituale: registra due sessioni completate sulla stessa attività; nell'editor compare Di solito ci metti N min, Usa compila la stima e la riga sparisce; con una sola sessione non compare.
-- [ ] Step 13: ripetizione: completa → nuova occorrenza; annulla; Salta questa volta; Non ripetere più.
-- [ ] Step 13: completare un'attività bloccata chiede conferma (motivo facoltativo).
-- [ ] Contesto ed energia: nell'editor imposta Dove si fa ed Energia che serve, chiudi e riapri (restano); nella lista compaiono i chip solo dei valori usati, filtrano da soli e insieme a vista e progetto/tag; la riga mostra posto ed energia; un'attività che si ripete passa i valori alla volta successiva; dopo la sync l'altro dispositivo li vede.
-- [ ] Step 5b panoramica progetto: apri un progetto con inizio, scadenza, attività con stima e un po' di tempo registrato dal timer; la panoramica mostra conteggi, tempo (totale e 7 giorni), stima rimasta, prossime scadenze e Da cui partire; un'attività scaduta o una scadenza passata portano a A rischio o In ritardo con il motivo; completando tutto diventa Tutto fatto; le chiuse stanno sotto Chiuse; toccando una riga si apre l'attività.
-- [ ] Step 2b viste: Pronte nasconde In attesa, Delegata, Bloccata, Sospesa, completate e attività con dipendenza obbligatoria aperta; In attesa mostra In attesa e Delegata; Bloccate mostra Bloccata e dipendenze obbligatorie aperte; finita la dipendenza l'attività passa a Pronte; vista vuota → messaggio; combinata con filtro progetto/tag; quattro segmenti leggibili su telefono stretto.
-- [ ] Step 2d raggruppa e bacheca: Raggruppa per Priorità, Progetto, Durata e Stato dà i gruppi attesi (solo quelli pieni, Chiuse in fondo); Bacheca mostra le colonne da scorrere di lato su telefono e su Windows; Sposta in cambia priorità, progetto o stato con Annulla; in Chiuse completa (con conferma se c'è una dipendenza aperta, nuova volta se si ripete); da Chiuse riapre; con Data e Durata niente Sposta in; su Windows largo l'editor si apre a destra della bacheca; chiusa e riaperta l'app le scelte restano; selezione multipla funziona anche in bacheca.
-- [ ] Step 2e Timeline: barre dal giorno pianificato alla scadenza nei gruppi di Raggruppa per; oggi evidenziato, scadenze passate in rosso, frecce sulle barre che continuano fuori; frecce in alto e Oggi spostano i giorni; conteggio prima, dopo, senza data; tocco apre l'editor (a destra su Windows largo); sette giorni leggibili su telefono stretto, fino a quattordici su Windows; niente Seleziona in Timeline.
-- [ ] Step 2f trascinamento: in Bacheca (Priorità, Progetto, Stato) pressione lunga su una scheda e rilascio su un'altra colonna la sposta con Annulla, la colonna di arrivo si evidenzia, ai bordi la bacheca scorre; in Chiuse completa; con Data e Durata non trascina; con selezione attiva non trascina; in Timeline il trascinamento laterale di una barra sposta pianificata e scadenza insieme con Annulla, le scadenze rigide e le chiuse non si muovono; con Priorità, Progetto o Stato tieni premuta una barra e rilasciala su un'altra corsia visibile, usando l'intestazione o una barra come destinazione; verifica l'evidenziazione e l'Annulla; con Data, Durata o Campo personalizzato non cambia corsia; prova con dito su Android e mouse su Windows.
-- [ ] Step 2e viste salvate: Salva vista con un nome, il chip rimette vista, filtri, posto, energia, raggruppamento e disposizione; chip evidenziato quando la vista è quella attuale; crocetta elimina con Annulla che la rimette al suo posto; stesso nome aggiorna; dopo la sync l'altro dispositivo vede le viste; progetto eliminato → la vista mostra tutto.
-- [ ] Step 13b: "Il secondo giovedì" e "L'ultimo venerdì" scelti in base alla data nell'editor; mese senza quinto giovedì → ultimo.
-- [ ] Step 13b: serie contata dal completamento con Crea in anticipo: le occorrenze entrano nella finestra scelta e la finestra avanza ogni giorno; chiudendo in anticipo o in ritardo, le future non modificate si riallineano, quelle ritoccate restano senza date duplicate; dopo la sync, controlla il risultato su un secondo dispositivo.
-- [ ] Step 19 A: tieni premuto → selezione multipla; azioni di gruppo con conteggio e Annulla; swipe (completa/riapri, elimina).
-- [ ] Step 19 W: Ctrl+A, Canc, Esc, Ctrl+Z.
-- [ ] R3 (#180-#184): lista, viste salvate, selezione e azioni di gruppo; scheda di un'attività (checklist, sotto-attività, tag, ripetizione, dipendenze); dialogo Ripetizione (tutte le frequenze, fine, altre opzioni).
+- [x] B5 editor (A e W): Stima Fissa e Intervallo, passaggio tra le due, massima sotto la minima (avviso, non salva); in Avanzate Inizio, Giorno preferito, Opportunistica, Difficoltà (secondo tocco toglie); inizio dopo la scadenza (avviso, non salva); chiudi e riapri, i valori restano; su Windows passando da un'attività all'altra la sezione non resta con lo stato della precedente.
+- [x] B5 filtri: chip Opportunistiche, Non ancora iniziate, Difficoltà N solo dei valori presenti; combinati con vista e progetto; salvati in una vista e ripristinati; su telefono stretto la riga va a capo.
+- [x] B5 Planner e Settimana: attività con inizio domani assente oggi e presente domani; giorno preferito nel Perché; opportunistica dopo le facoltative; durata da intervallo.
+- [x] B5 aggiornamento e sync: aggiorna un database esistente (le attività restano); aggiorna tutti i dispositivi, poi imposta i campi e verifica che arrivino sull'altro.
+- [x] Durata abituale: registra due sessioni completate sulla stessa attività; nell'editor compare Di solito ci metti N min, Usa compila la stima e la riga sparisce; con una sola sessione non compare.
+- [x] Step 13: ripetizione: completa → nuova occorrenza; annulla; Salta questa volta; Non ripetere più.
+- [x] Step 13: completare un'attività bloccata chiede conferma (motivo facoltativo).
+- [x] Contesto ed energia: nell'editor imposta Dove si fa ed Energia che serve, chiudi e riapri (restano); nella lista compaiono i chip solo dei valori usati, filtrano da soli e insieme a vista e progetto/tag; la riga mostra posto ed energia; un'attività che si ripete passa i valori alla volta successiva; dopo la sync l'altro dispositivo li vede.
+- [x] Step 5b panoramica progetto: apri un progetto con inizio, scadenza, attività con stima e un po' di tempo registrato dal timer; la panoramica mostra conteggi, tempo (totale e 7 giorni), stima rimasta, prossime scadenze e Da cui partire; un'attività scaduta o una scadenza passata portano a A rischio o In ritardo con il motivo; completando tutto diventa Tutto fatto; le chiuse stanno sotto Chiuse; toccando una riga si apre l'attività.
+- [x] Step 2b viste: Pronte nasconde In attesa, Delegata, Bloccata, Sospesa, completate e attività con dipendenza obbligatoria aperta; In attesa mostra In attesa e Delegata; Bloccate mostra Bloccata e dipendenze obbligatorie aperte; finita la dipendenza l'attività passa a Pronte; vista vuota → messaggio; combinata con filtro progetto/tag; quattro segmenti leggibili su telefono stretto.
+- [x] Step 2d raggruppa e bacheca: Raggruppa per Priorità, Progetto, Durata e Stato dà i gruppi attesi (solo quelli pieni, Chiuse in fondo); Bacheca mostra le colonne da scorrere di lato su telefono e su Windows; Sposta in cambia priorità, progetto o stato con Annulla; in Chiuse completa (con conferma se c'è una dipendenza aperta, nuova volta se si ripete); da Chiuse riapre; con Data e Durata niente Sposta in; su Windows largo l'editor si apre a destra della bacheca; chiusa e riaperta l'app le scelte restano; selezione multipla funziona anche in bacheca.
+- [x] Step 2e Timeline: barre dal giorno pianificato alla scadenza nei gruppi di Raggruppa per; oggi evidenziato, scadenze passate in rosso, frecce sulle barre che continuano fuori; frecce in alto e Oggi spostano i giorni; conteggio prima, dopo, senza data; tocco apre l'editor (a destra su Windows largo); sette giorni leggibili su telefono stretto, fino a quattordici su Windows; niente Seleziona in Timeline.
+- [x] Step 2f trascinamento: in Bacheca (Priorità, Progetto, Stato) pressione lunga su una scheda e rilascio su un'altra colonna la sposta con Annulla, la colonna di arrivo si evidenzia, ai bordi la bacheca scorre; in Chiuse completa; con Data e Durata non trascina; con selezione attiva non trascina; in Timeline il trascinamento laterale di una barra sposta pianificata e scadenza insieme con Annulla, le scadenze rigide e le chiuse non si muovono; con Priorità, Progetto o Stato tieni premuta una barra e rilasciala su un'altra corsia visibile, usando l'intestazione o una barra come destinazione; verifica l'evidenziazione e l'Annulla; con Data, Durata o Campo personalizzato non cambia corsia; prova con dito su Android e mouse su Windows.
+- [x] Step 2e viste salvate: Salva vista con un nome, il chip rimette vista, filtri, posto, energia, raggruppamento e disposizione; chip evidenziato quando la vista è quella attuale; crocetta elimina con Annulla che la rimette al suo posto; stesso nome aggiorna; dopo la sync l'altro dispositivo vede le viste; progetto eliminato → la vista mostra tutto.
+- [x] Step 13b: "Il secondo giovedì" e "L'ultimo venerdì" scelti in base alla data nell'editor; mese senza quinto giovedì → ultimo.
+- [x] Step 13b: serie contata dal completamento con Crea in anticipo: le occorrenze entrano nella finestra scelta e la finestra avanza ogni giorno; chiudendo in anticipo o in ritardo, le future non modificate si riallineano, quelle ritoccate restano senza date duplicate; dopo la sync, controlla il risultato su un secondo dispositivo.
+- [x] Step 19 A: tieni premuto → selezione multipla; azioni di gruppo con conteggio e Annulla; swipe (completa/riapri, elimina).
+- [x] Step 19 W: Ctrl+A, Canc, Esc, Ctrl+Z.
+- [x] R3 (#180-#184): lista, viste salvate, selezione e azioni di gruppo; scheda di un'attività (checklist, sotto-attività, tag, ripetizione, dipendenze); dialogo Ripetizione (tutte le frequenze, fine, altre opzioni).
 
 ### 4.5 Progetti
-- [ ] Crea, cambia stato, elimina (le attività restano senza progetto).
-- [ ] Progetti completi: le sette sezioni compaiono solo dopo Salva; Tappe: aggiungi, cambia data, segna raggiunta e riapri, elimina (le attività restano senza tappa); Attività raggruppate per tappa con il campo sotto ogni tappa; Bacheca e timeline apre Attività filtrata sul progetto.
-- [ ] Progetti, Tappa nell'editor dell'attività: compare solo con un progetto che ha tappe, cambiando progetto si toglie.
-- [ ] Progetti, Calendario (cambio mese, giorno con tappa, scadenze e pianificate), Registro (voci per giorno), Analisi (8 settimane), Documenti: link a Drive aperto nel browser (A e W), indirizzo non valido rifiutato, routine collegata, obiettivo collegato visibile.
-- [ ] Progetti, Calendario: collega una serie MyRoutines e verifica le occorrenze nei giorni del mese; collega una singola occorrenza Google e verifica che le altre restino scollegate; scollega dal progetto e controlla che gli eventi restino nel calendario. Dall'editor di un evento MyRoutines e di un Google già importato assegna e rimuovi il progetto.
-- [ ] Progetti su due dispositivi: tappe, link, riferimenti agli eventi e tappa delle attività arrivano con la sync; per Google arrivano solo i riferimenti e i dettagli restano nella cache locale; eliminando il progetto i collegamenti spariscono anche sull'altro dispositivo ma gli eventi restano nel calendario.
-- [ ] Step 5d, campi personalizzati: in Impostazioni > Modelli e campi crea un campo per tipo (testo, numero con virgola, sì o no, data, data e ora, scelta, voto, durata, percentuale, calcolato con {Nome}, collegamento); compilali in un'attività e in un progetto, valore non valido segnato in rosso, calcolato che si aggiorna, tipo non modificabile dopo, eliminazione con conferma.
-- [ ] Step 5d, modelli: Salva come modello da un'attività con checklist, sotto-attività, ripetizione, promemoria e scadenza tra 3 giorni; Da modello in Attività (anche filtrata su un progetto) crea la copia con le date spostate e la apre. Da un progetto con tappe e attività: Da modello nell'elenco con nome e inizio diverso, tappe e scadenze spostate.
-- [ ] Step 5d, modelli da zero: in Impostazioni > Modelli e campi crea un campo numerico attività, uno a scelta e un campo calcolato basato sul numero; crea un modello di attività senza sorgente con priorità, importanza, urgenza, contesto, energia, stima, scadenza/pianificazione relativa, checklist, sotto-attività e valori per i primi due campi. Da modello crea l'attività e verifica i valori e il calcolo. Crea anche un modello di progetto senza sorgente con obiettivo, note, priorità, campi personalizzati, scadenza dopo 30 giorni, due tappe e due attività iniziali; usalo con un nome e una data di inizio diversi e verifica valori, campo calcolato, scadenza ancorata alla data scelta, tappe e attività. Rinomina i modelli e verifica che gli elementi già creati restino indipendenti.
-- [ ] Step 5d, progetti annidati, tag e storico: Dentro il progetto (niente cicli, messaggio), elenco rientrato, Sottoprogetti nella Panoramica, eliminazione del genitore (i figli salgono); tag sul progetto; Storico con creazione, rinomina, stato, tappe e attività completate.
-- [ ] Step 5d su due dispositivi: campi, valori, modelli, tag dei progetti, storico e sottoprogetti arrivano con la sync.
-- [ ] R3 (#180-#184): Progetti come prima: elenco, nuovo da modello, scheda, collegamenti, tag.
+- [x] Crea, cambia stato, elimina (le attività restano senza progetto).
+- [x] Progetti completi: le sette sezioni compaiono solo dopo Salva; Tappe: aggiungi, cambia data, segna raggiunta e riapri, elimina (le attività restano senza tappa); Attività raggruppate per tappa con il campo sotto ogni tappa; Bacheca e timeline apre Attività filtrata sul progetto.
+- [x] Progetti, Tappa nell'editor dell'attività: compare solo con un progetto che ha tappe, cambiando progetto si toglie.
+- [x] Progetti, Calendario (cambio mese, giorno con tappa, scadenze e pianificate), Registro (voci per giorno), Analisi (8 settimane), Documenti: link a Drive aperto nel browser (A e W), indirizzo non valido rifiutato, routine collegata, obiettivo collegato visibile.
+- [x] Progetti, Calendario: collega una serie MyRoutines e verifica le occorrenze nei giorni del mese; collega una singola occorrenza Google e verifica che le altre restino scollegate; scollega dal progetto e controlla che gli eventi restino nel calendario. Dall'editor di un evento MyRoutines e di un Google già importato assegna e rimuovi il progetto.
+- [x] Progetti su due dispositivi: tappe, link, riferimenti agli eventi e tappa delle attività arrivano con la sync; per Google arrivano solo i riferimenti e i dettagli restano nella cache locale; eliminando il progetto i collegamenti spariscono anche sull'altro dispositivo ma gli eventi restano nel calendario.
+- [x] Step 5d, campi personalizzati: in Impostazioni > Modelli e campi crea un campo per tipo (testo, numero con virgola, sì o no, data, data e ora, scelta, voto, durata, percentuale, calcolato con {Nome}, collegamento); compilali in un'attività e in un progetto, valore non valido segnato in rosso, calcolato che si aggiorna, tipo non modificabile dopo, eliminazione con conferma.
+- [x] Step 5d, modelli: Salva come modello da un'attività con checklist, sotto-attività, ripetizione, promemoria e scadenza tra 3 giorni; Da modello in Attività (anche filtrata su un progetto) crea la copia con le date spostate e la apre. Da un progetto con tappe e attività: Da modello nell'elenco con nome e inizio diverso, tappe e scadenze spostate.
+- [x] Step 5d, modelli da zero: in Impostazioni > Modelli e campi crea un campo numerico attività, uno a scelta e un campo calcolato basato sul numero; crea un modello di attività senza sorgente con priorità, importanza, urgenza, contesto, energia, stima, scadenza/pianificazione relativa, checklist, sotto-attività e valori per i primi due campi. Da modello crea l'attività e verifica i valori e il calcolo. Crea anche un modello di progetto senza sorgente con obiettivo, note, priorità, campi personalizzati, scadenza dopo 30 giorni, due tappe e due attività iniziali; usalo con un nome e una data di inizio diversi e verifica valori, campo calcolato, scadenza ancorata alla data scelta, tappe e attività. Rinomina i modelli e verifica che gli elementi già creati restino indipendenti.
+- [x] Step 5d, progetti annidati, tag e storico: Dentro il progetto (niente cicli, messaggio), elenco rientrato, Sottoprogetti nella Panoramica, eliminazione del genitore (i figli salgono); tag sul progetto; Storico con creazione, rinomina, stato, tappe e attività completate.
+- [x] Step 5d su due dispositivi: campi, valori, modelli, tag dei progetti, storico e sottoprogetti arrivano con la sync.
+- [x] R3 (#180-#184): Progetti come prima: elenco, nuovo da modello, scheda, collegamenti, tag.
 
 ### 4.6 Obiettivi
-- [ ] Step 9b Giorni di fila: serie regge fino a sera; si interrompe dopo un giorno saltato e lo dice.
-- [ ] Step 9b Risultato misurato in discesa (80 → 75 kg) e in salita (40 → 60 %): progresso = strada fatta.
-- [ ] Step 9b Insieme con 2 sotto-obiettivi, Quanti ne servono 1 poi 2; sotto-obiettivo non nell'elenco principale; un sotto-obiettivo non può contenerne altri.
-- [ ] Step 9b collegamento a un tag: contano attività e tempo con quel tag.
-- [ ] R3 (#180-#184): obiettivi come prima: valutazione e previsione di ogni tipo; editor di un obiettivo, nuovo ed esistente, per tutti i tipi.
+- [x] Step 9b Giorni di fila: serie regge fino a sera; si interrompe dopo un giorno saltato e lo dice.
+- [x] Step 9b Risultato misurato in discesa (80 → 75 kg) e in salita (40 → 60 %): progresso = strada fatta.
+- [x] Step 9b Insieme con 2 sotto-obiettivi, Quanti ne servono 1 poi 2; sotto-obiettivo non nell'elenco principale; un sotto-obiettivo non può contenerne altri.
+- [x] Step 9b collegamento a un tag: contano attività e tempo con quel tag.
+- [x] R3 (#180-#184): obiettivi come prima: valutazione e previsione di ogni tipo; editor di un obiettivo, nuovo ed esistente, per tutti i tipi.
 
 ### 4.7 Calendario
-- [ ] Viste Giorno/3 giorni/Settimana/Mese/Agenda; filtri livelli.
-- [ ] Evento ripetuto: Solo questo / Questo e successivi / Tutti.
-- [ ] Step 19: trascina eventi e blocchi (A dito, W mouse); W Alt+frecce; Annulla.
-- [ ] Step 6b: editor evento sopra un evento Google o un appuntamento: riga rossa, orari liberi proposti (un tocco sposta l'evento), conferma Salva lo stesso con Solo gravi; sopra un blocco o una routine solo riga gialla e nessuna conferma con la modalità predefinita.
-- [ ] Conferma sovrapposizioni: prova Solo gravi (predefinito), Tutte e Nessuna negli editor interni e Google; gli avvisi restano sempre visibili. Dopo la sync, verifica che la scelta sia la stessa sull'altro dispositivo.
-- [ ] Step 6c: trascina un blocco sopra un appuntamento (Calendario e Planner): avviso "Spostato sopra un impegno" con Annulla; trascinato in un orario libero resta "Evento spostato".
-- [ ] Step 9d: scheda blocco di un obiettivo: Segna come fatto una volta sola per occorrenza; cambiando tipo il legame si perde.
-- [ ] Google Calendar: vedi §11.
+- [x] Viste Giorno/3 giorni/Settimana/Mese/Agenda; filtri livelli.
+- [x] Evento ripetuto: Solo questo / Questo e successivi / Tutti.
+- [x] Step 19: trascina eventi e blocchi (A dito, W mouse); W Alt+frecce; Annulla.
+- [x] Step 6b: editor evento sopra un evento Google o un appuntamento: riga rossa, orari liberi proposti (un tocco sposta l'evento), conferma Salva lo stesso con Solo gravi; sopra un blocco o una routine solo riga gialla e nessuna conferma con la modalità predefinita.
+- [x] Conferma sovrapposizioni: prova Solo gravi (predefinito), Tutte e Nessuna negli editor interni e Google; gli avvisi restano sempre visibili. Dopo la sync, verifica che la scelta sia la stessa sull'altro dispositivo.
+- [x] Step 6c: trascina un blocco sopra un appuntamento (Calendario e Planner): avviso "Spostato sopra un impegno" con Annulla; trascinato in un orario libero resta "Evento spostato".
+- [x] Step 9d: scheda blocco di un obiettivo: Segna come fatto una volta sola per occorrenza; cambiando tipo il legame si perde.
+- [x] Google Calendar: vedi §11.
 
 ### 4.8 Timer
-- [ ] Cronometro, Countdown, Pomodoro; Pausa/Riprendi/Ferma/Scarta; Ferma → voce nel registro, Scarta no.
-- [ ] Un solo timer: avviarne un secondo propone di fermare il primo.
-- [ ] Pausa/ripresa automatica del Pomodoro; notifica a fine lavoro e pausa.
-- [ ] Focus: navigazione nascosta, nota rapida, interruzioni, riepilogo finale.
-- [ ] Timer dimenticato: Scegli quando ho finito.
-- [ ] Registro: aggiungi, modifica, elimina sessione.
-- [ ] A: notifica del timer con comandi, ad app chiusa.
-- [ ] W: timer continua con finestra chiusa (chiusura = tray).
-- [ ] Timer multi-dispositivo: avvio sul telefono e pausa/stop dal PC (e viceversa) dopo la sync.
-- [ ] Pomodoro aperto su due dispositivi: il traguardo avvia una sola pausa.
-- [ ] Stessa sessione fermata su entrambi offline: al riconnettere compare una sola voce nel registro.
-- [ ] Due avvii offline: dopo la sync compare "C'è un altro timer acceso"; prova Fermalo all'ultima azione, Fermalo adesso e Scartalo.
+- [x] Cronometro, Countdown, Pomodoro; Pausa/Riprendi/Ferma/Scarta; Ferma → voce nel registro, Scarta no.
+- [x] Un solo timer: avviarne un secondo propone di fermare il primo.
+- [x] Pausa/ripresa automatica del Pomodoro; notifica a fine lavoro e pausa.
+- [x] Focus: navigazione nascosta, nota rapida, interruzioni, riepilogo finale.
+- [x] Timer dimenticato: Scegli quando ho finito.
+- [x] Registro: aggiungi, modifica, elimina sessione.
+- [x] A: notifica del timer con comandi, ad app chiusa.
+- [x] W: timer continua con finestra chiusa (chiusura = tray).
+- [x] Timer multi-dispositivo: avvio sul telefono e pausa/stop dal PC (e viceversa) dopo la sync.
+- [x] Pomodoro aperto su due dispositivi: il traguardo avvia una sola pausa.
+- [x] Stessa sessione fermata su entrambi offline: al riconnettere compare una sola voce nel registro.
+- [x] Due avvii offline: dopo la sync compare "C'è un altro timer acceso"; prova Fermalo all'ultima azione, Fermalo adesso e Scartalo.
 
 #### Intervalli, progressivo e suoni (ADR 0027)
 
-- [ ] Modalità Intervalli: Intervalli 40/20, Tabata e Progressivo di serie; Avvia; l'orologio scende per fase, l'etichetta passa da Lavoro: giro 1 di 8 a Riposo e di nuovo a Lavoro, la barra avanza sull'intero schema.
-- [ ] Pausa a metà di un riposo, attesa di qualche minuto, Riprendi: la fase riparte da dove era; la fine dello schema è slittata.
-- [ ] A: schermo spento e app chiusa, a ogni cambio di fase arriva l'avviso con il suono scelto (prova anche con risparmio energetico e Doze); l'ultimo si chiama Schema finito e compare nel centro notifiche, gli altri no.
-- [ ] A: in Impostazioni di sistema compaiono i canali Avvisi del timer (standard, delicati, decisi, solo vibrazione, silenziosi); cambia suono a uno e controlla che valga.
-- [ ] W: Intervalli con la finestra chiusa (tray): avvisi a ogni fase, tre toni con Deciso, nessun suono con Solo vibrazione e Silenzioso.
-- [ ] Fine schema: il timer si ferma da solo, nel registro una voce con la durata totale e l'esito Completata; fermandolo prima, esito Parziale.
-- [ ] Nuovo preset in modalità Intervalli: passa da Intervalli a Progressivo, giri e riposo a zero (niente fasi di riposo); schema troppo lungo mostra l'avviso e Salva resta spento.
-- [ ] Due dispositivi: avvia lo schema sul telefono, sul PC si vedono la fase e il tempo giusti; pausa dal PC.
-- [ ] Android: tile, scorciatoia o widget Focus con un preset a Intervalli avviano lo schema (non un Pomodoro).
-- [ ] Countdown con Suono Silenzioso: nessun suono alla fine.
+- [x] Modalità Intervalli: Intervalli 40/20, Tabata e Progressivo di serie; Avvia; l'orologio scende per fase, l'etichetta passa da Lavoro: giro 1 di 8 a Riposo e di nuovo a Lavoro, la barra avanza sull'intero schema.
+- [x] Pausa a metà di un riposo, attesa di qualche minuto, Riprendi: la fase riparte da dove era; la fine dello schema è slittata.
+- [x] A: schermo spento e app chiusa, a ogni cambio di fase arriva l'avviso con il suono scelto (prova anche con risparmio energetico e Doze); l'ultimo si chiama Schema finito e compare nel centro notifiche, gli altri no.
+- [x] A: in Impostazioni di sistema compaiono i canali Avvisi del timer (standard, delicati, decisi, solo vibrazione, silenziosi); cambia suono a uno e controlla che valga.
+- [x] W: Intervalli con la finestra chiusa (tray): avvisi a ogni fase, tre toni con Deciso, nessun suono con Solo vibrazione e Silenzioso.
+- [x] Fine schema: il timer si ferma da solo, nel registro una voce con la durata totale e l'esito Completata; fermandolo prima, esito Parziale.
+- [x] Nuovo preset in modalità Intervalli: passa da Intervalli a Progressivo, giri e riposo a zero (niente fasi di riposo); schema troppo lungo mostra l'avviso e Salva resta spento.
+- [x] Due dispositivi: avvia lo schema sul telefono, sul PC si vedono la fase e il tempo giusti; pausa dal PC.
+- [x] Android: tile, scorciatoia o widget Focus con un preset a Intervalli avviano lo schema (non un Pomodoro).
+- [x] Countdown con Suono Silenzioso: nessun suono alla fine.
 
 #### Registro più ricco (ADR 0020)
 
 - [ ] Dettagli: quantità con unità, qualità, energia salvati e riletti; correzione che li cambia.
 - [ ] Conta per con due progetti 70/30: tempo dei progetti e suddivisione delle statistiche divisi, totale del giorno invariato; obiettivo collegato a un progetto conta la sua parte.
 - [ ] Somma diversa da 100: Salva disattivato.
-- [ ] Esporta CSV, apri in Excel; reimportato: zero voci nuove. File con righe sbagliate: motivi chiari. Annulla dopo l'importazione.
-- [ ] Android: scelta e salvataggio del file in entrambi i versi.
-- [ ] Due dispositivi con sync: dettagli e parti arrivano sull'altro.
+- [x] Esporta CSV, apri in Excel; reimportato: zero voci nuove. File con righe sbagliate: motivi chiari. Annulla dopo l'importazione.
+- [x] Android: scelta e salvataggio del file in entrambi i versi.
+- [x] Due dispositivi con sync: dettagli e parti arrivano sull'altro.
 
 ### 4.9 Routine
-- [ ] Crea con varianti, fasi, passi facoltativi; Avvia Guidata e Lista; Fatto/Salta; Pausa; Termina; Interrompi (tempo nel registro come interrotto); Salta oggi; serie e record.
-- [ ] Step 4b (ADR 0010): routine ogni 2 settimane e ogni 3 giorni da una data, con un'eccezione; controllare che compaiano solo nei giorni giusti in Routine, Oggi, Calendario, Planner e nei promemoria.
-- [ ] Passo consigliato: si salta, non blocca Completata; criteri Tempo, Passi e tempo, Quando la termino: il dialogo di Termina dice cosa manca e l'esito nel registro è quello atteso.
-- [ ] In esecuzione (Lista): sposta, togli un passo non fatto, cambia variante a metà (i passi fatti restano), aggiungi un passo e Salva nel modello; la prossima esecuzione parte dal modello aggiornato.
-- [ ] Modello cambiato con una routine in corso, anche dall'altro dispositivo dopo la sync: compare la proposta, Aggiorna i passi da fare cambia solo quelli da fare, Tieni com'è la fa sparire.
-- [ ] Tolleranza 1 e obiettivo 3 volte a settimana: serie e settimane di fila nella scheda e nello Storico; durata abituale dopo tre esecuzioni completate; Duplica crea una copia indipendente.
-- [ ] Copia delle routine su Google con una routine ogni 2 settimane e una ogni 3 giorni con eccezione: la serie su Google ha gli stessi giorni.
-- [ ] Compatibilità: con un dispositivo ancora alla versione precedente la routine ogni 3 giorni compare ogni giorno; aggiornare insieme Android e Windows.
+- [x] Crea con varianti, fasi, passi facoltativi; Avvia Guidata e Lista; Fatto/Salta; Pausa; Termina; Interrompi (tempo nel registro come interrotto); Salta oggi; serie e record.
+- [x] Step 4b (ADR 0010): routine ogni 2 settimane e ogni 3 giorni da una data, con un'eccezione; controllare che compaiano solo nei giorni giusti in Routine, Oggi, Calendario, Planner e nei promemoria.
+- [x] Passo consigliato: si salta, non blocca Completata; criteri Tempo, Passi e tempo, Quando la termino: il dialogo di Termina dice cosa manca e l'esito nel registro è quello atteso.
+- [x] In esecuzione (Lista): sposta, togli un passo non fatto, cambia variante a metà (i passi fatti restano), aggiungi un passo e Salva nel modello; la prossima esecuzione parte dal modello aggiornato.
+- [x] Modello cambiato con una routine in corso, anche dall'altro dispositivo dopo la sync: compare la proposta, Aggiorna i passi da fare cambia solo quelli da fare, Tieni com'è la fa sparire.
+- [x] Tolleranza 1 e obiettivo 3 volte a settimana: serie e settimane di fila nella scheda e nello Storico; durata abituale dopo tre esecuzioni completate; Duplica crea una copia indipendente.
+- [x] Copia delle routine su Google con una routine ogni 2 settimane e una ogni 3 giorni con eccezione: la serie su Google ha gli stessi giorni.
+- [x] Compatibilità: con un dispositivo ancora alla versione precedente la routine ogni 3 giorni compare ogni giorno; aggiornare insieme Android e Windows.
 
 ### 4.10 Statistiche
-- [ ] Periodi e confronto; drill-down; Perché sui suggerimenti; Focus e interruzioni; piano contro realtà; obiettivi nelle statistiche.
+- [x] Periodi e confronto; drill-down; Perché sui suggerimenti; Focus e interruzioni; piano contro realtà; obiettivi nelle statistiche.
 
 ### 4.11 Motore di regole condiviso (PR #121, ADR 0012)
 - [ ] Trigger di routine con condizione su evento in calendario: prova un evento interno, una serie, un evento di più giorni e un evento Google; la routine compare nei giorni corretti. I blocchi del Planner non contano come eventi.
@@ -220,52 +220,52 @@ Legenda: **A** = Android, **W** = Windows. Se non indicato, vale per entrambi.
 Serve APK firmato di release. Step 21.
 
 ### Accesso
-- [ ] A: Accedi con Google → scelta account → collegato.
-- [ ] W: Accedi con Google → browser → account → pagina "Fatto" → torna all'app.
-- [ ] Prima sync con dati già presenti su entrambi: si uniscono, niente cancellato.
+- [x] A: Accedi con Google → scelta account → collegato.
+- [x] W: Accedi con Google → browser → account → pagina "Fatto" → torna all'app.
+- [x] Prima sync con dati già presenti su entrambi: si uniscono, niente cancellato.
 
 ### Flusso base
-- [ ] Modifica su A → arriva su W (entro pochi secondi con RTDB, altrimenti ≤10 min) e viceversa.
-- [ ] Offline: spegni rete, modifica, controlla "modifiche in attesa"; riaccendi → partono.
-- [ ] Cosa viaggia: attività, progetti, routine, eventi, obiettivi, timer, promemoria, impostazioni condivise. Cosa no: aspetto, impostazioni Windows, promemoria, centro notifiche.
+- [x] Modifica su A → arriva su W (entro pochi secondi con RTDB, altrimenti ≤10 min) e viceversa.
+- [x] Offline: spegni rete, modifica, controlla "modifiche in attesa"; riaccendi → partono.
+- [x] Cosa viaggia: attività, progetti, routine, eventi, obiettivi, timer, promemoria, impostazioni condivise. Cosa no: aspetto, impostazioni Windows, promemoria, centro notifiche.
 
 ### Conflitti
-- [ ] Stesso elemento cambiato sui due dispositivi offline → vince il più recente; l'altro in "Versioni messe da parte".
-- [ ] Ripristina riporta la versione scartata; Ignora la toglie.
+- [x] Stesso elemento cambiato sui due dispositivi offline → vince il più recente; l'altro in "Versioni messe da parte".
+- [x] Ripristina riporta la versione scartata; Ignora la toglie.
 
 ### Esci / rientro
-- [ ] Esci: i dati restano; il dispositivo sparisce dall'elenco (con rete). Nuovo accesso → ok.
-- [ ] Esci senza rete: logout completato, voce che può restare nell'elenco.
+- [x] Esci: i dati restano; il dispositivo sparisce dall'elenco (con rete). Nuovo accesso → ok.
+- [x] Esci senza rete: logout completato, voce che può restare nell'elenco.
 
 ### Errori
-- [ ] Senza rete: messaggio chiaro. Sessione scaduta: invito a riaccedere.
-- [ ] (Difficile da provare) quota gratuita finita: sync ferma fino alle 9:00 italiane, locale ok.
+- [x] Senza rete: messaggio chiaro. Sessione scaduta: invito a riaccedere.
+- [x] (Difficile da provare) quota gratuita finita: sync ferma fino alle 9:00 italiane, locale ok.
 
 ### Backup e sync
-- [ ] Dopo un ripristino da backup, la sync successiva reinvia i dati; dove il cloud è più recente vince il cloud.
-- [ ] ADR 0021: aggiorna tutti i dispositivi a questa versione e sincronizza ciascuno prima di modificare; attività con inizio e difficoltà restano uguali ovunque, senza conflitti inattesi.
+- [x] Dopo un ripristino da backup, la sync successiva reinvia i dati; dove il cloud è più recente vince il cloud.
+- [x] ADR 0021: aggiorna tutti i dispositivi a questa versione e sincronizza ciascuno prima di modificare; attività con inizio e difficoltà restano uguali ovunque, senza conflitti inattesi.
 
 ## 8. Sync in background Android (step 21b, PR #40)
 
-- [ ] Modifica da un widget ad app chiusa, in modalità aereo → riattiva rete → parte la sync senza aprire l'app.
-- [ ] Sync periodica 30 min: `adb shell cmd jobscheduler` (cerca il pacchetto dell'app) oppure log "Sync" (`adb logcat`).
-- [ ] Coda piena → sync una tantum parte da sola.
-- [ ] Con risparmio energetico/Doze il controllo può slittare (atteso, annotare quanto).
-- [ ] Riaprire l'app → sync al ritorno in primo piano.
+- [x] Modifica da un widget ad app chiusa, in modalità aereo → riattiva rete → parte la sync senza aprire l'app.
+- [x] Sync periodica 30 min: `adb shell cmd jobscheduler` (cerca il pacchetto dell'app) oppure log "Sync" (`adb logcat`).
+- [x] Coda piena → sync una tantum parte da sola.
+- [x] Con risparmio energetico/Doze il controllo può slittare (atteso, annotare quanto).
+- [x] Riaprire l'app → sync al ritorno in primo piano.
 - [ ] "Sincronizza in background solo con Wi-Fi" (Attivo): con i soli dati mobili la sync periodica ad app chiusa non parte; con il Wi-Fi sì. La sync manuale (Sincronizza ora) e quella all'apertura funzionano anche con i dati mobili. Riattivando l'interruttore i lavori vengono ripianificati. Con una modifica in coda e senza rete, accendi "solo Wi-Fi" e torna sui dati mobili: la sync in background non parte.
 
 ## 9. Realtime Database (PR #46, step 21c)
 
 Con `MYROUTINES_FIREBASE_DATABASE_URL` configurato.
 
-- [ ] Due dispositivi con app attiva: modifica su uno → l'altro fa pull Firestore subito (secondi, non 10 min).
-- [ ] Stesso test con app A in background: dopo il ritorno in primo piano la modifica c'è.
-- [ ] Console Firebase: nodo segnali con solo un segnale minimo (nessun dato applicativo).
-- [ ] Regole: lettura/scrittura solo per l'UID autenticato (prova con account diverso, se possibile).
-- [ ] **Fallback:** build senza URL → nessun errore, sync periodica ogni 10 min funziona.
-- [ ] RTDB irraggiungibile (rete assente o URL errato): l'app non si blocca, la sync Firestore continua.
-- [ ] Android ad app chiusa: resta WorkManager (§8), nessun segnale realtime atteso.
-- [ ] Console: connessioni simultanee ≪ 100 (limite Spark); uso dati a fine giornata trascurabile.
+- [x] Due dispositivi con app attiva: modifica su uno → l'altro fa pull Firestore subito (secondi, non 10 min).
+- [x] Stesso test con app A in background: dopo il ritorno in primo piano la modifica c'è.
+- [x] Console Firebase: nodo segnali con solo un segnale minimo (nessun dato applicativo).
+- [x] Regole: lettura/scrittura solo per l'UID autenticato (prova con account diverso, se possibile).
+- [x] **Fallback:** build senza URL → nessun errore, sync periodica ogni 10 min funziona.
+- [x] RTDB irraggiungibile (rete assente o URL errato): l'app non si blocca, la sync Firestore continua.
+- [x] Android ad app chiusa: resta WorkManager (§8), nessun segnale realtime atteso.
+- [x] Console: connessioni simultanee ≪ 100 (limite Spark); uso dati a fine giornata trascurabile.
 
 ## 10. Dispositivi collegati e revoca
 
@@ -289,12 +289,12 @@ Dispositivi collegati dal manuale §5.2.1. "Revoca accesso" (ADR 0026) richiede 
 Per dispositivo; prova su **A firmato** e su **W**.
 
 ### Collegamento
-- [ ] A: Collega → richiesta permessi Google; account giusto.
-- [ ] W: Collega → browser → consenso → "Fatto".
-- [ ] Elenco calendari; Mostra, Nel Planner, privacy (Tutti i dettagli / Solo il titolo / Solo "Occupato").
-- [ ] Di default nessun calendario è Modificabile dall'app.
-- [ ] Permesso dopo 7 giorni: se il progetto è ancora in prova, ricollegare (atteso); in production non deve scadere.
-- [ ] Errori leggibili (A e W): nel consenso togli la spunta al calendario → messaggio "lascia spuntate le caselle del calendario", nessun collegamento. A con APK debug della CI: Collega e Accedi con Google dicono che l'installazione non è registrata. Senza rete: messaggio di connessione.
+- [x] A: Collega → richiesta permessi Google; account giusto.
+- [x] W: Collega → browser → consenso → "Fatto".
+- [x] Elenco calendari; Mostra, Nel Planner, privacy (Tutti i dettagli / Solo il titolo / Solo "Occupato").
+- [x] Di default nessun calendario è Modificabile dall'app.
+- [x] Permesso dopo 7 giorni: se il progetto è ancora in prova, ricollegare (atteso); in production non deve scadere.
+- [x] Errori leggibili (A e W): nel consenso togli la spunta al calendario → messaggio "lascia spuntate le caselle del calendario", nessun collegamento. A con APK debug della CI: Collega e Accedi con Google dicono che l'installazione non è registrata. Senza rete: messaggio di connessione.
 
 ### Lettura
 - [ ] Eventi in Calendario, Oggi, Planner, Settimana con il colore del calendario.
@@ -439,41 +439,41 @@ Mai provato su Windows reale.
 
 ## 19. Inbox: appunti e proposte (ADR 0024)
 
-- [ ] Tieni come Idea, Nota, Link, Riferimento (A e W): la voce passa agli Appunti; Annulla la riporta nell'Inbox; la scheda Appunti filtra per tipo.
-- [ ] Un link negli Appunti: Apri lo apre nel browser; modifica di tipo, titolo e indirizzo.
-- [ ] Voce con un indirizzo o "idea: ...": proposta di tenerla; "Ripassare urgente per 45 minuti a casa": un tocco crea l'attività con priorità alta, 45 minuti e posto Casa.
-- [ ] Due dispositivi aggiornati: gli appunti arrivano con la sincronizzazione.
+- [x] Tieni come Idea, Nota, Link, Riferimento (A e W): la voce passa agli Appunti; Annulla la riporta nell'Inbox; la scheda Appunti filtra per tipo.
+- [x] Un link negli Appunti: Apri lo apre nel browser; modifica di tipo, titolo e indirizzo.
+- [x] Voce con un indirizzo o "idea: ...": proposta di tenerla; "Ripassare urgente per 45 minuti a casa": un tocco crea l'attività con priorità alta, 45 minuti e posto Casa.
+- [x] Due dispositivi aggiornati: gli appunti arrivano con la sincronizzazione.
 
 ## 20. Obiettivi avanzati (ADR 0025)
 
-- [ ] Insieme dentro un insieme: l'esterno conta quelli interni raggiunti; un loop e il quinto livello vengono rifiutati.
-- [ ] Obiettivo con Bonus e Massimo: barra con le tacche, Bonus raggiunto, avviso oltre il Massimo; riquadro Livelli.
-- [ ] Collegamento Parola: attività e sessioni con la parola contano; riquadro Ritmo con e senza scadenza.
-- [ ] Due dispositivi aggiornati: i nuovi livelli e collegamenti arrivano con la sincronizzazione.
+- [x] Insieme dentro un insieme: l'esterno conta quelli interni raggiunti; un loop e il quinto livello vengono rifiutati.
+- [x] Obiettivo con Bonus e Massimo: barra con le tacche, Bonus raggiunto, avviso oltre il Massimo; riquadro Livelli.
+- [x] Collegamento Parola: attività e sessioni con la parola contano; riquadro Ritmo con e senza scadenza.
+- [x] Due dispositivi aggiornati: i nuovi livelli e collegamenti arrivano con la sincronizzazione.
 
 ## 21. Blocco dell'app (ADR 0030)
 
-- [ ] Windows: accendi il blocco; la finestra di Windows Hello compare in primo piano (non dietro l'app) e annullando il blocco resta spento.
-- [ ] Windows: chiudi nel tray, aspetta oltre il tempo scelto e riapri: l'app chiede di sbloccare. Dalla scorciatoia del timer non si apre la mini finestra.
-- [ ] Windows: blocca la sessione (Win+L) con un promemoria in arrivo: l'avviso è generico.
-- [ ] Android: sblocca con impronta e con il codice; ruotare lo schermo non richiede di nuovo lo sblocco; le app recenti non mostrano il contenuto.
-- [ ] Android: con le notifiche sensibili nascoste, a schermo bloccato l'avviso è generico e da sbloccato è completo.
-- [ ] Android: con l'app bloccata tocca un promemoria: dopo lo sblocco si apre l'elemento.
-- [ ] Dispositivo senza blocco di sistema: l'interruttore spiega cosa impostare.
+- [x] Windows: accendi il blocco; la finestra di Windows Hello compare in primo piano (non dietro l'app) e annullando il blocco resta spento.
+- [x] Windows: chiudi nel tray, aspetta oltre il tempo scelto e riapri: l'app chiede di sbloccare. Dalla scorciatoia del timer non si apre la mini finestra.
+- [x] Windows: blocca la sessione (Win+L) con un promemoria in arrivo: l'avviso è generico.
+- [x] Android: sblocca con impronta e con il codice; ruotare lo schermo non richiede di nuovo lo sblocco; le app recenti non mostrano il contenuto.
+- [x] Android: con le notifiche sensibili nascoste, a schermo bloccato l'avviso è generico e da sbloccato è completo.
+- [x] Android: con l'app bloccata tocca un promemoria: dopo lo sblocco si apre l'elemento.
+- [x] Dispositivo senza blocco di sistema: l'interruttore spiega cosa impostare.
 
 ## 22. Export e ripristino selettivo (ADR 0031)
 
-- [ ] Il file Excel si apre in Excel senza avvisi di riparazione, con un foglio per tabella.
-- [ ] Il PDF si apre e le lettere accentate sono giuste.
-- [ ] Il file ICS si importa in Google Calendar con orari, ripetizioni e giorni interi corretti.
-- [ ] Elimina un'attività, apri un backup, "Solo alcune parti" > Attività: l'attività torna, quelle nuove restano, e arriva anche sull'altro dispositivo.
-- [ ] Android: gli stessi salvataggi dal selettore file di sistema.
+- [x] Il file Excel si apre in Excel senza avvisi di riparazione, con un foglio per tabella.
+- [x] Il PDF si apre e le lettere accentate sono giuste.
+- [x] Il file ICS si importa in Google Calendar con orari, ripetizioni e giorni interi corretti.
+- [x] Elimina un'attività, apri un backup, "Solo alcune parti" > Attività: l'attività torna, quelle nuove restano, e arriva anche sull'altro dispositivo.
+- [x] Android: gli stessi salvataggi dal selettore file di sistema.
 
 ## 23. Lingue (ADR 0032)
 
-- [ ] Android: cambia lingua dall'app e dalle impostazioni di sistema; schermate, widget, riquadri e notifiche seguono.
-- [ ] Windows: scegli English, chiudi dal tray e riapri: finestra, tray, mini finestra e avvisi sono in inglese; "Come il sistema" torna indietro.
-- [ ] Scorri le schermate principali in spagnolo cercando testi tagliati o rimasti in italiano.
+- [x] Android: cambia lingua dall'app e dalle impostazioni di sistema; schermate, widget, riquadri e notifiche seguono.
+- [x] Windows: scegli English, chiudi dal tray e riapri: finestra, tray, mini finestra e avvisi sono in inglese; "Come il sistema" torna indietro.
+- [x] Scorri le schermate principali in spagnolo cercando testi tagliati o rimasti in italiano.
 
 ## 24. Privacy Center
 
@@ -500,49 +500,49 @@ Mai provato su Windows reale.
 
 ## 28. Suono ambientale (ADR 0035)
 
-- [ ] Android: avvia un timer con la pioggia, spegni lo schermo: continua; pausa e fine lo fermano.
-- [ ] Windows: continua con la finestra nel tray e si ferma nelle pause del Pomodoro.
+- [x] Android: avvia un timer con la pioggia, spegni lo schermo: continua; pausa e fine lo fermano.
+- [x] Windows: continua con la finestra nel tray e si ferma nelle pause del Pomodoro.
 
 ## 29. Criteri e varianti delle routine (ADR 0036)
 
-- [ ] Routine con Quantità e Risultato, "Ne basta uno": termina indicando solo la quantità e controlla esito, storico e Registro.
-- [ ] Aggiungi una variante, togli qualche passo, avviala e cambia variante a metà.
-- [ ] Serie contata da quando finisci con "Crea in anticipo": compaiono le prossime volte.
-- [ ] Dopo la sync, nomi delle varianti e criteri sono uguali su telefono e PC.
+- [x] Routine con Quantità e Risultato, "Ne basta uno": termina indicando solo la quantità e controlla esito, storico e Registro.
+- [x] Aggiungi una variante, togli qualche passo, avviala e cambia variante a metà.
+- [x] Serie contata da quando finisci con "Crea in anticipo": compaiono le prossime volte.
+- [x] Dopo la sync, nomi delle varianti e criteri sono uguali su telefono e PC.
 
 ## 30. Modelli e tappe condizionali (ADR 0037)
 
-- [ ] Obiettivo collegato a un modello: crea un'attività dal modello, registra tempo e controlla l'avanzamento.
-- [ ] Tappa che si apre dopo un'altra: non si spunta finché la prima non è raggiunta.
+- [x] Obiettivo collegato a un modello: crea un'attività dal modello, registra tempo e controlla l'avanzamento.
+- [x] Tappa che si apre dopo un'altra: non si spunta finché la prima non è raggiunta.
 
 ## 31. Colonne CSV e sovrapposizioni (ADR 0038)
 
-- [ ] Importa un CSV con colonne chiamate in altro modo, scegliendole nell'anteprima.
-- [ ] Due voci sovrapposte: con l'opzione accesa il totale delle Statistiche scende.
+- [x] Importa un CSV con colonne chiamate in altro modo, scegliendole nell'anteprima.
+- [x] Due voci sovrapposte: con l'opzione accesa il totale delle Statistiche scende.
 
 ## 32. Funzioni, configurazione e punti (ADR 0039)
 
-- [ ] Spegni un'area e controlla barra, menu e Ctrl+K su telefono e PC.
-- [ ] Esporta le impostazioni, cambiane una, importa il file.
-- [ ] Accendi i punti e confrontali con quello che hai fatto.
-- [ ] In un progetto scegli di completare le sotto-attività e prova.
+- [x] Spegni un'area e controlla barra, menu e Ctrl+K su telefono e PC.
+- [x] Esporta le impostazioni, cambiane una, importa il file.
+- [x] Accendi i punti e confrontali con quello che hai fatto.
+- [x] In un progetto scegli di completare le sotto-attività e prova.
 
 ## 33. Titolo ricavato dall'Inbox (ADR 0040)
 
-- [ ] Scrivi "Chiamare Marco domani al telefono" e applica la proposta: titolo, data e luogo.
+- [x] Scrivi "Chiamare Marco domani al telefono" e applica la proposta: titolo, data e luogo.
 
 ## 34. Tempo di tragitto (ADR 0041)
 
-- [ ] Crea la chiave su account.heigit.org e salvala in Luoghi su PC e telefono.
-- [ ] Calcola uno spostamento tra due indirizzi veri in auto e a piedi.
-- [ ] Senza rete il pulsante avvisa e i minuti si scrivono a mano.
+- [x] Crea la chiave su account.heigit.org e salvala in Luoghi su PC e telefono.
+- [x] Calcola uno spostamento tra due indirizzi veri in auto e a piedi.
+- [x] Senza rete il pulsante avvisa e i minuti si scrivono a mano.
 
 ## 35. Merge per campo e revoca sui segnali (ADR 0042)
 
-- [ ] Pubblica firebase/database.rules.json e controlla nel simulatore delle regole che un accesso presente in revoked non legga syncSignal.
-- [ ] Senza rete, cambia il titolo sul telefono e la data sul PC: dopo la sync restano entrambi.
-- [ ] Cambia lo stesso titolo su entrambi: vince il più recente e compare il conflitto.
-- [ ] Revoca un dispositivo: la sync degli altri continua a ricevere i segnali.
+- [x] Pubblica firebase/database.rules.json e controlla nel simulatore delle regole che un accesso presente in revoked non legga syncSignal.
+- [x] Senza rete, cambia il titolo sul telefono e la data sul PC: dopo la sync restano entrambi.
+- [x] Cambia lo stesso titolo su entrambi: vince il più recente e compare il conflitto.
+- [x] Revoca un dispositivo: la sync degli altri continua a ricevere i segnali.
 
 ## 36. Criteri delle attività e regole per modello (ADR 0043)
 
@@ -552,26 +552,26 @@ Mai provato su Windows reale.
 
 ## 37. Chiave openrouteservice dalla compilazione
 
-- [ ] Con MYROUTINES_OPENROUTESERVICE_KEY in local.properties, la build calcola il tragitto senza chiedere la chiave.
+- [x] Con MYROUTINES_OPENROUTESERVICE_KEY in local.properties, la build calcola il tragitto senza chiedere la chiave.
 
 ## 38. Correzioni della verifica del 2026-12-07
 
-- [ ] Con la sessione Google scaduta (o dopo aver revocato questo dispositivo dall'altro) riapri l'app: in cima c'è l'avviso, non copre il resto, e toccandolo si aprono le Impostazioni. A: controlla anche che non finisca sotto la barra di stato.
-- [ ] Un evento segnato Non presente: si vede più chiaro, il Planner e la Settimana usano quell'orario, un altro evento sopra non chiede conferma.
-- [ ] Con la lingua in inglese o spagnolo: la scelta Partecipi è tradotta.
+- [x] Con la sessione Google scaduta (o dopo aver revocato questo dispositivo dall'altro) riapri l'app: in cima c'è l'avviso, non copre il resto, e toccandolo si aprono le Impostazioni. A: controlla anche che non finisca sotto la barra di stato.
+- [x] Un evento segnato Non presente: si vede più chiaro, il Planner e la Settimana usano quell'orario, un altro evento sopra non chiede conferma.
+- [x] Con la lingua in inglese o spagnolo: la scelta Partecipi è tradotta.
 
 ## 39. Notifiche non lette, avviso calendario e lingue
 
-- [ ] Con una notifica non letta il numero compare accanto a Notifiche (W) e sul Menu (A); sparisce dopo averla segnata come letta.
-- [ ] Togli il permesso di modifica a un calendario con una modifica in coda: Impostazioni > Google Calendar mostra l'avviso.
-- [ ] Con la lingua in inglese: i preset del timer non rinominati sono tradotti; la pagina del browser dopo l'accesso (W) è in inglese.
+- [x] Con una notifica non letta il numero compare accanto a Notifiche (W) e sul Menu (A); sparisce dopo averla segnata come letta.
+- [x] Togli il permesso di modifica a un calendario con una modifica in coda: Impostazioni > Google Calendar mostra l'avviso.
+- [x] Con la lingua in inglese: i preset del timer non rinominati sono tradotti; la pagina del browser dopo l'accesso (W) è in inglese.
 
 ## 40. Android: batteria e Non disturbare
 
-- [ ] Con l'ottimizzazione batteria attiva il riquadro Sistema lo dice; dopo averla tolta, tornando nell'app il testo cambia.
-- [ ] Consenti l'accesso a Non disturbare e accendi l'interruttore: avviando il timer si attiva, in pausa e a fine timer si spegne.
-- [ ] Il Non disturbare che avevi acceso a mano resta com'era dopo la fine del timer.
-- [ ] Con l'app chiusa, alla fine di un conto alla rovescia l'avviso suona o resta silenzioso come previsto dalle eccezioni di Non disturbare.
+- [x] Con l'ottimizzazione batteria attiva il riquadro Sistema lo dice; dopo averla tolta, tornando nell'app il testo cambia.
+- [x] Consenti l'accesso a Non disturbare e accendi l'interruttore: avviando il timer si attiva, in pausa e a fine timer si spegne.
+- [x] Il Non disturbare che avevi acceso a mano resta com'era dopo la fine del timer.
+- [x] Con l'app chiusa, alla fine di un conto alla rovescia l'avviso suona o resta silenzioso come previsto dalle eccezioni di Non disturbare.
 
 ## 41. Inneschi da evento e da luogo (ADR 0044)
 
@@ -593,10 +593,10 @@ Mai provato su Windows reale.
 
 ## 44. Aggiornamento alla 0.9.0 alpha e casi non coperti sopra
 
-- [ ] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.2.0-alpha.2: dati, impostazioni e promemoria restano (il database passa alla versione 48).
-- [ ] La versione mostrata in Impostazioni > Informazioni è 0.9.0-alpha.2.
-- [ ] A: crea una scorciatoia personalizzata (ADR 0028), mettila sulla schermata Home e aprila ad app chiusa.
-- [ ] Due dispositivi, uno ancora sulla 0.2.0-alpha.2: modifica la stessa attività prima sul nuovo e poi sul vecchio; i campi nuovi restano (ADR 0021). Poi aggiorna anche il secondo.
+- [x] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.2.0-alpha.2: dati, impostazioni e promemoria restano (il database passa alla versione 48).
+- [x] La versione mostrata in Impostazioni > Informazioni è 0.9.0-alpha.2.
+- [x] A: crea una scorciatoia personalizzata (ADR 0028), mettila sulla schermata Home e aprila ad app chiusa.
+- [x] Due dispositivi, uno ancora sulla 0.2.0-alpha.2: modifica la stessa attività prima sul nuovo e poi sul vecchio; i campi nuovi restano (ADR 0021). Poi aggiorna anche il secondo.
 
 ## 45. Correzioni dei bug bloccanti (2026-12-08)
 
@@ -767,3 +767,12 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Avvia un timer sul PC, apri il Timer sul telefono e premi "Passa a questo dispositivo": suona solo il telefono.
 - [ ] Avvia un timer sul telefono, apri il Timer sul PC e chiudi l'app del PC prima della fine: il telefono suona con circa 30 secondi di ritardo.
 - [ ] Cambia il titolo di un'attività sul PC: sul telefono arriva dopo circa un secondo (con le regole del segnale immediato pubblicate).
+
+## 65. Stile unico e tablet, ri-design G1 (2026-12-09)
+
+- [ ] Android: apri l'app: i colori sono quelli del Cruscotto (sfondo scuro blu-grigio, pulsante Menta) e i testi in Commissioner; nei titoli grandi Space Grotesk.
+- [ ] Android: Impostazioni > Aspetto > Colore principale mostra tutti gli otto colori, Menta compreso; con Blu già scelto resta Blu.
+- [ ] Tema Chiaro: il Menta sui pulsanti resta leggibile (testo scuro o scurito).
+- [ ] Tema Scuro con AMOLED: sfondo nero, schede grigie.
+- [ ] Windows: le scorciatoie (Ctrl+/) sono scritte in carattere a spaziatura fissa.
+- [ ] Tablet o finestra stretta: da 840 dp le pagine (Inbox, Attività, Oggi) passano a due pannelli; sotto, una colonna.

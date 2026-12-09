@@ -5,17 +5,13 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-internal fun neutralsOf(style: PlatformStyle, dark: Boolean): Neutrals =
-    when (style) {
-        PlatformStyle.DESKTOP -> if (dark) Palette.desktopDark else Palette.desktopLight
-        PlatformStyle.MOBILE -> if (dark) Palette.mobileDark else Palette.mobileLight
-    }
+internal fun neutralsOf(dark: Boolean): Neutrals = if (dark) Palette.desktopDark else Palette.desktopLight
 
 /** Full Material 3 scheme. AMOLED turns only the page background black; cards stay grey to remain visible. */
-internal fun colorSchemeOf(style: PlatformStyle, dark: Boolean, amoled: Boolean, accent: Color): ColorScheme {
-    val neutrals = neutralsOf(style, dark)
+internal fun colorSchemeOf(dark: Boolean, amoled: Boolean, accent: Color): ColorScheme {
+    val neutrals = neutralsOf(dark)
     val background = if (dark && amoled) Color.Black else neutrals.background
-    val roles = accentRoles(accent, style, dark, neutrals)
+    val roles = accentRoles(accent, dark, neutrals)
     val error = if (dark) Color(0xFFFFB4AB) else Color(0xFFBA1A1A)
     val onError = if (dark) Color(0xFF690005) else Color.White
     val errorContainer = if (dark) Color(0xFF93000A) else Color(0xFFFFDAD6)

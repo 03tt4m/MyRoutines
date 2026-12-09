@@ -16,6 +16,7 @@ import it.matteopinna.myroutines.app.resources.shortcuts_close
 import it.matteopinna.myroutines.app.resources.shortcuts_list
 import it.matteopinna.myroutines.app.resources.shortcuts_title
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.designsystem.theme.monoFontFamily
 import org.jetbrains.compose.resources.stringResource
 
 /** Keyboard shortcuts of the Windows app. Each line is "keys|what it does". */
@@ -30,7 +31,11 @@ internal fun ShortcutsDialog(onDismiss: () -> Unit) {
                 lines.forEach { line ->
                     val (keys, what) = line.split('|', limit = 2)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text(keys.trim(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(0.4f))
+                        Text(
+                            keys.trim(),
+                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = monoFontFamily()),
+                            modifier = Modifier.weight(0.4f),
+                        )
                         Text(what.trim(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.6f))
                     }
                 }

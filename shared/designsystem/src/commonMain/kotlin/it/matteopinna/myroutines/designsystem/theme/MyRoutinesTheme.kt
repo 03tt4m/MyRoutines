@@ -38,9 +38,9 @@ fun MyRoutinesTheme(
             // The caller recomputes this at every light/dark boundary (see rememberScheduledDark).
             ThemeMode.SCHEDULED -> scheduledDark
         }
-    val resolvedAccent = accent ?: defaultAccent(style)
+    val resolvedAccent = accent ?: defaultAccent()
     val colorScheme =
-        remember(style, dark, amoled, resolvedAccent) { colorSchemeOf(style, dark, amoled, resolvedAccent) }
+        remember(style, dark, amoled, resolvedAccent) { colorSchemeOf(dark, amoled, resolvedAccent) }
 
     val system = LocalDensity.current
     val scaled = remember(system, textSize) { UnitDensity(system.density, system.fontScale * textSize.scale) }
@@ -48,20 +48,20 @@ fun MyRoutinesTheme(
     CompositionLocalProvider(
         LocalDensity provides scaled,
         LocalPlatformStyle provides style,
-        LocalSemanticColors provides SemanticColors.of(style, dark),
+        LocalSemanticColors provides SemanticColors.of(dark),
         LocalSpacing provides Spacing.of(style, density),
         LocalReducedMotion provides reducedMotion,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = typographyOf(style),
+            typography = typographyOf(),
             shapes = shapesOf(style),
             content = content,
         )
     }
 }
 
-fun defaultAccent(style: PlatformStyle): Color = Accent.default(style).color
+fun defaultAccent(): Color = Accent.default.color
 
 /** Shortcuts to the app-specific tokens, next to MaterialTheme's own. */
 object AppTheme {

@@ -20,14 +20,10 @@ enum class Accent(
     ;
 
     companion object {
-        /** The choices in the order shown, the platform default first: mint on Windows, blue on Android. Mint stays off Android: on its light theme it does not reach the contrast of the guide. */
-        fun choices(style: PlatformStyle): List<Accent> =
-            when (style) {
-                PlatformStyle.DESKTOP -> entries.toList()
-                PlatformStyle.MOBILE -> entries.filter { it != MINT }
-            }
+        /** The choices in the order shown. Mint is the default on every platform: one visual style. */
+        val choices: List<Accent> = entries.toList()
 
-        fun default(style: PlatformStyle): Accent = choices(style).first()
+        val default: Accent = MINT
 
         fun fromStorage(value: String?): Accent? = entries.firstOrNull { it.name == value }
     }

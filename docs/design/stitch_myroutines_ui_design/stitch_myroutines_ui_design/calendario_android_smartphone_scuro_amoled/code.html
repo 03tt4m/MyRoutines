@@ -1,0 +1,439 @@
+<!DOCTYPE html><html lang="it" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario — MyRoutines (Android Smartphone Scuro AMOLED)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'label-blue': '#3B82F6',
+        'label-emerald': '#10B981',
+        'label-amber': '#F59E0B',
+        'label-coral': '#EF4444',
+        'label-pink': '#EC4899',
+        'label-cyan': '#06B6D4',
+        'label-teal': '#14B8A6',
+        'label-slate': '#64748B',
+        'light-primary': '#006C49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D2F7E5',
+        'light-on-primary-container': '#003824',
+        'light-background': '#F3F5F8',
+        'light-on-background': '#121417',
+        'light-surface': '#F3F5F8',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F8F9FB',
+        'light-surface-container-high': '#EDEFF3',
+        'light-surface-container-highest': '#E6E9EE',
+        'light-on-surface': '#121417',
+        'light-on-surface-variant': '#4A5260',
+        'light-outline': '#7A828E',
+        'light-outline-variant': '#D5D9DF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-positive': '#127A55',
+        'light-negative': '#B4441B',
+        'light-info': '#4F6B8F',
+        'light-warning': '#8A5E00',
+        'dark-primary': '#7BE0B0',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#16382B',
+        'dark-on-primary-container': '#7BE0B0',
+        'dark-background': '#000000',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#000000',
+        'dark-surface-container-low': '#171B22',
+        'dark-surface-container': '#1C222B',
+        'dark-surface-container-high': '#222832',
+        'dark-surface-container-highest': '#252C36',
+        'dark-on-surface': '#E8EAED',
+        'dark-on-surface-variant': '#9AA3AE',
+        'dark-outline': '#707B88',
+        'dark-outline-variant': '#2A313C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-positive': '#7BE0B0',
+        'dark-negative': '#FFAA6B',
+        'dark-info': '#9AB0CC',
+        'dark-warning': '#FFD36B',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-lg pt-gutter-xl pb-44 flex flex-col gap-section">
+      <!-- Intestazione -->
+      <header class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" aria-label="Indietro" class="w-9 h-9 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+            </button>
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface">Calendario</h1>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Oggi</span>
+            </button>
+            <button id="cal-open-new" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Nuovo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selettore vista -->
+        <div class="grid grid-cols-4 gap-gutter-xs p-gutter-xs rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+          <button type="button" class="py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"><span data-design-text-token="label-sm" class="font-label text-label-sm">Giorno</span></button>
+          <button type="button" class="py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">3 giorni</span></button>
+          <button type="button" class="py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Settimana</span></button>
+          <button type="button" class="py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Mese</span></button>
+        </div>
+
+        <!-- Navigazione data + striscia settimana -->
+        <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <button type="button" aria-label="Periodo precedente" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
+            </button>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">Dicembre 2026</span>
+            <button type="button" aria-label="Periodo successivo" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-7 gap-gutter-xs text-center tabular-nums">
+            <div class="py-gutter-xs flex flex-col items-center gap-gutter-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">L</span><span data-design-text-token="body-sm" class="font-body text-body-sm">30</span></div>
+            <div class="py-gutter-xs flex flex-col items-center gap-gutter-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">M</span><span data-design-text-token="body-sm" class="font-body text-body-sm">1</span></div>
+            <div class="py-gutter-xs flex flex-col items-center gap-gutter-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">M</span><span data-design-text-token="body-sm" class="font-body text-body-sm">2</span></div>
+            <div class="py-gutter-xs flex flex-col items-center gap-gutter-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">G</span><span data-design-text-token="body-sm" class="font-body text-body-sm">3</span></div>
+            <div class="py-gutter-xs flex flex-col items-center gap-gutter-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">V</span><span data-design-text-token="body-sm" class="font-body text-body-sm">4</span></div>
+            <div class="py-gutter-xs flex flex-col items-center gap-gutter-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">S</span><span data-design-text-token="body-sm" class="font-body text-body-sm">5</span></div>
+            <div class="py-gutter-xs rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex flex-col items-center gap-gutter-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm">D</span><span data-design-text-token="label-md" class="font-label text-label-md">6</span></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Agenda oraria (stile Google Calendar) -->
+      <section aria-label="Agenda di oggi" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Domenica 6 dic</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">5 blocchi</span>
+        </div>
+
+        <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+          <!-- Striscia Tutto il giorno -->
+          <div class="px-gutter-md py-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-sm bg-light-surface-container dark:bg-dark-surface-container">
+            <span data-design-text-token="label-sm" class="shrink-0 whitespace-nowrap font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tutto il giorno</span>
+            <div class="flex flex-wrap items-center gap-gutter-xs min-w-0 flex-1">
+              <span class="px-gutter-sm py-0.5 rounded-xs bg-label-blue text-light-on-surface font-label text-label-sm truncate">Piano settimanale · Attività</span>
+            </div>
+          </div>
+
+          <!-- Griglia oraria 08:00 - 20:00 -->
+          <div class="relative px-gutter-md py-gutter-sm">
+            <div class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant tabular-nums">
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">08:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">09:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">10:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">11:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">12:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">13:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">14:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">15:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">16:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">17:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">18:00</span><div class="flex-1"></div></div>
+              <div class="h-12 flex items-start gap-gutter-sm pt-1"><span class="w-12 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">19:00</span><div class="flex-1"></div></div>
+            </div>
+
+            <!-- Blocchi posizionati sulla timeline (1h = 48px) -->
+            <div class="absolute inset-y-2 left-16 right-gutter-md pointer-events-none">
+              <!-- 10:00 - 11:00 Caffè Giulia -->
+              <div style="top: 96px; height: 46px;" class="absolute inset-x-0 rounded-sm bg-label-coral text-light-on-surface px-gutter-sm py-1 flex flex-col justify-center overflow-hidden">
+                <span data-design-text-token="label-md" class="font-label text-label-md truncate">Caffè Giulia</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">10:00–11:00 · Centro · Evento</span>
+              </div>
+
+              <!-- Linea ora attuale 14:15 -->
+              <div style="top: 300px;" class="absolute inset-x-0 flex items-center">
+                <span class="w-2 h-2 rounded-full bg-light-error dark:bg-dark-error -ml-1"></span>
+                <div class="flex-1 h-0.5 bg-light-error dark:bg-dark-error"></div>
+              </div>
+
+              <!-- 16:00 - 17:30 Blocco scrittura tesi -->
+              <div style="top: 384px; height: 70px;" class="absolute inset-x-0 rounded-sm bg-label-blue text-light-on-surface px-gutter-sm py-1.5 flex flex-col justify-center border-2 border-light-on-surface dark:border-dark-on-surface overflow-hidden">
+                <span data-design-text-token="label-md" class="font-label text-label-md truncate">Blocco scrittura tesi</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">16:00–17:30 · Casa · Attività</span>
+              </div>
+
+              <!-- 18:00 - 18:30 Spostamento Palestra -->
+              <div style="top: 480px; height: 28px;" class="absolute inset-x-0 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface px-gutter-sm flex items-center justify-between overflow-hidden">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm truncate">Spostamento Palestra</span>
+                <span class="font-mono text-mono-sm shrink-0">18:00–18:30</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modale Crea / Modifica elemento calendario -->
+    <div id="cal-modal" class="hidden fixed inset-0 z-50 bg-dark-surface/80 flex items-end sm:items-center justify-center p-gutter-md">
+      <div class="w-full max-w-lg max-h-[751px] overflow-y-auto rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md" data-stitch-vh="max-h-[751px]===max-h-[85vh]">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Nuovo elemento</h2>
+          <button id="cal-close-modal" type="button" aria-label="Chiudi" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <input type="text" value="Blocco scrittura tesi" aria-label="Titolo" class="w-full rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+
+        <div id="cal-kind-group" class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-sm bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+          <button type="button" data-kind="evento" aria-pressed="false" class="cal-kind-btn py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="font-label text-label-sm">Evento</span></button>
+          <button type="button" data-kind="attività" aria-pressed="true" class="cal-kind-btn py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"><span class="font-label text-label-sm">Attività</span></button>
+          <button type="button" data-kind="tempo-riservato" aria-pressed="false" class="cal-kind-btn py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="font-label text-label-sm">Tempo riservato</span></button>
+          <button type="button" data-kind="spostamento" aria-pressed="false" class="cal-kind-btn py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="font-label text-label-sm">Spostamento</span></button>
+        </div>
+
+        <div id="cal-flags-row" class="flex flex-wrap items-center gap-gutter-md">
+          <label id="cal-allday-wrap" class="inline-flex items-center gap-gutter-xs cursor-pointer">
+            <input id="cal-allday-check" type="checkbox" class="rounded-xs border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-primary dark:text-dark-primary focus:ring-0">
+            <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Tutto il giorno</span>
+          </label>
+          <label id="cal-quick-wrap" class="inline-flex items-center gap-gutter-xs cursor-pointer">
+            <input id="cal-quick-check" type="checkbox" class="rounded-xs border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-primary dark:text-dark-primary focus:ring-0">
+            <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Attività rapida</span>
+          </label>
+        </div>
+
+        <div class="rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm tabular-nums">
+          <div class="grid grid-cols-12 gap-gutter-xs items-center">
+            <span class="col-span-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Inizio</span>
+            <input type="text" value="06 dic 2026" aria-label="Data inizio" class="col-span-5 rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+            <input id="cal-start-time" type="text" value="16:00" aria-label="Ora inizio" class="col-span-4 rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-primary dark:text-dark-primary">
+          </div>
+          <div id="cal-end-row" class="grid grid-cols-12 gap-gutter-xs items-center">
+            <span class="col-span-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Fine</span>
+            <input type="text" value="06 dic 2026" aria-label="Data fine" class="col-span-5 rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+            <input id="cal-end-time" type="text" value="17:30" aria-label="Ora fine" class="col-span-4 rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-body text-body-sm text-light-primary dark:text-dark-primary">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-gutter-sm">
+          <select aria-label="Ripetizione" class="w-full rounded-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+            <option>Non si ripete</option>
+            <option>Ogni giorno</option>
+            <option selected>Ogni settimana di domenica</option>
+            <option>Ogni mese</option>
+            <option>Personalizza...</option>
+          </select>
+          <select aria-label="Luogo" class="w-full rounded-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+            <option value="Casa" selected>Luogo: Casa</option>
+            <option value="Aula B2">Luogo: Università — Aula B2</option>
+            <option value="Online">Luogo: Online</option>
+          </select>
+          <select aria-label="Progetto" class="w-full rounded-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+            <option value="tesi" selected>Progetto: Tesi magistrale in Data Science</option>
+            <option value="statistica">Progetto: Esame Statistica Avanzata</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Partecipazione</span>
+          <div class="inline-flex items-center gap-1" role="group" aria-label="Partecipazione">
+            <button type="button" class="px-gutter-sm py-0.5 rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Sì</button>
+            <button type="button" class="px-gutter-sm py-0.5 rounded-xs bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Forse</button>
+            <button type="button" class="px-gutter-sm py-0.5 rounded-xs bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">No</button>
+          </div>
+        </div>
+
+        <textarea rows="2" placeholder="Note..." class="w-full rounded-xs bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Completare la revisione del capitolo 2 prima della call.</textarea>
+
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button id="cal-cancel-modal" type="button" class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md">Annulla</button>
+          <button id="cal-save-modal" type="button" class="px-gutter-lg py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Salva</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pulsanti flottanti impilati (Android) -->
+    <div class="fixed right-gutter-lg bottom-24 z-30 flex flex-col items-end gap-gutter-md">
+      <button type="button" aria-label="Cerca" class="w-11 h-11 rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface flex items-center justify-center">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
+      </button>
+      <button id="cal-fab-new" type="button" aria-label="Nuovo evento" class="w-14 h-14 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-2xl" aria-hidden="true">add</span>
+      </button>
+    </div>
+
+    <!-- Barra di navigazione inferiore (Android) -->
+    <nav aria-label="Navigazione principale" class="fixed bottom-0 inset-x-0 z-40 h-20 bg-light-surface-container dark:bg-dark-surface-container border-t border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-3xl mx-auto h-full grid grid-cols-5 items-center">
+        <a href="#oggi" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="px-4 py-1 inline-flex items-center justify-center"><span class="material-symbols-outlined text-xl" aria-hidden="true">home</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Oggi</span>
+        </a>
+        <a href="#inbox" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="px-4 py-1 inline-flex items-center justify-center"><span class="material-symbols-outlined text-xl" aria-hidden="true">mail</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Inbox</span>
+        </a>
+        <a href="#attivita" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="px-4 py-1 inline-flex items-center justify-center"><span class="material-symbols-outlined text-xl" aria-hidden="true">check_circle</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Attività</span>
+        </a>
+        <a href="#timer" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="px-4 py-1 inline-flex items-center justify-center"><span class="material-symbols-outlined text-xl" aria-hidden="true">play_arrow</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Timer</span>
+        </a>
+        <a href="#menu" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="px-4 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center"><span class="material-symbols-outlined text-xl" aria-hidden="true">menu</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Menu</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var modal = document.getElementById('cal-modal');
+      var openBtn = document.getElementById('cal-open-new');
+      var fabBtn = document.getElementById('cal-fab-new');
+      var closeBtn = document.getElementById('cal-close-modal');
+      var cancelBtn = document.getElementById('cal-cancel-modal');
+      var saveBtn = document.getElementById('cal-save-modal');
+      var kindBtns = document.querySelectorAll('.cal-kind-btn');
+      var allDayWrap = document.getElementById('cal-allday-wrap');
+      var quickWrap = document.getElementById('cal-quick-wrap');
+      var allDayCheck = document.getElementById('cal-allday-check');
+      var quickCheck = document.getElementById('cal-quick-check');
+      var startTime = document.getElementById('cal-start-time');
+      var endRow = document.getElementById('cal-end-row');
+
+      function openModal() { modal.classList.remove('hidden'); }
+      function closeModal() { modal.classList.add('hidden'); }
+
+      openBtn.addEventListener('click', openModal);
+      fabBtn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      cancelBtn.addEventListener('click', closeModal);
+      saveBtn.addEventListener('click', closeModal);
+
+      function syncVisibility() {
+        var isAllDay = allDayCheck.checked;
+        var isQuick = quickCheck.checked;
+        startTime.classList.toggle('hidden', isAllDay);
+        endRow.classList.toggle('hidden', isAllDay || isQuick);
+      }
+
+      kindBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var kind = btn.dataset.kind;
+          kindBtns.forEach(function (b) {
+            var active = b.dataset.kind === kind;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'cal-kind-btn py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container'
+              : 'cal-kind-btn py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          });
+          allDayWrap.classList.toggle('hidden', kind !== 'evento' && kind !== 'attività');
+          quickWrap.classList.toggle('hidden', kind !== 'attività');
+          if (kind !== 'attività') quickCheck.checked = false;
+          if (kind !== 'evento' && kind !== 'attività') allDayCheck.checked = false;
+          syncVisibility();
+        });
+      });
+
+      allDayCheck.addEventListener('change', syncVisibility);
+      quickCheck.addEventListener('change', syncVisibility);
+    })();
+  </script>
+
+
+
+</body></html>

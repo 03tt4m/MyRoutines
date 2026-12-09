@@ -1,0 +1,553 @@
+<!DOCTYPE html><html lang="it" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planner — MyRoutines (Windows Scuro AMOLED)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'label-blue': '#3B82F6',
+        'label-emerald': '#10B981',
+        'label-amber': '#F59E0B',
+        'label-coral': '#EF4444',
+        'label-pink': '#EC4899',
+        'label-cyan': '#06B6D4',
+        'label-teal': '#14B8A6',
+        'label-slate': '#64748B',
+        'light-primary': '#006C49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D2F7E5',
+        'light-on-primary-container': '#003824',
+        'light-background': '#F3F5F8',
+        'light-on-background': '#121417',
+        'light-surface': '#F3F5F8',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F8F9FB',
+        'light-surface-container-high': '#EDEFF3',
+        'light-surface-container-highest': '#E6E9EE',
+        'light-on-surface': '#121417',
+        'light-on-surface-variant': '#4A5260',
+        'light-outline': '#7A828E',
+        'light-outline-variant': '#D5D9DF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-positive': '#127A55',
+        'light-negative': '#B4441B',
+        'light-info': '#4F6B8F',
+        'light-warning': '#8A5E00',
+        'dark-primary': '#7BE0B0',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#16382B',
+        'dark-on-primary-container': '#7BE0B0',
+        'dark-background': '#000000',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#000000',
+        'dark-surface-container-low': '#171B22',
+        'dark-surface-container': '#1C222B',
+        'dark-surface-container-high': '#222832',
+        'dark-surface-container-highest': '#252C36',
+        'dark-on-surface': '#E8EAED',
+        'dark-on-surface-variant': '#9AA3AE',
+        'dark-outline': '#707B88',
+        'dark-outline-variant': '#2A313C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-positive': '#7BE0B0',
+        'dark-negative': '#FFAA6B',
+        'dark-info': '#9AB0CC',
+        'dark-warning': '#FFD36B',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barra laterale Windows (Cruscotto) -->
+    <aside class="w-full lg:w-60 shrink-0 min-h-0 lg:min-h-[1024px] bg-light-surface-container dark:bg-dark-surface-container border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-lg pt-gutter-xl pb-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">MyRoutines</span>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Annota</span>
+            </button>
+            <button type="button" class="w-full inline-flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+              <span class="inline-flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-lg" aria-hidden="true">search</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Cerca</span></span>
+              <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ctrl+K</kbd>
+            </button>
+          </div>
+        </div>
+
+        <nav aria-label="Menu principale" class="flex flex-col gap-gutter-md pb-gutter-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Principale</span>
+            <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col">
+              <li><a href="#oggi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">home</span><span data-design-text-token="body-md" class="font-body text-body-md">Oggi</span></a></li>
+              <li><a href="#inbox" class="h-10 px-gutter-lg flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="flex items-center gap-gutter-md"><span class="material-symbols-outlined text-xl" aria-hidden="true">mail</span><span data-design-text-token="body-md" class="font-body text-body-md">Inbox</span></span><span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">4</span></a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Pianificazione</span>
+            <ul class="flex flex-col">
+              <li><a href="#planner" aria-current="page" class="h-10 px-gutter-lg flex items-center gap-gutter-md bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface"><span class="material-symbols-outlined text-xl text-light-primary dark:text-dark-primary" aria-hidden="true">star</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Planner</span></a></li>
+              <li><a href="#settimana" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">edit</span><span data-design-text-token="body-md" class="font-body text-body-md">Settimana</span></a></li>
+              <li><a href="#revisione" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">done_all</span><span data-design-text-token="body-md" class="font-body text-body-md">Revisione</span></a></li>
+              <li><a href="#attivita" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">check_circle</span><span data-design-text-token="body-md" class="font-body text-body-md">Attività</span></a></li>
+              <li><a href="#progetti" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">format_list_bulleted</span><span data-design-text-token="body-md" class="font-body text-body-md">Progetti</span></a></li>
+              <li><a href="#obiettivi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">track_changes</span><span data-design-text-token="body-md" class="font-body text-body-md">Obiettivi</span></a></li>
+              <li><a href="#calendario" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">calendar_today</span><span data-design-text-token="body-md" class="font-body text-body-md">Calendario</span></a></li>
+              <li><a href="#timer" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">play_arrow</span><span data-design-text-token="body-md" class="font-body text-body-md">Timer</span></a></li>
+              <li><a href="#routine" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">autorenew</span><span data-design-text-token="body-md" class="font-body text-body-md">Routine</span></a></li>
+              <li><a href="#statistiche" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">bar_chart</span><span data-design-text-token="body-md" class="font-body text-body-md">Statistiche</span></a></li>
+              <li><a href="#checklist" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">checklist</span><span data-design-text-token="body-md" class="font-body text-body-md">Checklist</span></a></li>
+              <li><a href="#luoghi" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">location_on</span><span data-design-text-token="body-md" class="font-body text-body-md">Luoghi</span></a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="px-gutter-lg py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Strumenti</span>
+            <ul class="flex flex-col">
+              <li><a href="#notifiche" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">notifications</span><span data-design-text-token="body-md" class="font-body text-body-md">Notifiche</span></a></li>
+              <li><a href="#impostazioni" class="h-10 px-gutter-lg flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-xl" aria-hidden="true">settings</span><span data-design-text-token="body-md" class="font-body text-body-md">Impostazioni</span></a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="p-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-light-positive dark:text-dark-positive hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Tutto sincronizzato</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area principale Planner -->
+    <main class="flex-1 min-w-0 px-gutter-lg lg:px-page-margin pt-gutter-xl pb-24 flex flex-col gap-section">
+      <!-- Intestazione -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface dark:text-dark-on-surface">Planner</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Domenica 6 dicembre · Adesso 10:30</span>
+        </div>
+
+        <!-- Navigazione giorno -->
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Oggi</span>
+          </button>
+          <button type="button" aria-label="Giorno precedente" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
+          </button>
+          <button type="button" aria-label="Giorno successivo" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Contesto: Tipo di giornata, Energia e Luogo -->
+      <section aria-label="Contesto della giornata" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-md border border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex flex-wrap items-center gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm">Tipo di giornata</span>
+          <button type="button" aria-pressed="true" class="px-gutter-md py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"><span data-design-text-token="label-md" class="font-label text-label-md">Normale</span></button>
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Studio</span></button>
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Allenamento</span></button>
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Libera</span></button>
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Poco tempo</span></button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-sm">Energia residua</span>
+            <button type="button" class="px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Poca</span></button>
+            <button type="button" aria-pressed="true" class="px-gutter-md py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"><span data-design-text-token="label-md" class="font-label text-label-md">Media</span></button>
+            <button type="button" class="px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Molta</span></button>
+          </div>
+
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">computer</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Dove sei: Al computer</span>
+            <span class="material-symbols-outlined text-base" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Riquadro capacità residua -->
+      <section aria-label="Capacità residua della giornata" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm flex-1 min-w-0">
+          <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Giornata già iniziata · 1 h 45 min pianificate da ora su 3 h 45 min libere (eventi fissi e Pausa pranzo esclusi)</p>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">I blocchi precedenti alle 10:30 restano invariati</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+            <div class="h-full w-2/3 bg-light-primary dark:bg-dark-primary rounded-full"></div>
+          </div>
+        </div>
+        <button type="button" class="px-gutter-lg py-gutter-sm rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center gap-gutter-xs shrink-0">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">event_available</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Conferma piano da ora</span>
+        </button>
+      </section>
+
+      <!-- Due aree affiancate: Linea del tempo (7 col) + Attività per urgenza (5 col) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Linea del tempo: Eventi fissi colorati + Fascia già trascorsa + Slot suggeriti successivi -->
+        <section aria-label="Linea del tempo" class="lg:col-span-7 flex flex-col gap-gutter-md min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Linea del tempo</h2>
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">lock</span>Fisso
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary dark:text-dark-primary">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">auto_awesome</span>Suggerito
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-warning dark:text-dark-warning">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">block</span>Tempo bloccato
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">schedule</span>Tempo libero
+              </span>
+            </div>
+          </div>
+
+          <!-- Evento tutto il giorno (fisso con colore evento teal) -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low px-gutter-lg py-gutter-sm border-l-4 border-label-teal flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-base text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">lock</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Consegna abstract conferenza</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Tutto il giorno · Fisso</span>
+          </div>
+
+          <!-- Fascia già iniziata / bloccata (prima delle 10:30) -->
+          <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container divide-y divide-light-outline-variant dark:divide-dark-outline-variant tabular-nums">
+            <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Già trascorso o in corso (non modificabile)</span>
+              <span class="material-symbols-outlined text-base text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">lock</span>
+            </div>
+
+            <div class="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant w-14 shrink-0 pt-0.5">07:30</span>
+              <div class="flex-1 flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-lg text-light-positive dark:text-dark-positive shrink-0" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant line-through truncate">Routine del mattino</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Completata</span>
+              </div>
+            </div>
+
+            <!-- Evento fisso in corso (10:00–11:00) con colore evento blu -->
+            <div class="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface w-14 shrink-0 pt-1">10:00</span>
+              <div class="flex-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high px-gutter-md py-gutter-sm border-l-4 border-label-blue flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">lock</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Chiamata settimanale con Giulia</span>
+                  </div>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Google Calendar · 10:00–11:00 · In corso</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Fisso</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Linea ADESSO -->
+          <div class="flex items-center gap-gutter-md">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-xs bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary tabular-nums shrink-0">ADESSO 10:30</span>
+            <div class="flex-1 h-0.5 bg-light-primary dark:bg-dark-primary"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary shrink-0">Momenti successivi modificabili</span>
+          </div>
+
+          <!-- Momenti successivi (modificabili: suggeriti + tempo bloccato + eventi fissi + tempo libero) -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low divide-y divide-light-outline-variant dark:divide-dark-outline-variant tabular-nums">
+            <!-- 11:15 Suggerito: Urgenza critica (corallo) -->
+            <div class="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary w-14 shrink-0 pt-1">11:15</span>
+              <div class="flex-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high px-gutter-md py-gutter-sm border-l-4 border-label-coral flex items-start justify-between gap-gutter-md">
+                <div class="flex items-start gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-lg text-light-outline dark:text-dark-outline shrink-0 mt-0.5" aria-hidden="true">drag_indicator</span>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Inviare bozza capitolo 3 al relatore</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Suggerito · 11:15–12:00 · 45 min · Al computer</span>
+                  </div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-xs bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container shrink-0">Urgenza critica</span>
+              </div>
+            </div>
+
+            <!-- 12:00–14:00 Tempo bloccato con nome (Pausa pranzo): escluso dal planner automatico, modificabile manualmente -->
+            <div class="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-warning dark:text-dark-warning w-14 shrink-0 pt-1">12:00</span>
+              <div class="flex-1 rounded-sm border border-dashed border-light-warning dark:border-dark-warning bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm min-w-0">
+                    <span class="material-symbols-outlined text-lg text-light-warning dark:text-dark-warning shrink-0" aria-hidden="true">restaurant</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Pausa pranzo</span>
+                    <button type="button" aria-label="Rinomina spazio bloccato" class="inline-flex items-center gap-gutter-xs px-gutter-xs py-0.5 rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                      <span class="material-symbols-outlined text-sm" aria-hidden="true">edit</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Rinomina</span>
+                    </button>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-warning dark:text-dark-warning shrink-0 inline-flex items-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">block</span>Tempo bloccato
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">12:00–14:00 (2 h) · Escluso dal planner automatico · Puoi inserire qui manualmente</span>
+                  <button type="button" class="font-label text-label-sm text-light-primary dark:text-dark-primary shrink-0">+ Inserisci manualmente</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 14:00 Suggerito: Molto urgente (arancio/negativo) -->
+            <div class="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary w-14 shrink-0 pt-1">14:00</span>
+              <div class="flex-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high px-gutter-md py-gutter-sm border-l-4 border-label-amber flex items-start justify-between gap-gutter-md">
+                <div class="flex items-start gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-lg text-light-outline dark:text-dark-outline shrink-0 mt-0.5" aria-hidden="true">drag_indicator</span>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Preparare scaletta lezione di lunedì</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Suggerito · 14:00–15:00 · 60 min · Energia media</span>
+                  </div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-negative dark:text-dark-negative shrink-0 pt-0.5">Molto urgente</span>
+              </div>
+            </div>
+
+            <!-- 15:00–16:00 Tempo libero -->
+            <div class="px-gutter-lg py-gutter-md flex items-center gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant w-14 shrink-0">15:00</span>
+              <div class="flex-1 rounded-sm border border-dashed border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-base text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tempo libero (15:00–16:00 · 60 min) · Trascina qui una scheda</span>
+                </div>
+                <button type="button" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface shrink-0">Blocca fascia</button>
+              </div>
+            </div>
+
+            <!-- 16:00 Evento fisso futuro (colore evento ambra) -->
+            <div class="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant w-14 shrink-0 pt-1">16:00</span>
+              <div class="flex-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high px-gutter-md py-gutter-sm border-l-4 border-label-amber flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">lock</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Blocco scrittura tesi</span>
+                  </div>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Calendario · 16:00–17:30 · Casa</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-xs bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Fisso</span>
+              </div>
+            </div>
+
+            <!-- 17:30–19:00 Tempo libero -->
+            <div class="px-gutter-lg py-gutter-md flex items-center gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant w-14 shrink-0">17:30</span>
+              <div class="flex-1 rounded-sm border border-dashed border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-base text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tempo libero (17:30–19:00 · 1 h 30 min) · Trascina qui una scheda</span>
+                </div>
+                <button type="button" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface shrink-0">Blocca fascia</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Colonna destra: Attività ordinate per urgenza (scala colore qualitativa, niente punti) -->
+        <section aria-label="Attività da posizionare" class="lg:col-span-5 flex flex-col gap-gutter-md min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Attività per urgenza</h2>
+            <div class="inline-flex rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-0.5">
+              <button type="button" aria-pressed="true" class="px-gutter-sm py-gutter-xs rounded-xs bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Automatico</button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-xs text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Manuale</button>
+            </div>
+          </div>
+
+          <!-- Legenda scala urgenza -->
+          <div class="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-xs">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-error dark:text-dark-error"><span class="w-2 h-2 rounded-full bg-label-coral"></span>Critica</span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-negative dark:text-dark-negative"><span class="w-2 h-2 rounded-full bg-label-amber"></span>Molto urgente</span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-warning dark:text-dark-warning"><span class="w-2 h-2 rounded-full bg-label-amber"></span>Urgente</span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-info dark:text-dark-info"><span class="w-2 h-2 rounded-full bg-label-blue"></span>Media</span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="w-2 h-2 rounded-full bg-label-slate"></span>Non urgente</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm tabular-nums">
+            <!-- Scheda 1: Urgenza critica (Pianificata alle 11:15) -->
+            <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md border-l-4 border-label-coral flex flex-col gap-gutter-sm">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-lg text-light-outline dark:text-dark-outline shrink-0 mt-0.5" aria-hidden="true">drag_indicator</span>
+                <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Inviare bozza capitolo 3 al relatore</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-xs bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container shrink-0">Urgenza critica</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-primary dark:text-dark-primary">Pianificata · 11:15 (45 min)</span>
+                    <button type="button" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sposta</button>
+                  </div>
+                </div>
+              </div>
+              <div class="ml-6 pl-gutter-md py-gutter-xs border-l border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Scaduta ieri · Essenziale · Adatta al contesto attuale (Al computer)</span>
+              </div>
+            </article>
+
+            <!-- Scheda 2: Molto urgente (Pianificata alle 14:00) -->
+            <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md border-l-4 border-label-amber flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-lg text-light-outline dark:text-dark-outline shrink-0 mt-0.5" aria-hidden="true">drag_indicator</span>
+              <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Preparare scaletta lezione di lunedì</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-negative dark:text-dark-negative shrink-0">Molto urgente</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-primary dark:text-dark-primary">Pianificata · 14:00 (60 min)</span>
+                  <button type="button" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sposta</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Scheda 3: Urgente (Da posizionare, suggerita alle 18:00) -->
+            <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md border-l-4 border-label-amber flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-lg text-light-outline dark:text-dark-outline shrink-0 mt-0.5" aria-hidden="true">drag_indicator</span>
+              <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Rinnovare abbonamento trasporti</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-warning dark:text-dark-warning shrink-0">Urgente</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Suggerita per le 15:00 · 15 min</span>
+                  <button type="button" class="font-label text-label-sm text-light-primary dark:text-dark-primary">Inserisci</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Scheda 4: Media urgenza -->
+            <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md border-l-4 border-label-blue flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-lg text-light-outline dark:text-dark-outline shrink-0 mt-0.5" aria-hidden="true">drag_indicator</span>
+              <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Pianificazione settimanale e controllo spese</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-info dark:text-dark-info shrink-0">Media urgenza</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Al computer · 30 min</span>
+                  <button type="button" class="font-label text-label-sm text-light-primary dark:text-dark-primary">Inserisci</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Scheda 5: Non urgente -->
+            <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md border-l-4 border-label-slate flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-lg text-light-outline dark:text-dark-outline shrink-0 mt-0.5" aria-hidden="true">drag_indicator</span>
+              <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Archiviare ricevute novembre</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Non urgente</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Poca energia · 20 min</span>
+                  <button type="button" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Non oggi</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+
+</body></html>
