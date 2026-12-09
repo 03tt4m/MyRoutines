@@ -15,14 +15,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.core.project.ProjectCalendarProject
+import it.matteopinna.myroutines.designsystem.component.EditorMode
 import it.matteopinna.myroutines.designsystem.component.ItemCalendarPicker
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TwoColumnForm
 import it.matteopinna.myroutines.designsystem.component.editorMode
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.TaskTarget
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.delete
 import it.matteopinna.myroutines.feature.calendar.resources.editor_google_calendar
@@ -75,6 +80,9 @@ internal fun EventEditor(
     val saveOrAskScope = {
         if (viewModel.isRecurring) pending = PendingAction.SAVE else save(EditScope.ALL)
     }
+    val deleteEvent = {
+        if (viewModel.isRecurring) pending = PendingAction.DELETE else viewModel.delete(EditScope.ALL, onClose)
+    }
     val current = draft
     ReportPreview(current, enabled = viewModel.isNew, onPreview = onPreview)
     val spacing = AppTheme.spacing
@@ -91,31 +99,14 @@ internal fun EventEditor(
             mode = mode,
             canDelete = !viewModel.isNew,
             loaded = current != null,
-            onDelete = {
-                if (viewModel.isRecurring) pending = PendingAction.DELETE else viewModel.delete(EditScope.ALL, onClose)
-            },
+            onDelete = deleteEvent,
             onSave = {
                 val ask = conflictConfirmationPolicy.requiresConfirmation(conflicts)
                 if (ask) confirming = true else saveOrAskScope()
             },
         )
-        if (current != null && mode.editing) {
-            // A draft from the Inbox stays an internal event: the conversion can only be undone for those.
-            if (viewModel.isNew && prefill == null) {
-                CalendarChoice(googleCalendars, selected = null) { onSwitchCalendar(it, current.newSlot()) }
-            }
-            TwoColumnForm(
-                primary = { MainFields(current, viewModel, tasks, conflicts, onOpenTask) },
-                secondary = {
-                    DetailFields(current, viewModel)
-                    ProjectSelector(projects, projectId, viewModel::setProject)
-                },
-            )
-        } else if (current != null) {
-            EventPage(current, viewModel.today, projects.firstOrNull { it.id == projectId }?.title)
-            EventPageActions(current, onOpenTask, viewModel::markGoalBlockDone)
-            CopyCalendar(target.eventId)
-        }
+        val lists = EditorLists(tasks, projects, projectId, googleCalendars)
+        EditorBody(current, mode, viewModel, lists, target, prefill, onOpenTask, onSwitchCalendar)
     }
 
     if (confirming) {
@@ -148,4 +139,44 @@ private fun CopyCalendar(eventId: String) {
         stringResource(Res.string.editor_google_calendar),
         stringResource(Res.string.editor_google_calendar_auto),
     )
+}
+
+/** What the form offers to pick from. */
+internal class EditorLists(
+    val tasks: List<TaskTarget>,
+    val projects: List<ProjectCalendarProject>,
+    val projectId: String?,
+    val googleCalendars: List<GoogleCalendarRef>,
+)
+
+/** The form while editing, the page otherwise. */
+@Composable
+private fun EditorBody(
+    current: CalendarEvent?,
+    mode: EditorMode,
+    viewModel: EventEditorViewModel,
+    lists: EditorLists,
+    target: EditorTarget,
+    prefill: InboxDraft?,
+    onOpenTask: (String) -> Unit,
+    onSwitchCalendar: (String?, NewSlot) -> Unit,
+) {
+    val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
+    if (current != null && mode.editing) {
+        // A draft from the Inbox stays an internal event: the conversion can only be undone for those.
+        if (viewModel.isNew && prefill == null) {
+            CalendarChoice(lists.googleCalendars, selected = null) { onSwitchCalendar(it, current.newSlot()) }
+        }
+        TwoColumnForm(
+            primary = { MainFields(current, viewModel, lists.tasks, conflicts, onOpenTask) },
+            secondary = {
+                DetailFields(current, viewModel)
+                ProjectSelector(lists.projects, lists.projectId, viewModel::setProject)
+            },
+        )
+    } else if (current != null) {
+        EventPage(current, viewModel.today, lists.projects.firstOrNull { it.id == lists.projectId }?.title)
+        EventPageActions(current, onOpenTask, viewModel::markGoalBlockDone)
+        CopyCalendar(target.eventId)
+    }
 }

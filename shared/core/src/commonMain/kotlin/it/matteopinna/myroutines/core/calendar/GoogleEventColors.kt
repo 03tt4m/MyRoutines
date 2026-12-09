@@ -49,12 +49,20 @@ object GoogleEventColors {
         val dr = (channel(a, RED_SHIFT) - channel(b, RED_SHIFT)).toDouble()
         val dg = (channel(a, GREEN_SHIFT) - channel(b, GREEN_SHIFT)).toDouble()
         val db = (channel(a, BLUE_SHIFT) - channel(b, BLUE_SHIFT)).toDouble()
-        return sqrt((2 + redMean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - redMean) / 256) * db * db)
+        val redWeight = RED_BASE + redMean / CHANNEL_RANGE
+        val blueWeight = BLUE_BASE + (MAX_CHANNEL - redMean) / CHANNEL_RANGE
+        return sqrt(redWeight * dr * dr + GREEN_WEIGHT * dg * dg + blueWeight * db * db)
     }
 
-    private fun channel(argb: Int, shift: Int): Int = (argb shr shift) and 0xFF
+    private fun channel(argb: Int, shift: Int): Int = (argb shr shift) and CHANNEL_MASK
 
     private const val RED_SHIFT = 16
     private const val GREEN_SHIFT = 8
     private const val BLUE_SHIFT = 0
+    private const val CHANNEL_MASK = 0xFF
+    private const val RED_BASE = 2.0
+    private const val BLUE_BASE = 2.0
+    private const val GREEN_WEIGHT = 4.0
+    private const val CHANNEL_RANGE = 256.0
+    private const val MAX_CHANNEL = 255.0
 }

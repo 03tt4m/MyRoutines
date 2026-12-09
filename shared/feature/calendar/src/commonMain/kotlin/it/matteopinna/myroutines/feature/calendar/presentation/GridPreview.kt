@@ -5,6 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
+import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -25,7 +26,7 @@ internal data class GridPreview(
     }
 }
 
-private fun LocalTime.toMinutes(): Int = hour * 60 + minute
+private fun LocalTime.toMinutes(): Int = hour * MINUTES_PER_HOUR + minute
 
 internal fun CalendarEvent.toPreview(): GridPreview? {
     val from = startTime ?: return null

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
@@ -88,31 +89,12 @@ fun CalendarScreen(
                 }.encode()
         }
         val editor: @Composable (EditorTarget, Modifier) -> Unit = { shown, editorModifier ->
-            if (shown.isGoogle) {
-                GoogleEventEditor(
-                    shown,
-                    onClose = close,
-                    onSwitchCalendar = switchCalendar,
-                    onPreview = { preview = it },
-                    modifier = editorModifier,
-                )
-            } else {
-                val prefill = inboxDraft.takeIf { shown.eventId.isEmpty() }
-                EventEditor(
-                    shown,
-                    prefill = prefill,
-                    onSaved = { id ->
-                        if (prefill != null) {
-                            inboxDraft = null
-                            conversion.onSaved(prefill, id)
-                        }
-                    },
-                    onClose = close,
-                    onOpenTask = onOpenTask,
-                    onSwitchCalendar = switchCalendar,
-                    onPreview = { preview = it },
-                    modifier = editorModifier,
-                )
+            val prefill = inboxDraft.takeIf { shown.eventId.isEmpty() }
+            EditorHost(shown, prefill, close, onOpenTask, switchCalendar, { preview = it }, editorModifier) { id ->
+                if (prefill != null) {
+                    inboxDraft = null
+                    conversion.onSaved(prefill, id)
+                }
             }
         }
 
@@ -136,5 +118,33 @@ fun CalendarScreen(
                 }
             }
         }
+    }
+}
+
+/** The editor of the event or Google event the target names. */
+@Composable
+private fun EditorHost(
+    shown: EditorTarget,
+    prefill: InboxDraft?,
+    onClose: () -> Unit,
+    onOpenTask: (String) -> Unit,
+    onSwitchCalendar: (String?, NewSlot) -> Unit,
+    onPreview: (GridPreview?) -> Unit,
+    modifier: Modifier,
+    onSaved: (String) -> Unit,
+) {
+    if (shown.isGoogle) {
+        GoogleEventEditor(shown, onClose, onSwitchCalendar, onPreview, modifier)
+    } else {
+        EventEditor(
+            shown,
+            onClose = onClose,
+            onOpenTask = onOpenTask,
+            onSwitchCalendar = onSwitchCalendar,
+            onPreview = onPreview,
+            modifier = modifier,
+            prefill = prefill,
+            onSaved = onSaved,
+        )
     }
 }
