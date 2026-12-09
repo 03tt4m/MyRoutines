@@ -90,5 +90,9 @@
     <string name="dnd_switch">Non disturbare mentre il timer è in corso</string>
     <string name="dnd_hint">Durante le pause torna tutto come prima.</string>
     <string name="dnd_grant">Consenti l'accesso a Non disturbare</string>
+    <string name="channel_timer">Timer</string>
+    <string name="sound_hint">Il suono si sceglie nelle impostazioni di sistema del canale: lì trovi anche i suoni del telefono.</string>
+    <string name="sound_reminders">Suono dei promemoria</string>
+    <string name="sound_timer">Suono del timer</string>
 </resources>
 

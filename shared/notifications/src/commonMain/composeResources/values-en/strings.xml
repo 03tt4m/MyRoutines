@@ -90,5 +90,9 @@
     <string name="dnd_switch">Do Not Disturb while the timer runs</string>
     <string name="dnd_hint">During breaks everything goes back to normal.</string>
     <string name="dnd_grant">Allow Do Not Disturb access</string>
+    <string name="channel_timer">Timer</string>
+    <string name="sound_hint">The sound is chosen in the channel's system settings, where your phone's sounds are.</string>
+    <string name="sound_reminders">Reminder sound</string>
+    <string name="sound_timer">Timer sound</string>
 </resources>
 

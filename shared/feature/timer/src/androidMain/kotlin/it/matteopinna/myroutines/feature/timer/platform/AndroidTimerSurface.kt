@@ -90,6 +90,8 @@ class AndroidTimerSurface(
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setContentIntent(openApp())
                 .setAutoCancel(true)
+                // Out of the way by itself: the alert is only worth keeping while the sound is playing.
+                .setTimeoutAfter(ALERT_TIMEOUT_MS)
                 .apply { hideIfPrivate(channel) }
                 .build()
         notifications.notify(ALERT_ID, notification)
@@ -167,5 +169,6 @@ class AndroidTimerSurface(
     private companion object {
         const val ONGOING_ID = 1001
         const val ALERT_ID = 1002
+        const val ALERT_TIMEOUT_MS = 60_000L
     }
 }

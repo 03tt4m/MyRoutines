@@ -26,7 +26,8 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 | A6 | Blocco 6: obiettivi a condizioni, registra tempo, tutto modificabile, nuovo tag (punti 38, 39, 82-86, 97) | [x] (#274) |
 | A7 | Blocco 7: tragitti automatici, sveglia e partenza, spostamenti con conferma (punti 19, 89, 90, 109) | [x] (#275) |
 | A8 | Blocco 7b: mezzi di viaggio (auto, bici, a piedi, treno, aereo, nave) e attività vicine suggerite nella scheda spostamenti | [x] (#276) |
-| A9 | Blocco 8: modifica delle voci dell'Inbox, Appunti (nuova nota, rimetti in Inbox, trasforma in attività), ricerca su appunti e checklist (punti 21, 22, 40-42). Restano allegati su Drive e note con formattazione, suggerimenti di conversione migliori | [x] (2026-12-09, Claude), in attesa del merge |
+| A9 | Blocco 8: modifica delle voci dell'Inbox, Appunti (nuova nota, rimetti in Inbox, trasforma in attività), ricerca su appunti e checklist (punti 21, 22, 40-42). Restano allegati su Drive e note con formattazione, suggerimenti di conversione migliori | [x] (#277) |
+| A10 | Blocco 9, parte 1: suono dei promemoria e del timer scelto nelle impostazioni di sistema, avviso di fine timer che si toglie da solo, indicazione del dispositivo che ha avviato il timer (punti 5, 92, 93). Restano audio ambientale, un solo dispositivo che suona (punto 20), reattività della sync | [x] (2026-12-09, Claude), in attesa del merge |
 | B1.3 | ADR 0046, resto: impegni con invitati da trasformare (con conferma) e modifiche fatte in Google riportate nell'attività | [ ] |
 
 **Richiesta di Matteo del 2026-12-05 (sera):** quattro lavori, uno alla volta e con una PR ciascuno.
@@ -73,6 +74,7 @@ Ogni passo è una o più PR piccole. I passi R sono la re-ingegnerizzazione incr
 | 9 | B2: Google Tasks | 1 | [x] (2026-12-05, Claude, #207) |
 | 10 | B7: registro attività più ricco | 1 | [x] (2026-12-05, Claude, #208) |
 | 11 | B3 parte 2: Planner con IA | da pianificare | posticipato (Matteo, 2026-12-06) |
+| 12 | Note in stile Notion (pagine con blocchi e collegamenti) | da pianificare | posticipato (Matteo, 2026-12-09), come l'IA nel Planner; serve prima un ADR |
 | - | R7: detekt | 1 | [x] (2026-12-05, Claude, #209) |
 
 R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (REL) si fa solo se Matteo la chiede.

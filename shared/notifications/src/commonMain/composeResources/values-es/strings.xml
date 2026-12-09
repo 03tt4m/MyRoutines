@@ -90,4 +90,8 @@
     <string name="dnd_switch">No molestar mientras corre el temporizador</string>
     <string name="dnd_hint">En las pausas todo vuelve a la normalidad.</string>
     <string name="dnd_grant">Permitir acceso a No molestar</string>
+    <string name="channel_timer">Temporizador</string>
+    <string name="sound_hint">El sonido se elige en los ajustes del sistema del canal, donde están los sonidos del teléfono.</string>
+    <string name="sound_reminders">Sonido de los recordatorios</string>
+    <string name="sound_timer">Sonido del temporizador</string>
 </resources>
