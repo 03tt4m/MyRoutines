@@ -42,7 +42,8 @@ internal fun EventEditor(
     target: EditorTarget,
     onClose: () -> Unit,
     onOpenTask: (String) -> Unit,
-    onSwitchCalendar: (calendarId: String?, start: LocalDateTime) -> Unit,
+    onSwitchCalendar: (calendarId: String?, slot: NewSlot) -> Unit,
+    onPreview: (GridPreview?) -> Unit = {},
     modifier: Modifier = Modifier,
     prefill: InboxDraft? = null,
     onSaved: (String) -> Unit = {},
@@ -75,6 +76,7 @@ internal fun EventEditor(
         if (viewModel.isRecurring) pending = PendingAction.SAVE else save(EditScope.ALL)
     }
     val current = draft
+    ReportPreview(current, enabled = viewModel.isNew, onPreview = onPreview)
     val spacing = AppTheme.spacing
 
     Column(
@@ -100,7 +102,7 @@ internal fun EventEditor(
         if (current != null && mode.editing) {
             // A draft from the Inbox stays an internal event: the conversion can only be undone for those.
             if (viewModel.isNew && prefill == null) {
-                CalendarChoice(googleCalendars, selected = null) { onSwitchCalendar(it, current.startDateTime()) }
+                CalendarChoice(googleCalendars, selected = null) { onSwitchCalendar(it, current.newSlot()) }
             }
             TwoColumnForm(
                 primary = { MainFields(current, viewModel, tasks, conflicts, onOpenTask) },

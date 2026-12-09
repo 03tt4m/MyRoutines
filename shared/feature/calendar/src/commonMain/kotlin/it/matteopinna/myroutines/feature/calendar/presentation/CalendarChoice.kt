@@ -172,6 +172,10 @@ private fun ColorDot(color: Int) {
     )
 }
 
+/** The time of the form, kept when the new event moves to another calendar. */
+internal fun CalendarEvent.newSlot(): NewSlot =
+    NewSlot(startDateTime(), endTime?.let { LocalDateTime(endDate, it) })
+
 internal fun CalendarEvent.startDateTime(): LocalDateTime =
     LocalDateTime(
         startDate,

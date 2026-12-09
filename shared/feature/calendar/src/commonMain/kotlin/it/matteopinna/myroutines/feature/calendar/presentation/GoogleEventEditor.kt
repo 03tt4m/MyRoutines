@@ -48,7 +48,8 @@ import org.koin.core.parameter.parametersOf
 internal fun GoogleEventEditor(
     target: EditorTarget,
     onClose: () -> Unit,
-    onSwitchCalendar: (calendarId: String?, start: LocalDateTime) -> Unit,
+    onSwitchCalendar: (calendarId: String?, slot: NewSlot) -> Unit,
+    onPreview: (GridPreview?) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val viewModel =
@@ -66,6 +67,7 @@ internal fun GoogleEventEditor(
     val dirty by viewModel.dirty.collectAsStateWithLifecycle()
     val mode = editorMode(target.encode(), viewModel.isNew, dirty, viewModel::discard, onClose)
     val current = draft
+    ReportPreview(current, enabled = viewModel.isNew, onPreview = onPreview)
     val event = stored
     val editable = viewModel.isNew || event?.editable == true
     val guests = event?.guests ?: 0

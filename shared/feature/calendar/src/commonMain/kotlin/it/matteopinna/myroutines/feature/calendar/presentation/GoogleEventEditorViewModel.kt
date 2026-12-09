@@ -116,8 +116,8 @@ class GoogleEventEditorViewModel(
 
     private suspend fun load() {
         if (isNew) {
-            val start = newStartText.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse)
-            mutableDraft.value = newGoogleDraft(start, today, zones.current())
+            val slot = NewSlot.parse(newStartText)
+            mutableDraft.value = newGoogleDraft(slot?.start, today, zones.current(), slot?.end)
         } else {
             val event = repository.observe(eventId).first()
             mutableStored.value = event

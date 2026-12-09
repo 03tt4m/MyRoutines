@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,8 +17,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -28,6 +31,7 @@ import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.MIN_VISIBLE_MINUTES
 import it.matteopinna.myroutines.feature.calendar.domain.isMovable
+import it.matteopinna.myroutines.feature.calendar.domain.isResizable
 import it.matteopinna.myroutines.feature.calendar.domain.layoutColumns
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -48,12 +52,17 @@ internal fun DayColumn(
     modifier: Modifier,
     blocked: List<IntRange> = emptyList(),
     drop: GridDrop? = null,
+    onItemResize: ((CalendarItem, Int) -> Unit)? = null,
+    onRangeCreate: ((LocalDateTime, LocalDateTime) -> Unit)? = null,
+    preview: GridPreview? = null,
 ) {
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     val density = LocalDensity.current
     val hourPx = with(density) { HOUR_HEIGHT.toPx() }
     val columns = remember(items, day) { layoutColumns(items, day) }
     val currentOnSlotClick by rememberUpdatedState(onSlotClick)
+    val currentOnCreate = rememberUpdatedState(onRangeCreate)
+    val rangeDrag = remember { RangeDrag() }
     BoxWithConstraints(
         modifier
             .onGloballyPositioned { drop?.column(it, hourPx) }
@@ -64,7 +73,8 @@ internal fun DayColumn(
                     drawLine(lineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
                 }
                 drawLine(lineColor, Offset(0f, 0f), Offset(0f, size.height), strokeWidth = 1f)
-            }.pointerInput(day) {
+            }.dragToCreate(day, hourPx, rangeDrag, currentOnCreate)
+            .pointerInput(day) {
                 detectTapGestures { offset ->
                     // A tap on free space proposes a new event on the half hour under the finger.
                     val minutes = ((offset.y / hourPx) * 60).toInt() / SLOT_MINUTES * SLOT_MINUTES
@@ -87,6 +97,10 @@ internal fun DayColumn(
                         { days, minutes -> move(item, days, minutes) }
                     },
                 onDragActive = onDragActive,
+                onResize =
+                    onItemResize?.takeIf { item.isResizable }?.let { resize ->
+                        { minutes -> resize(item, minutes) }
+                    },
                 hourPx = hourPx,
                 columnPx = with(density) { columnWidth.toPx() },
                 columns = dayCount,
@@ -97,6 +111,10 @@ internal fun DayColumn(
                         .height(minutesToDp(length))
                         .padding(horizontal = 1.dp, vertical = 1.dp),
             )
+        }
+        rangeDrag.range?.let { range -> Ghost(range, MaterialTheme.colorScheme.primary) }
+        preview?.minutesOn(day)?.let { range ->
+            Ghost(range, preview.color.takeIf { it != 0 }?.let(::Color) ?: MaterialTheme.colorScheme.primary)
         }
         if (nowTime != null) {
             val nowColor = MaterialTheme.colorScheme.primary
@@ -112,3 +130,20 @@ internal fun DayColumn(
 }
 
 private fun minutesToDp(minutes: Int): Dp = HOUR_HEIGHT * (minutes / MINUTES_PER_HOUR.toFloat())
+
+/** A translucent block with an outline: where something new would sit. */
+@Composable
+private fun Ghost(minutes: IntRange, color: Color) {
+    Box(
+        Modifier
+            .offset(y = minutesToDp(minutes.first))
+            .fillMaxWidth()
+            .height(minutesToDp(maxOf(minutes.last - minutes.first, MIN_VISIBLE_MINUTES)))
+            .padding(1.dp)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(color.copy(alpha = GHOST_ALPHA))
+            .border(2.dp, color, MaterialTheme.shapes.extraSmall),
+    )
+}
+
+private const val GHOST_ALPHA = 0.25f

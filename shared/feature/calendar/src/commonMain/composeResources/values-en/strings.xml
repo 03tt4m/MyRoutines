@@ -141,6 +141,7 @@
     <string name="scope_all">All</string>
     <string name="event_saved">Event saved</string>
     <string name="event_moved">Event moved</string>
+    <string name="event_resized">Length changed</string>
     <string name="event_moved_over">Moved on top of a commitment: %1$s</string>
     <string name="move_earlier">Move %1$d minutes earlier</string>
     <string name="move_later">Move %1$d minutes later</string>

@@ -20,9 +20,14 @@ import kotlin.time.Duration.Companion.hours
 private const val DEFAULT_START_HOUR = 9
 
 /** An empty event starting at [start], or today at nine, lasting an hour. */
-internal fun newGoogleDraft(start: LocalDateTime?, today: LocalDate, zone: TimeZone): CalendarEvent {
+internal fun newGoogleDraft(
+    start: LocalDateTime?,
+    today: LocalDate,
+    zone: TimeZone,
+    until: LocalDateTime? = null,
+): CalendarEvent {
     val begin = start ?: LocalDateTime(today, LocalTime(DEFAULT_START_HOUR, 0))
-    val end = begin.toInstant(zone).plus(1.hours).toLocalDateTime(zone)
+    val end = until ?: begin.toInstant(zone).plus(1.hours).toLocalDateTime(zone)
     return CalendarEvent(
         id = "",
         title = "",
