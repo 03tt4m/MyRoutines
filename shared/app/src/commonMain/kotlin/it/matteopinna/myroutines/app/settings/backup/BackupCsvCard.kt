@@ -4,12 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,7 +19,10 @@ import it.matteopinna.myroutines.app.resources.backup_export_ics
 import it.matteopinna.myroutines.app.resources.backup_export_pdf
 import it.matteopinna.myroutines.database.export.ExportFormat
 import it.matteopinna.myroutines.database.export.ExportableTable
+import it.matteopinna.myroutines.designsystem.component.Button
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionCard
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 

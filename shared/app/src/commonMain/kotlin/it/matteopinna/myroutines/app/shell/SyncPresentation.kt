@@ -91,9 +91,9 @@ internal fun SidebarItem(destination: Destination, selected: Boolean, compact: B
                 .fillMaxWidth()
                 .height(40.dp)
                 .clip(RoundedCornerShape(0.dp))
-                .background(if (selected) colors.secondaryContainer else colors.background)
+                .background(if (selected) colors.surfaceContainerHigh else Color.Transparent)
                 .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(AppTheme.spacing.group),
     ) {
@@ -106,7 +106,7 @@ internal fun SidebarItem(destination: Destination, selected: Boolean, compact: B
         if (!compact) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyMedium,
+                style = if (selected) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,
                 color = if (selected) colors.onSurface else colors.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )

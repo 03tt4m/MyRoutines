@@ -4,12 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 
 @Composable
@@ -24,15 +22,14 @@ internal fun <T> ChoiceRow(
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = option == selected,
-                    onClick = { onSelected(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                    label = { Text(label(option)) },
-                )
-            }
-        }
+        SegmentedPills(
+            options = options.map { option -> label(option) },
+            selected = options.indexOfFirst { option -> option == selected },
+            onSelected = { chosen ->
+                val option = options[chosen]
+                onSelected(option)
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

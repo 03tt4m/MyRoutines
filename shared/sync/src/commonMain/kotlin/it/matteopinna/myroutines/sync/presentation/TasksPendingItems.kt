@@ -4,17 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.Hint
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.tasks_accept
@@ -48,6 +48,7 @@ internal fun TasksWaitingItem(task: WaitingTask, viewModel: TasksAccountViewMode
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             priorities.forEachIndexed { level, name ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = priority == level,
                     onClick = { priority = level },
                     label = { Text(stringResource(name)) },

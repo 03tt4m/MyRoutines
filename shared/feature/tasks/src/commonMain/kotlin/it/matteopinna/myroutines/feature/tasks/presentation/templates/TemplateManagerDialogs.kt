@@ -24,7 +24,7 @@ internal fun NewTemplateDialog(
     onClose: () -> Unit,
 ) {
     if (kind == TemplateKind.TASK) {
-        TaskTemplateDialog(
+        TaskTemplatePage(
             fields = fields,
             linkTargets = linkTargets,
             today = viewModel.today,
@@ -34,7 +34,7 @@ internal fun NewTemplateDialog(
             },
         )
     } else {
-        ProjectTemplateDialog(
+        ProjectTemplatePage(
             fields = fields,
             linkTargets = linkTargets,
             today = viewModel.today,

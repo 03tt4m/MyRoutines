@@ -14,12 +14,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
@@ -88,16 +86,15 @@ internal fun TierSelector(tier: Tier, onSelected: (Tier) -> Unit) {
         )
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(stringResource(Res.string.editor_tier), style = MaterialTheme.typography.bodyLarge)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            Tier.entries.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = option == tier,
-                    onClick = { onSelected(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, Tier.entries.size),
-                    label = { Text(labels.getValue(option)) },
-                )
-            }
-        }
+        SegmentedPills(
+            options = Tier.entries.map { option -> labels.getValue(option) },
+            selected = Tier.entries.indexOfFirst { option -> option == tier },
+            onSelected = { chosen ->
+                val option = Tier.entries[chosen]
+                onSelected(option)
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
         Text(
             stringResource(Res.string.editor_tier_hint),
             style = MaterialTheme.typography.bodySmall,
@@ -117,16 +114,15 @@ fun PrioritySelector(priority: Priority, onSelected: (Priority) -> Unit) {
         )
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(stringResource(Res.string.editor_priority), style = MaterialTheme.typography.bodyLarge)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            Priority.entries.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = option == priority,
-                    onClick = { onSelected(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, Priority.entries.size),
-                    label = { Text(labels.getValue(option)) },
-                )
-            }
-        }
+        SegmentedPills(
+            options = Priority.entries.map { option -> labels.getValue(option) },
+            selected = Priority.entries.indexOfFirst { option -> option == priority },
+            onSelected = { chosen ->
+                val option = Priority.entries[chosen]
+                onSelected(option)
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

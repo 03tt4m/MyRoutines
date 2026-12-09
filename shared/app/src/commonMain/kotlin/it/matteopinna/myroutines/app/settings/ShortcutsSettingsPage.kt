@@ -2,7 +2,6 @@ package it.matteopinna.myroutines.app.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +12,7 @@ import it.matteopinna.myroutines.app.resources.settings_shortcuts
 import it.matteopinna.myroutines.app.resources.settings_shortcuts_keywords
 import it.matteopinna.myroutines.app.resources.settings_shortcuts_new
 import it.matteopinna.myroutines.app.resources.settings_shortcuts_text
+import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.settings.SettingsHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsItem
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage

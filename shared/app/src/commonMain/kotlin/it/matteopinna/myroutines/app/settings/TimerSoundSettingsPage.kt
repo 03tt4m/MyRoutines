@@ -2,12 +2,9 @@ package it.matteopinna.myroutines.app.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +28,10 @@ import it.matteopinna.myroutines.app.resources.timer_sound_rejected
 import it.matteopinna.myroutines.app.resources.timer_sound_remove
 import it.matteopinna.myroutines.app.resources.timer_sound_try
 import it.matteopinna.myroutines.app.resources.timer_sound_volume
+import it.matteopinna.myroutines.designsystem.component.Button
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionCard
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.settings.SettingsHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsItem
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage

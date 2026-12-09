@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +28,8 @@ import it.matteopinna.myroutines.core.routine.RoutineTriggerProfiles
 import it.matteopinna.myroutines.core.routine.TriggerMode
 import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import kotlinx.datetime.LocalTime
@@ -64,6 +65,7 @@ internal fun ConditionFields(conditions: RoutineTrigger, onChange: (RoutineTrigg
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             TriggerMode.entries.forEach { mode ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = mode == conditions.mode,
                     onClick = { onChange(conditions.copy(mode = mode)) },
                     label = {
@@ -125,16 +127,19 @@ internal fun ConditionFields(conditions: RoutineTrigger, onChange: (RoutineTrigg
 private fun ConditionRow(condition: RuleCondition, onChange: (RuleCondition) -> Unit, onRemove: () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = condition is RuleCondition.ProfileIs,
             onClick = { onChange(RuleCondition.ProfileIs(setOf("STUDY"))) },
             label = { Text(stringResource(Res.string.cond_profile)) },
         )
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = condition is RuleCondition.EnergyIs,
             onClick = { onChange(RuleCondition.EnergyIs(Energy.LOW)) },
             label = { Text(stringResource(Res.string.cond_energy)) },
         )
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = condition is RuleCondition.AfterTime,
             onClick = { onChange(RuleCondition.AfterTime(LocalTime(DEFAULT_HOUR, 0))) },
             label = { Text(stringResource(Res.string.cond_time)) },
@@ -146,6 +151,7 @@ private fun ConditionRow(condition: RuleCondition, onChange: (RuleCondition) -> 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 RoutineTriggerProfiles.ALL.forEach { name ->
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = name in condition.profiles,
                         onClick = {
                             val next =
@@ -168,6 +174,7 @@ private fun ConditionRow(condition: RuleCondition, onChange: (RuleCondition) -> 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 Energy.entries.forEach { energy ->
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = energy == condition.energy,
                         onClick = { onChange(condition.copy(energy = energy)) },
                         label = { Text(stringResource(energy.label())) },

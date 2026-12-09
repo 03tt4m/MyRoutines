@@ -10,11 +10,7 @@ import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.GroupKey
 import it.matteopinna.myroutines.feature.tasks.domain.Task
@@ -88,17 +86,11 @@ internal fun DisplayRow(
             }
         }
         val layouts = TaskLayout.entries
-        SingleChoiceSegmentedButtonRow {
-            layouts.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = option == layout,
-                    onClick = { onLayout(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, layouts.size),
-                    icon = {},
-                    label = { Text(stringResource(option.label()), maxLines = 1) },
-                )
-            }
-        }
+        SegmentedPills(
+            options = layouts.map { stringResource(it.label()) },
+            selected = layouts.indexOf(layout),
+            onSelected = { onLayout(layouts[it]) },
+        )
     }
 }
 

@@ -9,14 +9,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.shortDateLabel
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.editor_category
@@ -105,6 +106,7 @@ internal fun ProjectStateChips(current: ProjectState, onState: (ProjectState) ->
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         ProjectState.entries.forEach { state ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = current == state,
                 onClick = { onState(state) },
                 label = { Text(stringResource(state.label())) },

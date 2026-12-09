@@ -7,14 +7,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.MonthlyBy
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
@@ -73,16 +71,15 @@ internal fun RecurrenceHint(text: String) {
 
 @Composable
 internal fun <T> Segmented(options: List<T>, selected: T, label: @Composable (T) -> String, onSelected: (T) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = option == selected,
-                onClick = { onSelected(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                label = { Text(label(option), maxLines = 1) },
-            )
-        }
-    }
+    SegmentedPills(
+        options = options.map { option -> label(option) },
+        selected = options.indexOfFirst { option -> option == selected },
+        onSelected = { chosen ->
+            val option = options[chosen]
+            onSelected(option)
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

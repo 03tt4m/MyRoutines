@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +16,7 @@ import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.Routine
@@ -52,6 +52,7 @@ internal fun RoutinePicker(selectedId: String, others: List<Routine>, onSelect: 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         others.forEach { routine ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = routine.id == selectedId,
                 onClick = { onSelect(routine.id) },
                 label = { Text(routine.title) },
@@ -66,6 +67,7 @@ internal fun PlaceChips(selected: Set<String>, onToggle: (Set<String>) -> Unit) 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         WorkContext.entries.forEach { place ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = place.name in selected,
                 onClick = { onToggle(if (place.name in selected) selected - place.name else selected + place.name) },
                 label = { Text(place.name) },

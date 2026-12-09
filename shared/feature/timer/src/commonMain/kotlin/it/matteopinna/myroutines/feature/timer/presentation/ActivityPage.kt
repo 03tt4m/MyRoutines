@@ -2,11 +2,8 @@ package it.matteopinna.myroutines.feature.timer.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.designsystem.component.FormPage
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.Activity
 import it.matteopinna.myroutines.feature.timer.domain.ActivityDraft
@@ -21,6 +20,8 @@ import it.matteopinna.myroutines.feature.timer.domain.ActivityOutcome
 import it.matteopinna.myroutines.feature.timer.domain.AttributionOption
 import it.matteopinna.myroutines.feature.timer.domain.TaskOption
 import it.matteopinna.myroutines.feature.timer.resources.Res
+import it.matteopinna.myroutines.feature.timer.resources.cancel
+import it.matteopinna.myroutines.feature.timer.resources.delete
 import it.matteopinna.myroutines.feature.timer.resources.dialog_edit
 import it.matteopinna.myroutines.feature.timer.resources.dialog_new
 import it.matteopinna.myroutines.feature.timer.resources.field_notes
@@ -42,7 +43,7 @@ import kotlin.time.Instant
  * so opening and saving without edits records no correction.
  */
 @Composable
-internal fun ActivityDialog(
+internal fun ActivityPage(
     initial: Activity?,
     day: LocalDate,
     isToday: Boolean,
@@ -74,53 +75,52 @@ internal fun ActivityDialog(
     val error = draft.validate()
     val errorText = activityErrorText(error?.field)
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (initial == null) Res.string.dialog_new else Res.string.dialog_edit)) },
-        text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
-            ) {
-                ActivityTextField(Res.string.field_title, title, singleLine = true) { title = it }
-                TaskSelector(
-                    selected = tasks.firstOrNull { it.id == taskId },
-                    tasks = tasks,
-                    onSelected = { task ->
-                        if (title.isBlank() || title == tasks.firstOrNull { it.id == taskId }?.title) {
-                            title = task?.title.orEmpty()
-                        }
-                        taskId = task?.id
-                    },
-                    selectedFallback = if (taskId != null) stringResource(Res.string.linked_task_closed) else null,
-                )
-                ActivityTimeRow(
-                    startedAt = startedAt,
-                    endedAt = endedAt,
-                    timeZone = timeZone,
-                    onStart = { time -> startedAt = atTime(startedAt.toLocalDateTime(timeZone).date, time, timeZone) },
-                    onEnd = { time ->
-                        endedAt = atTime(startedAt.toLocalDateTime(timeZone).date, time, timeZone, after = startedAt)
-                    },
-                )
-                PauseField(pauseText) { text ->
-                    pauseText = text.filter(Char::isDigit).take(4)
-                    pauseEdited = true
-                }
-                DurationLine(errorText, draft.duration)
-                OutcomeSelector(outcome, onSelected = { outcome = it })
-                ActivityTextField(Res.string.field_notes, notes, minLines = 2) { notes = it }
-                ActivityDetailsFields(extras, attributionOptions)
-                if (initial != null) {
-                    ActivityTextField(Res.string.field_reason, reason, singleLine = true) { reason = it }
+    FormPage(
+        title = stringResource(if (initial == null) Res.string.dialog_new else Res.string.dialog_edit),
+        saveLabel = stringResource(Res.string.save),
+        cancelLabel = stringResource(Res.string.cancel),
+        canSave = error == null,
+        onSave = { onSave(draft, reason) },
+        onCancel = onDismiss,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
+            ActivityTextField(Res.string.field_title, title, singleLine = true) { title = it }
+            TaskSelector(
+                selected = tasks.firstOrNull { it.id == taskId },
+                tasks = tasks,
+                onSelected = { task ->
+                    if (title.isBlank() || title == tasks.firstOrNull { it.id == taskId }?.title) {
+                        title = task?.title.orEmpty()
+                    }
+                    taskId = task?.id
+                },
+                selectedFallback = if (taskId != null) stringResource(Res.string.linked_task_closed) else null,
+            )
+            ActivityTimeRow(
+                startedAt = startedAt,
+                endedAt = endedAt,
+                timeZone = timeZone,
+                onStart = { time -> startedAt = atTime(startedAt.toLocalDateTime(timeZone).date, time, timeZone) },
+                onEnd = { time ->
+                    endedAt = atTime(startedAt.toLocalDateTime(timeZone).date, time, timeZone, after = startedAt)
+                },
+            )
+            PauseField(pauseText) { text ->
+                pauseText = text.filter(Char::isDigit).take(4)
+                pauseEdited = true
+            }
+            DurationLine(errorText, draft.duration)
+            OutcomeSelector(outcome, onSelected = { outcome = it })
+            ActivityTextField(Res.string.field_notes, notes, minLines = 2) { notes = it }
+            ActivityDetailsFields(extras, attributionOptions)
+            if (initial != null) {
+                ActivityTextField(Res.string.field_reason, reason, singleLine = true) { reason = it }
+            }
+            if (onDelete != null) {
+                TextButton(onClick = onDelete) {
+                    Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(draft, reason) }, enabled = error == null) {
-                Text(stringResource(Res.string.save))
-            }
-        },
-        dismissButton = { ActivityDismissButtons(onDelete, onDismiss) },
-    )
+        }
+    }
 }

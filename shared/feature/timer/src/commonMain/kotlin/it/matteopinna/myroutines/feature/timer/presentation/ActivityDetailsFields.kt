@@ -11,7 +11,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import it.matteopinna.myroutines.core.ledger.EntryDetails
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.AttributionOption
 import it.matteopinna.myroutines.feature.timer.resources.Res
@@ -79,6 +79,7 @@ private fun Levels(label: StringResource, levels: IntRange, selected: Int?, onSe
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             levels.forEach { level ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = selected == level,
                     onClick = { onSelected(level.takeIf { selected != level }) },
                     label = { Text(level.toString()) },

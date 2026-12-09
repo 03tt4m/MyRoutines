@@ -11,12 +11,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.designsystem.component.Hint
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.copy_category_calendar_default
@@ -47,12 +47,14 @@ internal fun CategoryCalendarsDialog(
                     Text(category.name, style = MaterialTheme.typography.bodyLarge)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                         FilterChip(
+                            shape = MaterialTheme.shapes.small,
                             selected = chosen == null,
                             onClick = { onChoose(category.id, null) },
                             label = { Text(stringResource(Res.string.copy_category_calendar_default)) },
                         )
                         calendars.forEach { calendar ->
                             FilterChip(
+                                shape = MaterialTheme.shapes.small,
                                 selected = chosen == calendar.google_id,
                                 onClick = { onChoose(category.id, calendar.google_id) },
                                 label = { Text(calendar.title) },

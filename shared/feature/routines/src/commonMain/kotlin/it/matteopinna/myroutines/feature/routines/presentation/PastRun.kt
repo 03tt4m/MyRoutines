@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.RoutineRun
 import it.matteopinna.myroutines.feature.routines.domain.RunState
@@ -32,6 +32,7 @@ internal fun PastRun(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         OUTCOMES.forEach { outcome ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = run.state == outcome,
                 onClick = { onOutcome(outcome) },
                 label = { Text(stringResource(outcome.label())) },

@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.automation.resources.Res
 import it.matteopinna.myroutines.automation.resources.automation_any_routine
 import it.matteopinna.myroutines.automation.resources.automation_any_task
 import it.matteopinna.myroutines.core.automation.AutomationActionType
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import kotlinx.datetime.DayOfWeek
@@ -36,6 +37,7 @@ internal fun TriggerFields(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         TriggerType.entries.forEach { type ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = type == trigger.type,
                 onClick = {
                     val minute = trigger.minute ?: AutomationRule.DEFAULT_MINUTE
@@ -66,6 +68,7 @@ private fun TimeAndDays(trigger: AutomationTrigger, onChange: (AutomationTrigger
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         DayOfWeek.entries.forEach { day ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = day in trigger.days,
                 onClick = {
                     onChange(
@@ -110,12 +113,14 @@ private fun RoutineChoice(
     val routines by remember { viewModel.choices(AutomationActionType.START_ROUTINE) }.collectAsState(emptyList())
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = trigger.targetId.isEmpty(),
             onClick = { onChange(trigger.copy(targetId = "")) },
             label = { Text(stringResource(Res.string.automation_any_routine)) },
         )
         routines.forEach { routine ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = trigger.targetId == routine.id,
                 onClick = { onChange(trigger.copy(targetId = routine.id)) },
                 label = { Text(routine.title) },
@@ -134,12 +139,14 @@ private fun TemplateChoice(
     val templates by remember { viewModel.templates() }.collectAsState(emptyList())
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = trigger.targetId.isEmpty(),
             onClick = { onChange(trigger.copy(targetId = "")) },
             label = { Text(stringResource(Res.string.automation_any_task)) },
         )
         templates.forEach { template ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = trigger.targetId == template.id,
                 onClick = { onChange(trigger.copy(targetId = template.id)) },
                 label = { Text(template.title) },

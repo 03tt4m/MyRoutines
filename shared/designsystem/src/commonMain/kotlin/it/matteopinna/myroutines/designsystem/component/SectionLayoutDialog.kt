@@ -15,12 +15,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.layout.SectionLayout
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.resources.Res
 import it.matteopinna.myroutines.designsystem.resources.dialog_close
 import it.matteopinna.myroutines.designsystem.resources.layout_move_down
@@ -56,6 +56,7 @@ fun <T : Enum<T>> SectionLayoutDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     presets.forEach { preset ->
                         FilterChip(
+                            shape = MaterialTheme.shapes.small,
                             selected = layout == preset.layout,
                             onClick = { onChange(preset.layout) },
                             label = { Text(preset.label) },

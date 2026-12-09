@@ -5,15 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerStyle
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -33,16 +31,15 @@ internal fun StyleRow(selected: PlannerStyle, onSelected: (PlannerStyle) -> Unit
             PlannerStyle.GOALS_FIRST,
         )
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = option == selected,
-                    onClick = { onSelected(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                    label = { Text(stringResource(styleLabel(option))) },
-                )
-            }
-        }
+        SegmentedPills(
+            options = options.map { option -> stringResource(styleLabel(option)) },
+            selected = options.indexOfFirst { option -> option == selected },
+            onSelected = { chosen ->
+                val option = options[chosen]
+                onSelected(option)
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
         if (selected == PlannerStyle.CUSTOM) {
             Text(
                 stringResource(Res.string.planner_style_custom),

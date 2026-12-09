@@ -13,9 +13,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,8 +50,10 @@ import it.matteopinna.myroutines.database.trash.Trash
 import it.matteopinna.myroutines.database.trash.TrashItem
 import it.matteopinna.myroutines.database.trash.TrashKind
 import it.matteopinna.myroutines.designsystem.component.DangerZone
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource

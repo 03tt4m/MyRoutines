@@ -13,7 +13,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.LabelColorPicker
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictCheck
@@ -179,6 +179,7 @@ private fun KindSelector(kind: EventKind, onSelected: (EventKind) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         EventKind.entries.forEach { option ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = option == kind,
                 onClick = { onSelected(option) },
                 label = { Text(stringResource(option.label())) },

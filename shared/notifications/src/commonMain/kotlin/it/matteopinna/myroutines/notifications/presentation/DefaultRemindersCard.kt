@@ -3,10 +3,10 @@ package it.matteopinna.myroutines.notifications.presentation
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import it.matteopinna.myroutines.designsystem.component.SectionCard
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.notifications.data.ReminderPreferences
 import it.matteopinna.myroutines.notifications.domain.ReminderLabels
 import it.matteopinna.myroutines.notifications.resources.Res

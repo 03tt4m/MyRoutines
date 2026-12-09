@@ -698,6 +698,7 @@
     <string name="movements_from">Da</string>
     <string name="movements_to">A</string>
     <string name="movements_minutes">Durata</string>
+    <string name="movements_duration_line">Durata: %1$d min · %2$s</string>
     <string name="movements_add">Aggiungi spostamento</string>
     <string name="movements_choose">Scegli</string>
     <string name="movements_delete">Elimina spostamento</string>
@@ -831,5 +832,6 @@
     <string name="editor_quick_tomorrow">Domani</string>
     <string name="editor_quick_none">Non pianificata</string>
     <string name="editor_quick_duration">Durata rapida</string>
+    <string name="tasks_search_placeholder">Cerca per titolo, #tag, progetto o note</string>
 </resources>
 

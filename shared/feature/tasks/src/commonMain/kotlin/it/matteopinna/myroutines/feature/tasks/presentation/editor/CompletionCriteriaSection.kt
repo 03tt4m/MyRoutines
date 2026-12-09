@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,6 +51,7 @@ internal fun CompletionCriteriaSection(taskId: String) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         TaskCriterion.entries.forEach { criterion ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = criterion in rule.criteria,
                 onClick = { save(rule.toggle(criterion)) },
                 label = { Text(stringResource(criterion.label())) },
@@ -60,6 +62,7 @@ internal fun CompletionCriteriaSection(taskId: String) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             listOf(false to Res.string.criteria_all, true to Res.string.criteria_any).forEach { (anyOf, text) ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = rule.anyOf == anyOf,
                     onClick = { save(rule.copy(anyOf = anyOf)) },
                     label = { Text(stringResource(text)) },

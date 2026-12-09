@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +27,9 @@ import it.matteopinna.myroutines.automation.resources.automation_pending
 import it.matteopinna.myroutines.automation.resources.automation_recent
 import it.matteopinna.myroutines.automation.resources.automation_run
 import it.matteopinna.myroutines.automation.resources.automation_title
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -46,6 +46,10 @@ internal fun AutomationSettingsSection() {
     val recent by viewModel.recent.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<AutomationRule?>(null) }
 
+    editing?.let { rule ->
+        RuleEditorPage(rule, viewModel, onDismiss = { editing = null })
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Text(stringResource(Res.string.automation_title), style = MaterialTheme.typography.titleMedium)
         Text(
@@ -79,9 +83,6 @@ internal fun AutomationSettingsSection() {
             Text(stringResource(Res.string.automation_recent), style = MaterialTheme.typography.labelLarge)
             recent.take(RECENT_SHOWN).forEach { RunRow(it) }
         }
-    }
-    editing?.let { rule ->
-        RuleEditorDialog(rule, viewModel, onDismiss = { editing = null })
     }
 }
 

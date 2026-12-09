@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,12 +42,14 @@ internal fun CompletionSection(routine: Routine, onUpdate: ((Routine) -> Routine
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Criterion.entries.forEach { criterion ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = criterion in rule.criteria,
                 onClick = { onUpdate { it.toggling(criterion) } },
                 label = { Text(stringResource(criterion.label())) },
             )
         }
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = rule.criteria.isEmpty(),
             onClick = { onUpdate { it.copy(completion = CompletionRule.MANUAL) } },
             label = { Text(stringResource(Res.string.completion_manual)) },
@@ -56,6 +59,7 @@ internal fun CompletionSection(routine: Routine, onUpdate: ((Routine) -> Routine
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             listOf(false to Res.string.completion_all, true to Res.string.completion_any).forEach { (anyOf, label) ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = rule.anyOf == anyOf,
                     onClick = { onUpdate { it.copy(completion = it.completion.copy(anyOf = anyOf)) } },
                     label = { Text(stringResource(label)) },

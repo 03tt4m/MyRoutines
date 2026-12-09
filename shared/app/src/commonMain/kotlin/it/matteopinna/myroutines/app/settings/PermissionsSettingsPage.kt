@@ -3,7 +3,6 @@ package it.matteopinna.myroutines.app.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +25,7 @@ import it.matteopinna.myroutines.app.resources.permission_open
 import it.matteopinna.myroutines.app.resources.settings_group_permissions
 import it.matteopinna.myroutines.app.resources.settings_permissions
 import it.matteopinna.myroutines.app.resources.settings_permissions_keywords
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.settings.SettingsHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsItem
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage

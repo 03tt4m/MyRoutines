@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import it.matteopinna.myroutines.core.calendar.ItemCalendarChoice
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import kotlinx.coroutines.launch
 
 /** Which Google calendar gets the copy of one item; nothing is shown when no calendar can be written. */

@@ -3,13 +3,13 @@ package it.matteopinna.myroutines.feature.routines.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import it.matteopinna.myroutines.designsystem.component.Button
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.LinkMode
 import it.matteopinna.myroutines.feature.routines.domain.LinkedSteps
@@ -62,6 +62,7 @@ private fun LinkSettings(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             LinkMode.entries.forEach { mode ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = mode == link.mode,
                     onClick = { onUpdate { it.copy(link = it.link?.copy(mode = mode)) } },
                     label = {

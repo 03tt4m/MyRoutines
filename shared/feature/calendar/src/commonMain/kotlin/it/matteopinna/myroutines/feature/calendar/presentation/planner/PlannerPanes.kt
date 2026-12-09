@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.presentation.GridDrop
@@ -104,24 +103,19 @@ internal fun ColumnScope.PlannerPanes(
 /** The day as a list (the default) or as the hour grid, where tasks can be dragged. */
 @Composable
 private fun ViewChips(grid: Boolean, onGrid: (Boolean) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        FilterChip(!grid, { onGrid(false) }, { Text(stringResource(Res.string.planner_view_list)) })
-        FilterChip(grid, { onGrid(true) }, { Text(stringResource(Res.string.planner_view_grid)) })
-    }
+    SegmentedPills(
+        options = listOf(stringResource(Res.string.planner_view_list), stringResource(Res.string.planner_view_grid)),
+        selected = if (grid) 1 else 0,
+        onSelected = { onGrid(it == 1) },
+    )
 }
 
 @Composable
 private fun PaneChips(showPriorities: Boolean, onShowPriorities: (Boolean) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        FilterChip(
-            selected = !showPriorities,
-            onClick = { onShowPriorities(false) },
-            label = { Text(stringResource(Res.string.planner_tab_plan)) },
-        )
-        FilterChip(
-            selected = showPriorities,
-            onClick = { onShowPriorities(true) },
-            label = { Text(stringResource(Res.string.planner_tab_priorities)) },
-        )
-    }
+    SegmentedPills(
+        options =
+            listOf(stringResource(Res.string.planner_tab_plan), stringResource(Res.string.planner_tab_priorities)),
+        selected = if (showPriorities) 1 else 0,
+        onSelected = { onShowPriorities(it == 1) },
+    )
 }

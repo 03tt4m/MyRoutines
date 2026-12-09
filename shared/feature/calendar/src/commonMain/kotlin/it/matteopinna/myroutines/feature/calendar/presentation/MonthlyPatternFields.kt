@@ -43,6 +43,7 @@ internal fun OrdinalWeekdayChips(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
         MONTHLY_ORDINALS.forEach { (position, label) ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = recurrence.weekdayOrdinal == position && recurrence.bySetPosition == null,
                 onClick = {
                     setRecurrence {
@@ -57,6 +58,7 @@ internal fun OrdinalWeekdayChips(
             )
         }
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = recurrence.bySetPosition == -1,
             onClick = {
                 setRecurrence {
@@ -83,6 +85,7 @@ internal fun SetPositionChips(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
         MONTHLY_POSITIONS.forEach { position ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = recurrence.bySetPosition == position,
                 onClick = {
                     setRecurrence {
@@ -110,6 +113,7 @@ internal fun PatternDayChips(
         DayOfWeek.entries.forEach { day ->
             val selected = day in recurrence.days
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected,
                 onClick = {
                     setRecurrence {

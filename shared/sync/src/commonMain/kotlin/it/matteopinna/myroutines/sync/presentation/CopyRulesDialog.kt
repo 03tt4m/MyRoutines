@@ -17,12 +17,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.Hint
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.copy_device_copying
@@ -111,16 +111,19 @@ private fun CopyRuleRow(
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
         ) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = value == null,
                 onClick = { onChange(null) },
                 label = { Text(followLabel) },
             )
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = value == true,
                 onClick = { onChange(true) },
                 label = { Text(stringResource(Res.string.copy_rule_yes)) },
             )
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = value == false,
                 onClick = { onChange(false) },
                 label = { Text(stringResource(Res.string.copy_rule_skip)) },

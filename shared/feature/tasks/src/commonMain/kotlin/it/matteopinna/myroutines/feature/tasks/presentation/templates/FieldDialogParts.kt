@@ -38,6 +38,7 @@ internal fun FieldKindPicker(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FieldKind.entries.forEach { kind ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = selected == kind,
                     onClick = { onSelected(kind) },
                     label = { Text(stringResource(kind.label())) },
@@ -86,6 +87,7 @@ internal fun FormulaFields(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             numericNames.forEach { name ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = false,
                     onClick = { onChange(field.copy(formula = (field.formula.trimEnd() + " {$name}").trim())) },
                     label = { Text(name) },
@@ -105,6 +107,7 @@ internal fun LinkTargetPicker(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         LinkTarget.entries.forEach { target ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected == target,
                 onClick = { onSelected(target) },
                 label = { Text(stringResource(target.label())) },

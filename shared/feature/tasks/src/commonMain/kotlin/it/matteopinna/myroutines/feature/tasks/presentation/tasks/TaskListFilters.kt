@@ -7,15 +7,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.component.label
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
@@ -35,17 +34,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ViewRow(selected: TaskView, onView: (TaskView) -> Unit) {
     val views = TaskView.entries
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax).padding(top = 8.dp)) {
-        views.forEachIndexed { index, view ->
-            SegmentedButton(
-                selected = view == selected,
-                onClick = { onView(view) },
-                shape = SegmentedButtonDefaults.itemShape(index, views.size),
-                icon = {},
-                label = { Text(stringResource(view.label()), maxLines = 1) },
-            )
-        }
-    }
+    SegmentedPills(
+        options = views.map { stringResource(it.label()) },
+        selected = views.indexOf(selected),
+        onSelected = { onView(views[it]) },
+        modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax).padding(top = 8.dp),
+    )
 }
 
 /** Project and tag filters, shown only when there is something to filter by. */
@@ -59,6 +53,7 @@ internal fun FilterRow(state: TasksUiState, onFilter: (TaskFilter?) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = state.filter == null,
             onClick = { onFilter(null) },
             label = { Text(stringResource(Res.string.filter_all)) },
@@ -66,6 +61,7 @@ internal fun FilterRow(state: TasksUiState, onFilter: (TaskFilter?) -> Unit) {
         state.projects.forEach { project ->
             val filter = TaskFilter.ByProject(project.id)
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = state.filter == filter,
                 onClick = { onFilter(if (state.filter == filter) null else filter) },
                 label = { Text(project.name) },
@@ -75,6 +71,7 @@ internal fun FilterRow(state: TasksUiState, onFilter: (TaskFilter?) -> Unit) {
         state.tags.forEach { tag ->
             val filter = TaskFilter.ByTag(tag.id)
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = state.filter == filter,
                 onClick = { onFilter(if (state.filter == filter) null else filter) },
                 label = { Text("#${tag.name}") },
@@ -96,6 +93,7 @@ internal fun FitRow(state: TasksUiState, onFit: (FitFilter) -> Unit) {
     ) {
         state.contexts.forEach { context ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = fit.context == context,
                 onClick = { onFit(fit.copy(context = context.takeIf { fit.context != it })) },
                 label = { Text(context.label()) },
@@ -103,6 +101,7 @@ internal fun FitRow(state: TasksUiState, onFit: (FitFilter) -> Unit) {
         }
         state.energies.forEach { energy ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = fit.energy == energy,
                 onClick = { onFit(fit.copy(energy = energy.takeIf { fit.energy != it })) },
                 label = { Text(energy.label()) },
@@ -124,6 +123,7 @@ internal fun ScheduleRow(state: TasksUiState, onSchedule: (ScheduleFilter) -> Un
     ) {
         if (state.hasOpportunistic) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = schedule.opportunisticOnly,
                 onClick = { onSchedule(schedule.copy(opportunisticOnly = !schedule.opportunisticOnly)) },
                 label = { Text(stringResource(Res.string.filter_opportunistic)) },
@@ -131,6 +131,7 @@ internal fun ScheduleRow(state: TasksUiState, onSchedule: (ScheduleFilter) -> Un
         }
         if (state.hasNotStarted) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = schedule.notStartedOnly,
                 onClick = { onSchedule(schedule.copy(notStartedOnly = !schedule.notStartedOnly)) },
                 label = { Text(stringResource(Res.string.filter_not_started)) },
@@ -138,6 +139,7 @@ internal fun ScheduleRow(state: TasksUiState, onSchedule: (ScheduleFilter) -> Un
         }
         state.difficulties.forEach { difficulty ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = schedule.difficulty == difficulty,
                 onClick = { onSchedule(schedule.copy(difficulty = difficulty.takeIf { schedule.difficulty != it })) },
                 label = { Text(stringResource(Res.string.filter_difficulty, difficulty)) },

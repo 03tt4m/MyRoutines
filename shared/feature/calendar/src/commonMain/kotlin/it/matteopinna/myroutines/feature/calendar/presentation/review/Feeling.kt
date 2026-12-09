@@ -6,20 +6,20 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.Button
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
@@ -50,6 +50,7 @@ internal fun Tomorrow(profile: DayProfile, onProfile: (DayProfile) -> Unit, onOp
     ) {
         DayProfile.entries.forEach { option ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = option == profile,
                 onClick = { onProfile(option) },
                 label = { Text(stringResource(option.label())) },
@@ -70,6 +71,7 @@ internal fun Feeling(saved: PlanReview?, onClose: (Int?, String) -> Unit, onSkip
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             for (value in PlanReview.MIN_RATING..PlanReview.MAX_RATING) {
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = rating == value,
                     onClick = { rating = if (rating == value) null else value },
                     label = { Text(value.toString()) },

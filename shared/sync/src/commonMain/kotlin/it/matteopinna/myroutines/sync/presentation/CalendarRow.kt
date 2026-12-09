@@ -14,12 +14,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,7 +29,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.database.Google_calendar
+import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.Hint
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.calendar.CalendarPrivacy
 import it.matteopinna.myroutines.sync.calendar.CalendarStatus
@@ -150,18 +150,21 @@ internal fun CalendarRow(calendar: Google_calendar, viewModel: CalendarAccountVi
         if (notes.isNotEmpty()) Hint(notes.joinToString(" · "))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected,
                 onClick = { viewModel.setOptions(calendar, selected = !selected) },
                 label = { Text(stringResource(Res.string.calendar_show)) },
             )
             if (selected) {
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = calendar.in_planner == 1L,
                     onClick = { viewModel.setOptions(calendar, inPlanner = calendar.in_planner == 0L) },
                     label = { Text(stringResource(Res.string.calendar_planner)) },
                 )
                 if (canWrite) {
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = calendar.writable == 1L,
                         onClick = { viewModel.setOptions(calendar, writable = calendar.writable == 0L) },
                         label = { Text(stringResource(Res.string.calendar_write)) },
@@ -179,6 +182,7 @@ internal fun CalendarRow(calendar: Google_calendar, viewModel: CalendarAccountVi
                             CalendarPrivacy.BUSY -> Res.string.calendar_privacy_busy
                         }
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = calendar.privacy == privacy.name,
                         onClick = { viewModel.setOptions(calendar, privacy = privacy) },
                         label = { Text(stringResource(label)) },

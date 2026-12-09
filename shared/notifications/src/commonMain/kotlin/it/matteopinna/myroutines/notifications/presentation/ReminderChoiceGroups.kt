@@ -33,6 +33,7 @@ internal fun ReminderChoiceGroups(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             OverdueNotificationMode.entries.forEach { mode ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = preferences.overdueMode == mode,
                     onClick = { viewModel.setOverdueMode(mode) },
                     label = {
@@ -53,6 +54,7 @@ internal fun ReminderChoiceGroups(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             ReminderPreferences.SNOOZE_CHOICES.forEach { minutes ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = preferences.snoozeMinutes == minutes,
                     onClick = { viewModel.setSnoozeMinutes(minutes) },
                     label = { Text(ReminderLabels.duration(minutes)) },
@@ -65,6 +67,7 @@ internal fun ReminderChoiceGroups(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             ReminderPreferences.EVENT_DEFAULT_CHOICES.forEach { minutes ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = preferences.eventDefaultMinutes == minutes,
                     onClick = { viewModel.setEventDefault(minutes) },
                     label = {

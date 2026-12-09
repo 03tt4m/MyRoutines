@@ -14,7 +14,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.WorkContext
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.component.label
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
@@ -54,6 +54,7 @@ internal fun SituationRow(situation: DaySituation, onChange: (DaySituation) -> U
     ) {
         Energy.entries.forEach { energy ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = situation.energy == energy,
                 onClick = { onChange(situation.copy(energy = energy.takeIf { situation.energy != it })) },
                 label = { Text(energy.label()) },

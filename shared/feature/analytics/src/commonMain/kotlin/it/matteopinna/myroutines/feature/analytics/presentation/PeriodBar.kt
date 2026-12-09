@@ -10,13 +10,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.analytics.domain.PeriodKind
 import it.matteopinna.myroutines.feature.analytics.domain.StatisticsSection
@@ -45,18 +45,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PeriodBar(state: StatisticsUiState, viewModel: StatisticsViewModel) {
     var picking by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
-    ) {
-        PeriodKind.entries.forEach { kind ->
-            FilterChip(
-                selected = state.period.kind == kind,
-                onClick = { viewModel.selectKind(kind) },
-                label = { Text(stringResource(kind.label())) },
-            )
-        }
-    }
+    val kinds = PeriodKind.entries
+    SegmentedPills(
+        options = kinds.map { stringResource(it.label()) },
+        selected = kinds.indexOf(state.period.kind),
+        onSelected = { viewModel.selectKind(kinds[it]) },
+    )
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton(onClick = viewModel::goToday) { Text(stringResource(Res.string.go_today)) }
         IconButton(onClick = { viewModel.shift(-1) }) {

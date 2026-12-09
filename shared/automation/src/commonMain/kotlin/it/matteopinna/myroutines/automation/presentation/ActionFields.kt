@@ -9,7 +9,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,6 +22,7 @@ import it.matteopinna.myroutines.automation.resources.action_text_title
 import it.matteopinna.myroutines.automation.resources.automation_remove
 import it.matteopinna.myroutines.core.automation.AutomationAction
 import it.matteopinna.myroutines.core.automation.AutomationActionType
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
@@ -39,6 +39,7 @@ internal fun ActionFields(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             AutomationActionType.entries.forEach { type ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = type == action.type,
                     onClick = { onChange(action.copy(type = type, targetId = "")) },
                     label = { Text(stringResource(type.label())) },
@@ -66,6 +67,7 @@ internal fun ActionFields(
         }
         if (action.type == AutomationActionType.NOTIFY) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = action.important,
                 onClick = { onChange(action.copy(important = !action.important)) },
                 label = { Text(stringResource(Res.string.action_important)) },
@@ -94,6 +96,7 @@ private fun TargetChoice(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         choices.forEach { choice ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = action.targetId == choice.id,
                 onClick = { onChange(action.copy(targetId = choice.id)) },
                 label = { Text(choice.title) },

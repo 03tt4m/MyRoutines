@@ -7,19 +7,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import it.matteopinna.myroutines.designsystem.component.Button
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.NextPomodoro
 import it.matteopinna.myroutines.feature.timer.domain.PomodoroSettings
@@ -73,15 +71,12 @@ internal fun SetupCard(
                 TimerMode.STOPWATCH to Res.string.mode_stopwatch,
                 TimerMode.COUNTDOWN to Res.string.mode_countdown,
             )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            modes.forEachIndexed { index, (mode, label) ->
-                SegmentedButton(
-                    selected = setup.mode == mode,
-                    onClick = { actions.selectMode(mode) },
-                    shape = SegmentedButtonDefaults.itemShape(index, modes.size),
-                ) { Text(stringResource(label), maxLines = 1, style = MaterialTheme.typography.labelMedium) }
-            }
-        }
+        SegmentedPills(
+            options = modes.map { (_, label) -> stringResource(label) },
+            selected = modes.indexOfFirst { (mode, _) -> setup.mode == mode },
+            onSelected = { chosen -> actions.selectMode(modes[chosen].first) },
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         when (setup.mode) {
             TimerMode.POMODORO -> {

@@ -16,7 +16,6 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +31,7 @@ import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.notifications.domain.ReminderLabels
@@ -126,22 +126,19 @@ private fun CenterHeader(title: String, state: CenterState, onMarkAllRead: () ->
 
 @Composable
 private fun CenterFilterRow(selected: CenterFilter, onSelected: (CenterFilter) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        val labels =
-            mapOf(
-                CenterFilter.ALL to stringResource(Res.string.filter_all),
-                CenterFilter.UNREAD to stringResource(Res.string.filter_unread),
-                CenterFilter.SNOOZED to stringResource(Res.string.filter_snoozed),
-                CenterFilter.UPCOMING to stringResource(Res.string.upcoming),
-            )
-        CenterFilter.entries.forEach { filter ->
-            FilterChip(
-                selected = selected == filter,
-                onClick = { onSelected(filter) },
-                label = { Text(labels.getValue(filter)) },
-            )
-        }
-    }
+    val filters = CenterFilter.entries
+    val labels =
+        mapOf(
+            CenterFilter.ALL to stringResource(Res.string.filter_all),
+            CenterFilter.UNREAD to stringResource(Res.string.filter_unread),
+            CenterFilter.SNOOZED to stringResource(Res.string.filter_snoozed),
+            CenterFilter.UPCOMING to stringResource(Res.string.upcoming),
+        )
+    SegmentedPills(
+        options = filters.map { labels.getValue(it) },
+        selected = filters.indexOf(selected),
+        onSelected = { onSelected(filters[it]) },
+    )
 }
 
 @Composable

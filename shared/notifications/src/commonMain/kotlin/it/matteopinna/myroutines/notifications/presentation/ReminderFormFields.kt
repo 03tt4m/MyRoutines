@@ -8,15 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderLabels
@@ -41,16 +39,15 @@ internal fun AnchorSelector(
     onSelect: (ReminderAnchor) -> Unit,
 ) {
     if (anchors.size > 1) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            anchors.forEachIndexed { index, choice ->
-                SegmentedButton(
-                    selected = choice == selected,
-                    onClick = { onSelect(choice) },
-                    shape = SegmentedButtonDefaults.itemShape(index, anchors.size),
-                    label = { Text(ReminderLabels.anchorLabel(choice)) },
-                )
-            }
-        }
+        SegmentedPills(
+            options = anchors.map { choice -> ReminderLabels.anchorLabel(choice) },
+            selected = anchors.indexOfFirst { choice -> choice == selected },
+            onSelected = { chosen ->
+                val choice = anchors[chosen]
+                onSelect(choice)
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -74,12 +71,14 @@ internal fun PresetChips(
             val spec = ReminderSpec(anchor, if (isTimed) value else value * MINUTES_PER_DAY, atMinute)
             val label = ReminderLabels.describe(spec, isTimed, defaultMinute)
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected == value,
                 onClick = { onSelect(value) },
                 label = { Text(if (isTimed) label else ReminderLabels.day(spec)) },
             )
         }
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = selected == CUSTOM_PRESET,
             onClick = { onSelect(CUSTOM_PRESET) },
             label = { Text(stringResource(Res.string.reminder_custom)) },

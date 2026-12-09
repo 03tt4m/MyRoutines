@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +18,7 @@ import it.matteopinna.myroutines.core.routine.RepeatUnit
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.editor_days
@@ -55,6 +55,7 @@ internal fun ScheduleSection(schedule: RoutineSchedule, today: LocalDate, onChan
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         ScheduleKind.entries.forEach { kind ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = schedule.kind == kind,
                 onClick = { onChange(schedule.switchedTo(kind, anchor)) },
                 label = { Text(stringResource(kind.label())) },
@@ -68,6 +69,7 @@ internal fun ScheduleSection(schedule: RoutineSchedule, today: LocalDate, onChan
                 DayOfWeek.entries.forEach { day ->
                     val selected = day in schedule.days
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = selected,
                         // The last day stays: no days means "only by hand", which has its own chip.
                         onClick = {

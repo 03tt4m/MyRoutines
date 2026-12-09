@@ -9,13 +9,13 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.SectionCard
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.copy_devices
@@ -44,12 +44,14 @@ internal fun CopyDestinationChips(
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = selected.isBlank(),
             onClick = { onSelected("") },
             label = { Text(stringResource(Res.string.copy_off)) },
         )
         destinations.forEach { calendar ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected == calendar.google_id,
                 onClick = { onSelected(calendar.google_id) },
                 label = { Text(calendar.title) },
@@ -98,6 +100,7 @@ internal fun CopyDevicesCard(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             TIMEOUTS.forEach { hours ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = state.timeoutHours == hours,
                     onClick = { onTimeout(hours) },
                     label = { Text(stringResource(Res.string.copy_hours, hours)) },
