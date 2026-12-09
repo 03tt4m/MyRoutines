@@ -465,7 +465,6 @@
     <string name="editor_milestone">Milestone</string>
     <string name="editor_no_milestone">No milestone</string>
     <string name="editor_place">Place</string>
-    <string name="editor_next_place">Next place</string>
     <string name="editor_no_place">None</string>
     <string name="project_section_overview">Overview</string>
     <string name="project_section_tasks">Tasks</string>

@@ -6,30 +6,22 @@ import androidx.compose.runtime.Composable
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.resources.Res
-import it.matteopinna.myroutines.feature.tasks.resources.editor_next_place
 import it.matteopinna.myroutines.feature.tasks.resources.editor_no_place
 import it.matteopinna.myroutines.feature.tasks.resources.editor_place
 import it.matteopinna.myroutines.feature.tasks.resources.link_new_place
 import it.matteopinna.myroutines.feature.tasks.resources.link_new_place_action
 import org.jetbrains.compose.resources.stringResource
 
-/** Where the task takes place and where to go afterwards (spec §3). Addresses are added in Places. */
+/** Where the task takes place. Addresses are added in Places; what comes next is read from the day's plan. */
 @Composable
 internal fun PlaceSelector(
     places: List<Place>,
     placeId: String?,
-    nextPlaceId: String?,
     onPlaceChanged: (String?) -> Unit,
-    onNextPlaceChanged: (String?) -> Unit,
-    onNewPlace: (name: String, next: Boolean) -> Unit,
+    onNewPlace: (name: String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        PlaceRow(stringResource(Res.string.editor_place), places, placeId, onPlaceChanged) {
-            onNewPlace(it, false)
-        }
-        PlaceRow(stringResource(Res.string.editor_next_place), places, nextPlaceId, onNextPlaceChanged) {
-            onNewPlace(it, true)
-        }
+        PlaceRow(stringResource(Res.string.editor_place), places, placeId, onPlaceChanged, onNewPlace)
     }
 }
 

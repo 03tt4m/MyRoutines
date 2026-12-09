@@ -1,0 +1,2 @@
+- Attività: tolto «Luogo successivo» dall'editor; il Planner ricava il luogo seguente dalla giornata.
+- Copie su Google Calendar (eventi e attività con ora): se il luogo è uno dei tuoi luoghi salvati, su Google va l'indirizzo scritto in Luoghi; un indirizzo scritto a mano resta com'è. Vale anche per gli eventi Google creati o modificati dall'app.
