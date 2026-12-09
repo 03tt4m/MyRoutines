@@ -109,7 +109,7 @@ fun main(args: Array<String>) {
         ) {
             MainWindowSetup(raiseTick)
             App(
-                style = PlatformStyle.DESKTOP,
+                style = platformStyle(),
                 appInfo = appInfo,
                 fileTransfer = fileTransfer,
                 windows = shortcuts.integration,
@@ -141,3 +141,7 @@ private fun miniModeFor(action: ShortcutAction, useMini: Boolean): MiniMode? =
 private const val MIN_WIDTH_PX = 480
 
 private const val MIN_HEIGHT_PX = 560
+
+/** `-Dmyroutines.style=mobile` shows the phone and tablet look on a resized window (visual checks). */
+private fun platformStyle(): PlatformStyle =
+    if (System.getProperty("myroutines.style") == "mobile") PlatformStyle.MOBILE else PlatformStyle.DESKTOP

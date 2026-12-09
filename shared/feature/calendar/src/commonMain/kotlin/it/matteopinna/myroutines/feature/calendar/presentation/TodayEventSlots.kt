@@ -1,13 +1,18 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +25,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.TimelineSlot
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -57,7 +61,13 @@ private fun EventSlotContent(item: CalendarItem, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group),
     ) {
-        ColorDot(item.markColor())
+        Box(
+            Modifier
+                .width(4.dp)
+                .height(36.dp)
+                .clip(CircleShape)
+                .background(item.markColor()),
+        )
         Column(Modifier.weight(1f)) {
             Text(
                 item.title,
@@ -69,7 +79,6 @@ private fun EventSlotContent(item: CalendarItem, onClick: () -> Unit) {
             val detail =
                 listOfNotNull(
                     timeRange(item.start, item.end).takeUnless { item.allDay },
-                    stringResource(item.typeLabel()),
                     item.location.takeIf { it.isNotBlank() },
                 )
             Text(
@@ -80,5 +89,15 @@ private fun EventSlotContent(item: CalendarItem, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        Text(
+            stringResource(item.typeLabel()),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier =
+                Modifier
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+        )
     }
 }
