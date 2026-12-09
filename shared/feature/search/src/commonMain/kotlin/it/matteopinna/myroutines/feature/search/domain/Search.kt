@@ -11,6 +11,7 @@ enum class SearchKind {
     GOAL,
     ACTIVITY,
     INBOX,
+    NOTE,
 }
 
 /**

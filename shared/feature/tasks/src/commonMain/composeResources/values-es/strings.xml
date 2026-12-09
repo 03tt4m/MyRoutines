@@ -799,4 +799,10 @@
     <string name="travel_train">Tren</string>
     <string name="travel_plane">Avión</string>
     <string name="travel_ship">Barco</string>
+    <string name="notes_new">Nuevo apunte</string>
+    <string name="notes_to_inbox">Volver a Por clasificar</string>
+    <string name="notes_to_task">Convertir en tarea</string>
+    <string name="notes_moved">Devuelto a la bandeja de entrada</string>
+    <string name="notes_task_made">Tarea creada</string>
+    <string name="inbox_edit_title">Editar la entrada</string>
 </resources>

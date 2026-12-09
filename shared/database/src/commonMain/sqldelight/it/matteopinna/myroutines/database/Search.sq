@@ -10,6 +10,9 @@ WHERE t.deleted_at IS NULL
     AND (:archived = 1 OR t.state != 'ARCHIVED')
     AND (
         t.title LIKE :pattern ESCAPE '\' OR t.notes LIKE :pattern ESCAPE '\' OR EXISTS (
+            SELECT 1 FROM checklist_item ci
+            WHERE ci.task_id = t.id AND ci.deleted_at IS NULL AND ci.title LIKE :pattern ESCAPE '\'
+        ) OR EXISTS (
             SELECT 1 FROM task_tag tt JOIN tag g ON g.id = tt.tag_id
             WHERE tt.task_id = t.id AND tt.deleted_at IS NULL AND g.deleted_at IS NULL AND g.name LIKE :pattern ESCAPE '\'
         )
@@ -61,5 +64,13 @@ searchInbox:
 SELECT id, raw_text
 FROM inbox_item
 WHERE deleted_at IS NULL AND processed_at IS NULL AND raw_text LIKE :pattern ESCAPE '\'
+ORDER BY created_at DESC
+LIMIT :limit;
+
+searchNotes:
+SELECT id, kind, title
+FROM note_item
+WHERE deleted_at IS NULL
+    AND (title LIKE :pattern ESCAPE '\' OR body LIKE :pattern ESCAPE '\' OR url LIKE :pattern ESCAPE '\')
 ORDER BY created_at DESC
 LIMIT :limit;

@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Note_item
 import it.matteopinna.myroutines.database.SyncOperation
@@ -22,6 +23,7 @@ import kotlin.time.Instant
 internal class SqlNoteRepository(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
+    private val ids: IdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
 ) : NoteRepository {
@@ -33,6 +35,15 @@ internal class SqlNoteRepository(
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toDomain() } }
+
+    override suspend fun create(kind: NoteKind, title: String, body: String, url: String): Outcome<String> =
+        write {
+            val id = ids.newId()
+            val now = now()
+            queries.insert(id, kind.name, title.trim(), body.trim(), url.trim(), null, now, now)
+            record(queries.selectById(id).executeAsOne())
+            id
+        }
 
     override suspend fun update(note: Note): Outcome<Unit> =
         write {

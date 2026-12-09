@@ -23,4 +23,5 @@
     <string name="detail_due">Vence el %1$s</string>
     <string name="detail_closed">Cerrada</string>
     <string name="detail_archived">Archivado</string>
+    <string name="kind_note">Apunte</string>
 </resources>

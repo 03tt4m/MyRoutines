@@ -799,5 +799,11 @@
     <string name="travel_train">Treno</string>
     <string name="travel_plane">Aereo</string>
     <string name="travel_ship">Nave</string>
+    <string name="notes_new">Nuova nota</string>
+    <string name="notes_to_inbox">Rimetti in Da sistemare</string>
+    <string name="notes_to_task">Trasforma in attività</string>
+    <string name="notes_moved">Rimessa nell\'Inbox</string>
+    <string name="notes_task_made">Attività creata</string>
+    <string name="inbox_edit_title">Modifica la voce</string>
 </resources>
 

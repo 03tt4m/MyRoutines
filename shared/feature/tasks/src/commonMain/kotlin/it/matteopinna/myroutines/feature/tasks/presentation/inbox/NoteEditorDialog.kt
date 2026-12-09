@@ -56,7 +56,7 @@ internal fun NoteEditorDialog(initial: Note, onSave: (Note) -> Unit, onDismiss: 
                     value = note.body,
                     onValueChange = { note = note.copy(body = it) },
                     label = { Text(stringResource(Res.string.notes_edit_body)) },
-                    minLines = 2,
+                    minLines = 6,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
