@@ -1,0 +1,1 @@
+- Planner: "Blocca fascia" dal tocco su un orario libero, per tenere quel tratto della giornata senza proposte solo per quel giorno.
