@@ -94,7 +94,10 @@
     <string name="section_asap">Appena possibile</string>
     <string name="section_upcoming">Prossime</string>
     <string name="section_no_date">Senza data</string>
+    <string name="section_on_hold">In attesa o bloccate</string>
     <string name="section_completed">Completate</string>
+    <string name="section_cancelled">Annullate</string>
+    <string name="section_archived">Archiviate</string>
     <string name="tasks_empty">Qui trovi le attività, divise per scadenza e priorità. Aggiungine una dal campo in alto.</string>
 
     <string name="today_empty">Niente in ritardo e niente in scadenza oggi. Le attività con scadenza oggi o segnate come urgenti compaiono qui.</string>

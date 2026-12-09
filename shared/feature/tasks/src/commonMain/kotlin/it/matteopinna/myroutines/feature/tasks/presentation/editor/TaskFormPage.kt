@@ -111,6 +111,9 @@ internal fun TaskFormPage(
             AdvancedSection(viewModel.taskId, current, viewModel.today, update)
             OrganisationCard(viewModel, draft, update)
             OwnFields(viewModel.customValues, fields, viewModel.today)
+            // Putting a task aside is a choice; the rest of its state follows from what it really is.
+            EditorCard { StateSelector(task.state, viewModel::setState) }
+            TaskLiveSections(viewModel, task)
         }
     }
 }

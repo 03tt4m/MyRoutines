@@ -51,8 +51,11 @@ import it.matteopinna.myroutines.feature.tasks.resources.tier_target
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
+private val DERIVED_STATES = setOf(TaskState.PLANNED, TaskState.IN_PROGRESS, TaskState.BLOCKED)
+
 @Composable
 internal fun StateSelector(state: TaskState, onSelected: (TaskState) -> Unit) {
+    // Planned, in progress and blocked follow from what the task really is; only the choices are offered.
     var expanded by remember { mutableStateOf(false) }
     LabeledRow(stringResource(Res.string.editor_state)) {
         Box {
@@ -61,7 +64,7 @@ internal fun StateSelector(state: TaskState, onSelected: (TaskState) -> Unit) {
                 Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                TaskState.entries.forEach { option ->
+                TaskState.entries.filter { it !in DERIVED_STATES }.forEach { option ->
                     DropdownMenuItem(
                         text = { Text(stringResource(option.label())) },
                         onClick = {

@@ -143,6 +143,10 @@
 
     <string name="project_new">Nuovo progetto</string>
     <string name="projects_empty">Nessun progetto. Un progetto raccoglie le attività con un obiettivo comune, come la tesi o un trasloco.</string>
+    <string name="projects_group_on_hold">In pausa</string>
+    <string name="projects_group_completed">Completati</string>
+    <string name="projects_group_cancelled">Annullati</string>
+    <string name="projects_group_archived">Archiviati</string>
     <string name="projects_closed">Chiusi</string>
     <string name="project_select_hint">Scegli un progetto o creane uno nuovo.</string>
     <string name="project_name">Nome del progetto</string>

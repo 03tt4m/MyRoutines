@@ -94,7 +94,10 @@
     <string name="section_asap">As soon as possible</string>
     <string name="section_upcoming">Upcoming</string>
     <string name="section_no_date">No date</string>
+    <string name="section_on_hold">Waiting or blocked</string>
     <string name="section_completed">Completed</string>
+    <string name="section_cancelled">Cancelled</string>
+    <string name="section_archived">Archived</string>
     <string name="tasks_empty">Your tasks show up here, grouped by due date and priority. Add one from the field at the top.</string>
 
     <string name="today_empty">Nothing overdue and nothing due today. Tasks due today or marked as urgent show up here.</string>

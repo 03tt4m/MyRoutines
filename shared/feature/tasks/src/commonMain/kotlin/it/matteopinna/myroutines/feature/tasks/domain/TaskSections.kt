@@ -14,11 +14,27 @@ fun groupTasks(tasks: List<Task>, today: LocalDate): Map<TaskSection, List<Task>
         .toMap()
 }
 
-fun sectionOf(task: Task, today: LocalDate): TaskSection {
-    if (!task.state.isOpen) return TaskSection.COMPLETED
+private val ON_HOLD_STATES =
+    setOf(TaskState.WAITING, TaskState.BLOCKED, TaskState.DELEGATED, TaskState.SUSPENDED)
+
+fun sectionOf(task: Task, today: LocalDate): TaskSection =
+    closedSection(task.state) ?: openSection(task, today)
+
+private fun closedSection(state: TaskState): TaskSection? =
+    when (state) {
+        TaskState.COMPLETED -> TaskSection.COMPLETED
+        TaskState.CANCELLED -> TaskSection.CANCELLED
+        TaskState.ARCHIVED -> TaskSection.ARCHIVED
+        else -> null
+    }
+
+private fun openSection(task: Task, today: LocalDate): TaskSection {
     val due = task.dueDate
     val planned = task.plannedDate
+    // Waiting, blocked, delegated and suspended tasks sit apart, unless they are already due: those stay in sight.
+    val onHold = task.state in ON_HOLD_STATES && (due == null || due > today)
     return when {
+        onHold -> TaskSection.ON_HOLD
         due != null && due < today -> TaskSection.OVERDUE
         due == today || planned == today || (planned != null && planned < today) -> TaskSection.TODAY
         task.asap -> TaskSection.ASAP
