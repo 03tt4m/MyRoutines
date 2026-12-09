@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedHours
 import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -61,5 +62,30 @@ class PlannerSourceScheduleTest : PlannerViewModelFixture() {
 
             source.setBlockedHours(day, emptyList(), BlockedScope.EVERY_DAY)
             assertEquals(emptyList(), source.observeBlockedHours(day).first())
+        }
+
+    @Test
+    fun aKeptFreeTimeKeepsItsNameAndAnOldValueStillReads() =
+        runTest {
+            source.setBlockedHours(
+                day,
+                listOf(720..840, 1080..1200),
+                BlockedScope.EVERY_DAY,
+                mapOf(720..840 to "Pausa pranzo"),
+            )
+
+            assertEquals(listOf(720..840, 1080..1200), source.observeBlockedHours(day).first())
+            assertEquals(mapOf(720..840 to "Pausa pranzo"), source.observeBlockedNames(day).first())
+            // A name never breaks the list, even with the separators in it.
+            assertEquals(
+                listOf(720..840),
+                BlockedHours.decode(
+                    BlockedHours.encode(
+                        listOf(720..840),
+                        mapOf(720..840 to "a,b~c"),
+                    ),
+                ),
+            )
+            assertEquals(listOf(600..660), BlockedHours.decode("600-660"))
         }
 }

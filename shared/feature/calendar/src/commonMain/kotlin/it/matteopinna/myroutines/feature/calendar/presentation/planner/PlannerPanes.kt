@@ -26,6 +26,8 @@ import it.matteopinna.myroutines.feature.calendar.presentation.TimeGrid
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_tab_plan
 import it.matteopinna.myroutines.feature.calendar.resources.planner_tab_priorities
+import it.matteopinna.myroutines.feature.calendar.resources.planner_view_grid
+import it.matteopinna.myroutines.feature.calendar.resources.planner_view_list
 import org.jetbrains.compose.resources.stringResource
 
 private val SIDE_PANE_WIDTH = 420.dp
@@ -45,8 +47,14 @@ internal fun ColumnScope.PlannerPanes(
     var showPriorities by rememberSaveable { mutableStateOf(false) }
     if (!wide) PaneChips(showPriorities) { showPriorities = it }
     val drop = remember { GridDrop() }
+    var gridView by rememberSaveable { mutableStateOf(false) }
     val timeline: @Composable (Modifier) -> Unit = { paneModifier ->
         Column(paneModifier) {
+            ViewChips(gridView) { gridView = it }
+            if (!gridView) {
+                PlannerTimelineList(current, viewModel, actions, Modifier.fillMaxWidth().weight(1f))
+                return@Column
+            }
             UnplacedTray(current, drop, actions.openTask, viewModel.schedule::placeAt)
             TimeGrid(
                 days = listOf(current.day),
@@ -86,6 +94,15 @@ internal fun ColumnScope.PlannerPanes(
         priorities(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp))
     } else {
         timeline(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp))
+    }
+}
+
+/** The day as a list (the default) or as the hour grid, where tasks can be dragged. */
+@Composable
+private fun ViewChips(grid: Boolean, onGrid: (Boolean) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+        FilterChip(!grid, { onGrid(false) }, { Text(stringResource(Res.string.planner_view_list)) })
+        FilterChip(grid, { onGrid(true) }, { Text(stringResource(Res.string.planner_view_grid)) })
     }
 }
 

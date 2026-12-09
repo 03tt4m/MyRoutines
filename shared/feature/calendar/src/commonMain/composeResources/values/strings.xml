@@ -391,4 +391,18 @@
     <string name="travel_nearby">Vicino a %1$s</string>
     <string name="travel_nearby_task">%1$s (%2$d min)</string>
     <string name="planner_block_slot">Blocca fascia</string>
+    <string name="planner_all_day">Tutto il giorno</string>
+    <string name="planner_blocked_default">Tempo bloccato</string>
+    <string name="planner_blocked_row">%1$s–%2$s · Escluso dal Planner. Puoi inserire qui a mano.</string>
+    <string name="planner_fixed">Fisso</string>
+    <string name="planner_free_gap">Tempo libero (%1$s–%2$s · %3$s)</string>
+    <string name="planner_insert">Inserisci</string>
+    <string name="planner_now">ADESSO %1$s</string>
+    <string name="planner_rename">Rinomina</string>
+    <string name="planner_suggested">Suggerito</string>
+    <string name="planner_band_name">Nome della fascia</string>
+    <string name="planner_view_list">Elenco</string>
+    <string name="planner_view_grid">Griglia</string>
+    <string name="planner_confirm_from_now">Conferma piano da ora</string>
+    <string name="planner_started_hint">Giornata già iniziata: i blocchi prima delle %1$s restano invariati.</string>
 </resources>

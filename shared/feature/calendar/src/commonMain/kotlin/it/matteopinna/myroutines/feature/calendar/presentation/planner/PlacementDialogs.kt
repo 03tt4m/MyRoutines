@@ -51,7 +51,9 @@ internal fun PlacementDialogs(
 ) {
     // The hour a "Blocca fascia" started from; the dialog then asks where the block ends.
     var blockFrom by remember { mutableStateOf<Int?>(null) }
-    if (slot != null && current.canPlan && blockFrom == null) {
+    var pendingBand by remember { mutableStateOf<IntRange?>(null) }
+    val choosing = blockFrom == null && pendingBand == null
+    if (slot != null && current.canPlan && choosing) {
         val tasks = current.ranked.map { it.first.candidate }.filterNot { it.forGoal }
         AlertDialog(
             onDismissRequest = onClose,
@@ -90,13 +92,25 @@ internal fun PlacementDialogs(
             },
             onConfirm = {
                 val end = it.hour * MINUTES_PER_HOUR + it.minute
-                if (end > from) {
-                    viewModel.saveBlockedHours(current.blocked + BlockedHours.of(from, end), BlockedScope.THIS_DAY)
-                }
+                if (end > from) pendingBand = from..end
                 blockFrom = null
-                onClose()
             },
         )
+    }
+    pendingBand?.let { band ->
+        val close = {
+            pendingBand = null
+            onClose()
+        }
+        BandNameDialog("", onDismiss = close) { name ->
+            val ranges = BlockedHours.of(band.first, band.last)
+            viewModel.saveBlockedHours(
+                current.blocked + ranges,
+                BlockedScope.THIS_DAY,
+                current.blockedNames + ranges.take(1).map { it to name }.filter { name.isNotEmpty() },
+            )
+            close()
+        }
     }
     if (timing != null) {
         TimePickDialog(

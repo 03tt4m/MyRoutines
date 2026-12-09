@@ -1,0 +1,1 @@
+- Planner: il giorno si vede a elenco con i tempi liberi, "Blocca fascia" con nome (es. Pausa pranzo, Rinomina) e "Conferma piano da ora" a giornata iniziata; la griglia oraria resta come scelta.

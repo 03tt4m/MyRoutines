@@ -391,4 +391,18 @@
     <string name="travel_nearby">Cerca de %1$s</string>
     <string name="travel_nearby_task">%1$s (%2$d min)</string>
     <string name="planner_block_slot">Bloquear franja</string>
+    <string name="planner_all_day">Todo el día</string>
+    <string name="planner_blocked_default">Tiempo reservado</string>
+    <string name="planner_blocked_row">%1$s–%2$s · Fuera del Planner. Puedes añadir cosas aquí a mano.</string>
+    <string name="planner_fixed">Fijo</string>
+    <string name="planner_free_gap">Tiempo libre (%1$s–%2$s · %3$s)</string>
+    <string name="planner_insert">Añadir</string>
+    <string name="planner_now">AHORA %1$s</string>
+    <string name="planner_rename">Renombrar</string>
+    <string name="planner_suggested">Sugerido</string>
+    <string name="planner_band_name">Nombre de la franja</string>
+    <string name="planner_view_list">Lista</string>
+    <string name="planner_view_grid">Cuadrícula</string>
+    <string name="planner_confirm_from_now">Confirmar plan desde ahora</string>
+    <string name="planner_started_hint">El día ya empezó: los bloques antes de las %1$s no cambian.</string>
 </resources>

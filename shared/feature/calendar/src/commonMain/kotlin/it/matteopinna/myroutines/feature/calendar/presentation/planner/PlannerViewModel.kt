@@ -110,9 +110,16 @@ class PlannerViewModel(
     val waiting: StateFlow<List<WaitingTask>> =
         source.observeWaiting().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
-    fun saveBlockedHours(ranges: List<IntRange>, scope: BlockedScope) {
+    /** Saves the kept-free times; [names] defaults to the ones already given, for the ranges that are left. */
+    fun saveBlockedHours(
+        ranges: List<IntRange>,
+        scope: BlockedScope,
+        names: Map<IntRange, String> = state.value?.blockedNames.orEmpty(),
+    ) {
         val current = day.value
-        viewModelScope.launch { source.setBlockedHours(current, ranges, scope) }
+        viewModelScope.launch {
+            source.setBlockedHours(current, ranges, scope, names.filterKeys { it in ranges })
+        }
     }
 
     /** Whether to put today's proposal in front of the user (spec §7). */

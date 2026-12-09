@@ -12,8 +12,14 @@ object BlockedHours {
             else -> listOfNotNull((0..end).takeIf { end > 0 }, start..DAY_MINUTES)
         }
 
-    fun encode(ranges: List<IntRange>): String =
-        ranges.sortedBy { it.first }.joinToString(",") { "${it.first}-${it.last}" }
+    /** A name, when there is one, follows the range after a tilde: "720-840~Pausa pranzo". */
+    fun encode(ranges: List<IntRange>, names: Map<IntRange, String> = emptyMap()): String =
+        ranges.sortedBy { it.first }.joinToString(",") { range ->
+            val name = names[range]?.let(::cleanName).orEmpty()
+            "${range.first}-${range.last}" + if (name.isEmpty()) "" else "~$name"
+        }
+
+    private fun cleanName(name: String): String = name.replace(Regex("[,~]"), " ").trim()
 
     /** What cannot be read is left out. */
     fun decode(value: String?): List<IntRange> =
@@ -21,10 +27,21 @@ object BlockedHours {
             .orEmpty()
             .split(',')
             .mapNotNull { part ->
-                val ends = part.split('-').mapNotNull(String::toIntOrNull)
+                val ends = part.substringBefore('~').split('-').mapNotNull(String::toIntOrNull)
                 val range = if (ends.size == 2) ends[0]..ends[1] else return@mapNotNull null
                 range.takeIf { it.first in 0 until it.last && it.last <= DAY_MINUTES }
             }
+
+    /** The names given to the ranges of [value]; a range without one is not in the map. */
+    fun decodeNames(value: String?): Map<IntRange, String> =
+        value
+            .orEmpty()
+            .split(',')
+            .mapNotNull { part ->
+                val name = part.substringAfter('~', "").trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                val range = decode(part).firstOrNull() ?: return@mapNotNull null
+                range to name
+            }.toMap()
 }
 
 /** Which days a blocked time applies to. */
