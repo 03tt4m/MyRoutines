@@ -162,6 +162,8 @@
     <string name="editor_checklist_add">Aggiungi voce</string>
     <string name="editor_subtasks">Sotto-attività</string>
     <string name="editor_subtask_add">Aggiungi sotto-attività</string>
+    <string name="task_delete_confirm">Eliminare «%1$s»?</string>
+    <string name="task_delete_confirm_text">Finisce nel Cestino, da cui puoi ripristinarla.</string>
     <string name="editor_delete">Elimina attività</string>
     <string name="editor_more">Altri dettagli</string>
     <string name="editor_move_up">Sposta su</string>

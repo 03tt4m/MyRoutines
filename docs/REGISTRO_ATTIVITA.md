@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 01:00 (Europe/Rome), Claude:** blocco 5: barretta del calendario (`calendarBar`, `CalendarItem.calendarColor`), conferma unica con «Solo dall'app» (`HiddenGoogleEvents`, locale al dispositivo), conferme per eventi dell'app e attività. Supera ADR 0046 sulle due conferme (richiesta di Matteo del 2026-12-09). Test `HiddenGoogleEventsTest`.
 - **2026-12-10 00:40 (Europe/Rome), Claude:** blocco 4 (Oggi): `NowBar`, `NowLine`, `SlotSummary`/`SlotOverview`, `completedItems`, apertura evento nel Calendario da Oggi (`ShellState.openEvent`, `openRef`). Test `NowScheduleTest`. Barra, linea e riepilogo solo nella vista a fascia oraria (predefinita); completate in entrambe.
 - **2026-12-10 03:00 (Europe/Rome), Claude:** blocco 3 Planner (ripreso e rifatto sopra main): orari riservati con nome e luogo (`BlockedHours`, `ReservedItems`), visibili e modificabili nel Calendario, attività dello stesso luogo proposte prima dell'impegno (`PlaceAnchor`, `slotBeforeSamePlace`), menu «Parti da» sempre visibile. Test `PlannerBlock3Test`, `BlockedHoursLocationTest`. Non fatto: proposte direttamente nel Calendario con approvazione (restano nel Planner con Conferma).
 - **2026-12-10 02:00 (Europe/Rome), Claude:** Progetti: stato reale (`realState`, completato se tutte le attività sono fatte), elenco per stato reale, documenti/collegamenti/file/eventi calendario in sola lettura nella vista e gestiti da «Modifica». Test `ProjectRealStateTest`.

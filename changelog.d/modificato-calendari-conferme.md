@@ -1,0 +1,2 @@
+- Calendari Google: ogni evento mostra una barretta sottile del colore del calendario accanto al colore dell'evento.
+- Eliminazioni: una sola conferma; per gli impegni Google si può eliminare da app e Google oppure «Solo dall'app». Conferma anche prima di eliminare eventi dell'app e attività.

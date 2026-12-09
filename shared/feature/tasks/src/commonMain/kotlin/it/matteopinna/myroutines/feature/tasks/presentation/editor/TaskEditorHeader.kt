@@ -48,6 +48,8 @@ internal fun TaskEditorHeader(
     var savingTemplate by rememberSaveable { mutableStateOf(false) }
     var duplicating by rememberSaveable { mutableStateOf(false) }
     var pickingParent by rememberSaveable { mutableStateOf(false) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
+    if (deleting) ConfirmTaskDelete(task.title, { deleting = false }) { viewModel.delete(onDeleted = onClose) }
     val parentCandidates by viewModel.parentCandidates.collectAsStateWithLifecycle()
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) {
@@ -64,7 +66,7 @@ internal fun TaskEditorHeader(
             Icon(Icons.Rounded.Edit, contentDescription = null)
             Text(stringResource(Res.string.label_edit))
         }
-        IconButton(onClick = { viewModel.delete(onDeleted = onClose) }) {
+        IconButton(onClick = { deleting = true }) {
             Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.editor_delete))
         }
         MoreMenu(

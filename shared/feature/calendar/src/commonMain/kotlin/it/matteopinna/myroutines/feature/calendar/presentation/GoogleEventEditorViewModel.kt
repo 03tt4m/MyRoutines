@@ -9,7 +9,6 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.EditTracker
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
-import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
@@ -26,7 +25,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -184,15 +182,11 @@ class GoogleEventEditorViewModel(
         }
     }
 
+    /** Takes the event out of the app and leaves it on Google. */
+    fun hide(onHidden: () -> Unit) = viewModelScope.hideEvent(repository, eventId, queue, onHidden)
+
     fun delete(onDeleted: () -> Unit) {
-        if (isNew) return onDeleted()
-        viewModelScope.launch {
-            val outcome = repository.delete(eventId)
-            if (outcome is Outcome.Failure) return@launch queue.reportFailure(outcome)
-            val undo = { viewModelScope.launch { queue.reportFailure(repository.undoDelete(eventId)) } }
-            queue.send(UserMessage(Res.string.event_deleted) { undo() })
-            onDeleted()
-        }
+        if (isNew) onDeleted() else viewModelScope.deleteEvent(repository, eventId, queue, onDeleted)
     }
 
     private fun <T> Flow<T>.whileShown(initial: T): StateFlow<T> =

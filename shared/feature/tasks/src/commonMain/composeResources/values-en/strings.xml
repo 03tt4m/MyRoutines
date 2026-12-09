@@ -162,6 +162,8 @@
     <string name="editor_checklist_add">Add item</string>
     <string name="editor_subtasks">Subtasks</string>
     <string name="editor_subtask_add">Add subtask</string>
+    <string name="task_delete_confirm">Delete “%1$s”?</string>
+    <string name="task_delete_confirm_text">It goes to the Trash, where you can restore it.</string>
     <string name="editor_delete">Delete task</string>
     <string name="editor_more">More details</string>
     <string name="editor_move_up">Move up</string>

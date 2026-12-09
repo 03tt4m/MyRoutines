@@ -121,7 +121,7 @@ internal fun GoogleEventEditor(
         }
     }
 
-    if (deleting) DeleteCommitmentDialog(guests, { deleting = false }) { viewModel.delete(onClose) }
+    if (deleting) GoogleDeleteDialog(guests, viewModel, onClose) { deleting = false }
 
     GoogleEditorDialogs(
         questions = questions,

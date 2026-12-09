@@ -80,8 +80,12 @@ internal fun EventEditor(
     val saveOrAskScope = {
         if (viewModel.isRecurring) pending = PendingAction.SAVE else save(EditScope.ALL)
     }
+    var askingDelete by remember { mutableStateOf(false) }
+    if (askingDelete) {
+        DeleteEventDialog({ askingDelete = false }) { viewModel.delete(EditScope.ALL, onClose) }
+    }
     val deleteEvent = {
-        if (viewModel.isRecurring) pending = PendingAction.DELETE else viewModel.delete(EditScope.ALL, onClose)
+        if (viewModel.isRecurring) pending = PendingAction.DELETE else askingDelete = true
     }
     val current = draft
     ReportPreview(current, enabled = viewModel.isNew, onPreview = onPreview)

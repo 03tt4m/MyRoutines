@@ -101,6 +101,8 @@ data class CalendarItem(
     val end: LocalDateTime,
     val allDay: Boolean,
     val color: Int? = null,
+    /** The colour of the Google calendar the event is in, shown as a thin bar beside the event's own colour. */
+    val calendarColor: Int? = null,
     val done: Boolean = false,
     val recurring: Boolean = false,
     val hardDeadline: Boolean = false,

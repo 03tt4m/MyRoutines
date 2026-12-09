@@ -68,4 +68,7 @@ interface GoogleEventRepository {
     suspend fun delete(id: String): Outcome<Unit>
 
     suspend fun undoDelete(id: String): Outcome<Unit>
+
+    /** Takes the event out of the app only, or brings it back; Google keeps it either way. */
+    suspend fun setHidden(id: String, hidden: Boolean)
 }

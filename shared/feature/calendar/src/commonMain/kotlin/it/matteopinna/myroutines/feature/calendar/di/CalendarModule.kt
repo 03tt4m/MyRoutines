@@ -55,7 +55,7 @@ val calendarModule =
         single<EventRepository> { get<SqlEventRepository>() }
         single<GoogleEventImportRepository> { get<SqlEventRepository>() }
         single { ConflictConfirmationSettings(get()) }
-        single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get(), get()) }
+        single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get(), get(), get()) }
         single<ProjectCalendarEventSource> { SqlProjectCalendarEventSource(get(), get()) }
         single { GoogleColorLabels(get()) }
         single { CommitmentConversion(get(), get(), get(), get()) }

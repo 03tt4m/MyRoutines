@@ -898,3 +898,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] La linea dell'ora sta tra le voci già iniziate e quelle successive.
 - [ ] Completando un'attività compare in «Attività completate».
 - [ ] Un tocco su evento o attività mostra il riepilogo a lato (telefono: foglio dal basso); doppio tocco o «Dettaglio» apre l'attività in Attività o l'evento nel Calendario.
+
+## 83. Calendari Google e conferme (2026-12-10)
+
+- [ ] Un evento con colore proprio mostra la barretta del calendario a sinistra (griglia, mese, elenco).
+- [ ] Elimina un impegno Google: una sola conferma; «Elimina» lo toglie anche da Google, «Solo dall'app» lo lascia su Google e non ricompare dopo la sincronizzazione.
+- [ ] Eliminando un evento dell'app o un'attività compare la conferma.

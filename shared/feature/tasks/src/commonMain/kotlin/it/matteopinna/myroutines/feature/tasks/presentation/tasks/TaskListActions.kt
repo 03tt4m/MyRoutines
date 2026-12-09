@@ -43,6 +43,7 @@ internal fun taskListActions(
     viewModel: TasksViewModel,
     select: (String) -> Unit,
     onNew: () -> Unit,
+    onDelete: (Task) -> Unit,
 ) = TaskListActions(
     onAdd = { viewModel.add(it) },
     onNew = onNew,
@@ -65,7 +66,7 @@ internal fun taskListActions(
     onConfirmBatch = viewModel::confirmBatch,
     onDismissBatch = viewModel::dismissPreview,
     onSwipeToggle = viewModel::toggleCompleted,
-    onDelete = viewModel::delete,
+    onDelete = onDelete,
     savedViews = SavedViewActions(viewModel::applySavedView, viewModel::saveCurrentView, viewModel::deleteSavedView),
     timeline =
         TimelineActions(

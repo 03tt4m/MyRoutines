@@ -1,10 +1,13 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +57,9 @@ internal fun AgendaRow(item: CalendarItem, onClick: (CalendarItem) -> Unit, modi
             modifier = Modifier.width(112.dp),
         )
         ColorDot(item.markColor())
+        item.calendarColor?.takeIf { it != 0 }?.let {
+            Box(Modifier.width(3.dp).height(24.dp).background(Color(it)))
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 item.displayTitle(),
