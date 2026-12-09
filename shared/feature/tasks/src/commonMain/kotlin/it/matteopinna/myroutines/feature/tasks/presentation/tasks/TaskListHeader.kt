@@ -34,6 +34,8 @@ internal fun ListHeader(
     onAdd: (String) -> Unit,
     actions: HeaderActions,
     savedViewActions: SavedViewActions,
+    query: String = "",
+    onQuery: (String) -> Unit = {},
 ) {
     Column {
         PageHeader(title = title) {
@@ -46,6 +48,7 @@ internal fun ListHeader(
         }
         if (state != null) {
             FilterPanel {
+                if (state.hasTasks) TaskSearchField(query, onQuery)
                 if (state.hasTasks) {
                     SavedViewsRow(state.savedViews, state.activeSavedView, savedViewActions)
                 }

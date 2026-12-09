@@ -7,15 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.ColorDot
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.component.label
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.designsystem.theme.labelColor
@@ -35,17 +33,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ViewRow(selected: TaskView, onView: (TaskView) -> Unit) {
     val views = TaskView.entries
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax).padding(top = 8.dp)) {
-        views.forEachIndexed { index, view ->
-            SegmentedButton(
-                selected = view == selected,
-                onClick = { onView(view) },
-                shape = SegmentedButtonDefaults.itemShape(index, views.size),
-                icon = {},
-                label = { Text(stringResource(view.label()), maxLines = 1) },
-            )
-        }
-    }
+    SegmentedPills(
+        options = views.map { stringResource(it.label()) },
+        selected = views.indexOf(selected),
+        onSelected = { onView(views[it]) },
+        modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax).padding(top = 8.dp),
+    )
 }
 
 /** Project and tag filters, shown only when there is something to filter by. */

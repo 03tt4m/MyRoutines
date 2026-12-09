@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -85,10 +90,12 @@ private fun TaskListContent(
     actions: TaskListActions,
     modifier: Modifier = Modifier,
 ) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val shown = remember(state, query) { state?.matching(query) }
     val header: @Composable () -> Unit = {
         ListHeader(
             title,
-            state,
+            shown,
             actions.onAdd,
             HeaderActions(
                 actions.onView,
@@ -103,14 +110,16 @@ private fun TaskListContent(
                 templateMenu,
             ),
             actions.savedViews,
+            query,
+            { query = it },
         )
     }
-    val fullWidthLayout = state?.takeUnless { it.isEmpty }?.layout
+    val fullWidthLayout = shown?.takeUnless { it.isEmpty }?.layout
     when {
-        state != null && fullWidthLayout == TaskLayout.TIMELINE -> {
+        shown != null && fullWidthLayout == TaskLayout.TIMELINE -> {
             FullWidthLayout(header, modifier) {
                 TaskTimelineView(
-                    state = state,
+                    state = shown,
                     selectedId = selectedId,
                     actions = actions.timeline,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -118,10 +127,10 @@ private fun TaskListContent(
             }
         }
 
-        state != null && fullWidthLayout == TaskLayout.BOARD -> {
+        shown != null && fullWidthLayout == TaskLayout.BOARD -> {
             FullWidthLayout(header, modifier) {
                 TaskBoard(
-                    state = state,
+                    state = shown,
                     selectedId = selectedId,
                     actions =
                         BoardActions(
@@ -137,7 +146,7 @@ private fun TaskListContent(
         }
 
         else -> {
-            GroupedTaskList(state, selectedId, header, actions, modifier)
+            GroupedTaskList(shown, selectedId, header, actions, modifier)
         }
     }
 }

@@ -831,5 +831,6 @@
     <string name="editor_quick_tomorrow">Tomorrow</string>
     <string name="editor_quick_none">Not planned</string>
     <string name="editor_quick_duration">Quick duration</string>
+    <string name="tasks_search_placeholder">Search by title, #tag, project or notes</string>
 </resources>
 

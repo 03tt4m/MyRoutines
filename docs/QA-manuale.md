@@ -856,3 +856,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Impostazioni su Android: l'elenco mostra sette gruppi; il tasto indietro dal gruppo torna all'elenco.
 - [ ] Planner su Windows (finestra larga): si apre sulla griglia; allunga un blocco dal bordo; trascina su un tratto libero e scegli cosa inserire; conferma il piano e sposta un blocco.
 
+
+## 77. Grafica fedele ai mockup: Calendario e Attività (2026-12-09)
+
+- [ ] Calendario: la griglia sta in una scheda con bordo; l'intestazione mostra "Lun 30" e oggi è evidenziato; il selettore delle viste è a segmenti; la riga "Tutto il giorno" ha l'etichetta.
+- [ ] Attività: scrivi nella ricerca un titolo, poi #tag, poi un progetto: la lista si restringe e torna intera cancellando; funziona anche in Bacheca e Timeline.
+- [ ] Attività: filtri nella scheda con bordo; riga selezionata con bordo Menta; stesso aspetto in tema chiaro, scuro e AMOLED.

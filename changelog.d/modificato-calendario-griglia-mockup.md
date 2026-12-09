@@ -1,1 +1,3 @@
 - Calendario e Planner: la griglia oraria sta in una scheda con bordo sottile, l'intestazione dei giorni è su fondo tonale e il giorno di oggi è evidenziato in Menta chiaro, come nei mockup.
+- Calendario: le viste (Giorno, 3 giorni, Settimana, Mese, Agenda) sono un selettore a segmenti; Nuovo è pieno in Menta; la riga degli eventi di tutto il giorno ha la sua etichetta.
+- Attività: nuova ricerca per titolo, #tag, progetto e note nella scheda dei filtri; i selettori di vista e di elenco, bacheca e timeline sono a segmenti come nei mockup.
