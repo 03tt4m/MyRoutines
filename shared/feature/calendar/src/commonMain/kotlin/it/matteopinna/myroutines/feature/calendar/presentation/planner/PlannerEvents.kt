@@ -4,9 +4,11 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
+import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
+import it.matteopinna.myroutines.feature.calendar.domain.planner.TravelLeg
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -47,3 +49,34 @@ internal fun PlannerUiState.toPlannerEvents(zone: TimeZone): List<CalendarEvent>
             origin = EventOrigin.PLANNER,
         )
     }
+
+/** The trips the user confirmed, as calendar events: they keep their times even if the places change. */
+internal suspend fun EventRepository.saveTrips(
+    legs: List<TravelLeg>,
+    titles: Map<String, String>,
+    day: LocalDate,
+    zone: TimeZone,
+) = legs.forEach { leg ->
+    val depart = leg.departMinute ?: return@forEach
+    save(
+        CalendarEvent(
+            id = "",
+            title = "${titles[leg.fromId]} → ${titles[leg.toId]}",
+            startDate = day,
+            startTime = depart.toTime(),
+            endTime = leg.arriveMinute.toTime(),
+            kind = EventKind.TRAVEL,
+            timeZone = zone,
+            location = titles[leg.toId].orEmpty(),
+        ),
+    )
+}
+
+private const val MINUTES_PER_HOUR = 60
+
+/** "7:30" as a minute of the day; null while it is not a time. */
+internal fun parseWake(text: String): Int? {
+    val match = Regex("""([01]?\d|2[0-3])[:.]([0-5]\d)""").matchEntire(text.trim()) ?: return null
+    val (hour, minute) = match.destructured
+    return hour.toInt() * MINUTES_PER_HOUR + minute.toInt()
+}

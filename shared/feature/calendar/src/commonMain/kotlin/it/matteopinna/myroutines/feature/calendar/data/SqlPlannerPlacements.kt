@@ -70,3 +70,16 @@ internal class SqlPlannerPlacements(
 
     private fun blockedKey(which: String) = "planner.blocked.$which"
 }
+
+/** Keys of the Planner's day situation in the settings store, shared with [CalendarRuleContextProvider]. */
+internal object PlannerKeys {
+    fun contexts(day: LocalDate): String = "planner.contexts.$day"
+
+    fun energy(day: LocalDate): String = "planner.energy.$day"
+
+    fun profile(day: LocalDate): String = "planner.profile.$day"
+
+    fun wake(day: LocalDate): String = "planner.wake.$day"
+
+    fun startPlace(day: LocalDate): String = "planner.startPlace.$day"
+}

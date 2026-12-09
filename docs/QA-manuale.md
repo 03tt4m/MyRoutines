@@ -734,3 +734,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Cambia tipo e ripetizione di un obiettivo esistente e salva.
 - [ ] Crea un tag dal collegamento e controlla che un'attività con quel tag conti.
 - [ ] Aggiorna da una versione precedente (database 55) e sincronizza i due dispositivi, aggiornati entrambi.
+
+## 60. Luoghi e spostamenti, blocco 7 (2026-12-09)
+
+- [ ] Con almeno due luoghi con indirizzo e la chiave, salva un luogo: i tempi appaiono da soli; cambia l'indirizzo e si rifanno.
+- [ ] Nel Planner di oggi e di domani imposta sveglia e partenza: un impegno con quel luogo propone il tragitto con il 20% in più; confermalo e controlla calendario e Google Calendar.
+- [ ] Evento di tipo Spostamento (Da, A) e Margine (senza titolo); luoghi scelti con un tocco.
+- [ ] Un evento passato con tragitto non cambia dopo aver cambiato l'indirizzo.
