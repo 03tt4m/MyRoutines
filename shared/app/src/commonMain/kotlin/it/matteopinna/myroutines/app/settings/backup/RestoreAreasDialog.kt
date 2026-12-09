@@ -10,7 +10,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +37,7 @@ import it.matteopinna.myroutines.app.resources.restore_area_templates
 import it.matteopinna.myroutines.app.resources.restore_area_time
 import it.matteopinna.myroutines.database.backup.BackupPreview
 import it.matteopinna.myroutines.database.backup.RestoreArea
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

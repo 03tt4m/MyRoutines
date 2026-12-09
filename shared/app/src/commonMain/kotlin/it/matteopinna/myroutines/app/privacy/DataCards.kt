@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +29,7 @@ import it.matteopinna.myroutines.app.settings.backup.TableLabels
 import it.matteopinna.myroutines.database.export.CsvExporter
 import it.matteopinna.myroutines.database.export.ExportableTable
 import it.matteopinna.myroutines.database.trash.Trash
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsSection

@@ -3,8 +3,8 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence

@@ -2,11 +2,8 @@ package it.matteopinna.myroutines.app.features
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,9 +26,12 @@ import it.matteopinna.myroutines.app.resources.config_unreadable
 import it.matteopinna.myroutines.app.resources.features_gamification
 import it.matteopinna.myroutines.app.resources.features_hint
 import it.matteopinna.myroutines.database.export.ConfigExchange
+import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.Hint
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject

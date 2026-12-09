@@ -7,7 +7,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +24,7 @@ import it.matteopinna.myroutines.app.resources.cancel
 import it.matteopinna.myroutines.database.backup.BackupPreview
 import it.matteopinna.myroutines.database.backup.RestoreArea
 import it.matteopinna.myroutines.database.backup.TableCount
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 

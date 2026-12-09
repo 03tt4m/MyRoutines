@@ -3,7 +3,6 @@ package it.matteopinna.myroutines.app.settings.backup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.backup_reject_damaged
@@ -13,6 +12,7 @@ import it.matteopinna.myroutines.app.resources.backup_reject_not_a_backup
 import it.matteopinna.myroutines.app.resources.backup_reject_title
 import it.matteopinna.myroutines.app.resources.ok
 import it.matteopinna.myroutines.database.backup.RejectReason
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import org.jetbrains.compose.resources.stringResource
 
 /** Dialog for backup rejection reason. */

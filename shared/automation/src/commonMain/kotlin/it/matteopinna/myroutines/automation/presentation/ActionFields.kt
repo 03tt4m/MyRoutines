@@ -9,7 +9,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,6 +22,7 @@ import it.matteopinna.myroutines.automation.resources.action_text_title
 import it.matteopinna.myroutines.automation.resources.automation_remove
 import it.matteopinna.myroutines.core.automation.AutomationAction
 import it.matteopinna.myroutines.core.automation.AutomationActionType
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 

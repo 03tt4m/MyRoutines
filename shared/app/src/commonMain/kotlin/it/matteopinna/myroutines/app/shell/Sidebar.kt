@@ -21,12 +21,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -44,6 +42,8 @@ import it.matteopinna.myroutines.app.resources.capture
 import it.matteopinna.myroutines.app.resources.search
 import it.matteopinna.myroutines.app.resources.search_shortcut
 import it.matteopinna.myroutines.app.windows.SyncQuickAction
+import it.matteopinna.myroutines.designsystem.component.Button
+import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import org.jetbrains.compose.resources.stringResource
 
 private val SIDEBAR_WIDTH = 232.dp

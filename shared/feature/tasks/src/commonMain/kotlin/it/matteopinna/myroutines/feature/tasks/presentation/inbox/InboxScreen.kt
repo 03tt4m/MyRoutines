@@ -101,6 +101,7 @@ fun InboxScreen(
                     onSubmit = viewModel::capture,
                     modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax),
                 )
+                Spacer(Modifier.height(spacing.cardGap))
                 InboxTabs(tab) { tab = it }
                 Spacer(Modifier.height(spacing.cardGap))
             }

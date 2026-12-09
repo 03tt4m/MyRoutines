@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +14,7 @@ import it.matteopinna.myroutines.app.resources.settings_density_comfortable
 import it.matteopinna.myroutines.app.resources.settings_density_compact
 import it.matteopinna.myroutines.app.resources.settings_density_hint
 import it.matteopinna.myroutines.app.resources.settings_density_standard
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.Density
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource

@@ -3,7 +3,6 @@ package it.matteopinna.myroutines.app.privacy
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import it.matteopinna.myroutines.app.resources.reset_hint
 import it.matteopinna.myroutines.app.resources.reset_running
 import it.matteopinna.myroutines.app.resources.reset_start
 import it.matteopinna.myroutines.app.resources.reset_title
+import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.DangerZone
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.sync.reset.ResetResult

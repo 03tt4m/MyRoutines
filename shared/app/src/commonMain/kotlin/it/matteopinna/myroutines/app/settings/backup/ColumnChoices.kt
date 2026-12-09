@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +18,7 @@ import it.matteopinna.myroutines.app.resources.ledger_column_quantity
 import it.matteopinna.myroutines.app.resources.ledger_column_start
 import it.matteopinna.myroutines.app.resources.ledger_column_title
 import it.matteopinna.myroutines.database.export.ImportPreview
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import org.jetbrains.compose.resources.stringResource
 
 /** The fields worth choosing by hand; the others are taken when the file uses their name. */

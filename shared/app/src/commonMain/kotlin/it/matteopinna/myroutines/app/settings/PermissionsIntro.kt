@@ -2,7 +2,6 @@ package it.matteopinna.myroutines.app.settings
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +14,7 @@ import it.matteopinna.myroutines.app.resources.permission_intro_later
 import it.matteopinna.myroutines.app.resources.permission_intro_text
 import it.matteopinna.myroutines.app.resources.permission_intro_title
 import it.matteopinna.myroutines.app.resources.permission_open
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import org.jetbrains.compose.resources.stringResource
 
 /** Explains once, at the first start, why notifications matter and leads to the system screen. */

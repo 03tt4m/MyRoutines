@@ -10,9 +10,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.resources.Res
 import it.matteopinna.myroutines.designsystem.resources.action_edit
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
