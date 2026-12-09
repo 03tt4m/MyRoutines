@@ -11,7 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.PageHeader
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
@@ -67,7 +68,7 @@ internal fun CalendarPane(
     Column(modifier.padding(horizontal = AppTheme.spacing.pageHorizontal)) {
         PageHeader(title = title) {
             TextButton(onClick = { listing = true }) { Text(stringResource(Res.string.commitments_title)) }
-            FilledTonalButton(onClick = { onNew(null) }) {
+            Button(onClick = { onNew(null) }) {
                 Icon(Icons.Rounded.Add, contentDescription = null)
                 Text(stringResource(Res.string.new_event), Modifier.padding(start = 8.dp))
             }
@@ -141,24 +142,19 @@ private fun Toolbar(
         }
         Text(
             periodLabel(state.view, state.from, state.to, state.anchor),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(start = 8.dp),
         )
     }
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
-    ) {
-        CalendarView.entries.forEach { view ->
-            FilterChip(
-                selected = view == state.view,
-                onClick = { viewModel.selectView(view) },
-                label = { Text(stringResource(view.label())) },
-            )
-        }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        val views = CalendarView.entries
+        SegmentedPills(
+            options = views.map { stringResource(it.label()) },
+            selected = views.indexOf(state.view),
+            onSelected = { viewModel.selectView(views[it]) },
+        )
         TextButton(onClick = onToggleFilters) {
             Text(stringResource(if (showFilters) Res.string.filters_hide else Res.string.filters))
         }
