@@ -62,6 +62,7 @@ private fun LinkSettings(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             LinkMode.entries.forEach { mode ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = mode == link.mode,
                     onClick = { onUpdate { it.copy(link = it.link?.copy(mode = mode)) } },
                     label = {

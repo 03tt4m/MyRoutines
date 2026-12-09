@@ -132,6 +132,7 @@ internal fun RoutineVariantChips(
                 val name = stringResource(variant.label())
                 val chipLabel = if (minutes != null) "$name · ${durationText(minutes)}" else name
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = variant == item.selectedVariant,
                     onClick = { onSelectVariant(variant) },
                     label = { Text(chipLabel) },

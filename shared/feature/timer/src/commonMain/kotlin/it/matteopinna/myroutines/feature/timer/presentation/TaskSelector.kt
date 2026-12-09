@@ -109,6 +109,7 @@ internal fun PresetPicker(
     ) {
         presets.forEach { preset ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = preset.id == selected?.id,
                 onClick = { onSelected(preset) },
                 label = { Text(preset.displayName) },
@@ -136,6 +137,7 @@ internal fun InterruptionPicker(selected: InterruptionCategory?, onSelected: (In
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             InterruptionCategory.entries.forEach { category ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = category == selected,
                     onClick = { onSelected(category) },
                     label = { Text(stringResource(category.label())) },

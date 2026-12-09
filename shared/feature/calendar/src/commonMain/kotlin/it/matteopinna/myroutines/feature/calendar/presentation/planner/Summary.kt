@@ -60,6 +60,7 @@ internal fun ProfileRow(profile: DayProfile, onSelected: (DayProfile) -> Unit, o
     ) {
         DayProfile.entries.forEach { option ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = option == profile,
                 onClick = { onSelected(option) },
                 label = { Text(stringResource(option.label())) },

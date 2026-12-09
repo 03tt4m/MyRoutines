@@ -32,6 +32,7 @@ internal fun PastRun(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         OUTCOMES.forEach { outcome ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = run.state == outcome,
                 onClick = { onOutcome(outcome) },
                 label = { Text(stringResource(outcome.label())) },

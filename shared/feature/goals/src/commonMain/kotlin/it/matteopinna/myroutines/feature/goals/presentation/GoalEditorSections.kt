@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +67,7 @@ internal fun KindSection(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             offeredKinds.forEach { kind ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = form.kind == kind,
                     onClick = { onChange { it.withKind(kind) } },
                     label = { Text(stringResource(kind.label())) },
@@ -80,6 +82,7 @@ internal fun KindSection(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             GoalPeriod.entries.forEach { period ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = form.period == period,
                     onClick = { onChange { it.copy(period = period) } },
                     label = { Text(stringResource(period.label())) },

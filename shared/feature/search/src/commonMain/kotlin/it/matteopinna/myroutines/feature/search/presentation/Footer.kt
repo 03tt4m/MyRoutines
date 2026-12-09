@@ -46,18 +46,21 @@ internal fun FilterRow(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
     ) {
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = state.filter.kinds.isEmpty(),
             onClick = onAll,
             label = { Text(stringResource(Res.string.filter_all)) },
         )
         SearchKind.entries.forEach { kind ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = kind in state.filter.kinds,
                 onClick = { onKind(kind) },
                 label = { Text(stringResource(kind.label())) },
             )
         }
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = state.filter.includeArchived,
             onClick = { onArchive(!state.filter.includeArchived) },
             label = { Text(stringResource(Res.string.filter_archive)) },

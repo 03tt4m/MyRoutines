@@ -146,6 +146,7 @@ internal fun LinkDialog(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     LinkType.entries.forEach { entry ->
                         FilterChip(
+                            shape = MaterialTheme.shapes.small,
                             selected = type == entry,
                             onClick = { type = entry },
                             label = { Text(stringResource(entry.label())) },

@@ -79,6 +79,7 @@ private fun Levels(label: StringResource, levels: IntRange, selected: Int?, onSe
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             levels.forEach { level ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = selected == level,
                     onClick = { onSelected(level.takeIf { selected != level }) },
                     label = { Text(level.toString()) },

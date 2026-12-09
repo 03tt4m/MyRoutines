@@ -116,6 +116,7 @@ private fun ContextChips(selected: String, onSelect: (String) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         ChecklistContext.entries.forEach { option ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected == option.name,
                 onClick = { onSelect(if (selected == option.name) "" else option.name) },
                 label = { Text(stringResource(option.label)) },
@@ -131,6 +132,7 @@ private fun ResetChips(selected: ChecklistReset, onSelect: (ChecklistReset) -> U
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         ChecklistReset.entries.forEach { option ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected == option,
                 onClick = { onSelect(option) },
                 label = { Text(stringResource(option.label())) },

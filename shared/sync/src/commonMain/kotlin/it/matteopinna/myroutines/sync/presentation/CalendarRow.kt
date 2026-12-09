@@ -150,18 +150,21 @@ internal fun CalendarRow(calendar: Google_calendar, viewModel: CalendarAccountVi
         if (notes.isNotEmpty()) Hint(notes.joinToString(" · "))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected,
                 onClick = { viewModel.setOptions(calendar, selected = !selected) },
                 label = { Text(stringResource(Res.string.calendar_show)) },
             )
             if (selected) {
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = calendar.in_planner == 1L,
                     onClick = { viewModel.setOptions(calendar, inPlanner = calendar.in_planner == 0L) },
                     label = { Text(stringResource(Res.string.calendar_planner)) },
                 )
                 if (canWrite) {
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = calendar.writable == 1L,
                         onClick = { viewModel.setOptions(calendar, writable = calendar.writable == 0L) },
                         label = { Text(stringResource(Res.string.calendar_write)) },
@@ -179,6 +182,7 @@ internal fun CalendarRow(calendar: Google_calendar, viewModel: CalendarAccountVi
                             CalendarPrivacy.BUSY -> Res.string.calendar_privacy_busy
                         }
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = calendar.privacy == privacy.name,
                         onClick = { viewModel.setOptions(calendar, privacy = privacy) },
                         label = { Text(stringResource(label)) },

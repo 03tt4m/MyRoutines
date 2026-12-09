@@ -110,11 +110,13 @@ internal fun ActiveRun(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = guided,
                 onClick = { guided = true },
                 label = { Text(stringResource(Res.string.mode_guided)) },
             )
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = !guided,
                 onClick = { guided = false },
                 label = { Text(stringResource(Res.string.mode_list)) },

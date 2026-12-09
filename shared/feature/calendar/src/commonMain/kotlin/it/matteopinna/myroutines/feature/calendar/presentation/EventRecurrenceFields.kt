@@ -34,6 +34,7 @@ internal fun RecurrenceFields(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         frequencies.forEach { option ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = option == recurrence.frequency,
                 onClick = { onChange { it.withFrequency(option) } },
                 label = { Text(stringResource(option.label())) },

@@ -98,6 +98,7 @@ internal fun StepEditor(
                 MinutesStepper(step.minutes) { onChange(step.copy(minutes = it)) }
                 routine.variants.forEach { variant ->
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = variant in step.variants,
                         onClick = {
                             val variants =

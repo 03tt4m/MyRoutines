@@ -41,12 +41,14 @@ internal fun ParentSection(
         SectionHeader(stringResource(Res.string.editor_parent))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = form.parentId == null,
                 onClick = { onChange { it.copy(parentId = null) } },
                 label = { Text(stringResource(Res.string.editor_parent_none)) },
             )
             parents.forEach { parent ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = form.parentId == parent.id,
                     onClick = { onChange { it.copy(parentId = parent.id) } },
                     label = { Text(parent.title) },

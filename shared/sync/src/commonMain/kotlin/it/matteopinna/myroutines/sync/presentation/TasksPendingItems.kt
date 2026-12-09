@@ -48,6 +48,7 @@ internal fun TasksWaitingItem(task: WaitingTask, viewModel: TasksAccountViewMode
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             priorities.forEachIndexed { level, name ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = priority == level,
                     onClick = { priority = level },
                     label = { Text(stringResource(name)) },

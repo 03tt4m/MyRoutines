@@ -71,12 +71,14 @@ internal fun PresetChips(
             val spec = ReminderSpec(anchor, if (isTimed) value else value * MINUTES_PER_DAY, atMinute)
             val label = ReminderLabels.describe(spec, isTimed, defaultMinute)
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected == value,
                 onClick = { onSelect(value) },
                 label = { Text(if (isTimed) label else ReminderLabels.day(spec)) },
             )
         }
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = selected == CUSTOM_PRESET,
             onClick = { onSelect(CUSTOM_PRESET) },
             label = { Text(stringResource(Res.string.reminder_custom)) },

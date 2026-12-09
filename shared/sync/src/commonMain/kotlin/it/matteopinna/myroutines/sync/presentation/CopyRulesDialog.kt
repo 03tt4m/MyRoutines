@@ -111,16 +111,19 @@ private fun CopyRuleRow(
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
         ) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = value == null,
                 onClick = { onChange(null) },
                 label = { Text(followLabel) },
             )
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = value == true,
                 onClick = { onChange(true) },
                 label = { Text(stringResource(Res.string.copy_rule_yes)) },
             )
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = value == false,
                 onClick = { onChange(false) },
                 label = { Text(stringResource(Res.string.copy_rule_skip)) },

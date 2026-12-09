@@ -59,6 +59,7 @@ internal fun KindSelector(kind: RoutineKind, onSelected: (RoutineKind) -> Unit) 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         RoutineKind.entries.forEach { entry ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = entry == kind,
                 onClick = { onSelected(entry) },
                 label = { Text(stringResource(entry.label())) },
@@ -107,6 +108,7 @@ internal fun VariantSelector(routine: Routine, onSelected: (Variant) -> Unit) {
         Variant.BASE.forEach { variant ->
             val minutes = routine.minutesFor(variant)
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = variant == routine.defaultVariant,
                 onClick = { onSelected(variant) },
                 label = { Text(stringResource(variant.label()) + (minutes?.let { " · ${minutesText(it)}" } ?: "")) },

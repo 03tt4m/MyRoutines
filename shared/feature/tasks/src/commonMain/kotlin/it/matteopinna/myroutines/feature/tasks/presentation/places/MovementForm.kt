@@ -42,6 +42,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import it.matteopinna.myroutines.feature.tasks.resources.movements_add
 import it.matteopinna.myroutines.feature.tasks.resources.movements_choose
 import it.matteopinna.myroutines.feature.tasks.resources.movements_delete
+import it.matteopinna.myroutines.feature.tasks.resources.movements_duration_line
 import it.matteopinna.myroutines.feature.tasks.resources.movements_from
 import it.matteopinna.myroutines.feature.tasks.resources.movements_minutes
 import it.matteopinna.myroutines.feature.tasks.resources.movements_need_places
@@ -98,7 +99,7 @@ internal fun MovementItem(movement: Movement, names: Map<String, String>, onDele
         headlineContent = { Text(stringResource(Res.string.movements_value, from, to)) },
         supportingContent = {
             val mode = stringResource(TravelMode.fromStorage(movement.mode).label())
-            Text(stringResource(Res.string.movements_minutes) + ": " + movement.duration_minutes + " · " + mode)
+            Text(stringResource(Res.string.movements_duration_line, movement.duration_minutes, mode))
         },
         trailingContent = {
             IconButton(onClick = onDelete) {

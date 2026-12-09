@@ -179,6 +179,7 @@ private fun KindSelector(kind: EventKind, onSelected: (EventKind) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         EventKind.entries.forEach { option ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = option == kind,
                 onClick = { onSelected(option) },
                 label = { Text(stringResource(option.label())) },

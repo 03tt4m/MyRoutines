@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +38,7 @@ internal fun PlaceChoice(trigger: AutomationTrigger, onChange: (AutomationTrigge
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         WorkContext.entries.forEach { place ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = trigger.targetId == place.name,
                 onClick = { onChange(trigger.copy(targetId = place.name)) },
                 label = { Text(place.nameIn(language)) },

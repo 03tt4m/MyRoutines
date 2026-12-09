@@ -97,6 +97,7 @@ private fun DelayChoices(selected: Int, onSelect: (Int) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.group)) {
         AppLockSettings.DELAY_CHOICES.forEach { minutes ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected == minutes,
                 onClick = { onSelect(minutes) },
                 label = { Text(stringResource(Res.string.lock_delay_minutes, minutes)) },

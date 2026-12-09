@@ -54,6 +54,7 @@ internal fun SituationRow(situation: DaySituation, onChange: (DaySituation) -> U
     ) {
         Energy.entries.forEach { energy ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = situation.energy == energy,
                 onClick = { onChange(situation.copy(energy = energy.takeIf { situation.energy != it })) },
                 label = { Text(energy.label()) },

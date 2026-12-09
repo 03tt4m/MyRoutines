@@ -36,12 +36,14 @@ internal fun RepeatFields(repeat: ReminderRepeat?, onChange: (ReminderRepeat?) -
         Text(stringResource(Res.string.repeat_title), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = repeat == null,
                 onClick = { onChange(null) },
                 label = { Text(stringResource(Res.string.repeat_never)) },
             )
             INTERVALS.forEach { minutes ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = repeat?.everyMinutes == minutes,
                     onClick = {
                         onChange(repeat?.copy(everyMinutes = minutes) ?: ReminderRepeat(minutes, DEFAULT_COUNT))
@@ -68,6 +70,7 @@ private fun RepeatDetails(repeat: ReminderRepeat, onChange: (ReminderRepeat) -> 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         COUNTS.forEach { count ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = repeat.times == count,
                 onClick = { onChange(repeat.copy(times = count)) },
                 label = { Text(stringResource(Res.string.repeat_times, count)) },

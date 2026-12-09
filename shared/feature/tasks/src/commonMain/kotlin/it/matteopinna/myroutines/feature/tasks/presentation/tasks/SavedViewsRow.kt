@@ -60,6 +60,7 @@ internal fun SavedViewsRow(
         views.forEach { view ->
             val selected = view.id == active?.id
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected,
                 onClick = { actions.onApply(view) },
                 label = { Text(view.name) },

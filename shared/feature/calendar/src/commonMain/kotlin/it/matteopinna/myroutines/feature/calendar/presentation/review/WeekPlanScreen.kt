@@ -82,11 +82,13 @@ fun WeekPlanScreen(
                 if (!twoPanes) {
                     Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                         FilterChip(
+                            shape = MaterialTheme.shapes.small,
                             selected = !showUnplanned,
                             onClick = { showUnplanned = false },
                             label = { Text(stringResource(Res.string.week_tab_days)) },
                         )
                         FilterChip(
+                            shape = MaterialTheme.shapes.small,
                             selected = showUnplanned,
                             onClick = { showUnplanned = true },
                             label = {

@@ -44,12 +44,14 @@ internal fun CopyDestinationChips(
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = selected.isBlank(),
             onClick = { onSelected("") },
             label = { Text(stringResource(Res.string.copy_off)) },
         )
         destinations.forEach { calendar ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected == calendar.google_id,
                 onClick = { onSelected(calendar.google_id) },
                 label = { Text(calendar.title) },
@@ -98,6 +100,7 @@ internal fun CopyDevicesCard(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             TIMEOUTS.forEach { hours ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = state.timeoutHours == hours,
                     onClick = { onTimeout(hours) },
                     label = { Text(stringResource(Res.string.copy_hours, hours)) },

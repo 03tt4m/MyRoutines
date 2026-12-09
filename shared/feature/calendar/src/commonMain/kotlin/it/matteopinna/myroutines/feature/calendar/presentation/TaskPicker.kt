@@ -47,6 +47,7 @@ internal fun PresenceSelector(presence: Presence, onSelected: (Presence) -> Unit
                     Presence.UNSURE -> stringResource(Res.string.event_presence_unsure)
                 }
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = option == presence,
                 onClick = { onSelected(option) },
                 label = { Text(label) },

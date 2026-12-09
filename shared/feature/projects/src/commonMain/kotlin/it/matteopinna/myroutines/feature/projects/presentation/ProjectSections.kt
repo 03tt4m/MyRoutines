@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,6 +21,7 @@ internal fun ProjectSectionTabs(selected: ProjectSection, onSelect: (ProjectSect
     ) {
         ProjectSection.entries.forEach { section ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = section == selected,
                 onClick = { onSelect(section) },
                 label = { Text(stringResource(section.label)) },

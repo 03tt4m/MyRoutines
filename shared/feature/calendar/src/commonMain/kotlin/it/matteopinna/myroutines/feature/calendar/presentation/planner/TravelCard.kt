@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -154,6 +155,7 @@ private fun TravelDialog(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                     places.forEach { place ->
                         FilterChip(
+                            shape = MaterialTheme.shapes.small,
                             selected = place.id == start?.id,
                             onClick = { onSituation(situation.copy(startPlaceId = place.id)) },
                             label = { Text(place.title) },

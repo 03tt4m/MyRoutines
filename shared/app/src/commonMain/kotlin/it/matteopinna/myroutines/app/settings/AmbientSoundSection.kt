@@ -44,6 +44,7 @@ internal fun AmbientSoundSection() {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         AmbientSound.entries.forEach { sound ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = choice.sound == sound,
                 onClick = { scope.launch { settings.setSound(sound) } },
                 label = { Text(stringResource(sound.label)) },

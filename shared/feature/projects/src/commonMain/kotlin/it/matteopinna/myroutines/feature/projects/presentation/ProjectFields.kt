@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -105,6 +106,7 @@ internal fun ProjectStateChips(current: ProjectState, onState: (ProjectState) ->
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         ProjectState.entries.forEach { state ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = current == state,
                 onClick = { onState(state) },
                 label = { Text(stringResource(state.label())) },

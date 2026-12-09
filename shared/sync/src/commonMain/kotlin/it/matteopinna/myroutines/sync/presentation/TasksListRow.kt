@@ -43,6 +43,7 @@ internal fun TasksListRow(list: TaskListChoiceRow, targets: BindingTargets, onCh
             FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 BindingMenu(list, targets, onChange)
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = list.isDefault,
                     onClick = { onChange(list.copy(isDefault = !list.isDefault)) },
                     label = { Text(stringResource(Res.string.tasks_default_list)) },

@@ -76,6 +76,7 @@ internal fun WeeklyDayChips(
         DayOfWeek.entries.forEach { day ->
             val selected = day in recurrence.days
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected,
                 onClick = { setRecurrence { it.copy(days = if (selected) it.days - day else it.days + day) } },
                 label = { Text(day.shortName()) },

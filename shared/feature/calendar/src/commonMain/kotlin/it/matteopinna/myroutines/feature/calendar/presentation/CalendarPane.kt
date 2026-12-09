@@ -171,6 +171,7 @@ private fun LayerFilters(hidden: Set<CalendarLayer>, onToggle: (CalendarLayer) -
     ) {
         CalendarLayer.entries.forEach { layer ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = layer !in hidden,
                 onClick = { onToggle(layer) },
                 label = { Text(stringResource(layer.label())) },

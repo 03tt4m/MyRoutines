@@ -95,6 +95,7 @@ internal fun QuietPeriodDialog(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.denseRowGap)) {
                     DayOfWeek.entries.forEach { day ->
                         FilterChip(
+                            shape = MaterialTheme.shapes.small,
                             selected = day in period.days,
                             onClick = {
                                 period =

@@ -67,6 +67,7 @@ internal fun LazyListScope.notesItems(
             }, label = { Text(stringResource(Res.string.notes_all)) })
             NoteKind.entries.forEach { kind ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = filter == kind,
                     onClick = { onFilter(kind) },
                     label = { Text(stringResource(kind.label())) },

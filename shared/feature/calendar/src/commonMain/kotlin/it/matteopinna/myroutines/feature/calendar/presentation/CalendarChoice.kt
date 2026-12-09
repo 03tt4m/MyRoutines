@@ -127,12 +127,14 @@ internal fun CalendarChoice(calendars: List<GoogleCalendarRef>, selected: String
         Text(stringResource(Res.string.google_calendar_choice), style = MaterialTheme.typography.bodyLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = selected == null,
                 onClick = { if (selected != null) onSelect(null) },
                 label = { Text(stringResource(Res.string.local_calendar)) },
             )
             calendars.forEach { calendar ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = selected == calendar.id,
                     onClick = { if (selected != calendar.id) onSelect(calendar.id) },
                     label = { Text(calendar.title) },
@@ -152,6 +154,7 @@ internal fun MoveChoice(calendars: List<GoogleCalendarRef>, selected: String, on
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             calendars.forEach { calendar ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = selected == calendar.id,
                     onClick = { onSelect(calendar.id) },
                     label = { Text(calendar.title) },

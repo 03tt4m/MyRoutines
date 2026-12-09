@@ -55,6 +55,7 @@ internal fun ScheduleSection(schedule: RoutineSchedule, today: LocalDate, onChan
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         ScheduleKind.entries.forEach { kind ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = schedule.kind == kind,
                 onClick = { onChange(schedule.switchedTo(kind, anchor)) },
                 label = { Text(stringResource(kind.label())) },
@@ -68,6 +69,7 @@ internal fun ScheduleSection(schedule: RoutineSchedule, today: LocalDate, onChan
                 DayOfWeek.entries.forEach { day ->
                     val selected = day in schedule.days
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = selected,
                         // The last day stays: no days means "only by hand", which has its own chip.
                         onClick = {

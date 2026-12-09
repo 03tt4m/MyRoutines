@@ -109,6 +109,7 @@ internal fun ProjectTasksPanel(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             ProjectTaskGrouping.entries.forEach { option ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = grouping == option,
                     onClick = { grouping = option },
                     label = { Text(stringResource(option.label())) },

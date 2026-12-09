@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -76,6 +77,7 @@ fun StatisticsScreen(title: String, modifier: Modifier = Modifier) {
             val current = state ?: return@Column
             PeriodBar(current, viewModel)
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = current.countOnce,
                 onClick = { viewModel.setCountOnce(!current.countOnce) },
                 label = { Text(stringResource(Res.string.overlap_once)) },

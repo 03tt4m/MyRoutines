@@ -69,6 +69,7 @@ internal fun TriggerSection(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         TriggerMode.entries.forEach { mode ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = mode == trigger.mode,
                 onClick = { onChange(trigger.copy(mode = mode)) },
                 label = { Text(stringResource(mode.label())) },
@@ -117,6 +118,7 @@ private fun ConditionRow(
             ) {
                 ConditionType.entries.forEach { type ->
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = type == condition.type(),
                         onClick = { onChange(type.default(others)) },
                         label = { Text(stringResource(type.label())) },
@@ -166,6 +168,7 @@ private fun ProfileChips(selected: Set<String>, onToggle: (Set<String>) -> Unit)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         RoutineTriggerProfiles.ALL.forEach { name ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = name in selected,
                 onClick = { onToggle(if (name in selected) selected - name else selected + name) },
                 label = { Text(stringResource(name.profileLabel() ?: Res.string.trigger_type_profile)) },
@@ -180,6 +183,7 @@ private fun EnergyChips(selected: Energy, onSelect: (Energy) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Energy.entries.forEach { energy ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = energy == selected,
                 onClick = { onSelect(energy) },
                 label = { Text(stringResource(energy.label())) },

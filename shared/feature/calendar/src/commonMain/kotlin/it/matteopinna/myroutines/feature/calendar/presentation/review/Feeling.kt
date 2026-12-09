@@ -50,6 +50,7 @@ internal fun Tomorrow(profile: DayProfile, onProfile: (DayProfile) -> Unit, onOp
     ) {
         DayProfile.entries.forEach { option ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = option == profile,
                 onClick = { onProfile(option) },
                 label = { Text(stringResource(option.label())) },
@@ -70,6 +71,7 @@ internal fun Feeling(saved: PlanReview?, onClose: (Int?, String) -> Unit, onSkip
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             for (value in PlanReview.MIN_RATING..PlanReview.MAX_RATING) {
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = rating == value,
                     onClick = { rating = if (rating == value) null else value },
                     label = { Text(value.toString()) },

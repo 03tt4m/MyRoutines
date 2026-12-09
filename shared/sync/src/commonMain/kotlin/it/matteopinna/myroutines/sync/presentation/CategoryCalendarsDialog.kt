@@ -47,12 +47,14 @@ internal fun CategoryCalendarsDialog(
                     Text(category.name, style = MaterialTheme.typography.bodyLarge)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                         FilterChip(
+                            shape = MaterialTheme.shapes.small,
                             selected = chosen == null,
                             onClick = { onChoose(category.id, null) },
                             label = { Text(stringResource(Res.string.copy_category_calendar_default)) },
                         )
                         calendars.forEach { calendar ->
                             FilterChip(
+                                shape = MaterialTheme.shapes.small,
                                 selected = chosen == calendar.google_id,
                                 onClick = { onChoose(category.id, calendar.google_id) },
                                 label = { Text(calendar.title) },

@@ -119,6 +119,7 @@ internal fun CountdownFields(setup: TimerSetup, actions: TimerSetupActions) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         QUICK_MINUTES.forEach { minutes ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = setup.countdownMinutes == minutes,
                 onClick = { actions.setCountdownMinutes(minutes) },
                 label = { Text(stringResource(Res.string.countdown_minutes, minutes)) },

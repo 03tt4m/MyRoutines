@@ -698,6 +698,7 @@
     <string name="movements_from">Desde</string>
     <string name="movements_to">Hasta</string>
     <string name="movements_minutes">Duración</string>
+    <string name="movements_duration_line">Duración: %1$d min · %2$s</string>
     <string name="movements_add">Añadir desplazamiento</string>
     <string name="movements_choose">Elegir</string>
     <string name="movements_delete">Eliminar desplazamiento</string>

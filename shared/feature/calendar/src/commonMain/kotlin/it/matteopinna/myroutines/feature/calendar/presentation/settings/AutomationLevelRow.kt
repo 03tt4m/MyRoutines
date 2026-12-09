@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import it.matteopinna.myroutines.designsystem.component.Hint
@@ -29,6 +30,7 @@ internal fun AutomationLevelRow(selected: PlannerAutomation, onSelected: (Planne
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         PlannerAutomation.entries.forEach { level ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = level == selected,
                 onClick = { onSelected(level) },
                 label = { Text(stringResource(level.label())) },

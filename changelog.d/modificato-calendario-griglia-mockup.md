@@ -6,3 +6,4 @@
 - Pulsanti con gli angoli dei mockup (non più a pillola) in tutta l'app, campo di cattura pieno con pulsante Aggiungi separato, selettore Elenco/Griglia del Planner a segmenti.
 - Inbox e Appunti: la modifica di una voce o di un appunto si apre in una pagina dedicata con Annulla e Salva, non più in una finestrella. Nuovo progetto, nuovo obiettivo e nuova routine hanno il pulsante pieno in Menta.
 - Nuovo modello (attività e progetto), regole di automazione e modifica di una voce del registro del Timer si aprono in una pagina dedicata con Annulla e Salva, non più in una finestrella.
+- Statistiche e Notifiche: periodo e filtri a segmenti; i chip dell'app hanno gli angoli dei mockup; negli spostamenti dei luoghi la durata ora riporta l'unità (min).

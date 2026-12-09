@@ -35,6 +35,7 @@ internal fun QuickWhenChips(current: TaskDetails, today: LocalDate, update: (Tas
             Res.string.editor_quick_none to null,
         ).forEach { (label, day) ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = current.plannedDate == day,
                 onClick = {
                     update(
@@ -65,6 +66,7 @@ internal fun QuickDurationChips(current: TaskDetails, update: (TaskDetails) -> U
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         QUICK_MINUTES.forEach { minutes ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = current.estimateMinutes == minutes,
                 onClick = {
                     val chosen = if (current.estimateMinutes == minutes) null else minutes

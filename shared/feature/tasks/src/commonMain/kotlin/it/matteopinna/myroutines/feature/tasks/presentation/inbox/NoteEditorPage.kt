@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +44,7 @@ internal fun NoteEditorPage(initial: Note, onSave: (Note) -> Unit, onDismiss: ()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
                 NoteKind.entries.forEach { kind ->
                     FilterChip(
+                        shape = MaterialTheme.shapes.small,
                         selected = kind == note.kind,
                         onClick = { note = note.copy(kind = kind) },
                         label = { Text(stringResource(kind.label())) },

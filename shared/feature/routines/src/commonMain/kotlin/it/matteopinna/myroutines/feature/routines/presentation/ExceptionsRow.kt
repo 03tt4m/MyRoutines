@@ -113,6 +113,7 @@ internal fun StreakSection(rules: StreakRules, onChange: (StreakRules) -> Unit) 
 internal fun RequirementChips(requirement: Requirement, onChange: (Requirement) -> Unit) {
     Requirement.entries.forEach { entry ->
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = requirement == entry,
             onClick = { onChange(entry) },
             label = { Text(stringResource(entry.label())) },

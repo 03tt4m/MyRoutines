@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.routines.presentation
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +44,7 @@ internal fun DeclarationFields(
     }
     if (routine?.completion?.needsResult == true) {
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = declaration.resultReached == true,
             onClick = { onChange(declaration.copy(resultReached = declaration.resultReached != true)) },
             label = { Text(routine.resultGoal.ifBlank { stringResource(Res.string.completion_result_reached) }) },

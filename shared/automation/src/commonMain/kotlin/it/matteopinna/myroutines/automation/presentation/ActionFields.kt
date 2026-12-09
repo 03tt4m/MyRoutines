@@ -39,6 +39,7 @@ internal fun ActionFields(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
             AutomationActionType.entries.forEach { type ->
                 FilterChip(
+                    shape = MaterialTheme.shapes.small,
                     selected = type == action.type,
                     onClick = { onChange(action.copy(type = type, targetId = "")) },
                     label = { Text(stringResource(type.label())) },
@@ -66,6 +67,7 @@ internal fun ActionFields(
         }
         if (action.type == AutomationActionType.NOTIFY) {
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = action.important,
                 onClick = { onChange(action.copy(important = !action.important)) },
                 label = { Text(stringResource(Res.string.action_important)) },
@@ -94,6 +96,7 @@ private fun TargetChoice(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         choices.forEach { choice ->
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = action.targetId == choice.id,
                 onClick = { onChange(action.copy(targetId = choice.id)) },
                 label = { Text(choice.title) },

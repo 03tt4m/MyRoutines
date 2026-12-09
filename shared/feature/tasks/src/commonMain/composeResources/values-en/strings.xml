@@ -698,6 +698,7 @@
     <string name="movements_from">From</string>
     <string name="movements_to">To</string>
     <string name="movements_minutes">Duration</string>
+    <string name="movements_duration_line">Duration: %1$d min · %2$s</string>
     <string name="movements_add">Add trip</string>
     <string name="movements_choose">Choose</string>
     <string name="movements_delete">Delete trip</string>

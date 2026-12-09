@@ -56,6 +56,7 @@ fun <T : Enum<T>> SectionLayoutDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     presets.forEach { preset ->
                         FilterChip(
+                            shape = MaterialTheme.shapes.small,
                             selected = layout == preset.layout,
                             onClick = { onChange(preset.layout) },
                             label = { Text(preset.label) },

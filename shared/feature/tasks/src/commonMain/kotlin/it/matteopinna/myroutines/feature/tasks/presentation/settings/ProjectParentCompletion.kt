@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +50,7 @@ internal fun CompletionChips(chosen: ParentCompletion?, onChoose: (ParentComplet
                     ParentCompletion.LEAVE -> Res.string.parent_completion_LEAVE
                 }
             FilterChip(
+                shape = MaterialTheme.shapes.small,
                 selected = chosen == value,
                 onClick = { onChoose(value) },
                 label = { Text(stringResource(label)) },

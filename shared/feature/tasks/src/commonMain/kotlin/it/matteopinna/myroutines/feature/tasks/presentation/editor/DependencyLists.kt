@@ -105,11 +105,13 @@ private fun OperatorChoice(
     Text(stringResource(Res.string.deps_operator_title), style = MaterialTheme.typography.labelMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = operator == DependencyOperator.AND,
             onClick = { onChange(DependencyOperator.AND) },
             label = { Text(stringResource(Res.string.deps_operator_and)) },
         )
         FilterChip(
+            shape = MaterialTheme.shapes.small,
             selected = operator == DependencyOperator.OR,
             onClick = { onChange(DependencyOperator.OR) },
             label = { Text(stringResource(Res.string.deps_operator_or)) },
