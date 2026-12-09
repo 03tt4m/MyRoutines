@@ -100,6 +100,7 @@ internal fun TravelCard(current: PlannerUiState, onSituation: (DaySituation) -> 
                 .filter { it.arriveMinute > nowMinute }
     }
     var open by remember { mutableStateOf(false) }
+    StartPlaceMenu(places, start?.id) { onSituation(situation.copy(startPlaceId = it)) }
     TextButton(onClick = { open = true }) { Text(stringResource(Res.string.travel_button, legs.size)) }
     val scope = rememberCoroutineScope()
     val byId = places.associateBy { it.id }

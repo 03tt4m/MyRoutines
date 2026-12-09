@@ -374,6 +374,7 @@
     <string name="planner_score">%1$d puntos</string>
     <string name="travel_button">Despertar y trayectos: %1$d</string>
     <string name="travel_wake">Despertar (hh:mm)</string>
+    <string name="travel_start_button">Salir de: %1$s</string>
     <string name="travel_start_place">Desde dónde sales</string>
     <string name="travel_leg">%1$s–%2$s  %3$s → %4$s</string>
     <string name="travel_leg_unknown">%1$s → %2$s: tiempo no disponible (revisa direcciones y clave en Lugares)</string>

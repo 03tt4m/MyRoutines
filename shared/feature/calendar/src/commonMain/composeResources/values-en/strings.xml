@@ -374,6 +374,7 @@
     <string name="planner_score">%1$d points</string>
     <string name="travel_button">Wake-up and trips: %1$d</string>
     <string name="travel_wake">Wake up (hh:mm)</string>
+    <string name="travel_start_button">Start from: %1$s</string>
     <string name="travel_start_place">Where you start</string>
     <string name="travel_leg">%1$s–%2$s  %3$s → %4$s</string>
     <string name="travel_leg_unknown">%1$s → %2$s: time not available (check addresses and key in Places)</string>

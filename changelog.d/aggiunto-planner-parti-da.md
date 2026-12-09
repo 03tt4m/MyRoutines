@@ -1,0 +1,1 @@
+- Planner: il punto da cui parte la giornata si sceglie con un tocco dalla barra del Planner, senza aprire la finestra di Sveglia e spostamenti.

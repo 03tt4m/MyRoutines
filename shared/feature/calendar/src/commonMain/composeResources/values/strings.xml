@@ -374,6 +374,7 @@
     <string name="planner_score">%1$d punti</string>
     <string name="travel_button">Sveglia e spostamenti: %1$d</string>
     <string name="travel_wake">Sveglia (hh:mm)</string>
+    <string name="travel_start_button">Parti da: %1$s</string>
     <string name="travel_start_place">Da dove parti</string>
     <string name="travel_leg">%1$s–%2$s  %3$s → %4$s</string>
     <string name="travel_leg_unknown">%1$s → %2$s: tempo non disponibile (controlla indirizzi e chiave in Luoghi)</string>
