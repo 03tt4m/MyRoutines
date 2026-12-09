@@ -88,7 +88,7 @@ internal fun ProjectList(
             item { EmptyState(stringResource(Res.string.projects_empty), Modifier.padding(top = 48.dp)) }
         }
         // Active projects as a tree: a project inside another one comes right after it, indented.
-        val (active, onHold) = state.open.partition { it.state == ProjectState.ACTIVE }
+        val (active, onHold) = state.open.partition { it.realState() == ProjectState.ACTIVE }
         items(nested(active), key = { it.project.id }) { (project, depth) ->
             ProjectRow(
                 project,
@@ -103,9 +103,9 @@ internal fun ProjectList(
         val groups =
             listOf(
                 Res.string.projects_group_on_hold to onHold,
-                Res.string.projects_group_completed to state.closed.filter { it.state == ProjectState.COMPLETED },
-                Res.string.projects_group_cancelled to state.closed.filter { it.state == ProjectState.CANCELLED },
-                Res.string.projects_group_archived to state.closed.filter { it.state == ProjectState.ARCHIVED },
+                Res.string.projects_group_completed to state.closed.filter { it.realState() == ProjectState.COMPLETED },
+                Res.string.projects_group_cancelled to state.closed.filter { it.realState() == ProjectState.CANCELLED },
+                Res.string.projects_group_archived to state.closed.filter { it.realState() == ProjectState.ARCHIVED },
             )
         groups.filter { it.second.isNotEmpty() }.forEach { (title, projects) ->
             item(key = "group-$title") { SectionHeader(stringResource(title)) }
@@ -142,7 +142,7 @@ private fun ProjectRow(project: Project, selected: Boolean, category: String?, d
         }
         val meta =
             buildList {
-                if (project.state != ProjectState.ACTIVE) add(stringResource(project.state.label()))
+                if (project.realState() != ProjectState.ACTIVE) add(stringResource(project.realState().label()))
                 category?.let(::add)
                 project.tags.forEach { add("#" + it.name) }
                 if (project.progress.total > 0) {
@@ -152,7 +152,7 @@ private fun ProjectRow(project: Project, selected: Boolean, category: String?, d
         if (meta.isNotEmpty()) {
             Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
-        if (project.progress.total > 0 && project.state.isOpen) {
+        if (project.progress.total > 0 && project.realState().isOpen) {
             LinearProgressIndicator(progress = { project.progress.fraction }, modifier = Modifier.fillMaxWidth())
         }
     }

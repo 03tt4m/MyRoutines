@@ -44,7 +44,7 @@ class ProjectsViewModel(
 
     val state: StateFlow<ProjectsUiState?> =
         combine(projects.observeAll(), labels.observeCategories()) { all, categories ->
-            val (open, closed) = all.partition { it.state.isOpen }
+            val (open, closed) = all.partition { it.realState().isOpen }
             ProjectsUiState(open, closed, categories)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 

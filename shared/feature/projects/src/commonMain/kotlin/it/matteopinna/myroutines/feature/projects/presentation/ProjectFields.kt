@@ -104,7 +104,8 @@ internal fun ProjectFields(project: Project, categories: List<Label>, viewModel:
 @Composable
 internal fun ProjectStateChips(current: ProjectState, onState: (ProjectState) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        ProjectState.entries.forEach { state ->
+        // Completed follows from the tasks, so it is not offered.
+        ProjectState.entries.filter { it != ProjectState.COMPLETED }.forEach { state ->
             FilterChip(
                 shape = MaterialTheme.shapes.small,
                 selected = current == state,

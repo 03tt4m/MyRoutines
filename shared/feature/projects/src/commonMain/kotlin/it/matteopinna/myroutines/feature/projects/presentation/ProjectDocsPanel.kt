@@ -44,6 +44,7 @@ internal fun ProjectDocsPanel(
     routines: List<RoutineChoice>,
     checklists: List<ChecklistChoice>,
     actions: DocsActions,
+    canEdit: Boolean = true,
 ) {
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<ProjectLink?>(null) }
@@ -51,8 +52,10 @@ internal fun ProjectDocsPanel(
     val open = { url: String -> runCatching { uriHandler.openUri(url) }.onFailure { actions.onOpenFailed() } }
 
     SectionHeader(stringResource(Res.string.docs_links))
-    AddLinkButtons(links, routines, checklists, actions, onAddLink = { adding = true })
-    AttachFileButton(actions.uploading, actions.onAttachFile)
+    if (canEdit) {
+        AddLinkButtons(links, routines, checklists, actions, onAddLink = { adding = true })
+        AttachFileButton(actions.uploading, actions.onAttachFile)
+    }
     val documentLinks = links.filter { it.kind != ProjectLinkKind.CALENDAR_EVENT }
     if (documentLinks.isEmpty()) EmptyState(stringResource(Res.string.docs_empty))
     documentLinks.forEach { link ->
@@ -68,6 +71,7 @@ internal fun ProjectDocsPanel(
             },
             onEdit = { editing = link },
             onRemove = { actions.onRemove(link) },
+            canEdit = canEdit,
         )
     }
 

@@ -41,7 +41,7 @@ internal fun DayAgenda(
     today: LocalDate,
     onToggle: (Task) -> Unit,
     onOpenTask: (String) -> Unit,
-    onUnlinkEvent: (ProjectCalendarEventReference) -> Unit,
+    onUnlinkEvent: ((ProjectCalendarEventReference) -> Unit)?,
 ) {
     SectionHeader(shortDateLabel(selected, today).replaceFirstChar { it.uppercase() })
     if (day == null || day.isEmpty) {
@@ -64,7 +64,7 @@ internal fun DayAgenda(
 @Composable
 internal fun LinkedEventRow(
     event: ProjectCalendarEvent,
-    onUnlinkEvent: (ProjectCalendarEventReference) -> Unit,
+    onUnlinkEvent: ((ProjectCalendarEventReference) -> Unit)?,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -79,8 +79,10 @@ internal fun LinkedEventRow(
                 )
             }
         }
-        TextButton(onClick = { onUnlinkEvent(event.reference) }) {
-            Text(stringResource(Res.string.calendar_event_unlink))
+        if (onUnlinkEvent != null) {
+            TextButton(onClick = { onUnlinkEvent(event.reference) }) {
+                Text(stringResource(Res.string.calendar_event_unlink))
+            }
         }
     }
 }
