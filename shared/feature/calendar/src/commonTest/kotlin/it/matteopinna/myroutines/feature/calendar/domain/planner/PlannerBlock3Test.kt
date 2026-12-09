@@ -39,4 +39,20 @@ class PlannerBlock3Test {
 
         assertEquals(listOf("a", "c", "b"), plan.blocks.map { it.scored.candidate.id })
     }
+
+    @Test
+    fun taskOfTheSamePlaceGoesRightBeforeTheCommitmentThere() {
+        val availability =
+            Availability(LocalTime(9, 0), LocalTime(18, 0), capacityPercent = 100, bufferMinutes = 0)
+        val task = scored("a", 50)
+        val atCri = task.copy(candidate = task.candidate.copy(placeTitle = "CRI Jesi", estimateMinutes = 30))
+        val event = 14 * 60..15 * 60
+
+        val plan =
+            DayPlanner.plan(availability, 0, listOf(event), listOf(atCri), listOf(PlaceAnchor(14 * 60, "cri jesi")))
+        val elsewhere = DayPlanner.plan(availability, 0, listOf(event), listOf(atCri))
+
+        assertEquals(13 * 60 + 30, plan.blocks.single().startMinute)
+        assertEquals(9 * 60, elsewhere.blocks.single().startMinute)
+    }
 }

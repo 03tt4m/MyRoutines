@@ -884,3 +884,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Editor attività: non c'è più «Luogo successivo».
 - [ ] Attività con ora e luogo salvato (con indirizzo in Luoghi): dopo la sincronizzazione, l'evento su Google Calendar ha come luogo l'indirizzo, non il nome.
 - [ ] Evento con luogo scelto dai suggerimenti: su Google compare l'indirizzo salvato; con un indirizzo scritto a mano compare quello.
+
+## 81. Planner: orari riservati e luogo (2026-12-10)
+
+- [ ] Planner: il menu «Parti da» è sempre visibile e cambiarlo aggiorna i tragitti.
+- [ ] Orario riservato con nome e luogo: compare nel Calendario con l'etichetta e si modifica da lì.
+- [ ] Impegno con luogo nel pomeriggio e attività dello stesso luogo: il Planner la propone subito prima dell'impegno.
