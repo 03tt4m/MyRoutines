@@ -9,10 +9,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import it.matteopinna.myroutines.database.SyncOutbox
+import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.feature.timer.domain.InterruptionCategory
 import it.matteopinna.myroutines.feature.timer.domain.TimerSession
+import it.matteopinna.myroutines.feature.timer.resources.Res
+import it.matteopinna.myroutines.feature.timer.resources.timer_other_device
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import kotlin.time.Instant
 
 @Composable
@@ -29,6 +34,9 @@ internal fun ActiveTimerCard(
 ) {
     TimerCard {
         TimerReadout(session, now, onInterruption)
+        if (session.deviceId.isNotBlank() && session.deviceId != koinInject<SyncOutbox>().deviceId()) {
+            Hint(stringResource(Res.string.timer_other_device))
+        }
         TimerCardButtons(session, onPause, onResume, onFinish, onStartBreak, onDiscard, onFocus)
     }
 }

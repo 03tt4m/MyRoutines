@@ -137,7 +137,8 @@ class AndroidNotificationPoster(
     private fun canNotify(): Boolean =
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    private suspend fun ensureChannels() {
+    /** Creates the channels if they are not there yet, so that their sound can be chosen in the system settings. */
+    suspend fun ensureChannels() {
         if (channelsReady) return
         val loud =
             NotificationChannel(CHANNEL, getString(Res.string.channel_reminders), NotificationManager.IMPORTANCE_HIGH)
@@ -159,7 +160,7 @@ class AndroidNotificationPoster(
         /** Extra of the activity intent: the center entry the user tapped. */
         const val EXTRA_OPEN_ENTRY = "it.matteopinna.myroutines.notifications.OPEN_ENTRY"
         private const val TAG = "reminder"
-        private const val CHANNEL = "reminders"
+        const val CHANNEL = "reminders"
         private const val QUIET_CHANNEL = "reminders_quiet"
         private const val WAKE_REQUEST = 3001
     }

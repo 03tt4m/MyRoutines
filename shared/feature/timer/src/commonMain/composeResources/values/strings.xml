@@ -193,5 +193,6 @@
     <string name="channel_alerts_app">Timer: suono scelto nell'app</string>
     <string name="channel_alerts_app_still">Timer: suono scelto nell'app, senza vibrazione</string>
     <string name="ambient_playing">Suono ambientale</string>
+    <string name="timer_other_device">Avviato su un altro dispositivo</string>
 </resources>
 

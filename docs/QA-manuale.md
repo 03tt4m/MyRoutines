@@ -754,3 +754,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] In Appunti, Nuova nota crea un appunto; la busta lo rimette in Inbox e Annulla lo riporta in Appunti.
 - [ ] La spunta su un appunto crea un'attività con titolo e testo; Annulla elimina l'attività e riporta l'appunto.
 - [ ] La ricerca trova un appunto per titolo o testo e un'attività dal testo di un passo della sua checklist.
+
+## 63. Notifiche e timer, blocco 9 (2026-12-09)
+
+- [ ] Android: Impostazioni > Promemoria e notifiche > Suono dei promemoria apre le impostazioni del canale; cambia il suono e controlla un promemoria. Lo stesso per il timer.
+- [ ] Android: fai scadere un timer senza toccare la notifica: sparisce da sola dopo circa un minuto.
+- [ ] Avvia un timer sul PC: sul telefono, nel Timer, compare "Avviato su un altro dispositivo" (e viceversa).
