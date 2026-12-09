@@ -2,12 +2,9 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,8 +30,6 @@ import org.koin.compose.viewmodel.koinViewModel
 private val SIDE_EDITOR_FROM = 1000.dp
 
 private val SIDE_EDITOR_WIDTH = 440.dp
-
-private val PHONE_GRID_HEIGHT = 240.dp
 
 private val WEEK_FROM = 720.dp
 
@@ -103,28 +98,21 @@ fun CalendarScreen(
             }
         }
 
-        val grid: @Composable (GridPreview?, Modifier) -> Unit = { ghost, gridModifier ->
-            CalendarPane(
-                title = title,
-                state = state,
-                viewModel = viewModel,
-                onItemClick = openItem,
-                onNew = newAt,
-                onNewRange = newRange,
-                preview = ghost,
-                modifier = gridModifier,
-            )
-        }
         if (target != null && !sideEditor) {
-            // Phone: the day grid with the live ghost block above, the event page below.
             BackHandler(onBack = close)
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxWidth().height(PHONE_GRID_HEIGHT)) { grid(preview, Modifier.fillMaxSize()) }
-                Box(Modifier.weight(1f).fillMaxWidth()) { editor(target, Modifier) }
-            }
+            editor(target, Modifier)
         } else {
             Row(Modifier.fillMaxSize()) {
-                grid(preview.takeIf { target != null }, Modifier.weight(1f).fillMaxHeight())
+                CalendarPane(
+                    title = title,
+                    state = state,
+                    viewModel = viewModel,
+                    onItemClick = openItem,
+                    onNew = newAt,
+                    onNewRange = newRange,
+                    preview = preview.takeIf { target != null },
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
                 if (target != null) {
                     Box(Modifier.width(SIDE_EDITOR_WIDTH).fillMaxHeight()) { editor(target, Modifier) }
                 }
