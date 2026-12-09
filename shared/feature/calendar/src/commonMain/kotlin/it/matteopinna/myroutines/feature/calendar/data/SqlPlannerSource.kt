@@ -50,7 +50,12 @@ internal class SqlPlannerSource(
                 .asFlow()
                 .mapToList(dispatchers.io),
             blocker.observeBlocked(),
-        ) { rows, blocked ->
+            database.placeQueries
+                .selectAll()
+                .asFlow()
+                .mapToList(dispatchers.io),
+        ) { rows, blocked, places ->
+            val titles = places.associate { it.id to it.title }
             rows.filterNot { it.id in blocked }.map {
                 Candidate(
                     id = it.id,
@@ -72,6 +77,7 @@ internal class SqlPlannerSource(
                     opportunistic = it.opportunistic != 0L,
                     earliestDate = it.earliest_date?.let(LocalDate::parse),
                     placeId = it.place_id,
+                    placeTitle = it.place_id?.let(titles::get),
                     canAnticipate = it.can_anticipate != 0L,
                     unblocks = it.unblocks.toInt(),
                     timeLeft =

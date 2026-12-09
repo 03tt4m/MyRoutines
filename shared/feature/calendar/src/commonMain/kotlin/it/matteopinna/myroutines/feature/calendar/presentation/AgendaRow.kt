@@ -55,7 +55,7 @@ internal fun AgendaRow(item: CalendarItem, onClick: (CalendarItem) -> Unit, modi
         ColorDot(item.markColor())
         Column(Modifier.weight(1f)) {
             Text(
-                item.title,
+                item.displayTitle(),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

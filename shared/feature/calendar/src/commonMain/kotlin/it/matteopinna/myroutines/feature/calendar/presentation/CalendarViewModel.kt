@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,7 +54,7 @@ class CalendarViewModel(
     events: EventRepository,
     feed: CalendarFeed,
     google: GoogleEventRepository,
-    planner: PlannerSource,
+    private val planner: PlannerSource,
     private val settings: KeyValueStore,
     private val clock: Clock,
     private val zones: ZoneProvider,
@@ -61,6 +62,7 @@ class CalendarViewModel(
     private val queue = MessageQueue()
     val messages = queue.messages
     private val mover = EventMover(events, google, feed, planner, zones, queue, viewModelScope)
+    private val reserved = ReservedTimes(planner, viewModelScope)
     private val resizer = EventResizer(events, google, queue, viewModelScope)
     private val view = MutableStateFlow<CalendarView?>(null)
     private val anchor = MutableStateFlow(clock.today(zones.current()))
@@ -93,7 +95,10 @@ class CalendarViewModel(
                     list.flatMap { it.toItems(from, to, currentZone) }
                 },
                 feed.observe(from, to, currentZone),
-            ) { own, others -> (own + others).sortedWith(compareBy({ !it.allDay }, { it.start }, { it.title })) }
+                reserved.items(days),
+            ) { own, others, reserved ->
+                (own + others + reserved).sortedWith(compareBy({ !it.allDay }, { it.start }, { it.title }))
+            }
         }
 
     /** Google commitments from today on, in order, for the list (ADR 0046). */
@@ -142,6 +147,9 @@ class CalendarViewModel(
     fun moveItem(item: CalendarItem, days: Int, minutes: Int) = mover.move(item, days, minutes)
 
     /** Drag of the bottom edge of an event: its end moves by [minutes]. */
+    fun saveReserved(ref: ItemRef.Reserved, name: String, location: String, remove: Boolean) =
+        reserved.save(ref, name, location, remove)
+
     fun resizeItem(item: CalendarItem, minutes: Int) = resizer.resize(item, minutes)
 
     /** The view to start with when the user never chose one: it depends on the window width. */

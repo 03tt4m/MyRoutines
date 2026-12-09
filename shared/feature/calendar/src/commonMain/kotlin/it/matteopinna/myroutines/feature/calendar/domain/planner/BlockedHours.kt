@@ -12,14 +12,20 @@ object BlockedHours {
             else -> listOfNotNull((0..end).takeIf { end > 0 }, start..DAY_MINUTES)
         }
 
-    /** A name, when there is one, follows the range after a tilde: "720-840~Pausa pranzo". */
-    fun encode(ranges: List<IntRange>, names: Map<IntRange, String> = emptyMap()): String =
+    /** A name, when there is one, follows the range after a tilde, and a place after an at sign: "720-840~Pausa@Casa". */
+    fun encode(
+        ranges: List<IntRange>,
+        names: Map<IntRange, String> = emptyMap(),
+        locations: Map<IntRange, String> = emptyMap(),
+    ): String =
         ranges.sortedBy { it.first }.joinToString(",") { range ->
             val name = names[range]?.let(::cleanName).orEmpty()
-            "${range.first}-${range.last}" + if (name.isEmpty()) "" else "~$name"
+            val place = locations[range]?.let(::cleanName).orEmpty()
+            "${range.first}-${range.last}" +
+                if (name.isEmpty() && place.isEmpty()) "" else "~$name" + if (place.isEmpty()) "" else "@$place"
         }
 
-    private fun cleanName(name: String): String = name.replace(Regex("[,~]"), " ").trim()
+    private fun cleanName(name: String): String = name.replace(Regex("[,~@]"), " ").trim()
 
     /** What cannot be read is left out. */
     fun decode(value: String?): List<IntRange> =
@@ -34,15 +40,30 @@ object BlockedHours {
 
     /** The names given to the ranges of [value]; a range without one is not in the map. */
     fun decodeNames(value: String?): Map<IntRange, String> =
+        decodeAll(value).filter { it.name.isNotEmpty() }.associate { it.range to it.name }
+
+    /** The places given to the ranges of [value]; a range without one is not in the map. */
+    fun decodeLocations(value: String?): Map<IntRange, String> =
+        decodeAll(value).filter { it.location.isNotEmpty() }.associate { it.range to it.location }
+
+    /** Ranges with their name and place. */
+    fun decodeAll(value: String?): List<ReservedTime> =
         value
             .orEmpty()
             .split(',')
             .mapNotNull { part ->
-                val name = part.substringAfter('~', "").trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
                 val range = decode(part).firstOrNull() ?: return@mapNotNull null
-                range to name
-            }.toMap()
+                val label = part.substringAfter('~', "")
+                ReservedTime(range, label.substringBefore('@').trim(), label.substringAfter('@', "").trim())
+            }
 }
+
+/** A time the Planner keeps free, such as lunch, with what the user called it and where it is. */
+data class ReservedTime(
+    val range: IntRange,
+    val name: String = "",
+    val location: String = "",
+)
 
 /** Which days a blocked time applies to. */
 enum class BlockedScope {

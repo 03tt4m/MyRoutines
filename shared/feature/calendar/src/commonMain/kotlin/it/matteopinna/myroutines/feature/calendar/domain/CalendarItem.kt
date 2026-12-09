@@ -28,6 +28,9 @@ enum class ItemType(
     BUFFER(CalendarLayer.EVENTS),
     TRAVEL(CalendarLayer.EVENTS),
     BLOCK(CalendarLayer.BLOCKS),
+
+    /** A time the Planner keeps free, such as lunch: shown and editable, never moved. */
+    RESERVED(CalendarLayer.BLOCKS),
     DEADLINE(CalendarLayer.TASKS),
     PLANNED_TASK(CalendarLayer.TASKS),
     ROUTINE(CalendarLayer.ROUTINES),
@@ -70,6 +73,13 @@ sealed interface ItemRef {
 
     data class Activity(
         val id: String,
+    ) : ItemRef
+
+    /** A kept-free time of [day], by its minutes. */
+    data class Reserved(
+        val day: LocalDate,
+        val startMinute: Int,
+        val endMinute: Int,
     ) : ItemRef
 
     /** A cached Google Calendar event, by its local id. */

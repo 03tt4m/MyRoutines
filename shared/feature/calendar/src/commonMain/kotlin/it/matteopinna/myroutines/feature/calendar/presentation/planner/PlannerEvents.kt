@@ -24,6 +24,7 @@ internal fun ProposedBlock.toItem(day: LocalDate) =
         start = day.atTime(startMinute.toTime()),
         end = day.atTime(endMinute.toTime()),
         allDay = false,
+        location = scored.candidate.placeTitle.orEmpty(),
         proposed = true,
     )
 

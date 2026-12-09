@@ -21,6 +21,9 @@
     <string name="more_items">+%1$d</string>
     <string name="recurring">Se repite</string>
     <string name="type_event">Evento</string>
+    <string name="type_reserved">Tiempo reservado</string>
+    <string name="reserved_place">Lugar</string>
+    <string name="reserved_free">Liberar este tiempo</string>
     <string name="type_block">Bloque</string>
     <string name="type_buffer">Margen</string>
     <string name="type_travel">Desplazamiento</string>
@@ -374,6 +377,7 @@
     <string name="planner_score">%1$d puntos</string>
     <string name="travel_button">Despertar y trayectos: %1$d</string>
     <string name="travel_wake">Despertar (hh:mm)</string>
+    <string name="travel_start_button">Salir de: %1$s</string>
     <string name="travel_start_place">Desde dónde sales</string>
     <string name="travel_leg">%1$s–%2$s  %3$s → %4$s</string>
     <string name="travel_leg_unknown">%1$s → %2$s: tiempo no disponible (revisa direcciones y clave en Lugares)</string>

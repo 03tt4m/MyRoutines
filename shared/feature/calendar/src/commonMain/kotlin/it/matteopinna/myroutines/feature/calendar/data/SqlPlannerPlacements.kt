@@ -11,9 +11,11 @@ import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerPlacements
 import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedHours
 import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
+import it.matteopinna.myroutines.feature.calendar.domain.planner.ReservedTime
 import it.matteopinna.myroutines.feature.calendar.domain.planner.WaitingTask
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -35,6 +37,13 @@ internal class SqlPlannerPlacements(
             settings.observe(blockedKey(EVERY_DAY)),
         ) { own, weekday, every -> BlockedHours.decode(own ?: weekday ?: every) }
 
+    override fun observeReserved(day: LocalDate): Flow<List<ReservedTime>> =
+        combine(
+            settings.observe(blockedKey(day.toString())),
+            settings.observe(blockedKey(day.dayOfWeek.name)),
+            settings.observe(blockedKey(EVERY_DAY)),
+        ) { own, weekday, every -> BlockedHours.decodeAll(own ?: weekday ?: every) }
+
     override fun observeBlockedNames(day: LocalDate): Flow<Map<IntRange, String>> =
         combine(
             settings.observe(blockedKey(day.toString())),
@@ -47,8 +56,14 @@ internal class SqlPlannerPlacements(
         ranges: List<IntRange>,
         scope: BlockedScope,
         names: Map<IntRange, String>,
+        locations: Map<IntRange, String>?,
     ) {
-        val value = BlockedHours.encode(ranges, names)
+        val kept =
+            locations
+                ?: observeReserved(
+                    day,
+                ).first().filter { it.location.isNotEmpty() }.associate { it.range to it.location }
+        val value = BlockedHours.encode(ranges, names, kept.filterKeys { it in ranges })
         val keys =
             when (scope) {
                 BlockedScope.THIS_DAY -> listOf(day.toString())

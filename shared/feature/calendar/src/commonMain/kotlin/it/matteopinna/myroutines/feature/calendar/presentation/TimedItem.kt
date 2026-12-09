@@ -79,7 +79,7 @@ internal fun TimedItem(
             .padding(horizontal = 4.dp, vertical = 2.dp),
     ) {
         Text(
-            item.title,
+            item.displayTitle(),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
             color = colors.content,
