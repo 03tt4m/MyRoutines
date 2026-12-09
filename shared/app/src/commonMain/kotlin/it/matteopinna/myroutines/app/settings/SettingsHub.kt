@@ -1,7 +1,9 @@
 package it.matteopinna.myroutines.app.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -60,9 +62,58 @@ internal fun SettingsHub(appInfo: AppInfo, settings: AppSettings, actions: Setti
         if (query.isNotBlank()) query = "" else openName = null
     }
     CompositionLocalProvider(LocalOpenSettings provides openSection) {
-        HubContent(pages, entries, open, query, showAdvanced, { query = it }, { showAdvanced = it }) { openName = it }
+        BoxWithConstraints {
+            if (LayoutWidths.isWide(maxWidth)) {
+                TwoPaneHub(pages, entries, open, query, showAdvanced, { query = it }, { showAdvanced = it }) {
+                    openName = it
+                }
+            } else {
+                HubContent(pages, entries, open, query, showAdvanced, { query = it }, { showAdvanced = it }) {
+                    openName = it
+                }
+            }
+        }
     }
 }
+
+/** A wide window: the categories stay on the left and the one chosen opens on the right. */
+@Composable
+private fun TwoPaneHub(
+    pages: List<SettingsPage>,
+    entries: List<SettingsEntry>,
+    open: SettingsSection?,
+    query: String,
+    showAdvanced: Boolean,
+    onQuery: (String) -> Unit,
+    onShowAdvanced: (Boolean) -> Unit,
+    onOpenName: (String?) -> Unit,
+) {
+    val spacing = AppTheme.spacing
+    val searching = query.isNotBlank()
+    val shown = open ?: entries.firstOrNull { showAdvanced || !it.advanced }?.section
+    Row(horizontalArrangement = Arrangement.spacedBy(spacing.sectionGap)) {
+        Column(
+            modifier = Modifier.width(CATEGORIES_WIDTH),
+            verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
+        ) {
+            SettingsSearchField(query, onQuery)
+            SettingsCategories(pages, entries, showAdvanced, onShowAdvanced, { onOpenName(it.name) }, shown)
+        }
+        Column(
+            modifier = Modifier.weight(1f).widthIn(max = LayoutWidths.contentMax),
+            verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
+        ) {
+            if (searching) {
+                SettingsSearchResults(pages, filterEntries(entries, query, showAdvanced))
+            } else if (shown != null) {
+                val visibleIds = entries.filter { it.section == shown && (showAdvanced || !it.advanced) }.map { it.id }
+                SectionPages(pages.filter { it.section == shown }, visibleIds.toSet())
+            }
+        }
+    }
+}
+
+private val CATEGORIES_WIDTH = 300.dp
 
 @Composable
 private fun HubContent(

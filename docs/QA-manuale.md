@@ -804,3 +804,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Planner: tocca un orario libero della linea del tempo: tra le scelte compare "Blocca fascia"; scegli "Fino a che ora" e la fascia si colora come orario senza proposte solo per quel giorno.
 - [ ] Il Planner non propone più attività dentro la fascia bloccata, ma puoi metterci attività a mano.
 - [ ] Impostazioni del giorno > Orari senza proposte: la fascia appena bloccata compare in elenco e si può rimuovere.
+
+## 70. Impostazioni a due pannelli, ri-design G5 (2026-12-09)
+
+- [ ] Windows (finestra larga) e tablet: Impostazioni mostra le categorie a sinistra e la pagina scelta a destra; all'apertura c'è già una categoria aperta.
+- [ ] La ricerca in alto a sinistra filtra le voci e i risultati compaiono a destra; "Mostra impostazioni avanzate" aggiunge le voci avanzate.
+- [ ] Telefono o finestra stretta: come prima, un elenco di categorie e Indietro per tornare.
+- [ ] Android: da Menu > Impostazioni > Aspetto il tasto Indietro torna alle categorie e poi al Menu (se non succede, segnalarlo).
