@@ -1,1 +1,0 @@
-- Google Tasks: vanno anche le attività con durata non ancora fissate a un'ora; la data mostrata è il giorno pianificato, altrimenti la scadenza.

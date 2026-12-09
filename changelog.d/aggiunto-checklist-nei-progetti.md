@@ -1,1 +1,0 @@
-- In Documenti di un progetto si possono collegare anche le checklist: toccando il collegamento si apre la checklist.

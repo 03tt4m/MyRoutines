@@ -1,1 +1,0 @@
-- Checklist: elenco con avanzamento ("2/4"), modulo separato per creare e modificare con Contesto, Note e "Ripristina spunte" (solo manuale, ogni giorno, ogni settimana).

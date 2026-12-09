@@ -1,3 +1,0 @@
-- Inbox: tocca una voce per modificarne il testo (Salva e Annulla).
-- Appunti: Nuova nota, Rimetti in Inbox e Trasforma in attività, con Annulla.
-- Ricerca: trova anche gli appunti e il testo dei passi delle checklist.

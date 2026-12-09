@@ -1,2 +1,0 @@
-- Negli obiettivi i livelli sono controllati mentre scrivi, e il tempo si scrive come h:mm.
-- Tempo rimanente e durata degli spostamenti si scrivono in ore e minuti.

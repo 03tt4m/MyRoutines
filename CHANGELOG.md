@@ -6,6 +6,74 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.10.0-alpha.1] - 2026-12-09
+
+### Aggiunto
+- Planner: "Blocca fascia" dal tocco su un orario libero, per tenere quel tratto della giornata senza proposte solo per quel giorno.
+- Checklist con più livelli e sezioni, riordino con il trascinamento e "Svuota le spunte"; spuntando una voce si spuntano i suoi sotto-passaggi.
+- Progetti: panoramica con i totali dei sottoprogetti, proposta di chiusura quando non resta niente da fare, caricamento di file nella cartella Drive del progetto, obiettivi in una scheda propria; "Dentro il progetto" ora è "Sottoprogetto di".
+- In Documenti di un progetto si possono collegare anche le checklist: toccando il collegamento si apre la checklist.
+- Checklist: elenco con avanzamento ("2/4"), modulo separato per creare e modificare con Contesto, Note e "Ripristina spunte" (solo manuale, ogni giorno, ogni settimana).
+- Elenco degli impegni dei prossimi 30 giorni nel Calendario; Cestino e ripristino per gli impegni Google eliminati, con doppia conferma.
+- "Da riprogrammare" anche nel Planner e scelta del calendario Google per singolo evento o attività.
+- Inbox: il numero di voci da sistemare compare accanto alla voce nella barra laterale e sull'icona della barra in basso.
+- Progetti, categorie, luoghi e tag si creano direttamente dal selettore, senza uscire dal modulo.
+- Oggi: sezione Da riprogrammare per le attività pianificate e non fatte.
+- Google Calendar: calendario di destinazione scelto per categoria.
+- Impegni di Google Calendar: si possono trasformare in attività anche con invitati (con conferma), e le modifiche fatte su Google a un impegno già convertito passano nell'attività.
+- Un impegno di Google Calendar si può trasformare in attività: spostando o eliminando l'attività si sposta o si toglie anche l'impegno.
+- Il Planner propone un orario alle attività con un giorno ma senza ora, evidenziandole; gli impegni si modificano solo dal Calendario.
+- Inbox: tocca una voce per modificarne il testo (Salva e Annulla).
+- Appunti: Nuova nota, Rimetti in Inbox e Trasforma in attività, con Annulla.
+- Ricerca: trova anche gli appunti e il testo dei passi delle checklist.
+- Spostamenti: per ogni tragitto scegli auto, bici o a piedi; treno, aereo e nave li inserisci a mano in Luoghi.
+- Planner: nella scheda Sveglia e spostamenti, "Vicino a…" suggerisce le attività con un luogo entro 20 minuti in auto e più vicine che tornare a casa.
+- Obiettivi a condizioni: minimi, limiti e giorni attivi per giorno, settimana, mese o ultimi giorni, tutto nella schermata di creazione.
+- Obiettivi: Registra tempo crea anche l'attività completata e l'evento; tipo e ripetizione si possono cambiare; un tag si crea dal collegamento.
+- Oggi: nuova vista "Giornata a fascia oraria" con la scaletta di eventi, routine e attività in ordine di orario e il riquadro della routine in corso; si sceglie in Impostazioni > Home (la vista a blocchi resta). Nelle Notifiche il filtro "In arrivo".
+- Su Android, Impostazioni > Permessi dice cosa manca per avere gli avvisi in orario e apre la schermata di sistema.
+- Planner: il giorno si vede a elenco con i tempi liberi, "Blocca fascia" con nome (es. Pausa pranzo, Rinomina) e "Conferma piano da ora" a giornata iniziata; la griglia oraria resta come scelta.
+- Modulo dell'attività: scelte rapide per il giorno pianificato (Oggi, Domani, Non pianificata) e per la durata (da 15 minuti a 2 ore).
+- Planner: scegli sveglia e luogo di partenza; l'app propone gli spostamenti verso gli impegni (con il 20% in più) e li inserisce solo se confermi.
+- Luoghi: i tempi di tragitto si calcolano da soli dagli indirizzi e si rifanno se un indirizzo cambia; il passato resta com'era.
+- Calendario: Spostamento chiede Da e A, Margine non vuole il titolo, il luogo si sceglie tra quelli salvati; gli spostamenti vanno su Google con i blocchi.
+- Android: in Impostazioni > Promemoria e notifiche, scegli il suono di promemoria e timer tra quelli del telefono.
+- Timer: l'avviso di fine timer si toglie da solo dopo un minuto; se il timer è stato avviato da un altro dispositivo, lo dice.
+- Attività: tipo (Rapida, Normale, Con durata), ora di scadenza e ora fissata; durata inserita in ore e minuti. Le attività con durata a giorno e ora fissati vengono copiate su Google Calendar.
+- Timer: di un timer in corso suona un solo dispositivo, quello che lo ha avviato o quello dove apri il Timer; "Passa a questo dispositivo" cambia chi suona, l'altro fa da riserva.
+- Sincronizzazione: le modifiche partono dopo un secondo invece di cinque.
+
+### Modificato
+- Checklist, prerequisiti e sottoattività compaiono solo quando servono.
+- Nell'elenco delle attività si vedono tempo stimato e registrato.
+- I campi personalizzati si aggiungono alla singola attività o al singolo progetto.
+- Toccando un'attività, un evento, una routine o un progetto vedi i dettagli; per cambiarli tocchi Modifica.
+- Ogni modulo ha Salva e Annulla: nelle attività non si salva più niente mentre scrivi, e uscendo con modifiche non salvate l'app chiede conferma.
+- Negli obiettivi i livelli sono controllati mentre scrivi, e il tempo si scrive come h:mm.
+- Tempo rimanente e durata degli spostamenti si scrivono in ore e minuti.
+- Google Tasks: vanno anche le attività con durata non ancora fissate a un'ora; la data mostrata è il giorno pianificato, altrimenti la scadenza.
+- Grafica: stesso stile su Windows e Android (colori Cruscotto, font Commissioner e Space Grotesk, Menta di serie); sui tablet le pagine usano due pannelli da 840 dp.
+- Impostazioni: su finestre larghe e tablet le categorie stanno a sinistra e la pagina scelta a destra.
+- Giorno e ora di ogni attività pianificata compaiono su Google (Calendar se c'è l'ora e la copia è accesa, altrimenti Tasks); cancellare la copia da Google Calendar toglie l'attività dalla pianificazione.
+- Il Planner propone da solo soltanto le attività senza un giorno scelto da te.
+- Il Planner mostra la giornata a ore come vista principale; le impostazioni del giorno stanno dietro l'ingranaggio.
+- Puoi mettere le attività a mano trascinandole sull'ora, confermare gli orari proposti e aprire un'attività senza uscire dal Planner.
+- Orari senza proposte (pranzo, notte), priorità a parole invece del punteggio, attività anticipabili e bloccate in sezioni a parte.
+- Completando un'attività prevista più avanti l'app chiede quando l'hai fatta.
+- Routine: storico correggibile, routine di un passo con la spunta, cambio dei giorni da una data scelta; durante l'esecuzione non si modificano più i passi.
+- Attività ripetute: cambiando frequenza si rifanno le volte non ancora arrivate; salvando scegli Solo questa o Questa e le successive; da un modello che si ripete scegli la data di fine.
+- Nelle impostazioni, svuotare il cestino e "Cancella e ricomincia" stanno in una Zona pericolosa.
+- Tolte le barre che comparivano davanti ad alcuni apostrofi.
+
+### Corretto
+- Scegliere una categoria in un progetto non chiude più l'app, e puoi crearne una anche in un progetto nuovo.
+- Su Android il tasto indietro torna al passo precedente anche dentro Impostazioni, checklist, routine e sotto-attività.
+- Su Windows Ctrl+1..9, Ctrl+Z e le altre scorciatoie funzionano senza dover prima cliccare nella pagina.
+- Su Android l'avviso di fine timer non viene più annullato quando l'app è in funzione.
+- Su Android puoi trascinare le card in bacheca; nel calendario le ore scorrono mentre trascini.
+- Su Android le scorciatoie dall'icona non chiudono più l'app aperta.
+- Su Windows Ctrl+A in Attività seleziona le attività anche senza aver prima cliccato nell'elenco; nei campi di testo seleziona il testo.
+
 ## [0.9.0-alpha.2] - 2026-12-07
 
 ### Corretto

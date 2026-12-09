@@ -1,2 +1,0 @@
-- Obiettivi a condizioni: minimi, limiti e giorni attivi per giorno, settimana, mese o ultimi giorni, tutto nella schermata di creazione.
-- Obiettivi: Registra tempo crea anche l'attività completata e l'evento; tipo e ripetizione si possono cambiare; un tag si crea dal collegamento.

@@ -1,1 +1,0 @@
-- Oggi: nuova vista "Giornata a fascia oraria" con la scaletta di eventi, routine e attività in ordine di orario e il riquadro della routine in corso; si sceglie in Impostazioni > Home (la vista a blocchi resta). Nelle Notifiche il filtro "In arrivo".

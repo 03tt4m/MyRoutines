@@ -1,2 +1,0 @@
-- Checklist con più livelli e sezioni, riordino con il trascinamento e "Svuota le spunte"; spuntando una voce si spuntano i suoi sotto-passaggi.
-- Progetti: panoramica con i totali dei sottoprogetti, proposta di chiusura quando non resta niente da fare, caricamento di file nella cartella Drive del progetto, obiettivi in una scheda propria; "Dentro il progetto" ora è "Sottoprogetto di".

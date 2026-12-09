@@ -1,1 +1,0 @@
-- Impostazioni: su finestre larghe e tablet le categorie stanno a sinistra e la pagina scelta a destra.

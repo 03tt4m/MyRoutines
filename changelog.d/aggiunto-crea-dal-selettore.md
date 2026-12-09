@@ -1,1 +1,0 @@
-- Progetti, categorie, luoghi e tag si creano direttamente dal selettore, senza uscire dal modulo.

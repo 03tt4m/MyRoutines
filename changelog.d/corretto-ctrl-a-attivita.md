@@ -1,1 +1,0 @@
-- Su Windows Ctrl+A in Attività seleziona le attività anche senza aver prima cliccato nell'elenco; nei campi di testo seleziona il testo.

@@ -1,2 +1,0 @@
-- Elenco degli impegni dei prossimi 30 giorni nel Calendario; Cestino e ripristino per gli impegni Google eliminati, con doppia conferma.
-- "Da riprogrammare" anche nel Planner e scelta del calendario Google per singolo evento o attività.

@@ -1,2 +1,0 @@
-- Routine: storico correggibile, routine di un passo con la spunta, cambio dei giorni da una data scelta; durante l'esecuzione non si modificano più i passi.
-- Attività ripetute: cambiando frequenza si rifanno le volte non ancora arrivate; salvando scegli Solo questa o Questa e le successive; da un modello che si ripete scegli la data di fine.
