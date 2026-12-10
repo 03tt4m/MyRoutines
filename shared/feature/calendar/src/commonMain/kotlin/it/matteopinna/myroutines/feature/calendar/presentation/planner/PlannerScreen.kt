@@ -42,6 +42,7 @@ fun PlannerScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var daySettings by remember { mutableStateOf(false) }
+    var editingHours by remember { mutableStateOf(false) }
     var openTask by rememberSaveable { mutableStateOf<String?>(null) }
     var slot by remember { mutableStateOf<Int?>(null) }
     var timing by remember { mutableStateOf<String?>(null) }
@@ -67,18 +68,12 @@ fun PlannerScreen(
             if (wide) PageHeader(title = title)
             val current = state ?: return@Column
             val proposeNow by viewModel.shouldProposeMorningPlan.collectAsStateWithLifecycle()
-            if (proposeNow) {
-                MorningProposalCard(
-                    blocks = current.plan.blocks.size,
-                    duration = durationText(current.plan.plannedMinutes),
-                    onApply = viewModel::applyMorningProposal,
-                    onDismiss = viewModel::dismissMorningProposal,
-                )
-            }
-            PlannerBar(current, viewModel, actions)
+            PlannerBar(current, viewModel, actions, proposeNow) { editingHours = true }
+            HoursQuestion(current, viewModel.settings::setHours)
+            PlanAlerts(current, viewModel.schedule::applyReplanning, viewModel::dismissReplanning)
+            MoveSuggestions(current.moves, viewModel.schedule::move)
             val travel = rememberTravelProposals(current)
             var trip by remember { mutableStateOf<TravelLeg?>(null) }
-            TravelCard(current, travel, viewModel::setSituation)
             // The trips not approved yet are on the day at once; touching one asks to approve it.
             val withTrips = current.copy(timeline = (current.timeline + travel.items(current.day)).sortedByStart())
             val dayActions = actions.openingTrips(travel) { trip = it }
@@ -91,10 +86,17 @@ fun PlannerScreen(
             }
         }
         val current = state ?: return@BoxWithConstraints
+        if (editingHours) {
+            HoursDialog(current, viewModel.settings::setHours, viewModel.settings::setRest) {
+                editingHours =
+                    false
+            }
+        }
         val shown = openTask
         if (!wide && shown != null) TaskOverlay(shown, taskPage, viewModel, actions) { openTask = null }
         if (daySettings) {
-            DaySettingsSheet(current, viewModel, onOpenRun, onOpenRoutines) { daySettings = false }
+            val travel = rememberTravelProposals(current)
+            DaySettingsSheet(current, viewModel, onOpenRun, onOpenRoutines, travel) { daySettings = false }
         }
         PlacementDialogs(current, viewModel, slot, timing) {
             slot = null

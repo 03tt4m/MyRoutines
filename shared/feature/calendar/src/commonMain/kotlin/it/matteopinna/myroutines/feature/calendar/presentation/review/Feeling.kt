@@ -21,11 +21,9 @@ import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.label
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.planner_profile
 import it.matteopinna.myroutines.feature.calendar.resources.review_close
 import it.matteopinna.myroutines.feature.calendar.resources.review_note
 import it.matteopinna.myroutines.feature.calendar.resources.review_open_planner
@@ -35,29 +33,10 @@ import it.matteopinna.myroutines.feature.calendar.resources.review_section_tomor
 import it.matteopinna.myroutines.feature.calendar.resources.review_skip
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun Tomorrow(profile: DayProfile, onProfile: (DayProfile) -> Unit, onOpenPlanner: () -> Unit) {
+internal fun Tomorrow(onOpenPlanner: () -> Unit) {
     SectionHeader(stringResource(Res.string.review_section_tomorrow))
-    Text(
-        stringResource(Res.string.planner_profile),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
-    ) {
-        DayProfile.entries.forEach { option ->
-            FilterChip(
-                shape = MaterialTheme.shapes.small,
-                selected = option == profile,
-                onClick = { onProfile(option) },
-                label = { Text(stringResource(option.label())) },
-            )
-        }
-        TextButton(onClick = onOpenPlanner) { Text(stringResource(Res.string.review_open_planner)) }
-    }
+    TextButton(onClick = onOpenPlanner) { Text(stringResource(Res.string.review_open_planner)) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

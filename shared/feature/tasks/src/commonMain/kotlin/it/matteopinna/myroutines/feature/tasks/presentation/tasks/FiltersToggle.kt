@@ -12,13 +12,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
+import it.matteopinna.myroutines.feature.tasks.domain.TaskView
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_filters
 import org.jetbrains.compose.resources.stringResource
 
 /** Filters in effect beyond the status row: context and energy, schedule and effort, custom fields. */
 internal fun TasksUiState.extraFilterCount(): Int =
-    (if (fit.isActive) 1 else 0) + (if (schedule.isActive) 1 else 0) + customFieldFilters.selected.size
+    listOf(activeSavedView != null, view != TaskView.ALL, filter != null, fit.isActive, schedule.isActive)
+        .count { it } + customFieldFilters.selected.size
 
 /** The "Filtri" button of the mockups, with the number of filters in effect; it opens the extra rows. */
 @Composable

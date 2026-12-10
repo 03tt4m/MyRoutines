@@ -61,6 +61,8 @@ internal fun TimeGrid(
     onItemMove: ((CalendarItem, days: Int, minutes: Int) -> Unit)? = null,
     /** Minutes of the day drawn as not to be proposed. */
     blocked: List<IntRange> = emptyList(),
+    /** Minutes spent resting: drawn like [blocked] and named. */
+    rest: List<IntRange> = emptyList(),
     /** Where something dragged from outside the grid may be dropped; one day only. */
     drop: GridDrop? = null,
     /** Called with whole minutes when the bottom edge of a resizable item is dragged. */
@@ -128,6 +130,7 @@ internal fun TimeGrid(
                         onSlotClick = onSlotClick,
                         dayCount = days.size,
                         blocked = blocked,
+                        rest = rest,
                         drop = drop,
                         onItemMove = onItemMove,
                         onItemResize = onItemResize,

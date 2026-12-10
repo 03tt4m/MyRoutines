@@ -9,9 +9,7 @@ import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
-import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ReviewRepository
-import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.review.DayReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.DaySummary
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
@@ -45,7 +43,6 @@ data class DayReviewUiState(
     val today: LocalDate,
     val summary: DaySummary,
     val saved: PlanReview?,
-    val tomorrowProfile: DayProfile,
 ) {
     val tomorrow: LocalDate get() = day.plus(1, DateTimeUnit.DAY)
 }
@@ -55,7 +52,6 @@ data class DayReviewUiState(
 class DayReviewViewModel(
     private val reviews: ReviewRepository,
     private val feed: CalendarFeed,
-    private val source: PlannerSource,
     private val clock: Clock,
     private val zones: ZoneProvider,
 ) : ViewModel() {
@@ -68,12 +64,8 @@ class DayReviewViewModel(
             .flatMapLatest { selected ->
                 val zone = zones.current()
                 val summary = summary(selected, zone)
-                combine(
-                    summary,
-                    reviews.observe(ReviewKind.DAY, selected),
-                    source.observeProfile(selected.plus(1, DateTimeUnit.DAY)),
-                ) { data, saved, profile ->
-                    DayReviewUiState(selected, clock.today(zone), data, saved, profile)
+                combine(summary, reviews.observe(ReviewKind.DAY, selected)) { data, saved ->
+                    DayReviewUiState(selected, clock.today(zone), data, saved)
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
@@ -121,11 +113,6 @@ class DayReviewViewModel(
                 queue.reportFailure(outcome)
             }
         }
-    }
-
-    fun setTomorrowProfile(profile: DayProfile) {
-        val tomorrow = day.value.plus(1, DateTimeUnit.DAY)
-        viewModelScope.launch { source.setProfile(tomorrow, profile) }
     }
 
     /** Moves open tasks to the next day; the message offers to put them back. */

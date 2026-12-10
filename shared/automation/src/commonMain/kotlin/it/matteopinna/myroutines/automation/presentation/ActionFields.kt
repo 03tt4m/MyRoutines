@@ -37,7 +37,8 @@ internal fun ActionFields(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-            AutomationActionType.entries.forEach { type ->
+            // The type of day is no longer a thing to set; an old automation keeps showing what it does.
+            AutomationActionType.entries.filter { it != AutomationActionType.SET_PROFILE }.forEach { type ->
                 FilterChip(
                     shape = MaterialTheme.shapes.small,
                     selected = type == action.type,

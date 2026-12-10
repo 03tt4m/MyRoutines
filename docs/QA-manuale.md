@@ -1038,3 +1038,13 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Obiettivo a condizioni: cambia tipo di condizione e periodo, salva e riapri.
 - [ ] Calendario, tema chiaro e scuro: con il testo più grande eventi e orari restano leggibili.
 - [ ] Con il testo di sistema ingrandito (Android) i moduli restano usabili.
+
+## 102. Planner, filtri delle attività e voci vuote (2026-12-10)
+
+- [ ] Planner di oggi: compare la domanda sugli orari; Va bene la fa sparire e domani ripropone lo stesso orario.
+- [ ] Ingranaggio: cambia A letto alle e Sveglia alle (anche dopo mezzanotte) e controlla la fascia Riposo nella giornata.
+- [ ] Il Planner non propone niente durante il riposo.
+- [ ] Barra in alto su finestra stretta e su telefono: va a capo senza tagliare i pulsanti.
+- [ ] Attività: con Filtri chiuso il numero corrisponde alle scelte attive, anche dopo una vista salvata.
+- [ ] Nuova attività, senza scrivere niente, poi un'altra voce del menu: non resta nessuna attività vuota.
+- [ ] Modifica un progetto, un obiettivo o un evento e cambia sezione dal menu: chiede conferma.

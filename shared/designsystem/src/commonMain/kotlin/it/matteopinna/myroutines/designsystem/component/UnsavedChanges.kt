@@ -3,9 +3,11 @@ package it.matteopinna.myroutines.designsystem.component
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
@@ -26,22 +28,38 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun unsavedChangesGuard(dirty: Boolean, onDiscard: () -> Unit): () -> Unit {
-    var asking by remember { mutableStateOf(false) }
-    val leave = { if (dirty) asking = true else onDiscard() }
+    // What to do after the answer: nothing more for "Annulla", the move to another section otherwise.
+    var then by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val ask: (() -> Unit) -> Unit = { proceed ->
+        if (dirty) {
+            then = proceed
+        } else {
+            onDiscard()
+            proceed()
+        }
+    }
+    val leave = { ask {} }
     BackHandler { leave() }
-    if (asking) {
+    val latest by rememberUpdatedState(ask)
+    val guard = LocalLeaveGuard.current
+    DisposableEffect(guard) {
+        val withdraw = guard.register { latest(it) }
+        onDispose { withdraw() }
+    }
+    then?.let { proceed ->
         AlertDialog(
-            onDismissRequest = { asking = false },
+            onDismissRequest = { then = null },
             title = { Text(stringResource(Res.string.unsaved_title)) },
             text = { Text(stringResource(Res.string.unsaved_text)) },
             confirmButton = {
                 TextButton(onClick = {
-                    asking = false
+                    then = null
                     onDiscard()
+                    proceed()
                 }) { Text(stringResource(Res.string.unsaved_discard)) }
             },
             dismissButton = {
-                TextButton(onClick = { asking = false }) { Text(stringResource(Res.string.unsaved_keep)) }
+                TextButton(onClick = { then = null }) { Text(stringResource(Res.string.unsaved_keep)) }
             },
         )
     }

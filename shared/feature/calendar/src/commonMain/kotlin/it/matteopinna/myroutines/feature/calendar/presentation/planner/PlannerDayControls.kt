@@ -1,5 +1,10 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,58 +20,105 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.TextButton
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.presentation.longLabel
+import it.matteopinna.myroutines.feature.calendar.presentation.timeText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.go_next
 import it.matteopinna.myroutines.feature.calendar.resources.go_previous
 import it.matteopinna.myroutines.feature.calendar.resources.go_today
+import it.matteopinna.myroutines.feature.calendar.resources.planner_applied
+import it.matteopinna.myroutines.feature.calendar.resources.planner_apply
 import it.matteopinna.myroutines.feature.calendar.resources.planner_day_settings
+import it.matteopinna.myroutines.feature.calendar.resources.planner_free
+import it.matteopinna.myroutines.feature.calendar.resources.planner_hours_range
+import it.matteopinna.myroutines.feature.calendar.resources.planner_past
 import it.matteopinna.myroutines.feature.calendar.resources.planner_refresh
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_later
 import org.jetbrains.compose.resources.stringResource
 
-/** One line: the day and the way to its settings; then what the plan says. */
+/** The day, its hours, the free time and "Metti nel calendario"; everything else is behind the gear. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PlannerBar(
     current: PlannerUiState,
     viewModel: PlannerViewModel,
     actions: PlannerActions,
+    /** The morning proposal is waiting: the same button, plus the way to put it aside. */
+    proposing: Boolean,
+    onEditHours: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(horizontal = AppTheme.spacing.item, vertical = AppTheme.spacing.tight),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        DaySwitch(current, viewModel)
+        if (current.canPlan) {
+            TextButton(onClick = onEditHours) {
+                val hours = current.availability
+                Text(stringResource(Res.string.planner_hours_range, timeText(hours.start), timeText(hours.end)))
+            }
+        }
+        Text(
+            if (current.canPlan) {
+                stringResource(
+                    Res.string.planner_free,
+                    durationText(current.plan.freeMinutes),
+                    durationText(current.plan.plannedMinutes),
+                )
+            } else {
+                stringResource(Res.string.planner_past)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Row(Modifier.weight(1f), Arrangement.End, Alignment.CenterVertically) {
+            if (proposing) {
+                TextButton(onClick = viewModel::dismissMorningProposal) {
+                    Text(stringResource(Res.string.planner_replan_later))
+                }
+            }
+            if (current.canPlan) {
+                Button(
+                    onClick = if (proposing) viewModel::applyMorningProposal else viewModel::apply,
+                    enabled = proposing || !current.saved,
+                ) {
+                    val saved = current.saved && !proposing
+                    Text(stringResource(if (saved) Res.string.planner_applied else Res.string.planner_apply))
+                }
+            }
+            IconButton(onClick = viewModel::refresh) {
+                Icon(Icons.Rounded.Refresh, contentDescription = stringResource(Res.string.planner_refresh))
+            }
+            IconButton(onClick = actions.openDaySettings) {
+                Icon(Icons.Rounded.Settings, contentDescription = stringResource(Res.string.planner_day_settings))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DaySwitch(current: PlannerUiState, viewModel: PlannerViewModel) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { viewModel.shiftDay(-1) }) {
             Icon(
                 Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
                 contentDescription = stringResource(Res.string.go_previous),
             )
         }
-        Text(
-            current.day.longLabel(current.today),
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-        )
+        Text(current.day.longLabel(current.today), style = MaterialTheme.typography.titleMedium, maxLines = 1)
         IconButton(onClick = { viewModel.shiftDay(1) }) {
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = stringResource(Res.string.go_next))
         }
         if (current.day != current.today) {
             TextButton(onClick = viewModel::goToday) { Text(stringResource(Res.string.go_today)) }
         }
-        IconButton(onClick = viewModel::refresh) {
-            Icon(Icons.Rounded.Refresh, contentDescription = stringResource(Res.string.planner_refresh))
-        }
-        IconButton(onClick = actions.openDaySettings) {
-            Icon(Icons.Rounded.Settings, contentDescription = stringResource(Res.string.planner_day_settings))
-        }
     }
-    Summary(
-        current,
-        onApply = viewModel::apply,
-        onConfirmAll = viewModel.schedule::confirmAll,
-        onApplyReplanning = viewModel.schedule::applyReplanning,
-        onDismissReplanning = viewModel::dismissReplanning,
-    )
-    MoveSuggestions(current.moves, viewModel.schedule::move)
 }

@@ -161,9 +161,7 @@
     <string name="planner_saved">Plan saved to the calendar</string>
     <string name="planner_apply">Add to calendar</string>
     <string name="planner_applied">Already on the calendar</string>
-    <string name="planner_profile">Day type</string>
     <string name="planner_availability">Availability</string>
-    <string name="planner_summary">Free time %1$s. I plan at most %2$s, the plan has %3$s.</string>
     <string name="planner_overload">%1$s short for what's due today.</string>
     <string name="planner_replan_title">Overdue and out of the plan: %1$d. Proposal: %2$s.</string>
     <string name="planner_replan_move">%1$s: %2$s</string>
@@ -188,7 +186,6 @@
     <string name="profile_recovery">Recovery</string>
     <string name="profile_low_time">Short on time</string>
     <string name="profile_travel">Traveling</string>
-    <string name="availability_title">Availability: %1$s</string>
     <string name="availability_from">From</string>
     <string name="availability_to">To</string>
     <string name="availability_capacity">How much of the free time to fill: %1$d percent</string>
@@ -304,9 +301,6 @@
 
     <string name="planner_style_title">Scoring style</string>
     <string name="planner_style_hint">Choose how much each group of factors weighs in the Planner score.</string>
-    <string name="planner_morning_title">Suggested plan for today</string>
-    <string name="planner_morning_body">Suggested blocks: %1$d, %2$s in total. Nothing goes on the calendar until you confirm.</string>
-    <string name="planner_morning_apply">Apply</string>
     <string name="planner_style_balanced">Balanced</string>
     <string name="planner_style_deadline_first">Due dates first</string>
     <string name="planner_style_goals_first">Goals first</string>
@@ -360,7 +354,7 @@
     <string name="planner_waiting">Blocked by other tasks</string>
     <string name="planner_blocked_by">first finish: %1$s</string>
     <string name="planner_blocked_title">Times with no suggestions</string>
-    <string name="planner_blocked_hint">Breaks, night: nothing is suggested there, you may still add things by hand.</string>
+    <string name="planner_blocked_hint">Breaks: nothing is suggested there, you may still add things by hand.</string>
     <string name="planner_blocked_every">Every day</string>
     <string name="planner_blocked_weekday">This weekday</string>
     <string name="planner_blocked_day">This day only</string>
@@ -455,4 +449,12 @@
     <string name="calendar_colors_retry">Try saving again</string>
     <string name="google_calendar_none_writable">To save to Google Calendar, turn on “Editable by the app” for a calendar in Settings.</string>
     <string name="calendar_label_projects">Projects: their events in this calendar take this label.</string>
+    <string name="planner_free">%1$s free, %2$s planned</string>
+    <string name="planner_hours_range">From %1$s to %2$s</string>
+    <string name="planner_hours_ask">From what time to what time should I plan tasks?</string>
+    <string name="planner_hours_ok">OK</string>
+    <string name="planner_hours_title">Hours to plan</string>
+    <string name="planner_rest_title">Rest</string>
+    <string name="planner_rest_bed">Bed at</string>
+    <string name="planner_rest_wake">Up at</string>
 </resources>

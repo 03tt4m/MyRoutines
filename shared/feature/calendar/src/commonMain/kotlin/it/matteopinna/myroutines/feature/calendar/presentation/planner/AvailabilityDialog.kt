@@ -2,7 +2,6 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -12,30 +11,17 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
-import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Reason
-import it.matteopinna.myroutines.feature.calendar.presentation.timeText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.availability_buffer
 import it.matteopinna.myroutines.feature.calendar.resources.availability_capacity
 import it.matteopinna.myroutines.feature.calendar.resources.availability_default
-import it.matteopinna.myroutines.feature.calendar.resources.availability_from
-import it.matteopinna.myroutines.feature.calendar.resources.availability_title
-import it.matteopinna.myroutines.feature.calendar.resources.availability_to
 import it.matteopinna.myroutines.feature.calendar.resources.cancel
-import it.matteopinna.myroutines.feature.calendar.resources.profile_free
-import it.matteopinna.myroutines.feature.calendar.resources.profile_low_time
-import it.matteopinna.myroutines.feature.calendar.resources.profile_normal
-import it.matteopinna.myroutines.feature.calendar.resources.profile_recovery
-import it.matteopinna.myroutines.feature.calendar.resources.profile_study
-import it.matteopinna.myroutines.feature.calendar.resources.profile_travel
-import it.matteopinna.myroutines.feature.calendar.resources.profile_workout
+import it.matteopinna.myroutines.feature.calendar.resources.planner_availability
 import it.matteopinna.myroutines.feature.calendar.resources.reason_asap
 import it.matteopinna.myroutines.feature.calendar.resources.reason_context_elsewhere
 import it.matteopinna.myroutines.feature.calendar.resources.reason_context_here
@@ -57,39 +43,31 @@ import it.matteopinna.myroutines.feature.calendar.resources.reason_preferred_tod
 import it.matteopinna.myroutines.feature.calendar.resources.reason_priority
 import it.matteopinna.myroutines.feature.calendar.resources.reason_unblocks
 import it.matteopinna.myroutines.feature.calendar.resources.save
-import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 @Composable
 internal fun AvailabilityDialog(
-    profile: DayProfile,
     initial: Availability,
     onDismiss: () -> Unit,
     onSave: (Availability) -> Unit,
 ) {
-    var start by remember { mutableStateOf(initial.start) }
-    var end by remember { mutableStateOf(initial.end) }
     var capacity by remember { mutableFloatStateOf(initial.capacityPercent.toFloat()) }
     var buffer by remember { mutableFloatStateOf(initial.bufferMinutes.toFloat()) }
     var defaultMinutes by remember { mutableFloatStateOf(initial.defaultTaskMinutes.toFloat()) }
-    var picking by remember { mutableStateOf<Boolean?>(null) }
-    val draft = Availability(start, end, capacity.roundToInt(), buffer.roundToInt(), defaultMinutes.roundToInt())
+    val draft =
+        initial.copy(
+            capacityPercent = capacity.roundToInt(),
+            bufferMinutes = buffer.roundToInt(),
+            defaultTaskMinutes = defaultMinutes.roundToInt(),
+        )
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.availability_title, stringResource(profile.label()))) },
+        title = { Text(stringResource(Res.string.planner_availability)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(Res.string.availability_from), modifier = Modifier.weight(1f))
-                    TextButton(onClick = { picking = true }) { Text(timeText(start)) }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(Res.string.availability_to), modifier = Modifier.weight(1f))
-                    TextButton(onClick = { picking = false }) { Text(timeText(end)) }
-                }
                 Text(stringResource(Res.string.availability_capacity, draft.capacityPercent))
                 Slider(value = capacity, onValueChange = { capacity = it }, valueRange = 10f..100f, steps = 17)
                 Text(stringResource(Res.string.availability_buffer, draft.bufferMinutes))
@@ -108,14 +86,6 @@ internal fun AvailabilityDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
-
-    picking?.let { isStart ->
-        val label = stringResource(if (isStart) Res.string.availability_from else Res.string.availability_to)
-        TimePickDialog(label, if (isStart) start else end, onDismiss = { picking = null }) { time: LocalTime ->
-            if (isStart) start = time else end = time
-            picking = null
-        }
-    }
 }
 
 /** "4 h 25 min", "45 min", "2 h". */
@@ -128,17 +98,6 @@ internal fun durationText(minutes: Int): String {
         else -> "$hours h $rest min"
     }
 }
-
-internal fun DayProfile.label(): StringResource =
-    when (this) {
-        DayProfile.NORMAL -> Res.string.profile_normal
-        DayProfile.STUDY -> Res.string.profile_study
-        DayProfile.WORKOUT -> Res.string.profile_workout
-        DayProfile.FREE -> Res.string.profile_free
-        DayProfile.RECOVERY -> Res.string.profile_recovery
-        DayProfile.LOW_TIME -> Res.string.profile_low_time
-        DayProfile.TRAVEL -> Res.string.profile_travel
-    }
 
 internal fun Reason.label(): StringResource =
     when (this) {

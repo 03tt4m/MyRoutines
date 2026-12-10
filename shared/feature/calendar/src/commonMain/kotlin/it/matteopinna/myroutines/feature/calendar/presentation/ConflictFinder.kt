@@ -11,11 +11,11 @@ import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.TimeConflicts
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
+import it.matteopinna.myroutines.feature.calendar.domain.observeAvailabilityOn
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
@@ -61,9 +61,7 @@ internal class ConflictFinder(
 
     /** The Planner's hours for [day], so the proposals fall when the user is available. */
     private fun window(day: LocalDate) =
-        planner.observeProfile(day).flatMapLatest { profile ->
-            planner.observeAvailability(profile).map { DayWindow(it.start, it.end) }
-        }
+        planner.observeAvailabilityOn(day).map { DayWindow(it.start, it.end) }
 }
 
 /** Matches an internal event, any occurrence of it. */

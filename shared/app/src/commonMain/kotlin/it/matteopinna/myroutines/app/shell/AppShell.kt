@@ -22,6 +22,8 @@ import it.matteopinna.myroutines.app.navigation.BackStack
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.settings.AppSettings
 import it.matteopinna.myroutines.app.settings.SettingsActions
+import it.matteopinna.myroutines.designsystem.component.LeaveGuard
+import it.matteopinna.myroutines.designsystem.component.LocalLeaveGuard
 import it.matteopinna.myroutines.designsystem.component.LocalSnackbarHostState
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.feature.tasks.presentation.capture.QuickCaptureMessages
@@ -39,7 +41,11 @@ internal fun AppShell(
 ) {
     val backStack = rememberSaveable(saver = BackStack.Saver) { BackStack(settings.home.startPage.destination) }
     val current = backStack.current
-    val navigate: (Destination) -> Unit = backStack::navigate
+    val leaveGuard = remember { LeaveGuard() }
+    // Every way to another section asks the open form first (sidebar, shortcuts, search, notifications).
+    val navigate: (Destination) -> Unit = { destination ->
+        if (destination != backStack.current) leaveGuard.leave { backStack.navigate(destination) }
+    }
     val shell = rememberShellState(navigate)
     val snackbarHostState = remember { SnackbarHostState() }
     val syncViewModel = koinViewModel<SyncViewModel>()
@@ -71,7 +77,10 @@ internal fun AppShell(
         navigate = navigate,
     )
 
-    CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+    CompositionLocalProvider(
+        LocalSnackbarHostState provides snackbarHostState,
+        LocalLeaveGuard provides leaveGuard,
+    ) {
         QuickCaptureMessages()
         ShowMessages(conversions.messages)
         ShellOverlays(shell)

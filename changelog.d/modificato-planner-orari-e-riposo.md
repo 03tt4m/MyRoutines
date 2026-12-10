@@ -1,0 +1,3 @@
+- Planner: niente più tipo di giornata; per ogni giorno chiede da che ora a che ora programmare, e il Riposo (a letto e sveglia) si vede nella giornata e resta libero.
+- Planner: una sola barra in alto con giorno, orario, tempo libero e Metti nel calendario; il resto è nell'ingranaggio.
+- Attività: in vista solo ricerca ed Elenco, Bacheca, Timeline; tutte le altre scelte sono sotto Filtri.

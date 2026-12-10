@@ -161,9 +161,7 @@
     <string name="planner_saved">Piano salvato nel calendario</string>
     <string name="planner_apply">Metti nel calendario</string>
     <string name="planner_applied">Già nel calendario</string>
-    <string name="planner_profile">Tipo di giornata</string>
     <string name="planner_availability">Disponibilità</string>
-    <string name="planner_summary">Tempo libero %1$s. Ne pianifico al massimo %2$s, nel piano ce ne sono %3$s.</string>
     <string name="planner_overload">Mancano %1$s per quello che è previsto oggi.</string>
     <string name="planner_replan_title">In ritardo e fuori dal piano: %1$d. Proposta: %2$s.</string>
     <string name="planner_replan_move">%1$s: %2$s</string>
@@ -188,7 +186,6 @@
     <string name="profile_recovery">Recupero</string>
     <string name="profile_low_time">Poco tempo</string>
     <string name="profile_travel">In viaggio</string>
-    <string name="availability_title">Disponibilità: %1$s</string>
     <string name="availability_from">Dalle</string>
     <string name="availability_to">Alle</string>
     <string name="availability_capacity">Quanto riempire il tempo libero: %1$d per cento</string>
@@ -304,9 +301,6 @@
 
     <string name="planner_style_title">Stile del punteggio</string>
     <string name="planner_style_hint">Scegli quanto pesa ogni gruppo di fattori nel punteggio del Planner.</string>
-    <string name="planner_morning_title">Piano proposto per oggi</string>
-    <string name="planner_morning_body">Blocchi proposti: %1$d, in tutto %2$s. Nel calendario non entra niente finché non confermi.</string>
-    <string name="planner_morning_apply">Applica</string>
     <string name="planner_style_balanced">Bilanciato</string>
     <string name="planner_style_deadline_first">Prima le scadenze</string>
     <string name="planner_style_goals_first">Prima gli obiettivi</string>
@@ -360,7 +354,7 @@
     <string name="planner_waiting">Bloccate da altre attività</string>
     <string name="planner_blocked_by">prima va finita: %1$s</string>
     <string name="planner_blocked_title">Orari senza proposte</string>
-    <string name="planner_blocked_hint">Pause, notte: il Planner non propone nulla, tu puoi metterci cose a mano.</string>
+    <string name="planner_blocked_hint">Pause: il Planner non propone nulla, tu puoi metterci cose a mano.</string>
     <string name="planner_blocked_every">Ogni giorno</string>
     <string name="planner_blocked_weekday">Questo giorno della settimana</string>
     <string name="planner_blocked_day">Solo questo giorno</string>
@@ -455,4 +449,12 @@
     <string name="calendar_colors_retry">Riprova a salvare</string>
     <string name="google_calendar_none_writable">Per salvare su Google Calendar attiva «Modificabile dall’app» su un calendario, in Impostazioni.</string>
     <string name="calendar_label_projects">Progetti: i loro eventi in questo calendario prendono questa etichetta.</string>
+    <string name="planner_free">Liberi %1$s, in piano %2$s</string>
+    <string name="planner_hours_range">Dalle %1$s alle %2$s</string>
+    <string name="planner_hours_ask">Da che ora a che ora programmo le attività?</string>
+    <string name="planner_hours_ok">Va bene</string>
+    <string name="planner_hours_title">Orario da programmare</string>
+    <string name="planner_rest_title">Riposo</string>
+    <string name="planner_rest_bed">A letto alle</string>
+    <string name="planner_rest_wake">Sveglia alle</string>
 </resources>

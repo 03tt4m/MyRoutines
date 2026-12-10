@@ -129,7 +129,9 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 **Redesign leggibilità** (richiesta di Matteo del 2026-12-10; scelte approvate: testo più grande, valori nel colore del testo, barra fino a 4 scelte e menu oltre, moduli a due colonne, pulsante principale a destra del titolo):
 
 - [x] (2026-12-10, Claude) Regole comuni e moduli di attività, routine, progetti e obiettivi.
-- [ ] Attività (elenco e filtri), Planner (notte mostrata come bloccata nella griglia, gestione del tempo più semplice), Settimana, Revisione.
+- [x] (2026-12-10, Claude) Attività (filtri sotto un pulsante), Planner (orari del giorno, fascia Riposo, una sola barra; ADR 0049), tolto il tipo di giornata anche da Settimana e Revisione.
+- [ ] Gestione del tempo: trascinare i bordi, 15 minuti in più o in meno, durata mentre si posiziona, spostare tra giorni, modifica rapida dal Calendario (inizio, tipologia, durata).
+- [ ] Settimana e Revisione: leggibilità.
 - [ ] Impostazioni e Luoghi.
 - [ ] Il resto delle schermate.
 - [ ] Per ultimo: menu riordinabile dall'utente, con più sottosezioni.

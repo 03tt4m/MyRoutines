@@ -22,9 +22,7 @@ import it.matteopinna.myroutines.automation.resources.energy_low
 import it.matteopinna.myroutines.automation.resources.energy_medium
 import it.matteopinna.myroutines.automation.resources.mode_all
 import it.matteopinna.myroutines.automation.resources.mode_any
-import it.matteopinna.myroutines.core.i18n.AppLanguage
 import it.matteopinna.myroutines.core.routine.RoutineTrigger
-import it.matteopinna.myroutines.core.routine.RoutineTriggerProfiles
 import it.matteopinna.myroutines.core.routine.TriggerMode
 import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.work.Energy
@@ -35,20 +33,6 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-
-private val PROFILE_NAMES: Map<String, String>
-    get() {
-        val language = AppLanguage.current()
-        return mapOf(
-            "NORMAL" to language.pick("Normale", "Normal", "Normal"),
-            "STUDY" to language.pick("Studio", "Study", "Estudio"),
-            "WORKOUT" to language.pick("Allenamento", "Workout", "Entrenamiento"),
-            "FREE" to language.pick("Libera", "Day off", "Libre"),
-            "RECOVERY" to language.pick("Recupero", "Recovery", "Recuperación"),
-            "LOW_TIME" to language.pick("Poco tempo", "Short on time", "Poco tiempo"),
-            "TRAVEL" to language.pick("In viaggio", "Travelling", "De viaje"),
-        )
-    }
 
 private fun Energy.label(): StringResource =
     when (this) {
@@ -113,7 +97,7 @@ internal fun ConditionFields(conditions: RoutineTrigger, onChange: (RoutineTrigg
             onChange(
                 conditions.copy(
                     conditions =
-                        conditions.conditions + RuleCondition.ProfileIs(setOf("STUDY")),
+                        conditions.conditions + RuleCondition.EnergyIs(Energy.LOW),
                 ),
             )
         }) {
@@ -126,12 +110,15 @@ internal fun ConditionFields(conditions: RoutineTrigger, onChange: (RoutineTrigg
 @Composable
 private fun ConditionRow(condition: RuleCondition, onChange: (RuleCondition) -> Unit, onRemove: () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        FilterChip(
-            shape = MaterialTheme.shapes.small,
-            selected = condition is RuleCondition.ProfileIs,
-            onClick = { onChange(RuleCondition.ProfileIs(setOf("STUDY"))) },
-            label = { Text(stringResource(Res.string.cond_profile)) },
-        )
+        // Only for rules written when the day still had a type.
+        if (condition is RuleCondition.ProfileIs) {
+            FilterChip(
+                shape = MaterialTheme.shapes.small,
+                selected = true,
+                onClick = {},
+                label = { Text(stringResource(Res.string.cond_profile)) },
+            )
+        }
         FilterChip(
             shape = MaterialTheme.shapes.small,
             selected = condition is RuleCondition.EnergyIs,
@@ -148,26 +135,7 @@ private fun ConditionRow(condition: RuleCondition, onChange: (RuleCondition) -> 
     }
     when (condition) {
         is RuleCondition.ProfileIs -> {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                RoutineTriggerProfiles.ALL.forEach { name ->
-                    FilterChip(
-                        shape = MaterialTheme.shapes.small,
-                        selected = name in condition.profiles,
-                        onClick = {
-                            val next =
-                                if (name in
-                                    condition.profiles
-                                ) {
-                                    condition.profiles - name
-                                } else {
-                                    condition.profiles + name
-                                }
-                            onChange(condition.copy(profiles = next))
-                        },
-                        label = { Text(PROFILE_NAMES[name] ?: name) },
-                    )
-                }
-            }
+            ProfileCondition(condition, onChange)
         }
 
         is RuleCondition.EnergyIs -> {
