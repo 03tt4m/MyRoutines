@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 19:27 (Europe/Rome), Claude:** preparata la release 0.12.0-alpha.2 su richiesta di Matteo.
 - **2026-12-10 18:49 (Europe/Rome), Claude:** menu in cinque sezioni e riordinabile dall'utente (chiave condivisa home.menu_layout).
 - **2026-12-10 18:43 (Europe/Rome), Claude:** leggibilità di Inbox, Timer e Checklist; corretta la larghezza massima che non aveva effetto in Inbox e Attività.
 - **2026-12-10 18:33 (Europe/Rome), Claude:** preparata la release 0.12.0-alpha.1 (versione e CHANGELOG), su richiesta di Matteo. Resta: merge e workflow `Release`.
