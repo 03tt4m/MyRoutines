@@ -20,8 +20,6 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In corso
 
-- **Redesign leggibilità** (Claude): mancano il resto delle schermate e per ultimo il menu riordinabile, vedi [PIANO.md](PIANO.md).
-
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
 - **Chi e dove:** Claude, correzioni Windows C1-C6 in [PIANO.md](PIANO.md) (grafica fedele ai mockup, Impostazioni nuove, Planner) sul branch `claude/project-thread-sb3ihv`; C1-C3 in PR. Blocco 9 chiuso (#278, #279). G1 in PR. Posticipato: audio ambientale con campioni CC0.
