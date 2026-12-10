@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.feature.calendar.data.CalendarRuleContextProvid
 import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.data.EventReminderSource
+import it.matteopinna.myroutines.feature.calendar.data.GoogleAttendance
 import it.matteopinna.myroutines.feature.calendar.data.GoogleLabels
 import it.matteopinna.myroutines.feature.calendar.data.ProfileAutomationHandler
 import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
@@ -59,6 +60,7 @@ val calendarModule =
         single<EventRepository> { get<SqlEventRepository>() }
         single<GoogleEventImportRepository> { get<SqlEventRepository>() }
         single { ConflictConfirmationSettings(get()) }
+        single { GoogleAttendance(get()) }
         single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get(), get(), get()) }
         single<ProjectCalendarEventSource> { SqlProjectCalendarEventSource(get(), get()) }
         single { GoogleColorLabels(get()) }

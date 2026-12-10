@@ -147,6 +147,7 @@ private fun GoogleEventPage(
 ) {
     val projects by viewModel.projects.collectAsStateWithLifecycle()
     val projectId by viewModel.projectId.collectAsStateWithLifecycle()
+    event?.projectReference?.let { GoogleAttendanceChoice(it) }
     if (event?.projectReference != null) ProjectSelector(projects, projectId, viewModel::setProject)
     when {
         current == null -> Unit

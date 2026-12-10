@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.storage.SettingDefinition
 import it.matteopinna.myroutines.core.storage.SettingScope
 import it.matteopinna.myroutines.feature.analytics.data.StoreStatisticsLayout
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
+import it.matteopinna.myroutines.feature.calendar.data.GoogleAttendance
 import it.matteopinna.myroutines.feature.goals.data.StoreGoalDashboard
 import it.matteopinna.myroutines.feature.tasks.data.ParentCompletionSettings
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
@@ -82,6 +83,7 @@ internal object SettingKeys {
     val statisticsOverlap = SettingDefinition(StoreStatisticsLayout.COUNT_ONCE, SettingScope.SHARED)
     val taskSavedViews = SettingDefinition(SavedViewStore.KEY, SettingScope.SHARED)
     val calendarConflictConfirmation = SettingDefinition(ConflictConfirmationSettings.KEY, SettingScope.SHARED)
+    val googleAttendance = SettingDefinition(GoogleAttendance.KEY, SettingScope.SHARED)
 
     /** Copy of internal events to Google Calendar (ADR 0008): one choice for every device of the account. */
     val googleCopy = CopySettings.keys.map { SettingDefinition(it, SettingScope.SHARED) }
@@ -135,6 +137,7 @@ internal object SettingKeys {
             projectParentCompletion,
             taskSavedViews,
             calendarConflictConfirmation,
+            googleAttendance,
         ) + googleCopy + googleTasks
     val shared = all.filter { it.scope == SettingScope.SHARED }
 }

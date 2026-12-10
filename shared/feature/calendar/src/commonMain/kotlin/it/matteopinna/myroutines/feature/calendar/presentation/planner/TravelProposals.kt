@@ -34,6 +34,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
+import it.matteopinna.myroutines.feature.calendar.domain.Presence
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.NearbyTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.TravelLeg
@@ -109,7 +110,9 @@ internal fun rememberTravelProposals(current: PlannerUiState): TravelProposals {
     // A proposed task at a place counts too: the trip is made before it.
     val timed = current.timeline.filter { !it.allDay && it.start.date == current.day }
     val arrivals = timed.filter { it.type == ItemType.TRAVEL }.mapTo(mutableSetOf()) { it.end.time.minuteOfDay() }
-    val visits = timed.filter { it.type != ItemType.TRAVEL && it.location.isNotBlank() }
+    // No trip towards what the user is not going to.
+    val visits =
+        timed.filter { it.type != ItemType.TRAVEL && it.location.isNotBlank() && it.presence != Presence.ABSENT }
     val stops =
         visits.mapNotNull { item ->
             places.named(item.location)?.let { TravelStop(item.start.time.minuteOfDay(), it.id) }

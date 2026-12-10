@@ -1,0 +1,1 @@
+- Eventi Google: scelta «partecipo / non partecipo» solo in app; niente spostamenti proposti verso gli eventi a cui non partecipi.
