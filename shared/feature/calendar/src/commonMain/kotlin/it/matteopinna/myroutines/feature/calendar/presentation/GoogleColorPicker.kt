@@ -28,11 +28,29 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
 import it.matteopinna.myroutines.core.calendar.GoogleEventColors
+import it.matteopinna.myroutines.feature.calendar.data.GoogleLabels
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.google_color_calendar
 import it.matteopinna.myroutines.feature.calendar.resources.google_color_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+
+/** The labels of the event's calendar when it has them, else the colours of Google's older palette. */
+@Composable
+internal fun GoogleEventColorField(
+    calendarId: String?,
+    color: Int,
+    labelId: String?,
+    onChange: (color: Int, labelId: String?) -> Unit,
+) {
+    val labels by koinInject<GoogleLabels>().observe().collectAsStateWithLifecycle(emptyMap())
+    val offered = calendarId?.let { labels[it] }.orEmpty()
+    if (offered.isEmpty()) {
+        GoogleColorPicker(color) { onChange(it, null) }
+    } else {
+        GoogleLabelPicker(offered, labelId) { label -> onChange(label?.color ?: 0, label?.id ?: "") }
+    }
+}
 
 /**
  * The colour of a Google event: the calendar's own or one of the eleven Google offers, each shown with the

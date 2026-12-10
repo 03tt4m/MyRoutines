@@ -1,10 +1,12 @@
 package it.matteopinna.myroutines.sync.calendar
 
-/** Scopes registered on the consent screen (docs/setup-account.md §3.2): the calendar list and the events. */
+/** Scopes registered on the consent screen (docs/setup-account.md §3.2): the list, the events and the labels. */
 internal val CALENDAR_SCOPES =
     listOf(
         "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
         "https://www.googleapis.com/auth/calendar.events",
+        // The labels of a calendar are read and written on the calendar itself (ADR 0047).
+        "https://www.googleapis.com/auth/calendar.calendars",
     )
 
 /** Google's reasons for a token without the calendar scopes (unticked on the consent page), HTTP 403. */

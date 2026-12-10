@@ -1,0 +1,15 @@
+-- Custom labels of Google Calendar (ADR 0047).
+CREATE TABLE google_label (
+    calendar_id TEXT NOT NULL REFERENCES google_calendar(id) ON DELETE CASCADE,
+    label_id TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    color INTEGER NOT NULL DEFAULT 0,
+    position INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (calendar_id, label_id)
+);
+
+-- NULL: no label; '': the label is being removed; otherwise the label's id.
+ALTER TABLE google_event ADD COLUMN label_id TEXT;
+
+-- Events already downloaded do not say their label: download them again.
+UPDATE google_calendar SET sync_token = NULL, window_end = NULL;

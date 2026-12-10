@@ -24,12 +24,14 @@ internal class GoogleCalendarSync(
     private val queries get() = database.googleCalendarQueries
     private val cache = GoogleEventCache(database, ids, clock)
     private val calendarList = GoogleCalendarList(database, api, ids, clock)
+    private val labels = GoogleLabelSync(database, api)
     private val series = GoogleSeriesPush(database, api, zones)
     private val push = GooglePush(database, api, zones, cache, series, GoogleSeriesSplit(database, api, zones, series))
     private val download = GoogleDownload(database, api, clock, importSync, cache, copier?.deletions)
 
     suspend fun run(): CalendarReport {
         calendarList.refresh()
+        labels.refresh()
         commitments?.apply()
         val (uploaded, conflicts) = push.run()
         // After the push: a deletion still waiting goes first, then the restore.

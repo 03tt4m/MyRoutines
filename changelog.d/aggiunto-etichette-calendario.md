@@ -1,0 +1,1 @@
+- Google Calendar: etichette personalizzate per calendario (nome e colore) in Impostazioni > Calendario; nell'evento si sceglie l'etichetta. Serve ricollegare Google Calendar una volta.

@@ -422,4 +422,16 @@
     <string name="google_colors_no_category">No category</string>
     <string name="travel_approve_title">Approve this trip?</string>
     <string name="travel_approve">Approve</string>
+    <string name="calendar_label_title">Label</string>
+    <string name="calendar_label_unnamed">Unnamed</string>
+    <string name="calendar_label_name">Name</string>
+    <string name="calendar_label_color">Change colour</string>
+    <string name="calendar_labels_title">Calendar labels</string>
+    <string name="calendar_labels_keywords">labels colours categories google calendar</string>
+    <string name="calendar_labels_description">Give a name and a colour to the labels of each of your calendars: you find them when you choose the colour of an event, also on Google Calendar.</string>
+    <string name="calendar_labels_none">None of the calendars shown is yours. Connect Google Calendar above.</string>
+    <string name="calendar_labels_add">Add label</string>
+    <string name="calendar_labels_save">Save to Google</string>
+    <string name="calendar_labels_delete">Delete label</string>
+    <string name="calendar_labels_failed">Not saved. Check the network; if you connected Google Calendar before this version, disconnect it and connect it again.</string>
 </resources>

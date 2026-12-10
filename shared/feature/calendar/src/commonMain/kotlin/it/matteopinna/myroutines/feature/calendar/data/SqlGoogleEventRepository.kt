@@ -115,7 +115,8 @@ internal class SqlGoogleEventRepository(
                 created_at = now,
                 updated_at = now,
             )
-            queries.setEventColorId(GoogleEventColors.idFor(event.color), id)
+            val label = database.labelIn(calendarId, event.labelId)
+            queries.setEventColorId(GoogleEventColors.idFor(event.color), label, id)
             id
         }
     }
@@ -139,7 +140,10 @@ internal class SqlGoogleEventRepository(
                 updated_at = now(),
                 id = id,
             )
-            queries.setEventColorId(GoogleEventColors.idFor(event.color), id)
+            // A label belongs to its calendar: another calendar keeps it only if it has the same one.
+            val moved = calendarId != null && calendarId != row.calendar_id && row.recurring_id == null
+            val label = if (moved) database.labelIn(calendarId.orEmpty(), event.labelId) else event.labelId
+            queries.setEventColorId(GoogleEventColors.idFor(event.color), label, id)
             if (calendarId != null && calendarId != row.calendar_id && row.recurring_id == null) {
                 queries.moveLocal(calendarId, now(), id)
             }

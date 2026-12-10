@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.sync.di
 
+import it.matteopinna.myroutines.core.calendar.CalendarLabelWriter
 import it.matteopinna.myroutines.core.calendar.ItemCalendarChoice
 import it.matteopinna.myroutines.database.DeviceIdentity
 import it.matteopinna.myroutines.database.backup.BackupService
@@ -14,6 +15,7 @@ import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
 import it.matteopinna.myroutines.sync.calendar.GoogleCopier
 import it.matteopinna.myroutines.sync.calendar.GoogleCopyOverview
 import it.matteopinna.myroutines.sync.calendar.GoogleEventImportSync
+import it.matteopinna.myroutines.sync.calendar.GoogleLabelWriter
 import it.matteopinna.myroutines.sync.calendar.RestoredCommitments
 import it.matteopinna.myroutines.sync.calendar.SettingsItemCalendarChoice
 import it.matteopinna.myroutines.sync.config.SyncConfig
@@ -83,6 +85,7 @@ val syncModule =
         viewModelOf(::SyncViewModel)
 
         single { GoogleCalendarApi(get(), get()) }
+        single<CalendarLabelWriter> { GoogleLabelWriter(get(), get(), get()) }
         single { GoogleCopier(get(), get(), get(), get(), get(), get(), get()) }
         single { GoogleEventImportSync(get(), get(), get(), get()) }
         single { ConvertedCommitments(get(), get(), get(), get()) }

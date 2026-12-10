@@ -422,4 +422,16 @@
     <string name="google_colors_no_category">Sin categoría</string>
     <string name="travel_approve_title">¿Aprobar el desplazamiento?</string>
     <string name="travel_approve">Aprobar</string>
+    <string name="calendar_label_title">Etiqueta</string>
+    <string name="calendar_label_unnamed">Sin nombre</string>
+    <string name="calendar_label_name">Nombre</string>
+    <string name="calendar_label_color">Cambiar color</string>
+    <string name="calendar_labels_title">Etiquetas de los calendarios</string>
+    <string name="calendar_labels_keywords">etiquetas colores categorías google calendar</string>
+    <string name="calendar_labels_description">Pon nombre y color a las etiquetas de cada uno de tus calendarios: las encuentras al elegir el color de un evento, también en Google Calendar.</string>
+    <string name="calendar_labels_none">Ninguno de los calendarios mostrados es tuyo. Conecta Google Calendar arriba.</string>
+    <string name="calendar_labels_add">Añadir etiqueta</string>
+    <string name="calendar_labels_save">Guardar en Google</string>
+    <string name="calendar_labels_delete">Eliminar etiqueta</string>
+    <string name="calendar_labels_failed">No se han guardado. Comprueba la red; si conectaste Google Calendar antes de esta versión, desconéctalo y conéctalo de nuevo.</string>
 </resources>

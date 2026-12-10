@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.feature.calendar.data.CalendarRuleContextProvid
 import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.data.EventReminderSource
+import it.matteopinna.myroutines.feature.calendar.data.GoogleLabels
 import it.matteopinna.myroutines.feature.calendar.data.ProfileAutomationHandler
 import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
 import it.matteopinna.myroutines.feature.calendar.data.SqlEventRepository
@@ -32,6 +33,8 @@ import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewMo
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.CalendarLabelsSettingsPage
+import it.matteopinna.myroutines.feature.calendar.presentation.settings.CalendarLabelsViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsPage
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.ConflictConfirmationSettingsViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.GoogleColorsSettingsPage
@@ -49,6 +52,7 @@ val calendarModule =
     module {
         single { PlannerSettingsPage() } bind SettingsPage::class
         single { ConflictConfirmationSettingsPage() } bind SettingsPage::class
+        single { CalendarLabelsSettingsPage() } bind SettingsPage::class
         single { GoogleColorsSettingsPage() } bind SettingsPage::class
         viewModelOf(::GoogleColorsSettingsViewModel)
         single { SqlEventRepository(get(), get(), get(), get(), get(), get(), get()) }
@@ -58,6 +62,8 @@ val calendarModule =
         single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get(), get(), get()) }
         single<ProjectCalendarEventSource> { SqlProjectCalendarEventSource(get(), get()) }
         single { GoogleColorLabels(get()) }
+        single { GoogleLabels(get(), get()) }
+        viewModelOf(::CalendarLabelsViewModel)
         single { CommitmentConversion(get(), get(), get(), get()) }
         single { SqlCalendarFeed(get(), get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class

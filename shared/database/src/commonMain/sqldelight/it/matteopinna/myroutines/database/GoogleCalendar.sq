@@ -54,6 +54,8 @@ CREATE TABLE google_event (
     series_rule TEXT,
     pending_rule TEXT,
     color_id TEXT,
+    -- NULL: no label; '': the label is being removed; otherwise the label's id (ADR 0047).
+    label_id TEXT,
     UNIQUE (calendar_id, google_id)
 );
 
@@ -125,15 +127,17 @@ DELETE FROM google_calendar;
 
 selectEventsBetween:
 SELECT e.*, c.title AS calendar_title, c.color AS calendar_color, c.privacy, c.in_planner, c.access_role, c.writable,
-       c.google_id AS calendar_google_id
+       c.google_id AS calendar_google_id, l.color AS label_color
 FROM google_event e JOIN google_calendar c ON c.id = e.calendar_id
+LEFT JOIN google_label l ON l.calendar_id = e.calendar_id AND l.label_id = e.label_id
 WHERE c.selected = 1 AND c.removed_at IS NULL AND e.pending IS NOT 'DELETE'
   AND e.start_at < :to AND e.end_at > :from;
 
 selectGoogleEvent:
 SELECT e.*, c.title AS calendar_title, c.color AS calendar_color, c.privacy, c.access_role, c.writable,
-       c.google_id AS calendar_google_id
+       c.google_id AS calendar_google_id, l.color AS label_color
 FROM google_event e JOIN google_calendar c ON c.id = e.calendar_id
+LEFT JOIN google_label l ON l.calendar_id = e.calendar_id AND l.label_id = e.label_id
 WHERE e.id = ?;
 
 selectByGoogleId:
@@ -165,7 +169,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- The colorId (1-11) of the event on Google; NULL when it takes its calendar's colour.
 setEventColorId:
-UPDATE google_event SET color_id = :colorId WHERE id = :id;
+UPDATE google_event SET color_id = :colorId, label_id = :labelId WHERE id = :id;
 
 updateFromGoogle:
 UPDATE google_event
