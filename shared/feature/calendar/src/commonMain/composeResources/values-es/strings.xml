@@ -453,4 +453,5 @@
     <string name="calendar_colors_hex">Código de color (#RRGGBB)</string>
     <string name="calendar_colors_cancel">Cancelar</string>
     <string name="calendar_colors_retry">Volver a guardar</string>
+    <string name="google_calendar_none_writable">Para guardar en Google Calendar activa «La app puede modificarlo» en un calendario, en Ajustes.</string>
 </resources>

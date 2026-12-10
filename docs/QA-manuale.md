@@ -1013,3 +1013,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Un evento Google, anche con invito rifiutato, risulta «partecipo».
 - [ ] Metti «non partecipo»: appare sbiadito, il Planner usa quell'ora e non propone lo spostamento.
 - [ ] Su Google l'evento non cambia; sull'altro dispositivo la scelta arriva con la sincronizzazione.
+
+## 99. Calendario del nuovo evento (2026-12-10)
+
+- [ ] Con il calendario principale «Modificabile dall'app», «Nuovo» lo ha già selezionato; così anche trascinando sulla griglia.
+- [ ] Scrivi titolo, luogo e note, poi cambia calendario (anche Solo MyRoutines): restano.
+- [ ] Salva: l'evento è nel calendario scelto, anche su Google.
+- [ ] Senza calendari modificabili compare la frase che spiega come attivarne uno.
+- [ ] Un'idea dell'Inbox trasformata in evento resta un evento dell'app.

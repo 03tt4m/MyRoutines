@@ -11,6 +11,8 @@ data class GoogleCalendarRef(
     val id: String,
     val title: String,
     val color: Int,
+    /** The account's main calendar: where a new event goes unless another is picked. */
+    val primary: Boolean = false,
 )
 
 /**
