@@ -30,6 +30,9 @@ internal object EventCopies {
     private const val MINUTES_PER_HOUR = 60
     private const val DAYS_PER_WEEK = 7
 
+    // A copy colour that is a label of the destination calendar.
+    const val LABEL_COLOR = "label:"
+
     /** "mr" and the UUID without dashes: base32hex as Google requires, 34 characters. */
     fun googleId(eventId: String): String = PREFIX + eventId.replace("-", "").lowercase()
 
@@ -60,7 +63,13 @@ internal object EventCopies {
                 put("summary", source.title)
                 put("description", source.notes)
                 put("location", source.location)
-                colorId?.let { put("colorId", it) }
+                colorId?.let {
+                    if (it.startsWith(LABEL_COLOR)) {
+                        put("eventLabelId", it.removePrefix(LABEL_COLOR))
+                    } else {
+                        put("colorId", it)
+                    }
+                }
                 if (allDay) {
                     putJsonObject("start") { put("date", start.toString()) }
                     putJsonObject("end") { put("date", end.plus(1, DateTimeUnit.DAY).toString()) }

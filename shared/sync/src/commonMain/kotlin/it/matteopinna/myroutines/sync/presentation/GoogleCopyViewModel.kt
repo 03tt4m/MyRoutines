@@ -130,6 +130,7 @@ class GoogleCopyViewModel(
     fun removeCopies() =
         change {
             settings.put(CopySettings.CALENDAR, "")
+            settings.put(CopySettings.TASK_CALENDAR, "")
             settings.put(CopySettings.CLEANUP, "1")
         }
 

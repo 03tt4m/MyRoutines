@@ -30,6 +30,7 @@ import it.matteopinna.myroutines.sync.presentation.DriveBackupViewModel
 import it.matteopinna.myroutines.sync.presentation.GoogleCalendarSettingsPage
 import it.matteopinna.myroutines.sync.presentation.GoogleCopyViewModel
 import it.matteopinna.myroutines.sync.presentation.SyncViewModel
+import it.matteopinna.myroutines.sync.presentation.TaskEventsViewModel
 import it.matteopinna.myroutines.sync.remote.CloudStore
 import it.matteopinna.myroutines.sync.remote.FirebaseRealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.FirestoreCloudStore
@@ -111,6 +112,7 @@ val syncModule =
         viewModelOf(::CalendarAccountViewModel)
         single { GoogleCopyOverview(get(), get()) }
         viewModelOf(::GoogleCopyViewModel)
+        viewModelOf(::TaskEventsViewModel)
 
         single { GoogleDriveApi(get(), get()) }
         single {

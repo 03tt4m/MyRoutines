@@ -998,3 +998,12 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Con più di 8 etichette la ricerca filtra per nome.
 - [ ] Senza rete la modifica resta a schermo con «Riprova a salvare».
 - [ ] «Colori classici di Google e categorie» si apre e funziona come prima.
+
+## 97. Attività con orario su Calendar (2026-12-10)
+
+- [ ] Impostazioni > Calendario, «Attività con orario»: «Crea il calendario» lo crea su Google e lo seleziona.
+- [ ] Un'attività di 10 minuti con giorno e ora compare su Google Calendar come «Attività: …» e resta in Google Tasks.
+- [ ] Sposta l'attività: l'evento si sposta. Toglile l'orario: l'evento sparisce.
+- [ ] Cambia testo e colore (o etichetta): gli eventi si aggiornano.
+- [ ] Spegni l'opzione: gli eventi vengono rimossi, le attività restano.
+- [ ] L'evento non compare due volte nel Calendario dell'app.
