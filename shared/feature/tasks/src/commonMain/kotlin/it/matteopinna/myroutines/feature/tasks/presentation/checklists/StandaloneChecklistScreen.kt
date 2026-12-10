@@ -93,7 +93,8 @@ fun StandaloneChecklistScreen(
                         }
                     }
                 }
-                if (effective != Pane.NONE) {
+                // On a wide window the right side says what to do until a checklist is open.
+                if (effective != Pane.NONE || (wide && lists.isNotEmpty())) {
                     Column(Modifier.weight(1f, fill = false).widthIn(max = LayoutWidths.contentMax)) {
                         ChecklistPane(
                             pane = effective,

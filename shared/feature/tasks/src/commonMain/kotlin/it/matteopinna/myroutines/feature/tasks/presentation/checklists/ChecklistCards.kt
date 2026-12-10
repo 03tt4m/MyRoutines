@@ -2,14 +2,14 @@ package it.matteopinna.myroutines.feature.tasks.presentation.checklists
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +26,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_empty
 import org.jetbrains.compose.resources.stringResource
 
-/** One card per checklist: name, its context and how many items are ticked ("2/4"). */
+/** One card with a row per checklist: name, its context and how many items are ticked ("2/4"). */
 @Composable
 internal fun ChecklistCards(
     lists: List<StandaloneChecklist>,
@@ -35,13 +35,13 @@ internal fun ChecklistCards(
     onOpen: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        items(lists, key = { it.id }) { list ->
+    LazyColumn(Modifier.clip(MaterialTheme.shapes.medium).background(colors.surfaceContainerLow)) {
+        itemsIndexed(lists, key = { _, list -> list.id }) { index, list ->
             val done = progress[list.id]
+            if (index > 0) HorizontalDivider(color = colors.outlineVariant)
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.medium)
                     .background(if (list.id == selectedId) colors.secondaryContainer else colors.surfaceContainerLow)
                     .heightIn(min = 56.dp)
                     .clickable(role = Role.Button) { onOpen(list.id) }
