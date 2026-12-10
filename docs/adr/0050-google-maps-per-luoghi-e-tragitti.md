@@ -11,6 +11,6 @@ Stato: scelto da Matteo (2026-12-10, "GMaps come primario e OpenStreet come seco
 
 ## Limite da conoscere
 
-Le condizioni di Google chiedono di non copiare e conservare nomi e indirizzi presi dai risultati, e di non tenere in cache gli altri contenuti. L'app compila le caselle con il risultato scelto e salva i minuti calcolati: per la lettera delle condizioni non è consentito. Matteo va informato e può decidere di cercare solo su OpenStreetMap, i cui dati si possono conservare citando la fonte.
+Le condizioni di Google chiedono di non copiare e conservare nomi e indirizzi presi dai risultati, e di non tenere in cache gli altri contenuti. L'app compila le caselle con il risultato scelto e salva i minuti calcolati: per la lettera delle condizioni non è consentito. Informato, Matteo ha scelto di tenere Google (2026-12-10, "non è a uso commerciale"); la regola vale comunque anche senza uso commerciale. L'alternativa resta cercare solo su OpenStreetMap, i cui dati si possono conservare citando la fonte.
 
 Non verificato con una chiave vera: formato delle risposte provato solo con un servizio finto.
