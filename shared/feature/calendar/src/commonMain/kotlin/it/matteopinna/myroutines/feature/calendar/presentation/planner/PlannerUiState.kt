@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlan
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
+import it.matteopinna.myroutines.feature.calendar.domain.planner.MoveSuggestion
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
 import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantAdvice
@@ -49,6 +50,10 @@ data class PlannerUiState(
     val blockedNames: Map<IntRange, String> = emptyMap(),
     /** Tasks that will end after their hard deadline. */
     val late: List<LateTask> = emptyList(),
+    /** Better times for tasks the user already placed. */
+    val moves: List<MoveSuggestion> = emptyList(),
+    /** Goes up each time the user asks to work the plan out again. */
+    val revision: Int = 0,
 ) {
     val canPlan: Boolean get() = day >= today
 }

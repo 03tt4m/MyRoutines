@@ -41,7 +41,7 @@ object DayPlanner {
             val essential = scored.candidate.tier == PlanTier.ESSENTIAL
             val limit = limits[scored.candidate.id]
             val near =
-                spotNear(slots, scored.candidate, anchors, length, buffer)
+                spotNear(slots, scored.candidate.spots, anchors, length, buffer)
                     ?.takeIf { limit == null || it.start + length <= limit }
             val spot = near ?: firstSpot(slots, length, limit)
             // Essential tasks and hard deadlines may use the reserve.

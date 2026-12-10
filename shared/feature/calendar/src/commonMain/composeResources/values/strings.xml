@@ -437,4 +437,10 @@
     <string name="planner_late">Finisce dopo la scadenza: %1$s</string>
     <string name="planner_late_item">%1$s (scadenza %2$s)</string>
     <string name="planner_late_row">Finisce dopo la scadenza</string>
+    <string name="planner_refresh">Aggiorna pianificazione</string>
+    <string name="planner_refreshed">Pianificazione aggiornata</string>
+    <string name="planner_move_accept">Sposta</string>
+    <string name="planner_move_deadline">Sposta «%1$s» dalle %2$s alle %3$s: finisce entro la scadenza.</string>
+    <string name="planner_move_place">Sposta «%1$s» dalle %2$s alle %3$s: sei già in zona per un impegno.</string>
+    <string name="planner_move_room">Sposta «%1$s» dalle %2$s alle %3$s: così entra anche «%4$s».</string>
 </resources>

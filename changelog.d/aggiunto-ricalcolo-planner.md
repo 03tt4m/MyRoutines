@@ -1,0 +1,1 @@
+- Planner: pulsante «Aggiorna pianificazione» e suggerimenti per spostare le attività già posizionate quando la giornata ne guadagna.

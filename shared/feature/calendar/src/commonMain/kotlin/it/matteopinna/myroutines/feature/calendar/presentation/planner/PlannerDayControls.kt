@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,6 +24,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.go_next
 import it.matteopinna.myroutines.feature.calendar.resources.go_previous
 import it.matteopinna.myroutines.feature.calendar.resources.go_today
 import it.matteopinna.myroutines.feature.calendar.resources.planner_day_settings
+import it.matteopinna.myroutines.feature.calendar.resources.planner_refresh
 import org.jetbrains.compose.resources.stringResource
 
 /** One line: the day and the way to its settings; then what the plan says. */
@@ -52,6 +54,9 @@ internal fun PlannerBar(
         if (current.day != current.today) {
             TextButton(onClick = viewModel::goToday) { Text(stringResource(Res.string.go_today)) }
         }
+        IconButton(onClick = viewModel::refresh) {
+            Icon(Icons.Rounded.Refresh, contentDescription = stringResource(Res.string.planner_refresh))
+        }
         IconButton(onClick = actions.openDaySettings) {
             Icon(Icons.Rounded.Settings, contentDescription = stringResource(Res.string.planner_day_settings))
         }
@@ -60,7 +65,8 @@ internal fun PlannerBar(
         current,
         onApply = viewModel::apply,
         onConfirmAll = viewModel.schedule::confirmAll,
-        onApplyReplanning = viewModel::applyReplanning,
+        onApplyReplanning = viewModel.schedule::applyReplanning,
         onDismissReplanning = viewModel::dismissReplanning,
     )
+    MoveSuggestions(current.moves, viewModel.schedule::move)
 }

@@ -25,7 +25,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.WaitingTask
 import it.matteopinna.myroutines.feature.calendar.presentation.EventMover
 import it.matteopinna.myroutines.feature.calendar.presentation.EventResizer
 import it.matteopinna.myroutines.feature.calendar.resources.Res
-import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_done
+import it.matteopinna.myroutines.feature.calendar.resources.planner_refreshed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
@@ -64,13 +66,21 @@ class PlannerViewModel(
     private val day = MutableStateFlow(clock.today(zones.current()))
     private val excluded = MutableStateFlow<Set<String>>(emptySet())
     private val replanDismissed = MutableStateFlow(false)
+    private val revision = MutableStateFlow(0)
     private val zone: TimeZone get() = zones.current()
-
     private val inputs = PlannerInputs(events, feed, google, source, clock, zones, goals, routines)
-
     private val weights: Flow<ScoreWeights> = source.observeWeights()
 
+    // Asking again reads everything anew, the clock included.
     val state: StateFlow<PlannerUiState?> =
+        revision
+            .flatMapLatest { asked -> built().map { it.copy(revision = asked) } }
+            .combine(
+                replanDismissed,
+            ) { state, dismissed -> if (dismissed) state.copy(replanning = emptyList()) else state }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    private fun built(): Flow<PlannerUiState> =
         combine(
             combine(
                 day,
@@ -92,10 +102,14 @@ class PlannerViewModel(
                 params.now,
                 zone,
             )
-        }.combine(
-            replanDismissed,
-        ) { state, dismissed -> if (dismissed) state.copy(replanning = emptyList()) else state }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+        }
+
+    /** Works the plan out again, as after any change, and brings back what was put aside. */
+    fun refresh() {
+        replanDismissed.value = false
+        revision.value++
+        queue.send(UserMessage(Res.string.planner_refreshed))
+    }
 
     /** What the user scheduled and has gone by: never moved on its own (ADR 0046). */
     val toReschedule: StateFlow<List<ScheduledTask>> =
@@ -149,27 +163,6 @@ class PlannerViewModel(
         replanDismissed.value = true
     }
 
-    /** Moves the late tasks that have a day in the proposal; the others stay where they are. */
-    fun applyReplanning() {
-        val moves =
-            state.value
-                ?.replanning
-                .orEmpty()
-                .mapNotNull { move -> move.day?.let { move.candidate.id to it } }
-                .toMap()
-        if (moves.isEmpty()) return
-        viewModelScope.launch {
-            val outcome = source.reschedule(moves)
-            if (outcome is Outcome.Success) {
-                queue.send(
-                    UserMessage(Res.string.planner_replan_done),
-                )
-            } else {
-                queue.reportFailure(outcome)
-            }
-        }
-    }
-
     fun setProfile(profile: DayProfile) {
         val current = day.value
         viewModelScope.launch { source.setProfile(current, profile) }
@@ -201,7 +194,5 @@ class PlannerViewModel(
 
     fun applyMorningProposal() = morning.apply()
 
-    fun dismissMorningProposal() {
-        state.value?.today?.let(morning::dismiss)
-    }
+    fun dismissMorningProposal() = state.value?.today?.let(morning::dismiss) ?: Unit
 }

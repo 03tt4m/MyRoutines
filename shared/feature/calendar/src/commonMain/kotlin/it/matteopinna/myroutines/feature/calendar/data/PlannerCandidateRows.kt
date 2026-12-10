@@ -23,6 +23,10 @@ internal class KnownPlaces(
 
     fun of(id: String?): Place? = id?.let(byId::get)
 
+    /** Where something at [id] can be done from: there, then the places close by. */
+    fun spots(id: String?): List<PlaceSpot> =
+        listOfNotNull(of(id)?.let { PlaceSpot(it.title, it.address) }) + near(id)
+
     /** The places a short trip from [id], either way, nearest first. */
     fun near(id: String?): List<PlaceSpot> =
         movements

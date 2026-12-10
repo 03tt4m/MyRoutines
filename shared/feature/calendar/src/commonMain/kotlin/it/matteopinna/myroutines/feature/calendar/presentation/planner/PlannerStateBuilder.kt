@@ -13,6 +13,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlan
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DayRoom
+import it.matteopinna.myroutines.feature.calendar.domain.planner.PlacedTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerScoring
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Replanner
@@ -21,6 +23,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.UpcomingDay
 import it.matteopinna.myroutines.feature.calendar.domain.planner.placeAnchors
+import it.matteopinna.myroutines.feature.calendar.domain.planner.suggestMoves
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -78,6 +81,12 @@ internal fun buildPlannerState(
             plan.deficitMinutes
         }
     val routineItems = routineItemsFor(data, plan, overloadForAdvice)
+    val placed =
+        (eventItems + adjustedOthers).mapNotNull { item ->
+            val id = (item.ref as? ItemRef.Task)?.id?.takeIf { !item.allDay && item.touches(day) }
+            data.scheduled.firstOrNull { it.id == id }?.let { PlacedTask(it, item.minutesOn(day)) }
+        }
+    val room = DayRoom(day, data.availability, fromMinute, busy, anchors, plan)
     val byTask = plan.blocks.associateBy { it.scored.candidate.id }
     val proposal = plan.blocks.map { it.toItem(day) }
     val stored = replaceable.mapNotNullTo(mutableSetOf()) { event -> event.blockKey() }
@@ -102,6 +111,7 @@ internal fun buildPlannerState(
         early = earlyFor(day, candidates),
         blocked = data.blocked,
         blockedNames = data.blockedNames,
+        moves = if (day < now.date) emptyList() else suggestMoves(room, placed),
         late = if (day < now.date) emptyList() else lateTasks(day, plan, kept, candidates, data.scheduled),
     )
 }
@@ -132,31 +142,6 @@ private fun earlyFor(day: LocalDate, candidates: List<Candidate>): List<Candidat
         val planned = it.plannedDate ?: return@filter false
         planned != day && it.hasStartedBy(day) && ((it.canAnticipate && planned > day) || it.preferredDate == day)
     }
-
-private fun adjustRoutineItems(
-    others: List<CalendarItem>,
-    plannedRoutines: List<RoutinePlanCandidate>,
-    overrides: Map<String, RoutineVariant>,
-    zone: TimeZone,
-): List<CalendarItem> {
-    if (overrides.isEmpty() || plannedRoutines.isEmpty()) return others
-    val byId = plannedRoutines.associateBy { it.routineId }
-    return others.map { item ->
-        val ref = item.ref
-        if (ref !is ItemRef.Routine || item.allDay) return@map item
-        val routine = byId[ref.id] ?: return@map item
-        val chosen = overrides[ref.id]?.takeIf { it in routine.availableVariants } ?: return@map item
-        if (chosen == routine.defaultVariant) return@map item
-        val minutes = routine.minutesFor(chosen)?.takeIf { it > 0 } ?: return@map item
-        item.copy(
-            end =
-                item.start
-                    .toInstant(zone)
-                    .plus(minutes.minutes)
-                    .toLocalDateTime(zone),
-        )
-    }
-}
 
 private fun replanning(
     day: LocalDate,

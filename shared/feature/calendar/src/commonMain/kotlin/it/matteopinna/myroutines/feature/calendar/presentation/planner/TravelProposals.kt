@@ -120,7 +120,7 @@ internal fun rememberTravelProposals(current: PlannerUiState): TravelProposals {
     var nearby by remember { mutableStateOf(emptyList<Pair<String, List<NearbyTask>>>()) }
     var again by remember { mutableStateOf(0) }
     val ranked = current.ranked.map { it.first.candidate }
-    LaunchedEffect(start?.id, stops, arrivals, places, again) {
+    LaunchedEffect(start?.id, stops, arrivals, places, again, ranked, current.revision) {
         val pairs = (listOfNotNull(start?.id) + stops.sortedBy { it.startMinute }.map { it.placeId }).zipWithNext()
         val byId = places.associateBy { it.id }
         val known =

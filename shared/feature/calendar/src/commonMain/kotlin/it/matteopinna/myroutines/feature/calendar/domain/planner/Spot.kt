@@ -20,12 +20,12 @@ internal fun MutableList<IntRange>.take(spot: Spot, length: Int, buffer: Int) {
  */
 internal fun spotNear(
     slots: List<IntRange>,
-    candidate: Candidate,
+    places: List<PlaceSpot>,
     anchors: List<PlaceAnchor>,
     length: Int,
     buffer: Int,
 ): Spot? =
-    candidate.spots.sortedBy { it.minutes }.firstNotNullOfOrNull { place ->
+    places.sortedBy { it.minutes }.firstNotNullOfOrNull { place ->
         val there = anchors.filter { isSamePlace(it.place, place.title, place.address) }
         val gap = if (place.minutes == 0) buffer else maxOf(buffer, withMargin(place.minutes))
         there.firstNotNullOfOrNull { anchor -> slots.before(anchor, length, buffer, gap) }
