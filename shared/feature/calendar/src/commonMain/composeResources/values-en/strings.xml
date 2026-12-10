@@ -328,7 +328,7 @@
     <string name="planner_auto_manual_hint">The plan enters the calendar only when you apply it.</string>
     <string name="planner_auto_assisted_hint">Once a day the Planner shows today's plan for you to confirm.</string>
     <string name="planner_auto_semi_hint">If everything fits, today's plan goes in by itself; if something is left out it asks.</string>
-    <string name="planner_auto_full_hint">Today's plan goes in by itself even if something is left out. You can undo.</string>
+    <string name="planner_auto_full_hint">Today's plan goes in by itself, even if something stays out, and the applied blocks follow the changes you make in the Planner.</string>
     <string name="planner_auto_note">It happens when you first open the Planner each day, only if it has no blocks there yet. It never moves deadlines or events. This device only.</string>
     <string name="planner_auto_applied">The Planner put today's plan in the calendar</string>
     <string name="planner_for_this_day">Set for this day</string>
@@ -443,4 +443,5 @@
     <string name="planner_move_deadline">Move “%1$s” from %2$s to %3$s: it ends before the deadline.</string>
     <string name="planner_move_place">Move “%1$s” from %2$s to %3$s: you are already there for a commitment.</string>
     <string name="planner_move_room">Move “%1$s” from %2$s to %3$s: “%4$s” fits too.</string>
+    <string name="planner_auto_updated">Calendar updated with the new plan</string>
 </resources>

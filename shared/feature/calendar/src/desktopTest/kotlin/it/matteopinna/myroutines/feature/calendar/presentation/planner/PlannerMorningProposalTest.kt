@@ -98,6 +98,22 @@ class PlannerMorningProposalTest : PlannerMorningProposalFixture() {
         }
 
     @Test
+    fun onlyTheAutomaticLevelRewritesTheAppliedBlocksAfterAChange() =
+        runTest {
+            insertTask()
+            settings.put("planner.automation", "SEMI_AUTOMATIC")
+            val viewModel = planner()
+            val first = events.observeBetween(day, day).first { it.isNotEmpty() }
+
+            viewModel.toggleExcluded("t1")
+            runCurrent()
+            assertEquals(first, events.observeBetween(day, day).first())
+
+            settings.put("planner.automation", "AUTOMATIC")
+            assertEquals(emptyList(), events.observeBetween(day, day).first { it.isEmpty() })
+        }
+
+    @Test
     fun afterMidnightTheOfferReturnsOnTheNewDay() =
         runTest {
             insertTask()

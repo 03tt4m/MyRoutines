@@ -1,0 +1,1 @@
+- Planner: con il livello Automatico i blocchi già applicati si aggiornano a ogni modifica; con gli altri livelli non cambia nulla da solo.

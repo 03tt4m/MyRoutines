@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 
 /** Writes the proposal of the day to the calendar, replacing the Planner's earlier blocks from now on. */
 internal class PlanWriter(
@@ -21,7 +22,7 @@ internal class PlanWriter(
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
 ) {
-    fun write(onStored: suspend (LocalDate) -> Unit = {}) {
+    fun write(done: StringResource = Res.string.planner_saved, onStored: suspend (LocalDate) -> Unit = {}) {
         val current = state.value ?: return
         if (!current.canPlan) return
         val blocks = current.toPlannerEvents(zones.current())
@@ -29,9 +30,7 @@ internal class PlanWriter(
             val outcome = events.replacePlannerBlocks(current.day, plannerStartMinute(current.day, current.now), blocks)
             if (outcome is Outcome.Success) {
                 onStored(current.today)
-                queue.send(
-                    UserMessage(Res.string.planner_saved),
-                )
+                queue.send(UserMessage(done))
             } else {
                 queue.reportFailure(outcome)
             }
