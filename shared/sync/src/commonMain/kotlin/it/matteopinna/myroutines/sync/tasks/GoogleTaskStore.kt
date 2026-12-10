@@ -35,6 +35,18 @@ internal class GoogleTaskStore(
         }
     }
 
+    /** A list the user never chose about is in use; one switched off keeps its row and stays off. */
+    fun enableNewLists() {
+        database.transaction {
+            val known = bindings().map { it.listId }.toSet()
+            queries
+                .selectLists()
+                .executeAsList()
+                .filter { it.id !in known }
+                .forEach { writeBinding(ListBinding(it.id, true, null, null, false)) }
+        }
+    }
+
     /** Keeps the cache of the account's lists in step with Google. */
     fun replaceLists(lists: List<RemoteTaskList>) {
         database.transaction {

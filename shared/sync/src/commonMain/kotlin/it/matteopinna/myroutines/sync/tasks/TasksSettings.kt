@@ -13,8 +13,8 @@ class TasksSettings(
     private val outbox: SyncOutbox,
     private val device: DeviceDescription,
 ) {
-    /** On until the user says otherwise. */
-    val confirmImports: Flow<Boolean> = settings.observe(CONFIRM).map { it != OFF }
+    /** Off until the user asks for it: tasks written on Google enter at once. */
+    val confirmImports: Flow<Boolean> = settings.observe(CONFIRM).map { it == ON }
 
     /** Name of the device that talks to Google; null when none, "" when it is this one. */
     val otherDevice: Flow<String?> = settings.observe(DEVICE).map { id -> id.takeUnless { it.isNullOrBlank() } }

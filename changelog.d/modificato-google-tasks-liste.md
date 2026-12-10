@@ -1,0 +1,1 @@
+- Google Tasks: tutte le liste sono usate da sole, anche quelle nuove, e i task che scrivi su Google entrano subito come attività normali con il loro giorno. La conferma resta come interruttore, spento di partenza.

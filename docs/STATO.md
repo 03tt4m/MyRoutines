@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 09:55 (Europe/Rome), Claude: preparata la release 0.11.0-alpha.1 (PR 293-303 su `main`).
+Aggiornato: 2026-12-10 10:36 (Europe/Rome), Claude: Google Tasks con liste e importazione automatiche (PR aperta).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -19,6 +19,8 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 - **Fase:** release 0.11.0-alpha.1; poi prove manuali di Matteo.
 
 ## In corso
+
+- **Richiesta di Matteo del 2026-12-10 mattina** (Claude, branch `claude/project-thread-957pty`): 1. Google Tasks automatico (PR aperta, §88); 2. calendario principale come predefinito per i nuovi impegni; 3. tabella colori per calendario (domanda aperta sul progetto quando un colore ne ha più di uno).
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 

@@ -2,6 +2,8 @@
 
 Stato: accettato (2026-12-05) su delega di Matteo ("scrivi tu gli ADR decidendo in autonomia, in linea generale"). Le scelte che toccano i dati sono in "Da rivedere prima del merge". Sostituisce l'[ADR 0013](0013-google-tasks-rimandato.md).
 
+> Aggiornamento 2026-12-10 (richiesta di Matteo): le liste sono accese da sole, anche quelle nuove (una spenta dall'utente resta spenta); "Chiedi conferma" è spento all'inizio. Superano "Niente viene inviato finché l'utente non abilita una lista" e il valore iniziale di "Importazione". L'ora di un task di Google resta non importabile: l'API conserva solo la data.
+
 ## Contesto
 
 Spec §14 e decisioni S2 e S3 del 2026-12-01: Google Tasks va reintegrato, bidirezionale e con più liste; un'attività senza durata si comporta come un elemento di Google Tasks (in giornata, senza orario), con una durata diventa un blocco o un evento. L'Inbox resta un'entità separata e la conversione apre l'editor dell'attività: la stessa regola vale per le attività nate lì. Vincoli: costo zero, nessun backend, local-first.

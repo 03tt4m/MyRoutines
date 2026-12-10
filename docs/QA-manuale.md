@@ -354,7 +354,7 @@ Per dispositivo; prova su **A firmato** e su **W**.
 Prima: abilita la Tasks API e aggiungi lo scope (setup-account §3).
 
 - [ ] Collega su Android (APK di release) e su Windows: consenso, liste che compaiono.
-- [ ] Senza liste accese non parte niente; con una predefinita le attività senza durata compaiono su Google, con scadenza nel giorno giusto.
+- [ ] Le liste compaiono già accese (§88); con una predefinita le attività senza durata compaiono su Google, con scadenza nel giorno giusto.
 - [ ] Legame lista-progetto e lista-categoria; sotto-attività sotto la principale.
 - [ ] Dare una durata la toglie da Google; toglierla la riporta.
 - [ ] Modifica e completamento nei due versi, anche di un'attività ricorrente e dopo "Elimina completati" su Google.
@@ -928,3 +928,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.10.0-alpha.2: dati, impostazioni e promemoria restano (il database resta alla versione 60).
 - [ ] La versione mostrata in Impostazioni > Informazioni è 0.11.0-alpha.1.
 - [ ] Le prove delle sezioni §79-§86 vanno fatte su questa versione.
+
+## 88. Google Tasks: liste e importazione automatiche (2026-12-10)
+
+- [ ] Crea una lista nuova su Google con un task con data: al passaggio dopo (o con Aggiorna ora) l'attività è nell'app, normale, con la scadenza in quel giorno, senza chiedere conferma.
+- [ ] Spegni una lista, aggiungi un task su Google in quella lista: non entra; la lista resta spenta anche dopo il riavvio.
+- [ ] I task che stavano in Da confermare entrano al primo passaggio (se non avevi toccato l'interruttore).
+- [ ] Nessun doppione con due dispositivi sincronizzati.
