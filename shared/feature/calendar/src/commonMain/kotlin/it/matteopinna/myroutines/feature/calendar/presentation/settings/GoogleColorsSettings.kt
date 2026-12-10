@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,12 +35,14 @@ import it.matteopinna.myroutines.core.calendar.GoogleEventColors
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.google_colors_category
 import it.matteopinna.myroutines.feature.calendar.resources.google_colors_description
 import it.matteopinna.myroutines.feature.calendar.resources.google_colors_name_hint
 import it.matteopinna.myroutines.feature.calendar.resources.google_colors_no_category
+import it.matteopinna.myroutines.feature.calendar.resources.google_colors_title
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -79,7 +82,14 @@ internal class GoogleColorsSettingsViewModel(
 
 /** One row for each colour: its swatch and Google's name, the name the user gives it, and its category. */
 @Composable
-internal fun GoogleColorsSettingsSection() {
+internal fun ClassicColors() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { open = !open }) { Text(stringResource(Res.string.google_colors_title)) }
+    if (open) GoogleColorsSettingsSection()
+}
+
+@Composable
+private fun GoogleColorsSettingsSection() {
     val viewModel = koinViewModel<GoogleColorsSettingsViewModel>()
     val labels by viewModel.colors.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()

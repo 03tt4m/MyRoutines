@@ -59,7 +59,7 @@ internal class ConflictConfirmationSettingsPage : SettingsPage {
     }
 }
 
-/** The labels of each Google calendar. */
+/** The colours of the Google calendars: the labels of each one, then the classic event colours. */
 internal class CalendarLabelsSettingsPage : SettingsPage {
     override val section = SettingsSection.CALENDAR
     override val position = 2
@@ -75,28 +75,6 @@ internal class CalendarLabelsSettingsPage : SettingsPage {
                 stringResource(Res.string.calendar_labels_title),
                 stringResource(Res.string.calendar_labels_keywords),
             ),
-        )
-
-    @Composable
-    override fun Content(visibleIds: Set<String>) {
-        if ("google-labels" in visibleIds) {
-            SectionHeader(stringResource(Res.string.calendar_labels_title))
-            CalendarLabelsSection()
-        }
-    }
-}
-
-/** Names and categories for the colours of Google Calendar events. */
-internal class GoogleColorsSettingsPage : SettingsPage {
-    override val section = SettingsSection.CALENDAR
-    override val position = 3
-
-    @Composable
-    override fun header(): SettingsHeader? = null
-
-    @Composable
-    override fun items() =
-        listOf(
             SettingsItem(
                 "google-colors",
                 stringResource(Res.string.google_colors_title),
@@ -106,9 +84,8 @@ internal class GoogleColorsSettingsPage : SettingsPage {
 
     @Composable
     override fun Content(visibleIds: Set<String>) {
-        if ("google-colors" in visibleIds) {
-            SectionHeader(stringResource(Res.string.google_colors_title))
-            GoogleColorsSettingsSection()
-        }
+        SectionHeader(stringResource(Res.string.calendar_labels_title))
+        if ("google-labels" in visibleIds) CalendarColorsSection()
+        if ("google-colors" in visibleIds) ClassicColors()
     }
 }
