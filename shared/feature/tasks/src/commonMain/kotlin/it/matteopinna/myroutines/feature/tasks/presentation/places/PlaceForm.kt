@@ -41,6 +41,12 @@ internal fun PlaceForm(
     onSave: () -> Unit,
 ) {
     FormCard {
+        PlaceSearchBox { hit ->
+            // A business gives its name to a new place; a plain address does not.
+            val business = hit.street.isBlank() || !hit.name.startsWith(hit.street)
+            if (title.isBlank() && business) onTitle(hit.name)
+            onAddress(PostalAddress(hit.street, hit.number, hit.townWithPostcode))
+        }
         PlaceBox(Res.string.places_name, title, Modifier.fillMaxWidth(), onTitle)
         AddressBoxes(address, onAddress)
         Row(

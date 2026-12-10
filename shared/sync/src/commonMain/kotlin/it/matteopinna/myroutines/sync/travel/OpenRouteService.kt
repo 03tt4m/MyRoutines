@@ -4,19 +4,14 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
-import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
-import io.ktor.http.isSuccess
 import it.matteopinna.myroutines.core.travel.TravelMode
 import it.matteopinna.myroutines.core.travel.TravelResult
 import it.matteopinna.myroutines.core.travel.TravelTimes
 import it.matteopinna.myroutines.sync.auth.SessionStore
 import it.matteopinna.myroutines.sync.auth.StoredSession
 import kotlinx.coroutines.CancellationException
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -25,12 +20,7 @@ import kotlin.math.ceil
 
 private const val BASE = "https://api.heigit.org"
 private const val OWNER = "openrouteservice"
-private const val UNAUTHORIZED = 401
-private const val FORBIDDEN = 403
-private const val TOO_MANY = 429
 private const val SECONDS_PER_MINUTE = 60.0
-
-private class RefusedException : Exception()
 
 private data class Spot(
     val label: String,
@@ -57,7 +47,7 @@ class OpenRouteService(
 
     private fun typedKey(): String? = store.load()?.takeIf { it.uid == OWNER }?.refreshToken
 
-    private fun key(): String? = typedKey() ?: builtInKey.trim().takeIf { it.isNotEmpty() }
+    internal fun key(): String? = typedKey() ?: builtInKey.trim().takeIf { it.isNotEmpty() }
 
     override suspend fun between(from: String, to: String, mode: TravelMode): TravelResult {
         val key = key() ?: return TravelResult.NoKey
@@ -82,7 +72,7 @@ class OpenRouteService(
                     header(HttpHeaders.Authorization, key)
                     parameter("text", address)
                     parameter("size", 1)
-                }.json()
+                }.jsonBody()
         val feature = answer["features"]?.jsonArray?.firstOrNull()?.jsonObject ?: return null
         val point = feature.child("geometry")?.get("coordinates")?.jsonArray ?: return null
         val label =
@@ -108,7 +98,7 @@ class OpenRouteService(
                     header(HttpHeaders.Authorization, key)
                     parameter("start", "${start.longitude},${start.latitude}")
                     parameter("end", "${end.longitude},${end.latitude}")
-                }.json()
+                }.jsonBody()
         val summary =
             answer["features"]
                 ?.jsonArray
@@ -122,16 +112,6 @@ class OpenRouteService(
         val minutes = ceil(seconds / SECONDS_PER_MINUTE).toInt().coerceAtLeast(1)
         return TravelResult.Found(minutes, start.label, end.label)
     }
-
-    private suspend fun HttpResponse.json(): JsonObject {
-        if (status.value == UNAUTHORIZED || status.value == FORBIDDEN || status.value == TOO_MANY) {
-            throw RefusedException()
-        }
-        check(status.isSuccess()) { "HTTP ${status.value}" }
-        return Json.parseToJsonElement(bodyAsText()).jsonObject
-    }
-
-    private fun JsonObject.child(name: String): JsonObject? = get(name) as? JsonObject
 
     private fun JsonElement.number(): Double = requireNotNull(jsonPrimitive.doubleOrNull)
 }

@@ -18,6 +18,7 @@ val syncSettings =
         "MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID",
         "MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET",
         "MYROUTINES_OPENROUTESERVICE_KEY",
+        "MYROUTINES_GOOGLE_MAPS_KEY",
     )
 val localProperties = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText
 val localValues = localProperties.map { text -> Properties().apply { load(StringReader(text)) } }
@@ -55,6 +56,7 @@ val generateSyncConfig by tasks.registering {
             |        realtimeDatabaseUrl = ${literal("MYROUTINES_FIREBASE_DATABASE_URL")},
             |        webClientSecret = ${literal("MYROUTINES_GOOGLE_WEB_CLIENT_SECRET")},
             |        travelKey = ${literal("MYROUTINES_OPENROUTESERVICE_KEY")},
+            |        mapsKey = ${literal("MYROUTINES_GOOGLE_MAPS_KEY")},
             |    )
             |
             """.trimMargin(),

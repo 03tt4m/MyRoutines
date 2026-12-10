@@ -576,13 +576,15 @@ Nell'editor di un'attività scegli il Luogo dal menu (il luogo successivo non si
 
 ### Tempo di tragitto
 
-In Luoghi, quando aggiungi uno spostamento fra due luoghi che hanno un indirizzo, puoi far calcolare i minuti (Auto, Bici o A piedi) con Calcola il tempo. Serve una chiave gratuita di openrouteservice:
+In Luoghi, quando aggiungi uno spostamento fra due luoghi che hanno un indirizzo, puoi far calcolare i minuti (Auto, Bici o A piedi) con Calcola il tempo. Con la chiave di Google Maps (setup-account.md §4) calcola Google; openrouteservice resta la riserva, con la sua chiave gratuita:
 
 1. apri account.heigit.org e registrati con la tua email, poi conferma dal messaggio che ricevi (guarda anche lo spam);
 2. entra e copia la chiave API dalla tua pagina;
 3. in MyRoutines apri Luoghi, incolla la chiave in Chiave openrouteservice e tocca Salva la chiave.
 
 La chiave incollata resta su quel dispositivo. In alternativa si mette una volta sola in `local.properties` come `MYROUTINES_OPENROUTESERVICE_KEY` (setup-account.md): le app compilate da lì la hanno già. Al calcolo vengono inviati solo i due indirizzi.
+
+Con una delle due chiavi, in cima al modulo del luogo c'è Cerca un indirizzo o un'attività: scrivi, tocca Cerca e scegli un risultato per compilare le caselle (il nome si riempie solo se era vuoto e il risultato è un'attività). Sotto i risultati è indicato chi ha risposto, Google Maps oppure OpenStreetMap.
 
 ## 5. Strumenti
 

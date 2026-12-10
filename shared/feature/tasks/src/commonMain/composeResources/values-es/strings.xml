@@ -853,4 +853,8 @@
     <string name="places_street">Calle o plaza</string>
     <string name="places_number">Número</string>
     <string name="places_town">Municipio (con código postal)</string>
+    <string name="places_search">Busca una dirección o un negocio</string>
+    <string name="places_search_button">Buscar</string>
+    <string name="places_search_none">Sin resultados.</string>
+    <string name="places_search_unavailable">La búsqueda ha fallado: inténtalo más tarde o escribe la dirección.</string>
 </resources>

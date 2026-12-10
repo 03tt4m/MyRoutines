@@ -22,6 +22,7 @@ Stato verifica: i passi sono controllati sulle documentazioni ufficiali di Googl
 | `MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID` | client OAuth Desktop |
 | `MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET` | secret del client Desktop |
 | `MYROUTINES_OPENROUTESERVICE_KEY` | facoltativa: chiave gratuita di openrouteservice (account.heigit.org) per il tempo di tragitto; con questa non serve incollarla in ogni dispositivo |
+| `MYROUTINES_GOOGLE_MAPS_KEY` | facoltativa: chiave Google Maps Platform per la ricerca dei luoghi e i tempi di tragitto (sezione 4) |
 
 - Dove vanno i valori `MYROUTINES_*`: nel clone locale, in `local.properties` ignorato da Git, oppure nell'ambiente del processo di build. Non salvarli nel repository. Le password e il percorso JKS vanno solo nell'ambiente locale quando firmi un APK release; non metterli in `local.properties` condivisi o nelle impostazioni GitHub Actions.
 - A Claude basta scrivere in chat "fatto" con i nomi creati. Non servono `google-services.json` né file simili: Firestore e Realtime Database usano le API REST, non l'SDK Firebase.
@@ -217,6 +218,47 @@ Attenzione: gli APK debug prodotti dalla CI di GitHub sono firmati con una chiav
 Crea `MYROUTINES_GOOGLE_DESKTOP_CLIENT_ID`, `MYROUTINES_GOOGLE_DESKTOP_CLIENT_SECRET` e `MYROUTINES_GOOGLE_WEB_CLIENT_SECRET` (il client Web del punto 2.3, se non l'hai già fatto) in GitHub e nell'ambiente cloud. In chat: "OAuth pronto".
 
 ---
+
+## 4. Google Maps: chiave e limiti (ADR 0050)
+
+Si può usare un progetto Google Cloud separato da quello di Firebase e Calendar, anche di un altro account.
+
+### 4.1 Progetto, fatturazione e API
+
+1. Apri [console.cloud.google.com](https://console.cloud.google.com), crea un progetto (per esempio `myroutines-maps`) e selezionalo.
+2. Menu Fatturazione: collega un account di fatturazione al progetto (di norma chiede una carta).
+3. Apri [Places API (New)](https://console.cloud.google.com/apis/library/places.googleapis.com) e premi Abilita.
+4. Apri [Routes API](https://console.cloud.google.com/apis/library/routes.googleapis.com) e premi Abilita.
+
+### 4.2 Chiave
+
+1. Google Maps Platform, voce Keys & Credentials, Create credentials, API key.
+2. Nelle restrizioni API lascia selezionate solo Places API (New) e Routes API, poi crea la chiave. Non mettere restrizioni per applicazione: l'app Windows non le rispetta e la chiave smetterebbe di funzionare.
+3. Copia la chiave. Non incollarla in chat né nel repository.
+
+### 4.3 Limiti, per spendere zero
+
+Google non offre un tetto di spesa a zero: il blocco si fa con le quote giornaliere. Gli avvisi di budget mandano solo email e non fermano nulla.
+
+In Google Maps Platform, voce Quotas, scegli l'API, spunta la quota, Edit, scrivi il valore, Submit request.
+
+| API | Quota (richieste al giorno) | Valore |
+|---|---|---|
+| Places API (New) | Text Search | 150 |
+| Places API (New) | tutte le altre (Autocomplete, Place Details, Nearby, Photo) | 0 |
+| Routes API | Compute Routes | 300 |
+| Routes API | Compute Route Matrix | 0 |
+
+150 e 300 al giorno restano, anche in un mese di 31 giorni, sotto le soglie gratuite mensili (5.000 ricerche, 10.000 percorsi). Se una voce ha solo il limite al minuto, lascia quello e abbassa quella al giorno. Vale finché la chiave la usa solo l'app: chi la estraesse dall'APK potrebbe fare richieste più costose entro le stesse quote.
+
+Facoltativo: Fatturazione, Budget e avvisi, crea un budget di 1 euro, così ricevi un'email se qualcosa viene addebitato.
+
+### 4.4 Dove mettere la chiave
+
+- Per le release da GitHub: nel repository, Settings, Secrets and variables, Actions, New repository secret, nome `MYROUTINES_GOOGLE_MAPS_KEY`.
+- Per le build sul PC: una riga in `local.properties`, `MYROUTINES_GOOGLE_MAPS_KEY=...`.
+
+Poi si ricompila. Senza la chiave l'app usa openrouteservice.
 
 ## Ordine consigliato
 

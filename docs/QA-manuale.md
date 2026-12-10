@@ -1078,3 +1078,12 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Modifica un luogo salvato prima: via, civico e comune sono nelle caselle giuste.
 - [ ] Aggiungi un luogo e calcola il tempo di uno spostamento.
 - [ ] Telefono: le tre caselle vanno a capo senza tagli.
+
+## 107. Ricerca dei luoghi e tragitti con Google Maps (2026-12-10)
+
+- [ ] Con la chiave Google: cerca un'attività per nome, scegli il risultato, controlla nome e caselle; sotto i risultati c'è Google Maps.
+- [ ] Cerca un indirizzo con civico.
+- [ ] Calcola un tragitto in auto, in bici e a piedi.
+- [ ] Senza la chiave Google: la ricerca risponde con OpenStreetMap.
+- [ ] Telefono: campo di ricerca e risultati si leggono senza tagli.
+- [ ] Dopo qualche giorno: in Google Cloud la spesa è zero e le quote sono quelle impostate.

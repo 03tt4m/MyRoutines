@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 17:58 (Europe/Rome), Claude:** ricerca dei luoghi e tempi di tragitto con Google Maps, openrouteservice di riserva (ADR 0050); guida alla chiave e alle quote in setup-account.md §4. Resta: Matteo crea la chiave; nulla provato con una chiave vera.
 - **2026-12-10 15:40 (Europe/Rome), Claude:** indirizzo dei luoghi in tre caselle (richiesta di Matteo), salvato nello stesso campo, nessuna migrazione. Ricerca di indirizzi e attività: in attesa della scelta del servizio.
 - **2026-12-10 15:33 (Europe/Rome), Claude:** leggibilità di Impostazioni e Luoghi (`SettingsHeading`, `PlacesCards`). Controlli nella PR, prove manuali §105 da fare.
 - **2026-12-10 15:16 (Europe/Rome), Claude:** leggibilità di Settimana e Revisione secondo i mockup (`presentation/review`). Controlli nella PR, prove manuali §104 da fare.
