@@ -6,6 +6,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.12.0-alpha.3] - 2026-12-11
+
+### Modificato
+- Nel Calendario, su una finestra larga, inserimento e modifica rapida stanno in una barra a destra della griglia, con la durata in ore e minuti.
+- Con il mouse eventi e attività si spostano trascinandoli subito, senza tenere premuto, e sul bordo inferiore il puntatore mostra che si possono allungare.
+- I tempi di tragitto si calcolano solo tra luoghi che servono davvero (uno dopo l'altro nella giornata, o per un evento), non più tra tutte le coppie. "Vicino a" nel Planner usa i tempi già salvati.
+
 ## [0.12.0-alpha.2] - 2026-12-10
 
 ### Aggiunto
