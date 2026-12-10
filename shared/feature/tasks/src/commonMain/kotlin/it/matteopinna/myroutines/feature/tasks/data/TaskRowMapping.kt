@@ -76,4 +76,5 @@ internal fun TaskRow.toDomain(progress: Progress, tags: List<Label> = emptyList(
         dueMinute = due_minute?.toInt(),
         originEvent = origin_event,
         canAnticipate = can_anticipate != 0L,
+        needsReview = needs_review != 0L,
     )

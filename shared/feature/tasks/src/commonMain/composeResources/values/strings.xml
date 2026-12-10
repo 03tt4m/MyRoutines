@@ -89,6 +89,7 @@
     <string name="batch_reopened">Attività riaperte: %1$d</string>
     <string name="batch_deleted">Attività eliminate: %1$d</string>
     <string name="batch_updated">Attività modificate: %1$d</string>
+    <string name="section_to_review">Da sistemare</string>
     <string name="section_overdue">In ritardo</string>
     <string name="section_today">Oggi</string>
     <string name="section_asap">Appena possibile</string>

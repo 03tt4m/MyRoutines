@@ -67,6 +67,19 @@ class SqlExternalTaskWriterTest : RecurrenceAndDependencyFixture() {
         }
 
     @Test
+    fun anImportedTaskIsToReviewUntilEditedInTheApp() =
+        runTest {
+            writer.create(ImportedTask("i", null, "Da Google", "", null, needsReview = true))
+            assertEquals(1, row("i").needs_review)
+
+            writer.change("i", ExternalTaskChange(title = "cambiata su Google"))
+            assertEquals(1, row("i").needs_review)
+
+            tasks.updateDetails("i", TaskDetails(title = "sistemata"))
+            assertEquals(0, row("i").needs_review)
+        }
+
+    @Test
     fun trashingTakesTheSubtasks() =
         runTest {
             writer.create(ImportedTask("p", null, "Madre", "", null))

@@ -47,6 +47,10 @@ internal class SqlExternalTaskWriter(
                     estimateMinutes = task.durationMinutes?.takeIf { it >= TaskSize.TIMED_FROM_MINUTES },
                 )
             writer.insert(details, topLevelParent(task.parentId), sourceInboxId = null, fixedId = task.id)
+            if (task.needsReview) {
+                tasks.markForReview(updatedAt = clock.now().toEpochMilliseconds(), id = task.id)
+                writer.record(task.id)
+            }
             task.originEvent?.let {
                 tasks.setOrigin(originEvent = it, updatedAt = clock.now().toEpochMilliseconds(), id = task.id)
                 writer.record(task.id)

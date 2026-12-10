@@ -1,0 +1,2 @@
+-- A task imported from Google Tasks, still to be looked at (ADR 0016).
+ALTER TABLE task ADD COLUMN needs_review INTEGER NOT NULL DEFAULT 0;

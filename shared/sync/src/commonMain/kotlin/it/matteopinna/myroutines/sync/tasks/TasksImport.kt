@@ -74,6 +74,7 @@ class TasksImport internal constructor(
                     projectId = binding?.projectId?.takeIf(::projectExists),
                     categoryId = binding?.categoryId?.takeIf(::categoryExists),
                     priority = priority,
+                    needsReview = true,
                 ),
             ).orStop()
         store.saveLink(id, waiting.list_id, googleId, TaskSnapshot(waiting.title, waiting.notes, waiting.due_date))

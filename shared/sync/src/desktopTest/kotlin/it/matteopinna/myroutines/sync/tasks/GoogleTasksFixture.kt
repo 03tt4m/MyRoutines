@@ -61,6 +61,7 @@ abstract class GoogleTasksFixture {
             TaskLinkSync(database, api, store, writer),
             imports,
             TasksUpload(database, api, store),
+            TasksListMove(database, api, store),
             clock,
         )
 
@@ -152,6 +153,18 @@ abstract class GoogleTasksFixture {
         }
     }
 
+    internal fun project(id: String) {
+        driver.execute(
+            null,
+            "INSERT INTO project(id, name, created_at, updated_at) VALUES ('$id', '$id', 1, 1)",
+            0,
+        )
+    }
+
+    internal fun setProject(taskId: String, projectId: String) {
+        driver.execute(null, "UPDATE task SET project_id = '$projectId' WHERE id = '$taskId'", 0)
+    }
+
     internal fun setEstimate(id: String, minutes: Long?) {
         driver.execute(null, "UPDATE task SET estimate_minutes = ${minutes ?: "NULL"} WHERE id = '$id'", 0)
     }
@@ -169,6 +182,8 @@ abstract class GoogleTasksFixture {
         override suspend fun create(task: ImportedTask): Outcome<Unit> {
             if (database.taskQueries.selectById(task.id).executeAsOneOrNull() == null) {
                 task(task.id, task.title, task.notes, task.dueDate, parent = task.parentId, category = task.categoryId)
+                if (task.needsReview) database.taskQueries.markForReview(clock.millis, task.id)
+                task.projectId?.let { setProject(task.id, it) }
             }
             return Outcome.Success(Unit)
         }

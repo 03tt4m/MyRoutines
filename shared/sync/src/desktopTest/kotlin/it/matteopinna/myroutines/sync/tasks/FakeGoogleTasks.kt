@@ -78,12 +78,39 @@ internal class FakeGoogleTasks(
         val listId = parts[1]
         val taskId = parts.getOrNull(3)
         return when {
-            request.method == HttpMethod.Get -> page(changed(listId, request.url.parameters["updatedMin"]), request)
-            request.method == HttpMethod.Post -> insert(listId, request)
-            taskId == null || taskId !in tasks || isDeleted(taskId) -> respond("{}", HttpStatusCode.NotFound)
-            request.method == HttpMethod.Delete -> delete(taskId)
-            else -> patch(taskId, request)
+            request.method == HttpMethod.Get -> {
+                page(changed(listId, request.url.parameters["updatedMin"]), request)
+            }
+
+            request.method == HttpMethod.Post && parts.getOrNull(4) == "move" -> {
+                move(parts[3], request.url.parameters["destinationTasklist"]!!)
+            }
+
+            request.method == HttpMethod.Post -> {
+                insert(listId, request)
+            }
+
+            taskId == null || taskId !in tasks || isDeleted(taskId) -> {
+                respond("{}", HttpStatusCode.NotFound)
+            }
+
+            request.method == HttpMethod.Delete -> {
+                delete(taskId)
+            }
+
+            else -> {
+                patch(taskId, request)
+            }
         }
+    }
+
+    /** Gives the task a new id, as the harder of the two things Google may do. */
+    private fun MockRequestHandleScope.move(id: String, destination: String): HttpResponseData {
+        val (list, task) = tasks.getValue(id)
+        val moved = "$id-moved"
+        tasks[moved] = destination to JsonObject(task + ("id" to JsonPrimitive(moved)))
+        tasks[id] = list to JsonObject(task + ("deleted" to JsonPrimitive(true)))
+        return respond(tasks.getValue(moved).second.toString())
     }
 
     private fun listJson(id: String, title: String) =

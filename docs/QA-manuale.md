@@ -935,3 +935,12 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Spegni una lista, aggiungi un task su Google in quella lista: non entra; la lista resta spenta anche dopo il riavvio.
 - [ ] I task che stavano in Da confermare entrano al primo passaggio (se non avevi toccato l'interruttore).
 - [ ] Nessun doppione con due dispositivi sincronizzati.
+
+## 89. Da sistemare e liste dei progetti (2026-12-10)
+
+- [ ] Prima di aggiornare salva un backup (il database passa alla versione 61).
+- [ ] Un task nuovo da Google compare in Attività, gruppo Da sistemare; se è per oggi si vede anche in Oggi.
+- [ ] Modificalo e salva: esce da Da sistemare, anche sull'altro dispositivo.
+- [ ] Lega una lista a un progetto: un task scritto lì entra nel progetto; un'attività nuova del progetto compare in quella lista.
+- [ ] Assegna il progetto a un task arrivato da un'altra lista: si sposta su Google, senza doppioni nell'app né su Google.
+- [ ] Un'attività con sotto-attività su Google resta nella sua lista.

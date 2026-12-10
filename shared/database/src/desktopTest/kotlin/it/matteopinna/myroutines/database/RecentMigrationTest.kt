@@ -139,4 +139,31 @@ class RecentMigrationTest {
         assertEquals("""{"x":1}""", queries.select("task", "t1").executeAsOne())
         assertFalse("sync_extra" in SqliteTables(driver).dataTables())
     }
+
+    @Test
+    fun aTaskFromVersion60IsNotToReview() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        driver.execute(
+            null,
+            "CREATE TABLE app_setting (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)",
+            0,
+        )
+        MyRoutinesDatabase.Schema.migrate(driver, oldVersion = 1, newVersion = 60)
+        driver.execute(
+            null,
+            "INSERT INTO task(id, title, state, created_at, updated_at) VALUES ('t', 'a', 'TODO', 1, 1)",
+            0,
+        )
+
+        MyRoutinesDatabase.Schema.migrate(driver, oldVersion = 60, newVersion = MyRoutinesDatabase.Schema.version)
+
+        assertEquals(
+            0,
+            MyRoutinesDatabase(driver)
+                .taskQueries
+                .selectById("t")
+                .executeAsOne()
+                .needs_review,
+        )
+    }
 }

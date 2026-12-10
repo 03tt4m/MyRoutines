@@ -4,6 +4,8 @@ Stato: accettato (2026-12-05) su delega di Matteo ("scrivi tu gli ADR decidendo 
 
 > Aggiornamento 2026-12-10 (richiesta di Matteo): le liste sono accese da sole, anche quelle nuove (una spenta dall'utente resta spenta); "Chiedi conferma" è spento all'inizio. Superano "Niente viene inviato finché l'utente non abilita una lista" e il valore iniziale di "Importazione". L'ora di un task di Google resta non importabile: l'API conserva solo la data.
 
+> Secondo aggiornamento 2026-12-10 (richiesta di Matteo): un'attività importata ha `task.needs_review` (migrazione `60.sqm`, database 61, payload attività 15) e sta in "Da sistemare" finché non viene modificata nell'app. Scelto un campo e non l'Inbox: l'Inbox non è un'attività e romperebbe il legame con Google. Un'attività di primo livello, aperta e senza sotto-attività su Google, passa con `tasks.move` nella lista legata al suo progetto (supera "Un'attività già legata resta nella sua lista"). Compatibilità: una versione precedente ignora il campo nuovo e lo conserva; i dati vecchi valgono "già sistemata".
+
 ## Contesto
 
 Spec §14 e decisioni S2 e S3 del 2026-12-01: Google Tasks va reintegrato, bidirezionale e con più liste; un'attività senza durata si comporta come un elemento di Google Tasks (in giornata, senza orario), con una durata diventa un blocco o un evento. L'Inbox resta un'entità separata e la conversione apre l'editor dell'attività: la stessa regola vale per le attività nate lì. Vincoli: costo zero, nessun backend, local-first.

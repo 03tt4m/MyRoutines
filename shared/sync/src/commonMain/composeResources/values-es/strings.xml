@@ -156,7 +156,7 @@
     <string name="settings_tasks">Google Tasks</string>
     <string name="settings_group_tasks">Listas de Google y tareas sin duración</string>
     <string name="settings_tasks_keywords">google tasks listas importar tareas sin duración</string>
-    <string name="tasks_hint">Conecta Google Tasks: las tareas sin duración de las listas que elijas van a Google con título, notas y vencimiento, y las tareas de Google entran en la app.</string>
+    <string name="tasks_hint">Conecta Google Tasks: las tareas de todas tus listas entran en la app, y las tareas sin duración van a Google con título, notas y vencimiento.</string>
     <string name="tasks_connect">Conectar Google Tasks</string>
     <string name="tasks_connected">Google Tasks conectado</string>
     <string name="tasks_connect_failed">No he podido conectar Google Tasks: %1$s</string>
@@ -171,7 +171,7 @@
     <string name="tasks_report">Última pasada: %1$d hacia Google, %2$d desde Google</string>
     <string name="tasks_lists">Listas</string>
     <string name="tasks_lists_empty">Ninguna lista por ahora: llegan con la primera actualización.</string>
-    <string name="tasks_lists_hint">Una tarea nueva va a la lista de su proyecto, después a la de su categoría y después a la predeterminada. Sin ninguna de las tres, se queda solo en la app.</string>
+    <string name="tasks_lists_hint">Las listas nuevas se activan solas. Una tarea nueva va a la lista de su proyecto, después a la de su categoría y después a la predeterminada. Sin proyecto, categoría ni predeterminada va a «Mis tareas», si está activa.</string>
     <string name="tasks_default_list">Predeterminada</string>
     <string name="tasks_bind_none">Sin vínculo</string>
     <string name="tasks_bind_project">Proyecto: %1$s</string>

@@ -141,4 +141,13 @@ class TaskSectionsTest {
             ),
         )
     }
+
+    @Test
+    fun aTaskToReviewSitsApartInTheListButNotInToday() {
+        val imported = task("a", due = today).copy(needsReview = true)
+
+        assertEquals(TaskSection.TO_REVIEW, sectionOf(imported, today))
+        assertEquals(listOf(imported), todayAgenda(listOf(imported), today))
+        assertEquals(TaskSection.COMPLETED, sectionOf(imported.copy(state = TaskState.COMPLETED), today))
+    }
 }

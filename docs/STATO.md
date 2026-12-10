@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 10:36 (Europe/Rome), Claude: Google Tasks con liste e importazione automatiche (PR aperta).
+Aggiornato: 2026-12-10 11:00 (Europe/Rome), Claude: «Da sistemare» e liste dei progetti per Google Tasks (PR aperta).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -14,13 +14,13 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 ## Situazione
 
 - **`main`:** PR fino alla #303 (più la PR della release 0.11.0-alpha.1 appena aperta).
-- **Database:** versione 60 (`59.sqm`, colonna `google_event.color_id`).
+- **Database:** versione 61 con la PR in corso (`60.sqm`, colonna `task.needs_review`).
 - **Ultima pre-release:** `0.10.0-alpha.2` (`v0.10.0-alpha.2`, 2026-12-09). Candidata: `0.11.0-alpha.1` (versione e CHANGELOG pronti nella PR di release; il tag nasce dal workflow `Release`). Vedi [release.md](release.md).
 - **Fase:** release 0.11.0-alpha.1; poi prove manuali di Matteo.
 
 ## In corso
 
-- **Richiesta di Matteo del 2026-12-10 mattina** (Claude, branch `claude/project-thread-957pty`): 1. Google Tasks automatico (PR aperta, §88); 2. calendario principale come predefinito per i nuovi impegni; 3. tabella colori per calendario (domanda aperta sul progetto quando un colore ne ha più di uno).
+- **Richiesta di Matteo del 2026-12-10 mattina** (Claude, branch `claude/project-thread-957pty`): Google Tasks automatico unito (#305); «Da sistemare» e liste dei progetti in PR (§89). Poi: etichette personalizzate di Calendar (confermate da Matteo; prima una prova sul suo account) e calendario principale come predefinito.
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 

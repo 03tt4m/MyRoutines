@@ -4,10 +4,11 @@ import kotlinx.datetime.LocalDate
 
 /**
  * Groups tasks for the Tasks list. A task appears once, in the first section that applies:
- * overdue beats today, today beats ASAP. Within a section: priority first, then the nearest date.
+ * to review beats the dates, overdue beats today, today beats ASAP. Within a section: priority first, then the
+ * nearest date. With [review] off, tasks to review stay where their dates put them.
  */
-fun groupTasks(tasks: List<Task>, today: LocalDate): Map<TaskSection, List<Task>> {
-    val grouped = tasks.groupBy { sectionOf(it, today) }
+fun groupTasks(tasks: List<Task>, today: LocalDate, review: Boolean = true): Map<TaskSection, List<Task>> {
+    val grouped = tasks.groupBy { sectionOf(it, today, review) }
     // LinkedHashMap keeps the sections in display order.
     return TaskSection.entries
         .mapNotNull { section -> grouped[section]?.let { section to it.sortedWith(comparatorFor(section)) } }
@@ -17,8 +18,10 @@ fun groupTasks(tasks: List<Task>, today: LocalDate): Map<TaskSection, List<Task>
 private val ON_HOLD_STATES =
     setOf(TaskState.WAITING, TaskState.BLOCKED, TaskState.DELEGATED, TaskState.SUSPENDED)
 
-fun sectionOf(task: Task, today: LocalDate): TaskSection =
-    closedSection(task.state) ?: openSection(task, today)
+fun sectionOf(task: Task, today: LocalDate, review: Boolean = true): TaskSection =
+    closedSection(task.state)
+        ?: TaskSection.TO_REVIEW.takeIf { review && task.needsReview }
+        ?: openSection(task, today)
 
 private fun closedSection(state: TaskState): TaskSection? =
     when (state) {
@@ -54,7 +57,7 @@ enum class AgendaFilter(
 
 /** What Today shows: overdue, due or planned today, and ASAP, ordered by urgency. */
 fun todayAgenda(tasks: List<Task>, today: LocalDate, filter: AgendaFilter = AgendaFilter.ALL): List<Task> =
-    groupTasks(tasks, today).filterKeys { it in filter.sections }.values.flatten()
+    groupTasks(tasks, today, review = false).filterKeys { it in filter.sections }.values.flatten()
 
 private fun comparatorFor(section: TaskSection): Comparator<Task> =
     when (section) {
