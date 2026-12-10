@@ -69,7 +69,8 @@ internal class WeekPlanBuilder(
             today = today,
             days = days,
             byId = scored,
-            defaultMinutes = (data.availability[firstOpen.profile] ?: firstOpen.profile.defaults).defaultTaskMinutes,
+            defaultMinutes =
+                (data.availability.getOrNull(days.indexOf(firstOpen)) ?: firstOpen.profile.defaults).defaultTaskMinutes,
             unplanned = unplanned,
             left = if (proposed.isEmpty()) emptyList() else unplanned,
             hasProposal = proposed.isNotEmpty(),
@@ -90,7 +91,7 @@ internal class WeekPlanBuilder(
         val today = now.date
         val day = start.plus(offset, DateTimeUnit.DAY)
         val profile = data.profiles.getOrElse(offset) { DayProfile.NORMAL }
-        val availability = data.availability[profile] ?: profile.defaults
+        val availability = data.availability.getOrNull(offset) ?: profile.defaults
         val busy =
             commitments
                 .filter { it.takesPlanTime && it.touches(day) }

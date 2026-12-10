@@ -58,7 +58,7 @@ internal fun buildPlannerState(
             .filter { it.kind == EventKind.BLOCK }
             .mapNotNullTo(mutableSetOf()) { it.blockOwner() }
     val adjustedOthers = adjustRoutineItems(data.others, data.routines, data.routineVariants, zone)
-    val busy = busyOn(day, eventItems + adjustedOthers) + data.blocked
+    val busy = busyOn(day, eventItems + adjustedOthers) + data.blocked + data.rest?.ranges().orEmpty()
     val taken = scheduledTasks + data.placedElsewhere + excludedIds
     val scored =
         candidates
@@ -74,7 +74,7 @@ internal fun buildPlannerState(
         }
     val overloadForAdvice =
         if (hasOverride) {
-            val defaultBusy = busyOn(day, eventItems + data.others) + data.blocked
+            val defaultBusy = busyOn(day, eventItems + data.others) + data.blocked + data.rest?.ranges().orEmpty()
             val defaultPlan = DayPlanner.plan(data.availability, fromMinute, defaultBusy, scored, anchors, day)
             maxOf(plan.deficitMinutes, defaultPlan.deficitMinutes)
         } else {
@@ -110,6 +110,8 @@ internal fun buildPlannerState(
         routines = routineItems,
         early = earlyFor(day, candidates),
         blocked = data.blocked,
+        rest = data.rest,
+        hoursChosen = data.hoursChosen,
         blockedNames = data.blockedNames,
         moves = if (day < now.date) emptyList() else suggestMoves(room, placed),
         late = if (day < now.date) emptyList() else lateTasks(day, plan, kept, candidates, data.scheduled),

@@ -53,5 +53,5 @@ internal data class WeekData(
     val events: List<CalendarEvent>,
     val items: List<CalendarItem>,
     val profiles: List<DayProfile>,
-    val availability: Map<DayProfile, Availability>,
+    val availability: List<Availability>,
 )

@@ -116,7 +116,9 @@ interface PlannerPlacements {
 }
 
 /** What the Planner needs besides the calendar: tasks it may schedule, the day's profile, availability. */
-interface PlannerSource : PlannerPlacements {
+interface PlannerSource :
+    PlannerPlacements,
+    PlannerHoursSource {
     fun observeCandidates(): Flow<List<Candidate>>
 
     /** Open tasks with a day chosen by the user. */

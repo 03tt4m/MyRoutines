@@ -157,4 +157,4 @@ internal fun TriggerMode.label(): StringResource =
         TriggerMode.ANY -> Res.string.trigger_mode_any
     }
 
-internal fun defaultCondition(others: List<Routine>): RuleCondition = ConditionType.PROFILE.default(others)
+internal fun defaultCondition(others: List<Routine>): RuleCondition = ConditionType.ENERGY.default(others)

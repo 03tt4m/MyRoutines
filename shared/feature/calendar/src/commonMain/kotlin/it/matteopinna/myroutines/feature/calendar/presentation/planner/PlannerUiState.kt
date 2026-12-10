@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.MoveSuggestion
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
+import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
 import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantAdvice
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import kotlinx.datetime.LocalDate
@@ -46,6 +47,9 @@ data class PlannerUiState(
     /** Planned later and marked as doable early, or meant for this day and moved. */
     val early: List<Candidate> = emptyList(),
     val blocked: List<IntRange> = emptyList(),
+    val rest: Rest? = null,
+    /** True once the user said from when to when to plan this day. */
+    val hoursChosen: Boolean = false,
     /** Names the user gave to some of [blocked], such as "Pausa pranzo". */
     val blockedNames: Map<IntRange, String> = emptyMap(),
     /** Tasks that will end after their hard deadline. */

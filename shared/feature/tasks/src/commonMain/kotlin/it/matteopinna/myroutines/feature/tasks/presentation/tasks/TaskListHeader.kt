@@ -2,7 +2,10 @@ package it.matteopinna.myroutines.feature.tasks.presentation.tasks
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.Button
@@ -35,6 +39,8 @@ import it.matteopinna.myroutines.feature.tasks.resources.action_select
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_new
 import it.matteopinna.myroutines.feature.tasks.resources.tasks_new_placeholder
 import org.jetbrains.compose.resources.stringResource
+
+private val SEARCH_MIN_WIDTH = 220.dp
 
 @Composable
 internal fun ListHeader(
@@ -59,37 +65,8 @@ internal fun ListHeader(
                 Text(stringResource(Res.string.tasks_new), Modifier.padding(start = ButtonDefaults.IconSpacing))
             }
         }
-        if (state != null) {
-            FilterPanel {
-                if (state.hasTasks) TaskSearchField(query, onQuery)
-                if (state.hasTasks) {
-                    SavedViewsRow(state.savedViews, state.activeSavedView, savedViewActions)
-                }
-                if (state.hasTasks) ViewRow(state.view, actions.onView)
-                FilterRow(state, actions.onFilter)
-                var open by rememberSaveable { mutableStateOf(state.extraFilterCount() > 0) }
-                FiltersToggle(state.extraFilterCount()) { open = !open }
-                if (open) {
-                    FitRow(state, actions.onFit)
-                    ScheduleRow(state, actions.onSchedule)
-                    CustomFieldFilterRow(
-                        state.customFieldChoices,
-                        state.customFieldFilters,
-                        actions.onCustomFieldFilters,
-                    )
-                }
-                if (state.hasTasks) {
-                    DisplayRow(
-                        grouping = state.grouping,
-                        layout = state.layout,
-                        customFieldChoices = state.customFieldChoices,
-                        customFieldGroupingId = state.customFieldGroupingId,
-                        onGrouping = actions.onGrouping,
-                        onCustomFieldGrouping = actions.onCustomFieldGrouping,
-                        onLayout = actions.onLayout,
-                    )
-                }
-            }
+        if (state != null && state.hasTasks) {
+            FilterPanel { FilterContent(state, actions, savedViewActions, query, onQuery) }
         }
         CaptureField(
             placeholder = stringResource(Res.string.tasks_new_placeholder),
@@ -98,6 +75,43 @@ internal fun ListHeader(
             modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax),
         )
         Spacer(Modifier.height(AppTheme.spacing.cardGap))
+    }
+}
+
+/** Search and layout always in view; every other choice waits behind "Filtri". */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FilterContent(
+    state: TasksUiState,
+    actions: HeaderActions,
+    savedViewActions: SavedViewActions,
+    query: String,
+    onQuery: (String) -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f).widthIn(min = SEARCH_MIN_WIDTH)) { TaskSearchField(query, onQuery) }
+        LayoutPills(state.layout, actions.onLayout)
+        FiltersToggle(state.extraFilterCount()) { open = !open }
+    }
+    if (open) {
+        SavedViewsRow(state.savedViews, state.activeSavedView, savedViewActions)
+        ViewRow(state.view, actions.onView)
+        FilterRow(state, actions.onFilter)
+        FitRow(state, actions.onFit)
+        ScheduleRow(state, actions.onSchedule)
+        CustomFieldFilterRow(state.customFieldChoices, state.customFieldFilters, actions.onCustomFieldFilters)
+        GroupingMenu(
+            grouping = state.grouping,
+            customFieldChoices = state.customFieldChoices,
+            customFieldGroupingId = state.customFieldGroupingId,
+            onGrouping = actions.onGrouping,
+            onCustomFieldGrouping = actions.onCustomFieldGrouping,
+        )
     }
 }
 

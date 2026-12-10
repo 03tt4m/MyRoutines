@@ -15,12 +15,14 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
+import it.matteopinna.myroutines.feature.calendar.domain.observeAvailabilityOn
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerContextFactory
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Replanner
+import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -51,6 +53,9 @@ internal data class PlannerDayData(
     val routines: List<RoutinePlanCandidate>,
     val routineVariants: Map<String, RoutineVariant>,
     val blocked: List<IntRange> = emptyList(),
+    val rest: Rest? = null,
+    /** True once the user said from when to when to plan this day. */
+    val hoursChosen: Boolean = false,
     val blockedNames: Map<IntRange, String> = emptyMap(),
     /** Tasks the stored proposal of another day, today or later, already holds. */
     val placedElsewhere: Set<String> = emptySet(),
@@ -94,9 +99,7 @@ internal class PlannerInputs(
     fun dayData(day: Flow<LocalDate>): Flow<PlannerDayData> =
         day.flatMapLatest { selected ->
             val profileAndAvailability =
-                source.observeProfile(selected).flatMapLatest { profile ->
-                    source.observeAvailability(profile).map { profile to it }
-                }
+                combine(source.observeProfile(selected), source.observeAvailabilityOn(selected), ::Pair)
             val setup =
                 combine(
                     profileAndAvailability,
@@ -164,9 +167,21 @@ internal class PlannerInputs(
                         routineVariants = daySetup.routineVariants,
                     )
                 }
-            combine(base, limits, source.observeScheduled()) { data, (blocked, names, placed), scheduled ->
-                data.copy(blocked = blocked, blockedNames = names, placedElsewhere = placed, scheduled = scheduled)
-            }
+            val full =
+                combine(base, limits, source.observeScheduled()) { data, (blocked, names, placed), scheduled ->
+                    data.copy(blocked = blocked, blockedNames = names, placedElsewhere = placed, scheduled = scheduled)
+                }
+            full.withHours(selected)
+        }
+
+    private fun Flow<PlannerDayData>.withHours(day: LocalDate): Flow<PlannerDayData> =
+        combine(this, source.observeDayHours(day), source.observeRest()) { data, own, rest ->
+            data.copy(
+                hoursChosen = own != null,
+                rest = rest,
+                // Nothing is proposed for the next days while resting either.
+                upcomingBusy = data.upcomingBusy.mapValues { it.value + rest?.ranges().orEmpty() },
+            )
         }
 
     val candidates: Flow<List<Candidate>> =

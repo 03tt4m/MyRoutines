@@ -11,7 +11,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ReviewRepository
-import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
@@ -43,7 +42,7 @@ internal const val DAYS_IN_WEEK = 7
 
 /**
  * Weekly planning (spec §7): the load of each day against its free time, a balanced proposal for the
- * tasks without a day, and the profile of each day. Nothing is written until the user applies it.
+ * tasks without a day. Nothing is written until the user applies it.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WeekPlanViewModel(
@@ -78,10 +77,6 @@ class WeekPlanViewModel(
     fun goThisWeek() {
         week.value = clock.today(zones.current()).weekStart()
         proposal.value = emptyMap()
-    }
-
-    fun setProfile(day: LocalDate, profile: DayProfile) {
-        viewModelScope.launch { source.setProfile(day, profile) }
     }
 
     /** Spreads the tasks without a day over the days left, as a proposal to review. */

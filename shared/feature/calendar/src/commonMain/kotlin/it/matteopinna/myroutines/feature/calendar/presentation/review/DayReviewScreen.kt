@@ -176,6 +176,6 @@ private fun LazyListScope.reviewContent(
             )
         }
     }
-    item(key = "tomorrow") { Tomorrow(state.tomorrowProfile, viewModel::setTomorrowProfile, onOpenPlanner) }
+    item(key = "tomorrow") { Tomorrow(onOpenPlanner) }
     item(key = "feeling-${state.day}") { Feeling(state.saved, onClose = viewModel::close, onSkip = viewModel::skip) }
 }

@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.database.write
+import it.matteopinna.myroutines.feature.calendar.domain.PlannerHoursSource
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerPlacements
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
@@ -24,6 +25,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
@@ -38,7 +40,8 @@ internal class SqlPlannerSource(
     private val tasks: TaskSync,
     private val blocker: DependencyBlocker,
 ) : PlannerSource,
-    PlannerPlacements by SqlPlannerPlacements(database, settings, dispatchers, tasks) {
+    PlannerPlacements by SqlPlannerPlacements(database, settings, dispatchers, tasks),
+    PlannerHoursSource by SettingsPlannerHours(settings) {
     override fun observeCandidates(): Flow<List<Candidate>> =
         combine(
             database.taskQueries
@@ -61,11 +64,8 @@ internal class SqlPlannerSource(
 
     override fun observeScheduled(): Flow<List<ScheduledTask>> = database.observeScheduledTasks(dispatchers)
 
-    override fun observeProfile(day: LocalDate): Flow<DayProfile> =
-        settings
-            .observe(
-                PlannerKeys.profile(day),
-            ).map(DayProfile::fromStorage)
+    // The type of day is no longer chosen by anyone: every day is a normal one.
+    override fun observeProfile(day: LocalDate): Flow<DayProfile> = flowOf(DayProfile.NORMAL)
 
     override suspend fun setProfile(day: LocalDate, profile: DayProfile) =
         settings.put(

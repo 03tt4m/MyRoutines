@@ -16,10 +16,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
-import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
-import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
-import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.WaitingTask
 import it.matteopinna.myroutines.feature.calendar.presentation.EventMover
@@ -138,6 +135,9 @@ class PlannerViewModel(
         }
     }
 
+    /** What the user says about the day shown. */
+    internal val settings = PlannerDaySettings(source, viewModelScope) { day.value }
+
     /** Whether to put today's proposal in front of the user (spec §7). */
     val shouldProposeMorningPlan: StateFlow<Boolean> = morning.shouldPropose
 
@@ -161,21 +161,6 @@ class PlannerViewModel(
     /** Hides the replanning proposal until the day changes. */
     fun dismissReplanning() {
         replanDismissed.value = true
-    }
-
-    fun setProfile(profile: DayProfile) {
-        val current = day.value
-        viewModelScope.launch { source.setProfile(current, profile) }
-    }
-
-    fun setSituation(situation: DaySituation) {
-        val current = day.value
-        viewModelScope.launch { source.setSituation(current, situation) }
-    }
-
-    fun saveAvailability(profile: DayProfile, availability: Availability) {
-        if (!availability.isValid()) return
-        viewModelScope.launch { source.setAvailability(profile, availability) }
     }
 
     fun selectRoutineVariant(routineId: String, variant: RoutineVariant) =

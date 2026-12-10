@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 14:05 (Europe/Rome), Claude: redesign leggibilità, primo gruppo (PR aperta).
+Aggiornato: 2026-12-10 14:29 (Europe/Rome), Claude: redesign, Planner e Attività (PR aperta).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -20,7 +20,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In corso
 
-- **Redesign leggibilità** (Claude, branch `claude/project-thread-2u4y7b`): primo gruppo in PR; i gruppi successivi in [PIANO.md](PIANO.md).
+- **Redesign leggibilità** (Claude, branch `claude/project-thread-2u4y7b`): Planner e Attività in PR, poi la gestione del tempo; il resto in [PIANO.md](PIANO.md).
 
 - **Richiesta di Matteo del 2026-12-10 mattina** (Claude, branch `claude/project-thread-957pty`): Google Tasks automatico unito (#305); «Da sistemare» e liste dei progetti uniti (#306, §89); etichette di Calendar, prima parte, unite (#307, §90). Poi: etichette sui progetti e calendario principale come predefinito.
 

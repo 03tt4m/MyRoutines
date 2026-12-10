@@ -119,7 +119,8 @@ private fun ConditionRow(
                 horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
                 modifier = Modifier.weight(1f),
             ) {
-                ConditionType.entries.forEach { type ->
+                // The day has no type any more: it shows only on triggers already written with it.
+                ConditionType.entries.filter { it != ConditionType.PROFILE || it == condition.type() }.forEach { type ->
                     FilterChip(
                         shape = MaterialTheme.shapes.small,
                         selected = type == condition.type(),

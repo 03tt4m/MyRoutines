@@ -6,13 +6,18 @@ import it.matteopinna.myroutines.database.ledger.LedgerEntry
 import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
+import it.matteopinna.myroutines.feature.calendar.domain.observeAvailabilityOn
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DayHours
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
+import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
 import it.matteopinna.myroutines.feature.calendar.domain.review.DayReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.EstimateCheck
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
@@ -32,14 +37,27 @@ class SqlDayProfilesAndReviewTest : SqlCalendarRepositoriesFixture() {
                         override fun observeBlocked() = kotlinx.coroutines.flow.flowOf(emptySet<String>())
                     },
                 )
-            assertEquals(DayProfile.NORMAL, source.observeProfile(monday).first())
-            assertEquals(DayProfile.STUDY.defaults, source.observeAvailability(DayProfile.STUDY).first())
+            val normal = DayProfile.NORMAL.defaults
+            assertEquals(normal, source.observeAvailabilityOn(monday).first())
 
+            // The day has no type any more, even where one was stored before.
             source.setProfile(monday, DayProfile.STUDY)
-            val shorter = DayProfile.STUDY.defaults.copy(end = LocalTime(17, 0))
-            source.setAvailability(DayProfile.STUDY, shorter)
-            assertEquals(DayProfile.STUDY, source.observeProfile(monday).first())
-            assertEquals(shorter, source.observeAvailability(DayProfile.STUDY).first())
+            assertEquals(DayProfile.NORMAL, source.observeProfile(monday).first())
+
+            val hours = DayHours(LocalTime(10, 0), LocalTime(17, 0))
+            source.setDayHours(monday, hours)
+            assertEquals(hours, source.observeDayHours(monday).first())
+            // A day not asked yet takes the hours chosen last.
+            val tuesday = monday.plus(1, DateTimeUnit.DAY)
+            assertEquals(null, source.observeDayHours(tuesday).first())
+            assertEquals(
+                normal.copy(start = hours.start, end = hours.end),
+                source.observeAvailabilityOn(tuesday).first(),
+            )
+
+            val rest = Rest(bed = LocalTime(23, 30), wake = LocalTime(7, 0))
+            source.setRest(rest)
+            assertEquals(rest, source.observeRest().first())
         }
 
     @Test

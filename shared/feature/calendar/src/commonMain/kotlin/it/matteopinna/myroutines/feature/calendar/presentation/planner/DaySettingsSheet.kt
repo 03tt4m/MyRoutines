@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,9 +16,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.planner_availability
+import org.jetbrains.compose.resources.stringResource
 
-/** What describes the day, out of the way of its timeline: profile, situation, kept-free times, routines. */
+/** What describes the day, out of the way of its timeline: hours, rest, travel, situation, routines. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DaySettingsSheet(
@@ -25,6 +30,7 @@ internal fun DaySettingsSheet(
     viewModel: PlannerViewModel,
     onOpenRun: (String) -> Unit,
     onOpenRoutines: () -> Unit,
+    travel: TravelProposals,
     onClose: () -> Unit,
 ) {
     var editingAvailability by remember { mutableStateOf(false) }
@@ -39,8 +45,13 @@ internal fun DaySettingsSheet(
                 .padding(AppTheme.spacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
         ) {
-            ProfileRow(current.profile, viewModel::setProfile, onEditAvailability = { editingAvailability = true })
-            SituationRow(current.situation, viewModel::setSituation)
+            HoursAndRest(current, viewModel.settings::setHours, viewModel.settings::setRest)
+            TextButton(onClick = { editingAvailability = true }) {
+                Text(stringResource(Res.string.planner_availability))
+            }
+            ConfirmPlanButton(current, viewModel.schedule::confirmAll)
+            TravelCard(current, travel, viewModel.settings::setSituation)
+            SituationRow(current.situation, viewModel.settings::setSituation)
             BlockedHoursSection(current.blocked, viewModel::saveBlockedHours)
             RoutinePlannerPanel(
                 routines = current.routines,
@@ -54,12 +65,11 @@ internal fun DaySettingsSheet(
     }
     if (editingAvailability) {
         AvailabilityDialog(
-            profile = current.profile,
             initial = current.availability,
             onDismiss = { editingAvailability = false },
             onSave = {
                 editingAvailability = false
-                viewModel.saveAvailability(current.profile, it)
+                viewModel.settings.saveAvailability(current.profile, it)
             },
         )
     }

@@ -71,6 +71,7 @@ internal fun ColumnScope.PlannerPanes(
                 // Dragging over free time opens the same choice as a tap there: what to put at that time.
                 onRangeCreate = { start, _ -> actions.tapSlot(start.hour * MINUTES_PER_HOUR + start.minute) },
                 blocked = current.blocked,
+                rest = current.rest?.ranges().orEmpty(),
                 drop = drop,
             )
         }

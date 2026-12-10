@@ -54,7 +54,6 @@ internal fun DayCard(state: WeekPlanUiState, day: WeekDay, viewModel: WeekPlanVi
                 color = if (past) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            ProfileMenu(day.profile, enabled = !past) { viewModel.setProfile(day.day, it) }
         }
         if (!past) {
             val load = day.load

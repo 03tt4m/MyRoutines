@@ -51,6 +51,7 @@ internal fun DayColumn(
     onDragActive: (Boolean) -> Unit,
     modifier: Modifier,
     blocked: List<IntRange> = emptyList(),
+    rest: List<IntRange> = emptyList(),
     drop: GridDrop? = null,
     onItemResize: ((CalendarItem, Int) -> Unit)? = null,
     onRangeCreate: ((LocalDateTime, LocalDateTime) -> Unit)? = null,
@@ -67,7 +68,7 @@ internal fun DayColumn(
         modifier
             .onGloballyPositioned { drop?.column(it, hourPx) }
             .drawBehind {
-                drawBlocked(blocked, hourPx, lineColor)
+                drawBlocked(blocked + rest, hourPx, lineColor)
                 repeat(24) { hour ->
                     val y = hour * hourPx
                     drawLine(lineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
@@ -84,6 +85,7 @@ internal fun DayColumn(
             },
     ) {
         val columnWidth = maxWidth
+        rest.forEach { RestLabel(it) }
         items.forEach { item ->
             val (column, count) = columns[item.key] ?: (0 to 1)
             val range = item.minutesOn(day)
@@ -129,7 +131,7 @@ internal fun DayColumn(
     }
 }
 
-private fun minutesToDp(minutes: Int): Dp = HOUR_HEIGHT * (minutes / MINUTES_PER_HOUR.toFloat())
+internal fun minutesToDp(minutes: Int): Dp = HOUR_HEIGHT * (minutes / MINUTES_PER_HOUR.toFloat())
 
 /** A translucent block with an outline: where something new would sit. */
 @Composable
