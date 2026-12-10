@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 17:58 (Europe/Rome), Claude: ricerca luoghi con Google Maps (PR aperta); Matteo deve creare la chiave (setup-account.md §4).
+Aggiornato: 2026-12-10 18:33 (Europe/Rome), Claude: preparata la release 0.12.0-alpha.1 (PR aperta).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,16 +13,14 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #317 (calendario del nuovo evento).
+- **`main`:** PR fino alla #325 (Luoghi con Google Maps).
 - **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
 - **Ultima pre-release:** `0.11.0-alpha.2` (`v0.11.0-alpha.2`, 2026-12-10). Vedi [release.md](release.md).
-- **Fase:** prove manuali di Matteo sulla 0.11.0-alpha.2 e correzioni.
+- **Fase:** release 0.12.0-alpha.1 in preparazione, poi prove manuali di Matteo e il resto del redesign.
 
 ## In corso
 
-- **Redesign leggibilità** (Claude, branch `claude/project-thread-2u4y7b`): Impostazioni e Luoghi in PR; poi il resto delle schermate e per ultimo il menu, vedi [PIANO.md](PIANO.md).
-
-- **Richiesta di Matteo del 2026-12-10 mattina** (Claude, branch `claude/project-thread-957pty`): Google Tasks automatico unito (#305); «Da sistemare» e liste dei progetti uniti (#306, §89); etichette di Calendar, prima parte, unite (#307, §90). Poi: etichette sui progetti e calendario principale come predefinito.
+- **Redesign leggibilità** (Claude): mancano il resto delle schermate e per ultimo il menu riordinabile, vedi [PIANO.md](PIANO.md).
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
@@ -31,7 +29,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
-- Merge della PR di release 0.11.0-alpha.1; poi Claude lancia il workflow `Release` da `main` (§87 di QA-manuale per la prova di aggiornamento).
+- Merge della PR di release 0.12.0-alpha.1; poi il workflow `Release` da `main`. Prima di aggiornare, un backup (database 62).
 - Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).

@@ -6,6 +6,40 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.12.0-alpha.1] - 2026-12-10
+
+### Aggiunto
+- Planner: con il livello Automatico i blocchi già applicati si aggiornano a ogni modifica; con gli altri livelli non cambia nulla da solo.
+- Google Calendar: le attività brevi con giorno e ora possono diventare anche eventi «Attività: …» in un calendario dedicato.
+- Routine: i giorni da saltare si scelgono su un calendario (rosso = escluso), anche per periodi di più giorni.
+- Calendario: toccando un'ora libera inserisci al volo un'attività, un evento o un blocco; toccando un elemento ne cambi giorno, ora, durata, colore, calendario o tipologia in un riquadro, con Annulla.
+- Calendario: anche la durata di un'attività con orario si cambia trascinando il bordo.
+- Eventi Google: scelta «partecipo / non partecipo» solo in app; niente spostamenti proposti verso gli eventi a cui non partecipi.
+- Colori dei calendari: i progetti si assegnano alle etichette, e i loro eventi prendono quel colore.
+- Planner: pulsante «Aggiorna pianificazione» e suggerimenti per spostare le attività già posizionate quando la giornata ne guadagna.
+- Luoghi: ricerca per indirizzo o nome di un'attività, che compila le caselle.
+- Luoghi: CAP, provincia e paese in caselle separate.
+- Ricerca e tempi di tragitto con Google Maps (serve la chiave), con openrouteservice di riserva.
+
+### Modificato
+- Nuovo evento: parte dal calendario principale di Google (se modificabile dall'app) e cambiando calendario il testo scritto resta.
+- Impostazioni: «Colori dei calendari» riprogettata, con scelta del calendario, etichette in alto, gli altri colori in griglia, ricerca e colore a codice.
+- Testo più grande e più leggibile: etichette, note e selettori, titoli delle pagine; orari, durate e date non sono più in grigio.
+- I moduli di attività, routine, progetti e obiettivi sono in riquadri con titolo, su due colonne quando c'è spazio, con Annulla e Salva in alto.
+- Selettori uguali ovunque: barra quando le scelte sono poche, menu quando sono tante.
+- Pulsante principale sempre a destra del titolo, sopra l'elenco; Statistiche e Revisione partono da sinistra come le altre pagine.
+- Luoghi: l'indirizzo si inserisce in caselle separate; gli indirizzi già salvati si aprono divisi.
+- Impostazioni e Luoghi più leggibili: titoli delle sezioni uguali ovunque, alcune scelte in un menu a tendina, Luoghi a riquadri come nei mockup.
+- Settimana e Revisione più leggibili: sezioni in riquadri con righe separate, "Distribuisci le attività" accanto al titolo, "Senza giorno" in un riquadro.
+- Planner: niente più tipo di giornata; per ogni giorno chiede da che ora a che ora programmare, e il Riposo (a letto e sveglia) si vede nella giornata e resta libero.
+- Planner: una sola barra in alto con giorno, orario, tempo libero e Metti nel calendario; il resto è nell'ingranaggio.
+- Attività: in vista solo ricerca ed Elenco, Bacheca, Timeline; tutte le altre scelte sono sotto Filtri.
+
+### Corretto
+- Planner: le attività dello stesso luogo di un impegno vengono proposte accanto a esso anche quando l'impegno riporta l'indirizzo; valgono pure i luoghi vicini, con il tempo del tragitto.
+- Planner: un'attività con scadenza rigida viene programmata per finire entro la scadenza; se non è possibile, l'avviso «Finisce dopo la scadenza» compare nel Planner, in Oggi, in Attività e nel Calendario.
+- Uscire dal menu da una nuova attività senza scrivere niente non lascia più una voce vuota, e le modifiche non salvate di un modulo chiedono conferma anche da lì.
+
 ## [0.11.0-alpha.2] - 2026-12-10
 
 ### Aggiunto

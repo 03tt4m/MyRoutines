@@ -1,1 +1,0 @@
-- Uscire dal menu da una nuova attività senza scrivere niente non lascia più una voce vuota, e le modifiche non salvate di un modulo chiedono conferma anche da lì.

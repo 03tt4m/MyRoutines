@@ -1,1 +1,0 @@
-- Colori dei calendari: i progetti si assegnano alle etichette, e i loro eventi prendono quel colore.
