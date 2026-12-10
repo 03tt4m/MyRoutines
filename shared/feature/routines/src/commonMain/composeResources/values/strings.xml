@@ -132,8 +132,8 @@
     <string name="schedule_from">A partire da %1$s</string>
     <string name="schedule_from_pick">Cambia data</string>
     <string name="schedule_exceptions">Eccezioni</string>
-    <string name="schedule_exceptions_hint">Giorni in cui la routine non è in programma, per esempio una vacanza.</string>
-    <string name="schedule_add_exception">Aggiungi un giorno</string>
+    <string name="schedule_exceptions_hint">Giorni in rosso: la routine non è in programma, per esempio una vacanza.</string>
+    <string name="schedule_add_exception">Scegli sul calendario</string>
     <string name="schedule_remove_exception">Togli %1$s dalle eccezioni</string>
     <string name="schedule_every_n_weeks_text">%1$s, ogni %2$d settimane</string>
     <string name="error_interval">L'intervallo della ripetizione è fuori misura.</string>
@@ -237,5 +237,9 @@
     <string name="first_day_text">I giorni passati restano come erano. Scegli il primo giorno della nuova frequenza.</string>
     <string name="today_now">Adesso</string>
     <string name="today_now_step">Passo %1$d di %2$d</string>
+    <string name="schedule_calendar_done">Fatto</string>
+    <string name="schedule_calendar_cancel">Annulla</string>
+    <string name="schedule_previous_month">Mese precedente</string>
+    <string name="schedule_next_month">Mese successivo</string>
 </resources>
 

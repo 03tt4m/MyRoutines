@@ -17,6 +17,21 @@ private val SHORT_MONTHS =
         AppLanguage.SPANISH to "ene feb mar abr may jun jul ago sept oct nov dic".split(' '),
     )
 
+private val MONTHS =
+    mapOf(
+        AppLanguage.ITALIAN to
+            "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre"
+                .split(' '),
+        AppLanguage.ENGLISH to
+            "January February March April May June July August September October November December".split(' '),
+        AppLanguage.SPANISH to
+            "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(' '),
+    )
+
+/** "dicembre 2026", the heading of a month. */
+fun monthLabel(date: LocalDate, language: AppLanguage = AppLanguage.current()): String =
+    "${MONTHS.getValue(language)[date.month.ordinal]} ${date.year}"
+
 /** "oggi", "domani", "ieri", otherwise "3 dic" (or "3 dic 2027" outside the current year), in the app's language. */
 fun shortDateLabel(date: LocalDate, today: LocalDate, language: AppLanguage = AppLanguage.current()): String =
     when (date) {

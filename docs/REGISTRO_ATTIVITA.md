@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 13:10 (Europe/Rome), Claude:** giorni esclusi dalle routine su calendario mensile (richiesta di Matteo): `ExcludedDaysDialog`, periodi raggruppati; nessun cambio al modello. Test `ExcludedPeriodsTest`; controlli nella PR, prove manuali §95. In coda: riprogettare i colori nelle Impostazioni (etichette in alto).
 - **2026-12-10 12:55 (Europe/Rome), Claude:** solo con il livello Automatico i blocchi già applicati seguono la proposta del giorno mostrato (richiesta di Matteo); gli altri livelli non modificano nulla. Test in `PlannerMorningProposalTest`; controlli nella PR, prove manuali §94.
 - **2026-12-10 12:45 (Europe/Rome), Claude:** ricalcolo del Planner (richiesta di Matteo): pulsante «Aggiorna pianificazione», suggerimenti di spostamento delle attività posizionate (`suggestMoves`: scadenza, stesso luogo, posto per un'attività esclusa), «Vicino» aggiornato con le priorità. Test `MoveSuggestionTest`; controlli nella PR, prove manuali §94. In coda: giorni esclusi dalle routine.
 - **2026-12-10 12:30 (Europe/Rome), Claude:** attività nello stesso luogo (segnalazione di Matteo): il confronto ora riconosce l'indirizzo (`isSamePlace`), considera i luoghi entro 20 minuti con tragitto noto e, senza posto prima, il dopo (`spotNear`). Test `SamePlaceTest`; controlli nella PR, prove manuali §93. In coda: ricalcolo del Planner, giorni esclusi dalle routine.
