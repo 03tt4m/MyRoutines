@@ -692,7 +692,6 @@
     <string name="checklist_item_delete_text">El elemento se quitará de la lista de control.</string>
     <string name="places_back">Atrás</string>
     <string name="places_name">Nombre del lugar</string>
-    <string name="places_address">Dirección (opcional)</string>
     <string name="places_no_address">Sin dirección</string>
     <string name="places_add">Añadir lugar</string>
     <string name="places_save">Guardar</string>
@@ -851,4 +850,7 @@
     <string name="editor_card_when">Cuándo y duración</string>
     <string name="editor_card_organise">Organización</string>
     <string name="editor_edit_title">Editar tarea</string>
+    <string name="places_street">Calle o plaza</string>
+    <string name="places_number">Número</string>
+    <string name="places_town">Municipio (con código postal)</string>
 </resources>

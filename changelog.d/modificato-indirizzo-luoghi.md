@@ -1,0 +1,1 @@
+- Luoghi: l'indirizzo si inserisce in tre caselle, via, civico e comune; gli indirizzi già salvati si aprono divisi.

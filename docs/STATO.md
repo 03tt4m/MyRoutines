@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 15:33 (Europe/Rome), Claude: leggibilità di Impostazioni e Luoghi (PR aperta).
+Aggiornato: 2026-12-10 15:40 (Europe/Rome), Claude: indirizzo dei luoghi in tre caselle (PR aperta); ricerca da scegliere.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 

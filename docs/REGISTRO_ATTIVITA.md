@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 15:40 (Europe/Rome), Claude:** indirizzo dei luoghi in tre caselle (richiesta di Matteo), salvato nello stesso campo, nessuna migrazione. Ricerca di indirizzi e attività: in attesa della scelta del servizio.
 - **2026-12-10 15:33 (Europe/Rome), Claude:** leggibilità di Impostazioni e Luoghi (`SettingsHeading`, `PlacesCards`). Controlli nella PR, prove manuali §105 da fare.
 - **2026-12-10 15:16 (Europe/Rome), Claude:** leggibilità di Settimana e Revisione secondo i mockup (`presentation/review`). Controlli nella PR, prove manuali §104 da fare.
 - **2026-12-10 15:05 (Europe/Rome), Claude:** inserimento e modifica rapida dal Calendario (richiesta di Matteo): `presentation/quick`, `QuickTasks`, query `setShape`, ridimensionamento delle attività. Nessuna migrazione. Test `QuickEventsTest`, `SqlQuickTasksTest`; controlli nella PR, prove manuali §103 da fare.

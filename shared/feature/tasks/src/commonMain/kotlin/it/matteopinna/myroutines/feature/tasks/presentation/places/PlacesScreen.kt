@@ -63,12 +63,12 @@ fun PlacesScreen(
     // The place being changed; blank while the form adds a new one.
     var editingId by rememberSaveable { mutableStateOf("") }
     var title by rememberSaveable { mutableStateOf("") }
-    var address by rememberSaveable { mutableStateOf("") }
+    var address by rememberSaveable(stateSaver = AddressSaver) { mutableStateOf(PostalAddress()) }
     var deleting by remember { mutableStateOf<Place?>(null) }
     val clearForm = {
         editingId = ""
         title = ""
-        address = ""
+        address = PostalAddress()
     }
     val names = places.associate { it.id to it.title }
 
@@ -91,7 +91,7 @@ fun PlacesScreen(
                             onEdit = {
                                 editingId = place.id
                                 title = place.title
-                                address = place.address
+                                address = PostalAddress.parse(place.address)
                             },
                             onDelete = { deleting = place },
                         )
@@ -107,7 +107,7 @@ fun PlacesScreen(
                     onAddress = { address = it },
                     onCancel = clearForm,
                     onSave = {
-                        viewModel.savePlace(editingId, title, address)
+                        viewModel.savePlace(editingId, title, address.joined())
                         clearForm()
                     },
                 )
