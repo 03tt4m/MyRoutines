@@ -41,7 +41,14 @@ internal fun CalendarEvent.changedTo(draft: QuickDraft): CalendarEvent {
     val minutes = if (start == null || minute == null) 0 else minute - start
     val moved = if (days == 0 && minutes == 0) this else movedBy(days, minutes)
     val length = moved.lengthMinutes()
-    val sized = if (length == null || length == draft.minutes) moved else moved.resizedBy(draft.minutes - length)
+    val sized =
+        if (length == null ||
+            length == draft.minutes
+        ) {
+            moved
+        } else {
+            moved.resizedBy(draft.minutes - length, atLeast = 1)
+        }
     return sized.copy(color = draft.color, labelId = draft.labelId)
 }
 

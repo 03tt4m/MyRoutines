@@ -2,12 +2,15 @@ package it.matteopinna.myroutines.feature.calendar.presentation.quick
 
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
+import it.matteopinna.myroutines.feature.calendar.domain.TaskKindChoice
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class QuickEventsTest {
     private val day = LocalDate(2026, 12, 10)
@@ -56,6 +59,35 @@ class QuickEventsTest {
         assertEquals("Spesa", created.title)
         assertEquals(EventKind.BLOCK, created.kind)
         assertEquals(LocalTime(18, 45), created.endTime)
+    }
+
+    @Test
+    fun aLengthTypedOnTheCardCanBeShorterThanAQuarter() {
+        val changed = event.changedTo(event.toDraft(null).copy(minutes = 5))
+
+        assertEquals(LocalTime(9, 5), changed.endTime)
+    }
+
+    @Test
+    fun theCardNeedsANameForSomethingNewAndALengthWhenItHasOne() {
+        val draft = event.toDraft(null)
+
+        assertTrue(draft.canSave(creating = false))
+        assertFalse(draft.copy(minutes = 0).canSave(creating = false))
+        assertFalse(draft.copy(title = " ").canSave(creating = true))
+        assertTrue(draft.copy(type = QuickType.TASK, minutes = 0).canSave(creating = false))
+    }
+
+    @Test
+    fun movingOnTheGridKeepsWhatWasChosenOnTheCard() {
+        val held = event.toDraft(null).copy(color = 7, kind = TaskKindChoice.QUICK)
+        val read = event.toDraft(null).copy(minute = 600, minutes = 30, kind = TaskKindChoice.TIMED)
+
+        val followed = held.timedLike(read, withKind = true)
+
+        assertEquals(listOf(600, 30, 7), listOf(followed.minute, followed.minutes, followed.color))
+        assertEquals(TaskKindChoice.TIMED, followed.kind)
+        assertEquals(TaskKindChoice.QUICK, held.timedLike(read, withKind = false).kind)
     }
 
     @Test

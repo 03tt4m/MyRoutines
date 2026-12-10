@@ -67,12 +67,12 @@ fun CalendarEvent.movedBy(days: Int, minutes: Int): CalendarEvent {
 }
 
 /** The event with its end moved by [minutes], never earlier than [MIN_RESIZE_MINUTES] after the start. */
-fun CalendarEvent.resizedBy(minutes: Int): CalendarEvent {
+fun CalendarEvent.resizedBy(minutes: Int, atLeast: Int = MIN_RESIZE_MINUTES): CalendarEvent {
     val start = startTime ?: return this
     val end = endTime ?: return this
     val from = LocalDateTime(startDate, start)
     val moved = LocalDateTime(endDate, end).shifted(minutes)
-    val newEnd = if (moved < from.shifted(MIN_RESIZE_MINUTES)) from.shifted(MIN_RESIZE_MINUTES) else moved
+    val newEnd = if (moved < from.shifted(atLeast)) from.shifted(atLeast) else moved
     val owned = if (origin == EventOrigin.PLANNER) EventOrigin.USER else origin
     return copy(endDate = newEnd.date, endTime = newEnd.time, origin = owned)
 }

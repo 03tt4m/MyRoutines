@@ -1110,3 +1110,12 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Nel Planner, due impegni in luoghi diversi: compare il tragitto tra quei due e in Luoghi se ne vede solo quello.
 - [ ] Cambiare l'indirizzo di un luogo: il suo tragitto in auto sparisce e torna aprendo il Planner; gli eventi di viaggio già in calendario non cambiano.
 
+## 111. Modifica rapida del Calendario nella barra laterale (2026-12-10)
+
+- [ ] Finestra larga: tocca un evento, un evento Google e un'attività: il riquadro si apre a destra e Salva scrive la modifica.
+- [ ] Scrivi la durata in ore e minuti, anche sotto un quarto d'ora; prova -15 e +15.
+- [ ] Con il riquadro aperto trascina la stessa cosa su un altro giorno e allungala: il riquadro segue.
+- [ ] Trascina un blocco di 15 minuti: si sposta, e dal bordo inferiore si allunga; sul bordo cambia il puntatore.
+- [ ] Un clic senza muovere il mouse apre il riquadro e non sposta niente.
+- [ ] Altre opzioni apre la pagina completa; Nuovo apre l'editor a destra come prima.
+- [ ] Telefono: resta la finestra piccola; tenendo premuto si sposta e scorrendo non si sposta niente.

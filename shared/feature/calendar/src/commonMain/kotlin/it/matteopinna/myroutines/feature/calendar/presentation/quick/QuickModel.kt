@@ -49,6 +49,13 @@ internal data class QuickDraft(
     val labelId: String? = null,
 )
 
+/**
+ * What was on the card, at the day, time and length of [read]. The kind follows too for something that
+ * exists ([withKind]): resizing a task gives it a duration.
+ */
+internal fun QuickDraft.timedLike(read: QuickDraft, withKind: Boolean): QuickDraft =
+    copy(day = read.day, minute = read.minute, minutes = read.minutes, kind = if (withKind) read.kind else kind)
+
 /** The items the card handles; everything else opens its own page as before. */
 internal fun CalendarItem.quickTarget(): QuickTarget? =
     when (val ref = ref) {

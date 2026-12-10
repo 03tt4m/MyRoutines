@@ -9,3 +9,13 @@ internal fun ItemRef.editorTarget(): String? =
         is ItemRef.Google -> EditorTarget.google(id).encode()
         else -> null
     }
+
+/** Opens what lives in another page of the app; nothing for what the Calendar edits itself. */
+internal fun ItemRef.openOutside(onTask: (String) -> Unit, onRoutines: () -> Unit, onActivity: () -> Unit) {
+    when (this) {
+        is ItemRef.Task -> onTask(id)
+        is ItemRef.Routine -> onRoutines()
+        is ItemRef.Activity -> onActivity()
+        else -> Unit
+    }
+}

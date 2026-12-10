@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 20:09 (Europe/Rome), Claude: tragitti solo quando servono (PR in attesa di merge); poi la modifica rapida del Calendario nella barra laterale.
+Aggiornato: 2026-12-10 20:24 (Europe/Rome), Claude: tragitti solo quando servono (#329) e modifica rapida del Calendario nella barra laterale, in attesa di merge.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
