@@ -114,7 +114,15 @@ data class Candidate(
     val unblocks: Int = 0,
     /** The time of [dueDate], when the user gave one. */
     val dueMinute: Int? = null,
+    /** The address of [placeId], which is what Google events say. */
+    val placeAddress: String = "",
+    /** Places a short trip from [placeId]. */
+    val nearbyPlaces: List<PlaceSpot> = emptyList(),
 ) {
+    /** Where the task can be done from, its own place first. */
+    val spots: List<PlaceSpot>
+        get() = listOfNotNull(placeTitle?.let { PlaceSpot(it, placeAddress) }) + nearbyPlaces
+
     val deadline: HardDeadline? get() = dueDate?.takeIf { hardDeadline }?.let { HardDeadline(it, dueMinute) }
 
     /** How long a block for it should be: what is left of the estimate; null when nothing was estimated. */

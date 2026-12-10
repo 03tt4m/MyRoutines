@@ -3,15 +3,43 @@ package it.matteopinna.myroutines.feature.calendar.data
 import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.TimeLeft
 import it.matteopinna.myroutines.core.work.WorkContext
+import it.matteopinna.myroutines.database.Movement
+import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.SelectPlannable
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
+import it.matteopinna.myroutines.feature.calendar.domain.planner.NEARBY_RADIUS_MINUTES
+import it.matteopinna.myroutines.feature.calendar.domain.planner.PlaceSpot
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlanTier
 import kotlinx.datetime.LocalDate
 
 private const val MILLIS_PER_MINUTE = 60_000L
 
-/** A plannable task of the shared schema as the Planner sees it; [titles] names its place. */
-internal fun SelectPlannable.toCandidate(titles: Map<String, String>): Candidate =
+/** The saved places and the trips already known between them (no network here). */
+internal class KnownPlaces(
+    places: List<Place>,
+    private val movements: List<Movement>,
+) {
+    private val byId = places.associateBy { it.id }
+
+    fun of(id: String?): Place? = id?.let(byId::get)
+
+    /** The places a short trip from [id], either way, nearest first. */
+    fun near(id: String?): List<PlaceSpot> =
+        movements
+            .filter { it.deleted_at == null && it.duration_minutes <= NEARBY_RADIUS_MINUTES }
+            .mapNotNull { move ->
+                val other =
+                    when (id) {
+                        move.from_place_id -> move.to_place_id
+                        move.to_place_id -> move.from_place_id
+                        else -> return@mapNotNull null
+                    }
+                of(other)?.let { PlaceSpot(it.title, it.address, move.duration_minutes.toInt()) }
+            }.sortedBy { it.minutes }
+}
+
+/** A plannable task of the shared schema as the Planner sees it; [places] says where it can be done. */
+internal fun SelectPlannable.toCandidate(places: KnownPlaces): Candidate =
     Candidate(
         id = id,
         title = title,
@@ -33,7 +61,9 @@ internal fun SelectPlannable.toCandidate(titles: Map<String, String>): Candidate
         opportunistic = opportunistic != 0L,
         earliestDate = earliest_date?.let(LocalDate::parse),
         placeId = place_id,
-        placeTitle = place_id?.let(titles::get),
+        placeTitle = places.of(place_id)?.title,
+        placeAddress = places.of(place_id)?.address.orEmpty(),
+        nearbyPlaces = places.near(place_id),
         canAnticipate = can_anticipate != 0L,
         unblocks = unblocks.toInt(),
         timeLeft =

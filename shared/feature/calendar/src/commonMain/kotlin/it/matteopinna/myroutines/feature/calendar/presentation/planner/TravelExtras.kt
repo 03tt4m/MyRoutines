@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.database.TravelBook
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.NearbyTask
+import it.matteopinna.myroutines.feature.calendar.domain.planner.isSamePlace
 import it.matteopinna.myroutines.feature.calendar.domain.planner.nearbyTasks
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.travel_mode_bike
@@ -26,10 +27,9 @@ private const val MAX_PLACES = 8
 
 /** A place named by its title or its address, however the commitment wrote it. */
 internal fun List<Place>.named(location: String): Place? {
-    val text = location.trim()
-    if (text.isEmpty()) return null
-    return firstOrNull { it.title.equals(text, ignoreCase = true) }
-        ?: firstOrNull { it.address.isNotBlank() && it.address.equals(text, ignoreCase = true) }
+    // The exact name first: "Casa" must not lose to a place whose address merely appears in the text.
+    return firstOrNull { it.title.equals(location.trim(), ignoreCase = true) }
+        ?: firstOrNull { isSamePlace(location, it.title, it.address) }
 }
 
 /** How each known trip between two places is made. */

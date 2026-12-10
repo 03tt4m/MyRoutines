@@ -967,3 +967,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Fissa a mano giorno e ora oltre la scadenza rigida: l'avviso compare.
 - [ ] Un'attività con scadenza flessibile si comporta come prima.
 - [ ] La stessa attività in ritardo mostra l'avviso in Oggi e in Attività e il ⚠ nel Calendario; completandola sparisce.
+
+## 93. Attività nello stesso luogo (2026-12-10)
+
+- [ ] Luogo salvato con indirizzo, attività in quel luogo, impegno Google con quell'indirizzo: il Planner la propone subito prima dell'impegno.
+- [ ] Riempi il tempo prima: la propone subito dopo.
+- [ ] Attività in un luogo a pochi minuti (tragitto noto in Luoghi): è proposta accanto all'impegno lasciando il tempo del tragitto.
