@@ -48,6 +48,7 @@ internal class SqlGoogleEventRepository(
 ) : GoogleEventRepository {
     private val queries get() = database.googleCalendarQueries
     private val hidden = HiddenGoogleEvents(settings)
+    private val attendance = GoogleAttendance(settings)
     private val rules = GoogleSeriesRules(zones)
     private val mapper = GoogleEventMapper(zones, rules)
     private val series = GoogleSeriesWriter(database, rules, clock)
@@ -60,10 +61,10 @@ internal class SqlGoogleEventRepository(
             ).asFlow()
             .mapToList(dispatchers.io)
             .combine(hidden.observe()) { rows, gone -> rows.filterNot { it.id in gone } }
-            .map { rows ->
+            .combine(attendance.observe()) { rows, choices ->
                 val (busy, untitled) = labels()
                 rows
-                    .map { with(mapper) { it.toItem(zone, busy, untitled) } }
+                    .map { with(mapper) { it.toItem(zone, busy, untitled) }.attended(choices) }
                     .filter { it.start.date <= to && it.end.date >= from }
             }
 

@@ -1007,3 +1007,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Cambia testo e colore (o etichetta): gli eventi si aggiornano.
 - [ ] Spegni l'opzione: gli eventi vengono rimossi, le attività restano.
 - [ ] L'evento non compare due volte nel Calendario dell'app.
+
+## 98. Partecipo / non partecipo (2026-12-10)
+
+- [ ] Un evento Google, anche con invito rifiutato, risulta «partecipo».
+- [ ] Metti «non partecipo»: appare sbiadito, il Planner usa quell'ora e non propone lo spostamento.
+- [ ] Su Google l'evento non cambia; sull'altro dispositivo la scelta arriva con la sincronizzazione.
