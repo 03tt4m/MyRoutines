@@ -847,5 +847,6 @@
     <string name="tasks_search_placeholder">Search by title, #tag, project or notes</string>
     <string name="editor_add_more">Add more: priority, place, project, tags…</string>
     <string name="editor_less">Fewer details</string>
+    <string name="task_ends_late">Ends after the deadline</string>
 </resources>
 

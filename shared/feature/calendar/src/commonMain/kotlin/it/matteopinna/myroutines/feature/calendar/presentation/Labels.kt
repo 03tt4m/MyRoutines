@@ -2,10 +2,13 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import it.matteopinna.myroutines.designsystem.component.LATE_MARK
+import it.matteopinna.myroutines.designsystem.component.LocalLateTasks
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.Frequency
+import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.layer_activity
@@ -163,7 +166,11 @@ internal fun Frequency.label(): StringResource =
 
 /** The title, or what the item is when it has none (a kept-free time nobody named). */
 @Composable
-internal fun CalendarItem.displayTitle(): String = title.ifBlank { stringResource(typeLabel()) }
+internal fun CalendarItem.displayTitle(): String {
+    val shown = title.ifBlank { stringResource(typeLabel()) }
+    val task = (ref as? ItemRef.Task)?.id ?: taskId
+    return if (task != null && !done && task in LocalLateTasks.current) "$LATE_MARK $shown" else shown
+}
 
 internal fun CalendarItem.typeLabel(): StringResource =
     when (type) {

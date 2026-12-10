@@ -966,3 +966,4 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Occupa tutto il tempo prima della scadenza con un evento: il Planner avvisa "Finisce dopo la scadenza" e segna l'attività.
 - [ ] Fissa a mano giorno e ora oltre la scadenza rigida: l'avviso compare.
 - [ ] Un'attività con scadenza flessibile si comporta come prima.
+- [ ] La stessa attività in ritardo mostra l'avviso in Oggi e in Attività e il ⚠ nel Calendario; completandola sparisce.

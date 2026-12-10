@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
 import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
+import it.matteopinna.myroutines.core.work.LateTaskSource
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.feature.calendar.data.CalendarRuleContextProvider
 import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
@@ -30,6 +31,7 @@ import it.matteopinna.myroutines.feature.calendar.presentation.EventEditorViewMo
 import it.matteopinna.myroutines.feature.calendar.presentation.GoogleEventEditorViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.NewProjectViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.planner.DeadlineWatch
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanViewModel
@@ -74,6 +76,7 @@ val calendarModule =
         viewModelOf(::CalendarViewModel)
         viewModelOf(::NewProjectViewModel)
         viewModelOf(::PlannerViewModel)
+        single<LateTaskSource> { DeadlineWatch(get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModelOf(::DayReviewViewModel)
         viewModelOf(::WeekPlanViewModel)
         viewModelOf(::TodayEventsViewModel)

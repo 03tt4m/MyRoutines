@@ -6,6 +6,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.app.lock.LocalDeviceAuthenticator
@@ -27,8 +28,11 @@ import it.matteopinna.myroutines.app.windows.LocalWindowsIntegration
 import it.matteopinna.myroutines.app.windows.WindowsIntegration
 import it.matteopinna.myroutines.core.i18n.LanguageSwitcher
 import it.matteopinna.myroutines.core.lock.DeviceAuthenticator
+import it.matteopinna.myroutines.core.work.LateTaskSource
+import it.matteopinna.myroutines.designsystem.component.LocalLateTasks
 import it.matteopinna.myroutines.designsystem.theme.MyRoutinesTheme
 import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Root composable shared by Android and Windows. Koin must already be started by the platform. */
@@ -67,6 +71,7 @@ fun App(
             LocalLanguageSwitcher provides language,
             LocalSystemPermissions provides systemPermissions,
             LocalDevicePermissions provides devicePermissions,
+            LocalLateTasks provides lateTasks(),
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 // The start page depends on stored settings, so the shell waits for them (a few milliseconds).
@@ -80,4 +85,11 @@ fun App(
             }
         }
     }
+}
+
+@Composable
+private fun lateTasks(): Set<String> {
+    val source = koinInject<LateTaskSource>()
+    val late by remember(source) { source.observe() }.collectAsStateWithLifecycle(emptySet())
+    return late
 }
