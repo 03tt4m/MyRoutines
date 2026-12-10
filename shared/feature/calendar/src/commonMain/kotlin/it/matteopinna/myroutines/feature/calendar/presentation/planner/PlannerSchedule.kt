@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_placed
+import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_done
 import it.matteopinna.myroutines.feature.calendar.resources.planner_unplaced
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +44,31 @@ internal class PlannerSchedule(
                 .filterNot { it.scored.candidate.forGoal }
                 .map { it.scored.candidate.id to it.startMinute }
         place(chosen, current.day)
+    }
+
+    /** Accepts the better time proposed for a placed task. */
+    fun move(taskId: String, minute: Int) {
+        val day = state.value?.day ?: return
+        place(listOf(taskId to minute), day)
+    }
+
+    /** Moves the late tasks that have a day in the proposal; the others stay where they are. */
+    fun applyReplanning() {
+        val moves =
+            state.value
+                ?.replanning
+                .orEmpty()
+                .mapNotNull { move -> move.day?.let { move.candidate.id to it } }
+                .toMap()
+        if (moves.isEmpty()) return
+        scope.launch {
+            val outcome = source.reschedule(moves)
+            if (outcome is Outcome.Success) {
+                queue.send(UserMessage(Res.string.planner_replan_done))
+            } else {
+                queue.reportFailure(outcome)
+            }
+        }
     }
 
     /** Takes a task out of the schedule: it leaves the calendar too. */

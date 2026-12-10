@@ -437,4 +437,10 @@
     <string name="planner_late">Termina después del plazo: %1$s</string>
     <string name="planner_late_item">%1$s (plazo %2$s)</string>
     <string name="planner_late_row">Termina después del plazo</string>
+    <string name="planner_refresh">Actualizar planificación</string>
+    <string name="planner_refreshed">Planificación actualizada</string>
+    <string name="planner_move_accept">Mover</string>
+    <string name="planner_move_deadline">Mover «%1$s» de las %2$s a las %3$s: termina antes del plazo.</string>
+    <string name="planner_move_place">Mover «%1$s» de las %2$s a las %3$s: ya estás allí por un compromiso.</string>
+    <string name="planner_move_room">Mover «%1$s» de las %2$s a las %3$s: así entra también «%4$s».</string>
 </resources>

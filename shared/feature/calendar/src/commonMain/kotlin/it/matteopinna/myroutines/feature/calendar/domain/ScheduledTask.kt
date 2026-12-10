@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
+import it.matteopinna.myroutines.feature.calendar.domain.planner.PlaceSpot
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
@@ -13,6 +14,8 @@ data class ScheduledTask(
     val minute: Int?,
     val length: Int,
     val deadline: HardDeadline? = null,
+    /** Where it can be done from, its own place first. */
+    val spots: List<PlaceSpot> = emptyList(),
 ) {
     /** The user's own day or time already ends after the hard deadline. */
     val endsAfterDeadline: Boolean

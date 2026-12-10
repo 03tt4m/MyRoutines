@@ -973,3 +973,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Luogo salvato con indirizzo, attività in quel luogo, impegno Google con quell'indirizzo: il Planner la propone subito prima dell'impegno.
 - [ ] Riempi il tempo prima: la propone subito dopo.
 - [ ] Attività in un luogo a pochi minuti (tragitto noto in Luoghi): è proposta accanto all'impegno lasciando il tempo del tragitto.
+
+## 94. Ricalcolo e suggerimenti del Planner (2026-12-10)
+
+- [ ] Cambia energia, luogo di partenza o un impegno: proposte e spostamenti si aggiornano subito.
+- [ ] Premi «Aggiorna pianificazione»: messaggio di conferma e piano ricalcolato da adesso.
+- [ ] Posiziona un'attività dopo la sua scadenza rigida: compare il suggerimento; «Sposta» la porta prima.
+- [ ] Posiziona un'attività lontano dall'impegno nello stesso luogo: viene suggerito di farla accanto.
+- [ ] Nessuna attività posizionata si sposta senza il tuo tocco.
