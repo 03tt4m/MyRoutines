@@ -31,6 +31,12 @@ object CopySettings {
     const val ROUTINES = "google_calendar.copy_routines"
     const val RULES = "google_calendar.copy_rules"
 
+    /** Calendar of the trips; empty = the same as the rest. */
+    const val TRAVEL_CALENDAR = "google_calendar.travel_calendar"
+
+    /** Google colorId of the trips; empty = the calendar's colour. */
+    const val TRAVEL_COLOR = "google_calendar.travel_color"
+
     /** See [CategoryCalendars]. */
     const val CATEGORY_CALENDARS = "google_calendar.category_map"
 
@@ -46,7 +52,8 @@ object CopySettings {
 
     const val DEFAULT_TIMEOUT_HOURS = 24
     val keys =
-        setOf(CALENDAR, BLOCKS, ROUTINES, RULES, CATEGORY_CALENDARS, ITEM_CALENDARS, ORDER, TIMEOUT_HOURS, CLEANUP)
+        setOf(CALENDAR, BLOCKS, ROUTINES, RULES, CATEGORY_CALENDARS, ITEM_CALENDARS, ORDER, TIMEOUT_HOURS, CLEANUP) +
+            setOf(TRAVEL_CALENDAR, TRAVEL_COLOR)
 }
 
 /** What one copy pass did. */

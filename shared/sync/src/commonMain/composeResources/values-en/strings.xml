@@ -95,7 +95,7 @@
     <string name="copy_title">Copy to Google</string>
     <string name="copy_hint">MyRoutines events also show in the chosen Google calendar. You can adjust blocks, scheduled routines and rules for categories and projects. The copy goes one way only: if you change it on Google, at the next pass it goes back to how it was. The choice applies to all your devices.</string>
     <string name="copy_off">Don't copy</string>
-    <string name="copy_blocks">Also copy blocks and trips</string>
+    <string name="copy_blocks">Also copy blocks</string>
     <string name="copy_routines">Copy scheduled routines, with preferred time and estimated duration</string>
     <string name="copy_rule_rules">Rules for categories and projects</string>
     <string name="copy_rule_dialog_title">Copy rules</string>
@@ -202,4 +202,8 @@
     <string name="sync_problem_reset">The cloud data was deleted from another device, so this one was disconnected. Its data is still here: if you sign in again it goes back to the cloud. To start over here too, use Settings, Privacy.</string>
     <string name="copy_category_calendars">Calendar per category</string>
     <string name="copy_category_calendar_default">Default</string>
+    <string name="copy_travel_calendar">Calendar for trips</string>
+    <string name="copy_travel_same">Same as the copy</string>
+    <string name="copy_travel_color">Colour of trips</string>
+    <string name="copy_travel_color_calendar">Calendar colour</string>
 </resources>

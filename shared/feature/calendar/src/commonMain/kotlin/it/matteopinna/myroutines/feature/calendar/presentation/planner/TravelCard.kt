@@ -53,64 +53,28 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-private const val HOME = "casa"
-
 private fun clock(minute: Int) = minute.toTime().toString()
 
 /** Wake-up time, where the day starts and the trips to insert, asked before writing them. */
 @Composable
-internal fun TravelCard(current: PlannerUiState, onSituation: (DaySituation) -> Unit) {
+internal fun TravelCard(current: PlannerUiState, travel: TravelProposals, onSituation: (DaySituation) -> Unit) {
     if (!current.canPlan) return
-    val repository = koinInject<PlaceRepository>()
-    val book = koinInject<TravelBook>()
-    val places by remember { repository.observeAllPlaces() }.collectAsStateWithLifecycle(emptyList())
     val situation = current.situation
-    val start =
-        places.firstOrNull { it.id == situation.startPlaceId }
-            ?: places.firstOrNull { it.title.equals(HOME, ignoreCase = true) }
-    // A proposed task at a place counts too: the trip is made before it.
-    val timed = current.timeline.filter { !it.allDay && it.start.date == current.day }
-    val arrivals = timed.filter { it.type == ItemType.TRAVEL }.mapTo(mutableSetOf()) { it.end.time.minuteOfDay() }
-    val visits = timed.filter { it.type != ItemType.TRAVEL && it.location.isNotBlank() }
-    val stops =
-        visits.mapNotNull { item ->
-            places.named(item.location)?.let { TravelStop(item.start.time.minuteOfDay(), it.id) }
-        }
-    val unknown = visits.filter { places.named(it.location) == null }.map { it.location }.distinct()
-    var legs by remember { mutableStateOf(emptyList<TravelLeg>()) }
-    var modes by remember { mutableStateOf(emptyMap<Pair<String, String>, TravelMode?>()) }
-    var nearby by remember { mutableStateOf(emptyList<Pair<String, List<NearbyTask>>>()) }
-    var again by remember { mutableStateOf(0) }
-    val ranked = current.ranked.map { it.first.candidate }
-    LaunchedEffect(start?.id, stops, arrivals, places, again) {
-        val pairs = (listOfNotNull(start?.id) + stops.sortedBy { it.startMinute }.map { it.placeId }).zipWithNext()
-        val byId = places.associateBy { it.id }
-        val known =
-            pairs.filter { it.first != it.second }.associateWith { (from, to) ->
-                val a = byId[from]
-                val b = byId[to]
-                if (a != null && b != null) book.minutes(a, b) else null
-            }
-        val nowMinute = if (current.day == current.today) current.now.time.minuteOfDay() else 0
-        modes = modesOf(book, byId, known.keys)
-        val home = places.firstOrNull { it.title.equals(HOME, ignoreCase = true) }
-        nearby =
-            nearbyGroups(book, byId, ranked, stops.map { it.placeId }.distinct().filter { it != home?.id }, home?.id)
-        legs =
-            travelLegs(start?.id, stops, arrivals) { from, to -> known[from to to] }
-                .filter { it.arriveMinute > nowMinute }
-    }
     var open by remember { mutableStateOf(false) }
-    StartPlaceMenu(places, start?.id) { onSituation(situation.copy(startPlaceId = it)) }
-    TextButton(onClick = { open = true }) { Text(stringResource(Res.string.travel_button, legs.size)) }
-    val scope = rememberCoroutineScope()
-    val byId = places.associateBy { it.id }
+    StartPlaceMenu(travel.places, travel.start?.id) { onSituation(situation.copy(startPlaceId = it)) }
+    TextButton(onClick = { open = true }) { Text(stringResource(Res.string.travel_button, travel.legs.size)) }
     if (open) {
-        TravelDialog(current, places, start, legs, unknown, modes, nearby, onSituation, onMode = { leg, mode ->
-            val a = byId[leg.fromId]
-            val b = byId[leg.toId]
-            if (a != null && b != null) scope.launch { book.switchMode(a, b, mode).also { again++ } }
-        }) { open = false }
+        TravelDialog(
+            current,
+            travel.places,
+            travel.start,
+            travel.legs,
+            travel.unknown,
+            travel.modes,
+            travel.nearby,
+            onSituation,
+            travel.onMode,
+        ) { open = false }
     }
 }
 

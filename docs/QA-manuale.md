@@ -916,3 +916,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] «Avvia» e «Riprendi» su una routine (anche da Oggi) aprono la pagina di esecuzione senza elenco; indietro torna all'elenco.
 - [ ] «Esegui» su una checklist apre la pagina con tutte le voci; spunta, «Svuota le spunte», indietro.
 - [ ] Le stesse prove su telefono.
+
+## 86. Spostamenti proposti (2026-12-10)
+
+- [ ] Planner con due impegni in luoghi diversi: lo spostamento compare come Suggerito (elenco e griglia).
+- [ ] Toccalo e premi Approva: resta nel giorno e compare nel Calendario.
+- [ ] Con Copia su Google accesa, compare nel calendario e col colore scelti per gli spostamenti.

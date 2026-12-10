@@ -30,6 +30,8 @@ data class CopyState(
     val calendarId: String = "",
     val blocks: Boolean = false,
     val routines: Boolean = false,
+    val travelCalendarId: String = "",
+    val travelColorId: String = "",
     val categories: List<CopyRuleCategory> = emptyList(),
     val projects: List<CopyRuleProject> = emptyList(),
     val categoryRules: Map<String, Boolean> = emptyMap(),

@@ -26,6 +26,8 @@ internal fun copyState(
         calendarId = choice.calendar,
         blocks = choice.blocks,
         routines = choice.routines,
+        travelCalendarId = choice.travelCalendar,
+        travelColorId = choice.travelColor,
         categories = choice.categories,
         projects = choice.projects,
         categoryRules = choice.rules.categories,

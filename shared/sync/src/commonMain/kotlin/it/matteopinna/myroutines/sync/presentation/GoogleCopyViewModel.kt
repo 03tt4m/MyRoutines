@@ -52,8 +52,17 @@ class GoogleCopyViewModel(
             )
         }
 
+    private val choicesWithTrips =
+        combine(
+            choicesWithRules,
+            settings.observe(CopySettings.TRAVEL_CALENDAR),
+            settings.observe(CopySettings.TRAVEL_COLOR),
+        ) { choice, calendar, color ->
+            choice.copy(travelCalendar = calendar.orEmpty(), travelColor = color.orEmpty())
+        }
+
     val state: StateFlow<CopyState> =
-        combine(choicesWithRules, overview.devices(), overview.liveCopies()) { choice, devices, copies ->
+        combine(choicesWithTrips, overview.devices(), overview.liveCopies()) { choice, devices, copies ->
             copyState(choice, devices, copies, clock.now().toEpochMilliseconds(), outbox.deviceId())
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), CopyState())
 
@@ -65,6 +74,12 @@ class GoogleCopyViewModel(
         }
 
     fun setBlocks(on: Boolean) = change { settings.put(CopySettings.BLOCKS, if (on) "1" else "") }
+
+    /** Empty [googleId]: the trips go where the rest goes. */
+    fun setTravelCalendar(googleId: String) = change { settings.put(CopySettings.TRAVEL_CALENDAR, googleId) }
+
+    /** Empty [colorId]: the calendar's colour. */
+    fun setTravelColor(colorId: String) = change { settings.put(CopySettings.TRAVEL_COLOR, colorId) }
 
     fun setRoutines(on: Boolean) = change { settings.put(CopySettings.ROUTINES, if (on) "1" else "") }
 
