@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.time.shortDateLabel
+import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
@@ -81,7 +82,7 @@ internal fun ExceptionsRow(schedule: RoutineSchedule, today: LocalDate, onChange
 /** Spec §4 Frequency/streaks: tolerated misses and a weekly target. */
 @Composable
 internal fun StreakSection(rules: StreakRules, onChange: (StreakRules) -> Unit) {
-    FieldLabel(stringResource(Res.string.streak_title))
+    CardTitle(stringResource(Res.string.streak_title))
     Stepper(
         text = stringResource(Res.string.streak_grace) + ": " + rules.grace,
         value = rules.grace,

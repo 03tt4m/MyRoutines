@@ -62,7 +62,7 @@ fun StatisticsScreen(title: String, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var customizing by rememberSaveable { mutableStateOf(false) }
 
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
         Column(
             Modifier
                 .widthIn(max = CONTENT_MAX_WIDTH)

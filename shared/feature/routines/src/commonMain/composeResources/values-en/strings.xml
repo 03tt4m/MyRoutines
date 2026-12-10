@@ -241,5 +241,7 @@
     <string name="schedule_calendar_cancel">Cancel</string>
     <string name="schedule_previous_month">Previous month</string>
     <string name="schedule_next_month">Next month</string>
+    <string name="card_when">When</string>
+    <string name="edit_routine">Edit routine</string>
 </resources>
 

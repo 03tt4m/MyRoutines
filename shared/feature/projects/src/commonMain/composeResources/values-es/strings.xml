@@ -627,5 +627,8 @@
     <string name="close_project_text">En «%1$s» no queda nada por hacer.</string>
     <string name="close_project_yes">Cerrar proyecto</string>
     <string name="close_project_later">Ahora no</string>
+    <string name="project_card_organise">Organización</string>
+    <string name="project_card_dates">Fechas</string>
+    <string name="project_edit">Editar proyecto</string>
 </resources>
 

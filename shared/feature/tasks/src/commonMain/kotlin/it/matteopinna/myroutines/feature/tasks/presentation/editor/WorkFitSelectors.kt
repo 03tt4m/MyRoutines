@@ -106,6 +106,7 @@ private fun EnergySelector(energy: Energy?, onSelected: (Energy?) -> Unit) {
                 onSelected(option)
             },
             modifier = Modifier.fillMaxWidth(),
+            stretch = true,
         )
     }
 }

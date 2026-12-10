@@ -10,36 +10,28 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.feature.routines.domain.Routine
 import it.matteopinna.myroutines.feature.routines.resources.Res
+import it.matteopinna.myroutines.feature.routines.resources.editor_notes
 import it.matteopinna.myroutines.feature.routines.resources.editor_title
 import org.jetbrains.compose.resources.stringResource
 
-/** Every field of the routine form, as items of the editor column. */
+/** Left column of the editor: name, when it happens, the steps and the notes. */
 @Composable
-internal fun RoutineFormFields(
+internal fun RoutineMainFields(
     routine: Routine,
     viewModel: RoutineEditorViewModel,
-    onDuplicated: (String) -> Unit,
 ) {
-    OutlinedTextField(
-        value = routine.title,
-        onValueChange = { title -> viewModel.update { it.copy(title = title) } },
-        label = { Text(stringResource(Res.string.editor_title)) },
-        textStyle = MaterialTheme.typography.titleLarge,
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    RoutineScheduleCard(routine, viewModel.today, viewModel::update)
-    val reminders by viewModel.reminders.collectAsStateWithLifecycle()
-    RoutineRemindersCard(routine, reminders, viewModel::setReminders)
-    RoutineRulesCards(routine, viewModel::update)
     val others by viewModel.others.collectAsStateWithLifecycle()
     EditorCard {
-        TriggerSection(
-            trigger = routine.trigger,
-            others = others,
-            onChange = { trigger -> viewModel.update { it.copy(trigger = trigger) } },
+        OutlinedTextField(
+            value = routine.title,
+            onValueChange = { title -> viewModel.update { it.copy(title = title) } },
+            label = { Text(stringResource(Res.string.editor_title)) },
+            textStyle = MaterialTheme.typography.titleLarge,
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
+    RoutineScheduleCard(routine, viewModel.today, viewModel::update)
     RoutineStepsList(
         routine = routine,
         others = others,
@@ -48,5 +40,41 @@ internal fun RoutineFormFields(
         onRemove = viewModel::removeStep,
         onAdd = viewModel::addStep,
     )
-    RoutineEditorFooter(routine, others, viewModel, onDuplicated)
+    OutlinedTextField(
+        value = routine.notes,
+        onValueChange = { notes -> viewModel.update { it.copy(notes = notes) } },
+        label = { Text(stringResource(Res.string.editor_notes)) },
+        minLines = 2,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** Right column: variants, reminders and the rules. */
+@Composable
+internal fun RoutineSideFields(
+    routine: Routine,
+    viewModel: RoutineEditorViewModel,
+    onDuplicated: (String) -> Unit,
+) {
+    val reminders by viewModel.reminders.collectAsStateWithLifecycle()
+    val others by viewModel.others.collectAsStateWithLifecycle()
+    RoutineVariantsCard(routine, viewModel::update)
+    RoutineRemindersCard(routine, reminders, viewModel::setReminders)
+    RoutineRulesCards(routine, viewModel::update)
+    EditorCard {
+        TriggerSection(
+            trigger = routine.trigger,
+            others = others,
+            onChange = { trigger -> viewModel.update { it.copy(trigger = trigger) } },
+            asCard = true,
+        )
+    }
+    if (!viewModel.isNew) {
+        RoutineLinkCard(
+            routine = routine,
+            source = others.firstOrNull { it.id == routine.link?.sourceId },
+            onUpdate = viewModel::update,
+            onCreateCopy = { viewModel.createLinkedCopy(onDuplicated) },
+        )
+    }
 }

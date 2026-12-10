@@ -65,40 +65,35 @@ internal fun ProjectEditor(
     val project = (if (mode.editing) draft else stored) ?: return
     val spacing = AppTheme.spacing
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.pageHorizontal, vertical = spacing.pageTop)
-            .widthIn(max = 760.dp),
-        verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
-    ) {
-        ProjectEditorBar(
-            isNew = viewModel.isNew,
-            onClose = mode.leave,
-            onDelete = { confirmDelete = true },
-            onEdit =
-                {
+    if (mode.editing) {
+        ProjectEditPage(project, viewModel, links, onOpenTask, mode.leave) {
+            viewModel.save {
+                mode.done()
+                onSaved(it)
+            }
+        }
+    } else {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.pageHorizontal, vertical = spacing.pageTop)
+                .widthIn(max = 760.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
+        ) {
+            ProjectEditorBar(
+                onClose = mode.leave,
+                onDelete = { confirmDelete = true },
+                onEdit = {
                     viewModel.startEdit()
                     mode.edit()
-                }.takeIf { !mode.editing },
-            onSave =
-                {
-                    viewModel.save {
-                        mode.done()
-                        onSaved(it)
-                    }
-                }.takeIf { mode.editing },
-            onSaveTemplate = { savingTemplate = true },
-            onDuplicate = { duplicating = true },
-        )
-        if (mode.editing) {
-            ProjectFormFields(project, viewModel)
-            if (!viewModel.isNew) ProjectEditSections(project, viewModel, links, onOpenTask)
-        } else {
+                },
+                onSaveTemplate = { savingTemplate = true },
+                onDuplicate = { duplicating = true },
+            )
             ProjectPageBody(project, section, { section = it }, viewModel, links, onOpenProject, onOpenTask)
+            Spacer(Modifier.height(48.dp))
         }
-        Spacer(Modifier.height(48.dp))
     }
 
     if (!mode.editing && !viewModel.isNew) CloseProjectDialog(viewModel)

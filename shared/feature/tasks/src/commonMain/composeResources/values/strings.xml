@@ -845,8 +845,11 @@
     <string name="editor_quick_none">Non pianificata</string>
     <string name="editor_quick_duration">Durata rapida</string>
     <string name="tasks_search_placeholder">Cerca per titolo, #tag, progetto o note</string>
-    <string name="editor_add_more">Aggiungi altro: priorità, luogo, progetto, etichette…</string>
+    <string name="editor_add_more">Aggiungi altro: contesto, energia, altre date…</string>
     <string name="editor_less">Meno dettagli</string>
     <string name="task_ends_late">Finisce dopo la scadenza</string>
+    <string name="editor_card_when">Quando e durata</string>
+    <string name="editor_card_organise">Organizzazione</string>
+    <string name="editor_edit_title">Modifica attività</string>
 </resources>
 

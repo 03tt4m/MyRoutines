@@ -87,6 +87,8 @@ Quando cambi lo stato di un'attività in Annullata, In pausa o Archiviata compar
 
 Toccando un'attività, un evento, una routine, un progetto o un obiettivo vedi i suoi dettagli. Per cambiarli tocca **Modifica**, poi **Salva**. **Annulla**, la freccia in alto e il tasto Indietro (Esc sul PC) chiudono il modulo: se hai cambiato qualcosa, l'app chiede prima di buttare le modifiche. Un elemento nuovo si apre già nel modulo.
 
+Come sono fatti i moduli. Attività, routine, progetti e obiettivi hanno in alto la freccia, il titolo, **Annulla** e **Salva**; sotto, i campi sono raccolti in riquadri con un titolo. Con una finestra larga i riquadri stanno su due colonne, sul telefono uno sotto l'altro. Quando le scelte sono poche stanno tutte in una barra, quando sono tante si aprono da un menu.
+
 Alcune cose si fanno direttamente dalla pagina dei dettagli e si salvano subito: lo stato, la checklist, le sotto-attività, la ripetizione, i prerequisiti, i promemoria delle attività, il completamento e, per i progetti, tutto ciò che sta nelle sezioni (attività, tappe, documenti).
 
 Creare dal selettore. Nel modulo di un'attività, i menu Progetto, Categoria e Luogo hanno in fondo la voce per crearne uno nuovo; scrivendo un tag che non esiste compare **Aggiungi**. Anche il menu Progetto di un evento ha **Nuovo progetto**. L'elemento nuovo viene salvato subito, anche se poi annulli il modulo.
@@ -250,7 +252,7 @@ Campi personalizzati: sotto i filtri compaiono i campi che hanno almeno un valor
 
 Aggiungere: scrivi nel campo in alto (Cosa devi fare?) e conferma.
 
-Aprire i dettagli: tocca l'attività. Su Windows (finestra larga) e sui tablet i dettagli compaiono a destra dell'elenco, in sola visualizzazione; «Modifica» apre il modulo in una pagina a schermo intero. Sul telefono il dettaglio è una pagina, e l'elenco torna con la freccia indietro. «Nuova attività», in alto, apre un modulo di creazione: all'inizio chiede solo titolo, quando e quanto dura, e note; «Aggiungi altro» apre priorità, luogo, progetto, etichette e il resto (Annulla scarta l'attività appena creata). Il campo «Cosa devi fare?» resta per aggiungere al volo. L'editor ha questi campi:
+Aprire i dettagli: tocca l'attività. Su Windows (finestra larga) e sui tablet i dettagli compaiono a destra dell'elenco, in sola visualizzazione; «Modifica» apre il modulo in una pagina a schermo intero. Sul telefono il dettaglio è una pagina, e l'elenco torna con la freccia indietro. «Nuova attività», in alto, apre un modulo di creazione: mostra subito titolo e note, il riquadro «Quando e durata» e il riquadro «Organizzazione» (progetto, categoria, etichette, priorità, luogo); «Aggiungi altro» apre contesto, energia, altre date, stato e il resto (Annulla scarta l'attività appena creata). Il campo «Cosa devi fare?» resta per aggiungere al volo. L'editor ha questi campi:
 
 | Campo | Note |
 |---|---|

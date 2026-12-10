@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.due_original
+import it.matteopinna.myroutines.feature.tasks.resources.editor_card_when
 import it.matteopinna.myroutines.feature.tasks.resources.editor_due
 import it.matteopinna.myroutines.feature.tasks.resources.editor_due_time
 import it.matteopinna.myroutines.feature.tasks.resources.editor_hard_deadline
@@ -28,9 +29,8 @@ internal fun SchedulingCard(
     current: TaskDetails,
     update: (TaskDetails) -> Unit,
 ) {
-    EditorCard {
+    EditorCard(stringResource(Res.string.editor_card_when)) {
         QuickWhenChips(current, viewModel.today, update)
-        QuickDurationChips(current, update)
         DateRow(
             label = stringResource(Res.string.editor_due),
             date = current.dueDate,
@@ -75,6 +75,7 @@ internal fun SchedulingCard(
             }
         }
         SizeSelector(current, update)
+        QuickDurationChips(current, update)
         val suggested by viewModel.suggestedEstimateMinutes.collectAsStateWithLifecycle()
         EstimateBlock(viewModel.taskId, current, suggested, onChange = { details, _ -> update(details) })
         TimeLeftBlock(task, current, update)

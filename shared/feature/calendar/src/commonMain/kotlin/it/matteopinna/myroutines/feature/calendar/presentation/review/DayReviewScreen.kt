@@ -64,7 +64,7 @@ fun DayReviewScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
 
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
         Column(
             Modifier
                 .widthIn(max = LayoutWidths.contentMax)

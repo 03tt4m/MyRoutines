@@ -303,5 +303,7 @@
     <string name="log_entry_prefix">Goal %1$s</string>
     <string name="link_tag_label">New tag</string>
     <string name="link_tag_add">Create and link</string>
+    <string name="goals_edit">Edit goal</string>
+    <string name="editor_details">Dates and color</string>
 </resources>
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,14 +19,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.inbox.InboxDraft
+import it.matteopinna.myroutines.designsystem.component.Button
+import it.matteopinna.myroutines.designsystem.component.CancelButton
+import it.matteopinna.myroutines.designsystem.component.EditorScaffold
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.editorMode
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.resources.Res
+import it.matteopinna.myroutines.feature.routines.resources.close
 import it.matteopinna.myroutines.feature.routines.resources.delete
 import it.matteopinna.myroutines.feature.routines.resources.duplicate
+import it.matteopinna.myroutines.feature.routines.resources.edit_routine
+import it.matteopinna.myroutines.feature.routines.resources.new_routine
 import it.matteopinna.myroutines.feature.routines.resources.save
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -58,29 +66,37 @@ internal fun RoutineEditor(
         }
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.pageHorizontal, vertical = spacing.pageTop)
-            .widthIn(max = 760.dp),
-        verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
-    ) {
-        RoutineEditorHeader(
-            isNew = viewModel.isNew,
-            onClose = mode.leave,
-            onHistory = { onHistory(routineId) },
-            onDuplicate = { viewModel.duplicate(onDuplicated) },
-            onDelete = { confirmDelete = true },
-            onEdit = mode.edit.takeIf { !mode.editing },
-            onSave = { save(null) }.takeIf { mode.editing },
+    if (mode.editing) {
+        EditorScaffold(
+            title = stringResource(if (viewModel.isNew) Res.string.new_routine else Res.string.edit_routine),
+            backLabel = stringResource(Res.string.close),
+            onBack = mode.leave,
+            actions = {
+                CancelButton(mode.leave)
+                Button(onClick = { save(null) }) { Text(stringResource(Res.string.save)) }
+            },
+            primary = { RoutineMainFields(routine, viewModel) },
+            secondary = { RoutineSideFields(routine, viewModel, onDuplicated) },
         )
-        if (!mode.editing) {
+    } else {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.pageHorizontal, vertical = spacing.pageTop)
+                .widthIn(max = 760.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
+        ) {
+            RoutineEditorHeader(
+                onClose = mode.leave,
+                onHistory = { onHistory(routineId) },
+                onDuplicate = { viewModel.duplicate(onDuplicated) },
+                onDelete = { confirmDelete = true },
+                onEdit = mode.edit,
+            )
             RoutinePage(routine)
-        } else {
-            RoutineFormFields(routine, viewModel, onDuplicated)
+            Spacer(Modifier.height(48.dp))
         }
-        Spacer(Modifier.height(48.dp))
     }
 
     if (firstDays.isNotEmpty()) {

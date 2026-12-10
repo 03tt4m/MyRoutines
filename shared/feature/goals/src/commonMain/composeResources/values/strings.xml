@@ -303,5 +303,7 @@
     <string name="log_entry_prefix">Obiettivo %1$s</string>
     <string name="link_tag_label">Nuovo tag</string>
     <string name="link_tag_add">Crea e collega</string>
+    <string name="goals_edit">Modifica obiettivo</string>
+    <string name="editor_details">Date e colore</string>
 </resources>
 

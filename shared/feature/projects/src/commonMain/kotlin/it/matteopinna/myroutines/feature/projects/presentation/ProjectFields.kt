@@ -1,33 +1,27 @@
 package it.matteopinna.myroutines.feature.projects.presentation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.shortDateLabel
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.component.TextButton
-import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.projects.resources.Res
 import it.matteopinna.myroutines.feature.projects.resources.editor_category
 import it.matteopinna.myroutines.feature.projects.resources.editor_no_category
-import it.matteopinna.myroutines.feature.projects.resources.editor_notes
 import it.matteopinna.myroutines.feature.projects.resources.milestone_next
 import it.matteopinna.myroutines.feature.projects.resources.milestone_next_due
+import it.matteopinna.myroutines.feature.projects.resources.project_card_dates
+import it.matteopinna.myroutines.feature.projects.resources.project_card_organise
 import it.matteopinna.myroutines.feature.projects.resources.project_due
 import it.matteopinna.myroutines.feature.projects.resources.project_no_parent
-import it.matteopinna.myroutines.feature.projects.resources.project_objective
 import it.matteopinna.myroutines.feature.projects.resources.project_parent
 import it.matteopinna.myroutines.feature.projects.resources.project_start
 import it.matteopinna.myroutines.feature.tasks.domain.Label
@@ -44,23 +38,11 @@ import it.matteopinna.myroutines.feature.tasks.presentation.editor.TagsEditor
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ProjectFields(project: Project, categories: List<Label>, viewModel: ProjectEditorViewModel) {
-    OutlinedTextField(
-        value = project.objective,
-        onValueChange = { objective -> viewModel.update { it.copy(objective = objective) } },
-        label = { Text(stringResource(Res.string.project_objective)) },
-        modifier = Modifier.fillMaxWidth(),
-    )
-    EditorCard {
+    EditorCard(stringResource(Res.string.project_card_organise)) {
+        ProjectStatePills(project.state, viewModel::setState)
         PrioritySelector(project.priority) { priority -> viewModel.update { it.copy(priority = priority) } }
-        DateRow(stringResource(Res.string.project_start), project.startDate, viewModel.today) { date ->
-            viewModel.update { it.copy(startDate = date) }
-        }
-        DateRow(stringResource(Res.string.project_due), project.dueDate, viewModel.today) { date ->
-            viewModel.update { it.copy(dueDate = date) }
-        }
         LinkPicker(
             label = stringResource(Res.string.editor_category),
             items = categories,
@@ -90,30 +72,29 @@ internal fun ProjectFields(project: Project, categories: List<Label>, viewModel:
             onAdd = viewModel::addTag,
         )
     }
-    OutlinedTextField(
-        value = project.notes,
-        onValueChange = { notes -> viewModel.update { it.copy(notes = notes) } },
-        label = { Text(stringResource(Res.string.editor_notes)) },
-        minLines = 3,
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-/** Where the project stands, changed with one tap on its page. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun ProjectStateChips(current: ProjectState, onState: (ProjectState) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        // Completed follows from the tasks, so it is not offered.
-        ProjectState.entries.filter { it != ProjectState.COMPLETED }.forEach { state ->
-            FilterChip(
-                shape = MaterialTheme.shapes.small,
-                selected = current == state,
-                onClick = { onState(state) },
-                label = { Text(stringResource(state.label())) },
-            )
+    EditorCard(stringResource(Res.string.project_card_dates)) {
+        DateRow(stringResource(Res.string.project_start), project.startDate, viewModel.today) { date ->
+            viewModel.update { it.copy(startDate = date) }
+        }
+        DateRow(stringResource(Res.string.project_due), project.dueDate, viewModel.today) { date ->
+            viewModel.update { it.copy(dueDate = date) }
         }
     }
+}
+
+/** Where the project stands, changed with one tap. */
+@Composable
+internal fun ProjectStatePills(current: ProjectState, onState: (ProjectState) -> Unit) {
+    // Completed follows from the tasks, so it is not offered.
+    val states = ProjectState.entries.filter { it != ProjectState.COMPLETED }
+    val labels = states.map { stringResource(it.label()) }
+    SegmentedPills(
+        options = labels,
+        selected = states.indexOf(current),
+        onSelected = { onState(states[it]) },
+        modifier = Modifier.fillMaxWidth(),
+        stretch = true,
+    )
 }
 
 /** The milestone to reach next; tapping it opens the milestones. */

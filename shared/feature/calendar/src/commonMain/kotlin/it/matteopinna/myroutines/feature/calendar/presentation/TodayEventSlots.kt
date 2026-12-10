@@ -96,7 +96,7 @@ private fun EventSlotContent(item: CalendarItem, onClick: () -> Unit) {
             Text(
                 detail.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

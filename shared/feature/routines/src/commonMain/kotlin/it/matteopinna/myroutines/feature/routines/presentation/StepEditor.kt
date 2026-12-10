@@ -54,7 +54,7 @@ internal fun StepEditor(
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(if (step.isPhase) colors.secondaryContainer else colors.surfaceContainerLow)
+            .background(if (step.isPhase) colors.secondaryContainer else colors.surfaceContainer)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
     ) {

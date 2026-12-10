@@ -22,17 +22,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.database.ChecklistProgress
 import it.matteopinna.myroutines.database.StandaloneChecklist
-import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
-import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete_text
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete_title
-import it.matteopinna.myroutines.feature.tasks.resources.checklist_new
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_pick
-import it.matteopinna.myroutines.feature.tasks.resources.checklist_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -84,15 +80,13 @@ fun StandaloneChecklistScreen(
         val writing = effective == Pane.EDIT || effective == Pane.CREATE
         val spacing = AppTheme.spacing
         Column(Modifier.fillMaxSize().padding(horizontal = spacing.pageHorizontal)) {
-            PageHeader(stringResource(Res.string.checklist_title)) {
-                Button(onClick = { show(Pane.CREATE) }) { Text(stringResource(Res.string.checklist_new)) }
-            }
             if (effective != Pane.NONE) {
                 BackHandler { show(if (effective == Pane.EDIT) Pane.DETAIL else Pane.NONE) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.sectionGap)) {
                 if (effective == Pane.NONE || (wide && !writing)) {
                     Column(Modifier.widthIn(max = if (wide) LayoutWidths.listMax else LayoutWidths.contentMax)) {
+                        ChecklistHeader { show(Pane.CREATE) }
                         ChecklistList(lists, progress, selectedId.takeIf { wide }) {
                             selectedId = it
                             show(Pane.DETAIL)

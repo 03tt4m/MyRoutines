@@ -17,13 +17,11 @@ import it.matteopinna.myroutines.feature.routines.resources.delete
 import it.matteopinna.myroutines.feature.routines.resources.variant_add
 import it.matteopinna.myroutines.feature.routines.resources.variant_name
 import it.matteopinna.myroutines.feature.routines.resources.variant_new
-import it.matteopinna.myroutines.feature.routines.resources.variants_title
 import org.jetbrains.compose.resources.stringResource
 
 /** Spec §4 Variants: versions of the routine besides the three common ones. */
 @Composable
 internal fun VariantsSection(routine: Routine, onUpdate: ((Routine) -> Routine) -> Unit) {
-    FieldLabel(stringResource(Res.string.variants_title))
     routine.variants.filter { it.isCustom }.forEach { variant ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
