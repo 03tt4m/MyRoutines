@@ -50,5 +50,8 @@ internal class OpenRoutePlaces(
             number = text("housenumber"),
             postcode = text("postalcode"),
             town = text("localadmin").ifBlank { text("locality") },
+            // In the Italian data "region" is the province.
+            province = text("region_a").ifBlank { text("region") },
+            country = text("country"),
         )
 }

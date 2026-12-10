@@ -103,10 +103,10 @@ internal class GoogleMapsService(
     private fun JsonObject.hit(): PlaceHit {
         val parts = list("addressComponents").mapNotNull { it as? JsonObject }
 
-        fun part(type: String): String =
+        fun part(type: String, field: String = "longText"): String =
             parts
                 .firstOrNull { part -> part.list("types").any { (it as? JsonPrimitive)?.content == type } }
-                ?.text("longText")
+                ?.text(field)
                 .orEmpty()
         return PlaceHit(
             name = child("displayName")?.text("text").orEmpty(),
@@ -115,6 +115,8 @@ internal class GoogleMapsService(
             postcode = part("postal_code"),
             // In Italy level 3 is the comune; "locality" may be a frazione.
             town = part("administrative_area_level_3").ifBlank { part("locality") },
+            province = part("administrative_area_level_2", "shortText"),
+            country = part("country"),
         )
     }
 }

@@ -118,11 +118,13 @@ private fun HitRow(hit: PlaceHit, onClick: () -> Unit) {
                 onClick = onClick,
             ).padding(vertical = AppTheme.spacing.item),
     ) {
-        Text(hit.name.ifBlank { hit.address }, style = MaterialTheme.typography.bodyLarge)
+        Text(hit.name.ifBlank { hit.toAddress().joined() }, style = MaterialTheme.typography.bodyLarge)
         Text(
-            hit.address,
+            hit.toAddress().joined(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
+
+internal fun PlaceHit.toAddress() = PostalAddress(street, number, postcode, town, province, country)

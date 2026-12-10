@@ -18,8 +18,11 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import it.matteopinna.myroutines.feature.tasks.resources.places_add
+import it.matteopinna.myroutines.feature.tasks.resources.places_country
 import it.matteopinna.myroutines.feature.tasks.resources.places_name
 import it.matteopinna.myroutines.feature.tasks.resources.places_number
+import it.matteopinna.myroutines.feature.tasks.resources.places_postcode
+import it.matteopinna.myroutines.feature.tasks.resources.places_province
 import it.matteopinna.myroutines.feature.tasks.resources.places_save
 import it.matteopinna.myroutines.feature.tasks.resources.places_street
 import it.matteopinna.myroutines.feature.tasks.resources.places_town
@@ -27,8 +30,9 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val ONE_LINE_FROM = 520.dp
-private val NUMBER_WIDTH = 88.dp
-private const val STREET = 1.2f
+private val SHORT_WIDTH = 104.dp
+private val POSTCODE_WIDTH = 112.dp
+private const val TOWN = 1.4f
 
 @Composable
 internal fun PlaceForm(
@@ -45,7 +49,7 @@ internal fun PlaceForm(
             // A business gives its name to a new place; a plain address does not.
             val business = hit.street.isBlank() || !hit.name.startsWith(hit.street)
             if (title.isBlank() && business) onTitle(hit.name)
-            onAddress(PostalAddress(hit.street, hit.number, hit.townWithPostcode))
+            onAddress(hit.toAddress())
         }
         PlaceBox(Res.string.places_name, title, Modifier.fillMaxWidth(), onTitle)
         AddressBoxes(address, onAddress)
@@ -61,30 +65,47 @@ internal fun PlaceForm(
     }
 }
 
-/** Street, number and town on one line when there is room, one under the other on a phone. */
+/** Two lines when there is room; on a phone town and country take a line of their own. */
 @Composable
 private fun AddressBoxes(address: PostalAddress, onAddress: (PostalAddress) -> Unit) {
-    val street: @Composable (Modifier) -> Unit = { modifier ->
-        PlaceBox(Res.string.places_street, address.street, modifier) { onAddress(address.copy(street = it)) }
-    }
-    val number: @Composable (Modifier) -> Unit = { modifier ->
-        PlaceBox(Res.string.places_number, address.number, modifier) { onAddress(address.copy(number = it)) }
+    @Composable
+    fun box(label: StringResource, value: String, modifier: Modifier, change: (String) -> PostalAddress) =
+        PlaceBox(label, value, modifier) { onAddress(change(it)) }
+
+    val postcode: @Composable (Modifier) -> Unit = { modifier ->
+        box(Res.string.places_postcode, address.postcode, modifier) { address.copy(postcode = it) }
     }
     val town: @Composable (Modifier) -> Unit = { modifier ->
-        PlaceBox(Res.string.places_town, address.town, modifier) { onAddress(address.copy(town = it)) }
+        box(Res.string.places_town, address.town, modifier) { address.copy(town = it) }
     }
+    val province: @Composable (Modifier) -> Unit = { modifier ->
+        box(Res.string.places_province, address.province, modifier) { address.copy(province = it) }
+    }
+    val country: @Composable (Modifier) -> Unit = { modifier ->
+        box(Res.string.places_country, address.country, modifier) { address.copy(country = it) }
+    }
+    val gap = Arrangement.spacedBy(AppTheme.spacing.item)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if (maxWidth >= ONE_LINE_FROM) {
-            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                street(Modifier.weight(STREET))
-                number(Modifier.width(NUMBER_WIDTH))
-                town(Modifier.weight(1f))
+        val wide = maxWidth >= ONE_LINE_FROM
+        Column(verticalArrangement = gap) {
+            Row(horizontalArrangement = gap) {
+                box(Res.string.places_street, address.street, Modifier.weight(1f)) { address.copy(street = it) }
+                box(Res.string.places_number, address.number, Modifier.width(SHORT_WIDTH)) { address.copy(number = it) }
             }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                street(Modifier.fillMaxWidth())
-                number(Modifier.fillMaxWidth())
+            if (wide) {
+                Row(horizontalArrangement = gap) {
+                    postcode(Modifier.width(POSTCODE_WIDTH))
+                    town(Modifier.weight(TOWN))
+                    province(Modifier.width(SHORT_WIDTH))
+                    country(Modifier.weight(1f))
+                }
+            } else {
+                Row(horizontalArrangement = gap) {
+                    postcode(Modifier.weight(1f))
+                    province(Modifier.weight(1f))
+                }
                 town(Modifier.fillMaxWidth())
+                country(Modifier.fillMaxWidth())
             }
         }
     }

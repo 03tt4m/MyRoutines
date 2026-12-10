@@ -1087,3 +1087,4 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Senza la chiave Google: la ricerca risponde con OpenStreetMap.
 - [ ] Telefono: campo di ricerca e risultati si leggono senza tagli.
 - [ ] Dopo qualche giorno: in Google Cloud la spesa è zero e le quote sono quelle impostate.
+- [ ] CAP, provincia e paese: un luogo salvato prima si apre nelle caselle giuste, e dopo il salvataggio resta uguale.

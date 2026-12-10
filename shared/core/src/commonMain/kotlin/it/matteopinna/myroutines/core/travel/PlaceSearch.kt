@@ -7,12 +7,9 @@ data class PlaceHit(
     val number: String,
     val postcode: String,
     val town: String,
-) {
-    val townWithPostcode: String get() = listOf(postcode, town).filter { it.isNotBlank() }.joinToString(" ")
-
-    val address: String
-        get() = listOf(street, number, townWithPostcode).filter { it.isNotBlank() }.joinToString(", ")
-}
+    val province: String = "",
+    val country: String = "",
+)
 
 /** Who answered: each one asks to be named next to its results. */
 enum class PlaceSource { GOOGLE, OPENSTREETMAP }

@@ -41,16 +41,16 @@ class MapServicesTest {
                             """{"places":[{"displayName":{"text":"Calliope"},"addressComponents":[
                             {"longText":"24","types":["street_number"]},{"longText":"Via Roma","types":["route"]},
                             {"longText":"Jesi","types":["administrative_area_level_3"]},
-                            {"longText":"60035","types":["postal_code"]}]}]}""",
+                            {"longText":"60035","types":["postal_code"]},
+                            {"shortText":"AN","longText":"Ancona","types":["administrative_area_level_2"]}]}]}""",
                         )
                     } else {
                         respond("""{"routes":[{"duration":"601s"}]}""")
                     }
                 }
             val maps = MapServices(HttpClient(engine), NoStore, config)
-            val hit = PlaceHit("Calliope", "Via Roma", "24", "60035", "Jesi")
+            val hit = PlaceHit("Calliope", "Via Roma", "24", "60035", "Jesi", "AN")
             assertEquals(PlaceSearchResult.Found(listOf(hit), PlaceSource.GOOGLE), maps.find("calliope"))
-            assertEquals("Via Roma, 24, 60035 Jesi", hit.address)
             assertEquals(TravelResult.Found(11, "a", "b"), maps.between("a", "b", TravelMode.CAR))
         }
 

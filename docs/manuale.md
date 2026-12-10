@@ -563,7 +563,7 @@ Percorso: Pianificazione > Luoghi. Su Android si apre da Menu.
 
 Un luogo è un posto tuo, con un nome e un indirizzo facoltativo, per esempio la sede di un corso. È una cosa diversa da Dove si fa e da Dove sei, che usano un elenco fisso di posti e contano nel Planner.
 
-- Per aggiungere un luogo scrivi Nome del luogo e, se vuoi, l'indirizzo nelle caselle Via o piazza, Civico e Comune (con CAP), poi tocca Aggiungi luogo.
+- Per aggiungere un luogo scrivi Nome del luogo e, se vuoi, l'indirizzo nelle caselle Via o piazza, Civico, CAP, Comune, Prov. e Paese, poi tocca Aggiungi luogo.
 - La matita accanto a un luogo lo carica nel modulo: cambialo e tocca Salva.
 - Il cestino lo elimina, dopo una conferma: le attività che lo usano restano senza quel luogo e gli spostamenti che lo toccano vengono eliminati.
 - Spostamenti: scegli Da, A e la durata in minuti, poi Aggiungi spostamento. Servono almeno due luoghi diversi. Il cestino elimina uno spostamento. I tempi si calcolano da soli dagli indirizzi (serve la chiave, vedi sotto) e si rifanno se cambi un indirizzo; gli spostamenti già nel calendario non cambiano.
