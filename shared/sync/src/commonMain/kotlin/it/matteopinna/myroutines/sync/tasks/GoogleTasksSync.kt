@@ -24,6 +24,7 @@ internal class GoogleTasksSync(
         val started = clock.now().toEpochMilliseconds()
         store.replaceLists(api.lists())
         if (!settings.isActive()) return TasksReport(0, 0, 0, active = false)
+        store.enableNewLists()
         val enabled =
             store
                 .bindings()

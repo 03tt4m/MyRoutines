@@ -14,6 +14,7 @@ class GoogleTasksImportTest : GoogleTasksFixture() {
     fun unknownTasksWaitToBeAccepted() =
         runTest {
             ready()
+            settings.setConfirmImports(true)
             database.labelQueries.insertCategory("c1", "Casa", 0, 0, clock.millis, clock.millis)
             use("inbox", category = "c1", isDefault = true)
             val id = google.add("inbox", "comprare il pane", extra = mapOf("due" to "2026-12-11T00:00:00.000Z"))
@@ -39,6 +40,7 @@ class GoogleTasksImportTest : GoogleTasksFixture() {
     fun aDismissedTaskStaysAwayAlsoAfterAChange() =
         runTest {
             ready()
+            settings.setConfirmImports(true)
             val id = google.add("inbox", "no")
             pass()
 
@@ -55,7 +57,6 @@ class GoogleTasksImportTest : GoogleTasksFixture() {
     fun withoutConfirmationSubtasksArriveUnderTheirParent() =
         runTest {
             ready()
-            settings.setConfirmImports(false)
             google.add("inbox", "figlia", id = "child", extra = mapOf("parent" to "root"))
             google.add("inbox", "madre", id = "root")
             google.pageSize = 1
@@ -91,6 +92,7 @@ class GoogleTasksImportTest : GoogleTasksFixture() {
     fun aSubtaskElsewhereIsNotTakenForTheSameTask() =
         runTest {
             ready()
+            settings.setConfirmImports(true)
             task("parent", estimate = 30)
             task("a", title = "uguale", parent = "parent")
             val id = google.add("inbox", "uguale")
@@ -100,6 +102,37 @@ class GoogleTasksImportTest : GoogleTasksFixture() {
 
             assertEquals(listOf(id), waiting().map { it.id })
             assertTrue(!google.isDeleted(id))
+        }
+
+    @Test
+    fun everyListIsUsedAndItsTasksEnterAtOnceWithTheirDay() =
+        runTest {
+            settings.claim()
+            google.add("inbox", "comprare il pane", extra = mapOf("due" to "2026-12-11T00:00:00.000Z"))
+            google.add("work", "chiamare Anna")
+
+            pass()
+
+            val tasks = allTasks().associateBy { it.title }
+            assertEquals(setOf("comprare il pane", "chiamare Anna"), tasks.keys)
+            assertEquals("2026-12-11", tasks.getValue("comprare il pane").due_date)
+            assertTrue(tasks.values.all { it.size == "NORMAL" })
+            assertTrue(waiting().isEmpty())
+        }
+
+    @Test
+    fun aListSwitchedOffStaysOffAndANewOneIsUsed() =
+        runTest {
+            ready()
+            store.saveBinding(ListBinding("work", false, null, null, false))
+            google.add("work", "ignorata")
+            pass()
+
+            google.lists["home"] = "Casa"
+            google.add("home", "annaffiare")
+            pass()
+
+            assertEquals(listOf("annaffiare"), allTasks().map { it.title })
         }
 
     @Test

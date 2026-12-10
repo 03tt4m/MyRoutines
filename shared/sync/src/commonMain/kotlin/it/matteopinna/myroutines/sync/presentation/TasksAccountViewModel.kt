@@ -47,7 +47,7 @@ class TasksAccountViewModel(
     val targets: StateFlow<BindingTargets> = overview.targets().shown(BindingTargets())
     val waiting: StateFlow<List<WaitingTask>> = overview.waiting().shown(emptyList())
     val clashes: StateFlow<List<TaskClash>> = overview.clashes().shown(emptyList())
-    val confirmImports: StateFlow<Boolean> = settings.confirmImports.shown(true)
+    val confirmImports: StateFlow<Boolean> = settings.confirmImports.shown(false)
 
     val device: StateFlow<TasksDevice> =
         settings.deviceChanges

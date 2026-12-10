@@ -156,7 +156,7 @@
     <string name="settings_tasks">Google Tasks</string>
     <string name="settings_group_tasks">Liste di Google e attività senza durata</string>
     <string name="settings_tasks_keywords">google tasks liste importa attività senza durata</string>
-    <string name="tasks_hint">Collega Google Tasks: le attività senza durata delle liste che scegli vanno su Google con titolo, note e scadenza, e i task di Google entrano nell'app.</string>
+    <string name="tasks_hint">Collega Google Tasks: i task di tutte le tue liste entrano nell'app e le attività senza durata vanno su Google con titolo, note e scadenza.</string>
     <string name="tasks_connect">Collega Google Tasks</string>
     <string name="tasks_connected">Google Tasks collegato</string>
     <string name="tasks_connect_failed">Non sono riuscito a collegare Google Tasks: %1$s</string>
@@ -171,7 +171,7 @@
     <string name="tasks_report">Ultimo passaggio: %1$d verso Google, %2$d da Google</string>
     <string name="tasks_lists">Liste</string>
     <string name="tasks_lists_empty">Nessuna lista per ora: arrivano al primo aggiornamento.</string>
-    <string name="tasks_lists_hint">Un'attività nuova va nella lista del suo progetto, poi della sua categoria, poi in quella predefinita. Senza nessuna delle tre resta solo nell'app.</string>
+    <string name="tasks_lists_hint">Le liste nuove si accendono da sole. Un'attività nuova va nella lista del suo progetto, poi della sua categoria, poi in quella predefinita. Senza progetto, categoria e predefinita va in «Le mie attività», se accesa.</string>
     <string name="tasks_default_list">Predefinita</string>
     <string name="tasks_bind_none">Nessun legame</string>
     <string name="tasks_bind_project">Progetto: %1$s</string>
