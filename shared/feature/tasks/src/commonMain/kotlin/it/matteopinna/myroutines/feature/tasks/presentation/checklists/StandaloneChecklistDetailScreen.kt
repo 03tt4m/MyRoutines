@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.checklist_edit
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_item_delete_text
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_item_delete_title
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_progress
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_run
 import org.jetbrains.compose.resources.stringResource
 
 /** A checklist open for use: its items to tick, reorder and extend; "Modifica" opens the form for its details. */
@@ -36,6 +38,7 @@ internal fun StandaloneChecklistDetailScreen(
     checklist: StandaloneChecklist,
     progress: ChecklistProgress?,
     onEdit: () -> Unit,
+    onRun: () -> Unit,
     onBack: () -> Unit,
     showBack: Boolean,
 ) {
@@ -62,7 +65,10 @@ internal fun StandaloneChecklistDetailScreen(
                     color = colors.onSurfaceVariant,
                 )
             }
-            OutlinedButton(onClick = onEdit) { Text(stringResource(Res.string.checklist_edit)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+                Button(onClick = onRun) { Text(stringResource(Res.string.checklist_run)) }
+                OutlinedButton(onClick = onEdit) { Text(stringResource(Res.string.checklist_edit)) }
+            }
         }
         if (checklist.notes.isNotBlank()) {
             Text(checklist.notes, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)

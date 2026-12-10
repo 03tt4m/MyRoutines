@@ -30,7 +30,6 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete_text
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_delete_title
-import it.matteopinna.myroutines.feature.tasks.resources.checklist_empty
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_new
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_pick
 import it.matteopinna.myroutines.feature.tasks.resources.checklist_title
@@ -38,7 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /** What the right-hand pane (or the whole page on a phone) shows. */
-private enum class Pane { NONE, DETAIL, EDIT, CREATE }
+private enum class Pane { NONE, DETAIL, EDIT, CREATE, RUN }
 
 /**
  * The checklists: the list with each one's progress, the open checklist beside it (a wide window) or in its
@@ -72,7 +71,12 @@ fun StandaloneChecklistScreen(
     }
     // A checklist that is gone (deleted, or not loaded yet) closes its pane.
     val selected = lists.firstOrNull { it.id == selectedId }
-    val effective = if (selected == null && pane != Pane.CREATE) Pane.NONE else pane
+    val effective = shownPane(pane, selected != null)
+
+    if (effective == Pane.RUN) {
+        ChecklistRun(viewModel, checkNotNull(selected), progress[selected.id]) { show(Pane.DETAIL) }
+        return
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = LayoutWidths.isWide(maxWidth)
@@ -130,6 +134,9 @@ fun StandaloneChecklistScreen(
     }
 }
 
+/** Without its checklist only the form for a new one can stay open. */
+private fun shownPane(pane: Pane, found: Boolean): Pane = if (!found && pane != Pane.CREATE) Pane.NONE else pane
+
 @Composable
 private fun ChecklistPane(
     pane: Pane,
@@ -169,6 +176,7 @@ private fun ChecklistPane(
                 checklist = selected,
                 progress = progress,
                 onEdit = { show(Pane.EDIT) },
+                onRun = { show(Pane.RUN) },
                 onBack = { show(Pane.NONE) },
                 showBack = showBack,
             )
@@ -177,19 +185,5 @@ private fun ChecklistPane(
         else -> {
             EmptyState(stringResource(Res.string.checklist_pick))
         }
-    }
-}
-
-@Composable
-private fun ChecklistList(
-    lists: List<StandaloneChecklist>,
-    progress: Map<String, ChecklistProgress>,
-    selectedId: String?,
-    onOpen: (String) -> Unit,
-) {
-    if (lists.isEmpty()) {
-        EmptyState(stringResource(Res.string.checklist_empty))
-    } else {
-        ChecklistCards(lists, progress, selectedId, onOpen)
     }
 }

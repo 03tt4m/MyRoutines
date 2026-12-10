@@ -20,7 +20,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.database.ChecklistProgress
 import it.matteopinna.myroutines.database.StandaloneChecklist
+import it.matteopinna.myroutines.designsystem.component.EmptyState
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.tasks.resources.Res
+import it.matteopinna.myroutines.feature.tasks.resources.checklist_empty
 import org.jetbrains.compose.resources.stringResource
 
 /** One card per checklist: name, its context and how many items are ticked ("2/4"). */
@@ -62,5 +65,19 @@ internal fun ChecklistCards(
                 )
             }
         }
+    }
+}
+
+@Composable
+internal fun ChecklistList(
+    lists: List<StandaloneChecklist>,
+    progress: Map<String, ChecklistProgress>,
+    selectedId: String?,
+    onOpen: (String) -> Unit,
+) {
+    if (lists.isEmpty()) {
+        EmptyState(stringResource(Res.string.checklist_empty))
+    } else {
+        ChecklistCards(lists, progress, selectedId, onOpen)
     }
 }

@@ -494,7 +494,7 @@ Creare e modificare (Nuova routine):
 - Copie collegate: in fondo all'editor di una routine salvata, Crea una copia collegata ne fa una che segue i suoi passi, con nome, orario, programmazione e regole proprie. Nella copia scegli Chiedi prima (quando i passi di origine cambiano compare La routine di origine è cambiata, con Aggiorna i passi o Tieni com'è) oppure Aggiorna da sola; le scelte valgono quando salvi. I passi aggiunti nella copia restano, quelli tolti non ritornano, quelli ereditati e modificati tornano come nella routine di origine. Scollega la rende indipendente; se elimini la routine di origine la copia resta com'è. Lo storico non cambia.
 
 Eseguire:
-- Avvia (con la scelta della variante), oppure Riprendi se è già in corso. In Oggi trovi le routine del giorno.
+- Avvia (con la scelta della variante), oppure Riprendi se è già in corso: si apre una pagina dedicata all'esecuzione, e indietro torna all'elenco. In Oggi trovi le routine del giorno.
 - Modalità Guidata (un passo alla volta) o Lista (tutti i passi insieme).
 - Per ogni passo: Fatto o Salta (si può saltare qualunque passo). Se sfori la stima l'app ti dice di prenderti il tempo che serve.
 - Durante l'esecuzione non si aggiungono, spostano o tolgono passi: la routine si cambia dal suo editor. Sotto il nome puoi cambiare variante anche a metà: i passi già fatti o saltati restano, gli altri seguono la nuova variante.
@@ -533,6 +533,7 @@ Le checklist di questa sezione stanno per conto loro: non sono attività, non ha
 
 - L'elenco mostra ogni checklist con il contesto e l'avanzamento ("2/4"). Per crearne una tocca Nuova checklist: nel modulo scegli nome, Contesto (Studio, Lavoro, Viaggi, Casa, Generale), Note e Ripristina spunte, poi aggiungi le prime voci e tocca Salva checklist.
 - Toccando una checklist si aprono le sue voci. Scrivi in Aggiungi voce e conferma; la casella segna la voce come fatta o la riapre. Modifica apre il modulo per cambiare nome, contesto, note e ripristino.
+- Esegui apre una pagina dedicata con tutte le voci da spuntare, l'avanzamento e Svuota le spunte; lì le voci non si cambiano.
 - Ripristina spunte: Solo manuale (le spunte restano finché non le togli), Ogni giorno o Ogni settimana (dal lunedì): aprendo l'app in un nuovo giorno o settimana le voci tornano da fare.
 - Il resto vale anche per la checklist di un'attività (sezione "Voci, livelli e sezioni" qui sotto).
 - Eliminare una voce o l'intera checklist da questa sezione chiede conferma.
