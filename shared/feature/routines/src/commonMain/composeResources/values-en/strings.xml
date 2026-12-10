@@ -132,8 +132,8 @@
     <string name="schedule_from">Starting %1$s</string>
     <string name="schedule_from_pick">Change date</string>
     <string name="schedule_exceptions">Exceptions</string>
-    <string name="schedule_exceptions_hint">Days the routine isn't scheduled, for example a vacation.</string>
-    <string name="schedule_add_exception">Add a day</string>
+    <string name="schedule_exceptions_hint">Red days: the routine is not planned, for example a holiday.</string>
+    <string name="schedule_add_exception">Choose on the calendar</string>
     <string name="schedule_remove_exception">Remove %1$s from exceptions</string>
     <string name="schedule_every_n_weeks_text">%1$s, every %2$d weeks</string>
     <string name="error_interval">The repeat interval is out of range.</string>
@@ -237,5 +237,9 @@
     <string name="first_day_text">Past days stay as they were. Pick the first day of the new frequency.</string>
     <string name="today_now">Now</string>
     <string name="today_now_step">Step %1$d of %2$d</string>
+    <string name="schedule_calendar_done">Done</string>
+    <string name="schedule_calendar_cancel">Cancel</string>
+    <string name="schedule_previous_month">Previous month</string>
+    <string name="schedule_next_month">Next month</string>
 </resources>
 

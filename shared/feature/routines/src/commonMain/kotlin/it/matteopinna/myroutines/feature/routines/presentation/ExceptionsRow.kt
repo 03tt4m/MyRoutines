@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.time.shortDateLabel
-import it.matteopinna.myroutines.designsystem.component.DatePickDialog
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.Requirement
@@ -54,11 +53,12 @@ internal fun ExceptionsRow(schedule: RoutineSchedule, today: LocalDate, onChange
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        schedule.excluded.sorted().forEach { date ->
-            val label = shortDateLabel(date, today)
+        excludedPeriods(schedule.excluded).forEach { period ->
+            val first = shortDateLabel(period.first(), today)
+            val label = if (period.size == 1) first else "$first – ${shortDateLabel(period.last(), today)}"
             InputChip(
                 selected = false,
-                onClick = { onChange(schedule.copy(excluded = schedule.excluded - date)) },
+                onClick = { onChange(schedule.copy(excluded = schedule.excluded - period.toSet())) },
                 label = { Text(label) },
                 trailingIcon = {
                     Icon(
@@ -71,9 +71,9 @@ internal fun ExceptionsRow(schedule: RoutineSchedule, today: LocalDate, onChange
         TextButton(onClick = { picking = true }) { Text(stringResource(Res.string.schedule_add_exception)) }
     }
     if (picking) {
-        DatePickDialog(today, onDismiss = { picking = false }) {
+        ExcludedDaysDialog(schedule.excluded, today, onDismiss = { picking = false }) {
             picking = false
-            onChange(schedule.copy(excluded = schedule.excluded + it))
+            onChange(schedule.copy(excluded = it))
         }
     }
 }

@@ -983,3 +983,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Nessuna attività posizionata si sposta senza il tuo tocco.
 - [ ] Livello Automatico, piano applicato: una modifica nel Planner aggiorna i blocchi nel Calendario; un blocco spostato a mano resta.
 - [ ] Livelli Manuale, Assistito e Semiautomatico: dopo una modifica il Calendario resta com'era finché non premi Applica.
+
+## 95. Giorni esclusi dalle routine (2026-12-10)
+
+- [ ] Editor di una routine, «Scegli sul calendario»: i giorni toccati diventano rossi, ritoccati tornano normali.
+- [ ] Cambia mese, escludi un periodo a cavallo di due mesi, premi «Fatto» e salva: compare come un periodo e la routine non è in Oggi in quei giorni.
+- [ ] «Annulla» non cambia nulla; toccare il periodo nell'editor lo toglie.
