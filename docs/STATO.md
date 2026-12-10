@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 20:24 (Europe/Rome), Claude: tragitti solo quando servono (#329) e modifica rapida del Calendario nella barra laterale, in attesa di merge.
+Aggiornato: 2026-12-11 00:09 (Europe/Rome), Claude: release 0.12.0-alpha.3 (tragitti solo quando servono, modifica rapida del Calendario).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,9 +13,9 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #325 (Luoghi con Google Maps).
+- **`main`:** PR fino alla #330 (modifica rapida del Calendario).
 - **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
-- **Ultima pre-release:** `0.12.0-alpha.2` (`v0.12.0-alpha.2`, 2026-12-10). Vedi [release.md](release.md).
+- **Ultima pre-release:** `0.12.0-alpha.3` (`v0.12.0-alpha.3`, 2026-12-11). Vedi [release.md](release.md).
 - **Fase:** redesign concluso; prove manuali di Matteo, poi "Dettaglia giorno" in Settimana.
 
 ## In corso
@@ -27,7 +27,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
-- Prima di aggiornare alla 0.12.0-alpha.2, un backup (database 62). Provare QA §108 e §109.
+- Prima di aggiornare alla 0.12.0-alpha.3, un backup (database 62). Provare QA §108-§111.
 - Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).

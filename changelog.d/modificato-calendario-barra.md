@@ -1,2 +1,0 @@
-- Nel Calendario, su una finestra larga, inserimento e modifica rapida stanno in una barra a destra della griglia, con la durata in ore e minuti.
-- Con il mouse eventi e attività si spostano trascinandoli subito, senza tenere premuto, e sul bordo inferiore il puntatore mostra che si possono allungare.
