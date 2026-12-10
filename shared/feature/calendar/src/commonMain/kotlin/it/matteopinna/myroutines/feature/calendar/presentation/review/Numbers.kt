@@ -24,7 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.ReviewState
@@ -82,38 +81,39 @@ internal fun SavedStatus(saved: PlanReview) {
 @Composable
 internal fun Numbers(state: DayReviewUiState) {
     val summary = state.summary
-    SectionHeader(stringResource(Res.string.review_numbers))
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-    ) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ReviewSection(stringResource(Res.string.review_numbers)) {
+        Column(
+            Modifier.padding(vertical = AppTheme.spacing.item),
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
         ) {
-            if (summary.planned.isNotEmpty()) {
-                Stat(stringResource(Res.string.review_plan_done, summary.plannedDone, summary.planned.size))
-            }
-            Stat(stringResource(Res.string.review_tracked, durationText(summary.trackedMinutes)))
-            if (summary.focusMinutes >
-                0
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
             ) {
-                Stat(stringResource(Res.string.review_focus, durationText(summary.focusMinutes)))
+                if (summary.planned.isNotEmpty()) {
+                    Stat(stringResource(Res.string.review_plan_done, summary.plannedDone, summary.planned.size))
+                }
+                Stat(stringResource(Res.string.review_tracked, durationText(summary.trackedMinutes)))
+                if (summary.focusMinutes >
+                    0
+                ) {
+                    Stat(stringResource(Res.string.review_focus, durationText(summary.focusMinutes)))
+                }
+                if (summary.interruptions >
+                    0
+                ) {
+                    Stat(stringResource(Res.string.review_interruptions, summary.interruptions))
+                }
+                if (summary.routinesExpected > 0) {
+                    Stat(stringResource(Res.string.review_routines, summary.routinesDone, summary.routinesExpected))
+                }
             }
-            if (summary.interruptions > 0) Stat(stringResource(Res.string.review_interruptions, summary.interruptions))
-            if (summary.routinesExpected > 0) {
-                Stat(stringResource(Res.string.review_routines, summary.routinesDone, summary.routinesExpected))
+            summary.realismPercent?.let {
+                Text(stringResource(Res.string.review_realism, it), style = MaterialTheme.typography.bodyMedium)
             }
-        }
-        summary.realismPercent?.let {
-            Text(stringResource(Res.string.review_realism, it), style = MaterialTheme.typography.bodyMedium)
-        }
-        summary.estimatePercent?.let {
-            Text(stringResource(Res.string.review_estimates, it), style = MaterialTheme.typography.bodyMedium)
+            summary.estimatePercent?.let {
+                Text(stringResource(Res.string.review_estimates, it), style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

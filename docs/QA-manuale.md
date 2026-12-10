@@ -1059,3 +1059,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Trascina il bordo di un'attività con orario, poi Annulla.
 - [ ] Un evento che si ripete o con invitati apre la pagina come prima.
 - [ ] Telefono: il riquadro sta nello schermo anche con la tastiera aperta.
+
+## 104. Leggibilità di Settimana e Revisione (2026-12-10)
+
+- [ ] Settimana: Distribuisci le attività accanto al titolo; il riquadro della proposta compare con Metti nei giorni e Scarta.
+- [ ] Settimana su telefono: la barra Giorni / Senza giorno cambia elenco.
+- [ ] Revisione di un giorno pieno: sezioni in riquadri, azioni a destra del titolo, voto da 1 a 5.

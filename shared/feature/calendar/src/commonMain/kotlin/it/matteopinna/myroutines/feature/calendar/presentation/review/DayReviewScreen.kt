@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,7 +65,7 @@ fun DayReviewScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
 
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier
                 .widthIn(max = LayoutWidths.contentMax)
@@ -93,6 +94,7 @@ fun DayReviewScreen(
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.End,
                         modifier = Modifier.weight(1f).padding(start = 8.dp),
                     )
                 }
@@ -124,58 +126,7 @@ private fun LazyListScope.reviewContent(
     } else {
         item(key = "numbers") { Numbers(state) }
     }
-    if (summary.missed.isNotEmpty()) {
-        item(key = "missed-header") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionHeader(stringResource(Res.string.review_section_missed), Modifier.weight(1f))
-                TextButton(onClick = { viewModel.moveToTomorrow(summary.missed) }) {
-                    Text(stringResource(Res.string.review_move_all))
-                }
-            }
-        }
-        items(summary.missed, key = { "missed-${it.id}" }) { task ->
-            TaskRow(task, onOpen = { onOpenTask(task.id) }) {
-                TextButton(onClick = { viewModel.moveToTomorrow(listOf(task)) }) {
-                    Text(stringResource(Res.string.review_move_tomorrow))
-                }
-                if (task.plannedDate != null) {
-                    TextButton(onClick = { viewModel.unplan(task) }) { Text(stringResource(Res.string.review_unplan)) }
-                }
-            }
-        }
-    }
-    if (summary.planned.isNotEmpty()) {
-        item(key = "planned-header") { SectionHeader(stringResource(Res.string.review_section_planned)) }
-        items(summary.planned, key = { "planned-${it.id}" }) { task -> TaskRow(task, onOpen = { onOpenTask(task.id) }) }
-    }
-    if (summary.unplannedDone.isNotEmpty()) {
-        item(key = "unplanned-header") { SectionHeader(stringResource(Res.string.review_section_unplanned_done)) }
-        items(
-            summary.unplannedDone,
-            key = { "unplanned-${it.id}" },
-        ) { task -> TaskRow(task, onOpen = { onOpenTask(task.id) }) }
-    }
-    if (summary.spontaneous.isNotEmpty()) {
-        item(key = "spontaneous-header") { SectionHeader(stringResource(Res.string.review_section_spontaneous)) }
-        items(summary.spontaneous.size, key = { "spontaneous-$it" }) { index ->
-            val entry = summary.spontaneous[index]
-            Line(entry.title, durationText(entry.minutes))
-        }
-    }
-    if (summary.estimates.isNotEmpty()) {
-        item(key = "estimates-header") { SectionHeader(stringResource(Res.string.review_section_estimates)) }
-        items(summary.estimates.size, key = { "estimate-$it" }) { index ->
-            val check = summary.estimates[index]
-            Line(
-                check.title,
-                stringResource(
-                    Res.string.review_estimate_row,
-                    durationText(check.estimateMinutes),
-                    durationText(check.actualMinutes),
-                ),
-            )
-        }
-    }
+    reviewLists(summary, viewModel, onOpenTask)
     item(key = "tomorrow") { Tomorrow(onOpenPlanner) }
     item(key = "feeling-${state.day}") { Feeling(state.saved, onClose = viewModel::close, onSkip = viewModel::skip) }
 }

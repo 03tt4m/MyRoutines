@@ -205,7 +205,7 @@ Serve a distribuire le attività sui giorni della settimana.
 
 - Schede: Giorni e Da pianificare (le attività aperte senza un giorno).
 - Per ogni giorno vedi gli impegni, le attività e il tempo disponibile. Se manca tempo compare Mancano ...
-- Distribuisci le attività non mette niente prima del suo giorno di inizio, lascia per ultime le attività opportunistiche e produce una proposta nei giorni con più spazio. La rivedi e scegli Metti nei giorni oppure Scarta la proposta.
+- **Distribuisci le attività**, in alto a destra, non mette niente prima del suo giorno di inizio, lascia per ultime le attività opportunistiche e produce una proposta nei giorni con più spazio. La rivedi e scegli Metti nei giorni oppure Scarta la proposta.
 - Per una singola attività: Sposta, Scegli il giorno, Togli dalla settimana.
 - Non ci stanno questa settimana elenca ciò che non entra.
 - Obiettivi e note della settimana è un campo libero. Settimana pianificata chiude la pianificazione; puoi sempre cambiare i giorni dopo.
