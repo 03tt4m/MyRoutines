@@ -89,6 +89,7 @@
     <string name="batch_reopened">Tasks reopened: %1$d</string>
     <string name="batch_deleted">Tasks deleted: %1$d</string>
     <string name="batch_updated">Tasks changed: %1$d</string>
+    <string name="section_to_review">To sort out</string>
     <string name="section_overdue">Overdue</string>
     <string name="section_today">Today</string>
     <string name="section_asap">As soon as possible</string>

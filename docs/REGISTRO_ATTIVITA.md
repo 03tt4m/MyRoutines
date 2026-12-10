@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 11:00 (Europe/Rome), Claude:** Google Tasks (richiesta di Matteo): gruppo «Da sistemare» per le attività importate (`60.sqm`, database 61, payload attività 15) e spostamento nella lista del progetto (`TasksListMove`). Controlli completi verdi; prove manuali §89 da fare. Follow-up: etichette personalizzate di Calendar, calendario principale come predefinito.
 - **2026-12-10 10:36 (Europe/Rome), Claude:** Google Tasks (richiesta di Matteo): liste accese da sole (`GoogleTaskStore.enableNewLists`), «Chiedi conferma» spento di partenza; testi, manuale, ADR 0016, QA §88. L'ora dei task non è importabile (limite dell'API). Test `GoogleTasksImportTest`; controlli nella PR, prove manuali §88 da fare. Follow-up: calendario principale come predefinito, tabella colori per calendario.
 - **2026-12-10 09:55 (Europe/Rome), Claude:** preparata la release 0.11.0-alpha.1 (versione in `gradle.properties`, frammenti di `changelog.d/` uniti in `CHANGELOG.md`, STATO, QA-manuale §87). Controlli automatici nella PR; prove manuali §79-§87 da fare.
 - **2026-12-10 09:27 (Europe/Rome), Claude:** spostamenti proposti nella giornata del Planner con approvazione; impostazioni calendario e colore Google degli spostamenti (risposta 10 di Matteo).

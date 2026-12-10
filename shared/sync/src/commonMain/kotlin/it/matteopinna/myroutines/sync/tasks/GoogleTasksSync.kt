@@ -16,6 +16,7 @@ internal class GoogleTasksSync(
     private val links: TaskLinkSync,
     private val imports: TasksImport,
     private val upload: TasksUpload,
+    private val moves: TasksListMove,
     private val clock: Clock,
 ) {
     private val queries get() = database.googleTasksQueries
@@ -34,15 +35,18 @@ internal class GoogleTasksSync(
         val lists = queries.selectLists().executeAsList().filter { it.id in enabled }
         val changes = lists.associate { list -> list.id to api.tasks(list.id, list.updated_min).associateBy { it.id } }
         val tally = TasksTally()
+        // Taken before a move gives a task a new id: what was linked is not new in this pass.
+        val linked = store.links().map { it.google_id }.toSet()
         // Parents first: a subtask follows what happened to its parent.
         store
             .links()
             .filter { it.list_id in changes }
             .sortedBy { isSubtask(it.id) }
             .forEach { links.run(it, changes.getValue(it.list_id)[it.google_id], tally) }
+        moves.run(changes.keys, tally)
         changes.forEach { (listId, tasks) ->
             tasks.values
-                .filter { store.linkByGoogleId(it.id) == null }
+                .filter { it.id !in linked && store.linkByGoogleId(it.id) == null }
                 .sortedBy { it.parentId != null }
                 .forEach { imports.receive(listId, it, tally) }
         }

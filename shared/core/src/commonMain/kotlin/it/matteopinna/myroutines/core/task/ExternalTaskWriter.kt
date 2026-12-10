@@ -22,6 +22,8 @@ data class ImportedTask(
     val originEvent: String? = null,
     /** What the commitment looked like at conversion, so a later change made on Google can be told apart. */
     val originCopy: OriginCopy? = null,
+    /** The user still has to look at it: it stays in "Da sistemare" until edited. */
+    val needsReview: Boolean = false,
 )
 
 /** The link kept for a converted commitment: its calendar, a fingerprint of its content and whether guests agreed. */

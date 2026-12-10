@@ -89,6 +89,7 @@
     <string name="batch_reopened">Tareas reabiertas: %1$d</string>
     <string name="batch_deleted">Tareas eliminadas: %1$d</string>
     <string name="batch_updated">Tareas modificadas: %1$d</string>
+    <string name="section_to_review">Por revisar</string>
     <string name="section_overdue">Atrasadas</string>
     <string name="section_today">Hoy</string>
     <string name="section_asap">Cuanto antes</string>

@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.http.HttpMethod
 import io.ktor.http.encodeURLParameter
 import io.ktor.http.encodeURLPathPart
+import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -11,6 +12,7 @@ import kotlinx.serialization.json.jsonObject
 
 private const val BASE = "https://tasks.googleapis.com/tasks/v1"
 private const val PAGE = 100
+private const val HTTP_BAD_REQUEST = 400
 
 /** The few calls of the Tasks API the app needs (ADR 0016). */
 internal class GoogleTasksApi(
@@ -43,6 +45,20 @@ internal class GoogleTasksApi(
     /** False when the task is not there any more. */
     suspend fun patch(listId: String, taskId: String, fields: TaskSnapshot): Boolean =
         calls.callIfPresent(HttpMethod.Patch, taskUrl(listId, taskId), taskBody(fields).toString()) != null
+
+    /** Moves a task to another list and says its id there; null when Google does not move it. */
+    suspend fun move(listId: String, taskId: String, destination: String): String? {
+        val url = "${taskUrl(listId, taskId)}/move?destinationTasklist=${destination.encodeURLParameter()}"
+        val answer =
+            try {
+                calls.callIfPresent(HttpMethod.Post, url)
+            } catch (error: CloudException.Server) {
+                // A repeating task of Google stays in its list: not a reason to stop the pass.
+                if (error.status != HTTP_BAD_REQUEST) throw error
+                null
+            }
+        return (answer as? JsonObject)?.text("id")
+    }
 
     /** A task already gone counts as deleted. */
     suspend fun delete(listId: String, taskId: String) {

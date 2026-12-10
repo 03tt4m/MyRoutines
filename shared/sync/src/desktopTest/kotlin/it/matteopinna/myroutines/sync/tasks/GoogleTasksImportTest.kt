@@ -116,7 +116,7 @@ class GoogleTasksImportTest : GoogleTasksFixture() {
             val tasks = allTasks().associateBy { it.title }
             assertEquals(setOf("comprare il pane", "chiamare Anna"), tasks.keys)
             assertEquals("2026-12-11", tasks.getValue("comprare il pane").due_date)
-            assertTrue(tasks.values.all { it.size == "NORMAL" })
+            assertTrue(tasks.values.all { it.size == "NORMAL" && it.needs_review == 1L })
             assertTrue(waiting().isEmpty())
         }
 

@@ -11,6 +11,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.section_completed
 import it.matteopinna.myroutines.feature.tasks.resources.section_no_date
 import it.matteopinna.myroutines.feature.tasks.resources.section_on_hold
 import it.matteopinna.myroutines.feature.tasks.resources.section_overdue
+import it.matteopinna.myroutines.feature.tasks.resources.section_to_review
 import it.matteopinna.myroutines.feature.tasks.resources.section_today
 import it.matteopinna.myroutines.feature.tasks.resources.section_upcoming
 import it.matteopinna.myroutines.feature.tasks.resources.view_all
@@ -21,6 +22,7 @@ import org.jetbrains.compose.resources.StringResource
 
 internal fun TaskSection.label(): StringResource =
     when (this) {
+        TaskSection.TO_REVIEW -> Res.string.section_to_review
         TaskSection.OVERDUE -> Res.string.section_overdue
         TaskSection.TODAY -> Res.string.section_today
         TaskSection.ASAP -> Res.string.section_asap

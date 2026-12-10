@@ -156,7 +156,7 @@
     <string name="settings_tasks">Google Tasks</string>
     <string name="settings_group_tasks">Google lists and tasks without duration</string>
     <string name="settings_tasks_keywords">google tasks lists import tasks without duration</string>
-    <string name="tasks_hint">Connect Google Tasks: tasks without a duration in the lists you choose go to Google with title, notes and due date, and Google tasks come into the app.</string>
+    <string name="tasks_hint">Connect Google Tasks: the tasks of all your lists come into the app, and tasks without a duration go to Google with title, notes and due date.</string>
     <string name="tasks_connect">Connect Google Tasks</string>
     <string name="tasks_connected">Google Tasks connected</string>
     <string name="tasks_connect_failed">Couldn't connect Google Tasks: %1$s</string>
@@ -171,7 +171,7 @@
     <string name="tasks_report">Last pass: %1$d to Google, %2$d from Google</string>
     <string name="tasks_lists">Lists</string>
     <string name="tasks_lists_empty">No lists for now: they arrive with the first refresh.</string>
-    <string name="tasks_lists_hint">A new task goes in its project's list, then its category's, then the default one. Without any of the three it stays only in the app.</string>
+    <string name="tasks_lists_hint">New lists turn on by themselves. A new task goes in its project's list, then its category's, then the default one. Without project, category and default it goes in "My Tasks", if on.</string>
     <string name="tasks_default_list">Default</string>
     <string name="tasks_bind_none">Not bound</string>
     <string name="tasks_bind_project">Project: %1$s</string>
