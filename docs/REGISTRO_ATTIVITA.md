@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 12:55 (Europe/Rome), Claude:** solo con il livello Automatico i blocchi già applicati seguono la proposta del giorno mostrato (richiesta di Matteo); gli altri livelli non modificano nulla. Test in `PlannerMorningProposalTest`; controlli nella PR, prove manuali §94.
 - **2026-12-10 12:45 (Europe/Rome), Claude:** ricalcolo del Planner (richiesta di Matteo): pulsante «Aggiorna pianificazione», suggerimenti di spostamento delle attività posizionate (`suggestMoves`: scadenza, stesso luogo, posto per un'attività esclusa), «Vicino» aggiornato con le priorità. Test `MoveSuggestionTest`; controlli nella PR, prove manuali §94. In coda: giorni esclusi dalle routine.
 - **2026-12-10 12:30 (Europe/Rome), Claude:** attività nello stesso luogo (segnalazione di Matteo): il confronto ora riconosce l'indirizzo (`isSamePlace`), considera i luoghi entro 20 minuti con tragitto noto e, senza posto prima, il dopo (`spotNear`). Test `SamePlaceTest`; controlli nella PR, prove manuali §93. In coda: ricalcolo del Planner, giorni esclusi dalle routine.
 - **2026-12-10 12:25 (Europe/Rome), Claude:** avviso di scadenza anche in Oggi, Attività e Calendario (richiesta di Matteo): `DeadlineWatch` (piano di oggi più tempo mancante) via `LateTaskSource` e `LocalLateTasks`. Test `OutOfTimeTest`; controlli nella PR 309, prove manuali §92. In coda: attività nello stesso luogo; ricalcolo e suggerimenti nel Planner.

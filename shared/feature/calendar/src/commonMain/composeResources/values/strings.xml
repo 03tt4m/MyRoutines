@@ -328,7 +328,7 @@
     <string name="planner_auto_manual_hint">Il piano entra nel calendario solo quando lo applichi tu.</string>
     <string name="planner_auto_assisted_hint">Una volta al giorno il Planner ti mostra il piano di oggi da confermare.</string>
     <string name="planner_auto_semi_hint">Se tutto ci sta, il piano di oggi entra da solo; se qualcosa resta fuori te lo chiede.</string>
-    <string name="planner_auto_full_hint">Il piano di oggi entra da solo, anche se qualcosa resta fuori. Puoi annullare.</string>
+    <string name="planner_auto_full_hint">Il piano di oggi entra da solo, anche se qualcosa resta fuori, e i blocchi applicati seguono le modifiche che fai nel Planner.</string>
     <string name="planner_auto_note">Succede alla prima apertura del Planner nella giornata, solo se non ci sono già blocchi del Planner. Non sposta mai scadenze né eventi. Vale su questo dispositivo.</string>
     <string name="planner_auto_applied">Il Planner ha messo nel calendario il piano di oggi</string>
     <string name="planner_for_this_day">Previsto per questo giorno</string>
@@ -443,4 +443,5 @@
     <string name="planner_move_deadline">Sposta «%1$s» dalle %2$s alle %3$s: finisce entro la scadenza.</string>
     <string name="planner_move_place">Sposta «%1$s» dalle %2$s alle %3$s: sei già in zona per un impegno.</string>
     <string name="planner_move_room">Sposta «%1$s» dalle %2$s alle %3$s: così entra anche «%4$s».</string>
+    <string name="planner_auto_updated">Calendario aggiornato con il nuovo piano</string>
 </resources>

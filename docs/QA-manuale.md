@@ -981,3 +981,5 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Posiziona un'attività dopo la sua scadenza rigida: compare il suggerimento; «Sposta» la porta prima.
 - [ ] Posiziona un'attività lontano dall'impegno nello stesso luogo: viene suggerito di farla accanto.
 - [ ] Nessuna attività posizionata si sposta senza il tuo tocco.
+- [ ] Livello Automatico, piano applicato: una modifica nel Planner aggiorna i blocchi nel Calendario; un blocco spostato a mano resta.
+- [ ] Livelli Manuale, Assistito e Semiautomatico: dopo una modifica il Calendario resta com'era finché non premi Applica.
