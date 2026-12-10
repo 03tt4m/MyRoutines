@@ -34,7 +34,10 @@ internal class GoogleEventMapper(
             start = start,
             end = end,
             allDay = allDay,
-            color = GoogleEventColors.argbOf(color_id).takeIf { it != 0 } ?: calendar_color.toInt(),
+            color =
+                label_color?.toInt()?.takeIf { it != 0 }
+                    ?: GoogleEventColors.argbOf(color_id).takeIf { it != 0 }
+                    ?: calendar_color.toInt(),
             calendarColor = calendar_color.toInt(),
             recurring = recurring_id != null,
             location = if (privacy == PRIVACY_FULL) location else "",
@@ -66,7 +69,8 @@ internal class GoogleEventMapper(
                 notes = if (masked) "" else notes,
                 location = if (masked) "" else location,
                 recurrence = rule ?: Recurrence.NONE,
-                color = GoogleEventColors.argbOf(color_id),
+                color = label_color?.toInt()?.takeIf { it != 0 } ?: GoogleEventColors.argbOf(color_id),
+                labelId = label_id,
             )
         return GoogleEvent(
             id = id,

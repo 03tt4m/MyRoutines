@@ -944,3 +944,12 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Lega una lista a un progetto: un task scritto lì entra nel progetto; un'attività nuova del progetto compare in quella lista.
 - [ ] Assegna il progetto a un task arrivato da un'altra lista: si sposta su Google, senza doppioni nell'app né su Google.
 - [ ] Un'attività con sotto-attività su Google resta nella sua lista.
+
+## 90. Etichette di Google Calendar (2026-12-10)
+
+- [ ] Fai un backup (il database passa alla versione 62), poi scollega e ricollega Google Calendar.
+- [ ] Impostazioni > Calendario > Etichette dei calendari: aggiungi "Scadenze" rossa a un calendario tuo e salva; compare anche sul sito di Google Calendar.
+- [ ] Un'etichetta creata sul sito compare nell'app dopo l'aggiornamento.
+- [ ] Nuovo evento in quel calendario: scegli Scadenze; nell'app e su Google è rosso.
+- [ ] Rimetti Colore del calendario e salva: l'etichetta sparisce anche su Google.
+- [ ] Modifica il titolo di un evento con etichetta: l'etichetta resta.

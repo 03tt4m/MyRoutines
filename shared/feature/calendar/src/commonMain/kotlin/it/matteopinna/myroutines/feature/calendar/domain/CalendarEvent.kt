@@ -23,6 +23,8 @@ data class CalendarEvent(
     val notes: String = "",
     val location: String = "",
     val color: Int = 0,
+    /** The custom label of a Google event; "" to take it off (ADR 0047). Unused by the app's own events. */
+    val labelId: String? = null,
     val taskId: String? = null,
     val recurrence: Recurrence = Recurrence.NONE,
     val excludedDates: Set<LocalDate> = emptySet(),

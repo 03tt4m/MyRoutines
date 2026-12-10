@@ -174,6 +174,7 @@ Menu, Google Auth Platform (etichette da confermare: Branding, Audience, Data Ac
 |---|---|
 | `https://www.googleapis.com/auth/calendar.calendarlist.readonly` | elenco dei calendari da scegliere (spec §8) |
 | `https://www.googleapis.com/auth/calendar.events` | leggere e scrivere eventi |
+| `https://www.googleapis.com/auth/calendar.calendars` | etichette dei calendari (ADR 0047) |
 | `openid`, `email`, `profile` | accesso all'account |
 | `https://www.googleapis.com/auth/tasks` | Google Tasks bidirezionale (ADR 0016) |
 | `https://www.googleapis.com/auth/drive.file` | backup su Google Drive: solo i file creati dall'app (ADR 0015); non è uno scope "sensitive" |

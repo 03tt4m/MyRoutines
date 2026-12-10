@@ -27,10 +27,10 @@ internal fun conflictJson(fields: LocalEventFields, pending: String?, reason: Co
     }
 
 internal fun Google_event.fields() =
-    LocalEventFields(title, notes, location, start_at, end_at, start_date, end_date, time_zone, color_id)
+    LocalEventFields(title, notes, location, start_at, end_at, start_date, end_date, time_zone, color_id, label_id)
 
 internal fun SelectGooglePending.fields() =
-    LocalEventFields(title, notes, location, start_at, end_at, start_date, end_date, time_zone, color_id)
+    LocalEventFields(title, notes, location, start_at, end_at, start_date, end_date, time_zone, color_id, label_id)
 
 /** Writes to the cache of Google events: what Google sends, and the local versions set aside. */
 internal class GoogleEventCache(
@@ -67,7 +67,7 @@ internal class GoogleEventCache(
             created_at = now,
             updated_at = now,
         )
-        queries.setEventColorId(remote.colorId, id)
+        queries.setEventColorId(remote.colorId, remote.labelId, id)
     }
 
     fun applyRemote(id: String, remote: RemoteEvent) {
@@ -89,7 +89,7 @@ internal class GoogleEventCache(
             updated_at = now(),
             id = id,
         )
-        queries.setEventColorId(remote.colorId, id)
+        queries.setEventColorId(remote.colorId, remote.labelId, id)
     }
 
     fun setAside(row: SelectGooglePending, reason: ConflictReason) {

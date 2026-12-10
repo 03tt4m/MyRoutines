@@ -115,7 +115,8 @@ internal fun GoogleEventEditor(
         )
 
         if (mode.editing) {
-            current?.let { GoogleFields(it, event, conflicts, viewModel) }
+            val calendarId = targetCalendar ?: target.googleNewCalendar
+            current?.let { GoogleFields(it, event, conflicts, viewModel, calendarId) }
         } else {
             GoogleEventPage(current, event, editable, viewModel, onClose)
         }

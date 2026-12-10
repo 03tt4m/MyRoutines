@@ -33,6 +33,7 @@ internal fun GoogleFields(
     event: GoogleEvent?,
     conflicts: ConflictCheck,
     viewModel: GoogleEventEditorViewModel,
+    calendarId: String?,
 ) {
     OutlinedTextField(
         value = draft.title,
@@ -61,7 +62,9 @@ internal fun GoogleFields(
         minLines = 3,
         modifier = Modifier.fillMaxWidth(),
     )
-    GoogleColorPicker(draft.color) { argb -> viewModel.update { it.copy(color = argb) } }
+    GoogleEventColorField(calendarId, draft.color, draft.labelId) { color, label ->
+        viewModel.update { it.copy(color = color, labelId = label) }
+    }
     event?.link?.let { OpenInGoogle(it) }
 }
 

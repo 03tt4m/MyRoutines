@@ -7,6 +7,8 @@ import it.matteopinna.myroutines.designsystem.settings.SettingsItem
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
 import it.matteopinna.myroutines.designsystem.settings.SettingsSection
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.calendar_labels_keywords
+import it.matteopinna.myroutines.feature.calendar.resources.calendar_labels_title
 import it.matteopinna.myroutines.feature.calendar.resources.google_colors_keywords
 import it.matteopinna.myroutines.feature.calendar.resources.google_colors_title
 import it.matteopinna.myroutines.feature.calendar.resources.settings_group_planner
@@ -57,10 +59,37 @@ internal class ConflictConfirmationSettingsPage : SettingsPage {
     }
 }
 
+/** The labels of each Google calendar. */
+internal class CalendarLabelsSettingsPage : SettingsPage {
+    override val section = SettingsSection.CALENDAR
+    override val position = 2
+
+    @Composable
+    override fun header(): SettingsHeader? = null
+
+    @Composable
+    override fun items() =
+        listOf(
+            SettingsItem(
+                "google-labels",
+                stringResource(Res.string.calendar_labels_title),
+                stringResource(Res.string.calendar_labels_keywords),
+            ),
+        )
+
+    @Composable
+    override fun Content(visibleIds: Set<String>) {
+        if ("google-labels" in visibleIds) {
+            SectionHeader(stringResource(Res.string.calendar_labels_title))
+            CalendarLabelsSection()
+        }
+    }
+}
+
 /** Names and categories for the colours of Google Calendar events. */
 internal class GoogleColorsSettingsPage : SettingsPage {
     override val section = SettingsSection.CALENDAR
-    override val position = 2
+    override val position = 3
 
     @Composable
     override fun header(): SettingsHeader? = null

@@ -39,6 +39,9 @@ internal class FakeGoogle {
     /** The token lacks the calendar scopes: the user unticked them on Google's consent page. */
     var missingScope = false
 
+    /** The calendar resources, which carry the labels. */
+    val labels = FakeGoogleLabels()
+
     fun addCalendar(id: String, title: String, role: String) {
         calendars += calendar(id, title, role, primary = false, selected = false)
     }
@@ -77,10 +80,11 @@ internal class FakeGoogle {
                 val (status, text) =
                     when {
                         missingScope -> {
-                            403 to
-                                """{"error":{"code":403,"message":"Insufficient authentication scopes.",""" +
-                                """"status":"PERMISSION_DENIED",""" +
-                                """"details":[{"reason":"ACCESS_TOKEN_SCOPE_INSUFFICIENT"}]}}"""
+                            403 to SCOPE_MISSING
+                        }
+
+                        labels.handles(path) -> {
+                            labels.answer(request.method, body)
                         }
 
                         path.endsWith("/users/me/calendarList") -> {
@@ -194,5 +198,3 @@ internal class FakeGoogle {
             }.toString()
     }
 }
-
-private fun JsonObject.isCancelled() = this["status"]?.jsonPrimitive?.content == "cancelled"

@@ -32,6 +32,8 @@ internal data class RemoteEvent(
     val link: String?,
     /** The colorId on Google ("1" to "11"); null when the event takes its calendar's colour. */
     val colorId: String? = null,
+    /** The custom label; "" to take it off, null when the event has none (ADR 0047). */
+    val labelId: String? = null,
 )
 
 /** The fields of a local event that go to Google. All-day events have dates, timed ones instants. */
@@ -45,6 +47,8 @@ internal data class LocalEventFields(
     val endDate: String?,
     val timeZone: String?,
     val colorId: String? = null,
+    /** The custom label; "" to take it off, null when the event has none (ADR 0047). */
+    val labelId: String? = null,
 )
 
 /** Kinds of Google events the app shows but leaves alone (birthdays, events from Gmail, working location). */
@@ -79,6 +83,7 @@ internal fun JsonObject.toRemoteEvent(): RemoteEvent? {
         canEdit = canEdit(type),
         link = string("htmlLink"),
         colorId = string("colorId"),
+        labelId = string("eventLabelId")?.ifBlank { null },
     )
 }
 
@@ -117,7 +122,12 @@ internal fun LocalEventFields.toGoogleBody(zones: ZoneProvider): JsonObject =
         put("location", location)
         put("start", moment(startDate, startAt, zones))
         put("end", moment(endDate, endAt, zones))
-        if (colorId != null) put("colorId", colorId) else put("colorId", JsonNull)
+        // A label replaces the colorId, which Google then ignores.
+        when {
+            labelId != null -> put("eventLabelId", labelId)
+            colorId != null -> put("colorId", colorId)
+            else -> put("colorId", JsonNull)
+        }
     }
 
 private fun LocalEventFields.moment(

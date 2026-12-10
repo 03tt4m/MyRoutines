@@ -2,7 +2,6 @@ package it.matteopinna.myroutines.sync.calendar
 
 import io.ktor.client.HttpClient
 import io.ktor.http.HttpMethod
-import io.ktor.http.encodeURLParameter
 import io.ktor.http.encodeURLPathPart
 import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.serialization.json.JsonObject
@@ -15,7 +14,7 @@ internal class GoogleCalendarApi(
     http: HttpClient,
     tokens: CalendarTokens,
 ) {
-    private val calls = GoogleCalendarCalls(http, tokens)
+    internal val calls = GoogleCalendarCalls(http, tokens)
 
     suspend fun calendars(): List<RemoteCalendar> {
         val items = mutableListOf<JsonObject>()
@@ -23,7 +22,7 @@ internal class GoogleCalendarApi(
         do {
             val query =
                 listOfNotNull("maxResults" to "250", pageToken?.let { "pageToken" to it })
-            val page = calls.call(HttpMethod.Get, "$BASE/users/me/calendarList${query.asQuery()}").jsonObject
+            val page = calls.call(HttpMethod.Get, "$CALENDAR_API/users/me/calendarList${query.asQuery()}").jsonObject
             page["items"]?.jsonArray?.forEach { items += it.jsonObject }
             pageToken = page.string("nextPageToken")
         } while (pageToken != null)
@@ -86,7 +85,12 @@ internal class GoogleCalendarApi(
         }
 
     suspend fun insert(calendarId: String, body: JsonObject, notifyGuests: Boolean): JsonObject =
-        calls.call(HttpMethod.Post, eventsUrl(calendarId) + notify(notifyGuests).asQuery(), body.toString()).jsonObject
+        calls
+            .call(
+                HttpMethod.Post,
+                eventsUrl(calendarId) + (notify(notifyGuests) + keep(body)).asQuery(),
+                body.toString(),
+            ).jsonObject
 
     /**
      * Creates or replaces the event with the id in [body] (copies of internal events and split series, ADR 0008):
@@ -140,7 +144,8 @@ internal class GoogleCalendarApi(
             calls
                 .call(
                     HttpMethod.Patch,
-                    "${eventsUrl(calendarId)}/${eventId.encodeURLPathPart()}${notify(notifyGuests).asQuery()}",
+                    "${eventsUrl(calendarId)}/${eventId.encodeURLPathPart()}" +
+                        (notify(notifyGuests) + keep(body)).asQuery(),
                     body.toString(),
                     etag,
                 ).jsonObject
@@ -173,21 +178,9 @@ internal class GoogleCalendarApi(
         }
     }
 
-    private fun eventsUrl(calendarId: String) = "$BASE/calendars/${calendarId.encodeURLPathPart()}/events"
-
-    private fun notify(guests: Boolean) = listOf("sendUpdates" to if (guests) "all" else "none")
-
-    private fun keep(body: JsonObject) =
-        listOfNotNull(
-            ("conferenceDataVersion" to "1").takeIf { "conferenceData" in body },
-            ("supportsAttachments" to "true").takeIf { "attachments" in body },
-        )
-
-    private fun List<Pair<String, String>>.asQuery(): String =
-        if (isEmpty()) "" else "?" + joinToString("&") { (name, value) -> "$name=${value.encodeURLParameter()}" }
+    private fun eventsUrl(calendarId: String) = "$CALENDAR_API/calendars/${calendarId.encodeURLPathPart()}/events"
 
     private companion object {
-        const val BASE = "https://www.googleapis.com/calendar/v3"
         const val HTTP_NOT_FOUND = 404
         const val HTTP_CONFLICT = 409
         const val HTTP_GONE = 410

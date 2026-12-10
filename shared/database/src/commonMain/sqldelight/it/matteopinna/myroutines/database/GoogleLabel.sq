@@ -1,0 +1,22 @@
+-- The custom labels of each Google calendar (name and colour of an event's category), as Google has them.
+-- A device-local cache like google_calendar: out of the cloud sync and of backups.
+CREATE TABLE google_label (
+    calendar_id TEXT NOT NULL REFERENCES google_calendar(id) ON DELETE CASCADE,
+    label_id TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    color INTEGER NOT NULL DEFAULT 0,
+    position INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (calendar_id, label_id)
+);
+
+selectOfCalendar:
+SELECT * FROM google_label WHERE calendar_id = ? ORDER BY position;
+
+selectAllLabels:
+SELECT * FROM google_label ORDER BY calendar_id, position;
+
+insertLabel:
+INSERT OR REPLACE INTO google_label(calendar_id, label_id, name, color, position) VALUES (?, ?, ?, ?, ?);
+
+deleteOfCalendar:
+DELETE FROM google_label WHERE calendar_id = ?;
