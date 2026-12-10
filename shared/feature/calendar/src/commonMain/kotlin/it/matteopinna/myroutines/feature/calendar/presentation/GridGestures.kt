@@ -5,13 +5,20 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
@@ -26,6 +33,7 @@ import kotlin.math.roundToInt
 private const val MINUTES_PER_HOUR = 60
 private const val DAY_MINUTES = 24 * MINUTES_PER_HOUR
 private val RESIZE_HANDLE = 10.dp
+private const val HANDLE_SHARE = 3f
 
 /** The minutes of a day covered by the range being dragged on free space; null when nothing is dragged. */
 internal class RangeDrag {
@@ -97,16 +105,15 @@ internal fun Modifier.resizeByEdge(
     onResize: State<((Int) -> Unit)?>,
 ): Modifier =
     pointerInput(hourPx) {
-        val handle = RESIZE_HANDLE.toPx()
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
+            // A short item keeps most of itself for moving.
+            val handle = minOf(RESIZE_HANDLE.toPx(), size.height / HANDLE_SHARE)
             if (onResize.value == null || down.position.y < size.height - handle) return@awaitEachGesture
-            var total = 0f
             val slop =
-                awaitTouchSlopOrCancellation(down.id) { change, over ->
-                    change.consume()
-                    total += over.y
-                } ?: return@awaitEachGesture
+                awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                    ?: return@awaitEachGesture
+            var total = slop.position.y - down.position.y
             state.active = true
             state.extra = total
             val finished =
@@ -131,3 +138,15 @@ internal fun Modifier.stretchBottom(state: ResizeState): Modifier =
     }
 
 private const val MIN_STRETCH_PX = 24
+
+/** The strip along the bottom edge that shows, under a mouse, that the item can be stretched. */
+@Composable
+internal fun BoxScope.ResizeHandle() {
+    Box(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .height(RESIZE_HANDLE / 2)
+            .pointerHoverIcon(resizeCursor),
+    )
+}

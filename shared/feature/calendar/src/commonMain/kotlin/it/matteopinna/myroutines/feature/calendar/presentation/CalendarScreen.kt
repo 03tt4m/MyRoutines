@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,13 +26,17 @@ import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
+import it.matteopinna.myroutines.feature.calendar.presentation.quick.QuickCards
 import it.matteopinna.myroutines.feature.calendar.presentation.quick.rememberQuickCards
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 
 private val SIDE_EDITOR_FROM = 1000.dp
 
 private val SIDE_EDITOR_WIDTH = 440.dp
+
+private val SIDE_QUICK_WIDTH = 360.dp
 
 private val WEEK_FROM = 720.dp
 
@@ -61,123 +65,125 @@ fun CalendarScreen(
 
     var reserved by remember { mutableStateOf<CalendarItem?>(null) }
     val primary = primaryGoogleCalendar()
+    // Opening the editor from anywhere closes the quick card.
+    var quickClose by remember { mutableStateOf({}) }
     val carried = remember { CarriedDraft() }
+    var preview by remember { mutableStateOf<GridPreview?>(null) }
     LaunchedEffect(openRef) {
         val target = openRef?.editorTarget() ?: return@LaunchedEffect
         viewModel.goToday()
+        quickClose()
         editing = target
         onOpened()
     }
-    val openFull: (CalendarItem) -> Unit = { item ->
-        inboxDraft = null
-        when (val ref = item.ref) {
-            is ItemRef.Event -> editing = EditorTarget(ref.id, ref.occurrence.toString(), "").encode()
-            is ItemRef.Task -> onOpenTask(ref.id)
-            is ItemRef.Routine -> onOpenRoutines()
-            is ItemRef.Activity -> onOpenActivity()
-            is ItemRef.Google -> editing = EditorTarget.google(ref.id).encode()
-            is ItemRef.Reserved -> reserved = item
-        }
-    }
-    var preview by remember { mutableStateOf<GridPreview?>(null) }
-    val newEvent = {
-        inboxDraft = null
-        editing = newEventTarget(primary, "")
-    }
-    val switchCalendar: (String?, CalendarEvent) -> Unit = { calendarId, typed ->
-        inboxDraft = null
-        carried.event = typed
-        editing = newEventTarget(calendarId, typed.newSlot().encode())
-    }
+    val openers =
+        EditorOpeners(
+            carried = carried,
+            beforeOpening = {
+                inboxDraft = null
+                quickClose()
+            },
+            edit = { editing = it },
+            reserve = { reserved = it },
+            outside = { it.openOutside(onOpenTask, onOpenRoutines, onOpenActivity) },
+        )
     // A tap shows the small card; what it cannot edit opens the page as before.
-    val quick = rememberQuickCards(onOpenTask, switchCalendar)
+    val quick = rememberQuickCards(onOpenTask, openers::switchCalendar)
+    SideEffect { quickClose = quick::close }
+    quick.Follow(state?.items.orEmpty())
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val sideEditor = maxWidth >= SIDE_EDITOR_FROM
-        val startView = if (maxWidth >= WEEK_FROM) CalendarView.WEEK else CalendarView.THREE_DAYS
-        LaunchedEffect(startView) { viewModel.setDefaultView(startView) }
+        StartView(maxWidth >= WEEK_FROM, viewModel)
         val target = editing?.let(EditorTarget::decode)
         val close = { editing = null }
         val editor: @Composable (EditorTarget, Modifier) -> Unit = { shown, editorModifier ->
             val prefill = inboxDraft.takeIf { shown.eventId.isEmpty() }
-            CompositionLocalProvider(LocalCarriedDraft provides carried) {
-                EditorHost(shown, prefill, close, onOpenTask, switchCalendar, { preview = it }, editorModifier) { id ->
-                    if (prefill != null) {
-                        inboxDraft = null
-                        conversion.onSaved(prefill, id)
-                    }
+            val converted = { id: String ->
+                if (prefill != null) {
+                    inboxDraft = null
+                    conversion.onSaved(prefill, id)
                 }
             }
+            EditorHost(
+                shown,
+                carried,
+                prefill,
+                close,
+                onOpenTask,
+                openers::switchCalendar,
+                { preview = it },
+                editorModifier,
+                converted,
+            )
         }
 
+        val clicks = gridClicks(quick, openers::full) { openers.newEvent(primary) }
+
+        val shownEditor: (@Composable (Modifier) -> Unit)? = target?.let { shown -> { editor(shown, it) } }
         reserved?.let { ReservedHost(it, viewModel) { reserved = null } }
-        quick.Host(state?.today)
-        if (target != null && !sideEditor) {
+        // Over an open editor the card stays a dialog, so what is being written there is not lost.
+        if (!sideEditor || target != null) quick.Dialog(state?.today)
+        if (shownEditor != null && !sideEditor) {
             BackHandler(onBack = close)
-            editor(target, Modifier)
+            shownEditor(Modifier)
         } else {
-            Row(Modifier.fillMaxSize()) {
+            Beside(shownEditor, quick.takeIf { sideEditor }, state?.today) { paneModifier ->
                 CalendarPane(
                     title = title,
                     state = state,
                     viewModel = viewModel,
-                    onItemClick = { item -> quick.open(item) { openFull(item) } },
-                    onNew = { start -> if (start == null) newEvent() else quick.create(start, null) },
-                    onNewRange = quick::create,
-                    preview = preview.takeIf { target != null },
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    onItemClick = clicks.onItem,
+                    onNew = clicks.onNew,
+                    onNewRange = clicks.onRange,
+                    preview = if (target != null) preview else quick.preview,
+                    modifier = paneModifier,
                 )
-                if (target != null) {
-                    Box(Modifier.width(SIDE_EDITOR_WIDTH).fillMaxHeight()) { editor(target, Modifier) }
-                }
             }
         }
     }
 }
 
-/** The dialog of a kept-free time the user tapped. */
+/** A wide window starts on the week, a narrow one on three days. */
 @Composable
-private fun ReservedHost(item: CalendarItem, viewModel: CalendarViewModel, onClose: () -> Unit) {
-    val ref = item.ref as? ItemRef.Reserved ?: return
-    ReservedDialog(
-        name = item.title.takeIf { it != item.location }.orEmpty(),
-        location = item.location,
-        onDismiss = onClose,
-        onSave = { name, place ->
-            viewModel.saveReserved(ref, name, place, remove = false)
-            onClose()
-        },
-        onFree = {
-            viewModel.saveReserved(ref, "", "", remove = true)
-            onClose()
-        },
-    )
+private fun StartView(week: Boolean, viewModel: CalendarViewModel) {
+    val view = if (week) CalendarView.WEEK else CalendarView.THREE_DAYS
+    LaunchedEffect(view) { viewModel.setDefaultView(view) }
 }
 
-/** The editor of the event or Google event the target names. */
+/** The grid, with the editor or else the quick card at its side. */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun EditorHost(
-    shown: EditorTarget,
-    prefill: InboxDraft?,
-    onClose: () -> Unit,
-    onOpenTask: (String) -> Unit,
-    onSwitchCalendar: (String?, CalendarEvent) -> Unit,
-    onPreview: (GridPreview?) -> Unit,
-    modifier: Modifier,
-    onSaved: (String) -> Unit,
+private fun Beside(
+    editor: (@Composable (Modifier) -> Unit)?,
+    quick: QuickCards?,
+    today: LocalDate?,
+    pane: @Composable (Modifier) -> Unit,
 ) {
-    if (shown.isGoogle) {
-        GoogleEventEditor(shown, onClose, onSwitchCalendar, onPreview, modifier)
-    } else {
-        EventEditor(
-            shown,
-            onClose = onClose,
-            onOpenTask = onOpenTask,
-            onSwitchCalendar = onSwitchCalendar,
-            onPreview = onPreview,
-            modifier = modifier,
-            prefill = prefill,
-            onSaved = onSaved,
-        )
+    Row(Modifier.fillMaxSize()) {
+        pane(Modifier.weight(1f).fillMaxHeight())
+        if (editor != null) {
+            Box(Modifier.width(SIDE_EDITOR_WIDTH).fillMaxHeight()) { editor(Modifier) }
+        } else if (quick?.isOpen == true) {
+            BackHandler(onBack = quick::close)
+            quick.Panel(today, Modifier.width(SIDE_QUICK_WIDTH).fillMaxHeight())
+        }
     }
 }
+
+private fun gridClicks(
+    quick: QuickCards,
+    openFull: (CalendarItem) -> Unit,
+    newEvent: () -> Unit,
+) = GridClicks(
+    onItem = { item -> quick.open(item) { openFull(item) } },
+    onNew = { start -> if (start == null) newEvent() else quick.create(start, null) },
+    onRange = quick::create,
+)
+
+/** What the grid does when something on it is touched. */
+private class GridClicks(
+    val onItem: (CalendarItem) -> Unit,
+    val onNew: (LocalDateTime?) -> Unit,
+    val onRange: (LocalDateTime, LocalDateTime) -> Unit,
+)

@@ -472,4 +472,7 @@
     <string name="quick_more">Altre opzioni</string>
     <string name="quick_saved">Salvato</string>
     <string name="quick_no_time">Senza ora</string>
+    <string name="quick_new">Nuovo elemento</string>
+    <string name="quick_hours">h</string>
+    <string name="quick_minutes">min</string>
 </resources>

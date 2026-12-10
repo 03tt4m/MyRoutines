@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -63,7 +64,7 @@ internal fun TimedItem(
         } else {
             Modifier.movable(item.key, DragGrid(hourPx, columnPx, columns), drag, onHeld, currentOnMove)
         }
-    Column(
+    Box(
         modifier
             .zIndex(if (drag.dragging || resize.active) 1f else 0f)
             .stretchBottom(resize)
@@ -76,9 +77,16 @@ internal fun TimedItem(
             .clickable(role = Role.Button) { onClick(item) }
             .then(movable)
             .resizeByEdge(hourPx, resize, currentOnResize)
-            .calendarBar(item)
-            .padding(start = 4.dp + item.barPadding, end = 4.dp, top = 2.dp, bottom = 2.dp),
+            .calendarBar(item),
     ) {
+        ItemText(item, colors)
+        if (onResize != null) ResizeHandle()
+    }
+}
+
+@Composable
+private fun ItemText(item: CalendarItem, colors: ItemColors) {
+    Column(Modifier.padding(start = 4.dp + item.barPadding, end = 4.dp, top = 2.dp, bottom = 2.dp)) {
         Text(
             item.displayTitle(),
             style = MaterialTheme.typography.labelMedium,
