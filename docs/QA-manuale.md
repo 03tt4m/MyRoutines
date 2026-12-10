@@ -953,3 +953,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Nuovo evento in quel calendario: scegli Scadenze; nell'app e su Google è rosso.
 - [ ] Rimetti Colore del calendario e salva: l'etichetta sparisce anche su Google.
 - [ ] Modifica il titolo di un evento con etichetta: l'etichetta resta.
+
+## 91. Aggiornamento alla 0.11.0 alpha 2 (2026-12-10)
+
+- [ ] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.11.0-alpha.1: dati, impostazioni e promemoria restano (il database passa dalla versione 60 alla 62).
+- [ ] La versione mostrata in Impostazioni > Informazioni è 0.11.0-alpha.2.
+- [ ] Le prove delle sezioni §88-§90 vanno fatte su questa versione.

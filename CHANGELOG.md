@@ -6,6 +6,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.11.0-alpha.2] - 2026-12-10
+
+### Aggiunto
+- Google Calendar: etichette personalizzate per calendario (nome e colore) in Impostazioni > Calendario; nell'evento si sceglie l'etichetta. Serve ricollegare Google Calendar una volta.
+- Le attività arrivate da Google Tasks stanno nel gruppo Da sistemare finché non le modifichi.
+- Un'attività già su Google Tasks passa nella lista del suo progetto quando glielo assegni.
+
+### Modificato
+- Google Tasks: tutte le liste sono usate da sole, anche quelle nuove, e i task che scrivi su Google entrano subito come attività normali con il loro giorno. La conferma resta come interruttore, spento di partenza.
+
 ## [0.11.0-alpha.1] - 2026-12-10
 
 ### Aggiunto
