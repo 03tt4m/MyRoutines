@@ -1065,3 +1065,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Settimana: Distribuisci le attività accanto al titolo; il riquadro della proposta compare con Metti nei giorni e Scarta.
 - [ ] Settimana su telefono: la barra Giorni / Senza giorno cambia elenco.
 - [ ] Revisione di un giorno pieno: sezioni in riquadri, azioni a destra del titolo, voto da 1 a 5.
+
+## 105. Leggibilità di Impostazioni e Luoghi (2026-12-10)
+
+- [ ] Luoghi: aggiungi, modifica ed elimina un luogo; aggiungi uno spostamento scegliendo Da e A dai menu.
+- [ ] Luoghi su telefono: nome e indirizzo uno sotto l'altro, menu Da e A leggibili.
+- [ ] Impostazioni: i menu "Quanto fa da solo", suono di sottofondo e sottoattività (anche per categoria e per progetto) salvano la scelta.
+- [ ] Impostazioni con Google collegato: titoli e riquadri di account, calendari e attività.

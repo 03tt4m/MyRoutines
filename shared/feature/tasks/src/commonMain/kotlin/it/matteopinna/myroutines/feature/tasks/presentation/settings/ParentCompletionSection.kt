@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.ParentCompletion
 import it.matteopinna.myroutines.feature.tasks.resources.Res
@@ -41,14 +42,10 @@ fun ParentCompletionSection(modifier: Modifier = Modifier) {
     val selected by viewModel.value.collectAsStateWithLifecycle()
     val spacing = AppTheme.spacing
     Column(
-        modifier.widthIn(max = LayoutWidths.contentMax).padding(top = spacing.sectionGap),
+        modifier.widthIn(max = LayoutWidths.contentMax),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        Text(
-            stringResource(Res.string.parent_completion_settings_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        SettingsHeading(stringResource(Res.string.parent_completion_settings_title))
         Column(
             modifier =
                 Modifier

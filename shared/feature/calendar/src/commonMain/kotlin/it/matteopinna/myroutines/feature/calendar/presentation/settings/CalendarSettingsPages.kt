@@ -1,7 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.settings
 
 import androidx.compose.runtime.Composable
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.settings.SettingsHeader
 import it.matteopinna.myroutines.designsystem.settings.SettingsItem
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
@@ -84,7 +84,7 @@ internal class CalendarLabelsSettingsPage : SettingsPage {
 
     @Composable
     override fun Content(visibleIds: Set<String>) {
-        SectionHeader(stringResource(Res.string.calendar_labels_title))
+        SettingsHeading(stringResource(Res.string.calendar_labels_title))
         if ("google-labels" in visibleIds) CalendarColorsSection()
         if ("google-colors" in visibleIds) ClassicColors()
     }

@@ -132,7 +132,7 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 - [x] (2026-12-10, Claude) Attività (filtri sotto un pulsante), Planner (orari del giorno, fascia Riposo, una sola barra; ADR 0049), tolto il tipo di giornata anche da Settimana e Revisione.
 - [x] (2026-12-10, Claude) Gestione del tempo nel Calendario: inserimento rapido (attività, evento, blocco), modifica rapida con 15 minuti in più o in meno e durata, bordo trascinabile anche sulle attività (il trascinamento tra giorni c'era già).
 - [x] (2026-12-10, Claude) Settimana e Revisione: leggibilità, secondo i mockup.
-- [ ] Impostazioni e Luoghi.
+- [x] (2026-12-10, Claude) Impostazioni e Luoghi: titoli unificati, menu a tendina, Luoghi secondo il mockup.
 - [ ] Il resto delle schermate.
 - [ ] Per ultimo: menu riordinabile dall'utente, con più sottosezioni.
 

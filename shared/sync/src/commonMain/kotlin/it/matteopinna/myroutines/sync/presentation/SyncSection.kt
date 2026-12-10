@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SectionCard
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.config.SyncConfig
@@ -55,14 +56,10 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
     val spacing = AppTheme.spacing
 
     Column(
-        modifier.widthIn(max = LayoutWidths.contentMax).padding(top = spacing.sectionGap),
+        modifier.widthIn(max = LayoutWidths.contentMax),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        Text(
-            stringResource(Res.string.sync_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        SettingsHeading(stringResource(Res.string.sync_title))
         SyncAccountCard(status, pending, signingIn, wifiOnly, viewModel, onSignIn = { viewModel.signIn(google) }) {
             confirmSignOut = true
         }
@@ -70,11 +67,7 @@ fun SyncSection(tableLabel: (String) -> String, modifier: Modifier = Modifier) {
         if (conflicts.isNotEmpty()) SyncConflictsCard(conflicts, tableLabel, viewModel)
 
         if (status.account != null) {
-            Text(
-                stringResource(Res.string.sync_devices),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            SettingsHeading(stringResource(Res.string.sync_devices))
             SectionCard {
                 DeviceList(
                     devices,

@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,10 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.ConflictConfirmationPolicy
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -42,17 +45,17 @@ fun ConflictConfirmationSettingsSection(modifier: Modifier = Modifier) {
     val spacing = AppTheme.spacing
 
     Column(
-        modifier.widthIn(max = LayoutWidths.contentMax).padding(top = spacing.sectionGap),
+        modifier.widthIn(max = LayoutWidths.contentMax),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        Text(
-            stringResource(Res.string.conflict_confirmation_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        SettingsHeading(stringResource(Res.string.conflict_confirmation_title))
         Column(
-            modifier.fillMaxWidth().selectableGroup(),
-            verticalArrangement = Arrangement.spacedBy(spacing.sectionGap),
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .padding(vertical = 8.dp)
+                .selectableGroup(),
         ) {
             ConflictConfirmationPolicy.entries.forEach { policy ->
                 Row(
@@ -63,7 +66,7 @@ fun ConflictConfirmationSettingsSection(modifier: Modifier = Modifier) {
                                 selected = policy == selected,
                                 role = Role.RadioButton,
                                 onClick = { viewModel.select(policy) },
-                            ).padding(vertical = 4.dp),
+                            ).padding(horizontal = spacing.cardPadding, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     RadioButton(selected = policy == selected, onClick = null)

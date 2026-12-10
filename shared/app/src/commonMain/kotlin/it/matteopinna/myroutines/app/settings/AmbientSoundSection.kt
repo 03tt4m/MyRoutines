@@ -1,8 +1,5 @@
 package it.matteopinna.myroutines.app.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -24,7 +21,7 @@ import it.matteopinna.myroutines.app.resources.ambient_rain
 import it.matteopinna.myroutines.app.resources.ambient_title
 import it.matteopinna.myroutines.app.resources.ambient_volume
 import it.matteopinna.myroutines.app.resources.ambient_white
-import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.designsystem.component.ChoiceField
 import it.matteopinna.myroutines.feature.timer.domain.AmbientChoice
 import it.matteopinna.myroutines.feature.timer.domain.AmbientSettings
 import it.matteopinna.myroutines.feature.timer.domain.AmbientSound
@@ -39,18 +36,14 @@ internal fun AmbientSoundSection() {
     val choice by remember { settings.observe() }.collectAsStateWithLifecycle(AmbientChoice())
     val scope = rememberCoroutineScope()
 
-    Text(stringResource(Res.string.ambient_title), style = MaterialTheme.typography.bodyLarge)
+    ChoiceField(
+        label = stringResource(Res.string.ambient_title),
+        options = AmbientSound.entries,
+        selected = choice.sound,
+        optionLabel = { stringResource(it.label) },
+        onSelected = { scope.launch { settings.setSound(it) } },
+    )
     Text(stringResource(Res.string.ambient_hint), style = MaterialTheme.typography.bodySmall)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        AmbientSound.entries.forEach { sound ->
-            FilterChip(
-                shape = MaterialTheme.shapes.small,
-                selected = choice.sound == sound,
-                onClick = { scope.launch { settings.setSound(sound) } },
-                label = { Text(stringResource(sound.label)) },
-            )
-        }
-    }
     if (choice.sound != AmbientSound.OFF) {
         var dragged by remember { mutableStateOf<Float?>(null) }
         val shown = dragged?.roundToInt() ?: choice.volumePercent

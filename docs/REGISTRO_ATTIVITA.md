@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 15:33 (Europe/Rome), Claude:** leggibilità di Impostazioni e Luoghi (`SettingsHeading`, `PlacesCards`). Controlli nella PR, prove manuali §105 da fare.
 - **2026-12-10 15:16 (Europe/Rome), Claude:** leggibilità di Settimana e Revisione secondo i mockup (`presentation/review`). Controlli nella PR, prove manuali §104 da fare.
 - **2026-12-10 15:05 (Europe/Rome), Claude:** inserimento e modifica rapida dal Calendario (richiesta di Matteo): `presentation/quick`, `QuickTasks`, query `setShape`, ridimensionamento delle attività. Nessuna migrazione. Test `QuickEventsTest`, `SqlQuickTasksTest`; controlli nella PR, prove manuali §103 da fare.
 - **2026-12-10 14:29 (Europe/Rome), Claude:** redesign, secondo gruppo, prima parte (scelte di Matteo): tipo di giornata tolto, orari per giorno e Riposo (ADR 0049), barra unica del Planner, filtri delle attività sotto un pulsante, correzione delle voci vuote uscendo dal menu (`LeaveGuard`). Test `DayHoursTest`, `LeaveGuardTest`; `detekt` e `desktopTest` verdi, schermate controllate senza finestra; prove manuali §102 da fare.

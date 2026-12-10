@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TextButton
@@ -63,7 +64,7 @@ fun DriveBackupSection(onRestore: (ByteArray) -> Unit, modifier: Modifier = Modi
                 .padding(spacing.cardPadding),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        Text(stringResource(Res.string.drive_title), style = MaterialTheme.typography.titleSmall)
+        CardTitle(stringResource(Res.string.drive_title))
         Text(
             stringResource(Res.string.drive_hint, DriveBackups.KEEP),
             style = MaterialTheme.typography.bodySmall,

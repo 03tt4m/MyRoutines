@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.app.resources.settings_reset
 import it.matteopinna.myroutines.app.resources.settings_scope_device
 import it.matteopinna.myroutines.app.resources.settings_scope_shared
 import it.matteopinna.myroutines.core.storage.SettingScope
+import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.component.TextButton
@@ -34,7 +35,7 @@ internal fun SectionTitle(title: StringResource, scope: SettingScope) {
             SettingScope.SHARED -> stringResource(Res.string.settings_scope_shared)
         }
     Column(Modifier.padding(top = AppTheme.spacing.sectionGap)) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
+        CardTitle(stringResource(title))
         Text(
             scopeLabel,
             style = MaterialTheme.typography.labelMedium,

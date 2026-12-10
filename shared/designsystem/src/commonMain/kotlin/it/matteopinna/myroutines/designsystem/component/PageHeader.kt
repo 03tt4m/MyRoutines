@@ -14,7 +14,13 @@ import it.matteopinna.myroutines.designsystem.theme.PlatformStyle
 
 /** Page title on the left, discreet status and page actions on the right. */
 @Composable
-fun PageHeader(title: String, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
+fun PageHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    /** What comes before the title, such as the way back. */
+    leading: @Composable RowScope.() -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     val spacing = AppTheme.spacing
     val titleStyle =
         if (AppTheme.platformStyle == PlatformStyle.DESKTOP) {
@@ -26,6 +32,7 @@ fun PageHeader(title: String, modifier: Modifier = Modifier, actions: @Composabl
         modifier = modifier.fillMaxWidth().padding(top = spacing.pageTop, bottom = spacing.cardGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        leading()
         Text(
             text = title,
             style = titleStyle,
