@@ -852,5 +852,12 @@
     <string name="editor_edit_title">Editar tarea</string>
     <string name="places_street">Calle o plaza</string>
     <string name="places_number">Número</string>
-    <string name="places_town">Municipio (con código postal)</string>
+    <string name="places_town">Municipio</string>
+    <string name="places_search">Busca una dirección o un negocio</string>
+    <string name="places_search_button">Buscar</string>
+    <string name="places_search_none">Sin resultados.</string>
+    <string name="places_search_unavailable">La búsqueda ha fallado: inténtalo más tarde o escribe la dirección.</string>
+    <string name="places_postcode">C. postal</string>
+    <string name="places_province">Provincia</string>
+    <string name="places_country">País</string>
 </resources>

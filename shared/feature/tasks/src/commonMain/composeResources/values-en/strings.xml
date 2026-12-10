@@ -852,6 +852,13 @@
     <string name="editor_edit_title">Edit task</string>
     <string name="places_street">Street or square</string>
     <string name="places_number">Number</string>
-    <string name="places_town">Town (with postcode)</string>
+    <string name="places_town">Town</string>
+    <string name="places_search">Search an address or a business</string>
+    <string name="places_search_button">Search</string>
+    <string name="places_search_none">No results.</string>
+    <string name="places_search_unavailable">Search failed: try again later or type the address.</string>
+    <string name="places_postcode">Postcode</string>
+    <string name="places_province">Province</string>
+    <string name="places_country">Country</string>
 </resources>
 

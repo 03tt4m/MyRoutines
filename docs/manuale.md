@@ -563,7 +563,7 @@ Percorso: Pianificazione > Luoghi. Su Android si apre da Menu.
 
 Un luogo è un posto tuo, con un nome e un indirizzo facoltativo, per esempio la sede di un corso. È una cosa diversa da Dove si fa e da Dove sei, che usano un elenco fisso di posti e contano nel Planner.
 
-- Per aggiungere un luogo scrivi Nome del luogo e, se vuoi, l'indirizzo nelle caselle Via o piazza, Civico e Comune (con CAP), poi tocca Aggiungi luogo.
+- Per aggiungere un luogo scrivi Nome del luogo e, se vuoi, l'indirizzo nelle caselle Via o piazza, Civico, CAP, Comune, Prov. e Paese, poi tocca Aggiungi luogo.
 - La matita accanto a un luogo lo carica nel modulo: cambialo e tocca Salva.
 - Il cestino lo elimina, dopo una conferma: le attività che lo usano restano senza quel luogo e gli spostamenti che lo toccano vengono eliminati.
 - Spostamenti: scegli Da, A e la durata in minuti, poi Aggiungi spostamento. Servono almeno due luoghi diversi. Il cestino elimina uno spostamento. I tempi si calcolano da soli dagli indirizzi (serve la chiave, vedi sotto) e si rifanno se cambi un indirizzo; gli spostamenti già nel calendario non cambiano.
@@ -576,13 +576,15 @@ Nell'editor di un'attività scegli il Luogo dal menu (il luogo successivo non si
 
 ### Tempo di tragitto
 
-In Luoghi, quando aggiungi uno spostamento fra due luoghi che hanno un indirizzo, puoi far calcolare i minuti (Auto, Bici o A piedi) con Calcola il tempo. Serve una chiave gratuita di openrouteservice:
+In Luoghi, quando aggiungi uno spostamento fra due luoghi che hanno un indirizzo, puoi far calcolare i minuti (Auto, Bici o A piedi) con Calcola il tempo. Con la chiave di Google Maps (setup-account.md §4) calcola Google; openrouteservice resta la riserva, con la sua chiave gratuita:
 
 1. apri account.heigit.org e registrati con la tua email, poi conferma dal messaggio che ricevi (guarda anche lo spam);
 2. entra e copia la chiave API dalla tua pagina;
 3. in MyRoutines apri Luoghi, incolla la chiave in Chiave openrouteservice e tocca Salva la chiave.
 
 La chiave incollata resta su quel dispositivo. In alternativa si mette una volta sola in `local.properties` come `MYROUTINES_OPENROUTESERVICE_KEY` (setup-account.md): le app compilate da lì la hanno già. Al calcolo vengono inviati solo i due indirizzi.
+
+Con una delle due chiavi, in cima al modulo del luogo c'è Cerca un indirizzo o un'attività: scrivi, tocca Cerca e scegli un risultato per compilare le caselle (il nome si riempie solo se era vuoto e il risultato è un'attività). Sotto i risultati è indicato chi ha risposto, Google Maps oppure OpenStreetMap.
 
 ## 5. Strumenti
 

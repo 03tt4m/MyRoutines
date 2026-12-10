@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.sync.di
 
+import it.matteopinna.myroutines.core.travel.PlaceSearch
 import it.matteopinna.myroutines.core.travel.TravelTimes
 import it.matteopinna.myroutines.sync.auth.DpapiSessionStore
 import it.matteopinna.myroutines.sync.auth.SessionStore
@@ -14,7 +15,7 @@ import it.matteopinna.myroutines.sync.drive.DriveConsent
 import it.matteopinna.myroutines.sync.drive.DriveTokens
 import it.matteopinna.myroutines.sync.tasks.TasksConsent
 import it.matteopinna.myroutines.sync.tasks.TasksTokens
-import it.matteopinna.myroutines.sync.travel.OpenRouteService
+import it.matteopinna.myroutines.sync.travel.MapServices
 import org.koin.dsl.binds
 import org.koin.dsl.module
 import java.io.File
@@ -23,10 +24,12 @@ import java.net.InetAddress
 fun desktopSyncModule(dataDirectory: File) =
     module {
         single<SessionStore> { DpapiSessionStore(File(dataDirectory, "session.bin")) }
-        single<TravelTimes> {
+        single {
             val store = DpapiSessionStore(File(dataDirectory, "travel.bin"))
-            OpenRouteService(get(), store, get<SyncConfig>().travelKey)
+            MapServices(get(), store, get<SyncConfig>())
         }
+        single<TravelTimes> { get<MapServices>() }
+        single<PlaceSearch> { get<MapServices>() }
         single {
             DesktopGoogleTokens(get(), get(), DpapiSessionStore(File(dataDirectory, "calendar.bin")), get())
         } binds arrayOf(CalendarTokens::class, CalendarConsent::class)

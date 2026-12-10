@@ -1,0 +1,3 @@
+- Luoghi: ricerca per indirizzo o nome di un'attività, che compila le caselle.
+- Luoghi: CAP, provincia e paese in caselle separate.
+- Ricerca e tempi di tragitto con Google Maps (serve la chiave), con openrouteservice di riserva.

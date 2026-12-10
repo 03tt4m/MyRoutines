@@ -13,6 +13,8 @@ data class SyncConfig(
     val webClientSecret: String = "",
     // openrouteservice key of this build (ADR 0041); the one typed in the app wins over it.
     val travelKey: String = "",
+    // Google Maps Platform key of this build (ADR 0050): places search and travel times.
+    val mapsKey: String = "",
 ) {
     val realtimeDatabaseEnabled: Boolean get() = realtimeDatabaseUrl.startsWith("https://", ignoreCase = true)
 

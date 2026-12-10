@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 15:40 (Europe/Rome), Claude: indirizzo dei luoghi in tre caselle (PR aperta); ricerca da scegliere.
+Aggiornato: 2026-12-10 17:58 (Europe/Rome), Claude: ricerca luoghi con Google Maps (PR aperta); Matteo deve creare la chiave (setup-account.md §4).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 

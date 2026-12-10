@@ -852,6 +852,13 @@
     <string name="editor_edit_title">Modifica attività</string>
     <string name="places_street">Via o piazza</string>
     <string name="places_number">Civico</string>
-    <string name="places_town">Comune (con CAP)</string>
+    <string name="places_town">Comune</string>
+    <string name="places_search">Cerca un indirizzo o un'attività</string>
+    <string name="places_search_button">Cerca</string>
+    <string name="places_search_none">Nessun risultato.</string>
+    <string name="places_search_unavailable">Ricerca non riuscita: riprova più tardi o scrivi l'indirizzo a mano.</string>
+    <string name="places_postcode">CAP</string>
+    <string name="places_province">Prov.</string>
+    <string name="places_country">Paese</string>
 </resources>
 
