@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.work.Energy
 import it.matteopinna.myroutines.core.work.TimeLeft
 import it.matteopinna.myroutines.core.work.WorkContext
 import it.matteopinna.myroutines.core.work.expectedMinutes
+import it.matteopinna.myroutines.feature.calendar.domain.HardDeadline
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
@@ -111,7 +112,11 @@ data class Candidate(
     val canAnticipate: Boolean = false,
     /** How many open tasks cannot start until this one is done. */
     val unblocks: Int = 0,
+    /** The time of [dueDate], when the user gave one. */
+    val dueMinute: Int? = null,
 ) {
+    val deadline: HardDeadline? get() = dueDate?.takeIf { hardDeadline }?.let { HardDeadline(it, dueMinute) }
+
     /** How long a block for it should be: what is left of the estimate; null when nothing was estimated. */
     val plannedLength: Int?
         get() = timeLeft.planned(expectedMinutes(estimateMinutes, estimateMinMinutes, estimateMaxMinutes))

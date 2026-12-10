@@ -63,7 +63,7 @@ internal fun buildPlannerState(
             .filter { (it.plannedDate == null || it.plannedDate == day) && it.hasStartedBy(day) && it.id !in taken }
             .map { PlannerScoring.score(it, day, data.situation, weights) }
     val anchors = (eventItems + adjustedOthers).placeAnchors(day)
-    val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored, anchors)
+    val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored, anchors, day)
     val hasOverride =
         data.routines.any { candidate ->
             val chosen = data.routineVariants[candidate.routineId]
@@ -72,7 +72,7 @@ internal fun buildPlannerState(
     val overloadForAdvice =
         if (hasOverride) {
             val defaultBusy = busyOn(day, eventItems + data.others) + data.blocked
-            val defaultPlan = DayPlanner.plan(data.availability, fromMinute, defaultBusy, scored, anchors)
+            val defaultPlan = DayPlanner.plan(data.availability, fromMinute, defaultBusy, scored, anchors, day)
             maxOf(plan.deficitMinutes, defaultPlan.deficitMinutes)
         } else {
             plan.deficitMinutes
@@ -102,6 +102,7 @@ internal fun buildPlannerState(
         early = earlyFor(day, candidates),
         blocked = data.blocked,
         blockedNames = data.blockedNames,
+        late = if (day < now.date) emptyList() else lateTasks(day, plan, kept, candidates, data.scheduled),
     )
 }
 

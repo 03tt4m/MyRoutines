@@ -1,0 +1,1 @@
+- Planner: un'attività con scadenza rigida viene programmata per finire entro la scadenza; se non è possibile, il Planner avvisa che finirà dopo.

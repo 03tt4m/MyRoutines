@@ -14,13 +14,16 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 
+/** In front of the title of what ends after its hard deadline. */
+internal const val LATE_MARK = "⚠"
+
 internal fun ProposedBlock.toItem(day: LocalDate) =
     CalendarItem(
         key = "proposal-${scored.candidate.id}",
         // A goal block has no task to open: tapping it opens the calendar.
         ref = if (scored.candidate.forGoal) ItemRef.Event("", day) else ItemRef.Task(scored.candidate.id),
         type = ItemType.BLOCK,
-        title = scored.candidate.title,
+        title = if (late) "$LATE_MARK ${scored.candidate.title}" else scored.candidate.title,
         start = day.atTime(startMinute.toTime()),
         end = day.atTime(endMinute.toTime()),
         allDay = false,

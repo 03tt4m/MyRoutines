@@ -40,14 +40,17 @@ object Replanner {
         return late.map { scored ->
             val target =
                 days.firstOrNull { upcoming ->
-                    val moved = scored.candidate.copy(dueDate = upcoming.day, plannedDate = upcoming.day)
+                    val moved = scored.candidate.movedTo(upcoming.day)
                     scored.candidate.hasStartedBy(upcoming.day) &&
                         fits(upcoming, added.getValue(upcoming.day) + moved, availability, weights)
                 }
-            target?.let { added.getValue(it.day) += scored.candidate.copy(dueDate = it.day, plannedDate = it.day) }
+            target?.let { added.getValue(it.day) += scored.candidate.movedTo(it.day) }
             ProposedMove(scored.candidate, target?.day)
         }
     }
+
+    /** As it would weigh on [day]; moving it never changes a hard deadline, so that is left out here. */
+    private fun Candidate.movedTo(day: LocalDate) = copy(dueDate = day, plannedDate = day, hardDeadline = false)
 
     /** True when the day's own tasks and [extra] all get a block, so nothing that was planned is pushed out. */
     private fun fits(
@@ -58,7 +61,7 @@ object Replanner {
     ): Boolean {
         val scored = (upcoming.tasks + extra).map { PlannerScoring.score(it, upcoming.day, weights = weights) }
         val planned =
-            DayPlanner.plan(availability, 0, upcoming.busy, scored).blocks.mapTo(mutableSetOf()) {
+            DayPlanner.plan(availability, 0, upcoming.busy, scored, day = upcoming.day).blocks.mapTo(mutableSetOf()) {
                 it.scored.candidate.id
             }
         val before =
@@ -69,6 +72,7 @@ object Replanner {
                 upcoming.tasks.map {
                     PlannerScoring.score(it, upcoming.day, weights = weights)
                 },
+                day = upcoming.day,
             )
         val kept = before.blocks.all { it.scored.candidate.id in planned }
         return kept && extra.all { it.id in planned }

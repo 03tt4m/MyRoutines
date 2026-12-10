@@ -41,6 +41,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.planner_confirm
 import it.matteopinna.myroutines.feature.calendar.resources.planner_exclude
 import it.matteopinna.myroutines.feature.calendar.resources.planner_for_this_day
 import it.matteopinna.myroutines.feature.calendar.resources.planner_in_plan
+import it.matteopinna.myroutines.feature.calendar.resources.planner_late_row
 import it.matteopinna.myroutines.feature.calendar.resources.planner_left_out
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -51,6 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun RankedRow(
     scored: Scored,
     block: ProposedBlock?,
+    late: Boolean,
     onOpen: () -> Unit,
     onConfirm: () -> Unit,
     onChooseTime: () -> Unit,
@@ -85,6 +87,13 @@ internal fun RankedRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (late) {
+            Text(
+                stringResource(Res.string.planner_late_row),
+                style = MaterialTheme.typography.bodySmall,
+                color = AppTheme.semanticColors.negative,
+            )
+        }
         FlowRow {
             TextButton(onClick = { expanded = !expanded }) {
                 Text(stringResource(level.label()), color = level.color())

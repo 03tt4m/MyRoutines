@@ -25,6 +25,7 @@ import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
+import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import it.matteopinna.myroutines.feature.calendar.presentation.timeText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_applied
@@ -33,6 +34,8 @@ import it.matteopinna.myroutines.feature.calendar.resources.planner_availability
 import it.matteopinna.myroutines.feature.calendar.resources.planner_confirm_all
 import it.matteopinna.myroutines.feature.calendar.resources.planner_confirm_from_now
 import it.matteopinna.myroutines.feature.calendar.resources.planner_essential_left
+import it.matteopinna.myroutines.feature.calendar.resources.planner_late
+import it.matteopinna.myroutines.feature.calendar.resources.planner_late_item
 import it.matteopinna.myroutines.feature.calendar.resources.planner_overload
 import it.matteopinna.myroutines.feature.calendar.resources.planner_past
 import it.matteopinna.myroutines.feature.calendar.resources.planner_profile
@@ -100,6 +103,7 @@ internal fun Summary(
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (state.late.isNotEmpty()) LateWarning(state)
             if (plan.deficitMinutes > 0) {
                 Warning(
                     stringResource(Res.string.planner_overload, durationText(plan.deficitMinutes)),
@@ -142,6 +146,19 @@ internal fun Summary(
             }
         }
     }
+}
+
+/** The tasks that will end after their hard deadline, each with it. */
+@Composable
+private fun LateWarning(state: PlannerUiState) {
+    val parts = mutableListOf<String>()
+    for (late in state.late) {
+        val minute = late.deadline.minute
+        val day = shortDateLabel(late.deadline.date, state.today)
+        val deadline = if (minute == null) day else "$day ${timeText(minute.toTime())}"
+        parts += stringResource(Res.string.planner_late_item, late.title, deadline)
+    }
+    Warning(stringResource(Res.string.planner_late, parts.joinToString("; ")), AppTheme.semanticColors.negative)
 }
 
 /** Late tasks that do not fit the day, and the next day with room for each: applied only on request. */

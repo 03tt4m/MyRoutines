@@ -434,4 +434,7 @@
     <string name="calendar_labels_save">Save to Google</string>
     <string name="calendar_labels_delete">Delete label</string>
     <string name="calendar_labels_failed">Not saved. Check the network; if you connected Google Calendar before this version, disconnect it and connect it again.</string>
+    <string name="planner_late">Ends after the deadline: %1$s</string>
+    <string name="planner_late_item">%1$s (deadline %2$s)</string>
+    <string name="planner_late_row">Ends after the deadline</string>
 </resources>

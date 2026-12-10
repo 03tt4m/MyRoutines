@@ -48,7 +48,10 @@ internal fun UnplacedTray(
         userScrollEnabled = !dragging,
     ) {
         items(unplaced, key = { it.first.candidate.id }) { (scored, _) ->
-            DraggableTask(scored.candidate.id, scored.candidate.title, drop, { dragging = it }, onOpen, onPlace)
+            val id = scored.candidate.id
+            val late = current.late.any { it.id == id }
+            val title = if (late) "$LATE_MARK ${scored.candidate.title}" else scored.candidate.title
+            DraggableTask(id, title, drop, { dragging = it }, onOpen, onPlace)
         }
     }
 }
