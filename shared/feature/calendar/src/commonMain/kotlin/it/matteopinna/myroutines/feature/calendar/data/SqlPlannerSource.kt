@@ -50,9 +50,13 @@ internal class SqlPlannerSource(
                 .selectAll()
                 .asFlow()
                 .mapToList(dispatchers.io),
-        ) { rows, blocked, places ->
-            val titles = places.associate { it.id to it.title }
-            rows.filterNot { it.id in blocked }.map { it.toCandidate(titles) }
+            database.movementQueries
+                .selectAll()
+                .asFlow()
+                .mapToList(dispatchers.io),
+        ) { rows, blocked, places, movements ->
+            val known = KnownPlaces(places, movements)
+            rows.filterNot { it.id in blocked }.map { it.toCandidate(known) }
         }
 
     override fun observeScheduled(): Flow<List<ScheduledTask>> = database.observeScheduledTasks(dispatchers)

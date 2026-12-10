@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 12:10 (Europe/Rome), Claude: correzione delle scadenze rigide nel Planner (PR aperta).
+Aggiornato: 2026-12-10 12:30 (Europe/Rome), Claude: attività nello stesso luogo di un impegno (PR aperta).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,7 +13,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #308 (release 0.11.0-alpha.2).
+- **`main`:** PR fino alla #309 (scadenze rigide).
 - **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
 - **Ultima pre-release:** `0.11.0-alpha.2` (`v0.11.0-alpha.2`, 2026-12-10). Vedi [release.md](release.md).
 - **Fase:** prove manuali di Matteo sulla 0.11.0-alpha.2 e correzioni.

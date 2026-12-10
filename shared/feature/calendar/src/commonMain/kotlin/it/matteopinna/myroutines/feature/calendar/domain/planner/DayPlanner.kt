@@ -40,28 +40,19 @@ object DayPlanner {
             val length = scored.candidate.plannedLength ?: availability.defaultTaskMinutes
             val essential = scored.candidate.tier == PlanTier.ESSENTIAL
             val limit = limits[scored.candidate.id]
-            val before =
-                slotBeforeSamePlace(slots, scored.candidate, anchors, length, buffer)
-                    ?.takeIf { limit == null || slots[it].last <= limit }
-            val index = before ?: firstSlot(slots, length, limit)
+            val near =
+                spotNear(slots, scored.candidate, anchors, length, buffer)
+                    ?.takeIf { limit == null || it.start + length <= limit }
+            val spot = near ?: firstSpot(slots, length, limit)
             // Essential tasks and hard deadlines may use the reserve.
             val overCapacity = !essential && limit == null && used + length > capacity
-            if (index < 0 || overCapacity) {
+            if (spot == null || overCapacity) {
                 left += scored
                 return@forEach
             }
-            val slot = slots[index]
-            if (before != null) {
-                // Right before the commitment of the same place, so the trip is made once, before both.
-                blocks += ProposedBlock(scored, slot.last - length, slot.last)
-                val rest = slot.last - length - buffer
-                if (rest > slot.first) slots[index] = slot.first..rest else slots.removeAt(index)
-            } else {
-                val late = limit != null && slot.first + length > limit
-                blocks += ProposedBlock(scored, slot.first, slot.first + length, late)
-                val rest = slot.first + length + buffer
-                if (rest < slot.last) slots[index] = rest..slot.last else slots.removeAt(index)
-            }
+            val late = limit != null && spot.start + length > limit
+            blocks += ProposedBlock(scored, spot.start, spot.start + length, late)
+            slots.take(spot, length, buffer)
             used += length
         }
         return DayPlan(
@@ -98,23 +89,11 @@ object DayPlanner {
         return urgent.sortedWith(compareBy({ limits[it.candidate.id] }, { -it.score })) + ranked.groupedByPlace()
     }
 
-    /** The first slot that ends in time for [limit], else the first where the task fits at all; -1 when none. */
-    private fun firstSlot(slots: List<IntRange>, length: Int, limit: Int?): Int {
+    /** The first slot that ends in time for [limit], else the first where the task fits at all. */
+    private fun firstSpot(slots: List<IntRange>, length: Int, limit: Int?): Spot? {
         val inTime = limit?.let { by -> slots.indexOfFirst { minOf(it.last, by) - it.first >= length } } ?: -1
-        return if (inTime >= 0) inTime else slots.indexOfFirst { it.last - it.first >= length }
-    }
-
-    /** The free slot that ends where a commitment at the task's own place begins, when the task fits in it. */
-    private fun slotBeforeSamePlace(
-        slots: List<IntRange>,
-        candidate: Candidate,
-        anchors: List<PlaceAnchor>,
-        length: Int,
-        buffer: Int,
-    ): Int? {
-        val place = candidate.placeTitle ?: return null
-        val starts = anchors.filter { it.place.equals(place, ignoreCase = true) }.map { it.startMinute - buffer }
-        return slots.indexOfFirst { it.last in starts && it.last - it.first >= length }.takeIf { it >= 0 }
+        val index = if (inTime >= 0) inTime else slots.indexOfFirst { it.last - it.first >= length }
+        return if (index < 0) null else Spot(index, slots[index].first)
     }
 
     /**
