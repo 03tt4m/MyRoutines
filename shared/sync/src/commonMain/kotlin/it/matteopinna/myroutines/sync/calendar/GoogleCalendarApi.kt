@@ -5,8 +5,10 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.encodeURLPathPart
 import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 import kotlin.time.Instant
 
 /** Google Calendar API v3 over REST: free, quota per project far above one person's use. */
@@ -15,6 +17,13 @@ internal class GoogleCalendarApi(
     tokens: CalendarTokens,
 ) {
     internal val calls = GoogleCalendarCalls(http, tokens)
+
+    /** A new calendar of the account; returns its id. */
+    suspend fun createCalendar(title: String): String {
+        val body = buildJsonObject { put("summary", title) }
+        val created = calls.call(HttpMethod.Post, "$CALENDAR_API/calendars", body.toString()).jsonObject
+        return created.string("id").orEmpty()
+    }
 
     suspend fun calendars(): List<RemoteCalendar> {
         val items = mutableListOf<JsonObject>()

@@ -37,6 +37,16 @@ object CopySettings {
     /** Google colorId of the trips; empty = the calendar's colour. */
     const val TRAVEL_COLOR = "google_calendar.travel_color"
 
+    /** Calendar of the events of the short tasks with a time; empty = off. */
+    const val TASK_CALENDAR = "google_calendar.task_calendar"
+
+    /** Put before the task's title; absent = [DEFAULT_TASK_PREFIX]. */
+    const val TASK_PREFIX = "google_calendar.task_prefix"
+
+    /** Google colorId, or "label:<id>" for a label of that calendar; empty = the calendar's colour. */
+    const val TASK_COLOR = "google_calendar.task_color"
+    const val DEFAULT_TASK_PREFIX = "Attività: "
+
     /** See [CategoryCalendars]. */
     const val CATEGORY_CALENDARS = "google_calendar.category_map"
 
@@ -53,7 +63,7 @@ object CopySettings {
     const val DEFAULT_TIMEOUT_HOURS = 24
     val keys =
         setOf(CALENDAR, BLOCKS, ROUTINES, RULES, CATEGORY_CALENDARS, ITEM_CALENDARS, ORDER, TIMEOUT_HOURS, CLEANUP) +
-            setOf(TRAVEL_CALENDAR, TRAVEL_COLOR)
+            setOf(TRAVEL_CALENDAR, TRAVEL_COLOR, TASK_CALENDAR, TASK_PREFIX, TASK_COLOR)
 }
 
 /** What one copy pass did. */

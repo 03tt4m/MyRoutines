@@ -38,6 +38,34 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
         }
 
     @Test
+    fun aShortTaskGetsAnEventWithThePrefixOnlyWhileTaskEventsAreOn() =
+        runTest {
+            calendar(CALENDAR)
+            calendar(TASKS)
+            task(minutes = 10, minute = 540)
+            enable(CALENDAR)
+            assertEquals(0, copier.run().copied)
+
+            settings.put(CopySettings.CALENDAR, "")
+            settings.put(CopySettings.TASK_CALENDAR, TASKS)
+            settings.put(CopySettings.TASK_COLOR, "label:abc")
+            copier.run()
+
+            val copy = google.events.getValue(TASKS to googleId)
+            assertTrue(
+                copy
+                    .getValue("summary")
+                    .jsonPrimitive.content
+                    .startsWith("Attività: "),
+            )
+            assertEquals("abc", copy.getValue("eventLabelId").jsonPrimitive.content)
+            assertTrue(copy.time("end").startsWith("2026-11-30T09:10"))
+
+            settings.put(CopySettings.TASK_CALENDAR, "")
+            assertEquals(1, copier.run().removed)
+        }
+
+    @Test
     fun aDeletedTaskLosesItsCopy() =
         runTest {
             calendar(CALENDAR)
@@ -150,3 +178,5 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
             .getValue("dateTime")
             .jsonPrimitive.content
 }
+
+private const val TASKS = "tasks@group.calendar.google.com"

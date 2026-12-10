@@ -206,4 +206,10 @@
     <string name="copy_travel_same">Same as the copy</string>
     <string name="copy_travel_color">Colour of trips</string>
     <string name="copy_travel_color_calendar">Calendar colour</string>
+    <string name="task_events_title">Tasks with a time</string>
+    <string name="task_events_hint">Google Tasks keeps no time: short tasks with a day and time also become an event in the calendar you choose. You tick them off on the task.</string>
+    <string name="task_events_create">Create the calendar “%1$s”</string>
+    <string name="task_events_new_calendar">MyRoutines tasks</string>
+    <string name="task_events_failed">Calendar not created. Check the network; if you connected Google Calendar before this version, disconnect and connect it again.</string>
+    <string name="task_events_prefix">Text before the title</string>
 </resources>

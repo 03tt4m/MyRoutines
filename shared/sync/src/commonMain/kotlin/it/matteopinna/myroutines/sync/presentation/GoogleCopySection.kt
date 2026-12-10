@@ -63,6 +63,8 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
         }
     }
 
+    TaskEventsSection(destinations)
+
     if (state.calendarId.isNotBlank() && state.devices.isNotEmpty()) {
         CopyDevicesCard(state, onMove = viewModel::move, onTimeout = viewModel::setTimeout)
     }

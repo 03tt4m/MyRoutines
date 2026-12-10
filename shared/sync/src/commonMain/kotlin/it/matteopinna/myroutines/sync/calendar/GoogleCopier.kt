@@ -29,13 +29,17 @@ internal class GoogleCopier(
     private val presence = CopyPresence(database, outbox, settings, device)
     private val links = CopyLinks(database, api, outbox, clock)
     private val reconciler = CopyReconciler(api, links)
+    private val taskPass = TaskCopyPass(database, settings, zones, reconciler)
 
     val deletions = TaskCopyDeletions(database, outbox, presence, clock)
 
     suspend fun run(): CopyReport {
         val target = settings.observe(CopySettings.CALENDAR).first().orEmpty()
+        val events = TaskEvents.load(settings).calendar
         val cleanup = settings.observe(CopySettings.CLEANUP).first() == "1"
-        if (target.isBlank() && !cleanup) return CopyReport()
+        // Task events just turned off still have to be removed.
+        val off = target.isBlank() && events.isBlank()
+        if (off && !cleanup && !hasTaskCopies()) return CopyReport()
         val now = now()
         val writable =
             database.googleCalendarQueries
@@ -44,11 +48,22 @@ internal class GoogleCopier(
                 .filter { it.access_role in WRITER_ROLES }
                 .map { it.google_id }
                 .toSet()
-        val ready = if (target.isBlank()) writable.isNotEmpty() else target in writable
+        val needed = target.ifBlank { events }
+        val ready = if (needed.isBlank()) writable.isNotEmpty() else needed in writable
         presence.announce(ready, now)
         if (!ready || !presence.isCopier(now)) return CopyReport()
-        return if (target.isBlank()) removeAll(writable) else copyTo(target, writable)
+        return when {
+            off && cleanup -> removeAll(writable)
+            target.isBlank() -> taskPass.run(target, writable)
+            else -> copyTo(target, writable)
+        }
     }
+
+    private fun hasTaskCopies(): Boolean =
+        queries
+            .selectLiveCopies()
+            .executeAsList()
+            .any { it.id.startsWith(TASK_COPY_PREFIX) && !database.isConvertedCommitment(it.id) }
 
     private suspend fun copyTo(target: String, writable: Set<String>): CopyReport {
         val blocks = settings.observe(CopySettings.BLOCKS).first() == "1"
@@ -93,52 +108,7 @@ internal class GoogleCopier(
                 )
         }
         val routines = copyRoutinesTo(target, writable, settings.observe(CopySettings.ROUTINES).first() == "1")
-        return report + routines + copyTasksTo(target, writable, rules, calendars, chosen)
-    }
-
-    /** Tasks with a duration at a fixed time; their copy rules are those of events. */
-    private suspend fun copyTasksTo(
-        target: String,
-        writable: Set<String>,
-        rules: CopyRulePreferences,
-        calendars: Map<String, String>,
-        chosen: Map<String, String>,
-    ): CopyReport {
-        val colors = GoogleColorLabels(settings)
-        var report = CopyReport()
-        val addresses = PlaceAddresses.load(database)
-        queries.selectTaskCopyCandidates().executeAsList().forEach { row ->
-            val source =
-                row
-                    .source(zones)
-                    ?.let { it.copy(location = addresses.resolve(it.location)) }
-                    ?.takeIf(rules::shouldCopy)
-            val categories = source?.categoryIds.orEmpty()
-            val destination = CategoryCalendars.destination(calendars, categories, target, writable, chosen[row.id])
-            val copy =
-                source?.let {
-                    EventCopies.copyOf(
-                        it,
-                        destination,
-                        includeBlocks = false,
-                        colorId = colors.colorOf(categories),
-                    )
-                }
-            val key = TASK_COPY_PREFIX + row.id
-            val googleId = EventCopies.googleId(row.id)
-            report =
-                reconciler.reconcile(
-                    report,
-                    key,
-                    copy,
-                    googleId,
-                    row.copy_calendar_id,
-                    row.copy_hash,
-                    destination,
-                    writable,
-                )
-        }
-        return report
+        return report + routines + taskPass.run(target, writable)
     }
 
     private suspend fun copyRoutinesTo(target: String, writable: Set<String>, enabled: Boolean): CopyReport {
