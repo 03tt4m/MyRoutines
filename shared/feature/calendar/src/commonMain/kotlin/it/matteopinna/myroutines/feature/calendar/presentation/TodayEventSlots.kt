@@ -50,7 +50,7 @@ fun todayEventSlots(onOpen: (ItemRef) -> Unit): List<TimelineSlot> {
             allDay = item.allDay,
             summary =
                 SlotSummary(
-                    title = item.title,
+                    title = item.displayTitle(),
                     startMinute = start.takeUnless { item.allDay },
                     endMinute = end.takeIf { !item.allDay && item.end.date == item.start.date },
                     details = listOfNotNull(stringResource(item.typeLabel()), item.location.takeIf { it.isNotBlank() }),
@@ -82,7 +82,7 @@ private fun EventSlotContent(item: CalendarItem, onClick: () -> Unit) {
         )
         Column(Modifier.weight(1f)) {
             Text(
-                item.title,
+                item.displayTitle(),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

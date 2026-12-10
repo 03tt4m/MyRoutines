@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 11:40 (Europe/Rome), Claude: release 0.11.0-alpha.2 preparata (PR aperta).
+Aggiornato: 2026-12-10 12:10 (Europe/Rome), Claude: correzione delle scadenze rigide nel Planner (PR aperta).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,10 +13,10 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #307, più la PR della release 0.11.0-alpha.2.
+- **`main`:** PR fino alla #308 (release 0.11.0-alpha.2).
 - **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
-- **Ultima pre-release:** `0.11.0-alpha.1` (`v0.11.0-alpha.1`, 2026-12-10). Candidata: `0.11.0-alpha.2` (il tag nasce dal workflow `Release` dopo il merge). Vedi [release.md](release.md).
-- **Fase:** release 0.11.0-alpha.2; poi prove manuali di Matteo.
+- **Ultima pre-release:** `0.11.0-alpha.2` (`v0.11.0-alpha.2`, 2026-12-10). Vedi [release.md](release.md).
+- **Fase:** prove manuali di Matteo sulla 0.11.0-alpha.2 e correzioni.
 
 ## In corso
 

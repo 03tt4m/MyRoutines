@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
+import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
@@ -53,6 +54,8 @@ internal data class PlannerDayData(
     val blockedNames: Map<IntRange, String> = emptyMap(),
     /** Tasks the stored proposal of another day, today or later, already holds. */
     val placedElsewhere: Set<String> = emptySet(),
+    /** Open tasks with a day, for the times the user fixed past a hard deadline. */
+    val scheduled: List<ScheduledTask> = emptyList(),
 )
 
 private data class SetupData(
@@ -161,8 +164,8 @@ internal class PlannerInputs(
                         routineVariants = daySetup.routineVariants,
                     )
                 }
-            combine(base, limits) { data, (blocked, names, placed) ->
-                data.copy(blocked = blocked, blockedNames = names, placedElsewhere = placed)
+            combine(base, limits, source.observeScheduled()) { data, (blocked, names, placed), scheduled ->
+                data.copy(blocked = blocked, blockedNames = names, placedElsewhere = placed, scheduled = scheduled)
             }
         }
 

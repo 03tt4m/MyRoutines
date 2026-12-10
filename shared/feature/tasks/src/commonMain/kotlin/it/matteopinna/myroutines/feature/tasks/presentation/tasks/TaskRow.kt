@@ -25,12 +25,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.LocalLateTasks
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.Task
 import it.matteopinna.myroutines.feature.tasks.resources.Res
 import it.matteopinna.myroutines.feature.tasks.resources.action_delete
 import it.matteopinna.myroutines.feature.tasks.resources.action_select
 import it.matteopinna.myroutines.feature.tasks.resources.complete_task
 import it.matteopinna.myroutines.feature.tasks.resources.select_task
+import it.matteopinna.myroutines.feature.tasks.resources.task_ends_late
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -95,7 +98,22 @@ fun TaskRow(
                 overflow = TextOverflow.Ellipsis,
             )
             TaskMetaLine(task, today)
+            if (endsLate(task, today)) {
+                Text(
+                    stringResource(Res.string.task_ends_late),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppTheme.semanticColors.negative,
+                )
+            }
         }
         if (!task.isCompleted) PriorityTag(task.priority)
     }
+}
+
+/** Open, with a hard deadline it will not meet: found by the Planner, or already gone by. */
+@Composable
+private fun endsLate(task: Task, today: LocalDate): Boolean {
+    if (!task.state.isOpen || !task.hardDeadline) return false
+    val passed = task.dueDate?.let { it < today } == true
+    return passed || task.id in LocalLateTasks.current
 }

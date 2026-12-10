@@ -63,6 +63,7 @@ internal fun PriorityList(
             RankedRow(
                 scored = scored,
                 block = block,
+                late = state.late.any { it.id == id },
                 // A goal block has no task behind it: nothing to open or to fix at a time.
                 onOpen = { if (!scored.candidate.forGoal) actions.openTask(id) },
                 onConfirm = { if (block != null) viewModel.schedule.placeAt(id, block.startMinute) },

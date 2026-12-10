@@ -172,6 +172,8 @@ data class ProposedBlock(
     val scored: Scored,
     val startMinute: Int,
     val endMinute: Int,
+    /** Ends after the task's hard deadline: there was no room before it. */
+    val late: Boolean = false,
 )
 
 data class DayPlan(

@@ -434,4 +434,7 @@
     <string name="calendar_labels_save">Guardar en Google</string>
     <string name="calendar_labels_delete">Eliminar etiqueta</string>
     <string name="calendar_labels_failed">No se han guardado. Comprueba la red; si conectaste Google Calendar antes de esta versión, desconéctalo y conéctalo de nuevo.</string>
+    <string name="planner_late">Termina después del plazo: %1$s</string>
+    <string name="planner_late_item">%1$s (plazo %2$s)</string>
+    <string name="planner_late_row">Termina después del plazo</string>
 </resources>

@@ -47,6 +47,8 @@ data class PlannerUiState(
     val blocked: List<IntRange> = emptyList(),
     /** Names the user gave to some of [blocked], such as "Pausa pranzo". */
     val blockedNames: Map<IntRange, String> = emptyMap(),
+    /** Tasks that will end after their hard deadline. */
+    val late: List<LateTask> = emptyList(),
 ) {
     val canPlan: Boolean get() = day >= today
 }

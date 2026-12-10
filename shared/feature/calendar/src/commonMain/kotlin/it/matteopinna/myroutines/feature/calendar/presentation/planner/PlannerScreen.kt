@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -13,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.designsystem.component.LocalLateTasks
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -81,7 +83,12 @@ fun PlannerScreen(
             val withTrips = current.copy(timeline = (current.timeline + travel.items(current.day)).sortedByStart())
             val dayActions = actions.openingTrips(travel) { trip = it }
             trip?.let { ApproveTripDialog(current, travel, it) { trip = null } }
-            PlannerPanes(withTrips, viewModel, dayActions, wide, openTask.takeIf { wide }, taskPage) { openTask = null }
+            // The viewed day has its own list of what ends too late.
+            CompositionLocalProvider(LocalLateTasks provides current.late.map { it.id }.toSet()) {
+                PlannerPanes(withTrips, viewModel, dayActions, wide, openTask.takeIf { wide }, taskPage) {
+                    openTask = null
+                }
+            }
         }
         val current = state ?: return@BoxWithConstraints
         val shown = openTask

@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.feature.calendar.domain.HardDeadline
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -26,6 +27,10 @@ internal fun MyRoutinesDatabase.observeScheduledTasks(dispatchers: AppDispatcher
                     day = LocalDate.parse(requireNotNull(it.planned_date)),
                     minute = it.planned_minute?.toInt(),
                     length = it.minutes?.toInt() ?: usual,
+                    deadline =
+                        it.due_date?.takeIf { _ -> it.hard_deadline != 0L }?.let { due ->
+                            HardDeadline(LocalDate.parse(due), it.due_minute?.toInt())
+                        },
                 )
             }
         }

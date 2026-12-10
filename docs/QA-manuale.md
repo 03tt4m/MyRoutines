@@ -959,3 +959,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.11.0-alpha.1: dati, impostazioni e promemoria restano (il database passa dalla versione 60 alla 62).
 - [ ] La versione mostrata in Impostazioni > Informazioni è 0.11.0-alpha.2.
 - [ ] Le prove delle sezioni §88-§90 vanno fatte su questa versione.
+
+## 92. Scadenze rigide nel Planner (2026-12-10)
+
+- [ ] Attività con scadenza rigida oggi a un'ora vicina, con altre attività in lista: nel piano sta prima della scadenza.
+- [ ] Occupa tutto il tempo prima della scadenza con un evento: il Planner avvisa "Finisce dopo la scadenza" e segna l'attività.
+- [ ] Fissa a mano giorno e ora oltre la scadenza rigida: l'avviso compare.
+- [ ] Un'attività con scadenza flessibile si comporta come prima.
+- [ ] La stessa attività in ritardo mostra l'avviso in Oggi e in Attività e il ⚠ nel Calendario; completandola sparisce.

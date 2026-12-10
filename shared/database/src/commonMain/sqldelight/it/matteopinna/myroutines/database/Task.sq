@@ -146,7 +146,8 @@ SELECT id FROM task WHERE origin_event IS NOT NULL;
 
 -- Open tasks the user gave a day to: the ones gone by are "to reschedule".
 selectScheduledOpen:
-SELECT id, title, planned_date, planned_minute, size, coalesce(estimate_minutes, estimate_min_minutes) AS minutes
+SELECT id, title, planned_date, planned_minute, size, coalesce(estimate_minutes, estimate_min_minutes) AS minutes,
+    due_date, due_minute, hard_deadline
 FROM task
 WHERE deleted_at IS NULL AND planned_date IS NOT NULL AND state NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
 ORDER BY planned_date, planned_minute;
@@ -249,7 +250,7 @@ WHERE deleted_at IS NULL AND state NOT IN ('CANCELLED', 'ARCHIVED') AND (
 
 -- Tasks the Planner can schedule: open, actionable, not parents of open subtasks.
 selectPlannable:
-SELECT t.id, t.title, t.state, t.priority, t.asap, t.due_date, t.hard_deadline, t.planned_date,
+SELECT t.id, t.title, t.state, t.priority, t.asap, t.due_date, t.due_minute, t.hard_deadline, t.planned_date,
     t.estimate_minutes, t.tier, t.project_id, t.created_at, t.context, t.energy,
     t.start_date, t.preferred_date, t.estimate_min_minutes, t.estimate_max_minutes, t.opportunistic,
     t.earliest_date, t.remaining_minutes, t.remaining_baseline_minutes, t.place_id, t.can_anticipate,

@@ -12,7 +12,12 @@ data class ScheduledTask(
     val day: LocalDate,
     val minute: Int?,
     val length: Int,
+    val deadline: HardDeadline? = null,
 ) {
+    /** The user's own day or time already ends after the hard deadline. */
+    val endsAfterDeadline: Boolean
+        get() = deadline?.isPassedBy(day, minute?.let { it + length } ?: 0) == true
+
     /** The same rule as Today's "To reschedule" (ADR 0046): an earlier day, or today once time and length are over. */
     fun needsRescheduling(now: LocalDateTime): Boolean {
         if (day != now.date) return day < now.date

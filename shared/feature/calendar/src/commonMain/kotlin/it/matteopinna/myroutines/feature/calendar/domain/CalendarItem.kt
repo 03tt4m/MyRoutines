@@ -115,6 +115,8 @@ data class CalendarItem(
     val presence: Presence = Presence.PRESENT,
     /** A time the Planner suggests and the user has not confirmed. */
     val proposed: Boolean = false,
+    /** The task a block is time for. */
+    val taskId: String? = null,
 ) {
     /** Whether a plan has to go around it: not all day, a commitment, and the user takes part. */
     val takesPlanTime: Boolean get() = !allDay && type in PLAN_BUSY_TYPES && presence != Presence.ABSENT
@@ -175,6 +177,7 @@ fun CalendarEvent.toItems(from: LocalDate, to: LocalDate, zone: TimeZone): List<
             projectReference = ProjectCalendarEventReference.internal(id),
             presence = this.presence,
             proposed = kind == EventKind.BLOCK && origin == EventOrigin.PLANNER,
+            taskId = this@toItems.taskId,
         )
     }
 }
