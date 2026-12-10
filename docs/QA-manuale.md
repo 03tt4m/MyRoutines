@@ -989,3 +989,12 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Editor di una routine, «Scegli sul calendario»: i giorni toccati diventano rossi, ritoccati tornano normali.
 - [ ] Cambia mese, escludi un periodo a cavallo di due mesi, premi «Fatto» e salva: compare come un periodo e la routine non è in Oggi in quei giorni.
 - [ ] «Annulla» non cambia nulla; toccare il periodo nell'editor lo toglie.
+
+## 96. Colori dei calendari (2026-12-10)
+
+- [ ] Impostazioni > Calendario > Colori dei calendari: scegli un calendario; le etichette sono in alto, gli altri colori sotto.
+- [ ] Tocca un colore, dagli un nome e salva: compare tra le etichette e su Google Calendar.
+- [ ] Modifica ed elimina un'etichetta; aggiungine una con un codice colore tuo.
+- [ ] Con più di 8 etichette la ricerca filtra per nome.
+- [ ] Senza rete la modifica resta a schermo con «Riprova a salvare».
+- [ ] «Colori classici di Google e categorie» si apre e funziona come prima.

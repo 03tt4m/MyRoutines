@@ -414,7 +414,7 @@
     <string name="google_convert_guests">Turning it into a task ties it to the app: if you move the task, the event moves and Google sends the guests an update. If you change it on Google, the task follows. Turn it into a task anyway?</string>
     <string name="google_color_title">Colour</string>
     <string name="google_color_calendar">Calendar colour</string>
-    <string name="google_colors_title">Event colours</string>
+    <string name="google_colors_title">Classic Google colours and categories</string>
     <string name="google_colors_description">Name each Google Calendar colour and, if you like, give it a category: events of that category take that colour.</string>
     <string name="google_colors_keywords">colours labels names categories google calendar event</string>
     <string name="google_colors_name_hint">Colour name</string>
@@ -426,9 +426,9 @@
     <string name="calendar_label_unnamed">Unnamed</string>
     <string name="calendar_label_name">Name</string>
     <string name="calendar_label_color">Change colour</string>
-    <string name="calendar_labels_title">Calendar labels</string>
+    <string name="calendar_labels_title">Calendar colours</string>
     <string name="calendar_labels_keywords">labels colours categories google calendar</string>
-    <string name="calendar_labels_description">Give a name and a colour to the labels of each of your calendars: you find them when you choose the colour of an event, also on Google Calendar.</string>
+    <string name="calendar_labels_description">Pick a calendar and name the colours you use: you find them when choosing the colour of an event, on Google Calendar too.</string>
     <string name="calendar_labels_none">None of the calendars shown is yours. Connect Google Calendar above.</string>
     <string name="calendar_labels_add">Add label</string>
     <string name="calendar_labels_save">Save to Google</string>
@@ -444,4 +444,13 @@
     <string name="planner_move_place">Move “%1$s” from %2$s to %3$s: you are already there for a commitment.</string>
     <string name="planner_move_room">Move “%1$s” from %2$s to %3$s: “%4$s” fits too.</string>
     <string name="planner_auto_updated">Calendar updated with the new plan</string>
+    <string name="calendar_colors_calendar">Calendar: %1$s</string>
+    <string name="calendar_colors_search">Search a label</string>
+    <string name="calendar_colors_no_match">No label with that name.</string>
+    <string name="calendar_colors_named">With a label</string>
+    <string name="calendar_colors_others">Other colours</string>
+    <string name="calendar_colors_others_hint">Touch a colour to name it.</string>
+    <string name="calendar_colors_hex">Colour code (#RRGGBB)</string>
+    <string name="calendar_colors_cancel">Cancel</string>
+    <string name="calendar_colors_retry">Try saving again</string>
 </resources>

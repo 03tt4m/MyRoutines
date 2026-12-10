@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.calendar.CalendarLabel
-import it.matteopinna.myroutines.core.calendar.CalendarLabelPalette
 import it.matteopinna.myroutines.core.calendar.CalendarLabelWriter
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
@@ -26,12 +25,10 @@ internal data class CalendarLabelsRow(
     val calendarId: String,
     val title: String,
     val labels: List<CalendarLabel>,
-    /** Changed here and not yet on Google. */
-    val changed: Boolean,
     val failed: Boolean,
 )
 
-/** The labels of the account's own calendars: edited here, saved to Google one calendar at a time. */
+/** The labels of the account's own calendars: each change goes to Google at once; a failed one stays here. */
 internal class CalendarLabelsViewModel(
     stored: GoogleLabels,
     database: MyRoutinesDatabase,
@@ -58,23 +55,23 @@ internal class CalendarLabelsViewModel(
                     it.id,
                     it.title,
                     draft ?: labels[it.id].orEmpty(),
-                    draft != null,
                     it.id in failed,
                 )
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
-    fun add(calendarId: String) =
+    /** Adds a label ([index] null) or replaces one, and writes the calendar to Google. */
+    fun put(calendarId: String, index: Int?, label: CalendarLabel) {
         edit(calendarId) { labels ->
-            val color = CalendarLabelPalette.colors[labels.size % CalendarLabelPalette.colors.size]
-            if (labels.size >= CalendarLabel.MAX_PER_CALENDAR) labels else labels + CalendarLabel("", "", color)
+            if (index == null) labels + label else labels.mapIndexed { at, old -> if (at == index) label else old }
         }
+        save(calendarId)
+    }
 
-    fun change(calendarId: String, index: Int, label: CalendarLabel) =
-        edit(calendarId) { labels -> labels.mapIndexed { at, old -> if (at == index) label else old } }
-
-    fun remove(calendarId: String, index: Int) =
+    fun remove(calendarId: String, index: Int) {
         edit(calendarId) { labels -> labels.filterIndexed { at, _ -> at != index } }
+        save(calendarId)
+    }
 
     fun save(calendarId: String) {
         val labels = drafts.value[calendarId] ?: return

@@ -414,7 +414,7 @@
     <string name="google_convert_guests">Convertirlo en tarea lo une a la app: si mueves la tarea, el evento se mueve y Google avisa a los invitados. Si lo cambias en Google, la tarea se actualiza. ¿Convertir de todos modos?</string>
     <string name="google_color_title">Color</string>
     <string name="google_color_calendar">Color del calendario</string>
-    <string name="google_colors_title">Colores de los eventos</string>
+    <string name="google_colors_title">Colores clásicos de Google y categorías</string>
     <string name="google_colors_description">Ponle nombre a cada color de Google Calendar y, si quieres, una categoría: los eventos de esa categoría toman ese color.</string>
     <string name="google_colors_keywords">colores etiquetas nombres categorías google calendario evento</string>
     <string name="google_colors_name_hint">Nombre del color</string>
@@ -426,9 +426,9 @@
     <string name="calendar_label_unnamed">Sin nombre</string>
     <string name="calendar_label_name">Nombre</string>
     <string name="calendar_label_color">Cambiar color</string>
-    <string name="calendar_labels_title">Etiquetas de los calendarios</string>
+    <string name="calendar_labels_title">Colores de los calendarios</string>
     <string name="calendar_labels_keywords">etiquetas colores categorías google calendar</string>
-    <string name="calendar_labels_description">Pon nombre y color a las etiquetas de cada uno de tus calendarios: las encuentras al elegir el color de un evento, también en Google Calendar.</string>
+    <string name="calendar_labels_description">Elige un calendario y pon nombre a los colores que usas: los encuentras al elegir el color de un evento, también en Google Calendar.</string>
     <string name="calendar_labels_none">Ninguno de los calendarios mostrados es tuyo. Conecta Google Calendar arriba.</string>
     <string name="calendar_labels_add">Añadir etiqueta</string>
     <string name="calendar_labels_save">Guardar en Google</string>
@@ -444,4 +444,13 @@
     <string name="planner_move_place">Mover «%1$s» de las %2$s a las %3$s: ya estás allí por un compromiso.</string>
     <string name="planner_move_room">Mover «%1$s» de las %2$s a las %3$s: así entra también «%4$s».</string>
     <string name="planner_auto_updated">Calendario actualizado con el nuevo plan</string>
+    <string name="calendar_colors_calendar">Calendario: %1$s</string>
+    <string name="calendar_colors_search">Buscar una etiqueta</string>
+    <string name="calendar_colors_no_match">Ninguna etiqueta con ese nombre.</string>
+    <string name="calendar_colors_named">Con etiqueta</string>
+    <string name="calendar_colors_others">Otros colores</string>
+    <string name="calendar_colors_others_hint">Toca un color para ponerle nombre.</string>
+    <string name="calendar_colors_hex">Código de color (#RRGGBB)</string>
+    <string name="calendar_colors_cancel">Cancelar</string>
+    <string name="calendar_colors_retry">Volver a guardar</string>
 </resources>

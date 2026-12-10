@@ -1,0 +1,1 @@
+- Impostazioni: «Colori dei calendari» riprogettata, con scelta del calendario, etichette in alto, gli altri colori in griglia, ricerca e colore a codice.
