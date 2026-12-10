@@ -1,1 +1,0 @@
-- Google Calendar: le attività brevi con giorno e ora possono diventare anche eventi «Attività: …» in un calendario dedicato.

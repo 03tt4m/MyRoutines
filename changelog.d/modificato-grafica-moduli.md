@@ -1,4 +1,0 @@
-- Testo più grande e più leggibile: etichette, note e selettori, titoli delle pagine; orari, durate e date non sono più in grigio.
-- I moduli di attività, routine, progetti e obiettivi sono in riquadri con titolo, su due colonne quando c'è spazio, con Annulla e Salva in alto.
-- Selettori uguali ovunque: barra quando le scelte sono poche, menu quando sono tante.
-- Pulsante principale sempre a destra del titolo, sopra l'elenco; Statistiche e Revisione partono da sinistra come le altre pagine.

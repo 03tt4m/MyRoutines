@@ -1,1 +1,0 @@
-- Routine: i giorni da saltare si scelgono su un calendario (rosso = escluso), anche per periodi di più giorni.

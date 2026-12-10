@@ -1,1 +1,0 @@
-- Planner: le attività dello stesso luogo di un impegno vengono proposte accanto a esso anche quando l'impegno riporta l'indirizzo; valgono pure i luoghi vicini, con il tempo del tragitto.

@@ -1,1 +1,0 @@
-- Planner: un'attività con scadenza rigida viene programmata per finire entro la scadenza; se non è possibile, l'avviso «Finisce dopo la scadenza» compare nel Planner, in Oggi, in Attività e nel Calendario.
