@@ -6,6 +6,17 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.12.0-alpha.2] - 2026-12-10
+
+### Aggiunto
+- Menu riordinabile (Impostazioni > Home > Ordine del menu), condiviso tra i dispositivi.
+
+### Modificato
+- Inbox: campo ed elenco con una larghezza di lettura invece che su tutta la finestra.
+- Timer: "Prepara la sessione" e "Registro" in due riquadri con titolo.
+- Checklist: elenco in un solo riquadro e invito a sceglierne una sul lato destro.
+- Menu diviso in Principale, Pianificazione, Lavoro, Tempo e abitudini, Strumenti; anche il Menu del telefono mostra le sezioni.
+
 ## [0.12.0-alpha.1] - 2026-12-10
 
 ### Aggiunto

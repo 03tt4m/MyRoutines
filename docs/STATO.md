@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 18:49 (Europe/Rome), Claude: pubblicata la 0.12.0-alpha.1; PR aperta con Inbox, Timer, Checklist e menu riordinabile, che chiudono il redesign.
+Aggiornato: 2026-12-10 19:27 (Europe/Rome), Claude: redesign concluso (PR 327 unita); release 0.12.0-alpha.2.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -15,8 +15,8 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 - **`main`:** PR fino alla #325 (Luoghi con Google Maps).
 - **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
-- **Ultima pre-release:** `0.11.0-alpha.2` (`v0.11.0-alpha.2`, 2026-12-10). Vedi [release.md](release.md).
-- **Fase:** release 0.12.0-alpha.1 in preparazione, poi prove manuali di Matteo e il resto del redesign.
+- **Ultima pre-release:** `0.12.0-alpha.2` (`v0.12.0-alpha.2`, 2026-12-10). Vedi [release.md](release.md).
+- **Fase:** redesign concluso; prove manuali di Matteo, poi "Dettaglia giorno" in Settimana.
 
 ## In corso
 
@@ -29,7 +29,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
-- Merge della PR di release 0.12.0-alpha.1; poi il workflow `Release` da `main`. Prima di aggiornare, un backup (database 62).
+- Prima di aggiornare alla 0.12.0-alpha.2, un backup (database 62). Provare QA §108 e §109.
 - Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).
