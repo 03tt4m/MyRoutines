@@ -15,3 +15,5 @@ Un livello diverso per categoria, progetto o attività (spec §7): le singole at
 ## Compatibilità
 
 Nuova impostazione del dispositivo `planner.automation`; senza, vale il vecchio interruttore. Nessun cambio di schema o sync.
+
+Aggiornamento 2026-12-10 (richiesta di Matteo): solo il livello Automatico riscrive anche i blocchi già applicati del giorno mostrato quando la proposta cambia. Manuale, Assistito e Semiautomatico non modificano mai blocchi già scritti.
