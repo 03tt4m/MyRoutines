@@ -15,6 +15,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
+import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
@@ -55,11 +56,12 @@ class PlannerViewModel(
     private val zones: ZoneProvider,
     goals: GoalSignals,
     private val routines: RoutineSignals,
+    quickTasks: QuickTasks? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
     private val mover = EventMover(events, google, feed, source, zones, queue, viewModelScope)
-    private val resizer = EventResizer(events, google, queue, viewModelScope)
+    private val resizer = EventResizer(events, google, quickTasks, queue, viewModelScope)
     private val day = MutableStateFlow(clock.today(zones.current()))
     private val excluded = MutableStateFlow<Set<String>>(emptySet())
     private val replanDismissed = MutableStateFlow(false)

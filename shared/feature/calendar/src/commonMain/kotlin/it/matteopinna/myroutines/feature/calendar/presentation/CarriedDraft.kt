@@ -35,6 +35,8 @@ internal fun AdoptCarriedDraft(ready: Boolean, update: ((CalendarEvent) -> Calen
                 endDate = typed.endDate,
                 endTime = typed.endTime,
                 recurrence = typed.recurrence,
+                kind = typed.kind,
+                color = typed.color,
             )
         }
     }

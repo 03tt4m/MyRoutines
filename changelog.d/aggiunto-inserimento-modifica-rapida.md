@@ -1,0 +1,2 @@
+- Calendario: toccando un'ora libera inserisci al volo un'attività, un evento o un blocco; toccando un elemento ne cambi giorno, ora, durata, colore, calendario o tipologia in un riquadro, con Annulla.
+- Calendario: anche la durata di un'attività con orario si cambia trascinando il bordo.

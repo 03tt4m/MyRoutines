@@ -9,6 +9,10 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
+import it.matteopinna.myroutines.feature.calendar.domain.MIN_RESIZE_MINUTES
+import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
+import it.matteopinna.myroutines.feature.calendar.domain.TaskKindChoice
+import it.matteopinna.myroutines.feature.calendar.domain.TaskShape
 import it.matteopinna.myroutines.feature.calendar.domain.isResizable
 import it.matteopinna.myroutines.feature.calendar.domain.resizedBy
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -21,6 +25,7 @@ import kotlinx.coroutines.launch
 internal class EventResizer(
     private val events: EventRepository,
     private val google: GoogleEventRepository,
+    private val tasks: QuickTasks?,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
 ) {
@@ -30,6 +35,7 @@ internal class EventResizer(
             when (val ref = item.ref) {
                 is ItemRef.Event -> resizeEvent(ref.id, minutes)
                 is ItemRef.Google -> resizeGoogle(ref.id, minutes)
+                is ItemRef.Task -> resizeTask(ref.id, item, minutes)
                 else -> Unit
             }
         }
@@ -61,6 +67,23 @@ internal class EventResizer(
         } else {
             queue.reportFailure(saved)
         }
+    }
+
+    /** A task made longer or shorter takes the duration shown, and so becomes one with a duration. */
+    private suspend fun resizeTask(id: String, item: CalendarItem, minutes: Int) {
+        val before = tasks?.load(id) ?: return
+        val shown = item.minutesOn(item.start.date)
+        val length = (shown.last - shown.first + minutes).coerceAtLeast(MIN_RESIZE_MINUTES)
+        val saved = tasks.save(id, before.copy(kind = TaskKindChoice.TIMED, minutes = length))
+        if (saved is Outcome.Success) {
+            queue.send(UserMessage(Res.string.event_resized, undo = { undoTask(id, before) }))
+        } else {
+            queue.reportFailure(saved)
+        }
+    }
+
+    private fun undoTask(id: String, before: TaskShape) {
+        scope.launch { tasks?.save(id, before)?.let(queue::reportFailure) }
     }
 
     private fun undoEvent(before: CalendarEvent) {

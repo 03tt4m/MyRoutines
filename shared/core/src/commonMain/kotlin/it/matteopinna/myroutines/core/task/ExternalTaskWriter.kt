@@ -18,6 +18,8 @@ data class ImportedTask(
     val plannedDate: String? = null,
     val plannedMinute: Int? = null,
     val durationMinutes: Int? = null,
+    /** QUICK, NORMAL or TIMED when the sender chose it; otherwise the duration decides. */
+    val size: String? = null,
     /** The Google commitment the task replaces. */
     val originEvent: String? = null,
     /** What the commitment looked like at conversion, so a later change made on Google can be told apart. */

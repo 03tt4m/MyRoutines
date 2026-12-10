@@ -19,12 +19,14 @@ import it.matteopinna.myroutines.feature.calendar.data.SqlEventRepository
 import it.matteopinna.myroutines.feature.calendar.data.SqlGoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.data.SqlPlannerSource
 import it.matteopinna.myroutines.feature.calendar.data.SqlProjectCalendarEventSource
+import it.matteopinna.myroutines.feature.calendar.data.SqlQuickTasks
 import it.matteopinna.myroutines.feature.calendar.data.SqlReviewRepository
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventImportRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
+import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
 import it.matteopinna.myroutines.feature.calendar.domain.ReviewRepository
 import it.matteopinna.myroutines.feature.calendar.domain.TaskTargets
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarViewModel
@@ -34,6 +36,7 @@ import it.matteopinna.myroutines.feature.calendar.presentation.NewProjectViewMod
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.DeadlineWatch
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.quick.QuickViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.review.WeekPlanViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.CalendarLabelsSettingsPage
@@ -69,11 +72,13 @@ val calendarModule =
         single { CommitmentConversion(get(), get(), get(), get()) }
         single { SqlCalendarFeed(get(), get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class
+        single<QuickTasks> { SqlQuickTasks(get(), get(), get(), get(), get()) }
         single { ProfileAutomationHandler(get(), get(), get()) } bind AutomationActionHandler::class
         single<PlannerSource> { SqlPlannerSource(get(), get(), get(), get(), get()) }
         single<RuleContextProvider> { CalendarRuleContextProvider(get(), get(), get(), get(), get(), get()) }
         single<ReviewRepository> { SqlReviewRepository(get(), get(), get(), get(), get(), get()) }
         viewModelOf(::CalendarViewModel)
+        viewModelOf(::QuickViewModel)
         viewModelOf(::NewProjectViewModel)
         viewModelOf(::PlannerViewModel)
         single<LateTaskSource> { DeadlineWatch(get(), get(), get(), get(), get(), get(), get(), get()) }

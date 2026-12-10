@@ -33,6 +33,7 @@ val CalendarItem.isResizable: Boolean
         when (ref) {
             is ItemRef.Event -> !recurring && !allDay && type in MOVABLE_TYPES
             is ItemRef.Google -> editable && !allDay
+            is ItemRef.Task -> !allDay && !done && type == ItemType.PLANNED_TASK
             else -> false
         }
 

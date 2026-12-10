@@ -1,0 +1,127 @@
+package it.matteopinna.myroutines.feature.calendar.presentation.quick
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.core.time.minuteOfDay
+import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
+import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
+import it.matteopinna.myroutines.feature.calendar.domain.TaskShape
+import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.quick_saved
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+internal class QuickViewModel(
+    private val events: EventRepository,
+    private val google: GoogleEventRepository,
+    private val tasks: QuickTasks,
+    private val zones: ZoneProvider,
+) : ViewModel() {
+    val zone get() = zones.current()
+    private val queue = MessageQueue()
+    val messages = queue.messages
+    val writableCalendars = google.observeWritableCalendars()
+
+    /**
+     * The values to put on the card, or null when this needs the full page: a series, guests, a proposal of
+     * the Planner, another time zone.
+     */
+    suspend fun load(target: QuickTarget): QuickDraft? =
+        when (target) {
+            is QuickTarget.New -> fresh(target)
+            is QuickTarget.Event -> loadEvent(target.id)
+            is QuickTarget.Google -> loadGoogle(target.id)
+            is QuickTarget.Task -> loadTask(target.id)
+        }
+
+    private suspend fun fresh(target: QuickTarget.New): QuickDraft =
+        QuickDraft(
+            type = QuickType.TASK,
+            title = "",
+            day = target.start.date,
+            minute = target.start.time.minuteOfDay(),
+            minutes = target.minutes,
+            calendarId = writableCalendars.first().firstOrNull { it.primary }?.id,
+        )
+
+    private suspend fun loadEvent(id: String): QuickDraft? =
+        events
+            .observe(id)
+            .first()
+            ?.takeUnless { it.recurrence.repeats || it.timeZone != zones.current() }
+            ?.takeUnless { it.taskId != null && it.origin == EventOrigin.PLANNER }
+            ?.toDraft(null)
+
+    private suspend fun loadGoogle(id: String): QuickDraft? =
+        google
+            .observe(id)
+            .first()
+            ?.takeIf { it.editable && !it.occurrence && !it.masked && it.guests == 0 }
+            ?.takeIf { it.event.timeZone == zones.current() }
+            ?.let { it.event.toDraft(it.calendar.id) }
+
+    private suspend fun loadTask(id: String): QuickDraft? {
+        val shape = tasks.load(id) ?: return null
+        val day = shape.day ?: return null
+        return QuickDraft(QuickType.TASK, shape.title, day, shape.minute, shape.minutes, shape.kind)
+    }
+
+    /** Writes the card; [onCreated] receives the id of a new task. */
+    fun save(target: QuickTarget, draft: QuickDraft, onCreated: (String) -> Unit = {}) {
+        viewModelScope.launch {
+            when (target) {
+                is QuickTarget.New -> create(draft, onCreated)
+                is QuickTarget.Event -> saveEvent(target.id, draft)
+                is QuickTarget.Google -> saveGoogle(target.id, draft)
+                is QuickTarget.Task -> saveTask(target.id, draft)
+            }
+        }
+    }
+
+    private suspend fun create(draft: QuickDraft, onCreated: (String) -> Unit) {
+        if (draft.type == QuickType.TASK) {
+            when (val outcome = tasks.create(draft.toShape())) {
+                is Outcome.Success -> onCreated(outcome.value)
+                is Outcome.Failure -> queue.reportFailure(outcome)
+            }
+            return
+        }
+        val event = draft.toEvent(zones.current())
+        val calendar = draft.calendarId.takeIf { draft.type == QuickType.EVENT }
+        val outcome =
+            if (calendar == null) events.save(event.copy(labelId = null)) else google.create(calendar, event)
+        queue.reportFailure(outcome)
+    }
+
+    private suspend fun saveEvent(id: String, draft: QuickDraft) {
+        val before = events.observe(id).first() ?: return
+        done(events.save(before.changedTo(draft))) { events.save(before) }
+    }
+
+    private suspend fun saveGoogle(id: String, draft: QuickDraft) {
+        val before = google.observe(id).first() ?: return
+        val moved = draft.calendarId?.takeIf { it != before.calendar.id }
+        // Moving back is not offered: the undo restores the values in the calendar the event is now in.
+        done(google.update(id, before.event.changedTo(draft), moved)) { google.update(id, before.event) }
+    }
+
+    private suspend fun saveTask(id: String, draft: QuickDraft) {
+        val before = tasks.load(id) ?: return
+        done(tasks.save(id, draft.toShape())) { tasks.save(id, before) }
+    }
+
+    private fun <T> done(outcome: Outcome<T>, undo: suspend () -> Outcome<*>) {
+        if (outcome !is Outcome.Success) return queue.reportFailure(outcome)
+        queue.send(
+            UserMessage(Res.string.quick_saved, undo = { viewModelScope.launch { queue.reportFailure(undo()) } }),
+        )
+    }
+
+    private fun QuickDraft.toShape(): TaskShape = TaskShape(title.trim(), day, minute, kind, minutes)
+}

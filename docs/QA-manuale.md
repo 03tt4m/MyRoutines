@@ -1048,3 +1048,14 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Attività: con Filtri chiuso il numero corrisponde alle scelte attive, anche dopo una vista salvata.
 - [ ] Nuova attività, senza scrivere niente, poi un'altra voce del menu: non resta nessuna attività vuota.
 - [ ] Modifica un progetto, un obiettivo o un evento e cambia sezione dal menu: chiede conferma.
+
+## 103. Inserimento e modifica rapida dal Calendario (2026-12-10)
+
+- [ ] Tocca un'ora libera: crea un'attività, un evento (anche su un calendario Google) e un blocco.
+- [ ] Trascina su uno spazio libero: il riquadro parte con quella durata.
+- [ ] Altre opzioni da un evento e da un blocco: la pagina completa ha titolo, orari, tipo e colore.
+- [ ] Modifica un evento Google: cambia calendario ed etichetta, controlla il risultato su Google.
+- [ ] Modifica un'attività: passa da Con durata a Breve e viceversa; controlla Google Tasks e Calendar.
+- [ ] Trascina il bordo di un'attività con orario, poi Annulla.
+- [ ] Un evento che si ripete o con invitati apre la pagina come prima.
+- [ ] Telefono: il riquadro sta nello schermo anche con la tastiera aperta.
