@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 18:33 (Europe/Rome), Claude: preparata la release 0.12.0-alpha.1 (PR aperta).
+Aggiornato: 2026-12-10 18:49 (Europe/Rome), Claude: pubblicata la 0.12.0-alpha.1; PR aperta con Inbox, Timer, Checklist e menu riordinabile, che chiudono il redesign.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 

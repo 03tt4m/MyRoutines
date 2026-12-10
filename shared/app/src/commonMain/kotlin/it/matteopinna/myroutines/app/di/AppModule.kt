@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.app.privacy.ResetViewModel
 import it.matteopinna.myroutines.app.settings.AppViewModel
 import it.matteopinna.myroutines.app.settings.AppearanceSettingsRepository
 import it.matteopinna.myroutines.app.settings.HomeSettingsRepository
+import it.matteopinna.myroutines.app.settings.MenuLayoutRepository
 import it.matteopinna.myroutines.app.settings.SettingKeys
 import it.matteopinna.myroutines.app.settings.backup.BackupViewModel
 import it.matteopinna.myroutines.app.settings.backup.LedgerExchangeViewModel
@@ -47,6 +48,7 @@ private val appModule =
         single { SharedSettings(SettingKeys.shared.map { it.key }.toSet()) }
         single { AppearanceSettingsRepository(get()) }
         single { HomeSettingsRepository(get()) }
+        single { MenuLayoutRepository(get()) }
         single { WindowsSettingsRepository(get()) }
         viewModelOf(::AppViewModel)
         viewModelOf(::WindowsSettingsViewModel)

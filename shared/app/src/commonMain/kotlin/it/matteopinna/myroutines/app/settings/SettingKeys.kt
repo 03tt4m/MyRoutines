@@ -41,6 +41,7 @@ internal object SettingKeys {
     val plannerAutomation = SettingDefinition("planner.automation", SettingScope.DEVICE)
     val plannerLastProposeDate = SettingDefinition("planner.last_propose_date", SettingScope.DEVICE)
 
+    val menuLayout = SettingDefinition("home.menu_layout", SettingScope.SHARED)
     val startPage = SettingDefinition("home.start_page", SettingScope.SHARED)
     val todayView = SettingDefinition("home.today_view", SettingScope.SHARED)
     val todayOrder = SettingDefinition("home.today_order", SettingScope.SHARED)
@@ -106,6 +107,7 @@ internal object SettingKeys {
             plannerProposeEveryMorning,
             plannerAutomation,
             plannerLastProposeDate,
+            menuLayout,
             startPage,
             todayView,
             todayOrder,

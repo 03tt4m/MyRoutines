@@ -88,7 +88,7 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="settings_density_standard">Estándar</string>
     <string name="settings_density_comfortable">Cómoda</string>
     <string name="settings_home">Inicio</string>
-    <string name="settings_home_keywords">página de inicio arranque hoy planner secciones orden</string>
+    <string name="settings_home_keywords">página de inicio arranque hoy planner secciones orden menu</string>
     <string name="settings_start_page">Página de inicio</string>
     <string name="settings_today_sections">Secciones de Hoy</string>
     <string name="settings_today_sections_hint">Elige qué ver y en qué orden.</string>
@@ -388,4 +388,9 @@ Alt+flechas|Mover el evento seleccionado en el calendario</string>
     <string name="hub_group_data_hint">Copia, papelera y diagnóstico</string>
     <string name="hub_group_desktop">Escritorio e información</string>
     <string name="hub_group_desktop_hint">Ventanas, atajos y versión</string>
+    <string name="group_work">Trabajo</string>
+    <string name="group_habits">Tiempo y hábitos</string>
+    <string name="settings_menu_order">Orden del menú</string>
+    <string name="settings_menu_order_hint">Mueve los apartados y las entradas con las flechas. En el borde de un apartado, la entrada pasa al de al lado.</string>
+    <string name="settings_menu_reset">Restablecer el menú</string>
 </resources>

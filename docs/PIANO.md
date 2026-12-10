@@ -134,7 +134,7 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 - [x] (2026-12-10, Claude) Settimana e Revisione: leggibilità, secondo i mockup.
 - [x] (2026-12-10, Claude) Impostazioni e Luoghi: titoli unificati, menu a tendina, Luoghi secondo il mockup.
 - [x] (2026-12-10, Claude) Il resto delle schermate: corrette Inbox, Timer e Checklist; Oggi, Progetti, Obiettivi, Routine, Statistiche e Notifiche seguivano già le regole (viste senza molti dati).
-- [ ] Per ultimo: menu riordinabile dall'utente, con più sottosezioni.
+- [x] (2026-12-10, Claude) Per ultimo: menu riordinabile dall'utente, con più sottosezioni.
 
 **Da fare dopo i mockup** (modifiche sostanziali alla logica; da riempire man mano che si guardano le schermate): voci qui sotto.
 

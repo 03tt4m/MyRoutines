@@ -1095,3 +1095,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Timer: i due riquadri, anche con un timer in corso e con sessioni nel registro.
 - [ ] Checklist: con più liste, quella aperta è evidenziata.
 - [ ] Telefono: le tre schermate si leggono come prima.
+
+## 109. Ordine del menu (2026-12-10)
+
+- [ ] Impostazioni > Home > Ordine del menu: spostare una voce e una sezione; barra laterale e Menu del telefono seguono subito.
+- [ ] Dopo il riavvio l'ordine resta, e arriva sull'altro dispositivo con la sincronizzazione.
+- [ ] Con un'area spenta, la sua voce non compare; una sezione rimasta vuota non mostra il titolo.
+- [ ] Ripristina il menu.
+- [ ] Windows: Ctrl+1 ... 9 seguono il nuovo ordine.

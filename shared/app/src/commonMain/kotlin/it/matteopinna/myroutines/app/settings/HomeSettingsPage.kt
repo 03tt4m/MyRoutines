@@ -19,6 +19,7 @@ import it.matteopinna.myroutines.app.resources.destination_today
 import it.matteopinna.myroutines.app.resources.settings_group_home
 import it.matteopinna.myroutines.app.resources.settings_home
 import it.matteopinna.myroutines.app.resources.settings_home_keywords
+import it.matteopinna.myroutines.app.resources.settings_menu_order
 import it.matteopinna.myroutines.app.resources.settings_move_down
 import it.matteopinna.myroutines.app.resources.settings_move_up
 import it.matteopinna.myroutines.app.resources.settings_start_page
@@ -57,6 +58,7 @@ internal class HomeSettingsPage(
         val keywords =
             stringResource(Res.string.settings_home) + " " + stringResource(Res.string.settings_home_keywords)
         return listOf(
+            SettingsItem("menu_order", stringResource(Res.string.settings_menu_order), keywords),
             SettingsItem("start_page", stringResource(Res.string.settings_start_page), keywords),
             SettingsItem("today_view", stringResource(Res.string.settings_today_view), keywords),
             SettingsItem(
@@ -85,6 +87,7 @@ internal class HomeSettingsPage(
             }
             ResetButton(actions::onHomeReset)
         }
+        if ("menu_order" in visibleIds) SectionCard { MenuOrderEditor() }
     }
 }
 
