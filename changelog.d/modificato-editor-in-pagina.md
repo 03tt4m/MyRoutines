@@ -1,7 +1,0 @@
-- Attività, Progetti, Obiettivi, Routine e Checklist: su schermo largo l'elenco sta a sinistra e il dettaglio dell'elemento scelto a destra, in sola visualizzazione (come nei mockup); «Modifica» e «Nuovo» aprono una pagina a schermo intero con Annulla e Salva. Sul telefono ogni passaggio è una pagina.
-- Le tappe di un progetto e di un obiettivo si modificano in una pagina propria invece che in una finestrella.
-- Attività: nuovo pulsante «Nuova attività» che apre un modulo essenziale (titolo, quando e durata, note) con «Aggiungi altro» per il resto.
-- Attività e Progetti, vista in sola lettura: checklist, prerequisiti, sottoattività, promemoria, ripetizione, tappe e attività del progetto si aggiungono e si tolgono solo da «Modifica»; dalla vista si può aprire la cosa collegata (e spuntare checklist e sottoattività).
-- Attività: lo stato mostrato è quello reale (bloccata se un prerequisito è aperto, programmata se ha giorno e ora, in corso, completata), non uno scelto a mano; sospendere, annullare o archiviare si fa da «Modifica».
-- Elenco Attività e Progetti: gruppi separati per in attesa o bloccate (in pausa per i progetti), completate, annullate, archiviate.
-- Progetti: lo stato è quello reale (completato se tutte le attività sono fatte, di nuovo attivo se ne aggiungi una); in pausa, annullato e archiviato si scelgono da «Modifica». Documenti, collegamenti, file ed eventi del calendario si aggiungono e tolgono solo da «Modifica».

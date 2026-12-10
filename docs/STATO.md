@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-09 19:15 (Europe/Rome), Claude: preparata la release 0.10.0-alpha.2 (PR 287-291 su `main`).
+Aggiornato: 2026-12-10 09:55 (Europe/Rome), Claude: preparata la release 0.11.0-alpha.1 (PR 293-303 su `main`).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,21 +13,21 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #291 (più la PR della release 0.10.0-alpha.2 appena aperta).
+- **`main`:** PR fino alla #303 (più la PR della release 0.11.0-alpha.1 appena aperta).
 - **Database:** versione 60 (`59.sqm`, colonna `google_event.color_id`).
-- **Ultima pre-release:** `0.10.0-alpha.1` (`v0.10.0-alpha.1`, 2026-12-09). Candidata: `0.10.0-alpha.2` (versione e CHANGELOG pronti nella PR di release; il tag nasce dal workflow `Release`). Vedi [release.md](release.md).
-- **Fase:** release 0.10.0-alpha.2; poi prove manuali di Matteo.
+- **Ultima pre-release:** `0.10.0-alpha.2` (`v0.10.0-alpha.2`, 2026-12-09). Candidata: `0.11.0-alpha.1` (versione e CHANGELOG pronti nella PR di release; il tag nasce dal workflow `Release`). Vedi [release.md](release.md).
+- **Fase:** release 0.11.0-alpha.1; poi prove manuali di Matteo.
 
 ## In corso
 
-- **Blocco 1 (2026-12-09 sera):** editor in pagine separate e creazione essenziale, branch `claude/blocco1-editor-pagine`, PR aperta. Seguono i blocchi 2-7 (Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione Routine e Checklist), una PR ciascuno.
+- **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
 - **Chi e dove:** Claude, correzioni Windows C1-C6 in [PIANO.md](PIANO.md) (grafica fedele ai mockup, Impostazioni nuove, Planner) sul branch `claude/project-thread-sb3ihv`; C1-C3 in PR. Blocco 9 chiuso (#278, #279). G1 in PR. Posticipato: audio ambientale con campioni CC0.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
 
-- Merge della PR di release 0.10.0-alpha.2, poi lancio del workflow `Release` da `main` (§78 di QA-manuale per la prova di aggiornamento).
+- Merge della PR di release 0.11.0-alpha.1; poi Claude lancia il workflow `Release` da `main` (§87 di QA-manuale per la prova di aggiornamento).
 - Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).

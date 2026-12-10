@@ -922,3 +922,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Planner con due impegni in luoghi diversi: lo spostamento compare come Suggerito (elenco e griglia).
 - [ ] Toccalo e premi Approva: resta nel giorno e compare nel Calendario.
 - [ ] Con Copia su Google accesa, compare nel calendario e col colore scelti per gli spostamenti.
+
+## 87. Aggiornamento alla 0.11.0 alpha 1 (2026-12-10)
+
+- [ ] Prima di aggiornare salva un backup su file; installa APK, MSI e zip portatile sopra la 0.10.0-alpha.2: dati, impostazioni e promemoria restano (il database resta alla versione 60).
+- [ ] La versione mostrata in Impostazioni > Informazioni è 0.11.0-alpha.1.
+- [ ] Le prove delle sezioni §79-§86 vanno fatte su questa versione.
