@@ -70,8 +70,12 @@ class SyncCoordinator(
 
     /** Asks for a sync; [manual] ignores the quota pause and the backoff. */
     fun request(manual: Boolean = false) {
+        if (manual) refreshGoogle()
         requests.trySend(manual)
     }
+
+    /** What else "Sincronizza" asks for at once: Google Calendar and Google Tasks, set where they are built. */
+    var refreshGoogle: () -> Unit = {}
 
     suspend fun signIn(google: GoogleSignIn): Account {
         val account = auth.signIn(google.idToken())

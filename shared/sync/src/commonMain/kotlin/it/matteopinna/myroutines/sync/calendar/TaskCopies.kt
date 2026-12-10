@@ -10,8 +10,7 @@ import kotlinx.datetime.plus
 internal const val TASK_COPY_PREFIX = "task:"
 
 private const val MINUTES_PER_DAY = 24L * 60
-private const val QUICK_MINUTES = 5L
-private const val NORMAL_MINUTES = 15L
+private const val TASKS_UP_TO_MINUTES = 15L
 private val droppedStates = setOf("CANCELLED", "ARCHIVED")
 
 /** Null when the task no longer belongs on Calendar (ADR 0046): its copy, if any, is removed. */
@@ -20,8 +19,8 @@ internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider): CopySource? {
     val minute = planned_minute
     if (deleted_at != null || state in droppedStates) return null
     if (day == null || minute == null) return null
-    val usual = if (size == "QUICK") QUICK_MINUTES else NORMAL_MINUTES
-    val minutes = duration_minutes?.takeIf { it > 0 } ?: usual
+    // Quick and normal tasks (up to a quarter of an hour) are Google Tasks; only longer ones go on Calendar.
+    val minutes = duration_minutes?.takeIf { it > TASKS_UP_TO_MINUTES } ?: return null
     val end = minute + minutes
     return CopySource(
         id = id,

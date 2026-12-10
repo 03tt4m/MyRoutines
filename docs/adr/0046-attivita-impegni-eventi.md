@@ -2,6 +2,8 @@
 
 Stato: accettato (2026-12-08, Matteo). Implementata la prima parte (dati, editor, Tasks e copia su Calendar); il resto è in [PIANO.md](../PIANO.md). Nasce dalla richiesta di Matteo del 2026-12-08 ("Ridefiniamo le regole su attività, eventi e promemoria") e dalle sue risposte sul glossario. Sostituisce la sezione "Quali liste e quali attività" dell'[ADR 0016](0016-google-tasks-bidirezionale.md) e precisa l'[ADR 0008](0008-google-calendar.md) e l'[ADR 0045](0045-livelli-di-automazione-del-planner.md).
 
+> Aggiornamento 2026-12-10 (richiesta di Matteo): vanno su Calendar solo le attività con durata sopra i 15 minuti; le rapide e le normali restano su Google Tasks.
+
 ## Contesto
 
 Oggi: `task` ha `planned_date` e una stima; un'attività con orario è un blocco `calendar_event` (`kind = BLOCK`, `origin = PLANNER`, `task_id`); gli eventi di Google sono una cache (`google_event`) in sola lettura per il Planner. Un'attività con durata viene tolta da Google Tasks (ADR 0016). Mancano: l'orario fisso scelto dall'utente come cosa distinta dalla proposta del Planner, la conversione di un impegno in attività senza duplicati, e regole di cancellazione coerenti tra app, Tasks e Calendar.

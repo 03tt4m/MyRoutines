@@ -31,6 +31,8 @@ class QuickSyncAction(
 
     override fun request() {
         val current = coordinator.status.value
+        // Google Calendar and Tasks have their own access: they are read even without the cloud.
+        if (!current.configured || current.account == null) coordinator.refreshGoogle()
         when {
             !current.configured -> {
                 mutableStatus.value = SyncQuickStatus.LOCAL
