@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.sync.calendar
 
 import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
+import it.matteopinna.myroutines.core.calendar.ProjectLabels
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -71,6 +72,7 @@ internal class GoogleCopier(
         val calendars = CategoryCalendars.decode(settings.observe(CopySettings.CATEGORY_CALENDARS).first())
         val chosen = CategoryCalendars.decode(settings.observe(CopySettings.ITEM_CALENDARS).first())
         val colors = GoogleColorLabels(settings)
+        val projectColors = ProjectColors.load(database, ProjectLabels(settings))
         val trips =
             TripCopy(
                 settings.observe(CopySettings.TRAVEL_CALENDAR).first().orEmpty(),
@@ -87,7 +89,10 @@ internal class GoogleCopier(
             val destination =
                 trips.calendar.takeIf { trip && it in writable }
                     ?: CategoryCalendars.destination(calendars, source.categoryIds, target, writable, chosen[row.id])
-            val color = trips.color.takeIf { trip && !it.isNullOrBlank() } ?: colors.colorOf(source.categoryIds)
+            val color =
+                trips.color.takeIf { trip && !it.isNullOrBlank() }
+                    ?: projectColors.copyColor(destination, source.projectIds)
+                    ?: colors.colorOf(source.categoryIds)
             val copy =
                 if (row.deleted_at == null && !doubled && rules.shouldCopy(source)) {
                     // An approved trip goes to Google even with blocks off.

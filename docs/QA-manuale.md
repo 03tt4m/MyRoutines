@@ -1021,3 +1021,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Salva: l'evento è nel calendario scelto, anche su Google.
 - [ ] Senza calendari modificabili compare la frase che spiega come attivarne uno.
 - [ ] Un'idea dell'Inbox trasformata in evento resta un evento dell'app.
+
+## 100. Progetti sulle etichette (2026-12-10)
+
+- [ ] Tocca un'etichetta con nome, scegli due progetti, salva: i nomi compaiono accanto.
+- [ ] Un evento dell'app collegato al progetto, copiato in quel calendario, ha l'etichetta su Google.
+- [ ] Un evento Google senza colore, collegato al progetto, prende l'etichetta entro il passaggio successivo.
+- [ ] Un evento Google con colore scelto a mano resta com'è.
+- [ ] Elimina l'etichetta: nessun errore di sincronizzazione.

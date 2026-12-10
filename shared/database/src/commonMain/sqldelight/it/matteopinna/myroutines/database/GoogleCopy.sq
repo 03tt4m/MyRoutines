@@ -136,3 +136,13 @@ SELECT coalesce(max(updated_at), 0) FROM (
     UNION ALL SELECT updated_at FROM project_link
     UNION ALL SELECT updated_at FROM category
 );
+
+-- Google events linked to a project that still have no colour of their own and may be changed from the app.
+selectUncolouredProjectEvents:
+SELECT e.id, c.google_id AS calendar_google_id, c.id AS calendar_id, pl.project_id
+FROM google_event e
+JOIN google_calendar c ON c.id = e.calendar_id
+JOIN project_link pl ON pl.kind = 'CALENDAR_EVENT' AND pl.deleted_at IS NULL
+    AND pl.target_id = 'v1|google|' || c.google_id || '|' || e.google_id
+WHERE e.label_id IS NULL AND e.color_id IS NULL AND e.pending IS NULL AND e.guests = 0 AND e.can_edit = 1
+    AND c.writable = 1 AND c.access_role IN ('owner', 'writer') AND c.removed_at IS NULL;

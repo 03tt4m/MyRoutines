@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.sync.calendar
 
 import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
+import it.matteopinna.myroutines.core.calendar.ProjectLabels
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -25,6 +26,7 @@ internal class TaskCopyPass(
         val itemCalendars: Map<String, String>,
         val events: TaskEvents,
         val addresses: PlaceAddresses,
+        val projects: ProjectColors,
     )
 
     suspend fun run(target: String, writable: Set<String>): CopyReport {
@@ -37,6 +39,7 @@ internal class TaskCopyPass(
                 CategoryCalendars.decode(settings.observe(CopySettings.ITEM_CALENDARS).first()),
                 TaskEvents.load(settings),
                 PlaceAddresses.load(database),
+                ProjectColors.load(database, ProjectLabels(settings)),
             )
         var report = CopyReport()
         database.googleCopyQueries.selectTaskCopyCandidates().executeAsList().forEach { row ->
@@ -53,7 +56,8 @@ internal class TaskCopyPass(
         val copy =
             source?.let {
                 val named = it.copy(title = events.prefix + it.title)
-                EventCopies.copyOf(named, events.calendar, includeBlocks = false, colorId = events.color)
+                val color = choices.projects.copyColor(events.calendar, named.projectIds) ?: events.color
+                EventCopies.copyOf(named, events.calendar, includeBlocks = false, colorId = color)
             }
         return reconcile(report, row, copy, events.calendar, choices)
     }
@@ -70,7 +74,9 @@ internal class TaskCopyPass(
                 choices.writable,
                 choices.itemCalendars[row.id],
             )
-        val color = GoogleColorLabels(settings).colorOf(categories)
+        val color =
+            choices.projects.copyColor(destination, source?.projectIds.orEmpty())
+                ?: GoogleColorLabels(settings).colorOf(categories)
         val copy = source?.let { EventCopies.copyOf(it, destination, includeBlocks = false, colorId = color) }
         return reconcile(report, row, copy, destination, choices)
     }

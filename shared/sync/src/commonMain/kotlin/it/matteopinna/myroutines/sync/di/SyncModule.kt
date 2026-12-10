@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.sync.di
 
 import it.matteopinna.myroutines.core.calendar.CalendarLabelWriter
 import it.matteopinna.myroutines.core.calendar.ItemCalendarChoice
+import it.matteopinna.myroutines.core.calendar.ProjectLabels
 import it.matteopinna.myroutines.database.DeviceIdentity
 import it.matteopinna.myroutines.database.backup.BackupService
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
@@ -16,6 +17,7 @@ import it.matteopinna.myroutines.sync.calendar.GoogleCopier
 import it.matteopinna.myroutines.sync.calendar.GoogleCopyOverview
 import it.matteopinna.myroutines.sync.calendar.GoogleEventImportSync
 import it.matteopinna.myroutines.sync.calendar.GoogleLabelWriter
+import it.matteopinna.myroutines.sync.calendar.ProjectLabelPass
 import it.matteopinna.myroutines.sync.calendar.RestoredCommitments
 import it.matteopinna.myroutines.sync.calendar.SettingsItemCalendarChoice
 import it.matteopinna.myroutines.sync.config.SyncConfig
@@ -92,7 +94,9 @@ val syncModule =
         single { ConvertedCommitments(get(), get(), get(), get()) }
         single { RestoredCommitments(get(), get(), get()) }
         single<ItemCalendarChoice> { SettingsItemCalendarChoice(get(), get(), get()) }
-        single { GoogleCalendarSync(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        single { ProjectLabels(get()) }
+        single { ProjectLabelPass(get(), get(), get()) }
+        single { GoogleCalendarSync(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         single {
             val identity = get<DeviceIdentity>()
             CalendarCoordinator(

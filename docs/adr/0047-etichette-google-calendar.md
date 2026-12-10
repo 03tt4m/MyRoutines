@@ -18,3 +18,6 @@ Matteo usa più calendari con significati diversi e vuole chiamare i colori con 
 
 - La disponibilità sugli account personali non è documentata da Google: si verifica con la prova sull'account di Matteo. Se Google rifiuta, il salvataggio dice che non è riuscito e restano i colori di prima.
 - Restano per la seconda parte: legare le etichette ai progetti (più progetti per etichetta) e assorbire la pagina "Colori degli eventi" (nomi e categorie dei colorId).
+
+## Aggiunta 2026-12-10: progetti accanto alle etichette
+Una etichetta può avere più progetti; un progetto ha al massimo un'etichetta per calendario (impostazione condivisa, per id Google del calendario). Prendono l'etichetta le copie su Google di eventi e attività del progetto in quel calendario (vince sul colore della categoria; il colore dei viaggi resta) e gli eventi Google collegati al progetto che **non hanno già un colore**: un colore scelto a mano non viene mai sostituito. Gli eventi con invitati o non modificabili non si toccano.

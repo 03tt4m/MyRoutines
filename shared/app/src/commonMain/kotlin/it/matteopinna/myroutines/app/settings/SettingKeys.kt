@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.app.settings
 
 import it.matteopinna.myroutines.app.features.FeatureFlags
+import it.matteopinna.myroutines.core.calendar.ProjectLabels
 import it.matteopinna.myroutines.core.lock.AppLockRepository
 import it.matteopinna.myroutines.core.storage.SettingDefinition
 import it.matteopinna.myroutines.core.storage.SettingScope
@@ -84,6 +85,7 @@ internal object SettingKeys {
     val taskSavedViews = SettingDefinition(SavedViewStore.KEY, SettingScope.SHARED)
     val calendarConflictConfirmation = SettingDefinition(ConflictConfirmationSettings.KEY, SettingScope.SHARED)
     val googleAttendance = SettingDefinition(GoogleAttendance.KEY, SettingScope.SHARED)
+    val projectLabels = SettingDefinition(ProjectLabels.KEY, SettingScope.SHARED)
 
     /** Copy of internal events to Google Calendar (ADR 0008): one choice for every device of the account. */
     val googleCopy = CopySettings.keys.map { SettingDefinition(it, SettingScope.SHARED) }
@@ -138,6 +140,7 @@ internal object SettingKeys {
             taskSavedViews,
             calendarConflictConfirmation,
             googleAttendance,
+            projectLabels,
         ) + googleCopy + googleTasks
     val shared = all.filter { it.scope == SettingScope.SHARED }
 }

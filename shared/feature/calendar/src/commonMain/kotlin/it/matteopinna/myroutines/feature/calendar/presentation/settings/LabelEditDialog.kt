@@ -33,6 +33,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun LabelEditDialog(
     label: CalendarLabel,
+    projects: List<LabelProject>,
+    chosen: Set<String>,
+    onProjects: (Set<String>) -> Unit,
     onDismiss: () -> Unit,
     onSave: (CalendarLabel) -> Unit,
     onDelete: (() -> Unit)?,
@@ -40,6 +43,7 @@ internal fun LabelEditDialog(
     var name by remember { mutableStateOf(label.name) }
     var code by remember { mutableStateOf(colorCode(label.color)) }
     val color = parseColorCode(code)
+    var picked by remember { mutableStateOf(chosen) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.calendar_label_title)) },
@@ -66,6 +70,8 @@ internal fun LabelEditDialog(
                     isError = color == null,
                     singleLine = true,
                 )
+                // A new label gets its id from Google: projects are chosen once it is saved.
+                if (label.id.isNotBlank()) LabelProjectChips(projects, picked) { picked = it }
                 if (onDelete != null) {
                     TextButton(onClick = onDelete) { Text(stringResource(Res.string.calendar_labels_delete)) }
                 }
@@ -73,7 +79,12 @@ internal fun LabelEditDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { if (color != null) onSave(label.copy(name = name.trim(), color = color)) },
+                onClick = {
+                    if (color != null) {
+                        if (picked != chosen) onProjects(picked)
+                        onSave(label.copy(name = name.trim(), color = color))
+                    }
+                },
                 enabled = color != null && name.isNotBlank(),
             ) { Text(stringResource(Res.string.calendar_labels_save)) }
         },
