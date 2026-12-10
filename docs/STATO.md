@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 19:27 (Europe/Rome), Claude: redesign concluso (PR 327 unita); release 0.12.0-alpha.2.
+Aggiornato: 2026-12-10 20:09 (Europe/Rome), Claude: tragitti solo quando servono (PR in attesa di merge); poi la modifica rapida del Calendario nella barra laterale.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 

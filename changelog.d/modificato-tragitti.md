@@ -1,0 +1,1 @@
+- I tempi di tragitto si calcolano solo tra luoghi che servono davvero (uno dopo l'altro nella giornata, o per un evento), non più tra tutte le coppie. "Vicino a" nel Planner usa i tempi già salvati.
