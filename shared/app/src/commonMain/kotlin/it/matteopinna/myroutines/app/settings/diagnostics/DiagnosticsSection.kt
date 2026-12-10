@@ -16,7 +16,7 @@ import it.matteopinna.myroutines.app.resources.diagnostics_export
 import it.matteopinna.myroutines.app.resources.diagnostics_hint
 import it.matteopinna.myroutines.app.resources.diagnostics_title
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -29,7 +29,7 @@ internal fun DiagnosticsSection(versionName: String, modifier: Modifier = Modifi
     val transfer = LocalFileTransfer.current
     ShowMessages(viewModel.messages)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.cardGap)) {
-        SectionHeader(stringResource(Res.string.diagnostics_title))
+        SettingsHeading(stringResource(Res.string.diagnostics_title))
         Column(
             modifier =
                 Modifier

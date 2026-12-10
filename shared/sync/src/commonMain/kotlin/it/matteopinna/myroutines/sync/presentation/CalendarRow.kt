@@ -32,6 +32,7 @@ import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.calendar.CalendarPrivacy
 import it.matteopinna.myroutines.sync.calendar.CalendarStatus
@@ -61,7 +62,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun Title(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SettingsHeading(text)
 }
 
 @Composable

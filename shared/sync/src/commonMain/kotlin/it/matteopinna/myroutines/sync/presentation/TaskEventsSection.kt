@@ -25,6 +25,7 @@ import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionCard
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.copy_travel_color
@@ -44,11 +45,7 @@ internal fun TaskEventsSection(destinations: List<Google_calendar>) {
     val viewModel = koinViewModel<TaskEventsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val newTitle = stringResource(Res.string.task_events_new_calendar)
-    Text(
-        stringResource(Res.string.task_events_title),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    SettingsHeading(stringResource(Res.string.task_events_title))
     SectionCard {
         Hint(stringResource(Res.string.task_events_hint))
         CopyDestinationChips(destinations, state.calendarId, viewModel::setCalendar)

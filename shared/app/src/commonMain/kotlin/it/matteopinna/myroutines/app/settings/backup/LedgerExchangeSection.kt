@@ -40,7 +40,7 @@ import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionCard
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -58,7 +58,7 @@ internal fun LedgerExchangeSection() {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val transfer = LocalFileTransfer.current
     ShowMessages(viewModel.messages)
-    SectionHeader(stringResource(Res.string.ledger_exchange))
+    SettingsHeading(stringResource(Res.string.ledger_exchange))
     SectionCard {
         Hint(stringResource(Res.string.ledger_exchange_hint))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {

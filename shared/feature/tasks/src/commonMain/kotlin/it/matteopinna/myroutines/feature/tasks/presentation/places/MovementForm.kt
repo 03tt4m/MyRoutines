@@ -1,17 +1,14 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.places
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -22,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,8 +28,7 @@ import it.matteopinna.myroutines.core.travel.TravelMode
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.designsystem.component.Button
-import it.matteopinna.myroutines.designsystem.component.LayoutWidths
-import it.matteopinna.myroutines.designsystem.component.OutlinedButton
+import it.matteopinna.myroutines.designsystem.component.ChoiceField
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.DurationField
@@ -54,6 +49,9 @@ import it.matteopinna.myroutines.feature.tasks.resources.places_name
 import it.matteopinna.myroutines.feature.tasks.resources.places_save
 import org.jetbrains.compose.resources.stringResource
 
+private val FIELD_MIN = 260.dp
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PlaceForm(
     title: String,
@@ -64,25 +62,32 @@ internal fun PlaceForm(
     onCancel: () -> Unit,
     onSave: () -> Unit,
 ) {
-    Column(
-        Modifier.widthIn(max = LayoutWidths.contentMax),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-    ) {
-        OutlinedTextField(
-            value = title,
-            onValueChange = onTitle,
-            label = { Text(stringResource(Res.string.places_name)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = address,
-            onValueChange = onAddress,
-            label = { Text(stringResource(Res.string.places_address)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+    FormCard {
+        // Side by side as in the mockup; one under the other when there is no room.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        ) {
+            val half = Modifier.weight(1f).widthIn(min = FIELD_MIN)
+            OutlinedTextField(
+                value = title,
+                onValueChange = onTitle,
+                label = { Text(stringResource(Res.string.places_name)) },
+                singleLine = true,
+                modifier = half,
+            )
+            OutlinedTextField(
+                value = address,
+                onValueChange = onAddress,
+                label = { Text(stringResource(Res.string.places_address)) },
+                singleLine = true,
+                modifier = half,
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item, Alignment.End),
+        ) {
             Button(onClick = onSave, enabled = title.isNotBlank()) {
                 Text(stringResource(if (editing) Res.string.places_save else Res.string.places_add))
             }
@@ -107,7 +112,6 @@ internal fun MovementItem(movement: Movement, names: Map<String, String>, onDele
             }
         },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.widthIn(max = LayoutWidths.contentMax),
     )
 }
 
@@ -131,12 +135,11 @@ internal fun MovementForm(places: List<Place>, onAdd: (String, String, Int, Trav
     val from = places.firstOrNull { it.id == fromId }
     val to = places.firstOrNull { it.id == toId }
     val duration = minutes.toIntOrNull() ?: 0
-    Column(
-        Modifier.widthIn(max = LayoutWidths.contentMax).padding(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-    ) {
-        PlaceChoice(stringResource(Res.string.movements_from), places, from, onSelected = { fromId = it })
-        PlaceChoice(stringResource(Res.string.movements_to), places, to, onSelected = { toId = it })
+    FormCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+            PlaceChoice(stringResource(Res.string.movements_from), places, from, Modifier.weight(1f)) { fromId = it }
+            PlaceChoice(stringResource(Res.string.movements_to), places, to, Modifier.weight(1f)) { toId = it }
+        }
         ModeChoice(mode) { modeName = it.name }
         if (mode.calculated) TravelSection(from, to, mode) { minutes = it.toString() }
         DurationField(
@@ -146,6 +149,7 @@ internal fun MovementForm(places: List<Place>, onAdd: (String, String, Int, Trav
             modifier = Modifier.fillMaxWidth(),
         )
         Button(
+            modifier = Modifier.align(Alignment.End),
             onClick = {
                 if (from != null && to != null) {
                     onAdd(from.id, to.id, duration, mode)
@@ -158,26 +162,20 @@ internal fun MovementForm(places: List<Place>, onAdd: (String, String, Int, Trav
 }
 
 @Composable
-private fun PlaceChoice(label: String, places: List<Place>, selected: Place?, onSelected: (String) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Box {
-            OutlinedButton(onClick = { expanded = true }) {
-                Text(selected?.title ?: stringResource(Res.string.movements_choose))
-                Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
-            }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                places.forEach { place ->
-                    DropdownMenuItem(
-                        text = { Text(place.title) },
-                        onClick = {
-                            expanded = false
-                            onSelected(place.id)
-                        },
-                    )
-                }
-            }
-        }
-    }
+private fun PlaceChoice(
+    label: String,
+    places: List<Place>,
+    selected: Place?,
+    modifier: Modifier,
+    onSelected: (String) -> Unit,
+) {
+    val none = stringResource(Res.string.movements_choose)
+    ChoiceField(
+        label = label,
+        options = places,
+        selected = selected,
+        optionLabel = { it?.title ?: none },
+        onSelected = { place -> place?.let { onSelected(it.id) } },
+        modifier = modifier,
+    )
 }

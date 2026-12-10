@@ -1,14 +1,8 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import it.matteopinna.myroutines.designsystem.component.ChoiceField
 import it.matteopinna.myroutines.designsystem.component.Hint
-import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerAutomation
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_auto_assisted
@@ -23,20 +17,15 @@ import it.matteopinna.myroutines.feature.calendar.resources.planner_auto_semi_hi
 import it.matteopinna.myroutines.feature.calendar.resources.planner_auto_title
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AutomationLevelRow(selected: PlannerAutomation, onSelected: (PlannerAutomation) -> Unit) {
-    Text(stringResource(Res.string.planner_auto_title))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        PlannerAutomation.entries.forEach { level ->
-            FilterChip(
-                shape = MaterialTheme.shapes.small,
-                selected = level == selected,
-                onClick = { onSelected(level) },
-                label = { Text(stringResource(level.label())) },
-            )
-        }
-    }
+    ChoiceField(
+        label = stringResource(Res.string.planner_auto_title),
+        options = PlannerAutomation.entries,
+        selected = selected,
+        optionLabel = { stringResource(it.label()) },
+        onSelected = onSelected,
+    )
     Hint(stringResource(selected.hint()))
     Hint(stringResource(Res.string.planner_auto_note))
 }

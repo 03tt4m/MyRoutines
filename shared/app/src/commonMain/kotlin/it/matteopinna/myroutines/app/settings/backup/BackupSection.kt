@@ -12,7 +12,7 @@ import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.backup_csv
 import it.matteopinna.myroutines.app.resources.backup_title
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.presentation.DriveBackupSection
@@ -32,7 +32,7 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
         modifier.widthIn(max = LayoutWidths.contentMax),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        SectionHeader(stringResource(Res.string.backup_title))
+        SettingsHeading(stringResource(Res.string.backup_title))
         BackupMainCard(
             stored = state.stored,
             busy = state.busy,
@@ -44,7 +44,7 @@ internal fun BackupSection(modifier: Modifier = Modifier) {
         DriveBackupSection(onRestore = viewModel::restoreFrom)
         LedgerExchangeSection()
 
-        SectionHeader(stringResource(Res.string.backup_csv))
+        SettingsHeading(stringResource(Res.string.backup_csv))
         BackupCsvCard(
             tables = state.tables,
             selectedTables = state.selectedTables,

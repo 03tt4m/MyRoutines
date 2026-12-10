@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.SectionCard
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
@@ -81,11 +82,7 @@ internal fun CopyDevicesCard(
     onMove: (deviceId: String, up: Boolean) -> Unit,
     onTimeout: (Int) -> Unit,
 ) {
-    Text(
-        stringResource(Res.string.copy_devices),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    SettingsHeading(stringResource(Res.string.copy_devices))
     SectionCard {
         Hint(stringResource(Res.string.copy_devices_hint))
         state.devices.forEachIndexed { index, device ->

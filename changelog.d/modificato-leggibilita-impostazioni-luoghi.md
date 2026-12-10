@@ -1,0 +1,1 @@
+- Impostazioni e Luoghi più leggibili: titoli delle sezioni uguali ovunque, alcune scelte in un menu a tendina, Luoghi a riquadri come nei mockup.

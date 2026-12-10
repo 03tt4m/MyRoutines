@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.database.Google_calendar
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.SectionCard
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.sync.resources.Res
 import it.matteopinna.myroutines.sync.resources.copy_blocks
@@ -37,11 +38,7 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
     var editCalendars by rememberSaveable { mutableStateOf(false) }
     val destinations = calendars.filter { it.access_role == "owner" || it.access_role == "writer" }
 
-    Text(
-        stringResource(Res.string.copy_title),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    SettingsHeading(stringResource(Res.string.copy_title))
     SectionCard {
         Hint(stringResource(Res.string.copy_hint))
         CopyDestinationChips(destinations, state.calendarId, viewModel::setCalendar)

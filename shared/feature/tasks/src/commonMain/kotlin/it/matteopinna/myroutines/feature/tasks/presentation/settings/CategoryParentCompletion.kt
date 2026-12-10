@@ -1,6 +1,5 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.settings
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -31,8 +30,7 @@ internal fun CategoryParentCompletion() {
             key(category.id) {
                 val chosen by
                     remember { settings.observeCategory(category.id) }.collectAsStateWithLifecycle(null)
-                Text(category.name)
-                CompletionChips(chosen) { scope.launch { settings.setCategory(category.id, it) } }
+                CompletionChoice(category.name, chosen) { scope.launch { settings.setCategory(category.id, it) } }
             }
         }
     }

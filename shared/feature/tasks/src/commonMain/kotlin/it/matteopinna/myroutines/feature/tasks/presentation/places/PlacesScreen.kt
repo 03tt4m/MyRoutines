@@ -1,12 +1,13 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.places
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
@@ -27,10 +28,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
+import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -68,51 +72,50 @@ fun PlacesScreen(
     }
     val names = places.associate { it.id to it.title }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = AppTheme.spacing.pageHorizontal),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-    ) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(Res.string.places_back),
-                    )
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier =
+                Modifier
+                    .widthIn(max = LayoutWidths.contentMax)
+                    .fillMaxSize()
+                    .padding(horizontal = AppTheme.spacing.pageHorizontal),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.cardGap),
+            contentPadding = PaddingValues(bottom = 96.dp),
+        ) {
+            item { PlacesHeader(onBack) }
+            if (places.isNotEmpty()) {
+                item {
+                    RowsCard(places) { place ->
+                        PlaceItem(
+                            place = place,
+                            onEdit = {
+                                editingId = place.id
+                                title = place.title
+                                address = place.address
+                            },
+                            onDelete = { deleting = place },
+                        )
+                    }
                 }
-                Text(stringResource(Res.string.places_title), style = MaterialTheme.typography.titleLarge)
             }
+            item {
+                PlaceForm(
+                    title = title,
+                    address = address,
+                    editing = editingId.isNotEmpty(),
+                    onTitle = { title = it },
+                    onAddress = { address = it },
+                    onCancel = clearForm,
+                    onSave = {
+                        viewModel.savePlace(editingId, title, address)
+                        clearForm()
+                    },
+                )
+            }
+            item { CardTitle(stringResource(Res.string.movements_section)) }
+            item { Movements(movements, names, viewModel::deleteMovement) }
+            item { MovementForm(places, onAdd = viewModel::saveMovement) }
         }
-        items(places, key = { "place-" + it.id }) { place ->
-            PlaceItem(
-                place = place,
-                onEdit = {
-                    editingId = place.id
-                    title = place.title
-                    address = place.address
-                },
-                onDelete = { deleting = place },
-            )
-        }
-        item {
-            PlaceForm(
-                title = title,
-                address = address,
-                editing = editingId.isNotEmpty(),
-                onTitle = { title = it },
-                onAddress = { address = it },
-                onCancel = clearForm,
-                onSave = {
-                    viewModel.savePlace(editingId, title, address)
-                    clearForm()
-                },
-            )
-        }
-        item { SectionHeader(stringResource(Res.string.movements_section)) }
-        items(movements, key = { "movement-" + it.id }) { movement ->
-            MovementItem(movement, names, onDelete = { viewModel.deleteMovement(movement.id) })
-        }
-        item { MovementForm(places, onAdd = viewModel::saveMovement) }
     }
 
     deleting?.let { place ->
@@ -130,6 +133,23 @@ fun PlacesScreen(
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(Res.string.cancel)) } },
         )
     }
+}
+
+@Composable
+private fun Movements(movements: List<Movement>, names: Map<String, String>, onDelete: (String) -> Unit) {
+    RowsCard(movements) { movement -> MovementItem(movement, names, onDelete = { onDelete(movement.id) }) }
+}
+
+@Composable
+private fun PlacesHeader(onBack: () -> Unit) {
+    PageHeader(
+        title = stringResource(Res.string.places_title),
+        leading = {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.places_back))
+            }
+        },
+    )
 }
 
 @Composable
@@ -151,6 +171,5 @@ private fun PlaceItem(place: Place, onEdit: () -> Unit, onDelete: () -> Unit) {
             }
         },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.widthIn(max = LayoutWidths.contentMax),
     )
 }

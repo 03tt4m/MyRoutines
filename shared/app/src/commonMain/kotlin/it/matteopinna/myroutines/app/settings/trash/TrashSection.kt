@@ -51,7 +51,7 @@ import it.matteopinna.myroutines.database.trash.TrashItem
 import it.matteopinna.myroutines.database.trash.TrashKind
 import it.matteopinna.myroutines.designsystem.component.DangerZone
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -74,7 +74,7 @@ internal fun TrashSection(modifier: Modifier = Modifier) {
     val spacing = AppTheme.spacing
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(spacing.cardGap)) {
-        SectionHeader(stringResource(Res.string.trash_title))
+        SettingsHeading(stringResource(Res.string.trash_title))
         Text(
             stringResource(Res.string.trash_hint, Trash.RETENTION_DAYS),
             style = MaterialTheme.typography.bodySmall,

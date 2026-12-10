@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
@@ -103,16 +104,12 @@ fun PlannerSettingsSection(modifier: Modifier = Modifier) {
     var showAdvanced by remember { mutableStateOf(false) }
 
     Column(
-        modifier.widthIn(max = LayoutWidths.contentMax).padding(top = spacing.sectionGap),
+        modifier.widthIn(max = LayoutWidths.contentMax),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
         val automation by viewModel.automation.collectAsStateWithLifecycle()
         AutomationLevelRow(selected = automation, onSelected = viewModel::setAutomation)
-        Text(
-            stringResource(Res.string.planner_style_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        SettingsHeading(stringResource(Res.string.planner_style_title))
         Text(
             stringResource(Res.string.planner_style_hint),
             style = MaterialTheme.typography.bodyMedium,

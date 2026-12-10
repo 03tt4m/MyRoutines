@@ -28,6 +28,7 @@ import it.matteopinna.myroutines.automation.resources.automation_recent
 import it.matteopinna.myroutines.automation.resources.automation_run
 import it.matteopinna.myroutines.automation.resources.automation_title
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
+import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -51,7 +52,7 @@ internal fun AutomationSettingsSection() {
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        Text(stringResource(Res.string.automation_title), style = MaterialTheme.typography.titleMedium)
+        SettingsHeading(stringResource(Res.string.automation_title))
         Text(
             stringResource(Res.string.automation_group),
             style = MaterialTheme.typography.bodySmall,
