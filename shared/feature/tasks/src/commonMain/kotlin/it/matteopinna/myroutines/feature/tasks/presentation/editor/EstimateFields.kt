@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.asFixedEstimate
@@ -65,20 +63,17 @@ private fun EstimateModeSelector(
     range: Boolean,
     onSelected: (range: Boolean) -> Unit,
 ) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        SegmentedButton(
-            selected = !range,
-            onClick = { onSelected(false) },
-            shape = SegmentedButtonDefaults.itemShape(0, 2),
-            label = { Text(stringResource(Res.string.editor_estimate_fixed)) },
-        )
-        SegmentedButton(
-            selected = range,
-            onClick = { onSelected(true) },
-            shape = SegmentedButtonDefaults.itemShape(1, 2),
-            label = { Text(stringResource(Res.string.editor_estimate_range)) },
-        )
-    }
+    SegmentedPills(
+        options =
+            listOf(
+                stringResource(Res.string.editor_estimate_fixed),
+                stringResource(Res.string.editor_estimate_range),
+            ),
+        selected = if (range) 1 else 0,
+        onSelected = { onSelected(it == 1) },
+        modifier = Modifier.fillMaxWidth(),
+        stretch = true,
+    )
 }
 
 /** Minimum and maximum, then the error or the hint, as siblings of the block column. */

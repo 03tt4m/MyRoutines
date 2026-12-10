@@ -75,13 +75,13 @@ internal fun TaskMetaLine(
 /** Estimated and tracked time, first so that they sit next to the title. */
 @Composable
 private fun timeEntries(task: Task): List<MetaEntry> {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val plain = MaterialTheme.colorScheme.onSurface
     val estimate = task.expectedMinutes?.let { stringResource(Res.string.row_estimate, hoursAndMinutes(it)) }
     val tracked =
         task.timeLeft.trackedMinutes
             .takeIf { it > 0 }
             ?.let { stringResource(Res.string.row_tracked, hoursAndMinutes(it)) }
-    return listOfNotNull(estimate, tracked).map { it to muted }
+    return listOfNotNull(estimate, tracked).map { it to plain }
 }
 
 /** The due date wins over the planned one. */
@@ -94,7 +94,7 @@ private fun dateEntry(
         return stringResource(Res.string.due_on, shortDateLabel(it, today)) to dueColor(task, today)
     }
     return task.plannedDate?.let {
-        stringResource(Res.string.planned_on, shortDateLabel(it, today)) to MaterialTheme.colorScheme.onSurfaceVariant
+        stringResource(Res.string.planned_on, shortDateLabel(it, today)) to MaterialTheme.colorScheme.onSurface
     }
 }
 
@@ -102,7 +102,7 @@ private fun dateEntry(
 private fun progressEntry(task: Task): MetaEntry? =
     if (task.progress.total > 0) {
         stringResource(Res.string.progress_of, task.progress.done, task.progress.total) to
-            MaterialTheme.colorScheme.onSurfaceVariant
+            MaterialTheme.colorScheme.onSurface
     } else {
         null
     }
@@ -118,18 +118,18 @@ private fun dependencyEntry(task: Task): MetaEntry? =
             }
         stringResource(text, task.openStrict) to AppTheme.semanticColors.warning
     } else if (task.state.isOpen && task.openRecommended > 0) {
-        stringResource(Res.string.deps_waiting_row, task.openRecommended) to MaterialTheme.colorScheme.onSurfaceVariant
+        stringResource(Res.string.deps_waiting_row, task.openRecommended) to MaterialTheme.colorScheme.onSurface
     } else {
         null
     }
 
 @Composable
 private fun traitEntries(task: Task): List<MetaEntry> {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val plain = MaterialTheme.colorScheme.onSurface
     val repeats = if (task.isRecurring) stringResource(Res.string.repeat_row) else null
     val context = task.context?.label()
     val energy = task.energy?.label()
-    return listOfNotNull(repeats, context, energy).map { it to muted } +
+    return listOfNotNull(repeats, context, energy).map { it to plain } +
         task.tags.map { "#${it.name}" to labelColor(it.color) }
 }
 
@@ -139,10 +139,10 @@ private fun dueColor(
     today: LocalDate,
 ): Color =
     when {
-        task.dueDate == null -> MaterialTheme.colorScheme.onSurfaceVariant
+        task.dueDate == null -> MaterialTheme.colorScheme.onSurface
         task.dueDate < today -> AppTheme.semanticColors.negative
         task.dueDate == today -> AppTheme.semanticColors.warning
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.onSurface
     }
 
 /** Shown only for medium and high priority. */
@@ -153,6 +153,6 @@ internal fun PriorityTag(priority: Priority) {
     Text(
         text = stringResource(if (high) Res.string.priority_high else Res.string.priority_medium),
         style = MaterialTheme.typography.labelMedium,
-        color = if (high) AppTheme.semanticColors.warning else MaterialTheme.colorScheme.onSurfaceVariant,
+        color = if (high) AppTheme.semanticColors.warning else MaterialTheme.colorScheme.onSurface,
     )
 }

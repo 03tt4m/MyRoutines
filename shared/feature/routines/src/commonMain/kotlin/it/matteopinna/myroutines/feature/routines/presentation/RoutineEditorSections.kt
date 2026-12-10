@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +19,7 @@ import it.matteopinna.myroutines.core.routine.RepeatUnit
 import it.matteopinna.myroutines.core.routine.RoutineSchedule
 import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.DatePickDialog
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.resources.Res
@@ -52,16 +54,14 @@ private val RoutineSchedule.kind: ScheduleKind
 internal fun ScheduleSection(schedule: RoutineSchedule, today: LocalDate, onChange: (RoutineSchedule) -> Unit) {
     FieldLabel(stringResource(Res.string.schedule_title) + ": " + scheduleText(schedule))
     val anchor = schedule.anchor ?: today
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        ScheduleKind.entries.forEach { kind ->
-            FilterChip(
-                shape = MaterialTheme.shapes.small,
-                selected = schedule.kind == kind,
-                onClick = { onChange(schedule.switchedTo(kind, anchor)) },
-                label = { Text(stringResource(kind.label())) },
-            )
-        }
-    }
+    val kinds = ScheduleKind.entries.map { stringResource(it.label()) }
+    SegmentedPills(
+        options = kinds,
+        selected = schedule.kind.ordinal,
+        onSelected = { onChange(schedule.switchedTo(ScheduleKind.entries[it], anchor)) },
+        modifier = Modifier.fillMaxWidth(),
+        stretch = true,
+    )
     when (schedule.kind) {
         ScheduleKind.WEEKLY -> {
             FieldLabel(stringResource(Res.string.editor_days))

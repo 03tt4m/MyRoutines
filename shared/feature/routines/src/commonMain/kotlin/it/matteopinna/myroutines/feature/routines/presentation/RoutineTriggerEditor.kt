@@ -25,6 +25,7 @@ import it.matteopinna.myroutines.core.routine.RoutineTriggerProfiles
 import it.matteopinna.myroutines.core.routine.TriggerMode
 import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.Routine
@@ -51,8 +52,10 @@ internal fun TriggerSection(
     onChange: (RoutineTrigger) -> Unit,
     title: StringResource = Res.string.trigger_title,
     emptyText: StringResource = Res.string.trigger_none,
+    /** True when the section is a card of its own, with the title the other cards have. */
+    asCard: Boolean = false,
 ) {
-    FieldLabel(stringResource(title))
+    if (asCard) CardTitle(stringResource(title)) else FieldLabel(stringResource(title))
     if (trigger.isEmpty) {
         Text(
             stringResource(emptyText),

@@ -61,6 +61,7 @@ internal fun SizeSelector(details: TaskDetails, onChange: (TaskDetails) -> Unit)
                 if (details.keptSize != size) onChange(details.withSize(size))
             },
             modifier = Modifier.fillMaxWidth(),
+            stretch = true,
         )
     }
 }

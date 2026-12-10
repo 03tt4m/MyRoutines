@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 
 /**
@@ -17,7 +19,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
  * "Elevation & Depth"), 14 dp corners, rows spaced by the card gap.
  */
 @Composable
-fun SectionCard(content: @Composable () -> Unit) {
+fun SectionCard(title: String? = null, content: @Composable () -> Unit) {
     val spacing = AppTheme.spacing
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -28,6 +30,15 @@ fun SectionCard(content: @Composable () -> Unit) {
         Column(
             Modifier.fillMaxWidth().padding(spacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
-        ) { content() }
+        ) {
+            if (title != null) CardTitle(title)
+            content()
+        }
     }
+}
+
+/** Title of a card that groups the fields of one subject, as in the mockups. */
+@Composable
+fun CardTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp))
 }

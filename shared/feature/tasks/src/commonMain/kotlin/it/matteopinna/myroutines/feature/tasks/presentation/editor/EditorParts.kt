@@ -97,6 +97,7 @@ internal fun TierSelector(tier: Tier, onSelected: (Tier) -> Unit) {
                 onSelected(option)
             },
             modifier = Modifier.fillMaxWidth(),
+            stretch = true,
         )
         Text(
             stringResource(Res.string.editor_tier_hint),
@@ -125,6 +126,7 @@ fun PrioritySelector(priority: Priority, onSelected: (Priority) -> Unit) {
                 onSelected(option)
             },
             modifier = Modifier.fillMaxWidth(),
+            stretch = true,
         )
     }
 }

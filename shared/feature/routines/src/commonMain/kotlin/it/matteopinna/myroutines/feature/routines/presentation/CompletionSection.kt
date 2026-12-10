@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.routines.domain.CompletionRule
 import it.matteopinna.myroutines.feature.routines.domain.Criterion
@@ -38,7 +39,7 @@ private const val MAX_DIGITS = 7
 @Composable
 internal fun CompletionSection(routine: Routine, onUpdate: ((Routine) -> Routine) -> Unit) {
     val rule = routine.completion
-    FieldLabel(stringResource(Res.string.completion_title))
+    CardTitle(stringResource(Res.string.completion_title))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         Criterion.entries.forEach { criterion ->
             FilterChip(

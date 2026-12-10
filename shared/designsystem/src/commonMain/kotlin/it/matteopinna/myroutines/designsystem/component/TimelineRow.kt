@@ -44,7 +44,7 @@ fun TimelineRow(
             Text(
                 text = time,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.width(TIME_COLUMN_WIDTH).padding(top = 14.dp),
             )
             Row(Modifier.weight(1f)) { content() }

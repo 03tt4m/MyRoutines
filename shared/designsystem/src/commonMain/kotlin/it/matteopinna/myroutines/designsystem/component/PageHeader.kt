@@ -18,9 +18,9 @@ fun PageHeader(title: String, modifier: Modifier = Modifier, actions: @Composabl
     val spacing = AppTheme.spacing
     val titleStyle =
         if (AppTheme.platformStyle == PlatformStyle.DESKTOP) {
-            MaterialTheme.typography.headlineSmall
+            MaterialTheme.typography.headlineLarge
         } else {
-            MaterialTheme.typography.titleLarge
+            MaterialTheme.typography.headlineSmall
         }
     Row(
         modifier = modifier.fillMaxWidth().padding(top = spacing.pageTop, bottom = spacing.cardGap),

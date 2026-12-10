@@ -1,19 +1,19 @@
 package it.matteopinna.myroutines.feature.goals.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import it.matteopinna.myroutines.designsystem.component.ChoiceField
 import it.matteopinna.myroutines.designsystem.component.Hint
+import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.RuleMetric
@@ -37,6 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val MINUTES_PER_HOUR = 60
 private const val MAX_DIGITS = 5
+private const val MAX_SIDE_BY_SIDE = 4
 
 private val newCondition = RuleNode(metric = RuleMetric.TIME)
 
@@ -49,9 +50,10 @@ internal fun RulesEditor(
     rules: RuleNode,
     onChange: (RuleNode) -> Unit,
 ) {
-    SectionHeader(stringResource(Res.string.rules_section))
-    Hint(stringResource(Res.string.rules_hint))
-    GroupEditor(rules, nested = false, onChange)
+    SectionCard(stringResource(Res.string.rules_section)) {
+        Hint(stringResource(Res.string.rules_hint))
+        GroupEditor(rules, nested = false, onChange)
+    }
 }
 
 @Composable
@@ -100,7 +102,7 @@ private fun ConditionEditor(
     rule: RuleNode,
     onChange: (RuleNode) -> Unit,
 ) {
-    Choices(RuleMetric.entries, rule.metric, { metric ->
+    Choices(RuleMetric.entries, rule.metric ?: RuleMetric.TIME, { metric ->
         // A value typed as time means nothing as a count, so it starts again.
         if (metric != rule.metric) onChange(rule.copy(metric = metric, value = 0))
     }) { stringResource(it.label()) }
@@ -144,17 +146,24 @@ private fun NumberField(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Up to four options side by side, more in a list (the editors' selector rule). */
 @Composable
-private fun <T> Choices(
+private fun <T : Any> Choices(
     entries: List<T>,
-    selected: T?,
+    selected: T,
     onPick: (T) -> Unit,
     label: @Composable (T) -> String,
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-        entries.forEach { entry ->
-            FilterChip(selected = selected == entry, onClick = { onPick(entry) }, label = { Text(label(entry)) })
-        }
+    if (entries.size > MAX_SIDE_BY_SIDE) {
+        ChoiceField("", entries, selected, label, onPick)
+    } else {
+        val labels = entries.map { label(it) }
+        SegmentedPills(
+            options = labels,
+            selected = entries.indexOf(selected),
+            onSelected = { onPick(entries[it]) },
+            modifier = Modifier.fillMaxWidth(),
+            stretch = true,
+        )
     }
 }

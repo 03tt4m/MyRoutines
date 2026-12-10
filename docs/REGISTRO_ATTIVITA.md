@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 14:05 (Europe/Rome), Claude:** redesign leggibilità, primo gruppo (richiesta di Matteo): testo più grande, valori nel colore del testo, `ChoiceField`, `EditorScaffold` e titoli di riquadro comuni, moduli di attività, routine, progetti e obiettivi a due colonne, intestazioni allineate. Nessuna migrazione. `detekt`, `desktopTest`, APK debug e pacchetto Windows verdi; schermate controllate con un disegno senza finestra su una copia dei dati; prove manuali §101 da fare.
 - **2026-12-10 16:00 (Europe/Rome), Claude:** progetti accanto alle etichette (più progetti per etichetta; copie ed eventi Google collegati senza colore la prendono; aggiunta all'ADR 0047). Test `ProjectLabelPassTest`; prove manuali §100, mai provata contro Google. Coda richieste del 2026-12-10 esaurita.
 - **2026-12-10 15:30 (Europe/Rome), Claude:** scelta del calendario alla creazione: default il principale di Google se modificabile, il testo scritto resta cambiando calendario, avviso se nessuno è modificabile (richiesta di Matteo). Prove manuali §99. In coda: progetti sulle etichette.
 - **2026-12-10 15:00 (Europe/Rome), Claude:** «partecipo / non partecipo» sugli eventi Google, solo in app (default partecipo), e niente spostamenti verso eventi a cui non si va (richiesta di Matteo). Test in `HiddenGoogleEventsTest`; prove manuali §98. In coda: calendario scelto nella creazione evento, progetti sulle etichette.

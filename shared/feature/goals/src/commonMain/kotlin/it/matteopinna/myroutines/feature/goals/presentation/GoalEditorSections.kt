@@ -1,18 +1,15 @@
 package it.matteopinna.myroutines.feature.goals.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import it.matteopinna.myroutines.designsystem.component.ChoiceField
 import it.matteopinna.myroutines.designsystem.component.Hint
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.SectionCard
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.goals.domain.GoalKind
 import it.matteopinna.myroutines.feature.goals.domain.GoalPeriod
@@ -54,51 +51,44 @@ private fun GoalKind.hint(): StringResource =
     }
 
 /** Kind, period and unit. A "compound" goal stays what it is, and new ones are no longer offered. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun KindSection(
     form: GoalForm,
     isNew: Boolean,
     onChange: ((GoalForm) -> GoalForm) -> Unit,
 ) {
-    SectionHeader(stringResource(Res.string.editor_kind))
-    val locked = !isNew && form.kind == GoalKind.COMPOUND
-    if (!locked) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-            offeredKinds.forEach { kind ->
-                FilterChip(
-                    shape = MaterialTheme.shapes.small,
-                    selected = form.kind == kind,
-                    onClick = { onChange { it.withKind(kind) } },
-                    label = { Text(stringResource(kind.label())) },
-                )
-            }
+    SectionCard(stringResource(Res.string.editor_kind)) {
+        val locked = !isNew && form.kind == GoalKind.COMPOUND
+        if (!locked) {
+            ChoiceField(
+                label = "",
+                options = offeredKinds,
+                selected = form.kind,
+                optionLabel = { stringResource(it.label()) },
+                onSelected = { kind -> onChange { it.withKind(kind) } },
+            )
         }
-    }
-    Hint(stringResource(form.kind.hint()))
-    // Conditions carry their own periods, so there is nothing else to choose.
-    if (form.kind.hasPeriod && form.kind != GoalKind.RULES) {
-        SectionHeader(stringResource(Res.string.editor_period))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-            GoalPeriod.entries.forEach { period ->
-                FilterChip(
-                    shape = MaterialTheme.shapes.small,
-                    selected = form.period == period,
-                    onClick = { onChange { it.copy(period = period) } },
-                    label = { Text(stringResource(period.label())) },
-                )
-            }
+        Hint(stringResource(form.kind.hint()))
+        // Conditions carry their own periods, so there is nothing else to choose.
+        if (form.kind.hasPeriod && form.kind != GoalKind.RULES) {
+            ChoiceField(
+                label = stringResource(Res.string.editor_period),
+                options = GoalPeriod.entries,
+                selected = form.period,
+                optionLabel = { stringResource(it.label()) },
+                onSelected = { period -> onChange { it.copy(period = period) } },
+            )
         }
-    }
-    if (locked) Hint(stringResource(Res.string.editor_kind_locked))
-    if (form.kind == GoalKind.QUANTITY || form.kind == GoalKind.OUTCOME) {
-        OutlinedTextField(
-            value = form.unit,
-            onValueChange = { unit -> onChange { it.copy(unit = unit) } },
-            label = { Text(stringResource(Res.string.editor_unit)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (locked) Hint(stringResource(Res.string.editor_kind_locked))
+        if (form.kind == GoalKind.QUANTITY || form.kind == GoalKind.OUTCOME) {
+            OutlinedTextField(
+                value = form.unit,
+                onValueChange = { unit -> onChange { it.copy(unit = unit) } },
+                label = { Text(stringResource(Res.string.editor_unit)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -108,53 +98,54 @@ internal fun LevelsSection(
     form: GoalForm,
     onChange: ((GoalForm) -> GoalForm) -> Unit,
 ) {
-    SectionHeader(stringResource(Res.string.editor_levels))
-    val suffix =
+    SectionCard(stringResource(Res.string.editor_levels)) {
+        val suffix =
+            when (form.kind) {
+                GoalKind.TIME -> stringResource(Res.string.editor_hours)
+                GoalKind.FREQUENCY, GoalKind.CONSISTENCY -> stringResource(Res.string.editor_days)
+                GoalKind.QUANTITY, GoalKind.OUTCOME -> form.unit
+                GoalKind.COMPLETION -> stringResource(Res.string.editor_percent)
+                GoalKind.COMPOUND, GoalKind.RULES -> ""
+            }
         when (form.kind) {
-            GoalKind.TIME -> stringResource(Res.string.editor_hours)
-            GoalKind.FREQUENCY, GoalKind.CONSISTENCY -> stringResource(Res.string.editor_days)
-            GoalKind.QUANTITY, GoalKind.OUTCOME -> form.unit
-            GoalKind.COMPLETION -> stringResource(Res.string.editor_percent)
-            GoalKind.COMPOUND, GoalKind.RULES -> ""
-        }
-    when (form.kind) {
-        GoalKind.OUTCOME -> {
-            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                LevelField(
-                    stringResource(Res.string.editor_start_value),
-                    form.startValue,
-                    suffix,
-                    Modifier.weight(1f),
-                ) { text ->
-                    onChange { it.copy(startValue = text) }
+            GoalKind.OUTCOME -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+                    LevelField(
+                        stringResource(Res.string.editor_start_value),
+                        form.startValue,
+                        suffix,
+                        Modifier.weight(1f),
+                    ) { text ->
+                        onChange { it.copy(startValue = text) }
+                    }
+                    LevelField(
+                        stringResource(Res.string.level_target),
+                        form.target,
+                        suffix,
+                        Modifier.weight(1f),
+                    ) { text ->
+                        onChange { it.copy(target = text) }
+                    }
                 }
+                Hint(stringResource(Res.string.editor_outcome_hint))
+            }
+
+            GoalKind.COMPOUND -> {
                 LevelField(
-                    stringResource(Res.string.level_target),
+                    stringResource(Res.string.editor_compound_target),
                     form.target,
                     suffix,
-                    Modifier.weight(1f),
+                    Modifier.fillMaxWidth(),
                 ) { text ->
                     onChange { it.copy(target = text) }
                 }
+                Hint(stringResource(Res.string.editor_compound_hint))
             }
-            Hint(stringResource(Res.string.editor_outcome_hint))
-        }
 
-        GoalKind.COMPOUND -> {
-            LevelField(
-                stringResource(Res.string.editor_compound_target),
-                form.target,
-                suffix,
-                Modifier.fillMaxWidth(),
-            ) { text ->
-                onChange { it.copy(target = text) }
+            else -> {
+                RangeLevelFields(form, suffix, onChange)
             }
-            Hint(stringResource(Res.string.editor_compound_hint))
         }
-
-        else -> {
-            RangeLevelFields(form, suffix, onChange)
-        }
+        form.levelsProblem()?.let { ProblemText(stringResource(it.message())) }
     }
-    form.levelsProblem()?.let { ProblemText(stringResource(it.message())) }
 }

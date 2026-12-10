@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,11 +49,14 @@ internal fun ListHeader(
     Column {
         PageHeader(title = title) {
             FromTemplateButton(actions.templateMenu)
-            Button(onClick = actions.onNew) { Text(stringResource(Res.string.tasks_new)) }
             // The timeline has no rows to pick, so no selection there.
             val canSelect = state != null && !state.isEmpty && state.layout != TaskLayout.TIMELINE
             if (canSelect && state?.selection?.active != true) {
                 TextButton(onClick = actions.onStartSelecting) { Text(stringResource(Res.string.action_select)) }
+            }
+            Button(onClick = actions.onNew) {
+                Icon(Icons.Rounded.Add, contentDescription = null)
+                Text(stringResource(Res.string.tasks_new), Modifier.padding(start = ButtonDefaults.IconSpacing))
             }
         }
         if (state != null) {

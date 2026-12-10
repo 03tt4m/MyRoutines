@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -67,17 +68,23 @@ fun RemindersField(
     timed: (ReminderAnchor) -> Boolean,
     onChange: (List<ReminderSpec>) -> Unit,
     modifier: Modifier = Modifier,
+    /** True when the field is a card of its own, with the title the other cards have. */
+    asCard: Boolean = false,
 ) {
     val settings = koinInject<ReminderSettings>()
     val preferences by remember(settings) { settings.observe() }.collectAsState(ReminderPreferences())
     var adding by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
-        Text(
-            stringResource(Res.string.reminders_title),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (asCard) {
+            CardTitle(stringResource(Res.string.reminders_title))
+        } else {
+            Text(
+                stringResource(Res.string.reminders_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (!preferences.enabled && reminders.isNotEmpty()) {
             Hint(stringResource(Res.string.reminders_disabled), modifier = Modifier.padding(vertical = 4.dp))
         }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -24,6 +25,8 @@ fun SegmentedPills(
     selected: Int,
     onSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** True shares the whole width among the options, as in the editor cards. */
+    stretch: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
@@ -33,15 +36,17 @@ fun SegmentedPills(
         options.forEachIndexed { index, label ->
             val on = index == selected
             Box(
-                Modifier
+                (if (stretch) Modifier.weight(1f) else Modifier)
                     .clip(MaterialTheme.shapes.extraSmall)
                     .background(if (on) colors.primaryContainer else colors.surfaceContainerHighest)
                     .selectable(selected = on, role = Role.RadioButton, onClick = { onSelected(index) })
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     label,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
                     color = if (on) colors.onPrimaryContainer else colors.onSurfaceVariant,
                 )
             }

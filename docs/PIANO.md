@@ -126,6 +126,14 @@ R6 si può anticipare dentro le funzioni che toccano le date. La pre-release (RE
 | G4 | Planner (con Blocca fascia), Settimana, Revisione, Calendario, Timer, Routine, Statistiche | [x] fatto (2026-12-09): livelli di urgenza con spiegazione al tocco, vista Piano/Priorità, orari bloccati già presenti; aggiunto "Blocca fascia" (tocco su un orario libero del Planner: fino a che ora, solo per quel giorno). Settimana, Revisione, Calendario, Timer, Routine e Statistiche seguono già la struttura dei mockup con lo stile unico di G1. Fatti il 2026-12-09 (richiesta di Matteo: prima la logica, poi la grafica): nome per le fasce bloccate (salvato col valore delle fasce, "720-840~Pausa pranzo", compatibile con i valori vecchi), "Conferma piano da ora" con avviso a giornata iniziata, linea del tempo a elenco (la griglia oraria resta, per trascinare, dalla scelta Elenco/Griglia) |
 | G5 | Impostazioni da zero, colore di sistema, riordino del menu di Windows, tasto indietro per sottopagine | [x] fatto (2026-12-09): Impostazioni su finestra larga (Windows, tablet) a due pannelli, categorie a sinistra e pagina scelta a destra; struttura delle categorie invariata (scelta di Matteo); ordine delle voci del menu di Windows già come nei mockup (Principale, Pianificazione con Checklist e Luoghi in fondo, Strumenti). Contatore Inbox fatto (barra laterale e barra in basso, 2026-12-09). Da rivalutare: tasto Indietro su Android da Menu > Impostazioni > Aspetto (non riprodotto dal codice, serve prova su dispositivo) |
 
+**Redesign leggibilità** (richiesta di Matteo del 2026-12-10; scelte approvate: testo più grande, valori nel colore del testo, barra fino a 4 scelte e menu oltre, moduli a due colonne, pulsante principale a destra del titolo):
+
+- [x] (2026-12-10, Claude) Regole comuni e moduli di attività, routine, progetti e obiettivi.
+- [ ] Attività (elenco e filtri), Planner (notte mostrata come bloccata nella griglia, gestione del tempo più semplice), Settimana, Revisione.
+- [ ] Impostazioni e Luoghi.
+- [ ] Il resto delle schermate.
+- [ ] Per ultimo: menu riordinabile dall'utente, con più sottosezioni.
+
 **Da fare dopo i mockup** (modifiche sostanziali alla logica; da riempire man mano che si guardano le schermate): voci qui sotto.
 
 - Il tasto indietro di Android dalle impostazioni (Menu, Impostazioni, Aspetto) non è stato riprodotto nel codice: `SettingsHub` ha già il suo `BackHandler`. Si ricostruisce in G5 mettendo le sezioni delle impostazioni nella cronologia di `BackStack`.

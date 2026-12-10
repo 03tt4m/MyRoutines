@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.designsystem.component.Button
-import it.matteopinna.myroutines.designsystem.component.CancelButton
 import it.matteopinna.myroutines.designsystem.component.EditButton
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.feature.projects.resources.Res
@@ -24,7 +23,6 @@ import it.matteopinna.myroutines.feature.projects.resources.duplicate_project_hi
 import it.matteopinna.myroutines.feature.projects.resources.duplicate_title
 import it.matteopinna.myroutines.feature.projects.resources.project_delete_text
 import it.matteopinna.myroutines.feature.projects.resources.project_delete_title
-import it.matteopinna.myroutines.feature.projects.resources.project_save
 import it.matteopinna.myroutines.feature.projects.resources.template_save
 import it.matteopinna.myroutines.feature.projects.resources.template_save_project_hint
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.MoreMenu
@@ -32,13 +30,12 @@ import it.matteopinna.myroutines.feature.tasks.presentation.templates.DuplicateD
 import it.matteopinna.myroutines.feature.tasks.presentation.templates.TemplateNameDialog
 import org.jetbrains.compose.resources.stringResource
 
+/** The bar of the read-only page: new projects open straight in the editor. */
 @Composable
 internal fun ProjectEditorBar(
-    isNew: Boolean,
     onClose: () -> Unit,
     onDelete: () -> Unit,
-    onEdit: (() -> Unit)?,
-    onSave: (() -> Unit)?,
+    onEdit: () -> Unit,
     onSaveTemplate: () -> Unit,
     onDuplicate: () -> Unit,
 ) {
@@ -47,23 +44,15 @@ internal fun ProjectEditorBar(
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.close))
         }
         Spacer(Modifier.weight(1f))
-        if (onEdit != null) EditButton(onEdit)
-        if (!isNew && onSave == null) {
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
-            }
+        EditButton(onEdit)
+        IconButton(onClick = onDelete) {
+            Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
         }
-        if (onSave != null) {
-            CancelButton(onClose)
-            Button(onClick = onSave) { Text(stringResource(Res.string.project_save)) }
-        }
-        if (!isNew && onSave == null) {
-            MoreMenu(
-                stringResource(Res.string.template_save),
-                onSelect = onSaveTemplate,
-                extraItems = listOf(stringResource(Res.string.duplicate_title) to onDuplicate),
-            )
-        }
+        MoreMenu(
+            stringResource(Res.string.template_save),
+            onSelect = onSaveTemplate,
+            extraItems = listOf(stringResource(Res.string.duplicate_title) to onDuplicate),
+        )
     }
 }
 

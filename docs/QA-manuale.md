@@ -1029,3 +1029,12 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Un evento Google senza colore, collegato al progetto, prende l'etichetta entro il passaggio successivo.
 - [ ] Un evento Google con colore scelto a mano resta com'è.
 - [ ] Elimina l'etichetta: nessun errore di sincronizzazione.
+
+## 101. Grafica dei moduli (2026-12-10)
+
+- [ ] Windows: crea e modifica attività, routine, progetto e obiettivo; Salva e Annulla fanno quello che dicono.
+- [ ] Stringi la finestra: le due colonne diventano una e non si taglia niente.
+- [ ] Telefono: gli stessi quattro moduli si leggono e le barre di scelta non vanno a capo male.
+- [ ] Obiettivo a condizioni: cambia tipo di condizione e periodo, salva e riapri.
+- [ ] Calendario, tema chiaro e scuro: con il testo più grande eventi e orari restano leggibili.
+- [ ] Con il testo di sistema ingrandito (Android) i moduli restano usabili.

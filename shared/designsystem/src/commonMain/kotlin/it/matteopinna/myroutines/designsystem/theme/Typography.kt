@@ -6,6 +6,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import it.matteopinna.myroutines.designsystem.resources.Res
 import it.matteopinna.myroutines.designsystem.resources.commissioner
@@ -19,6 +20,13 @@ private const val TABULAR_FIGURES = "tnum"
 private val WEIGHTS = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
 
 private fun TextStyle.tabular() = copy(fontFeatureSettings = TABULAR_FIGURES)
+
+// Readability: no text below 13 sp, and body text one step above Material's defaults.
+private val SMALL = 13.sp to 18.sp
+private val BODY_MEDIUM = 15.sp to 21.sp
+private val TITLE_SMALL = 15.sp to 21.sp
+
+private fun TextStyle.sized(size: Pair<TextUnit, TextUnit>) = copy(fontSize = size.first, lineHeight = size.second)
 
 /** Commissioner for text and controls: one family for every platform. */
 @Composable
@@ -67,12 +75,16 @@ internal fun typographyOf(): Typography {
         headlineSmall = base.headlineSmall.display(),
         titleLarge = base.titleLarge.display(),
         titleMedium = base.titleMedium.body(),
-        titleSmall = base.titleSmall.body(),
+        titleSmall = base.titleSmall.body().sized(TITLE_SMALL),
         bodyLarge = base.bodyLarge.body(),
-        bodyMedium = base.bodyMedium.body(),
-        bodySmall = base.bodySmall.body(),
+        bodyMedium = base.bodyMedium.body().sized(BODY_MEDIUM),
+        bodySmall = base.bodySmall.body().sized(SMALL),
         labelLarge = base.labelLarge.body(),
-        labelMedium = base.labelMedium.body().copy(fontWeight = FontWeight.SemiBold),
-        labelSmall = base.labelSmall.body(),
+        labelMedium =
+            base.labelMedium
+                .body()
+                .sized(SMALL)
+                .copy(fontWeight = FontWeight.SemiBold),
+        labelSmall = base.labelSmall.body().sized(SMALL),
     )
 }

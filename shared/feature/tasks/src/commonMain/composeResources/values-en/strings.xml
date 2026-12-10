@@ -845,8 +845,11 @@
     <string name="editor_quick_none">Not planned</string>
     <string name="editor_quick_duration">Quick duration</string>
     <string name="tasks_search_placeholder">Search by title, #tag, project or notes</string>
-    <string name="editor_add_more">Add more: priority, place, project, tags…</string>
+    <string name="editor_add_more">Add more: context, energy, other dates…</string>
     <string name="editor_less">Fewer details</string>
     <string name="task_ends_late">Ends after the deadline</string>
+    <string name="editor_card_when">When and how long</string>
+    <string name="editor_card_organise">Organization</string>
+    <string name="editor_edit_title">Edit task</string>
 </resources>
 
