@@ -1,1 +1,0 @@
-- Planner: gli orari riservati hanno nome e luogo, compaiono nel Calendario e si modificano da lì; il Planner propone le attività dello stesso luogo di un impegno subito prima di quell'impegno; il menu «Parti da» è sempre visibile.

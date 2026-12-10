@@ -1,2 +1,0 @@
-- «Sincronizza» aggiorna subito anche Google Calendar e Google Tasks.
-- Le attività rapide e normali (fino a 15 minuti) restano su Google Tasks; su Google Calendar vanno solo quelle con durata sopra i 15 minuti, con giorno e ora.

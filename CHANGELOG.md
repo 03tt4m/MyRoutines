@@ -6,6 +6,32 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.11.0-alpha.1] - 2026-12-10
+
+### Aggiunto
+- Oggi: barra «ADESSO» con quello che è previsto in questo momento (o il prossimo), linea dell'ora nella scaletta, sezione richiudibile «Attività completate», riepilogo a lato della voce toccata (foglio dal basso sul telefono); un secondo tocco o «Dettaglio» la apre in Attività o in Calendario.
+- Planner: gli orari riservati hanno nome e luogo, compaiono nel Calendario e si modificano da lì; il Planner propone le attività dello stesso luogo di un impegno subito prima di quell'impegno; il menu «Parti da» è sempre visibile.
+- Planner: il punto da cui parte la giornata si sceglie con un tocco dalla barra del Planner, senza aprire la finestra di Sveglia e spostamenti.
+- Il Planner mostra subito nel giorno gli spostamenti proposti; toccandone uno lo approvi.
+- In Copia su Google scegli calendario e colore degli spostamenti, che vanno su Google anche con i blocchi spenti.
+
+### Modificato
+- Calendari Google: ogni evento mostra una barretta sottile del colore del calendario accanto al colore dell'evento.
+- Eliminazioni: una sola conferma; per gli impegni Google si può eliminare da app e Google oppure «Solo dall'app». Conferma anche prima di eliminare eventi dell'app e attività.
+- Attività, Progetti, Obiettivi, Routine e Checklist: su schermo largo l'elenco sta a sinistra e il dettaglio dell'elemento scelto a destra, in sola visualizzazione (come nei mockup); «Modifica» e «Nuovo» aprono una pagina a schermo intero con Annulla e Salva. Sul telefono ogni passaggio è una pagina.
+- Le tappe di un progetto e di un obiettivo si modificano in una pagina propria invece che in una finestrella.
+- Attività: nuovo pulsante «Nuova attività» che apre un modulo essenziale (titolo, quando e durata, note) con «Aggiungi altro» per il resto.
+- Attività e Progetti, vista in sola lettura: checklist, prerequisiti, sottoattività, promemoria, ripetizione, tappe e attività del progetto si aggiungono e si tolgono solo da «Modifica»; dalla vista si può aprire la cosa collegata (e spuntare checklist e sottoattività).
+- Attività: lo stato mostrato è quello reale (bloccata se un prerequisito è aperto, programmata se ha giorno e ora, in corso, completata), non uno scelto a mano; sospendere, annullare o archiviare si fa da «Modifica».
+- Elenco Attività e Progetti: gruppi separati per in attesa o bloccate (in pausa per i progetti), completate, annullate, archiviate.
+- Progetti: lo stato è quello reale (completato se tutte le attività sono fatte, di nuovo attivo se ne aggiungi una); in pausa, annullato e archiviato si scelgono da «Modifica». Documenti, collegamenti, file ed eventi del calendario si aggiungono e tolgono solo da «Modifica».
+- Attività: tolto «Luogo successivo» dall'editor; il Planner ricava il luogo seguente dalla giornata.
+- Copie su Google Calendar (eventi e attività con ora): se il luogo è uno dei tuoi luoghi salvati, su Google va l'indirizzo scritto in Luoghi; un indirizzo scritto a mano resta com'è. Vale anche per gli eventi Google creati o modificati dall'app.
+- Avviare o riprendere una routine apre una pagina dedicata all'esecuzione.
+- Le checklist hanno il pulsante «Esegui»: una pagina con tutte le voci da spuntare, l'avanzamento e «Svuota le spunte».
+- «Sincronizza» aggiorna subito anche Google Calendar e Google Tasks.
+- Le attività rapide e normali (fino a 15 minuti) restano su Google Tasks; su Google Calendar vanno solo quelle con durata sopra i 15 minuti, con giorno e ora.
+
 ## [0.10.0-alpha.2] - 2026-12-09
 
 ### Modificato

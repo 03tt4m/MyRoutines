@@ -1,2 +1,0 @@
-- Avviare o riprendere una routine apre una pagina dedicata all'esecuzione.
-- Le checklist hanno il pulsante «Esegui»: una pagina con tutte le voci da spuntare, l'avanzamento e «Svuota le spunte».
