@@ -287,6 +287,16 @@ UPDATE task SET preferred_date = CASE WHEN planned_date > :plannedDate THEN coal
     planned_date = :plannedDate, planned_minute = :plannedMinute,
     updated_at = :updatedAt, version = version + 1 WHERE id = :id;
 
+-- Kind picked from the calendar. A duration replaces the estimate; without one, a long estimate is dropped.
+setShape:
+UPDATE task SET size = :size,
+    estimate_minutes = CASE WHEN :minutes IS NOT NULL THEN :minutes
+        WHEN estimate_minutes < 15 THEN estimate_minutes END,
+    estimate_min_minutes = CASE WHEN :minutes IS NULL AND estimate_min_minutes < 15 THEN estimate_min_minutes END,
+    estimate_max_minutes = CASE WHEN :minutes IS NULL AND estimate_max_minutes < 15 THEN estimate_max_minutes END,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
 -- When it was done, as the user says.
 setDone:
 UPDATE task SET completed_at = :completedAt, planned_date = :plannedDate, planned_minute = :plannedMinute,

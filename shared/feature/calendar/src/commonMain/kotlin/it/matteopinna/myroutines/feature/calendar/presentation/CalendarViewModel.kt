@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
+import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -56,6 +57,7 @@ class CalendarViewModel(
     google: GoogleEventRepository,
     private val planner: PlannerSource,
     private val settings: KeyValueStore,
+    quickTasks: QuickTasks,
     private val clock: Clock,
     private val zones: ZoneProvider,
 ) : ViewModel() {
@@ -63,7 +65,7 @@ class CalendarViewModel(
     val messages = queue.messages
     private val mover = EventMover(events, google, feed, planner, zones, queue, viewModelScope)
     private val reserved = ReservedTimes(planner, viewModelScope)
-    private val resizer = EventResizer(events, google, queue, viewModelScope)
+    private val resizer = EventResizer(events, google, quickTasks, queue, viewModelScope)
     private val view = MutableStateFlow<CalendarView?>(null)
     private val anchor = MutableStateFlow(clock.today(zones.current()))
     private val hidden = MutableStateFlow<Set<CalendarLayer>>(emptySet())
@@ -146,7 +148,6 @@ class CalendarViewModel(
     /** Drag, keyboard or screen-reader move of an event or block. */
     fun moveItem(item: CalendarItem, days: Int, minutes: Int) = mover.move(item, days, minutes)
 
-    /** Drag of the bottom edge of an event: its end moves by [minutes]. */
     fun saveReserved(ref: ItemRef.Reserved, name: String, location: String, remove: Boolean) =
         reserved.save(ref, name, location, remove)
 

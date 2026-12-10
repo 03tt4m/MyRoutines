@@ -1,0 +1,59 @@
+package it.matteopinna.myroutines.feature.calendar.presentation.quick
+
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
+import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
+import it.matteopinna.myroutines.feature.calendar.domain.ItemType
+import it.matteopinna.myroutines.feature.calendar.domain.TaskKindChoice
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+
+/** What the quick card is about. */
+internal sealed interface QuickTarget {
+    /** Something new at [start], [minutes] long. */
+    data class New(
+        val start: LocalDateTime,
+        val minutes: Int,
+    ) : QuickTarget
+
+    data class Event(
+        val id: String,
+    ) : QuickTarget
+
+    data class Google(
+        val id: String,
+    ) : QuickTarget
+
+    data class Task(
+        val id: String,
+    ) : QuickTarget
+}
+
+internal enum class QuickType {
+    TASK,
+    EVENT,
+    BLOCK,
+}
+
+/** The values on the card. */
+internal data class QuickDraft(
+    val type: QuickType,
+    val title: String,
+    val day: LocalDate,
+    /** Null for all day. */
+    val minute: Int?,
+    val minutes: Int,
+    val kind: TaskKindChoice = TaskKindChoice.NORMAL,
+    /** The Google calendar the event is in; null for the app's own. */
+    val calendarId: String? = null,
+    val color: Int = 0,
+    val labelId: String? = null,
+)
+
+/** The items the card handles; everything else opens its own page as before. */
+internal fun CalendarItem.quickTarget(): QuickTarget? =
+    when (val ref = ref) {
+        is ItemRef.Event -> QuickTarget.Event(ref.id).takeUnless { recurring }
+        is ItemRef.Google -> QuickTarget.Google(ref.id).takeIf { editable && !recurring }
+        is ItemRef.Task -> QuickTarget.Task(ref.id).takeIf { type == ItemType.PLANNED_TASK && !done }
+        else -> null
+    }

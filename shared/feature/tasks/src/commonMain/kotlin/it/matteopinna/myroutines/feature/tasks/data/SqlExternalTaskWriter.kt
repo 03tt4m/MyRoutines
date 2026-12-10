@@ -45,6 +45,7 @@ internal class SqlExternalTaskWriter(
                     plannedDate = task.plannedDate?.let(LocalDate::parse),
                     plannedMinute = task.plannedMinute,
                     estimateMinutes = task.durationMinutes?.takeIf { it >= TaskSize.TIMED_FROM_MINUTES },
+                    size = TaskSize.fromStorage(task.size),
                 )
             writer.insert(details, topLevelParent(task.parentId), sourceInboxId = null, fixedId = task.id)
             if (task.needsReview) {

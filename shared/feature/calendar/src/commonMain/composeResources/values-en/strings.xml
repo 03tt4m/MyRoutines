@@ -457,4 +457,19 @@
     <string name="planner_rest_title">Rest</string>
     <string name="planner_rest_bed">Bed at</string>
     <string name="planner_rest_wake">Up at</string>
+    <string name="quick_type_task">Task</string>
+    <string name="quick_type_event">Event</string>
+    <string name="quick_type_block">Block</string>
+    <string name="quick_title">Title</string>
+    <string name="quick_day">Day</string>
+    <string name="quick_start">Starts</string>
+    <string name="quick_duration">Duration</string>
+    <string name="quick_kind">Kind</string>
+    <string name="quick_kind_quick">Short</string>
+    <string name="quick_kind_normal">Normal</string>
+    <string name="quick_kind_timed">With duration</string>
+    <string name="quick_calendar">Calendar</string>
+    <string name="quick_more">More options</string>
+    <string name="quick_saved">Saved</string>
+    <string name="quick_no_time">No time</string>
 </resources>

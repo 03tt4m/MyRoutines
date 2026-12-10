@@ -26,6 +26,7 @@ import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
+import it.matteopinna.myroutines.feature.calendar.presentation.quick.rememberQuickCards
 import kotlinx.datetime.LocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -67,7 +68,7 @@ fun CalendarScreen(
         editing = target
         onOpened()
     }
-    val openItem: (CalendarItem) -> Unit = { item ->
+    val openFull: (CalendarItem) -> Unit = { item ->
         inboxDraft = null
         when (val ref = item.ref) {
             is ItemRef.Event -> editing = EditorTarget(ref.id, ref.occurrence.toString(), "").encode()
@@ -79,15 +80,17 @@ fun CalendarScreen(
         }
     }
     var preview by remember { mutableStateOf<GridPreview?>(null) }
-    // Past times are allowed too: that is how something already done today gets written down.
-    val newAt: (LocalDateTime?) -> Unit = { start ->
+    val newEvent = {
         inboxDraft = null
-        editing = newEventTarget(primary, start?.toString().orEmpty())
+        editing = newEventTarget(primary, "")
     }
-    val newRange: (LocalDateTime, LocalDateTime) -> Unit = { start, end ->
+    val switchCalendar: (String?, CalendarEvent) -> Unit = { calendarId, typed ->
         inboxDraft = null
-        editing = newEventTarget(primary, NewSlot(start, end).encode())
+        carried.event = typed
+        editing = newEventTarget(calendarId, typed.newSlot().encode())
     }
+    // A tap shows the small card; what it cannot edit opens the page as before.
+    val quick = rememberQuickCards(onOpenTask, switchCalendar)
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val sideEditor = maxWidth >= SIDE_EDITOR_FROM
@@ -95,10 +98,6 @@ fun CalendarScreen(
         LaunchedEffect(startView) { viewModel.setDefaultView(startView) }
         val target = editing?.let(EditorTarget::decode)
         val close = { editing = null }
-        val switchCalendar: (String?, CalendarEvent) -> Unit = { calendarId, typed ->
-            carried.event = typed
-            editing = newEventTarget(calendarId, typed.newSlot().encode())
-        }
         val editor: @Composable (EditorTarget, Modifier) -> Unit = { shown, editorModifier ->
             val prefill = inboxDraft.takeIf { shown.eventId.isEmpty() }
             CompositionLocalProvider(LocalCarriedDraft provides carried) {
@@ -112,6 +111,7 @@ fun CalendarScreen(
         }
 
         reserved?.let { ReservedHost(it, viewModel) { reserved = null } }
+        quick.Host(state?.today)
         if (target != null && !sideEditor) {
             BackHandler(onBack = close)
             editor(target, Modifier)
@@ -121,9 +121,9 @@ fun CalendarScreen(
                     title = title,
                     state = state,
                     viewModel = viewModel,
-                    onItemClick = openItem,
-                    onNew = newAt,
-                    onNewRange = newRange,
+                    onItemClick = { item -> quick.open(item) { openFull(item) } },
+                    onNew = { start -> if (start == null) newEvent() else quick.create(start, null) },
+                    onNewRange = quick::create,
                     preview = preview.takeIf { target != null },
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )

@@ -42,6 +42,16 @@ class TaskSync(
     }
 
     /** The day and time the user chose (ADR 0046). */
+    fun setShape(id: String, size: String, minutes: Int?) {
+        database.taskQueries.setShape(
+            size = size,
+            minutes = minutes?.toLong(),
+            updatedAt = clock.now().toEpochMilliseconds(),
+            id = id,
+        )
+        record(id)
+    }
+
     fun planAt(id: String, day: String, minute: Int?) {
         database.taskQueries.planAt(
             plannedDate = day,

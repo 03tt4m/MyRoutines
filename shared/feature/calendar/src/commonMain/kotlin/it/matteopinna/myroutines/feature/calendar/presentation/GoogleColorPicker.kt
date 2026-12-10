@@ -78,7 +78,7 @@ internal fun GoogleColorPicker(color: Int, onChange: (Int) -> Unit) {
 }
 
 @Composable
-private fun Swatch(color: Color?, name: String, selected: Boolean, onSelect: () -> Unit) {
+internal fun Swatch(color: Color?, name: String, selected: Boolean, onSelect: () -> Unit) {
     Box(
         Modifier
             .size(44.dp)
