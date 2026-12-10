@@ -197,5 +197,6 @@
     <string name="timer_rings_here">Suona questo dispositivo</string>
     <string name="timer_rings_elsewhere">Suona un altro dispositivo</string>
     <string name="timer_ring_here">Passa a questo dispositivo</string>
+    <string name="setup_title">Prepara la sessione</string>
 </resources>
 

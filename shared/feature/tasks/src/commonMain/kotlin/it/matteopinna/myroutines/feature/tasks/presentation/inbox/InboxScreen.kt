@@ -99,7 +99,7 @@ fun InboxScreen(
                         placeholder = stringResource(Res.string.capture_placeholder),
                         actionLabel = stringResource(Res.string.capture_button),
                         onSubmit = viewModel::capture,
-                        modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax),
+                        modifier = Modifier.widthIn(max = LayoutWidths.contentMax).fillMaxWidth(),
                     )
                     Spacer(Modifier.height(spacing.cardGap))
                     InboxTabs(tab) { tab = it }
@@ -116,7 +116,7 @@ fun InboxScreen(
                     }
 
                     current.isEmpty() -> {
-                        item(key = "empty") { EmptyState(emptyText) }
+                        item(key = "empty") { InboxEmpty(emptyText) }
                     }
 
                     else -> {
@@ -152,6 +152,12 @@ fun InboxScreen(
         onDismissInbox = { editingInbox = null },
         onDismissNote = { editing = null },
     )
+}
+
+/** Centred under the capture field, not across the whole window. */
+@Composable
+private fun InboxEmpty(text: String) {
+    Box(Modifier.widthIn(max = LayoutWidths.contentMax).fillMaxWidth()) { EmptyState(text) }
 }
 
 @Composable

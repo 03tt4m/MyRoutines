@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.timer.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,8 +26,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.shortDateLabel
+import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.component.EmptyState
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.timer.domain.Activity
@@ -56,9 +57,9 @@ internal fun ActivityLog(
     onAdd: () -> Unit,
     onOpen: (Activity) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+    TimerCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionHeader(stringResource(Res.string.log_title), Modifier.weight(1f))
+            Box(Modifier.weight(1f)) { CardTitle(stringResource(Res.string.log_title)) }
             TextButton(onClick = onAdd) {
                 Icon(Icons.Rounded.Add, contentDescription = null)
                 Text(stringResource(Res.string.log_add), modifier = Modifier.padding(start = 4.dp))

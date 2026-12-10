@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import it.matteopinna.myroutines.designsystem.component.Button
+import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
@@ -29,6 +30,7 @@ import it.matteopinna.myroutines.feature.timer.resources.mode_intervals
 import it.matteopinna.myroutines.feature.timer.resources.mode_pomodoro
 import it.matteopinna.myroutines.feature.timer.resources.mode_stopwatch
 import it.matteopinna.myroutines.feature.timer.resources.next_pomodoro
+import it.matteopinna.myroutines.feature.timer.resources.setup_title
 import it.matteopinna.myroutines.feature.timer.resources.start
 import it.matteopinna.myroutines.feature.timer.resources.start_next_pomodoro
 import it.matteopinna.myroutines.feature.timer.resources.what_are_you_doing
@@ -64,6 +66,7 @@ internal fun SetupCard(
 ) {
     val setup = state.setup
     TimerCard {
+        CardTitle(stringResource(Res.string.setup_title))
         val modes =
             listOf(
                 TimerMode.POMODORO to Res.string.mode_pomodoro,

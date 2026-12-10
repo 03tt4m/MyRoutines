@@ -38,7 +38,7 @@ internal fun ViewRow(selected: TaskView, onView: (TaskView) -> Unit) {
         options = views.map { stringResource(it.label()) },
         selected = views.indexOf(selected),
         onSelected = { onView(views[it]) },
-        modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax).padding(top = 8.dp),
+        modifier = Modifier.widthIn(max = LayoutWidths.contentMax).fillMaxWidth().padding(top = 8.dp),
     )
 }
 

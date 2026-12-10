@@ -4,6 +4,8 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 18:49 (Europe/Rome), Claude:** menu in cinque sezioni e riordinabile dall'utente (chiave condivisa home.menu_layout).
+- **2026-12-10 18:43 (Europe/Rome), Claude:** leggibilità di Inbox, Timer e Checklist; corretta la larghezza massima che non aveva effetto in Inbox e Attività.
 - **2026-12-10 18:33 (Europe/Rome), Claude:** preparata la release 0.12.0-alpha.1 (versione e CHANGELOG), su richiesta di Matteo. Resta: merge e workflow `Release`.
 - **2026-12-10 18:01 (Europe/Rome), Claude:** CAP, provincia e paese in caselle separate nei Luoghi (richiesta di Matteo), nello stesso campo salvato.
 - **2026-12-10 17:58 (Europe/Rome), Claude:** ricerca dei luoghi e tempi di tragitto con Google Maps, openrouteservice di riserva (ADR 0050); guida alla chiave e alle quote in setup-account.md §4. Resta: Matteo crea la chiave; nulla provato con una chiave vera.

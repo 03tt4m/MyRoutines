@@ -88,7 +88,7 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="settings_density_standard">Standard</string>
     <string name="settings_density_comfortable">Comfortable</string>
     <string name="settings_home">Home</string>
-    <string name="settings_home_keywords">start page launch today planner sections order</string>
+    <string name="settings_home_keywords">start page launch today planner sections order menu</string>
     <string name="settings_start_page">Start page</string>
     <string name="settings_today_sections">Today sections</string>
     <string name="settings_today_sections_hint">Choose what to see and in which order.</string>
@@ -388,4 +388,9 @@ Alt+arrows|Move the selected calendar event</string>
     <string name="hub_group_data_hint">Backup, trash and diagnostics</string>
     <string name="hub_group_desktop">Desktop and about</string>
     <string name="hub_group_desktop_hint">Windows, shortcuts and version</string>
+    <string name="group_work">Work</string>
+    <string name="group_habits">Time and habits</string>
+    <string name="settings_menu_order">Menu order</string>
+    <string name="settings_menu_order_hint">Move headings and entries with the arrows. At the edge of a heading, an entry moves into the next one.</string>
+    <string name="settings_menu_reset">Reset the menu</string>
 </resources>

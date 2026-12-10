@@ -197,5 +197,6 @@
     <string name="timer_rings_here">This device sounds the alerts</string>
     <string name="timer_rings_elsewhere">Another device sounds the alerts</string>
     <string name="timer_ring_here">Switch to this device</string>
+    <string name="setup_title">Set up the session</string>
 </resources>
 

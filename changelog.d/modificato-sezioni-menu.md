@@ -1,0 +1,1 @@
+- Menu diviso in Principale, Pianificazione, Lavoro, Tempo e abitudini, Strumenti; anche il Menu del telefono mostra le sezioni.

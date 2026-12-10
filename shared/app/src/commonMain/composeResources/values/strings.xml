@@ -88,7 +88,7 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="settings_density_standard">Standard</string>
     <string name="settings_density_comfortable">Comoda</string>
     <string name="settings_home">Home</string>
-    <string name="settings_home_keywords">pagina iniziale avvio oggi planner sezioni ordine</string>
+    <string name="settings_home_keywords">pagina iniziale avvio oggi planner sezioni ordine menu</string>
     <string name="settings_start_page">Pagina iniziale</string>
     <string name="settings_today_sections">Sezioni di Oggi</string>
     <string name="settings_today_sections_hint">Scegli cosa vedere e in che ordine.</string>
@@ -388,4 +388,9 @@ Alt+frecce|Sposta l'evento selezionato nel calendario</string>
     <string name="hub_group_data_hint">Backup, cestino e diagnostica</string>
     <string name="hub_group_desktop">Desktop e informazioni</string>
     <string name="hub_group_desktop_hint">Finestre, scorciatoie e versione</string>
+    <string name="group_work">Lavoro</string>
+    <string name="group_habits">Tempo e abitudini</string>
+    <string name="settings_menu_order">Ordine del menu</string>
+    <string name="settings_menu_order_hint">Sposta le sezioni e le voci con le frecce. In fondo a una sezione, la voce passa in quella accanto.</string>
+    <string name="settings_menu_reset">Ripristina il menu</string>
 </resources>

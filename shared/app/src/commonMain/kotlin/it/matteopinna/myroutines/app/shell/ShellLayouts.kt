@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.unit.dp
+import it.matteopinna.myroutines.app.features.menuGroups
 import it.matteopinna.myroutines.app.features.visibleDestinations
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
@@ -52,7 +53,7 @@ internal fun DesktopShell(
     onShortcuts: () -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
-    val destinations = visibleDestinations().filter { it.onDesktop }
+    val destinations = menuGroups().flatMap { it.items }
     val integration = LocalWindowsIntegration.current
     val sync = integration?.sync
     val onKey by rememberUpdatedState { event: KeyEvent ->

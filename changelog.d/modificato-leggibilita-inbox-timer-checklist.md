@@ -1,0 +1,3 @@
+- Inbox: campo ed elenco con una larghezza di lettura invece che su tutta la finestra.
+- Timer: "Prepara la sessione" e "Registro" in due riquadri con titolo.
+- Checklist: elenco in un solo riquadro e invito a sceglierne una sul lato destro.

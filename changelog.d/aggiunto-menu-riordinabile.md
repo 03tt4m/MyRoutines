@@ -1,0 +1,1 @@
+- Menu riordinabile (Impostazioni > Home > Ordine del menu), condiviso tra i dispositivi.

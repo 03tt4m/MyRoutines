@@ -59,9 +59,13 @@ Le sezioni hanno gli stessi nomi e lo stesso ordine su telefono e computer, divi
 
 | Gruppo | Sezioni, in ordine |
 |---|---|
-| Principale | Oggi, Inbox |
-| Pianificazione | Planner, Settimana, Revisione, Attività, Progetti, Obiettivi, Calendario, Timer, Routine, Statistiche, Checklist, Luoghi |
-| Strumenti | Notifiche, Impostazioni |
+| Principale | Oggi, Inbox, Calendario |
+| Pianificazione | Planner, Settimana, Revisione |
+| Lavoro | Attività, Progetti, Obiettivi, Checklist |
+| Tempo e abitudini | Routine, Timer, Statistiche |
+| Strumenti | Luoghi, Notifiche, Impostazioni |
+
+Questo è l'ordine di serie. Per cambiarlo: Impostazioni > Home > Ordine del menu. Le frecce spostano una sezione intera o una singola voce; in fondo (o in cima) a una sezione la voce passa in quella accanto. L'ordine vale per la barra laterale, il Menu del telefono, la ricerca e le scorciatoie Ctrl+1 ... 9, ed è lo stesso su tutti i dispositivi collegati. Con "Ripristina il menu" torni a quello di serie.
 
 Android:
 - La barra in basso ha cinque voci: Oggi, Inbox, Attività, Timer, Menu.
@@ -73,7 +77,7 @@ Windows:
 - La barra laterale a sinistra elenca tutte le sezioni con le icone, divise per gruppo. Sotto i 1200 pixel di larghezza si restringe e mostra solo le icone.
 - In alto nella barra trovi Annota e Cerca (con Ctrl+K).
 - Esc torna alla sezione precedente.
-- Ctrl+1 ... Ctrl+9 aprono le prime nove sezioni nell'ordine della barra (da Oggi a Calendario).
+- Ctrl+1 ... Ctrl+9 aprono le prime nove sezioni nell'ordine della barra (di serie da Oggi a Obiettivi).
 
 Durante un Focus (vedi [Timer](#48-timer)) la navigazione sparisce, così sullo schermo resta solo la sessione.
 
@@ -226,7 +230,7 @@ La revisione della giornata, da fare in genere la sera.
 
 ### 4.4 Attività
 
-Percorso: Pianificazione > Attività. Su Android è anche nella barra in basso.
+Percorso: Lavoro > Attività. Su Android è anche nella barra in basso.
 
 Elenco di tutte le attività, diviso in sezioni: In ritardo, Oggi, Appena possibile, Prossime, Senza data, Completate.
 
@@ -339,7 +343,7 @@ Dal menu di un'attività o di un progetto scegli "Duplica con nuove date", dai u
 
 ### 4.5 Progetti
 
-Percorso: Pianificazione > Progetti.
+Percorso: Lavoro > Progetti.
 
 Un progetto raccoglie le attività con un obiettivo comune, come la tesi o un trasloco.
 
@@ -368,7 +372,7 @@ Un progetto raccoglie le attività con un obiettivo comune, come la tesi o un tr
 
 ### 4.6 Obiettivi
 
-Percorso: Pianificazione > Obiettivi.
+Percorso: Lavoro > Obiettivi.
 
 Un obiettivo misura un risultato nel tempo. I progressi arrivano dalle cose collegate, senza doverli aggiornare a mano.
 
@@ -409,7 +413,7 @@ Personalizza la scheda sceglie quali sezioni vedere sotto Progressi e in che ord
 
 ### 4.7 Calendario
 
-Percorso: Pianificazione > Calendario.
+Percorso: Principale > Calendario.
 
 Il calendario dell'app. Mostra anche gli eventi di Google Calendar, se lo colleghi da Impostazioni > Google Calendar (vedi [Google Calendar](#google-calendar)).
 
@@ -439,7 +443,7 @@ Il calendario dell'app. Mostra anche gli eventi di Google Calendar, se lo colleg
 
 ### 4.8 Timer
 
-Percorso: Pianificazione > Timer. Su Android è nella barra in basso.
+Percorso: Tempo e abitudini > Timer. Su Android è nella barra in basso.
 
 Quattro modalità:
 - Cronometro: conta il tempo che passa.
@@ -485,7 +489,7 @@ Sempre in Impostazioni > Audio del timer puoi scegliere un sottofondo (rumore bi
 
 ### 4.9 Routine
 
-Percorso: Pianificazione > Routine.
+Percorso: Tempo e abitudini > Routine.
 
 Una routine è una sequenza di passi che ripeti, per esempio la mattina, lo studio o l'allenamento.
 
@@ -519,7 +523,7 @@ Storico (dal pulsante Storico nell'elenco o dall'editor della routine): negli ul
 
 ### 4.10 Statistiche
 
-Percorso: Pianificazione > Statistiche.
+Percorso: Tempo e abitudini > Statistiche.
 
 Sono calcolate su quello che hai registrato: timer, attività, routine, revisioni. Se manca il dato, la sezione lo dice.
 
@@ -537,7 +541,7 @@ Personalizza, in alto a destra, sceglie quali sezioni vedere sotto i riquadri e 
 
 ### 4.11 Checklist
 
-Percorso: Pianificazione > Checklist. Su Android si apre da Menu.
+Percorso: Lavoro > Checklist. Su Android si apre da Menu.
 
 Le checklist di questa sezione stanno per conto loro: non sono attività, non hanno date e non entrano nel Planner. Sono diverse dalla checklist che trovi nell'editor di un'attività.
 
@@ -559,7 +563,7 @@ Le checklist di questa sezione stanno per conto loro: non sono attività, non ha
 
 ### 4.12 Luoghi e spostamenti
 
-Percorso: Pianificazione > Luoghi. Su Android si apre da Menu.
+Percorso: Strumenti > Luoghi. Su Android si apre da Menu.
 
 Un luogo è un posto tuo, con un nome e un indirizzo facoltativo, per esempio la sede di un corso. È una cosa diversa da Dove si fa e da Dove sei, che usano un elenco fisso di posti e contano nel Planner.
 

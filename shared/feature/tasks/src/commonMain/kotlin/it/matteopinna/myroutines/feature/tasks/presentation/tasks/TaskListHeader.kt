@@ -72,7 +72,7 @@ internal fun ListHeader(
             placeholder = stringResource(Res.string.tasks_new_placeholder),
             actionLabel = stringResource(Res.string.tasks_new),
             onSubmit = onAdd,
-            modifier = Modifier.fillMaxWidth().widthIn(max = LayoutWidths.contentMax),
+            modifier = Modifier.widthIn(max = LayoutWidths.contentMax).fillMaxWidth(),
         )
         Spacer(Modifier.height(AppTheme.spacing.cardGap))
     }

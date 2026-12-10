@@ -34,7 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
-import it.matteopinna.myroutines.app.features.visibleDestinations
+import it.matteopinna.myroutines.app.features.menuGroups
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.app_name
@@ -89,7 +89,7 @@ internal fun Sidebar(
             Spacer(Modifier.height(20.dp))
         }
         SidebarActions(compact, onCapture, onSearch, inset)
-        visibleDestinations().filter { it.onDesktop }.groupBy { it.group }.forEach { (group, destinations) ->
+        menuGroups().forEach { (group, destinations) ->
             if (!compact) {
                 Text(
                     text = stringResource(group.label),

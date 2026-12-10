@@ -33,9 +33,11 @@ import it.matteopinna.myroutines.app.resources.destination_tasks
 import it.matteopinna.myroutines.app.resources.destination_timer
 import it.matteopinna.myroutines.app.resources.destination_today
 import it.matteopinna.myroutines.app.resources.destination_week
+import it.matteopinna.myroutines.app.resources.group_habits
 import it.matteopinna.myroutines.app.resources.group_main
 import it.matteopinna.myroutines.app.resources.group_planning
 import it.matteopinna.myroutines.app.resources.group_tools
+import it.matteopinna.myroutines.app.resources.group_work
 import it.matteopinna.myroutines.feature.analytics.presentation.StatisticsIcon
 import it.matteopinna.myroutines.feature.goals.presentation.GoalsIcon
 import org.jetbrains.compose.resources.StringResource
@@ -45,6 +47,8 @@ enum class DestinationGroup(
 ) {
     MAIN(Res.string.group_main),
     PLANNING(Res.string.group_planning),
+    WORK(Res.string.group_work),
+    HABITS(Res.string.group_habits),
     TOOLS(Res.string.group_tools),
 }
 
@@ -60,23 +64,23 @@ enum class Destination(
     PLANNER(Res.string.destination_planner, Icons.Rounded.Star, DestinationGroup.PLANNING, inMobileBar = false),
     WEEK(Res.string.destination_week, Icons.Rounded.Create, DestinationGroup.PLANNING, inMobileBar = false),
     REVIEW(Res.string.destination_review, Icons.Rounded.Done, DestinationGroup.PLANNING, inMobileBar = false),
-    TASKS(Res.string.destination_tasks, Icons.Rounded.CheckCircle, DestinationGroup.PLANNING, inMobileBar = true),
+    TASKS(Res.string.destination_tasks, Icons.Rounded.CheckCircle, DestinationGroup.WORK, inMobileBar = true),
     PROJECTS(
         Res.string.destination_projects,
         Icons.AutoMirrored.Rounded.List,
-        DestinationGroup.PLANNING,
+        DestinationGroup.WORK,
         inMobileBar = false,
     ),
-    GOALS(Res.string.destination_goals, GoalsIcon, DestinationGroup.PLANNING, inMobileBar = false),
+    GOALS(Res.string.destination_goals, GoalsIcon, DestinationGroup.WORK, inMobileBar = false),
     CALENDAR(
         Res.string.destination_calendar,
         Icons.Rounded.DateRange,
-        DestinationGroup.PLANNING,
+        DestinationGroup.MAIN,
         inMobileBar = false,
     ),
-    TIMER(Res.string.destination_timer, Icons.Rounded.PlayArrow, DestinationGroup.PLANNING, inMobileBar = true),
-    ROUTINES(Res.string.destination_routines, Icons.Rounded.Refresh, DestinationGroup.PLANNING, inMobileBar = false),
-    STATISTICS(Res.string.destination_statistics, StatisticsIcon, DestinationGroup.PLANNING, inMobileBar = false),
+    TIMER(Res.string.destination_timer, Icons.Rounded.PlayArrow, DestinationGroup.HABITS, inMobileBar = true),
+    ROUTINES(Res.string.destination_routines, Icons.Rounded.Refresh, DestinationGroup.HABITS, inMobileBar = false),
+    STATISTICS(Res.string.destination_statistics, StatisticsIcon, DestinationGroup.HABITS, inMobileBar = false),
     NOTIFICATIONS(
         Res.string.destination_notifications,
         Icons.Rounded.Notifications,
@@ -87,10 +91,10 @@ enum class Destination(
     CHECKLIST(
         Res.string.destination_checklist,
         Icons.AutoMirrored.Rounded.List,
-        DestinationGroup.PLANNING,
+        DestinationGroup.WORK,
         inMobileBar = false,
     ),
-    PLACES(Res.string.destination_places, Icons.Rounded.Home, DestinationGroup.PLANNING, inMobileBar = false),
+    PLACES(Res.string.destination_places, Icons.Rounded.Home, DestinationGroup.TOOLS, inMobileBar = false),
 
     /** Phone only: lists every section, in the same order as the desktop sidebar. */
     MENU(
