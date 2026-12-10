@@ -48,6 +48,7 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
         if (state.calendarId.isNotBlank()) {
             CopySwitchRow(stringResource(Res.string.copy_blocks), state.blocks, viewModel::setBlocks)
             CopySwitchRow(stringResource(Res.string.copy_routines), state.routines, viewModel::setRoutines)
+            TripCopyChoices(destinations, state, viewModel::setTravelCalendar, viewModel::setTravelColor)
             TextButton(onClick = { editRules = true }) {
                 Text(stringResource(Res.string.copy_rule_rules))
             }

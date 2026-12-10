@@ -95,7 +95,7 @@
     <string name="copy_title">Copia en Google</string>
     <string name="copy_hint">Los eventos de MyRoutines aparecen también en el calendario de Google que elijas. Puedes ajustar bloques, rutinas programadas y reglas por categorías y proyectos. La copia va en un solo sentido: si la cambias en Google, en la siguiente pasada vuelve a ser como era. La elección vale para todos tus dispositivos.</string>
     <string name="copy_off">No copiar</string>
-    <string name="copy_blocks">Copiar también bloques y desplazamientos</string>
+    <string name="copy_blocks">Copiar también los bloques</string>
     <string name="copy_routines">Copiar las rutinas programadas, con hora preferida y duración estimada</string>
     <string name="copy_rule_rules">Reglas por categorías y proyectos</string>
     <string name="copy_rule_dialog_title">Reglas de copia</string>
@@ -202,4 +202,8 @@
     <string name="sync_problem_reset">Los datos de la nube se borraron desde otro dispositivo, así que este se ha desconectado. Sus datos siguen aquí: si vuelves a iniciar sesión regresan a la nube. Para empezar de cero también aquí usa Ajustes, Privacidad.</string>
     <string name="copy_category_calendars">Calendario por categoría</string>
     <string name="copy_category_calendar_default">Predeterminado</string>
+    <string name="copy_travel_calendar">Calendario de los desplazamientos</string>
+    <string name="copy_travel_same">El mismo de la copia</string>
+    <string name="copy_travel_color">Color de los desplazamientos</string>
+    <string name="copy_travel_color_calendar">Color del calendario</string>
 </resources>

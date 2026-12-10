@@ -420,4 +420,6 @@
     <string name="google_colors_name_hint">Nome del colore</string>
     <string name="google_colors_category">Categoria</string>
     <string name="google_colors_no_category">Nessuna categoria</string>
+    <string name="travel_approve_title">Approvare lo spostamento?</string>
+    <string name="travel_approve">Approva</string>
 </resources>

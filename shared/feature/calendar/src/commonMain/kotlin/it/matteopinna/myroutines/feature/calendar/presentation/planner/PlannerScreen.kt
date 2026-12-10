@@ -18,6 +18,7 @@ import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
+import it.matteopinna.myroutines.feature.calendar.domain.planner.TravelLeg
 import org.koin.compose.viewmodel.koinViewModel
 
 private val TWO_PANES_FROM = 900.dp
@@ -73,8 +74,14 @@ fun PlannerScreen(
                 )
             }
             PlannerBar(current, viewModel, actions)
-            TravelCard(current, viewModel::setSituation)
-            PlannerPanes(current, viewModel, actions, wide, openTask.takeIf { wide }, taskPage) { openTask = null }
+            val travel = rememberTravelProposals(current)
+            var trip by remember { mutableStateOf<TravelLeg?>(null) }
+            TravelCard(current, travel, viewModel::setSituation)
+            // The trips not approved yet are on the day at once; touching one asks to approve it.
+            val withTrips = current.copy(timeline = (current.timeline + travel.items(current.day)).sortedByStart())
+            val dayActions = actions.openingTrips(travel) { trip = it }
+            trip?.let { ApproveTripDialog(current, travel, it) { trip = null } }
+            PlannerPanes(withTrips, viewModel, dayActions, wide, openTask.takeIf { wide }, taskPage) { openTask = null }
         }
         val current = state ?: return@BoxWithConstraints
         val shown = openTask
@@ -97,3 +104,16 @@ internal class PlannerActions(
     val chooseTime: (taskId: String) -> Unit,
     val openDaySettings: () -> Unit,
 )
+
+private fun List<CalendarItem>.sortedByStart() = sortedWith(compareBy({ !it.allDay }, { it.start }))
+
+private fun PlannerActions.openingTrips(travel: TravelProposals, onTrip: (TravelLeg) -> Unit): PlannerActions {
+    val open = openItem
+    return PlannerActions(
+        openTask,
+        { item -> travel.legOf(item)?.let(onTrip) ?: open(item) },
+        tapSlot,
+        chooseTime,
+        openDaySettings,
+    )
+}

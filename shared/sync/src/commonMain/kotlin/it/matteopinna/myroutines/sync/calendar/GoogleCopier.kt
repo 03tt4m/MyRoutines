@@ -56,6 +56,11 @@ internal class GoogleCopier(
         val calendars = CategoryCalendars.decode(settings.observe(CopySettings.CATEGORY_CALENDARS).first())
         val chosen = CategoryCalendars.decode(settings.observe(CopySettings.ITEM_CALENDARS).first())
         val colors = GoogleColorLabels(settings)
+        val trips =
+            TripCopy(
+                settings.observe(CopySettings.TRAVEL_CALENDAR).first().orEmpty(),
+                settings.observe(CopySettings.TRAVEL_COLOR).first(),
+            )
         var report = CopyReport()
         val addresses = PlaceAddresses.load(database)
         queries.selectCopyCandidates().executeAsList().forEach { row ->
@@ -63,11 +68,15 @@ internal class GoogleCopier(
             // A task's block is its day and time: it goes even with blocks off, unless the task has its own copy.
             val ofTask = row.task_id != null
             val doubled = ofTask && row.task_planned_minute != null
+            val trip = source.kind == "TRAVEL"
             val destination =
-                CategoryCalendars.destination(calendars, source.categoryIds, target, writable, chosen[row.id])
+                trips.calendar.takeIf { trip && it in writable }
+                    ?: CategoryCalendars.destination(calendars, source.categoryIds, target, writable, chosen[row.id])
+            val color = trips.color.takeIf { trip && !it.isNullOrBlank() } ?: colors.colorOf(source.categoryIds)
             val copy =
                 if (row.deleted_at == null && !doubled && rules.shouldCopy(source)) {
-                    EventCopies.copyOf(source, destination, blocks || ofTask, colors.colorOf(source.categoryIds))
+                    // An approved trip goes to Google even with blocks off.
+                    EventCopies.copyOf(source, destination, blocks || ofTask || trip, color)
                 } else {
                     null
                 }

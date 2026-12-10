@@ -1,0 +1,2 @@
+- Il Planner mostra subito nel giorno gli spostamenti proposti; toccandone uno lo approvi.
+- In Copia su Google scegli calendario e colore degli spostamenti, che vanno su Google anche con i blocchi spenti.

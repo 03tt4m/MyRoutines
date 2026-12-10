@@ -38,6 +38,7 @@ internal fun CopyDestinationChips(
     destinations: List<Google_calendar>,
     selected: String,
     onSelected: (String) -> Unit,
+    noneLabel: String = stringResource(Res.string.copy_off),
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
@@ -47,7 +48,7 @@ internal fun CopyDestinationChips(
             shape = MaterialTheme.shapes.small,
             selected = selected.isBlank(),
             onClick = { onSelected("") },
-            label = { Text(stringResource(Res.string.copy_off)) },
+            label = { Text(noneLabel) },
         )
         destinations.forEach { calendar ->
             FilterChip(
