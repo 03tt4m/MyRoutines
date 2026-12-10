@@ -40,7 +40,7 @@ internal suspend fun modesOf(book: TravelBook, byId: Map<String, Place>, routes:
         if (a != null && b != null) book.modeOf(a, b) else null
     }
 
-/** For each place the day goes to, the tasks worth doing near it; times are asked once and kept. */
+/** For each place the day goes to, the tasks worth doing near it, among the trips whose time is already known. */
 internal suspend fun nearbyGroups(
     book: TravelBook,
     byId: Map<String, Place>,
@@ -54,7 +54,8 @@ internal suspend fun nearbyGroups(
         for (place in there.filter { it != here && it in byId }) {
             val a = byId[here]
             val b = byId[place]
-            val minutes = if (a != null && b != null) book.minutes(a, b) else null
+            // Only a suggestion: it never spends the quota of the service.
+            val minutes = if (a != null && b != null) book.knownMinutes(a, b) else null
             if (minutes != null) table[here to place] = minutes
         }
     }

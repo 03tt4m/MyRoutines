@@ -7,6 +7,7 @@ Stato: scelto da Matteo (2026-12-10, "GMaps come primario e OpenStreet come seco
 - Riserva: openrouteservice, quando manca la chiave Google, o Google rifiuta, non risponde o non trova nulla.
 - Chiave: `MYROUTINES_GOOGLE_MAPS_KEY`, solo nella compilazione (secret GitHub o `local.properties`), mai nel repository. È estraibile da APK ed eseguibile: la difesa sono la restrizione alle due API e le quote giornaliere (setup-account.md §4).
 - Dati inviati: il testo cercato e i due indirizzi del tragitto.
+- Quota (2026-12-10, richiesta di Matteo): si chiedono solo i tragitti che servono (luoghi consecutivi della giornata, partenza e luogo di un evento, scelta del mezzo), mai tutte le coppie. Al cambio di indirizzo i tempi in auto di quel luogo si eliminano e si richiedono al bisogno. Un indirizzo che il servizio non riconosce non si richiede di nuovo fino al riavvio. "Vicino a" usa solo i tempi già salvati.
 - Nessuna migrazione.
 
 ## Limite da conoscere

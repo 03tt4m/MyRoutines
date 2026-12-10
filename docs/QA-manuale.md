@@ -1103,3 +1103,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Con un'area spenta, la sua voce non compare; una sezione rimasta vuota non mostra il titolo.
 - [ ] Ripristina il menu.
 - [ ] Windows: Ctrl+1 ... 9 seguono il nuovo ordine.
+
+## 110. Tragitti calcolati solo quando servono (2026-12-10)
+
+- [ ] Aggiungere un luogo con indirizzo: in Luoghi non compaiono spostamenti nuovi.
+- [ ] Nel Planner, due impegni in luoghi diversi: compare il tragitto tra quei due e in Luoghi se ne vede solo quello.
+- [ ] Cambiare l'indirizzo di un luogo: il suo tragitto in auto sparisce e torna aprendo il Planner; gli eventi di viaggio già in calendario non cambiano.
+
