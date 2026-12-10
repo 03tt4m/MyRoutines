@@ -1,0 +1,1 @@
+- Settimana e Revisione più leggibili: sezioni in riquadri con righe separate, "Distribuisci le attività" accanto al titolo, "Senza giorno" in un riquadro.

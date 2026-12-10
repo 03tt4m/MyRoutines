@@ -1,6 +1,5 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.review
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,13 +27,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.PageHeader
+import it.matteopinna.myroutines.designsystem.component.SegmentedPills
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarView
@@ -74,30 +73,27 @@ fun WeekPlanScreen(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val twoPanes = maxWidth >= TWO_PANES_FROM
         Column(Modifier.fillMaxSize().padding(horizontal = AppTheme.spacing.pageHorizontal)) {
-            PageHeader(title = title)
             val current = state
+            PageHeader(title = title) {
+                if (current != null && current.canPlan && !current.hasProposal) {
+                    Button(onClick = viewModel::propose, enabled = current.unplanned.isNotEmpty()) {
+                        Text(stringResource(Res.string.week_propose))
+                    }
+                }
+            }
             if (current != null) {
                 WeekBar(current, viewModel)
                 ProposalBar(current, viewModel)
                 if (!twoPanes) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                        FilterChip(
-                            shape = MaterialTheme.shapes.small,
-                            selected = !showUnplanned,
-                            onClick = { showUnplanned = false },
-                            label = { Text(stringResource(Res.string.week_tab_days)) },
-                        )
-                        FilterChip(
-                            shape = MaterialTheme.shapes.small,
-                            selected = showUnplanned,
-                            onClick = { showUnplanned = true },
-                            label = {
-                                Text(
-                                    "${stringResource(Res.string.week_tab_unplanned)} (${current.unplanned.size})",
-                                )
-                            },
-                        )
-                    }
+                    SegmentedPills(
+                        options =
+                            listOf(
+                                stringResource(Res.string.week_tab_days),
+                                "${stringResource(Res.string.week_tab_unplanned)} (${current.unplanned.size})",
+                            ),
+                        selected = if (showUnplanned) 1 else 0,
+                        onSelected = { showUnplanned = it == 1 },
+                    )
                 }
                 val contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp)
                 if (twoPanes) {
@@ -151,44 +147,9 @@ private fun WeekBar(state: WeekPlanUiState, viewModel: WeekPlanViewModel) {
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.End,
             modifier = Modifier.weight(1f).padding(start = 8.dp),
         )
-    }
-}
-
-@Composable
-private fun ProposalBar(state: WeekPlanUiState, viewModel: WeekPlanViewModel) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(AppTheme.spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-    ) {
-        when {
-            !state.canPlan -> {
-                Text(stringResource(Res.string.week_past), style = MaterialTheme.typography.bodyMedium)
-            }
-
-            state.hasProposal -> {
-                val count = state.days.sumOf { day -> day.tasks.count { it.proposed } }
-                Text(stringResource(Res.string.week_proposal, count), style = MaterialTheme.typography.bodyMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-                    Button(onClick = viewModel::applyProposal) { Text(stringResource(Res.string.week_apply)) }
-                    OutlinedButton(
-                        onClick = viewModel::discardProposal,
-                    ) { Text(stringResource(Res.string.week_discard)) }
-                }
-            }
-
-            else -> {
-                Button(onClick = viewModel::propose, enabled = state.unplanned.isNotEmpty()) {
-                    Text(stringResource(Res.string.week_propose))
-                }
-            }
-        }
     }
 }
 
