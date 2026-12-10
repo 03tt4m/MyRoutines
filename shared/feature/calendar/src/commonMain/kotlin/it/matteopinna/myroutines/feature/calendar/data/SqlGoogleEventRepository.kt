@@ -85,7 +85,8 @@ internal class SqlGoogleEventRepository(
             .map { rows ->
                 rows
                     .filter { it.selected == 1L && it.writable == 1L && it.access_role in WRITER_ROLES }
-                    .map { GoogleCalendarRef(it.id, it.title, it.color.toInt()) }
+                    .map { GoogleCalendarRef(it.id, it.title, it.color.toInt(), it.is_primary == 1L) }
+                    .sortedByDescending { it.primary }
             }
 
     override suspend fun create(calendarId: String, event: CalendarEvent): Outcome<String> {

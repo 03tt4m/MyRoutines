@@ -1,0 +1,1 @@
+- Nuovo evento: parte dal calendario principale di Google (se modificabile dall'app) e cambiando calendario il testo scritto resta.

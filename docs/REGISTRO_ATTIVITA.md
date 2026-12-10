@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 15:30 (Europe/Rome), Claude:** scelta del calendario alla creazione: default il principale di Google se modificabile, il testo scritto resta cambiando calendario, avviso se nessuno è modificabile (richiesta di Matteo). Prove manuali §99. In coda: progetti sulle etichette.
 - **2026-12-10 15:00 (Europe/Rome), Claude:** «partecipo / non partecipo» sugli eventi Google, solo in app (default partecipo), e niente spostamenti verso eventi a cui non si va (richiesta di Matteo). Test in `HiddenGoogleEventsTest`; prove manuali §98. In coda: calendario scelto nella creazione evento, progetti sulle etichette.
 - **2026-12-10 14:15 (Europe/Rome), Claude:** attività brevi con orario anche come eventi «Attività: …» in un calendario dedicato, con impostazioni (ADR 0048, richiesta di Matteo). Test in `GoogleCopierTaskTest`; controlli nella PR, prove manuali §97 (mai provata contro Google). In coda: progetti sulle etichette, calendario principale di default.
 - **2026-12-10 13:45 (Europe/Rome), Claude:** «Colori dei calendari» riprogettata (layout approvato da Matteo): selettore, etichette in alto, griglia, ricerca, codice colore; i colori classici stanno in una voce chiusa della stessa pagina. I colori dell'app non sono toccati. Test `LabelColorsTest`; controlli nella PR, prove manuali §96. In coda: eventi «Attività: …», progetti sulle etichette, calendario principale di default.

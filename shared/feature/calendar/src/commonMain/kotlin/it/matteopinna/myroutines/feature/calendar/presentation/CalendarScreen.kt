@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +23,7 @@ import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.rememberInboxDraft
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import kotlinx.datetime.LocalDateTime
@@ -57,6 +59,8 @@ fun CalendarScreen(
     var inboxDraft by rememberInboxDraft(conversion) { editing = EditorTarget("", "", "").encode() }
 
     var reserved by remember { mutableStateOf<CalendarItem?>(null) }
+    val primary = primaryGoogleCalendar()
+    val carried = remember { CarriedDraft() }
     LaunchedEffect(openRef) {
         val target = openRef?.editorTarget() ?: return@LaunchedEffect
         viewModel.goToday()
@@ -78,11 +82,11 @@ fun CalendarScreen(
     // Past times are allowed too: that is how something already done today gets written down.
     val newAt: (LocalDateTime?) -> Unit = { start ->
         inboxDraft = null
-        editing = EditorTarget("", "", start?.toString().orEmpty()).encode()
+        editing = newEventTarget(primary, start?.toString().orEmpty())
     }
     val newRange: (LocalDateTime, LocalDateTime) -> Unit = { start, end ->
         inboxDraft = null
-        editing = EditorTarget("", "", NewSlot(start, end).encode()).encode()
+        editing = newEventTarget(primary, NewSlot(start, end).encode())
     }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -91,20 +95,18 @@ fun CalendarScreen(
         LaunchedEffect(startView) { viewModel.setDefaultView(startView) }
         val target = editing?.let(EditorTarget::decode)
         val close = { editing = null }
-        val switchCalendar: (String?, NewSlot) -> Unit = { calendarId, slot ->
-            editing =
-                if (calendarId == null) {
-                    EditorTarget("", "", slot.encode())
-                } else {
-                    EditorTarget.newGoogle(calendarId, slot.encode())
-                }.encode()
+        val switchCalendar: (String?, CalendarEvent) -> Unit = { calendarId, typed ->
+            carried.event = typed
+            editing = newEventTarget(calendarId, typed.newSlot().encode())
         }
         val editor: @Composable (EditorTarget, Modifier) -> Unit = { shown, editorModifier ->
             val prefill = inboxDraft.takeIf { shown.eventId.isEmpty() }
-            EditorHost(shown, prefill, close, onOpenTask, switchCalendar, { preview = it }, editorModifier) { id ->
-                if (prefill != null) {
-                    inboxDraft = null
-                    conversion.onSaved(prefill, id)
+            CompositionLocalProvider(LocalCarriedDraft provides carried) {
+                EditorHost(shown, prefill, close, onOpenTask, switchCalendar, { preview = it }, editorModifier) { id ->
+                    if (prefill != null) {
+                        inboxDraft = null
+                        conversion.onSaved(prefill, id)
+                    }
                 }
             }
         }
@@ -159,7 +161,7 @@ private fun EditorHost(
     prefill: InboxDraft?,
     onClose: () -> Unit,
     onOpenTask: (String) -> Unit,
-    onSwitchCalendar: (String?, NewSlot) -> Unit,
+    onSwitchCalendar: (String?, CalendarEvent) -> Unit,
     onPreview: (GridPreview?) -> Unit,
     modifier: Modifier,
     onSaved: (String) -> Unit,
