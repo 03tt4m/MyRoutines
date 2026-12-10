@@ -1,12 +1,9 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.places
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Icon
@@ -14,7 +11,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,11 +25,9 @@ import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.designsystem.component.Button
 import it.matteopinna.myroutines.designsystem.component.ChoiceField
-import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.DurationField
 import it.matteopinna.myroutines.feature.tasks.resources.Res
-import it.matteopinna.myroutines.feature.tasks.resources.cancel
 import it.matteopinna.myroutines.feature.tasks.resources.movements_add
 import it.matteopinna.myroutines.feature.tasks.resources.movements_choose
 import it.matteopinna.myroutines.feature.tasks.resources.movements_delete
@@ -43,58 +37,7 @@ import it.matteopinna.myroutines.feature.tasks.resources.movements_minutes
 import it.matteopinna.myroutines.feature.tasks.resources.movements_need_places
 import it.matteopinna.myroutines.feature.tasks.resources.movements_to
 import it.matteopinna.myroutines.feature.tasks.resources.movements_value
-import it.matteopinna.myroutines.feature.tasks.resources.places_add
-import it.matteopinna.myroutines.feature.tasks.resources.places_address
-import it.matteopinna.myroutines.feature.tasks.resources.places_name
-import it.matteopinna.myroutines.feature.tasks.resources.places_save
 import org.jetbrains.compose.resources.stringResource
-
-private val FIELD_MIN = 260.dp
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun PlaceForm(
-    title: String,
-    address: String,
-    editing: Boolean,
-    onTitle: (String) -> Unit,
-    onAddress: (String) -> Unit,
-    onCancel: () -> Unit,
-    onSave: () -> Unit,
-) {
-    FormCard {
-        // Side by side as in the mockup; one under the other when there is no room.
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
-        ) {
-            val half = Modifier.weight(1f).widthIn(min = FIELD_MIN)
-            OutlinedTextField(
-                value = title,
-                onValueChange = onTitle,
-                label = { Text(stringResource(Res.string.places_name)) },
-                singleLine = true,
-                modifier = half,
-            )
-            OutlinedTextField(
-                value = address,
-                onValueChange = onAddress,
-                label = { Text(stringResource(Res.string.places_address)) },
-                singleLine = true,
-                modifier = half,
-            )
-        }
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item, Alignment.End),
-        ) {
-            Button(onClick = onSave, enabled = title.isNotBlank()) {
-                Text(stringResource(if (editing) Res.string.places_save else Res.string.places_add))
-            }
-            if (editing) TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
-        }
-    }
-}
 
 @Composable
 internal fun MovementItem(movement: Movement, names: Map<String, String>, onDelete: () -> Unit) {

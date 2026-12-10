@@ -692,7 +692,6 @@
     <string name="checklist_item_delete_text">La voce verrà tolta dalla checklist.</string>
     <string name="places_back">Indietro</string>
     <string name="places_name">Nome del luogo</string>
-    <string name="places_address">Indirizzo (facoltativo)</string>
     <string name="places_no_address">Nessun indirizzo</string>
     <string name="places_add">Aggiungi luogo</string>
     <string name="places_save">Salva</string>
@@ -851,5 +850,8 @@
     <string name="editor_card_when">Quando e durata</string>
     <string name="editor_card_organise">Organizzazione</string>
     <string name="editor_edit_title">Modifica attività</string>
+    <string name="places_street">Via o piazza</string>
+    <string name="places_number">Civico</string>
+    <string name="places_town">Comune (con CAP)</string>
 </resources>
 

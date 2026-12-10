@@ -1072,3 +1072,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Luoghi su telefono: nome e indirizzo uno sotto l'altro, menu Da e A leggibili.
 - [ ] Impostazioni: i menu "Quanto fa da solo", suono di sottofondo e sottoattività (anche per categoria e per progetto) salvano la scelta.
 - [ ] Impostazioni con Google collegato: titoli e riquadri di account, calendari e attività.
+
+## 106. Indirizzo dei luoghi in tre caselle (2026-12-10)
+
+- [ ] Modifica un luogo salvato prima: via, civico e comune sono nelle caselle giuste.
+- [ ] Aggiungi un luogo e calcola il tempo di uno spostamento.
+- [ ] Telefono: le tre caselle vanno a capo senza tagli.

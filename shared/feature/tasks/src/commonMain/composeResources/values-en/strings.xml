@@ -692,7 +692,6 @@
     <string name="checklist_item_delete_text">The item will be removed from the checklist.</string>
     <string name="places_back">Back</string>
     <string name="places_name">Place name</string>
-    <string name="places_address">Address (optional)</string>
     <string name="places_no_address">No address</string>
     <string name="places_add">Add place</string>
     <string name="places_save">Save</string>
@@ -851,5 +850,8 @@
     <string name="editor_card_when">When and how long</string>
     <string name="editor_card_organise">Organization</string>
     <string name="editor_edit_title">Edit task</string>
+    <string name="places_street">Street or square</string>
+    <string name="places_number">Number</string>
+    <string name="places_town">Town (with postcode)</string>
 </resources>
 
