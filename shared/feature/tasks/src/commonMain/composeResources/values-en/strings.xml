@@ -819,6 +819,7 @@
     <string name="today_timeline">Day schedule</string>
     <string name="today_all_day">All day</string>
     <string name="checklist_new">New checklist</string>
+    <string name="checklist_run">Run</string>
     <string name="checklist_edit">Edit</string>
     <string name="checklist_save">Save checklist</string>
     <string name="checklist_context">Context</string>

@@ -819,6 +819,7 @@
     <string name="today_timeline">Agenda del día</string>
     <string name="today_all_day">Todo el día</string>
     <string name="checklist_new">Nueva lista</string>
+    <string name="checklist_run">Ejecutar</string>
     <string name="checklist_edit">Editar</string>
     <string name="checklist_save">Guardar lista</string>
     <string name="checklist_context">Contexto</string>

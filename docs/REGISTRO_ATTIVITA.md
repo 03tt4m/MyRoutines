@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-10 09:13 (Europe/Rome), Claude:** blocco 7: esecuzione di routine (`RoutinePanes`) e checklist (`ChecklistRunPage`) in pagine dedicate; verifiche automatiche verdi.
 - **2026-12-10 01:30 (Europe/Rome), Claude:** blocco 6: «Sincronizza» chiede subito Calendar e Tasks (`SyncCoordinator.refreshGoogle`); copia su Calendar solo per attività con durata > 15 minuti (supera ADR 0046 sul punto, richiesta di Matteo). Scrittura automatica e lettura ogni 10 minuti c'erano già. Import/export: export CSV/Excel/PDF e importazione da Google Tasks coperti dai test; non esiste importazione di attività da file.
 - **2026-12-10 01:00 (Europe/Rome), Claude:** blocco 5: barretta del calendario (`calendarBar`, `CalendarItem.calendarColor`), conferma unica con «Solo dall'app» (`HiddenGoogleEvents`, locale al dispositivo), conferme per eventi dell'app e attività. Supera ADR 0046 sulle due conferme (richiesta di Matteo del 2026-12-09). Test `HiddenGoogleEventsTest`.
 - **2026-12-10 00:40 (Europe/Rome), Claude:** blocco 4 (Oggi): `NowBar`, `NowLine`, `SlotSummary`/`SlotOverview`, `completedItems`, apertura evento nel Calendario da Oggi (`ShellState.openEvent`, `openRef`). Test `NowScheduleTest`. Barra, linea e riepilogo solo nella vista a fascia oraria (predefinita); completate in entrambe.

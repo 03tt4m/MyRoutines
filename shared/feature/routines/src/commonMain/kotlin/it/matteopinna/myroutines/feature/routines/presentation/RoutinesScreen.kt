@@ -152,7 +152,7 @@ private fun RoutineDetail(
 }
 
 /**
- * Wide window: the list stays beside a run or the history (reading); the editor of a routine is a page of its own.
+ * Wide window: the list stays beside the history (reading); the editor and the execution are pages of their own.
  * Narrow window or phone: one page at a time. Back returns to the list.
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -167,12 +167,14 @@ private fun RoutinePanes(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= LayoutWidths.wideFrom
         val listWidth = minOf(maxWidth * LIST_SHARE, LayoutWidths.listMax)
-        val writing = current != null && current.startsWith(EDIT)
+        // The editor and the execution of a routine are pages of their own.
+        val ownPage = current != null && (current.startsWith(EDIT) || current.startsWith(RUN))
         if (current != null) BackHandler { onBack() }
         if (wide) {
             Row(Modifier.fillMaxSize()) {
-                if (!writing) list(Modifier.width(listWidth).fillMaxHeight(), true)
-                Box(Modifier.weight(1f).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)) {
+                if (!ownPage) list(Modifier.width(listWidth).fillMaxHeight(), true)
+                val gap = if (ownPage) 0.dp else AppTheme.spacing.cardGap
+                Box(Modifier.weight(1f).fillMaxHeight().padding(start = gap)) {
                     if (current == null) {
                         EmptyState(stringResource(Res.string.select_hint), Modifier.padding(top = 72.dp))
                     } else {
