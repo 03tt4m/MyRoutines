@@ -454,4 +454,5 @@
     <string name="calendar_colors_cancel">Cancel</string>
     <string name="calendar_colors_retry">Try saving again</string>
     <string name="google_calendar_none_writable">To save to Google Calendar, turn on “Editable by the app” for a calendar in Settings.</string>
+    <string name="calendar_label_projects">Projects: their events in this calendar take this label.</string>
 </resources>

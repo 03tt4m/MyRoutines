@@ -454,4 +454,5 @@
     <string name="calendar_colors_cancel">Annulla</string>
     <string name="calendar_colors_retry">Riprova a salvare</string>
     <string name="google_calendar_none_writable">Per salvare su Google Calendar attiva «Modificabile dall’app» su un calendario, in Impostazioni.</string>
+    <string name="calendar_label_projects">Progetti: i loro eventi in questo calendario prendono questa etichetta.</string>
 </resources>

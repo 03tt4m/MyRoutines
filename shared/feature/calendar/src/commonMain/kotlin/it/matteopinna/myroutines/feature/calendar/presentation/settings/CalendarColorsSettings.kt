@@ -1,17 +1,12 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.settings
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -23,12 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.calendar.CalendarLabel
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
@@ -123,7 +113,9 @@ private fun CalendarColors(calendar: CalendarLabelsRow, viewModel: CalendarLabel
     if (named.isNotEmpty()) {
         Text(stringResource(Res.string.calendar_colors_named), style = MaterialTheme.typography.titleSmall)
     }
-    named.forEach { (index, label) -> NamedRow(label) { editing = Editing(index, label) } }
+    named.forEach { (index, label) ->
+        NamedRow(label, calendar.projectsOf(label).joinToString { it.name }) { editing = Editing(index, label) }
+    }
     OtherColors(calendar.labels) { editing = it }
     if (calendar.failed) {
         Text(stringResource(Res.string.calendar_labels_failed), color = MaterialTheme.colorScheme.error)
@@ -135,6 +127,9 @@ private fun CalendarColors(calendar: CalendarLabelsRow, viewModel: CalendarLabel
         val index = edit.index
         LabelEditDialog(
             label = edit.label,
+            projects = calendar.projects,
+            chosen = calendar.projectsOf(edit.label).mapTo(mutableSetOf()) { it.id },
+            onProjects = { viewModel.setProjects(calendar.googleId, edit.label.id, it) },
             onDismiss = { editing = null },
             onSave = {
                 editing = null
@@ -144,26 +139,11 @@ private fun CalendarColors(calendar: CalendarLabelsRow, viewModel: CalendarLabel
                 index?.let { at ->
                     {
                         editing = null
+                        viewModel.setProjects(calendar.googleId, edit.label.id, emptySet())
                         viewModel.remove(calendar.calendarId, at)
                     }
                 },
         )
-    }
-}
-
-@Composable
-private fun NamedRow(label: CalendarLabel, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(20.dp).clip(CircleShape).background(Color(label.color)))
-        Text(label.name, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
