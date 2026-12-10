@@ -240,16 +240,16 @@ Si può usare un progetto Google Cloud separato da quello di Firebase e Calendar
 
 Google non offre un tetto di spesa a zero: il blocco si fa con le quote giornaliere. Gli avvisi di budget mandano solo email e non fermano nulla.
 
-In Google Maps Platform, voce Quotas, scegli l'API, spunta la quota, Edit, scrivi il valore, Submit request.
+In [Google Maps Platform, Quotas](https://console.cloud.google.com/google/maps-apis/quotas), con il progetto della chiave selezionato, scegli l'API, spunta la riga, Edit, togli "Unlimited" se c'è, scrivi il valore e invia.
 
-| API | Quota (richieste al giorno) | Valore |
+| API | Riga (al giorno, "per day") | Valore |
 |---|---|---|
-| Places API (New) | Text Search | 150 |
-| Places API (New) | tutte le altre (Autocomplete, Place Details, Nearby, Photo) | 0 |
-| Routes API | Compute Routes | 300 |
-| Routes API | Compute Route Matrix | 0 |
+| Places API (New) | SearchText | 150 |
+| Routes API | ComputeRoutes (non Matrix) | 300 |
 
-150 e 300 al giorno restano, anche in un mese di 31 giorni, sotto le soglie gratuite mensili (5.000 ricerche, 10.000 percorsi). Se una voce ha solo il limite al minuto, lascia quello e abbassa quella al giorno. Vale finché la chiave la usa solo l'app: chi la estraesse dall'APK potrebbe fare richieste più costose entro le stesse quote.
+Non mettere 0 sui limiti al minuto di queste due: bloccherebbero l'app. 150 e 300 al giorno restano, anche in un mese di 31 giorni, sotto le soglie gratuite mensili (5.000 ricerche, 10.000 percorsi). I nomi delle righe non sono documentati e possono differire un po'. Le altre righe si possono lasciare: azzerarle (al giorno) serve solo contro chi estraesse la chiave dall'APK.
+
+Controllo: nell'app, sotto i risultati della ricerca deve esserci "Google Maps"; "OpenStreetMap" vuol dire che Google ha rifiutato.
 
 Facoltativo: Fatturazione, Budget e avvisi, crea un budget di 1 euro, così ricevi un'email se qualcosa viene addebitato.
 
