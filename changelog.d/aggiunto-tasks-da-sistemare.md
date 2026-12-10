@@ -1,2 +1,0 @@
-- Le attività arrivate da Google Tasks stanno nel gruppo Da sistemare finché non le modifichi.
-- Un'attività già su Google Tasks passa nella lista del suo progetto quando glielo assegni.

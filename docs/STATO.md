@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-10 11:20 (Europe/Rome), Claude: etichette di Google Calendar, prima parte (PR aperta).
+Aggiornato: 2026-12-10 11:40 (Europe/Rome), Claude: release 0.11.0-alpha.2 preparata (PR aperta).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,14 +13,14 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #303 (più la PR della release 0.11.0-alpha.1 appena aperta).
-- **Database:** versione 62 con la PR in corso (`61.sqm`, etichette di Google Calendar).
-- **Ultima pre-release:** `0.10.0-alpha.2` (`v0.10.0-alpha.2`, 2026-12-09). Candidata: `0.11.0-alpha.1` (versione e CHANGELOG pronti nella PR di release; il tag nasce dal workflow `Release`). Vedi [release.md](release.md).
-- **Fase:** release 0.11.0-alpha.1; poi prove manuali di Matteo.
+- **`main`:** PR fino alla #307, più la PR della release 0.11.0-alpha.2.
+- **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
+- **Ultima pre-release:** `0.11.0-alpha.1` (`v0.11.0-alpha.1`, 2026-12-10). Candidata: `0.11.0-alpha.2` (il tag nasce dal workflow `Release` dopo il merge). Vedi [release.md](release.md).
+- **Fase:** release 0.11.0-alpha.2; poi prove manuali di Matteo.
 
 ## In corso
 
-- **Richiesta di Matteo del 2026-12-10 mattina** (Claude, branch `claude/project-thread-957pty`): Google Tasks automatico unito (#305); «Da sistemare» e liste dei progetti uniti (#306, §89); etichette di Calendar, prima parte, in PR (§90). Poi: etichette sui progetti e calendario principale come predefinito.
+- **Richiesta di Matteo del 2026-12-10 mattina** (Claude, branch `claude/project-thread-957pty`): Google Tasks automatico unito (#305); «Da sistemare» e liste dei progetti uniti (#306, §89); etichette di Calendar, prima parte, unite (#307, §90). Poi: etichette sui progetti e calendario principale come predefinito.
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
