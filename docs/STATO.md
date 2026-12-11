@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-11 21:30 (Europe/Rome), Claude: serie con ora su Calendar e niente domanda alla creazione (ADR 0056, PR in attesa di ok).
+Aggiornato: 2026-12-11 21:50 (Europe/Rome), Claude: tolto «Crea in anticipo» dalle ripetizioni (ADR 0056, PR in attesa di ok).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -27,6 +27,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
+- PR senza «Crea in anticipo» e con ripetizioni di solo giorno come evento ricorrente: ok al merge, poi QA §129.
 - PR serie con ora e domanda alla creazione: ok al merge, poi QA §128.
 - PR liste dei progetti, scadute e Togli dal calendario: ok al merge, poi QA §127.
 - PR delle attività programmate come evento (ADR 0056): ok al merge, poi QA §125 e §126.

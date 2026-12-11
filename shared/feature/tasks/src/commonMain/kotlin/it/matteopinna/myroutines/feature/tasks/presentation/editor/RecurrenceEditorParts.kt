@@ -141,7 +141,6 @@ private val ORDINALS_F =
         Res.string.repeat_ordinal_f_4,
     )
 
-internal val HORIZON_CHOICES = listOf(0, 7, 14, 30)
 internal val KEEP_CHOICES = listOf(null, 30, 90, 365)
 
 internal val UNIT_NAMES: Map<RepeatFrequency, StringResource> =

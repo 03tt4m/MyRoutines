@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-11 21:50 (Europe/Rome), Claude:** tolta la scelta «Crea in anticipo» dalle ripetizioni; tutte le volte restano visibili da previsione, Google riceve un evento ricorrente (ADR 0056).
 - **2026-12-11 21:30 (Europe/Rome), Claude:** serie con giorno e ora pianificate su ogni giorno (Calendar, non Tasks), manutenzione che sistema le vecchie, nessuna domanda alla creazione di una serie (ADR 0056).
 - **2026-12-11 20:20 (Europe/Rome), Claude:** su richiesta di Matteo, preparata la pre-release 0.13.1-alpha.1: versione e CHANGELOG (frammenti uniti), stato.
 - **2026-12-11 20:40 (Europe/Rome), Claude:** regole 1-9 di Matteo sulle attività: liste dei progetti create su Google Tasks, scadute con la scadenza impostata, Togli dal calendario dalla scheda rapida (ADR 0056).

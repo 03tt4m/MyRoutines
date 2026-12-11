@@ -1,0 +1,1 @@
+- Le attività che si ripetono con il solo giorno diventano un unico evento ricorrente di giornata intera su Google Calendar, con la spunta sulle volte completate, e non una task su Google Tasks per ogni volta.

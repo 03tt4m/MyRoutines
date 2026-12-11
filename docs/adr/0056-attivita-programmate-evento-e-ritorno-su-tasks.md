@@ -23,3 +23,11 @@ Un'attività di qualunque durata, rapide e brevi incluse, sta su Google Tasks fi
 
 - Una serie con un'ora pianifica ogni occorrenza sul suo giorno (giorno e ora), non solo come scadenza: così sta su Calendar e non su Tasks (regola 6). La manutenzione giornaliera sistema le occorrenze già create con la sola scadenza.
 - Alla creazione di una serie, se si sceglie il giorno nello stesso salvataggio la serie riparte da quel giorno e non si chiede «solo questa / successive / tutte»: la domanda esiste solo per modificare una serie con storia. «Nuova» = serie creata da meno di due ore, solo la prima occorrenza, nessuna chiusa.
+
+## Aggiunte (2026-12-11, niente «crea in anticipo»)
+
+La scelta «Crea in anticipo» delle ripetizioni è tolta dall'editor: le volte future non servono come attività vere, perché Calendario e Planner le mostrano dalla previsione della serie e Google riceve una serie con ora come un solo evento ricorrente (una o due chiamate, provato da `GoogleCopierSeriesTest`). Le serie già salvate con un valore diverso lo tengono; quelle nuove creano solo la prossima volta.
+
+## Aggiunte (2026-12-11, ripetizioni con il solo giorno)
+
+Decisione di Matteo (scelta tra «una sola occorrenza su Tasks» e «evento ricorrente»): le ripetizioni con il solo giorno non sono una task per ogni volta ma un solo evento ricorrente di giornata intera su Google Calendar (`SeriesContent.allDay`, `ALL_DAY_MINUTE`): una chiamata per la serie, «✓ » sulle volte completate, nessuna chiamata per le volte nuove. Perché Google Tasks non ha ripetizioni, una task per volta costerebbe una chiamata al giorno. Le task già create per queste serie escono da Tasks da sole, perché le loro occorrenze hanno la copia su Calendar; quelle non completate a fine giornata tornano su Tasks come scadute (stessa regola di prima). Le attività singole con il solo giorno restano su Tasks. Limite: l'evento di giornata intera appare in cima al giorno.

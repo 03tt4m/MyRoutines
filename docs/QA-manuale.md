@@ -1255,3 +1255,10 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Creo un'attività con giorno e ora che si ripete ogni giorno per qualche giorno: salvando non compare la domanda Solo questa, successive, tutte, e la serie parte dal giorno scelto.
 - [ ] La serie sta su Google Calendar (evento ricorrente o un evento al giorno) e non su Tasks.
 - [ ] Una serie già creata con la scadenza e l'ora (come Antibiotico): dopo la manutenzione le occorrenze non sono più su Tasks.
+
+## 129. Ripetizioni senza «Crea in anticipo» (2026-12-11)
+
+- [ ] Nell'editor di una ripetizione, Altre opzioni non ha più «Crea in anticipo».
+- [ ] Una serie con fine mostra tutte le volte in Calendario e nel Planner; senza fine, almeno sei mesi.
+- [ ] Una serie con ora è un solo evento ricorrente su Google Calendar.
+- [ ] Una ripetizione con il solo giorno: su Google Calendar è un solo evento ricorrente di giornata intera e le sue task spariscono da Google Tasks; completandone una compare «✓ » su quel giorno.
