@@ -1,11 +1,14 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.review
 
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.feature.calendar.data.PlannerTrips
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
+import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
+import it.matteopinna.myroutines.feature.calendar.domain.planner.TripAlert
 import it.matteopinna.myroutines.feature.calendar.domain.review.DayLoad
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
 import it.matteopinna.myroutines.feature.calendar.domain.review.weekStart
@@ -19,6 +22,9 @@ data class WeekDay(
     val profile: DayProfile,
     val commitmentMinutes: Int,
     val tasks: List<WeekTask>,
+    val kept: DayKept = DayKept(null, emptyList(), emptyMap()),
+    /** What leaves no time to get around. */
+    val alerts: List<TripAlert> = emptyList(),
 ) {
     val day: LocalDate get() = load.day
 }
@@ -55,5 +61,9 @@ internal data class WeekData(
     val profiles: List<DayProfile>,
     val availability: List<Availability>,
     /** Rest and kept-free times of each day. */
-    val kept: List<List<IntRange>> = emptyList(),
+    val kept: List<DayKept> = emptyList(),
+    val trips: PlannerTrips = PlannerTrips(),
+    /** Where each day starts, when the user said. */
+    val starts: List<String?> = emptyList(),
+    val scheduled: List<ScheduledTask> = emptyList(),
 )

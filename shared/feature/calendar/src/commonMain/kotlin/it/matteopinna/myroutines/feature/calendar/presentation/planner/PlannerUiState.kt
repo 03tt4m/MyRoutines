@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.feature.calendar.data.TripNotice
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
@@ -14,7 +15,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
 import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantAdvice
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
-import it.matteopinna.myroutines.feature.calendar.domain.planner.TripAlert
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
@@ -60,7 +60,7 @@ data class PlannerUiState(
     /** Goes up each time the user asks to work the plan out again. */
     val revision: Int = 0,
     /** What the user fixed that leaves no time to get around. */
-    val tripAlerts: List<TripAlert> = emptyList(),
+    val tripAlerts: List<TripNotice> = emptyList(),
 ) {
     val canPlan: Boolean get() = day >= today
 }

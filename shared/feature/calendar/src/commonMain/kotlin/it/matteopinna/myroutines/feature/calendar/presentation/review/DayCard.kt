@@ -17,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.data.TripNotice
 import it.matteopinna.myroutines.feature.calendar.presentation.longLabel
+import it.matteopinna.myroutines.feature.calendar.presentation.planner.TripWarning
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.Warning
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.durationText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -57,6 +59,8 @@ internal fun DayCard(
             )
         }
         if (!past) DayLoad(day)
+        if (!past) KeptLine(day.kept)
+        if (!past) day.alerts.forEach { TripWarning(TripNotice(it)) }
         if (!past) DayButtons(day.day, actions)
         if (day.tasks.isEmpty()) {
             Text(

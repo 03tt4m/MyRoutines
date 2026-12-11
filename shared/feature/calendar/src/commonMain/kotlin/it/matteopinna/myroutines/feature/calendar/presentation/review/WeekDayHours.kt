@@ -7,22 +7,27 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
+import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import it.matteopinna.myroutines.feature.calendar.presentation.longLabel
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.BlockedHoursSection
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.RestFields
+import it.matteopinna.myroutines.feature.calendar.presentation.timeText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.close
 import it.matteopinna.myroutines.feature.calendar.resources.week_day_keep
 import it.matteopinna.myroutines.feature.calendar.resources.week_day_planner
+import it.matteopinna.myroutines.feature.calendar.resources.week_rest
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -33,11 +38,31 @@ internal class DayActions(
 )
 
 /** The rest and the kept-free times of one day. */
-internal data class DayKept(
+data class DayKept(
     val rest: Rest?,
     val blocked: List<IntRange>,
     val names: Map<IntRange, String>,
 )
+
+/** What the day keeps free: "Riposo 23:00-07:00 · Pausa 13:00-14:00". Nothing when nothing is set. */
+@Composable
+internal fun KeptLine(kept: DayKept) {
+    val rest = kept.rest?.let { stringResource(Res.string.week_rest, "${timeText(it.bed)}-${timeText(it.wake)}") }
+    val blocks =
+        kept.blocked.sortedBy { it.first }.map { range ->
+            val hours = "${clock(range.first)}-${clock(range.last)}"
+            kept.names[range]?.let { "$it $hours" } ?: hours
+        }
+    val parts = listOfNotNull(rest) + blocks
+    if (parts.isEmpty()) return
+    Text(
+        parts.joinToString(" · "),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+private fun clock(minute: Int): String = if (minute >= MINUTES_PER_DAY) "24:00" else timeText(minute.toTime())
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -160,7 +160,8 @@ Sullo schermo stretto c'è una riga con il giorno e, sotto, due schede: la giorn
 
 - Orario da programmare: la prima volta che guardi un giorno (oggi o più avanti) il Planner chiede **Da che ora a che ora programmo le attività?**, proponendo l'orario scelto l'ultima volta. Con **Va bene** vale per quel giorno; lo cambi dal pulsante nella barra.
 - Riposo: l'ora in cui vai a letto e quella in cui ti alzi (all'inizio 23:00 e 07:00). Nella giornata del Planner è disegnato a righe con la scritta Riposo e lì non viene proposto nulla; puoi sempre metterci cose a mano. Quando lo cambi scegli se vale per tutti i giorni, per quel giorno della settimana o solo per quella data. Resta su questo dispositivo.
-- Spostamenti: se in giornata ci sono impegni in luoghi diversi e il tempo del tragitto è noto, il Planner non propone nulla sopra il tragitto e lascia il tempo di andare e tornare. Se invece è qualcosa che hai fissato tu a coprire un tragitto, o tra due impegni non c'è il tempo di spostarsi, lo scrive negli avvisi in alto senza spostare nulla.
+- Spostamenti: se in giornata ci sono impegni in luoghi diversi e il tempo del tragitto è noto, il Planner non propone nulla sopra il tragitto e lascia il tempo di andare e tornare. Se invece è qualcosa che hai fissato tu a coprire un tragitto, o tra due impegni non c'è il tempo di spostarsi, lo scrive negli avvisi in alto senza spostare nulla da solo. Sotto un avviso, **Sposta ... alle ...** porta quello che è di troppo al primo orario che funziona (con Annulla) e **Inserisci il tragitto** mette nel calendario il tragitto proposto.
+- È ora di partire: arriva una notifica quando serve mettersi in viaggio per il prossimo impegno in un altro luogo (se il calendario ha già il tragitto, vale la sua ora). Si spegne in Impostazioni > Planner, su ogni dispositivo.
 
 - Quali attività entrano: quelle con un giorno di inizio non ancora arrivato restano fuori, anche dalle proposte di spostamento e dalla Settimana. Il giorno preferito aggiunge punti solo in quel giorno. Le attività opportunistiche entrano solo nel tempo che avanza, tranne quelle Essenziali. Con una stima a intervallo il blocco dura il valore a metà. Un'attività già proposta e messa nel calendario in un altro giorno non viene riproposta.
 - Ordine: prima le essenziali; le attività che ne sbloccano altre salgono; quelle dello stesso luogo restano vicine.
@@ -210,6 +211,7 @@ Serve a distribuire le attività sui giorni della settimana.
 
 - Schede: Giorni e Da pianificare (le attività aperte senza un giorno).
 - Per ogni giorno vedi gli impegni, le attività e il tempo disponibile, al netto di riposo e orari senza proposte. Se manca tempo compare Mancano ...
+- Sotto il carico di ogni giorno non passato ci sono gli orari di riposo e senza proposte impostati, e gli avvisi sugli spostamenti (per risolverli apri il giorno nel Planner).
 - In ogni giorno non passato, **Riposo e blocchi** imposta gli orari di riposo e quelli senza proposte (per tutti i giorni, per quel giorno della settimana o solo per quella data) e **Apri nel Planner** apre il Planner su quel giorno.
 - **Distribuisci le attività**, in alto a destra, non mette niente prima del suo giorno di inizio, lascia per ultime le attività opportunistiche e produce una proposta nei giorni con più spazio. La rivedi e scegli Metti nei giorni oppure Scarta la proposta.
 - Per una singola attività: Sposta, Scegli il giorno, Togli dalla settimana.
@@ -418,6 +420,8 @@ Personalizza la scheda sceglie quali sezioni vedere sotto Progressi e in che ord
 Percorso: Principale > Calendario.
 
 Il calendario dell'app. Mostra anche gli eventi di Google Calendar, se lo colleghi da Impostazioni > Google Calendar (vedi [Google Calendar](#google-calendar)).
+
+Nelle viste Giorno, 3 giorni e Settimana, se nei giorni mostrati c'è qualcosa che non lascia il tempo di spostarsi, compare **Avvisi sugli spostamenti**: aprilo per leggerli e spostare ciò che è di troppo.
 
 - Viste: Giorno, 3 giorni, Settimana, Mese, Agenda. Con Oggi e le frecce ti sposti nel tempo.
 - Filtri: accendi o spegni i livelli Eventi, Blocchi, Attività, Routine, Fatto davvero (quello che hai registrato con il timer).

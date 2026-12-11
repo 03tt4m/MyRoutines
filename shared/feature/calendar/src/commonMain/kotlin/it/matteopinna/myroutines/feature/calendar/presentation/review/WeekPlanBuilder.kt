@@ -102,7 +102,8 @@ internal class WeekPlanBuilder(
                 day > today -> 0
                 else -> (now.hour * 60 + now.minute + ROUND_MINUTES - 1) / ROUND_MINUTES * ROUND_MINUTES
             }
-        val taken = busy + data.kept.getOrNull(offset).orEmpty()
+        val kept = data.kept.getOrNull(offset) ?: DayKept(null, emptyList(), emptyMap())
+        val taken = busy + kept.blocked + kept.rest?.ranges().orEmpty()
         val capacity = DayPlanner.plan(availability, fromMinute, taken, emptyList()).capacityMinutes
         val tasks =
             candidates
@@ -119,6 +120,16 @@ internal class WeekPlanBuilder(
             profile = profile,
             commitmentMinutes = busy.sumOf { it.last - it.first },
             tasks = tasks,
+            kept = kept,
+            alerts =
+                data.trips
+                    .alertsOf(
+                        day,
+                        commitments,
+                        data.starts.getOrNull(offset),
+                        data.trips.placesOf(data.scheduled),
+                        fromMinute,
+                    ).map { it.alert },
         )
     }
 }

@@ -20,7 +20,8 @@ import it.matteopinna.myroutines.core.time.shortDateLabel
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
-import it.matteopinna.myroutines.feature.calendar.domain.planner.TripAlert
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
+import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
 import it.matteopinna.myroutines.feature.calendar.presentation.timeText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -36,9 +37,6 @@ import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_move
 import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_no_room
 import it.matteopinna.myroutines.feature.calendar.resources.planner_replan_title
 import it.matteopinna.myroutines.feature.calendar.resources.planner_started_hint
-import it.matteopinna.myroutines.feature.calendar.resources.planner_trip_no_time
-import it.matteopinna.myroutines.feature.calendar.resources.planner_trip_over
-import it.matteopinna.myroutines.feature.calendar.resources.planner_trip_over_way
 import org.jetbrains.compose.resources.stringResource
 
 /** What needs attention about the plan; nothing at all when all is well. */
@@ -47,6 +45,8 @@ internal fun PlanAlerts(
     state: PlannerUiState,
     onApplyReplanning: () -> Unit,
     onDismissReplanning: () -> Unit,
+    onMove: (CalendarItem, Int) -> Unit,
+    onOpen: (CalendarItem) -> Unit,
 ) {
     val plan = state.plan
     val quiet =
@@ -63,7 +63,14 @@ internal fun PlanAlerts(
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         if (state.late.isNotEmpty()) LateWarning(state)
-        state.tripAlerts.forEach { TripWarning(it) }
+        state.tripAlerts.forEach { notice ->
+            // The proposed trip is already on the day: opening it asks to put it in the calendar.
+            val trip =
+                state.timeline.firstOrNull {
+                    it.proposed && it.type == ItemType.TRAVEL && it.minutesOn(state.day).last == notice.arriveMinute
+                }
+            TripWarning(notice, onMove, trip?.let { { onOpen(it) } })
+        }
         if (plan.deficitMinutes > 0) {
             Warning(
                 stringResource(Res.string.planner_overload, durationText(plan.deficitMinutes)),
@@ -111,31 +118,6 @@ private fun LateWarning(state: PlannerUiState) {
         parts += stringResource(Res.string.planner_late_item, late.title, deadline)
     }
     Warning(stringResource(Res.string.planner_late, parts.joinToString("; ")), AppTheme.semanticColors.negative)
-}
-
-@Composable
-private fun TripWarning(alert: TripAlert) {
-    val text =
-        when (alert) {
-            is TripAlert.NoTime -> {
-                stringResource(
-                    Res.string.planner_trip_no_time,
-                    alert.from,
-                    alert.to,
-                    durationText(alert.needed),
-                    durationText(alert.available),
-                )
-            }
-
-            is TripAlert.OverTrip -> {
-                stringResource(Res.string.planner_trip_over, alert.title, alert.trip)
-            }
-
-            is TripAlert.OverWay -> {
-                stringResource(Res.string.planner_trip_over_way, alert.title, alert.destination)
-            }
-        }
-    Warning(text, AppTheme.semanticColors.warning)
 }
 
 /** Late tasks that do not fit the day, and the next day with room for each: applied only on request. */

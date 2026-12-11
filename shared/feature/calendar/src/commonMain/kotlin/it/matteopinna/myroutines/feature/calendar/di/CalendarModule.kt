@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.feature.calendar.data.DefaultCalendarSettings
 import it.matteopinna.myroutines.feature.calendar.data.EventReminderSource
 import it.matteopinna.myroutines.feature.calendar.data.GoogleAttendance
 import it.matteopinna.myroutines.feature.calendar.data.GoogleLabels
+import it.matteopinna.myroutines.feature.calendar.data.LeaveReminder
 import it.matteopinna.myroutines.feature.calendar.data.ProfileAutomationHandler
 import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
 import it.matteopinna.myroutines.feature.calendar.data.SqlEventRepository
@@ -48,6 +49,7 @@ import it.matteopinna.myroutines.feature.calendar.presentation.settings.GoogleCo
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsPage
 import it.matteopinna.myroutines.feature.calendar.presentation.settings.PlannerSettingsViewModel
 import it.matteopinna.myroutines.notifications.domain.ReminderSource
+import it.matteopinna.myroutines.notifications.engine.PassParticipant
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
@@ -74,6 +76,7 @@ val calendarModule =
         single { CommitmentConversion(get(), get(), get(), get()) }
         single { SqlCalendarFeed(get(), get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class
+        single { LeaveReminder(get(), get(), get(), get(), get(), get(), get()) } bind PassParticipant::class
         single<QuickTasks> { SqlQuickTasks(get(), get(), get(), get(), get()) }
         single { ProfileAutomationHandler(get(), get(), get()) } bind AutomationActionHandler::class
         single<PlannerSource> { SqlPlannerSource(get(), get(), get(), get(), get()) }

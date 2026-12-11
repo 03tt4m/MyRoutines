@@ -7,7 +7,9 @@ import it.matteopinna.myroutines.core.task.TaskSeries
 import it.matteopinna.myroutines.core.time.DAYS_PER_WEEK
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.feature.calendar.data.TripNotice
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
@@ -17,8 +19,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
+import it.matteopinna.myroutines.feature.calendar.presentation.planner.tripNoticesFor
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,7 +30,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -38,14 +39,12 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 private const val THREE_DAY_STEP = 3
 private const val STOP_TIMEOUT_MS = 5_000L
 private const val VIEW_KEY = "calendar.view"
 private const val HIDDEN_KEY = "calendar.hidden"
-private const val TICK_MS = 30_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModel(
@@ -58,6 +57,7 @@ class CalendarViewModel(
     private val clock: Clock,
     private val zones: ZoneProvider,
     taskSeries: TaskSeries? = null,
+    places: PlaceRepository? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -75,14 +75,7 @@ class CalendarViewModel(
 
     private val zone: TimeZone get() = zones.current()
 
-    /** Ticks so the "now" line and today's highlight move on their own. */
-    private val now: Flow<LocalDateTime> =
-        flow {
-            while (true) {
-                emit(clock.now().toLocalDateTime(zone))
-                delay(TICK_MS)
-            }
-        }.distinctUntilChanged { old, new -> old.hour == new.hour && old.minute == new.minute }
+    private val now: Flow<LocalDateTime> = minuteTicks(clock, zones)
 
     private val days: Flow<List<LocalDate>> =
         combine(view.filterNotNull(), anchor) { view, anchor -> visibleDays(view, anchor) }.distinctUntilChanged()
@@ -102,6 +95,11 @@ class CalendarViewModel(
                 (own + others + reserved).sortedWith(compareBy({ !it.allDay }, { it.start }, { it.title }))
             }
         }
+
+    /** What on screen leaves no time to get around. */
+    internal val tripNotices: StateFlow<Map<LocalDate, List<TripNotice>>> =
+        tripNoticesFor(days, items, planner, places, now)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
 
     /** Google commitments from today on, in order, for the list (ADR 0046). */
     val commitments: StateFlow<List<CalendarItem>> =

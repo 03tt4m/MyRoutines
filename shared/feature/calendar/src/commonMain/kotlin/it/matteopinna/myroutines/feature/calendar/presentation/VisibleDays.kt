@@ -1,15 +1,22 @@
 package it.matteopinna.myroutines.feature.calendar.presentation
 
 import it.matteopinna.myroutines.core.time.DAYS_PER_WEEK
+import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 private const val THREE_DAYS = 3
 
@@ -65,3 +72,14 @@ internal fun visibleDays(view: CalendarView, anchor: LocalDate): List<LocalDate>
         }
     return List(count) { first.plus(it, DateTimeUnit.DAY) }
 }
+
+private const val TICK_MS = 30_000L
+
+/** Ticks so the "now" line and today's highlight move on their own. */
+internal fun minuteTicks(clock: Clock, zones: ZoneProvider): Flow<LocalDateTime> =
+    flow {
+        while (true) {
+            emit(clock.now().toLocalDateTime(zones.current()))
+            delay(TICK_MS)
+        }
+    }.distinctUntilChanged { old, new -> old.hour == new.hour && old.minute == new.minute }
