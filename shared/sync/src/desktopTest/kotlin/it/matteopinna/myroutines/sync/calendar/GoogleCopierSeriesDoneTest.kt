@@ -12,6 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 private const val CALENDAR = "calendar-owner@example.com"
+private const val TASKS = "tasks-events@example.com"
 
 class GoogleCopierSeriesDoneTest : GoogleCopierFixture() {
     private val walk = SeriesContent("Camminata", "", 540, 30, false, null, null, null)
@@ -55,5 +56,29 @@ class GoogleCopierSeriesDoneTest : GoogleCopierFixture() {
             copier.run()
 
             assertEquals(listOf("POST", "PATCH", "PATCH"), callsSince(0))
+        }
+
+    @Test
+    fun aQuickTimedSeriesIsARecurringEventOnlyWhileTheCalendarOfShortTasksIsChosen() =
+        runTest {
+            calendar(CALENDAR)
+            calendar(TASKS)
+            enable(CALENDAR)
+            val quick = SeriesContent("Antibiotico", "", 540, null, true, null, null, null)
+            val stretches = listOf(SeriesStretch(nov(18), "a", quick))
+            series = listOf(CalendarSeries("r1", "FREQ=DAILY", nov(24), stretches, emptyList()))
+
+            copier.run()
+            assertEquals(emptyList(), google.log)
+
+            settings.put(CopySettings.TASK_CALENDAR, TASKS)
+            copier.run()
+
+            val master =
+                google.events.entries
+                    .single { it.key.first == TASKS }
+                    .value
+            assertEquals("Attività: Antibiotico", master.getValue("summary").jsonPrimitive.content)
+            assertTrue(master.getValue("recurrence").toString().contains("FREQ=DAILY"))
         }
 }

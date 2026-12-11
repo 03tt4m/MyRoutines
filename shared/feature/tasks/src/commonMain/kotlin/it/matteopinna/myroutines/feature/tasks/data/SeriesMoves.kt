@@ -25,10 +25,12 @@ internal class SeriesMoves(
      * The day of [taskId] was changed from [plannedFrom] or [dueFrom], whichever the series keeps. Unless
      * [reach] is only this one, the others and the days still to come move the same way.
      */
-    fun move(taskId: String, plannedFrom: LocalDate?, dueFrom: LocalDate?, reach: SeriesReach) {
-        if (reach == SeriesReach.THIS) return
+    fun move(taskId: String, plannedFrom: LocalDate?, dueFrom: LocalDate?, requested: SeriesReach) {
         val row = tasks.selectById(taskId).executeAsOneOrNull() ?: return
         val series = store.activeSeries(row) ?: return
+        // A series that has only its first occurrence has nothing else to leave in place: the start moves too.
+        val reach = if (requested == SeriesReach.THIS && isJustStarted(series)) SeriesReach.ALL else requested
+        if (reach == SeriesReach.THIS) return
         val planned = row.keepsPlannedDay()
         val from = (if (planned) plannedFrom else dueFrom) ?: return
         val to = (if (planned) row.planned_date else row.due_date)?.let(LocalDate::parse) ?: return
@@ -40,6 +42,9 @@ internal class SeriesMoves(
         moveOthers(row, rule, day, day.daysUntil(to), reach)
         realign(series, rule.onWeekday(day, to), to, sequential)
     }
+
+    private fun isJustStarted(series: Task_recurrence): Boolean =
+        series.generated <= 1 && tasks.selectOccurrences(series.id).executeAsList().size == 1
 
     /** This one and those after it go, and the series ends the day before. */
     fun removeFollowing(taskId: String) {

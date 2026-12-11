@@ -1,10 +1,13 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
+import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.task.ForecastTask
+import it.matteopinna.myroutines.core.task.SeriesReach
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
+import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -13,6 +16,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class SeriesForecastTest : RecurrenceAndDependencyFixture() {
@@ -113,5 +117,37 @@ class SeriesForecastTest : RecurrenceAndDependencyFixture() {
             series.stop(stopped)
 
             assertEquals(emptyList(), coming())
+        }
+
+    @Test
+    fun aSeriesPlannedForTomorrowIsNotShownTwiceTomorrow() =
+        runTest {
+            val tomorrow = MONDAY.plus(1, DateTimeUnit.DAY)
+            val id =
+                assertIs<Outcome.Success<String>>(
+                    tasks.create(TaskDetails(title = "Corsa", plannedDate = tomorrow, plannedMinute = 600)),
+                ).value
+            series.setRule(id, RecurrenceRule(RepeatFrequency.DAILY, maxCount = 6))
+
+            val days = coming().map { it.day }
+
+            assertEquals((2..6).map { tomorrow.plus(it - 1, DateTimeUnit.DAY) }, days)
+        }
+
+    @Test
+    fun movingTheOnlyOccurrenceJustAfterRepeatingItMovesTheStartToo() =
+        runTest {
+            val id =
+                assertIs<Outcome.Success<String>>(
+                    tasks.create(TaskDetails(title = "Antibiotico", plannedDate = MONDAY, plannedMinute = 540)),
+                ).value
+            series.setRule(id, RecurrenceRule(RepeatFrequency.DAILY, until = MONDAY.plus(6, DateTimeUnit.DAY)))
+            val tomorrow = MONDAY.plus(1, DateTimeUnit.DAY)
+            database.taskQueries.setPlannedDate(tomorrow.toString(), clock.now().toEpochMilliseconds(), id)
+
+            series.moveDays(id, MONDAY, null, SeriesReach.THIS)
+
+            // Tomorrow is the first one, so the next days are the ones after it, none twice.
+            assertEquals((2..6).map { MONDAY.plus(it, DateTimeUnit.DAY) }, coming().map { it.day })
         }
 }
