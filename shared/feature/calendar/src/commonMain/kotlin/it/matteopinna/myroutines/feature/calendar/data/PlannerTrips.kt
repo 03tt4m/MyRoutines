@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.data
 
+import it.matteopinna.myroutines.core.travel.isSamePlace
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
@@ -13,7 +14,6 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.DayRoute
 import it.matteopinna.myroutines.feature.calendar.domain.planner.RouteStop
 import it.matteopinna.myroutines.feature.calendar.domain.planner.TripAlert
 import it.matteopinna.myroutines.feature.calendar.domain.planner.TripAlerts
-import it.matteopinna.myroutines.feature.calendar.domain.planner.isSamePlace
 import it.matteopinna.myroutines.feature.calendar.domain.planner.withMargin
 import kotlinx.datetime.LocalDate
 

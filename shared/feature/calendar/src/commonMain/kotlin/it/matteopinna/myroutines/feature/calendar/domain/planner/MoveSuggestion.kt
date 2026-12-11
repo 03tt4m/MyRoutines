@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.domain.planner
 
 import it.matteopinna.myroutines.core.time.minuteOfDay
+import it.matteopinna.myroutines.core.travel.isSamePlace
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import kotlinx.datetime.LocalDate
 

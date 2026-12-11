@@ -40,6 +40,7 @@ class CalendarCoordinator internal constructor(
     private val auth: SessionTokens,
     private val deviceId: () -> String,
     private val realtime: RealtimeSyncSignal = DisabledRealtimeSyncSignal,
+    private val placeImport: GooglePlaceImport? = null,
 ) {
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val mutex = Mutex()
@@ -125,6 +126,7 @@ class CalendarCoordinator internal constructor(
                     )
                 }
                 if ((report.uploaded + report.downloaded) > 0) signalOtherDevices()
+                importPlaces()
                 null
             } catch (error: CancellationException) {
                 throw error
@@ -137,6 +139,19 @@ class CalendarCoordinator internal constructor(
                 logger.error(TAG, "Calendar sync failed", error)
                 fail(error)
             }
+        }
+    }
+
+    /** A failure here must not make the calendar look out of date. */
+    private suspend fun importPlaces() {
+        try {
+            placeImport?.run()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
+            logger.warn(TAG, "Places from Google failed: ${error.message}")
         }
     }
 

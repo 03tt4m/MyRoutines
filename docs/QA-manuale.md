@@ -1175,3 +1175,15 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Ripetizione contata dal completamento: le future ci sono e si aprono.
 - [ ] Ripetizione con data di fine o numero di volte: dopo l'ultima non compare più nulla.
 - [ ] Evento ripetuto di MyRoutines e di Google Calendar: le volte ci sono per almeno 6 mesi (Google dopo la sincronizzazione).
+
+## 119. Luoghi dagli eventi di Google Calendar (2026-12-11)
+
+Serve la chiave di Google Maps nella build. Prima, un backup (database 63).
+
+- [ ] Evento futuro su Google con un indirizzo completo: dopo la sincronizzazione compare in Luoghi con via e comune, e in Calendario l'evento mostra il nome del luogo.
+- [ ] Evento con il nome di un'attività e il comune: il luogo ha il nome dell'attività e l'indirizzo giusto.
+- [ ] Indirizzo di un luogo che hai già (per esempio casa): nessun doppione.
+- [ ] Testo che non è un luogo (per esempio "Sala 2"): compare in Luoghi in Da Google Calendar, senza indirizzo. Provare Aggiungi e Ignora.
+- [ ] Planner di un giorno con quell'evento: il tragitto verso il luogo viene proposto.
+- [ ] Su Google Calendar il testo del luogo è rimasto com'era.
+- [ ] Con PC e telefono collegati: i luoghi arrivano su entrambi, senza doppioni.

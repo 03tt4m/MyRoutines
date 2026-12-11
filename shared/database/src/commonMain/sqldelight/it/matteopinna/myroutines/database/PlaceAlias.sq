@@ -1,0 +1,42 @@
+-- What was done with a location written on a Google event (ADR 0051). Device-local: it stays out of the cloud
+-- sync and of backups, since Google events are too. location: the text as placeKey() makes it; place_id: the
+-- saved place it stands for, NULL while its address has to be written by hand; ignored: it is not a place.
+CREATE TABLE place_alias (
+    id TEXT NOT NULL PRIMARY KEY,
+    location TEXT NOT NULL UNIQUE,
+    place_id TEXT,
+    ignored INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+selectAll:
+SELECT * FROM place_alias;
+
+selectByLocation:
+SELECT * FROM place_alias WHERE location = ?;
+
+selectTitles:
+SELECT a.location, p.title
+FROM place_alias a JOIN place p ON p.id = a.place_id AND p.deleted_at IS NULL;
+
+countSince:
+SELECT count(*) FROM place_alias WHERE created_at >= ?;
+
+-- The locations of the events still to come, of the calendars whose details the user lets the app read.
+selectComingLocations:
+SELECT e.location
+FROM google_event e JOIN google_calendar c ON c.id = e.calendar_id
+WHERE c.selected = 1 AND c.removed_at IS NULL AND c.privacy = 'FULL' AND e.location <> ''
+  AND e.pending IS NOT 'DELETE' AND e.end_at > :now
+GROUP BY e.location
+ORDER BY min(e.start_at);
+
+insert:
+INSERT INTO place_alias(id, location, place_id, ignored, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE place_alias SET place_id = :placeId, ignored = :ignored, updated_at = :updatedAt WHERE location = :location;
+
+deleteAll:
+DELETE FROM place_alias;

@@ -64,13 +64,13 @@ val calendarModule =
         single { ConflictConfirmationSettingsPage() } bind SettingsPage::class
         single { CalendarLabelsSettingsPage() } bind SettingsPage::class
         viewModelOf(::GoogleColorsSettingsViewModel)
-        single { SqlEventRepository(get(), get(), get(), get(), get(), get(), get()) }
+        single { SqlEventRepository(get(), get(), get(), get(), get(), get(), get(), get()) }
         single<EventRepository> { get<SqlEventRepository>() }
         single<GoogleEventImportRepository> { get<SqlEventRepository>() }
         single { ConflictConfirmationSettings(get()) }
         single { DefaultCalendarSettings(get()) }
         single { GoogleAttendance(get()) }
-        single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get(), get(), get()) }
+        single<GoogleEventRepository> { SqlGoogleEventRepository(get(), get(), get(), get(), get(), get(), get()) }
         single<ProjectCalendarEventSource> { SqlProjectCalendarEventSource(get(), get()) }
         single { GoogleColorLabels(get()) }
         single { GoogleLabels(get(), get()) }

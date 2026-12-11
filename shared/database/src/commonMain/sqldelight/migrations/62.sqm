@@ -1,0 +1,11 @@
+-- What was done with a location written on a Google event (ADR 0051). Device-local: it stays out of the cloud
+-- sync and of backups, since Google events are too. location: the text as placeKey() makes it; place_id: the
+-- saved place it stands for, NULL while its address has to be written by hand; ignored: it is not a place.
+CREATE TABLE place_alias (
+    id TEXT NOT NULL PRIMARY KEY,
+    location TEXT NOT NULL UNIQUE,
+    place_id TEXT,
+    ignored INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);

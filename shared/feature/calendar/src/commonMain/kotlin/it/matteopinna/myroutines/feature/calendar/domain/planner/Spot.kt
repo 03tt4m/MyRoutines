@@ -1,5 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.domain.planner
 
+import it.matteopinna.myroutines.core.travel.isSamePlace
+
 /** Where a block goes: in the free slot [index], from [start]. */
 internal data class Spot(
     val index: Int,

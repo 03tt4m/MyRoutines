@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.PlaceAliases
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
@@ -41,6 +42,7 @@ internal class SqlGoogleEventRepository(
     private val zones: ZoneProvider,
     private val dispatchers: AppDispatchers,
     settings: KeyValueStore? = null,
+    private val aliases: PlaceAliases? = null,
     // "Occupato" and "(senza titolo)", from the app's strings; tests pass their own.
     private val labels: suspend () -> Pair<String, String> = {
         getString(Res.string.google_busy) to getString(Res.string.google_untitled)
@@ -66,7 +68,7 @@ internal class SqlGoogleEventRepository(
                 rows
                     .map { with(mapper) { it.toItem(zone, busy, untitled) }.attended(choices) }
                     .filter { it.start.date <= to && it.end.date >= from }
-            }
+            }.itemsAtSavedPlaces(aliases)
 
     override suspend fun setHidden(id: String, hidden: Boolean) = this.hidden.set(id, hidden)
 

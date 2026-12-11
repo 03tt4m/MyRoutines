@@ -6,11 +6,13 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.travel.TravelMode
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
+import it.matteopinna.myroutines.database.PlaceAliases
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.database.TravelBook
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -18,6 +20,7 @@ import kotlinx.coroutines.launch
 class PlaceViewModel(
     private val repository: PlaceRepository,
     private val travel: TravelBook? = null,
+    private val aliases: PlaceAliases? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -27,6 +30,24 @@ class PlaceViewModel(
 
     val movements: StateFlow<List<Movement>> =
         repository.observeMovements().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+
+    /** The locations written on Google that no service could place. */
+    val waiting: StateFlow<List<String>> =
+        (aliases?.observeWaiting() ?: flowOf(emptyList()))
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+
+    /** Saves the place written by hand for a location of Google, which stands for it from now on. */
+    fun addForGoogle(location: String, title: String, address: String) {
+        viewModelScope.launch {
+            val saved = repository.savePlace(Place("", title, address.trim(), 0, 0, null, 0))
+            queue.reportFailure(saved)
+            if (saved is Outcome.Success) aliases?.remember(location, saved.value)
+        }
+    }
+
+    fun ignoreGoogle(location: String) {
+        viewModelScope.launch { aliases?.ignore(location) }
+    }
 
     /** Creates the place when [id] is blank, otherwise changes that one. */
     fun savePlace(id: String, title: String, address: String) {

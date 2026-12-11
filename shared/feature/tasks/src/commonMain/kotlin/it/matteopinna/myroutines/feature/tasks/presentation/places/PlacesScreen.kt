@@ -54,6 +54,7 @@ fun PlacesScreen(
 ) {
     val places by viewModel.places.collectAsStateWithLifecycle()
     val movements by viewModel.movements.collectAsStateWithLifecycle()
+    val waiting by viewModel.waiting.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     // The place being changed; blank while the form adds a new one.
     var editingId by rememberSaveable { mutableStateOf("") }
@@ -81,6 +82,7 @@ fun PlacesScreen(
             contentPadding = PaddingValues(bottom = 96.dp),
         ) {
             item { PlacesHeader(onBack) }
+            if (waiting.isNotEmpty()) item { GoogleWaiting(waiting, viewModel) }
             if (places.isNotEmpty()) {
                 item {
                     RowsCard(places) { place ->

@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.database.PlaceAliases
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.ledger.ActivityLedger
 import it.matteopinna.myroutines.database.write
@@ -29,6 +30,7 @@ internal class SqlEventRepository private constructor(
     private val dispatchers: AppDispatchers,
     private val goalBlocks: GoalBlockLogger,
     imports: GoogleEventImportRepository,
+    private val aliases: PlaceAliases?,
 ) : EventRepository,
     GoogleEventImportRepository by imports {
     constructor(
@@ -39,7 +41,8 @@ internal class SqlEventRepository private constructor(
         zones: ZoneProvider,
         dispatchers: AppDispatchers,
         ledger: ActivityLedger,
-    ) : this(database, EventRows(database, outbox, ids), ids, clock, zones, dispatchers, ledger)
+        aliases: PlaceAliases? = null,
+    ) : this(database, EventRows(database, outbox, ids), ids, clock, zones, dispatchers, ledger, aliases)
 
     private constructor(
         database: MyRoutinesDatabase,
@@ -49,6 +52,7 @@ internal class SqlEventRepository private constructor(
         zones: ZoneProvider,
         dispatchers: AppDispatchers,
         ledger: ActivityLedger,
+        aliases: PlaceAliases?,
     ) : this(
         database,
         rows,
@@ -57,6 +61,7 @@ internal class SqlEventRepository private constructor(
         dispatchers,
         GoalBlockLogger(database, ledger, zones),
         SqlGoogleEventImports(database, rows, ids, clock, dispatchers),
+        aliases,
     )
 
     private val events = rows.events
@@ -68,6 +73,7 @@ internal class SqlEventRepository private constructor(
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toDomain(zones) } }
+            .eventsAtSavedPlaces(aliases)
 
     override fun observe(id: String): Flow<CalendarEvent?> =
         events
