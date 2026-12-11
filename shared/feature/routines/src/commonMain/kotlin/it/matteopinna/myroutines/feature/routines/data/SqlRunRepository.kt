@@ -49,10 +49,9 @@ internal class SqlRunRepository(
     private val runs = rows.runs
     private val runSteps = rows.steps
 
-    override fun observeActive(): Flow<List<RoutineRun>> =
-        withSteps(
-            runs.selectActive().asFlow().mapToList(dispatchers.io),
-        )
+    override fun observeActive(): Flow<List<RoutineRun>> = activeRuns().map { all -> all.filter { it.isStarted } }
+
+    private fun activeRuns(): Flow<List<RoutineRun>> = withSteps(runs.selectActive().asFlow().mapToList(dispatchers.io))
 
     override fun observe(id: String): Flow<RoutineRun?> =
         combine(
@@ -61,12 +60,14 @@ internal class SqlRunRepository(
         ) { row, stepRows -> row?.takeIf { it.deleted_at == null }?.toDomain(stepRows) }
 
     override fun observeSince(since: LocalDate): Flow<List<RoutineRun>> =
-        runs.selectSince(since.toString()).asFlow().mapToList(dispatchers.io).map { rows ->
-            rows.map { it.toDomain(emptyList()) }
+        combine(runs.selectSince(since.toString()).asFlow().mapToList(dispatchers.io), activeRuns()) { rows, active ->
+            val unstarted = active.filterNot { it.isStarted }.mapTo(mutableSetOf()) { it.id }
+            rows.filterNot { it.id in unstarted }.map { it.toDomain(emptyList()) }
         }
 
     override fun observeHistory(routineId: String, limit: Long): Flow<List<RoutineRun>> =
         withSteps(runs.selectForRoutine(routineId, limit).asFlow().mapToList(dispatchers.io))
+            .map { all -> all.filterNot { it.state.isActive && !it.isStarted } }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun withSteps(rowsFlow: Flow<List<Routine_run>>): Flow<List<RoutineRun>> =

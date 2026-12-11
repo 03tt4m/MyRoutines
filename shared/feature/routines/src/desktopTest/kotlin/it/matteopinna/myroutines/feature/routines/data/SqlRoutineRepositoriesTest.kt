@@ -19,6 +19,7 @@ import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
@@ -54,9 +55,30 @@ class SqlRoutineRepositoriesTest : SqlRoutineRepositoriesFixture() {
     fun secondRunOfTheSameRoutineIsAConflict() =
         runTest {
             val routine = saved()
-            started(routine)
+            val runId = started(routine)
+            val step =
+                runs
+                    .observe(runId)
+                    .first()!!
+                    .steps
+                    .first { !it.isPhase }
+            runs.setStep(runId, step.id, StepState.DONE)
             val again = runs.start(routine.id, Variant.SHORT)
             assertIs<AppError.Conflict>(assertIs<Outcome.Failure>(again).error)
+        }
+
+    @Test
+    fun aRunWithNothingMarkedCountsAsNeverStarted() =
+        runTest {
+            val routine = saved()
+            val first = started(routine)
+
+            assertTrue(runs.observeActive().first().isEmpty())
+            assertTrue(runs.observeHistory(routine.id, 10).first().isEmpty())
+            val second = assertIs<Outcome.Success<String>>(runs.start(routine.id, Variant.SHORT)).value
+
+            assertNull(runs.observe(first).first())
+            assertEquals(second, runs.observe(second).first()!!.id)
         }
 
     @Test

@@ -45,7 +45,7 @@ internal class RunHistoryEdits(
         rows.writingOutcome {
             val today = clock.today(zones.current())
             val routine = rows.loadRoutine(routineId)
-            val running = day == today && runs.selectActive().executeAsList().any { it.routine_id == routineId }
+            val running = day == today && rows.inProgress(routineId)
             when {
                 routine == null -> {
                     Outcome.Failure(AppError.NotFound("routine", routineId))

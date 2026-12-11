@@ -46,6 +46,18 @@ internal class RunRows(
     fun activeRow(runId: String): Routine_run? =
         runs.selectById(runId).executeAsOneOrNull()?.takeIf { RunState.fromStorage(it.state).isActive }
 
+    /** Whether [routineId] is really in progress; a run with nothing marked is thrown away. */
+    fun inProgress(routineId: String): Boolean {
+        val active = runs.selectActive().executeAsList().filter { it.routine_id == routineId }
+        val (started, empty) = active.partition { it.toDomain(steps.selectForRun(it.id).executeAsList()).isStarted }
+        empty.forEach {
+            val now = nowMs()
+            runs.setDeleted(deletedAt = now, updatedAt = now, id = it.id)
+            recordRun(it.id)
+        }
+        return started.isNotEmpty()
+    }
+
     fun liveSteps(runId: String): List<Routine_run_step> =
         steps.selectForRun(runId).executeAsList().filter { it.deleted_at == null }
 

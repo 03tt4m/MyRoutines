@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.routines.presentation
 
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.feature.routines.domain.RunState
+import it.matteopinna.myroutines.feature.routines.domain.StepState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filterNotNull
@@ -52,7 +53,14 @@ class RoutineHistoryViewModelTest {
     fun aRunStillOpenIsListedWithoutAnEnd() =
         runTest {
             val routineId = fixture.savedRoutine()
-            fixture.startedRun(routineId)
+            val runId = fixture.startedRun(routineId)
+            val step =
+                fixture.runs
+                    .observe(runId)
+                    .first()!!
+                    .steps
+                    .first { !it.isPhase }
+            fixture.runs.setStep(runId, step.id, StepState.DONE)
 
             val run = history(routineId).runs.single()
 
