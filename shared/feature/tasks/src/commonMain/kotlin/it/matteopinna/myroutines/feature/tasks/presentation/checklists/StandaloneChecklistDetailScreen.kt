@@ -43,8 +43,8 @@ internal fun StandaloneChecklistDetailScreen(
     showBack: Boolean,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val items by viewModel
-        .observeItems(checklist.id)
+    // The same flow across recompositions: a new one each time starts again from empty and flickers.
+    val items by remember(checklist.id) { viewModel.observeItems(checklist.id) }
         .collectAsStateWithLifecycle(lifecycle = lifecycle, initialValue = emptyList())
     var confirmDeleteItemId by remember { mutableStateOf<String?>(null) }
     val colors = MaterialTheme.colorScheme
