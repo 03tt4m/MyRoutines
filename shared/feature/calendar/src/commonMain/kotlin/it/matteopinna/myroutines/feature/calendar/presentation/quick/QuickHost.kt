@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
@@ -140,7 +141,8 @@ internal class QuickCards(
 
     @Composable
     private fun Fields(state: QuickCardState, today: LocalDate) {
-        QuickFields(state.draft, state.creating, today) { draft = it }
+        val calendars by viewModel.writableCalendars.collectAsStateWithLifecycle(emptyList())
+        QuickFields(state.draft, state.creating, today, calendars) { draft = it }
     }
 
     private fun state(): QuickCardState? {

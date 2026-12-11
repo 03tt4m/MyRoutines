@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.TaskKindChoice
 import it.matteopinna.myroutines.feature.calendar.presentation.SavedPlaceField
 import it.matteopinna.myroutines.feature.calendar.resources.Res
@@ -38,6 +39,7 @@ internal fun QuickFields(
     draft: QuickDraft,
     creating: Boolean,
     today: LocalDate,
+    calendars: List<GoogleCalendarRef>,
     onDraft: (QuickDraft) -> Unit,
 ) {
     val focus = remember { FocusRequester() }
@@ -51,7 +53,13 @@ internal fun QuickFields(
     )
     if (creating) LaunchedEffect(Unit) { focus.requestFocus() }
     DayLine(draft.day, today) { onDraft(draft.copy(day = it)) }
-    if (draft.type == QuickType.TASK) TaskLines(draft, onDraft) else EventLines(draft, onDraft)
+    if (draft.type == QuickType.TASK) {
+        TaskLines(draft, onDraft)
+    } else {
+        EventLines(draft, onDraft)
+        CalendarLine(draft, calendars, withLocal = creating, onDraft)
+        ColorLine(draft, onDraft)
+    }
     SavedPlaceField(draft.place) { onDraft(draft.copy(place = it)) }
 }
 
@@ -68,7 +76,7 @@ private fun TaskLines(draft: QuickDraft, onDraft: (QuickDraft) -> Unit) {
     if (draft.timed) DurationLine(draft.minutes) { onDraft(draft.copy(minutes = it)) }
 }
 
-/** Start, end, the length they give and the colour. An all-day event has no times. */
+/** Start, end and the length they give. An all-day event has no times. */
 @Composable
 private fun EventLines(draft: QuickDraft, onDraft: (QuickDraft) -> Unit) {
     val start = draft.minute
@@ -79,7 +87,6 @@ private fun EventLines(draft: QuickDraft, onDraft: (QuickDraft) -> Unit) {
         }
         DurationBox(draft.minutes)
     }
-    ColorLine(draft, onDraft)
 }
 
 /** The length that ends at [end]: an earlier hour is the day after, and whole days already there stay. */
