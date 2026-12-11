@@ -860,4 +860,6 @@
     <string name="places_postcode">C. postal</string>
     <string name="places_province">Provincia</string>
     <string name="places_country">País</string>
+    <string name="history_show">Ver historial</string>
+    <string name="history_none">Aún no hay cambios.</string>
 </resources>

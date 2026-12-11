@@ -60,3 +60,15 @@ fun shortDateLabel(date: LocalDate, today: LocalDate, language: AppLanguage = Ap
 fun Clock.today(timeZone: TimeZone): LocalDate = now().toLocalDateTime(timeZone).date
 
 fun Instant.localDate(timeZone: TimeZone): LocalDate = toLocalDateTime(timeZone).date
+
+/** "oggi, 09:05" or "3 dic, 18:30": when a change in a history happened. */
+fun historyStamp(
+    at: Instant,
+    zone: TimeZone,
+    today: LocalDate,
+    language: AppLanguage = AppLanguage.current(),
+): String {
+    val local = at.toLocalDateTime(zone)
+    val time = "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
+    return "${shortDateLabel(local.date, today, language)}, $time"
+}

@@ -75,10 +75,5 @@ internal fun ProjectSectionContent(
             val weeks by viewModel.weeks.collectAsStateWithLifecycle()
             ProjectAnalysisPanel(weeks, tasks, time, viewModel.today)
         }
-
-        ProjectSection.HISTORY -> {
-            val history by viewModel.history.collectAsStateWithLifecycle()
-            ProjectHistoryPanel(history, viewModel.today)
-        }
     }
 }

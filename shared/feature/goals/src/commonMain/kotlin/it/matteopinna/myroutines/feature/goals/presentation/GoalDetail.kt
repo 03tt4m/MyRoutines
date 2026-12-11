@@ -48,6 +48,7 @@ fun GoalDetail(
     val isOverride by viewModel.isOverride.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var dialog by remember { mutableStateOf<DetailDialog?>(null) }
+    var showingHistory by remember { mutableStateOf(false) }
     val status = loaded ?: return
     val goal = status.goal
     val today = viewModel.today
@@ -67,7 +68,11 @@ fun GoalDetail(
             } else {
                 viewModel.setState(state)
             }
-        }, onCustomize = { dialog = DetailDialog.Customize }, onDelete = { dialog = DetailDialog.Delete })
+        }, onCustomize = { dialog = DetailDialog.Customize }, onDelete = { dialog = DetailDialog.Delete }, onHistory = {
+            showingHistory =
+                true
+        })
+        if (showingHistory) GoalHistoryDialog(goal, history, today) { showingHistory = false }
         Text(goal.title, style = MaterialTheme.typography.headlineSmall)
         Hint(
             listOf(
@@ -90,7 +95,7 @@ fun GoalDetail(
         })
         LogButtons(goal, today, viewModel)
         dashboard.visibleFor(goal.kind).forEach { widget ->
-            GoalWidgetSection(widget, status, links, history, viewModel, onOpenGoal, onDialog = { dialog = it })
+            GoalWidgetSection(widget, status, links, viewModel, onOpenGoal, onDialog = { dialog = it })
         }
         Spacer(Modifier.height(48.dp))
     }

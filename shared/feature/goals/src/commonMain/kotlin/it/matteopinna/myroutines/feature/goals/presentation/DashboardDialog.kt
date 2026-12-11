@@ -94,7 +94,6 @@ private fun GoalWidget.label(): StringResource =
         GoalWidget.MILESTONES -> Res.string.section_milestones
         GoalWidget.LINKS -> Res.string.section_links
         GoalWidget.ENTRIES -> Res.string.section_entries
-        GoalWidget.EVENTS -> Res.string.section_events
         GoalWidget.NOTES -> Res.string.section_notes
         GoalWidget.PACE -> Res.string.section_pace
         GoalWidget.LEVELS -> Res.string.section_levels

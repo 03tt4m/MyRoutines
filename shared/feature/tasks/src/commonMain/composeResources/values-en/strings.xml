@@ -860,5 +860,7 @@
     <string name="places_postcode">Postcode</string>
     <string name="places_province">Province</string>
     <string name="places_country">Country</string>
+    <string name="history_show">View history</string>
+    <string name="history_none">No changes yet.</string>
 </resources>
 

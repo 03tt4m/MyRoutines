@@ -21,6 +21,7 @@ import it.matteopinna.myroutines.feature.projects.resources.close
 import it.matteopinna.myroutines.feature.projects.resources.delete
 import it.matteopinna.myroutines.feature.projects.resources.duplicate_project_hint
 import it.matteopinna.myroutines.feature.projects.resources.duplicate_title
+import it.matteopinna.myroutines.feature.projects.resources.history_show
 import it.matteopinna.myroutines.feature.projects.resources.project_delete_text
 import it.matteopinna.myroutines.feature.projects.resources.project_delete_title
 import it.matteopinna.myroutines.feature.projects.resources.template_save
@@ -38,6 +39,7 @@ internal fun ProjectEditorBar(
     onEdit: () -> Unit,
     onSaveTemplate: () -> Unit,
     onDuplicate: () -> Unit,
+    onHistory: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) {
@@ -51,7 +53,11 @@ internal fun ProjectEditorBar(
         MoreMenu(
             stringResource(Res.string.template_save),
             onSelect = onSaveTemplate,
-            extraItems = listOf(stringResource(Res.string.duplicate_title) to onDuplicate),
+            extraItems =
+                listOf(
+                    stringResource(Res.string.duplicate_title) to onDuplicate,
+                    stringResource(Res.string.history_show) to onHistory,
+                ),
         )
     }
 }

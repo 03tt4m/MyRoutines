@@ -119,7 +119,6 @@
     <string name="duplicate">Duplicar</string>
     <string name="duplicate_suffix">(copia)</string>
     <string name="routine_duplicated">Copia creada: es independiente de la original.</string>
-    <string name="history">Historial</string>
     <string name="usual_minutes">normalmente %1$s</string>
 
     <string name="schedule_title">Cuándo</string>
@@ -175,7 +174,6 @@
     <string name="history_interruptions">Interrupciones</string>
     <string name="history_interruptions_value">%1$d en los últimos 30 días</string>
     <string name="history_variants">Variantes usadas</string>
-    <string name="history_runs">Ejecuciones</string>
     <string name="history_steps">%1$d de %2$d pasos</string>
     <string name="history_spontaneous">fuera de programa</string>
     <string name="state_running">En curso</string>
@@ -230,7 +228,6 @@
     <string name="past_delete">Eliminar esta vez</string>
     <string name="past_delete_title">¿Eliminar esta vez?</string>
     <string name="past_delete_text">Desaparece del historial y del Registro de actividad.</string>
-    <string name="open_history">Historial</string>
     <string name="quick_done">Hecha hoy</string>
     <string name="history_add">Añadir un día hecho</string>
     <string name="first_day_title">¿A partir de qué día?</string>
@@ -243,4 +240,6 @@
     <string name="schedule_next_month">Mes siguiente</string>
     <string name="card_when">Cuándo</string>
     <string name="edit_routine">Editar rutina</string>
+    <string name="history_show">Ver historial</string>
+    <string name="routine_more">Más acciones</string>
 </resources>

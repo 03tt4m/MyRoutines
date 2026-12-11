@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -32,7 +33,6 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private const val EDIT = "edit:"
 private const val RUN = "run:"
-private const val HISTORY = "history:"
 
 /** A run opened from the history: "past:<routine>|<run>". */
 private const val PAST = "past:"
@@ -40,8 +40,8 @@ private const val PAST = "past:"
 private const val LIST_SHARE = 0.46f
 
 /**
- * Routines: list on the left, editor or run on the right on wide windows. On phones the editor or
- * the run replaces the list, and back returns to it. The history of a routine opens from its editor.
+ * Routines: list on the left and, on wide windows, the overview of the chosen one beside it; its form and a
+ * run are pages of their own. On phones one page at a time, and back returns to the list.
  * [openRunId] comes from Oggi.
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -59,6 +59,7 @@ fun RoutinesScreen(
     // "edit:<id>" (blank id = new routine) or "run:<id>": a String survives configuration changes.
     var selection by rememberSaveable { mutableStateOf<String?>(null) }
     var inboxDraft by rememberInboxDraft(conversion) { selection = EDIT }
+    var editing by remember { mutableStateOf(false) }
     LaunchedEffect(openRunId) {
         if (openRunId != null) {
             selection = RUN + openRunId
@@ -71,6 +72,7 @@ fun RoutinesScreen(
             current = current,
             inboxDraft = inboxDraft,
             onSelect = { selection = it },
+            onEditingChange = { editing = it },
             onPrefillSaved = { prefill, id ->
                 inboxDraft = null
                 conversion.onSaved(prefill, id)
@@ -91,28 +93,27 @@ fun RoutinesScreen(
             onResume = { selection = RUN + it.id },
             onSkip = viewModel::skipToday,
             onTick = viewModel::tick,
-            onHistory = { selection = HISTORY + it.id },
             modifier = listModifier,
         )
     }
 
-    RoutinePanes(modifier, selection, list, detail, onBack = { selection = selection?.let(::backFrom) })
+    val current = selection
+    // The form and a run take the whole page; the overview stays beside the list.
+    val ownPage = current != null && (current.startsWith(RUN) || (current.startsWith(EDIT) && editing))
+    RoutinePanes(modifier, current, ownPage, list, detail, onBack = { selection = selection?.let(::backFrom) })
 }
 
-/** Where system back leads: a past run to the history, the history to its routine, the rest to the list. */
+/** Where system back leads: a past run to its routine, the rest to the list. */
 internal fun backFrom(selection: String): String? =
-    when {
-        selection.startsWith(PAST) -> HISTORY + selection.removePrefix(PAST).substringBefore('|')
-        selection.startsWith(HISTORY) -> EDIT + selection.removePrefix(HISTORY)
-        else -> null
-    }
+    if (selection.startsWith(PAST)) EDIT + selection.removePrefix(PAST).substringBefore('|') else null
 
-/** What the selection points at: a run, the history of a routine or its editor. */
+/** What the selection points at: a run, or a routine to read and change. */
 @Composable
 private fun RoutineDetail(
     current: String,
     inboxDraft: InboxDraft?,
     onSelect: (String?) -> Unit,
+    onEditingChange: (Boolean) -> Unit,
     onPrefillSaved: (InboxDraft, String) -> Unit,
 ) {
     val close = { onSelect(null) }
@@ -125,34 +126,27 @@ private fun RoutineDetail(
             RunView(runId = current.substringAfter('|'), onClose = { onSelect(backFrom(current)) })
         }
 
-        current.startsWith(HISTORY) -> {
-            val routineId = current.removePrefix(HISTORY)
-            RoutineHistory(
-                routineId = routineId,
-                onClose = { onSelect(EDIT + routineId) },
-                onOpenRun = { onSelect("$PAST$routineId|$it") },
-            )
-        }
-
         else -> {
+            val routineId = current.removePrefix(EDIT)
             val prefill = inboxDraft.takeIf { current == EDIT }
             RoutineEditor(
-                routineId = current.removePrefix(EDIT),
+                routineId = routineId,
                 prefill = prefill,
                 onClose = close,
                 onSaved = {
                     if (prefill != null) onPrefillSaved(prefill, it)
                     onSelect(EDIT + it)
                 },
-                onHistory = { onSelect(HISTORY + it) },
+                onOpenRun = { onSelect("$PAST$routineId|$it") },
                 onDuplicated = { onSelect(EDIT + it) },
+                onEditingChange = onEditingChange,
             )
         }
     }
 }
 
 /**
- * Wide window: the list stays beside the history (reading); the editor and the execution are pages of their own.
+ * Wide window: the list stays beside the overview (reading); the form and the execution are pages of their own.
  * Narrow window or phone: one page at a time. Back returns to the list.
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -160,6 +154,7 @@ private fun RoutineDetail(
 private fun RoutinePanes(
     modifier: Modifier,
     current: String?,
+    ownPage: Boolean,
     list: @Composable (Modifier, Boolean) -> Unit,
     detail: @Composable (String) -> Unit,
     onBack: () -> Unit,
@@ -167,8 +162,6 @@ private fun RoutinePanes(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= LayoutWidths.wideFrom
         val listWidth = minOf(maxWidth * LIST_SHARE, LayoutWidths.listMax)
-        // The editor and the execution of a routine are pages of their own.
-        val ownPage = current != null && (current.startsWith(EDIT) || current.startsWith(RUN))
         if (current != null) BackHandler { onBack() }
         if (wide) {
             Row(Modifier.fillMaxSize()) {

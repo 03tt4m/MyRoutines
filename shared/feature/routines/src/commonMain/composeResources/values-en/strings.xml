@@ -119,7 +119,6 @@
     <string name="duplicate">Duplicate</string>
     <string name="duplicate_suffix">(copy)</string>
     <string name="routine_duplicated">Copy created: it's independent from the original.</string>
-    <string name="history">History</string>
     <string name="usual_minutes">usually %1$s</string>
 
     <string name="schedule_title">When</string>
@@ -175,7 +174,6 @@
     <string name="history_interruptions">Interruptions</string>
     <string name="history_interruptions_value">%1$d in the last 30 days</string>
     <string name="history_variants">Variants used</string>
-    <string name="history_runs">Runs</string>
     <string name="history_steps">%1$d of %2$d steps</string>
     <string name="history_spontaneous">unscheduled</string>
     <string name="state_running">Running</string>
@@ -230,7 +228,6 @@
     <string name="past_delete">Delete this run</string>
     <string name="past_delete_title">Delete this run?</string>
     <string name="past_delete_text">It leaves the history and the Activity log.</string>
-    <string name="open_history">History</string>
     <string name="quick_done">Done today</string>
     <string name="history_add">Add a day you did it</string>
     <string name="first_day_title">Starting which day?</string>
@@ -243,5 +240,7 @@
     <string name="schedule_next_month">Next month</string>
     <string name="card_when">When</string>
     <string name="edit_routine">Edit routine</string>
+    <string name="history_show">View history</string>
+    <string name="routine_more">More actions</string>
 </resources>
 

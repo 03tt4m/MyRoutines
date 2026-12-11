@@ -1,16 +1,24 @@
 package it.matteopinna.myroutines.feature.routines.presentation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.designsystem.component.EditButton
@@ -27,7 +35,8 @@ import it.matteopinna.myroutines.feature.routines.resources.delete_routine_title
 import it.matteopinna.myroutines.feature.routines.resources.duplicate
 import it.matteopinna.myroutines.feature.routines.resources.editor_steps
 import it.matteopinna.myroutines.feature.routines.resources.editor_steps_hint
-import it.matteopinna.myroutines.feature.routines.resources.history
+import it.matteopinna.myroutines.feature.routines.resources.history_show
+import it.matteopinna.myroutines.feature.routines.resources.routine_more
 import it.matteopinna.myroutines.feature.routines.resources.variants_title
 import it.matteopinna.myroutines.notifications.domain.ReminderAnchor
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
@@ -51,10 +60,28 @@ internal fun RoutineEditorHeader(
         }
         Spacer(Modifier.weight(1f))
         EditButton(onEdit)
-        TextButton(onClick = onHistory) { Text(stringResource(Res.string.history)) }
-        TextButton(onClick = onDuplicate) { Text(stringResource(Res.string.duplicate)) }
         IconButton(onClick = onDelete) {
             Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.delete))
+        }
+        RoutineMoreMenu(onHistory, onDuplicate)
+    }
+}
+
+@Composable
+private fun RoutineMoreMenu(onHistory: () -> Unit, onDuplicate: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.routine_more))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            val actions = listOf(Res.string.history_show to onHistory, Res.string.duplicate to onDuplicate)
+            actions.forEach { (label, action) ->
+                DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = {
+                    open = false
+                    action()
+                })
+            }
         }
     }
 }

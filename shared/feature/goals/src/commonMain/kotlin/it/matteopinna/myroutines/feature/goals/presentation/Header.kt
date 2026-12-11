@@ -33,6 +33,7 @@ import it.matteopinna.myroutines.feature.goals.resources.action_pause
 import it.matteopinna.myroutines.feature.goals.resources.action_reactivate
 import it.matteopinna.myroutines.feature.goals.resources.action_resume
 import it.matteopinna.myroutines.feature.goals.resources.close
+import it.matteopinna.myroutines.feature.goals.resources.history_show
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -43,6 +44,7 @@ internal fun Header(
     onAction: (GoalState) -> Unit,
     onCustomize: () -> Unit,
     onDelete: () -> Unit,
+    onHistory: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -97,6 +99,10 @@ internal fun Header(
                 DropdownMenuItem(text = { Text(stringResource(Res.string.action_customize)) }, onClick = {
                     menu = false
                     onCustomize()
+                })
+                DropdownMenuItem(text = { Text(stringResource(Res.string.history_show)) }, onClick = {
+                    menu = false
+                    onHistory()
                 })
                 DropdownMenuItem(text = { Text(stringResource(Res.string.action_delete)) }, onClick = {
                     menu = false

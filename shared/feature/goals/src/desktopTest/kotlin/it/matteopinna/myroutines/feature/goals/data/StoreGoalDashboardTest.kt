@@ -30,26 +30,26 @@ class StoreGoalDashboardTest {
             val store = FakeStore()
             val repository = StoreGoalDashboard(store)
 
-            // Shared default: EVENTS hidden for everyone.
-            repository.save(GoalDashboard().toggled(GoalWidget.EVENTS))
-            assertTrue(GoalWidget.EVENTS in repository.observeFor("g1").first().hidden)
+            // Shared default: NOTES hidden for everyone.
+            repository.save(GoalDashboard().toggled(GoalWidget.NOTES))
+            assertTrue(GoalWidget.NOTES in repository.observeFor("g1").first().hidden)
 
             // A per-goal override hides TREND instead, only for g1.
             repository.saveFor("g1", GoalDashboard().toggled(GoalWidget.TREND))
             val g1 = repository.observeFor("g1").first()
             assertTrue(GoalWidget.TREND in g1.hidden)
-            assertTrue(GoalWidget.EVENTS !in g1.hidden)
+            assertTrue(GoalWidget.NOTES !in g1.hidden)
             assertTrue(repository.observeOverride("g1").first() != null)
 
             // Another goal still follows the shared layout.
-            assertTrue(GoalWidget.EVENTS in repository.observeFor("g2").first().hidden)
+            assertTrue(GoalWidget.NOTES in repository.observeFor("g2").first().hidden)
             assertNull(repository.observeOverride("g2").first())
 
             // Clearing the override brings g1 back to the shared layout.
             repository.clearOverride("g1")
             assertNull(repository.observeOverride("g1").first())
             val back = repository.observeFor("g1").first()
-            assertTrue(GoalWidget.EVENTS in back.hidden)
-            assertEquals(GoalDashboard().toggled(GoalWidget.EVENTS), back)
+            assertTrue(GoalWidget.NOTES in back.hidden)
+            assertEquals(GoalDashboard().toggled(GoalWidget.NOTES), back)
         }
 }

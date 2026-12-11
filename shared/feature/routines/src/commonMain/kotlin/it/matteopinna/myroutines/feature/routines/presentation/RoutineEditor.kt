@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,9 +44,10 @@ internal fun RoutineEditor(
     routineId: String,
     onClose: () -> Unit,
     onSaved: (String) -> Unit,
-    onHistory: (String) -> Unit,
+    onOpenRun: (String) -> Unit,
     onDuplicated: (String) -> Unit,
     prefill: InboxDraft? = null,
+    onEditingChange: (Boolean) -> Unit = {},
 ) {
     val viewModel =
         koinViewModel<RoutineEditorViewModel>(key = "routine-editor-$routineId-${prefill?.requestId.orEmpty()}") {
@@ -56,6 +58,8 @@ internal fun RoutineEditor(
     var confirmDelete by remember { mutableStateOf(false) }
     val dirty by viewModel.dirty.collectAsStateWithLifecycle()
     val mode = editorMode(routineId, viewModel.isNew, dirty, viewModel::discard, onClose)
+    LaunchedEffect(mode.editing) { onEditingChange(mode.editing) }
+    var showingHistory by remember(routineId) { mutableStateOf(false) }
     val routine = draft ?: return
     val spacing = AppTheme.spacing
     val firstDays by viewModel.firstDays.collectAsStateWithLifecycle()
@@ -89,16 +93,23 @@ internal fun RoutineEditor(
         ) {
             RoutineEditorHeader(
                 onClose = mode.leave,
-                onHistory = { onHistory(routineId) },
+                onHistory = { showingHistory = true },
                 onDuplicate = { viewModel.duplicate(onDuplicated) },
                 onDelete = { confirmDelete = true },
                 onEdit = mode.edit,
             )
             RoutinePage(routine)
+            RoutineFigures(routineId)
             Spacer(Modifier.height(48.dp))
         }
     }
 
+    if (showingHistory) {
+        RoutineHistoryDialog(routineId, onDismiss = { showingHistory = false }) {
+            showingHistory = false
+            onOpenRun(it)
+        }
+    }
     if (firstDays.isNotEmpty()) {
         FirstDayDialog(firstDays, viewModel.today, onDismiss = viewModel::cancelFirstDay) { save(it) }
     }

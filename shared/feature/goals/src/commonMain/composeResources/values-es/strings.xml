@@ -305,4 +305,5 @@
     <string name="link_tag_add">Crear y vincular</string>
     <string name="goals_edit">Editar objetivo</string>
     <string name="editor_details">Fechas y color</string>
+    <string name="history_show">Ver historial</string>
 </resources>

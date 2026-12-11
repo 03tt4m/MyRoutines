@@ -6,13 +6,8 @@ import kotlin.test.assertNull
 
 class RoutineBackTest {
     @Test
-    fun backFromTheHistoryReturnsToTheRoutine() {
-        assertEquals("edit:abc", backFrom("history:abc"))
-    }
-
-    @Test
-    fun backFromAPastRunReturnsToTheHistory() {
-        assertEquals("history:abc", backFrom("past:abc|run1"))
+    fun backFromAPastRunReturnsToItsRoutine() {
+        assertEquals("edit:abc", backFrom("past:abc|run1"))
     }
 
     @Test

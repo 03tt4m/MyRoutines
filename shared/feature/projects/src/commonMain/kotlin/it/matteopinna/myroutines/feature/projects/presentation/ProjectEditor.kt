@@ -62,6 +62,7 @@ internal fun ProjectEditor(
     var confirmDelete by remember { mutableStateOf(false) }
     var savingTemplate by rememberSaveable { mutableStateOf(false) }
     var duplicating by rememberSaveable { mutableStateOf(false) }
+    var showingHistory by rememberSaveable { mutableStateOf(false) }
     val project = (if (mode.editing) draft else stored) ?: return
     val spacing = AppTheme.spacing
 
@@ -90,6 +91,7 @@ internal fun ProjectEditor(
                 },
                 onSaveTemplate = { savingTemplate = true },
                 onDuplicate = { duplicating = true },
+                onHistory = { showingHistory = true },
             )
             ProjectPageBody(project, section, { section = it }, viewModel, links, onOpenProject, onOpenTask)
             Spacer(Modifier.height(48.dp))
@@ -97,6 +99,10 @@ internal fun ProjectEditor(
     }
 
     if (!mode.editing && !viewModel.isNew) CloseProjectDialog(viewModel)
+    if (showingHistory) {
+        val history by viewModel.history.collectAsStateWithLifecycle()
+        ProjectHistoryDialog(history, viewModel.today) { showingHistory = false }
+    }
     DuplicateProjectDialog(duplicating, project.id, project.name) { duplicating = false }
     if (savingTemplate) {
         SaveProjectTemplateDialog(project.name, onDismiss = { savingTemplate = false }) { name, description ->
