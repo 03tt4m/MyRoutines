@@ -207,7 +207,7 @@
     <string name="copy_travel_color">Colore degli spostamenti</string>
     <string name="copy_travel_color_calendar">Colore del calendario</string>
     <string name="task_events_title">Attività con orario</string>
-    <string name="task_events_hint">Google Tasks non conserva l’ora: le attività brevi con giorno e ora diventano anche un evento nel calendario che scegli. La spunta resta sull’attività.</string>
+    <string name="task_events_hint">Google Tasks non conserva l’ora: appena un’attività ha giorno e ora diventa un evento e lascia Tasks, nel calendario che scegli o, se non scegli, in quello delle copie. Se non è fatta in giornata torna su Tasks. La spunta resta sull’attività.</string>
     <string name="task_events_create">Crea il calendario «%1$s»</string>
     <string name="task_events_new_calendar">Attività MyRoutines</string>
     <string name="task_events_failed">Calendario non creato. Controlla la rete; se avevi collegato Google Calendar prima di questa versione, scollegalo e collegalo di nuovo.</string>

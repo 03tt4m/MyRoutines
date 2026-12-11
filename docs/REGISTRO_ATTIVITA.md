@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-11 20:05 (Europe/Rome), Claude:** mappati i flussi di Google Tasks/Calendar e corretta la logica su richiesta di Matteo: giorno e ora = evento e fuori da Tasks anche per le brevi; non completata in giornata = torna su Tasks (ADR 0056, `TaskPlacement`).
 - **2026-12-11 19:45 (Europe/Rome), Claude:** segnalazione di Matteo (Antibiotico visto due volte domani): una serie con una sola volta spostata con "Solo questa" teneva l'inizio al giorno vecchio e la regola riproponeva il giorno nuovo. Ora, se è l'unica volta, si sposta anche l'inizio. Test aggiunti; la scelta del calendario delle attività brevi su Google non era un guasto.
 - **2026-12-11 18:58 (Europe/Rome), Claude:** su richiesta di Matteo, preparata la pre-release 0.13.0-alpha.1: versione e CHANGELOG (frammenti uniti), stato.
 - **2026-12-11 18:50 (Europe/Rome), Claude:** richieste di Matteo: spunta "✓ " sulle singole volte delle serie su Google (`SeriesDate.done`), Annulla per il salvataggio delle serie dalle pagine di evento, evento Google e attività, Vicino a con distanze su richiesta solo per i luoghi delle attività da pianificare (ADR 0055). Nessuna pre-release: la chiede Matteo. Prove su dispositivo da fare (QA §124).

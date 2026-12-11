@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.task.ExternalTaskChange
 import it.matteopinna.myroutines.core.task.ExternalTaskWriter
 import it.matteopinna.myroutines.core.task.ImportedTask
+import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.Task
@@ -51,6 +52,7 @@ abstract class GoogleTasksFixture {
             override suspend fun revoke() = Unit
         }
     private val api = GoogleTasksApi(google.client, tokens)
+    private val placement = TaskPlacement(database, clock, SystemZoneProvider)
     internal val imports = TasksImport(database, store, settings, writer)
     internal val sync =
         GoogleTasksSync(
@@ -58,9 +60,9 @@ abstract class GoogleTasksFixture {
             api,
             store,
             settings,
-            TaskLinkSync(database, api, store, writer),
+            TaskLinkSync(database, api, store, writer, placement),
             imports,
-            TasksUpload(database, api, store),
+            TasksUpload(database, api, store, placement),
             TasksListMove(database, api, store),
             clock,
         )

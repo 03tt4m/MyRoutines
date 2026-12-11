@@ -28,7 +28,7 @@ internal class TaskCopyChoices(
             CopyRulePreferences.decode(settings.observe(CopySettings.RULES).first()),
             CategoryCalendars.decode(settings.observe(CopySettings.CATEGORY_CALENDARS).first()),
             CategoryCalendars.decode(settings.observe(CopySettings.ITEM_CALENDARS).first()),
-            TaskEvents.load(settings),
+            TaskEvents.load(settings, fallback = target),
             PlaceAddresses.load(database),
             ProjectColors.load(database, ProjectLabels(settings)),
         )

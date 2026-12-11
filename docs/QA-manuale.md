@@ -1236,3 +1236,10 @@ Aggiornare PC e telefono, prima un backup.
 
 - [ ] Creare un'attività, renderla ripetuta (ogni giorno fino a una data) e poi darle domani con "Solo questa": domani compare una volta sola in Calendario e Planner, e le volte dopo seguono.
 - [ ] Per "Antibiotico" già creata con l'errore: aprire l'attività e spostare la data scegliendo "Tutte".
+
+## 126. Attività programmate: evento e ritorno su Tasks (2026-12-11)
+
+- [ ] Un'attività rapida con giorno e ora (anche senza il calendario delle attività brevi scelto): compare come evento "Attività: …" nel calendario delle copie e sparisce da Google Tasks.
+- [ ] Un'attività ripetuta con ora: un solo evento ricorrente, niente task per le singole volte.
+- [ ] Togliere l'ora o il giorno: l'evento sparisce e l'attività torna su Tasks con il solo giorno.
+- [ ] Un'attività programmata e non completata: il giorno dopo è su Tasks come scaduta e l'evento resta nel passato; riprogrammarla la riporta evento.

@@ -28,6 +28,29 @@ class GoogleTasksUploadTest : GoogleTasksFixture() {
         }
 
     @Test
+    fun aTaskNotDoneOnItsDayComesBackToTasksWhileItsEventStaysOnCalendar() =
+        runTest {
+            ready()
+            task("late", estimate = 5)
+            fix("late", "2026-11-20")
+            onCalendar("late")
+            task("done", estimate = 5)
+            fix("done", "2026-11-20")
+            onCalendar("done")
+            database.taskQueries.updateState("COMPLETED", clock.millis, clock.millis, "done")
+
+            pass()
+
+            assertEquals(listOf("late"), google.live("inbox").map { google.field(it, "title") })
+            assertTrue(
+                database.googleCopyQueries
+                    .selectCopy("task:late")
+                    .executeAsOne()
+                    .deleted_at == null,
+            )
+        }
+
+    @Test
     fun withoutAUsableListNothingLeaves() =
         runTest {
             ready(defaultList = false)

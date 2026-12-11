@@ -1,6 +1,6 @@
 # ADR 0048: attività brevi con orario anche su Google Calendar
 
-Data: 2026-12-10. Stato: accettata (richiesta di Matteo).
+Data: 2026-12-10. Stato: accettata (richiesta di Matteo); la parte "la task resta in Google Tasks" è sostituita dall'ADR 0056.
 
 ## Contesto
 Le attività fino a 15 minuti sono Google Tasks (ADR 0046). L'API di Tasks ignora l'ora e l'API di Calendar non crea task: non c'è modo ufficiale di avere in Google una task con orario.

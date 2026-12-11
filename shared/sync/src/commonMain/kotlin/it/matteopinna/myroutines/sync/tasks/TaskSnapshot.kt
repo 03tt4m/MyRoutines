@@ -20,10 +20,10 @@ private val closedStates = setOf("COMPLETED", "CANCELLED", "ARCHIVED")
 internal fun Task.isClosed(): Boolean = state in closedStates
 
 /**
- * A task with a fixed day and time leaves Google Tasks once its copy is on Calendar (ADR 0046): without a copy
- * (copy off, or excluded by a rule) it stays on Tasks with its day.
+ * A task with a fixed day and time has its place on Calendar once its copy is there (ADR 0046): without a copy
+ * (copy off, or excluded by a rule) it stays on Tasks with its day. [TaskPlacement] adds the day it was due.
  */
-internal fun Task.isOnCalendar(database: MyRoutinesDatabase): Boolean {
+internal fun Task.hasCalendarCopy(database: MyRoutinesDatabase): Boolean {
     if (planned_date == null || planned_minute == null) return false
     // A converted commitment is on Calendar already: its event is the one it came from.
     if (origin_event != null) return true
