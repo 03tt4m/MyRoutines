@@ -482,4 +482,6 @@
     <string name="default_calendar_keywords">default calendar new events google</string>
     <string name="default_calendar_primary">The account\'s main one</string>
     <string name="scope_task_title">Changing a repeating task</string>
+    <string name="week_day_keep">Rest and blocked times</string>
+    <string name="week_day_planner">Open in the Planner</string>
 </resources>

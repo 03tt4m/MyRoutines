@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.core.inbox.InboxDraft
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.designsystem.component.InboxDraftSaver
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
+import kotlinx.datetime.LocalDate
 
 /** What the shell has open and what it is still handing over to a section. */
 internal class ShellState(
@@ -29,6 +30,7 @@ internal class ShellState(
     focusRequested: MutableState<Boolean>,
     focusing: MutableState<Boolean>,
     pendingEvent: MutableState<ItemRef?>,
+    pendingPlannerDay: MutableState<LocalDate?>,
 ) {
     var capturing by capturing
     var searching by searching
@@ -41,6 +43,7 @@ internal class ShellState(
     var pendingDraft by pendingDraft
     var focusRequested by focusRequested
     var pendingEvent by pendingEvent
+    var pendingPlannerDay by pendingPlannerDay
 
     /** Focus hides navigation so only the running session is on screen (spec §6 Focus mode). */
     var focusing by focusing
@@ -48,6 +51,11 @@ internal class ShellState(
     fun openEvent(ref: ItemRef) {
         pendingEvent = ref
         navigate(Destination.CALENDAR)
+    }
+
+    fun openPlanner(day: LocalDate) {
+        pendingPlannerDay = day
+        navigate(Destination.PLANNER)
     }
 
     fun openTask(id: String) {
@@ -103,6 +111,7 @@ internal fun rememberShellState(navigate: (Destination) -> Unit): ShellState {
     val focusRequested = remember { mutableStateOf(false) }
     val focusing = remember { mutableStateOf(false) }
     val pendingEvent = remember { mutableStateOf<ItemRef?>(null) }
+    val pendingPlannerDay = remember { mutableStateOf<LocalDate?>(null) }
     return remember {
         ShellState(
             navigate,
@@ -118,6 +127,7 @@ internal fun rememberShellState(navigate: (Destination) -> Unit): ShellState {
             focusRequested,
             focusing,
             pendingEvent,
+            pendingPlannerDay,
         )
     }
 }

@@ -482,4 +482,6 @@
     <string name="default_calendar_keywords">calendario predefinito nuovi eventi google</string>
     <string name="default_calendar_primary">Quello principale dell\'account</string>
     <string name="scope_task_title">Modifichi un\'attività che si ripete</string>
+    <string name="week_day_keep">Riposo e blocchi</string>
+    <string name="week_day_planner">Apri nel Planner</string>
 </resources>

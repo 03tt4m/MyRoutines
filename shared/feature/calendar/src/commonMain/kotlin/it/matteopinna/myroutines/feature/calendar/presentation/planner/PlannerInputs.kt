@@ -7,15 +7,12 @@ import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.PlaceRepository
-import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
-import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventDays
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
-import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import it.matteopinna.myroutines.feature.calendar.domain.observeAvailabilityOn
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
@@ -42,28 +39,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 private const val TICK_MS = 30_000L
-
-internal data class PlannerDayData(
-    val events: List<CalendarEvent>,
-    val others: List<CalendarItem>,
-    val profile: DayProfile,
-    val availability: Availability,
-    val situation: DaySituation,
-    /** Busy minutes of each of the next [Replanner.DAYS_AHEAD] days, for the replanning proposal. */
-    val upcomingBusy: Map<LocalDate, List<IntRange>>,
-    val routines: List<RoutinePlanCandidate>,
-    val routineVariants: Map<String, RoutineVariant>,
-    val blocked: List<IntRange> = emptyList(),
-    val rest: Rest? = null,
-    /** True once the user said from when to when to plan this day. */
-    val hoursChosen: Boolean = false,
-    val blockedNames: Map<IntRange, String> = emptyMap(),
-    /** Tasks the stored proposal of another day, today or later, already holds. */
-    val placedElsewhere: Set<String> = emptySet(),
-    /** Open tasks with a day, for the times the user fixed past a hard deadline. */
-    val scheduled: List<ScheduledTask> = emptyList(),
-    val trips: PlannerTrips = PlannerTrips(),
-)
 
 private data class SetupData(
     val profile: DayProfile,
@@ -185,7 +160,7 @@ internal class PlannerInputs(
     }
 
     private fun Flow<PlannerDayData>.withHours(day: LocalDate): Flow<PlannerDayData> =
-        combine(this, source.observeDayHours(day), source.observeRest()) { data, own, rest ->
+        combine(this, source.observeDayHours(day), source.observeRest(day)) { data, own, rest ->
             data.copy(
                 hoursChosen = own != null,
                 rest = rest,

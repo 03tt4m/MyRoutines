@@ -482,4 +482,6 @@
     <string name="default_calendar_keywords">calendario predeterminado eventos nuevos google</string>
     <string name="default_calendar_primary">El principal de la cuenta</string>
     <string name="scope_task_title">Cambias una tarea repetida</string>
+    <string name="week_day_keep">Descanso y bloqueos</string>
+    <string name="week_day_planner">Abrir en el Planificador</string>
 </resources>

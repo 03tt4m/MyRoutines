@@ -29,14 +29,24 @@ internal class WeekDataSource(
         val days = (0 until DAYS_IN_WEEK).map { start.plus(it, DateTimeUnit.DAY) }
         val profiles = combine(days.map { source.observeProfile(it) }) { it.toList() }
         val availability = combine(days.map { source.observeAvailabilityOn(it) }) { it.toList() }
-        return combine(
-            events.observeBetween(start, end),
-            feed.observe(start, end, zones.current()),
-            profiles,
-            availability,
-            reviews.observe(ReviewKind.WEEK, start),
-        ) { list, items, p, a, saved ->
-            WeekData(start, saved, list, items, p, a)
-        }
+        val kept =
+            combine(
+                days.map { day ->
+                    combine(source.observeBlockedHours(day), source.observeRest(day)) { blocked, rest ->
+                        blocked + rest?.ranges().orEmpty()
+                    }
+                },
+            ) { it.toList() }
+        val week =
+            combine(
+                events.observeBetween(start, end),
+                feed.observe(start, end, zones.current()),
+                profiles,
+                availability,
+                reviews.observe(ReviewKind.WEEK, start),
+            ) { list, items, p, a, saved ->
+                WeekData(start, saved, list, items, p, a)
+            }
+        return combine(week, kept) { data, ranges -> data.copy(kept = ranges) }
     }
 }

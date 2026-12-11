@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.observeAvailabilityOn
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayHours
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
@@ -56,8 +57,17 @@ class SqlDayProfilesAndReviewTest : SqlCalendarRepositoriesFixture() {
             )
 
             val rest = Rest(bed = LocalTime(23, 30), wake = LocalTime(7, 0))
-            source.setRest(rest)
-            assertEquals(rest, source.observeRest().first())
+            source.setRest(monday, rest, BlockedScope.EVERY_DAY)
+            assertEquals(rest, source.observeRest(tuesday).first())
+
+            // Rest of one day only, then of one weekday: the others keep the usual one.
+            val late = Rest(bed = LocalTime(1, 0), wake = LocalTime(9, 0))
+            source.setRest(tuesday, late, BlockedScope.THIS_DAY)
+            assertEquals(late, source.observeRest(tuesday).first())
+            assertEquals(rest, source.observeRest(monday).first())
+            source.setRest(monday, late, BlockedScope.THIS_WEEKDAY)
+            assertEquals(late, source.observeRest(monday.plus(7, DateTimeUnit.DAY)).first())
+            assertEquals(rest, source.observeRest(monday.plus(2, DateTimeUnit.DAY)).first())
         }
 
     @Test

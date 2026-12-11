@@ -54,4 +54,6 @@ internal data class WeekData(
     val items: List<CalendarItem>,
     val profiles: List<DayProfile>,
     val availability: List<Availability>,
+    /** Rest and kept-free times of each day. */
+    val kept: List<List<IntRange>> = emptyList(),
 )

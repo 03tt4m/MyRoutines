@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlin.time.Clock
@@ -155,14 +156,12 @@ class PlannerViewModel(
 
     fun resizeItem(item: CalendarItem, minutes: Int) = resizer.resize(item, minutes)
 
-    fun shiftDay(days: Int) {
-        day.value = day.value.plus(days, DateTimeUnit.DAY)
-        excluded.value = emptySet()
-        replanDismissed.value = false
-    }
+    fun shiftDay(days: Int) = showDay(day.value.plus(days, DateTimeUnit.DAY))
 
-    fun goToday() {
-        day.value = clock.today(zones.current())
+    fun goToday() = showDay(clock.today(zones.current()))
+
+    fun showDay(shown: LocalDate) {
+        day.value = shown
         excluded.value = emptySet()
         replanDismissed.value = false
     }
