@@ -36,6 +36,28 @@ internal class SeriesUpkeep(
             }
     }
 
+    /**
+     * Occurrences made with an hour but only a deadline day (before series with an hour were planned on each
+     * day) become planned on that day, so they leave Tasks for Calendar.
+     */
+    fun plantTimedDays(recurrenceId: String) {
+        val now = store.now()
+        store
+            .openOccurrences(recurrenceId)
+            .filter { it.planned_minute != null && it.planned_date == null && it.original_due_date == null }
+            .filter { it.occurrence_date != null && it.due_date == it.occurrence_date }
+            .forEach {
+                tasks.setDays(
+                    dueDate = null,
+                    plannedDate = it.occurrence_date,
+                    occurrenceDate = it.occurrence_date,
+                    updatedAt = now,
+                    id = it.id,
+                )
+                store.record(it.id)
+            }
+    }
+
     /** Closed occurrences older than the series keeps are removed; open ones always stay. */
     fun purge(row: Task_recurrence) {
         val keep = row.keep_days ?: return

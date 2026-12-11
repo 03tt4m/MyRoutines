@@ -122,6 +122,12 @@ class SqlRecurrenceRepository(
             }
         }
 
+    override suspend fun isNewSeries(taskId: String): Boolean =
+        withContext(dispatchers.io) { recurrences.isNewSeries(taskId) }
+
+    override suspend fun restartIfNew(taskId: String): Outcome<Boolean> =
+        database.write(dispatchers) { recurrences.restartIfNew(taskId, clock.today(zones.current())) }
+
     override suspend fun capture(taskId: String): String? =
         withContext(dispatchers.io) { recurrences.capture(taskId) }
 

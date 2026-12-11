@@ -26,7 +26,8 @@ internal class OccurrenceFactory(
         val template = base?.onto(latest) ?: latest
         val id = ids.newId()
         val now = store.now()
-        val usesPlanned = template.keepsPlannedDay()
+        // A series with an hour is planned on each day: that is what puts it on Calendar and not on Tasks.
+        val usesPlanned = template.keepsPlannedDay() || template.planned_minute != null
         tasks.insertOccurrence(
             id = id,
             parent_id = null,

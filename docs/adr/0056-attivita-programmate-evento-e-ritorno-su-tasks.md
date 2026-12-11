@@ -18,3 +18,8 @@ Un'attività di qualunque durata, rapide e brevi incluse, sta su Google Tasks fi
 - Un'attività aperta, scaduta e non programmata per un giorno successivo compare su Tasks con la scadenza impostata (`TaskPlacement.snapshot`), così Google la segna scaduta da quel giorno.
 - Dal Calendario, la scheda rapida di un'attività ha «Togli dal calendario»: giorno e ora si tolgono e l'attività torna tra le non programmate (con Annulla).
 - Non cambiano: cancellare l'evento su Google toglie giorno e ora; ripetizioni solo giorno = una task per giorno, giorno e ora = evento ricorrente; eliminare dalle attività = Cestino; Google Tasks non porta l'ora, quindi un'importazione ha al massimo il giorno.
+
+## Aggiunte (2026-12-11, serie con giorno e ora)
+
+- Una serie con un'ora pianifica ogni occorrenza sul suo giorno (giorno e ora), non solo come scadenza: così sta su Calendar e non su Tasks (regola 6). La manutenzione giornaliera sistema le occorrenze già create con la sola scadenza.
+- Alla creazione di una serie, se si sceglie il giorno nello stesso salvataggio la serie riparte da quel giorno e non si chiede «solo questa / successive / tutte»: la domanda esiste solo per modificare una serie con storia. «Nuova» = serie creata da meno di due ore, solo la prima occorrenza, nessuna chiusa.
