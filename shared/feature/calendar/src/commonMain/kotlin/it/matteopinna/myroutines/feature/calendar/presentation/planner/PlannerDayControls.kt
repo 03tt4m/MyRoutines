@@ -49,6 +49,7 @@ internal fun PlannerBar(
     actions: PlannerActions,
     /** The morning proposal is waiting: the same button, plus the way to put it aside. */
     proposing: Boolean,
+    wide: Boolean,
     onEditHours: () -> Unit,
 ) {
     FlowRow(
@@ -61,46 +62,75 @@ internal fun PlannerBar(
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         DaySwitch(current, viewModel)
+        if (wide) {
+            HoursButton(current, onEditHours)
+            FreeTime(current)
+            Row(Modifier.weight(1f), Arrangement.End, Alignment.CenterVertically) {
+                ApplyButtons(current, viewModel, proposing)
+                DayTools(viewModel, actions)
+            }
+        } else {
+            // A phone: the hours and the main button share a line, the free time reads under them.
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                HoursButton(current, onEditHours)
+                Row(verticalAlignment = Alignment.CenterVertically) { ApplyButtons(current, viewModel, proposing) }
+            }
+            FreeTime(current)
+        }
+    }
+}
+
+@Composable
+private fun HoursButton(current: PlannerUiState, onEditHours: () -> Unit) {
+    if (!current.canPlan) return
+    TextButton(onClick = onEditHours) {
+        val hours = current.availability
+        Text(stringResource(Res.string.planner_hours_range, timeText(hours.start), timeText(hours.end)))
+    }
+}
+
+@Composable
+private fun FreeTime(current: PlannerUiState) {
+    Text(
         if (current.canPlan) {
-            TextButton(onClick = onEditHours) {
-                val hours = current.availability
-                Text(stringResource(Res.string.planner_hours_range, timeText(hours.start), timeText(hours.end)))
-            }
+            stringResource(
+                Res.string.planner_free,
+                durationText(current.plan.freeMinutes),
+                durationText(current.plan.plannedMinutes),
+            )
+        } else {
+            stringResource(Res.string.planner_past)
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(horizontal = AppTheme.spacing.item, vertical = AppTheme.spacing.tight),
+    )
+}
+
+@Composable
+private fun ApplyButtons(current: PlannerUiState, viewModel: PlannerViewModel, proposing: Boolean) {
+    if (proposing) {
+        TextButton(onClick = viewModel::dismissMorningProposal) {
+            Text(stringResource(Res.string.planner_replan_later))
         }
-        Text(
-            if (current.canPlan) {
-                stringResource(
-                    Res.string.planner_free,
-                    durationText(current.plan.freeMinutes),
-                    durationText(current.plan.plannedMinutes),
-                )
-            } else {
-                stringResource(Res.string.planner_past)
-            },
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Row(Modifier.weight(1f), Arrangement.End, Alignment.CenterVertically) {
-            if (proposing) {
-                TextButton(onClick = viewModel::dismissMorningProposal) {
-                    Text(stringResource(Res.string.planner_replan_later))
-                }
-            }
-            if (current.canPlan) {
-                Button(
-                    onClick = if (proposing) viewModel::applyMorningProposal else viewModel::apply,
-                    enabled = proposing || !current.saved,
-                ) {
-                    val saved = current.saved && !proposing
-                    Text(stringResource(if (saved) Res.string.planner_applied else Res.string.planner_apply))
-                }
-            }
-            IconButton(onClick = viewModel::refresh) {
-                Icon(Icons.Rounded.Refresh, contentDescription = stringResource(Res.string.planner_refresh))
-            }
-            IconButton(onClick = actions.openDaySettings) {
-                Icon(Icons.Rounded.Settings, contentDescription = stringResource(Res.string.planner_day_settings))
-            }
-        }
+    }
+    if (!current.canPlan) return
+    Button(
+        onClick = if (proposing) viewModel::applyMorningProposal else viewModel::apply,
+        enabled = proposing || !current.saved,
+    ) {
+        val saved = current.saved && !proposing
+        Text(stringResource(if (saved) Res.string.planner_applied else Res.string.planner_apply))
+    }
+}
+
+/** Refresh and the settings of the day. */
+@Composable
+internal fun DayTools(viewModel: PlannerViewModel, actions: PlannerActions) {
+    IconButton(onClick = viewModel::refresh) {
+        Icon(Icons.Rounded.Refresh, contentDescription = stringResource(Res.string.planner_refresh))
+    }
+    IconButton(onClick = actions.openDaySettings) {
+        Icon(Icons.Rounded.Settings, contentDescription = stringResource(Res.string.planner_day_settings))
     }
 }
 

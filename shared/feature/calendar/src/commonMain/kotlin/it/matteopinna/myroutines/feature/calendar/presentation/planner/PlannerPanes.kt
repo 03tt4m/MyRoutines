@@ -3,6 +3,8 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +35,7 @@ private val SIDE_PANE_WIDTH = 420.dp
 private const val MINUTES_PER_HOUR = 60
 
 /** The timeline and the ranked tasks: side by side when wide, otherwise one at a time behind two chips. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ColumnScope.PlannerPanes(
     current: PlannerUiState,
@@ -43,13 +46,22 @@ internal fun ColumnScope.PlannerPanes(
     beside: (@Composable (Modifier) -> Unit)?,
 ) {
     var showPriorities by rememberSaveable { mutableStateOf(false) }
-    if (!wide) PaneChips(showPriorities) { showPriorities = it }
     val drop = remember { GridDrop() }
     // The grid is the default where it fits: tasks are dragged onto it.
     var gridView by rememberSaveable { mutableStateOf(wide) }
+    if (!wide) {
+        FlowRow(
+            Modifier.fillMaxWidth().padding(top = AppTheme.spacing.item),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+        ) {
+            PaneChips(showPriorities) { showPriorities = it }
+            if (!showPriorities) ViewChips(gridView) { gridView = it }
+        }
+    }
     val timeline: @Composable (Modifier) -> Unit = { paneModifier ->
         Column(paneModifier) {
-            ViewChips(gridView) { gridView = it }
+            if (wide) ViewChips(gridView) { gridView = it }
             if (!gridView) {
                 PlannerTimelineList(current, viewModel, actions, Modifier.fillMaxWidth().weight(1f))
                 return@Column

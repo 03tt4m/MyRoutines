@@ -1,9 +1,12 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -14,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -63,18 +67,26 @@ internal fun RankedRow(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = onOpen)
-            .padding(vertical = 8.dp, horizontal = 4.dp),
+            .padding(vertical = AppTheme.spacing.item, horizontal = AppTheme.spacing.cardPadding),
     ) {
-        Text(
-            scored.candidate.title,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (block != null) FontWeight.Medium else FontWeight.Normal,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                scored.candidate.title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (block != null) FontWeight.Medium else FontWeight.Normal,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            // Small and tight, so the title keeps the width of the card.
+            TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                Text(stringResource(level.label()), color = level.color(), style = MaterialTheme.typography.labelSmall)
+            }
+        }
         val place =
             if (block != null) {
                 stringResource(Res.string.planner_in_plan, timeText(block.startMinute.toTime()))
@@ -95,9 +107,6 @@ internal fun RankedRow(
             )
         }
         FlowRow {
-            TextButton(onClick = { expanded = !expanded }) {
-                Text(stringResource(level.label()), color = level.color())
-            }
             if (!scored.candidate.forGoal) {
                 if (block != null) {
                     TextButton(onClick = onConfirm) { Text(stringResource(Res.string.planner_confirm)) }

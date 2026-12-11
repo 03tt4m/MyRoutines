@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.TextButton
+import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
+import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
+import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.WaitingTask
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_blocked_by
@@ -25,8 +29,11 @@ import it.matteopinna.myroutines.feature.calendar.resources.planner_empty
 import it.matteopinna.myroutines.feature.calendar.resources.planner_excluded_title
 import it.matteopinna.myroutines.feature.calendar.resources.planner_include
 import it.matteopinna.myroutines.feature.calendar.resources.planner_move_here
+import it.matteopinna.myroutines.feature.calendar.resources.planner_priorities_day
+import it.matteopinna.myroutines.feature.calendar.resources.planner_priorities_today
 import it.matteopinna.myroutines.feature.calendar.resources.planner_to_reschedule
 import it.matteopinna.myroutines.feature.calendar.resources.planner_waiting
+import it.matteopinna.myroutines.feature.calendar.resources.week_tab_unplanned
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -38,7 +45,11 @@ internal fun PriorityList(
     actions: PlannerActions,
     modifier: Modifier,
 ) {
-    LazyColumn(modifier, contentPadding = PaddingValues(bottom = 96.dp)) {
+    LazyColumn(
+        modifier,
+        contentPadding = PaddingValues(bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
         if (toReschedule.isNotEmpty()) {
             item(key = "late-header") { SectionHeader(stringResource(Res.string.planner_to_reschedule)) }
             items(toReschedule, key = { "late-${it.id}" }) { task ->
@@ -58,19 +69,7 @@ internal fun PriorityList(
                 )
             }
         }
-        items(state.ranked, key = { it.first.candidate.id }) { (scored, block) ->
-            val id = scored.candidate.id
-            RankedRow(
-                scored = scored,
-                block = block,
-                late = state.late.any { it.id == id },
-                // A goal block has no task behind it: nothing to open or to fix at a time.
-                onOpen = { if (!scored.candidate.forGoal) actions.openTask(id) },
-                onConfirm = { if (block != null) viewModel.schedule.placeAt(id, block.startMinute) },
-                onChooseTime = { actions.chooseTime(id) },
-                onExclude = { viewModel.toggleExcluded(id) },
-            )
-        }
+        rankedSection(state, viewModel, actions)
         earlySection(state, viewModel, actions)
         waitingSection(waiting, actions)
         if (state.excluded.isNotEmpty()) {
@@ -83,6 +82,45 @@ internal fun PriorityList(
                 }
             }
         }
+    }
+}
+
+/** The tasks of the plan first, with the time they take; then those still to place. */
+private fun LazyListScope.rankedSection(state: PlannerUiState, viewModel: PlannerViewModel, actions: PlannerActions) {
+    val (inPlan, left) = state.ranked.partition { it.second != null }
+    if (inPlan.isNotEmpty()) {
+        item(key = "plan-header") {
+            val today = state.day == state.today
+            val title = if (today) Res.string.planner_priorities_today else Res.string.planner_priorities_day
+            val minutes = inPlan.sumOf { (_, block) -> block?.let { it.endMinute - it.startMinute } ?: 0 }
+            SectionHeader("${stringResource(title)} · ${durationText(minutes)}")
+        }
+        rankedItems(inPlan, state, viewModel, actions)
+    }
+    if (left.isNotEmpty()) {
+        item(key = "left-header") { SectionHeader(stringResource(Res.string.week_tab_unplanned)) }
+        rankedItems(left, state, viewModel, actions)
+    }
+}
+
+private fun LazyListScope.rankedItems(
+    ranked: List<Pair<Scored, ProposedBlock?>>,
+    state: PlannerUiState,
+    viewModel: PlannerViewModel,
+    actions: PlannerActions,
+) {
+    items(ranked, key = { it.first.candidate.id }) { (scored, block) ->
+        val id = scored.candidate.id
+        RankedRow(
+            scored = scored,
+            block = block,
+            late = state.late.any { it.id == id },
+            // A goal block has no task behind it: nothing to open or to fix at a time.
+            onOpen = { if (!scored.candidate.forGoal) actions.openTask(id) },
+            onConfirm = { if (block != null) viewModel.schedule.placeAt(id, block.startMinute) },
+            onChooseTime = { actions.chooseTime(id) },
+            onExclude = { viewModel.toggleExcluded(id) },
+        )
     }
 }
 

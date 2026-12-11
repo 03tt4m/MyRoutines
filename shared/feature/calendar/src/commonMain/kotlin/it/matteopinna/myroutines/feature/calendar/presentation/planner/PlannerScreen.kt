@@ -72,11 +72,11 @@ fun PlannerScreen(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= TWO_PANES_FROM
         Column(Modifier.fillMaxSize().padding(horizontal = AppTheme.spacing.pageHorizontal)) {
-            // On a phone the title would take the room of the day.
-            if (wide) PageHeader(title = title)
+            // On a phone the tools of the day sit beside the title, to leave the bar to the day itself.
+            PageHeader(title = title) { if (!wide && state != null) DayTools(viewModel, actions) }
             val current = state ?: return@Column
             val proposeNow by viewModel.shouldProposeMorningPlan.collectAsStateWithLifecycle()
-            PlannerBar(current, viewModel, actions, proposeNow) { editingHours = true }
+            PlannerBar(current, viewModel, actions, proposeNow, wide) { editingHours = true }
             HoursQuestion(current, viewModel.settings::setHours)
             val travel = rememberTravelProposals(current)
             var trip by remember { mutableStateOf<TravelLeg?>(null) }
