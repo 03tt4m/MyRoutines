@@ -1,1 +1,0 @@
-- I luoghi scritti sugli eventi di Google Calendar diventano luoghi dell'app, con il loro indirizzo, e contano per i tragitti. Quelli che la ricerca non trova con certezza sono elencati in Luoghi, per scrivere l'indirizzo a mano o ignorarli.

@@ -1,1 +1,0 @@
-- Le impostazioni passano da un dispositivo all'altro: aspetto, Planner, Calendario, promemoria e attività. Restano su ognuno lingua, blocco, Windows, suoni del timer e notifiche attive.

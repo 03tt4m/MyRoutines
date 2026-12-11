@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-11 18:58 (Europe/Rome), Claude:** su richiesta di Matteo, preparata la pre-release 0.13.0-alpha.1: versione e CHANGELOG (frammenti uniti), stato.
 - **2026-12-11 18:50 (Europe/Rome), Claude:** richieste di Matteo: spunta "✓ " sulle singole volte delle serie su Google (`SeriesDate.done`), Annulla per il salvataggio delle serie dalle pagine di evento, evento Google e attività, Vicino a con distanze su richiesta solo per i luoghi delle attività da pianificare (ADR 0055). Nessuna pre-release: la chiede Matteo. Prove su dispositivo da fare (QA §124).
 - **2026-12-11 19:30 (Europe/Rome), Claude:** richiesta di Matteo: attività completate con titolo barrato e spunta nell'app e "✓ " davanti al titolo della copia su Google Calendar (ADR 0054). Test della copia (completata, ripetuta, riaperta); prove su dispositivo da fare (QA §123).
 - **2026-12-11 18:00 (Europe/Rome), Claude:** richiesta di Matteo: casella per completare nel Planner (priorità e piano) e sugli elementi attività del Calendario, maniglia per riordinare le priorità (ADR 0054: contratto `TaskCheck`, ordine per giorno nelle impostazioni condivise). Controlli automatici, build Android e Windows e schermate generate sul PC; prove su dispositivo da fare (QA §122).

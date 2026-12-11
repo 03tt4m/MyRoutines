@@ -1,2 +1,0 @@
-- Nel Planner e nel Calendario le attività hanno una casella per segnarle come fatte, con Annulla.
-- Nel Planner le priorità del giorno si riordinano trascinando la maniglia; il piano segue il tuo ordine.

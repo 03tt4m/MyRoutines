@@ -1,1 +1,0 @@
-- Le attività completate hanno la spunta davanti al titolo, oltre al barrato; su Google Calendar la copia dell'attività completata ha "✓ " davanti al titolo.

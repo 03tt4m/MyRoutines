@@ -1,1 +1,0 @@
-- Le attività rapide senza luogo si possono mettere sopra un evento, senza avvisi di sovrapposizione.

@@ -6,6 +6,27 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.13.0-alpha.1] - 2026-12-11
+
+### Aggiunto
+- Le singole volte completate di una serie su Google Calendar hanno "✓ " davanti al titolo.
+- Salvare la modifica di una serie (Solo questa, Questa e le successive, Tutte) dalla pagina dell'evento o dell'attività mostra Annulla.
+- Nel Planner, Vicino a ricalcola le distanze mancanti, solo per le attività ancora da pianificare quel giorno, e ricorda i tempi.
+- Nel Planner e nel Calendario le attività hanno una casella per segnarle come fatte, con Annulla.
+- Nel Planner le priorità del giorno si riordinano trascinando la maniglia; il piano segue il tuo ordine.
+- Le impostazioni passano da un dispositivo all'altro: aspetto, Planner, Calendario, promemoria e attività. Restano su ognuno lingua, blocco, Windows, suoni del timer e notifiche attive.
+- I luoghi scritti sugli eventi di Google Calendar diventano luoghi dell'app, con il loro indirizzo, e contano per i tragitti. Quelli che la ricerca non trova con certezza sono elencati in Luoghi, per scrivere l'indirizzo a mano o ignorarli.
+- Le attività che si ripetono compaiono in Calendario e Planner anche nelle volte future; ognuna si può aprire, spostare e cambiare da sola.
+- Cambiando giorno o eliminando dalla pagina un’attività ripetuta scegli solo questa, questa e le successive o tutte.
+- In Google Calendar le attività ripetute con giorno e ora sono un evento ricorrente: si vedono anche nelle volte future e seguono Solo questa, Questa e le successive e Tutte. Aggiorna tutti i dispositivi insieme.
+
+### Modificato
+- Le attività completate hanno la spunta davanti al titolo, oltre al barrato; su Google Calendar la copia dell'attività completata ha "✓ " davanti al titolo.
+- Le attività rapide senza luogo si possono mettere sopra un evento, senza avvisi di sovrapposizione.
+
+### Corretto
+- Sul telefono il Planner è più ordinato e nessun selettore è tagliato o sembra disattivato; in Calendario è tornato visibile il pulsante Filtri.
+
 ## [0.12.0-alpha.5] - 2026-12-11
 
 ### Corretto
