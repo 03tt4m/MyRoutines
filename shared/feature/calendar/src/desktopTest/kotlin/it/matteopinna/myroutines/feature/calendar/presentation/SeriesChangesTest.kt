@@ -8,7 +8,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -29,5 +31,24 @@ class SeriesChangesTest : SqlCalendarRepositoriesFixture() {
             question.onScope(EditScope.ALL)
             assertEquals(LocalTime(10, 0), events.observe(id).first()!!.startTime)
             assertEquals(null, changes.question.value)
+        }
+
+    @Test
+    fun undoPutsTheSeriesBackAsItWas() =
+        runTest {
+            val id = save(weekly)
+            val queue = MessageQueue()
+            val changes = SeriesChanges(events, google, null, null, queue, CoroutineScope(Dispatchers.Unconfined))
+            val master = events.observe(id).first()!!
+            val later = monday.plus(7, DateTimeUnit.DAY)
+            val end = monday.plus(21, DateTimeUnit.DAY)
+
+            EditScope.entries.forEach { reach ->
+                changes.event(master, later) { it.movedBy(0, 60) }
+                checkNotNull(changes.question.value).onScope(reach)
+                checkNotNull(queue.messages.first().undo).invoke()
+
+                assertEquals(listOf(master), events.observeBetween(monday, end).first(), "after $reach")
+            }
         }
 }

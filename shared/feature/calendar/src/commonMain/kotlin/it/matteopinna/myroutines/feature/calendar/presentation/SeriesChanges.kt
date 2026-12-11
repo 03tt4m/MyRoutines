@@ -37,6 +37,12 @@ internal class ScopeQuestion(
     val onScope: (EditScope) -> Unit,
 )
 
+/** The result of a write and, when it can be taken back, how. */
+private class Written(
+    val outcome: Outcome<*>,
+    val undo: (suspend () -> Outcome<*>)? = null,
+)
+
 /**
  * Writes a change to something that repeats, after asking which occurrences take it: from the quick card, a
  * drag or a resize. Closing the question leaves everything as it was.
@@ -63,7 +69,8 @@ internal class SeriesChanges(
         if (edited == original) return
         ask(task = false, EditScope.entries) { reach ->
             val wanted = if (reach == EditScope.THIS) edited else edited.asSeriesEdit(original)
-            events.saveOccurrence(master.id, day, wanted, reach)
+            val saved = events.saveOccurrence(master.id, day, wanted, reach)
+            Written(saved) { takeBack(master, (saved as? Outcome.Success)?.value) }
         }
     }
 
@@ -71,7 +78,27 @@ internal class SeriesChanges(
     fun google(id: String, before: GoogleEvent, edited: CalendarEvent) {
         if (edited == before.event) return
         val scopes = seriesEditScopes(before.event, edited, ruleKnown = before.seriesRecurrence != null)
-        ask(task = false, scopes) { reach -> google.saveChange(id, edited, before.event, reach, calendarId = null) }
+        ask(task = false, scopes) { reach ->
+            val saved = google.saveChange(id, edited, before.event, reach, calendarId = null)
+            // Splitting a series on Google cannot be taken back.
+            val undo: (suspend () -> Outcome<*>)? =
+                if (reach == EditScope.FOLLOWING) {
+                    null
+                } else {
+                    { google.saveChange(id, before.event, edited, reach, calendarId = null) }
+                }
+            Written(saved, undo)
+        }
+    }
+
+    /** The series as [master] was, without what the change added beside it. */
+    private suspend fun takeBack(master: CalendarEvent, added: String?): Outcome<*> {
+        val restored = events.save(master)
+        return if (restored is Outcome.Success && added != null && added != master.id) {
+            events.delete(added)
+        } else {
+            restored
+        }
     }
 
     /**
@@ -85,30 +112,40 @@ internal class SeriesChanges(
         if (before.copy(day = shape.day) == shape || series.snapshot(id) == null) return false
         ask(task = true, EditScope.entries) { reach ->
             val snapshot = series.snapshot(id)
+            val was = tasks.load(id) ?: before
+            val captured = series.capture(id)
             val saved = tasks.save(id, shape)
-            if (saved is Outcome.Success && snapshot != null) {
-                series.applyEdit(id, snapshot, reach.toReach())
-            } else {
-                saved
+            val outcome =
+                if (saved is Outcome.Success && snapshot != null) {
+                    series.applyEdit(id, snapshot, reach.toReach())
+                } else {
+                    saved
+                }
+            Written(outcome) {
+                val back = tasks.save(id, was)
+                if (back is Outcome.Success && captured != null) series.restore(captured) else back
             }
         }
         return true
     }
 
-    private fun ask(task: Boolean, scopes: List<EditScope>, write: suspend (EditScope) -> Outcome<*>) {
+    private fun ask(task: Boolean, scopes: List<EditScope>, write: suspend (EditScope) -> Written) {
         pending.value =
             ScopeQuestion(task, scopes) { reach ->
                 dismiss()
                 scope.launch {
-                    val outcome = write(reach)
-                    if (outcome is Outcome.Success) {
-                        queue.send(UserMessage(Res.string.quick_saved))
+                    val written = write(reach)
+                    if (written.outcome is Outcome.Success) {
+                        queue.send(UserMessage(Res.string.quick_saved, undo = written.undo?.let(::later)))
                     } else {
-                        queue.reportFailure(outcome)
+                        queue.reportFailure(written.outcome)
                     }
                 }
             }
     }
+
+    private fun later(undo: suspend () -> Outcome<*>): () -> Unit =
+        { scope.launch { queue.reportFailure(undo()) } }
 
     private fun EditScope.toReach(): SeriesReach =
         when (this) {

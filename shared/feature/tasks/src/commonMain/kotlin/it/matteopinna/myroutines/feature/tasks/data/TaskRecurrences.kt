@@ -37,6 +37,10 @@ class TaskRecurrences(
 
     fun applyEdit(taskId: String, before: String, reach: SeriesReach) = edits.apply(taskId, before, reach)
 
+    fun capture(taskId: String): String? = edits.capture(taskId)
+
+    fun restore(captured: String) = edits.restore(captured)
+
     /** Makes [task] the first occurrence of a new series, or changes the rule of its series. */
     fun setRule(task: TaskRow, rule: RecurrenceRule, today: LocalDate): List<CreatedOccurrence> =
         ensure(rules.write(task, rule, today), today)

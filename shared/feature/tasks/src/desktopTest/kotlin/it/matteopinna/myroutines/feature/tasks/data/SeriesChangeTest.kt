@@ -82,4 +82,19 @@ class SeriesChangeTest : RecurrenceAndDependencyFixture() {
 
             assertEquals(setOf("Lavapavimenti"), open().map { it.title }.toSet())
         }
+
+    @Test
+    fun aChangeForAllCanBeTakenBack() =
+        runTest {
+            val first = create("Aspirapolvere", due = november(24))
+            series.setRule(first, weekly(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY))
+            val before = series.snapshot(first)!!
+            val captured = series.capture(first)!!
+            tasks.updateDetails(first, TaskDetails(title = "Lavapavimenti", dueDate = november(24)))
+            series.applyEdit(first, before, SeriesReach.ALL)
+
+            series.restore(captured)
+
+            assertEquals(setOf("Aspirapolvere"), open().map { it.title }.toSet())
+        }
 }
