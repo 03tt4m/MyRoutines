@@ -33,6 +33,8 @@ data class SeriesDate(
     val removed: Boolean,
     /** False for a date the rule does not produce any more. */
     val onRule: Boolean,
+    /** The occurrence was completed: its event on Calendar shows a tick before the title. */
+    val done: Boolean = false,
 )
 
 data class CalendarSeries(

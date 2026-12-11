@@ -869,5 +869,6 @@
     <string name="places_google_hint">These locations written on events were not found: add the address, or ignore those that are not places.</string>
     <string name="places_google_add">Add</string>
     <string name="places_google_ignore">Ignore</string>
+    <string name="series_saved">Change saved</string>
 </resources>
 

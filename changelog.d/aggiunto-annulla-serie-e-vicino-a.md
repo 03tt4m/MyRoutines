@@ -1,0 +1,3 @@
+- Le singole volte completate di una serie su Google Calendar hanno "✓ " davanti al titolo.
+- Salvare la modifica di una serie (Solo questa, Questa e le successive, Tutte) dalla pagina dell'evento o dell'attività mostra Annulla.
+- Nel Planner, Vicino a ricalcola le distanze mancanti, solo per le attività ancora da pianificare quel giorno, e ricorda i tempi.

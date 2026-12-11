@@ -1225,3 +1225,9 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Completare un'attività con ora nel Calendario: titolo barrato con "✓" davanti, anche nelle celle strette.
 - [ ] Dopo la sincronizzazione, su Google Calendar la copia ha "✓ " davanti al titolo; riaprendo l'attività sparisce.
 - [ ] Il titolo dell'attività nell'app non contiene mai "✓" salvato (aprire la scheda e controllare).
+
+## 124. Serie su Google, Annulla sulle serie, Vicino a (2026-12-11)
+
+- [ ] Completare una volta di un'attività che si ripete con ora: su Google quella volta ha "✓ " davanti, le altre no; riaprendola sparisce.
+- [ ] Salvare dalla pagina di un evento ricorrente (Solo questa, Tutte): compare Annulla e riporta la serie com'era; lo stesso per un evento Google e per un'attività che si ripete.
+- [ ] Planner con un impegno in un luogo e attività ancora da pianificare in altri: Vicino a mostra i suggerimenti anche senza tempi salvati prima, e la seconda volta senza nuove richieste a Maps.

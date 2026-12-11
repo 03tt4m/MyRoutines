@@ -88,11 +88,11 @@ internal class SeriesLooks(
     private val colors: GoogleColorLabels,
 ) {
     /** Null when nothing of it belongs on Calendar; [SeriesLook.calendar] is blank while its copy is off. */
-    suspend fun of(taskId: String, content: SeriesContent): SeriesLook? {
+    suspend fun of(taskId: String, content: SeriesContent, done: Boolean = false): SeriesLook? {
         val short = isShort(content)
         val length =
             content.durationMinutes?.takeIf { it > 0 } ?: if (content.quick) QUICK_MINUTES else SHORT_UP_TO_MINUTES
-        val source = source(taskId, content, short)
+        val source = source(taskId, content.markedIf(done), short)
         if (!choices.rules.shouldCopy(source)) return null
         val calendar = calendarOf(taskId, source.categoryIds, short)
         val color =
@@ -106,6 +106,8 @@ internal class SeriesLooks(
                 .toString(radix = 16)
         return SeriesLook(calendar, signature, content.minute, length, source, color)
     }
+
+    private fun SeriesContent.markedIf(done: Boolean) = if (done) copy(title = DONE_PREFIX + title) else this
 
     /** True when [content] is short and the events of the short tasks are off. */
     fun isOff(content: SeriesContent): Boolean = isShort(content) && choices.events.calendar.isBlank()

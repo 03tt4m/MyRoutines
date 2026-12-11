@@ -869,4 +869,5 @@
     <string name="places_google_hint">Estos lugares escritos en los eventos no se han encontrado: añade la dirección o ignora los que no son lugares.</string>
     <string name="places_google_add">Añadir</string>
     <string name="places_google_ignore">Ignorar</string>
+    <string name="series_saved">Cambio guardado</string>
 </resources>

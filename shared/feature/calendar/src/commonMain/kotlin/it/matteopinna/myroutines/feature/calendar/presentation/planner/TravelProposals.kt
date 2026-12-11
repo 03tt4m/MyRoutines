@@ -128,7 +128,8 @@ internal fun rememberTravelProposals(current: PlannerUiState): TravelProposals {
     var modes by remember { mutableStateOf(emptyMap<Pair<String, String>, TravelMode?>()) }
     var nearby by remember { mutableStateOf(emptyList<Pair<String, List<NearbyTask>>>()) }
     var again by remember { mutableStateOf(0) }
-    val ranked = current.ranked.map { it.first.candidate }
+    // Only what is still to place that day is looked at: its places are the ones worth a route.
+    val ranked = current.ranked.filter { it.second == null }.map { it.first.candidate }
     LaunchedEffect(start?.id, stops, arrivals, places, again, ranked, current.revision, written) {
         val pairs = (listOfNotNull(start?.id) + stops.sortedBy { it.startMinute }.map { it.placeId }).zipWithNext()
         val byId = places.associateBy { it.id }

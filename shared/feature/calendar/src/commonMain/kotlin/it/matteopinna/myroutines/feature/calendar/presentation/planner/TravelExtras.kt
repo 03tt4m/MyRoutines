@@ -24,6 +24,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val MAX_PLACES = 8
 
+/** Routes asked to the service in one pass at most; what is already kept costs nothing (the quota is small). */
+private const val MAX_LOOKUPS = 12
+
 /** How each known trip between two places is made. */
 internal suspend fun modesOf(book: TravelBook, byId: Map<String, Place>, routes: Set<Pair<String, String>>) =
     routes.associateWith { (from, to) ->
@@ -32,22 +35,36 @@ internal suspend fun modesOf(book: TravelBook, byId: Map<String, Place>, routes:
         if (a != null && b != null) book.modeOf(a, b) else null
     }
 
-/** For each place the day goes to, the tasks worth doing near it, among the trips whose time is already known. */
+/**
+ * For each place the day goes to, the tasks worth doing near it. [candidates] are only the tasks still to place
+ * that day. A route already kept is used as it is; a missing one is asked to the service, up to [lookups] a pass.
+ */
 internal suspend fun nearbyGroups(
     book: TravelBook,
     byId: Map<String, Place>,
     candidates: List<Candidate>,
     hereIds: List<String>,
     homeId: String?,
+    lookups: Int = MAX_LOOKUPS,
 ): List<Pair<String, List<NearbyTask>>> {
     val there = candidates.mapNotNull { it.placeId }.distinct().take(MAX_PLACES)
     val table = HashMap<Pair<String, String>, Int>()
+    var asks = lookups
     for (here in (hereIds + listOfNotNull(homeId)).distinct()) {
         for (place in there.filter { it != here && it in byId }) {
             val a = byId[here]
             val b = byId[place]
-            // Only a suggestion: it never spends the quota of the service.
-            val minutes = if (a != null && b != null) book.knownMinutes(a, b) else null
+            val minutes =
+                if (a == null || b == null) {
+                    null
+                } else {
+                    book.knownMinutes(a, b) ?: if (asks > 0 && a.address.isNotBlank() && b.address.isNotBlank()) {
+                        asks--
+                        book.minutes(a, b)
+                    } else {
+                        null
+                    }
+                }
             if (minutes != null) table[here to place] = minutes
         }
     }
