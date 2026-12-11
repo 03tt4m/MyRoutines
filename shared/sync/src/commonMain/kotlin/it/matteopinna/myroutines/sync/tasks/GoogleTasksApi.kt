@@ -8,7 +8,9 @@ import it.matteopinna.myroutines.sync.remote.CloudException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 
 private const val BASE = "https://tasks.googleapis.com/tasks/v1"
 private const val PAGE = 100
@@ -24,6 +26,13 @@ internal class GoogleTasksApi(
         pages("$BASE/users/@me/lists?maxResults=$PAGE").mapNotNull { json ->
             json.text("id")?.let { RemoteTaskList(it, json.text("title").orEmpty()) }
         }
+
+    /** Creates a list called [title]. */
+    suspend fun insertList(title: String): RemoteTaskList {
+        val body = buildJsonObject { put("title", title) }.toString()
+        val answer = calls.call(HttpMethod.Post, "$BASE/users/@me/lists", body).jsonObject
+        return RemoteTaskList(answer.text("id") ?: error("Google Tasks answered without an id"), title)
+    }
 
     /** The id of the account's own list ("My tasks"); null when Google does not say. */
     suspend fun defaultListId(): String? =

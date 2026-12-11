@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.cancel
 import it.matteopinna.myroutines.feature.calendar.resources.quick_more
+import it.matteopinna.myroutines.feature.calendar.resources.quick_unschedule
 import it.matteopinna.myroutines.feature.calendar.resources.save
 import org.jetbrains.compose.resources.stringResource
 
@@ -36,6 +37,9 @@ internal fun QuickDialog(card: QuickCardState, fields: @Composable () -> Unit) {
         dismissButton = {
             TextButton(onClick = card.onMore, enabled = card.draft.canOpenPage(card.creating)) {
                 Text(stringResource(Res.string.quick_more))
+            }
+            card.onUnschedule?.let {
+                TextButton(onClick = it) { Text(stringResource(Res.string.quick_unschedule)) }
             }
             TextButton(onClick = card.onClose) { Text(stringResource(Res.string.cancel)) }
         },

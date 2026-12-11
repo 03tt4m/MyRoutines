@@ -64,6 +64,7 @@ abstract class GoogleTasksFixture {
             imports,
             TasksUpload(database, api, store, placement),
             TasksListMove(database, api, store),
+            ProjectLists(database, api, store),
             clock,
         )
 

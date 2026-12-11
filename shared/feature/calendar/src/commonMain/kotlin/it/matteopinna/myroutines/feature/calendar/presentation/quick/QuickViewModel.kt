@@ -142,6 +142,11 @@ internal class QuickViewModel(
         )
     }
 
+    /** The task loses its day and time: it goes back among the tasks that are not scheduled. */
+    fun unschedule(id: String) {
+        viewModelScope.launch { loadTask(id)?.let { saveTask(id, it.copy(day = null, minute = null)) } }
+    }
+
     private fun QuickDraft.toShape(): TaskShape =
         TaskShape(title.trim(), day, minute.takeIf { day != null }, kind, minutes, place)
 }

@@ -37,6 +37,7 @@ internal class QuickCardState(
     val onSave: () -> Unit,
     val onMore: () -> Unit,
     val onClose: () -> Unit,
+    val onUnschedule: (() -> Unit)? = null,
 )
 
 /** A tap on a free slot proposes an hour; a dragged range keeps its length. */
@@ -162,6 +163,13 @@ internal class QuickCards(
                 if (shown.target is QuickTarget.New) moreOfNew(held) else shown.openFull()
             },
             onClose = ::close,
+            onUnschedule =
+                (shown.target as? QuickTarget.Task)?.let { task ->
+                    {
+                        viewModel.unschedule(task.id)
+                        close()
+                    }
+                },
         )
     }
 

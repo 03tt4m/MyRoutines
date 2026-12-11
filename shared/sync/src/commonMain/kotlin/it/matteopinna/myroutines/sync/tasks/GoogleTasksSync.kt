@@ -17,6 +17,7 @@ internal class GoogleTasksSync(
     private val imports: TasksImport,
     private val upload: TasksUpload,
     private val moves: TasksListMove,
+    private val projectLists: ProjectLists,
     private val clock: Clock,
 ) {
     private val queries get() = database.googleTasksQueries
@@ -26,6 +27,7 @@ internal class GoogleTasksSync(
         store.replaceLists(api.lists())
         if (!settings.isActive()) return TasksReport(0, 0, 0, active = false)
         store.enableNewLists()
+        projectLists.run()
         val enabled =
             store
                 .bindings()

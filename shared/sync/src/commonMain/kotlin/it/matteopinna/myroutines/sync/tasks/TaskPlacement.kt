@@ -26,4 +26,23 @@ internal class TaskPlacement(
                 .toString()
         return task.isClosed() || day >= today
     }
+
+    /**
+     * The fields for Google Tasks. An open task past its deadline and not planned for a later day shows on that
+     * deadline, so Google marks it overdue from the day it was due.
+     */
+    fun snapshot(task: Task): TaskSnapshot {
+        val fields = task.snapshot()
+        val due = task.due_date ?: return fields
+        val today = today()
+        val plannedAhead = task.planned_date?.let { it >= today } == true
+        return if (task.isClosed() || due >= today || plannedAhead) fields else fields.copy(due = due)
+    }
+
+    private fun today(): String =
+        clock
+            .now()
+            .toLocalDateTime(zones.current())
+            .date
+            .toString()
 }

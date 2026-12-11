@@ -75,4 +75,50 @@ class GoogleTasksProjectListTest : GoogleTasksFixture() {
 
             assertEquals("inbox", store.link("mine")!!.list_id)
         }
+
+    @Test
+    fun aProjectWithoutAListGetsOneWithItsNameAndKeepsIt() =
+        runTest {
+            ready()
+            project("p")
+            task("mine", title = "dall'app")
+            setProject("mine", "p")
+
+            pass()
+            pass()
+
+            val created =
+                google.lists.entries
+                    .single { it.value == "p" }
+                    .key
+            assertEquals(listOf("dall'app"), google.live(created).map { google.field(it, "title") })
+            assertEquals(1, google.calls.count { it == "POST users/@me/lists" })
+        }
+
+    @Test
+    fun aListThatAlreadyHasTheNameOfTheProjectIsTakenInsteadOfCreatingAnother() =
+        runTest {
+            ready()
+            project("Lavoro")
+            task("mine", title = "dall'app")
+            setProject("mine", "Lavoro")
+
+            pass()
+
+            assertEquals(listOf("dall'app"), google.live("work").map { google.field(it, "title") })
+            assertEquals(0, google.calls.count { it == "POST users/@me/lists" })
+        }
+
+    @Test
+    fun anOverdueTaskShowsOnItsDeadlineNotOnTheDayItWasPlanned() =
+        runTest {
+            ready()
+            task("late", title = "scaduta", due = "2026-11-10")
+            database.taskQueries.setPlannedDate("2026-11-20", clock.millis, "late")
+
+            pass()
+
+            val sent = google.live("inbox").single()
+            assertEquals("2026-11-10T00:00:00.000Z", google.field(sent, "due"))
+        }
 }

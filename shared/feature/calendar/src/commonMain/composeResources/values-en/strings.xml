@@ -472,6 +472,7 @@
     <string name="quick_kind_timed">With duration</string>
     <string name="quick_calendar">Calendar</string>
     <string name="quick_more">More options</string>
+    <string name="quick_unschedule">Remove from calendar</string>
     <string name="quick_saved">Saved</string>
     <string name="quick_no_time">No time</string>
     <string name="quick_new">New item</string>
