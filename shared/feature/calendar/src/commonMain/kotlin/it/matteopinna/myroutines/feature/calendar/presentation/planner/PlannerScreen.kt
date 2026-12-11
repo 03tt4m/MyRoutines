@@ -22,6 +22,7 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.planner.TravelLeg
+import it.matteopinna.myroutines.feature.calendar.presentation.SeriesQuestion
 import it.matteopinna.myroutines.feature.calendar.presentation.quick.QuickCards
 import it.matteopinna.myroutines.feature.calendar.presentation.quick.QuickTarget
 import it.matteopinna.myroutines.feature.calendar.presentation.quick.rememberQuickCards
@@ -45,6 +46,7 @@ fun PlannerScreen(
     val viewModel = koinViewModel<PlannerViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
+    SeriesQuestion(viewModel.series)
     var daySettings by remember { mutableStateOf(false) }
     var editingHours by remember { mutableStateOf(false) }
     var openTask by rememberSaveable { mutableStateOf<String?>(null) }
@@ -136,7 +138,7 @@ private fun plannerActions(
         openItem = { item ->
             when (val ref = item.ref) {
                 is ItemRef.Task -> openTask(ref.id)
-                is ItemRef.Event -> quick.open(QuickTarget.Event(ref.id), onOpenCalendar)
+                is ItemRef.Event -> quick.open(QuickTarget.Event(ref.id, ref.occurrence), onOpenCalendar)
                 is ItemRef.Google -> quick.open(QuickTarget.Google(ref.id), onOpenCalendar)
                 is ItemRef.Routine -> onOpenRoutines()
                 else -> onOpenCalendar()

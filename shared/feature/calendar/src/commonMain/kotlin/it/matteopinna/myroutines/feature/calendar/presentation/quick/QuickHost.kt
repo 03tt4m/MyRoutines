@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.presentation.GridPreview
+import it.matteopinna.myroutines.feature.calendar.presentation.SeriesQuestion
 import it.matteopinna.myroutines.feature.calendar.presentation.toPreview
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -180,6 +181,7 @@ internal fun rememberQuickCards(
 ): QuickCards {
     val viewModel = koinViewModel<QuickViewModel>()
     ShowMessages(viewModel.messages)
+    SeriesQuestion(viewModel.series)
     val openTask by rememberUpdatedState(onOpenTask)
     val newEvent by rememberUpdatedState(onNewEvent)
     return remember(viewModel) { QuickCards(viewModel, { openTask }, { newEvent }) }

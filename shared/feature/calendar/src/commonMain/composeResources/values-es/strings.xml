@@ -481,4 +481,5 @@
     <string name="default_calendar_hint">Los eventos nuevos van aquí. En la página completa puedes elegir otro.</string>
     <string name="default_calendar_keywords">calendario predeterminado eventos nuevos google</string>
     <string name="default_calendar_primary">El principal de la cuenta</string>
+    <string name="scope_task_title">Cambias una tarea repetida</string>
 </resources>

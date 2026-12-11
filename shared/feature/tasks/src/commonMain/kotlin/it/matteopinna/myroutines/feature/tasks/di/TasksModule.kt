@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.di
 import it.matteopinna.myroutines.core.automation.AutomationActionHandler
 import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.core.task.ExternalTaskWriter
+import it.matteopinna.myroutines.core.task.TaskSeries
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.database.TravelBook
 import it.matteopinna.myroutines.database.placeRepository
@@ -78,6 +79,7 @@ val tasksModule =
         single { SqlTaskRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         single<ExternalTaskWriter> { SqlExternalTaskWriter(get(), get(), get(), get(), get(), get(), get()) }
         single<RecurrenceRepository> { SqlRecurrenceRepository(get(), get(), get(), get(), get(), get(), get()) }
+        single<TaskSeries> { get<RecurrenceRepository>() }
         single<DependencyRepository> { SqlDependencyRepository(get(), get(), get(), get(), get()) }
         single<DependencyBlocker> { SqlDependencyBlocker(get(), get(), get(), get()) }
         single<OverdueRepository> { SqlOverdueRepository(get(), get(), get(), get()) }

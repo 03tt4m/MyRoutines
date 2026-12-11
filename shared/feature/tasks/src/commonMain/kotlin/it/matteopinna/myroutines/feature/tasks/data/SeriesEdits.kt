@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.task.SeriesReach
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -25,13 +26,13 @@ internal class SeriesEdits(
     }
 
     /** [taskId] was edited since [before] was taken. */
-    fun apply(taskId: String, before: String, following: Boolean) {
+    fun apply(taskId: String, before: String, reach: SeriesReach) {
         val row = tasks.selectById(taskId).executeAsOneOrNull() ?: return
         val series = row.recurrence_id ?: return
         val old = SeriesFields.decode(before) ?: return
         val new = SeriesFields.of(row, tagIds(taskId))
         if (old == new) return
-        if (!following) {
+        if (reach == SeriesReach.THIS) {
             if (row.series_base.isEmpty()) setBase(taskId, before)
             return
         }
@@ -39,7 +40,7 @@ internal class SeriesEdits(
         val date = row.occurrence_date ?: return
         store
             .openOccurrences(series)
-            .filter { it.id != taskId && it.occurrence_date.orEmpty() > date }
+            .filter { it.id != taskId && (reach == SeriesReach.ALL || it.occurrence_date.orEmpty() > date) }
             .forEach { other ->
                 write(other.id, SeriesFields.of(other, tagIds(other.id)).patched(old, new))
                 patchBase(other.id, other.series_base, old, new)

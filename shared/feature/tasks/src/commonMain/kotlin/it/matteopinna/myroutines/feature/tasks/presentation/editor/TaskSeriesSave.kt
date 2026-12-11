@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.editor
 
+import it.matteopinna.myroutines.core.task.SeriesReach
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.domain.Task
@@ -8,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/** "Salva" on a repeating task first asks whether the change is for this occurrence or the following too. */
+/** "Salva" on a repeating task first asks which occurrences take the change. */
 internal class TaskSeriesSave(
     private val taskId: String,
     private val recurrence: RecurrenceRepository,
@@ -30,13 +31,13 @@ internal class TaskSeriesSave(
         mutableAsking.value = false
     }
 
-    fun confirm(following: Boolean) {
+    fun confirm(reach: SeriesReach) {
         mutableAsking.value = false
         scope.launch {
             val before = recurrence.snapshot(taskId)
             form.save {
                 scope.launch {
-                    before?.let { queue.reportFailure(recurrence.applyEdit(taskId, it, following)) }
+                    before?.let { queue.reportFailure(recurrence.applyEdit(taskId, it, reach)) }
                     pending()
                 }
             }

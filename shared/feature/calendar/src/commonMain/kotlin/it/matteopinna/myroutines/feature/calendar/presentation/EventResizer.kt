@@ -28,12 +28,13 @@ internal class EventResizer(
     private val tasks: QuickTasks?,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
+    private val series: SeriesChanges,
 ) {
     fun resize(item: CalendarItem, minutes: Int) {
         if (!item.isResizable || minutes == 0) return
         scope.launch {
             when (val ref = item.ref) {
-                is ItemRef.Event -> resizeEvent(ref.id, minutes)
+                is ItemRef.Event -> resizeEvent(ref, minutes)
                 is ItemRef.Google -> resizeGoogle(ref.id, minutes)
                 is ItemRef.Task -> resizeTask(ref.id, item, minutes)
                 else -> Unit
@@ -41,9 +42,9 @@ internal class EventResizer(
         }
     }
 
-    private suspend fun resizeEvent(id: String, minutes: Int) {
-        val before = events.observe(id).first() ?: return
-        if (before.recurrence.repeats) return
+    private suspend fun resizeEvent(ref: ItemRef.Event, minutes: Int) {
+        val before = events.observe(ref.id).first() ?: return
+        if (before.recurrence.repeats) return series.event(before, ref.occurrence) { it.resizedBy(minutes) }
         val after = before.resizedBy(minutes)
         val error: AppError? = after.validate()
         if (error != null) return queue.reportFailure(Outcome.Failure(error))
@@ -61,6 +62,7 @@ internal class EventResizer(
         val after = before.event.resizedBy(minutes)
         val error: AppError? = after.validate()
         if (error != null) return queue.reportFailure(Outcome.Failure(error))
+        if (before.occurrence) return series.google(id, before, after)
         val saved = google.update(id, after)
         if (saved is Outcome.Success) {
             queue.send(UserMessage(Res.string.event_resized, undo = { undoGoogle(id, before.event) }))
@@ -74,7 +76,9 @@ internal class EventResizer(
         val before = tasks?.load(id) ?: return
         val shown = item.minutesOn(item.start.date)
         val length = (shown.last - shown.first + minutes).coerceAtLeast(MIN_RESIZE_MINUTES)
-        val saved = tasks.save(id, before.copy(kind = TaskKindChoice.TIMED, minutes = length))
+        val after = before.copy(kind = TaskKindChoice.TIMED, minutes = length)
+        if (series.task(id, after)) return
+        val saved = tasks.save(id, after)
         if (saved is Outcome.Success) {
             queue.send(UserMessage(Res.string.event_resized, undo = { undoTask(id, before) }))
         } else {

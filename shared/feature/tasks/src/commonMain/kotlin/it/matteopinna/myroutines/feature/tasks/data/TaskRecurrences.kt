@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.data
 import it.matteopinna.myroutines.core.id.IdGenerator
 import it.matteopinna.myroutines.core.rule.EmptyRuleContextProvider
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
+import it.matteopinna.myroutines.core.task.SeriesReach
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -34,7 +35,7 @@ class TaskRecurrences(
 
     fun snapshot(taskId: String): String? = edits.snapshot(taskId)
 
-    fun applyEdit(taskId: String, before: String, following: Boolean) = edits.apply(taskId, before, following)
+    fun applyEdit(taskId: String, before: String, reach: SeriesReach) = edits.apply(taskId, before, reach)
 
     /** Makes [task] the first occurrence of a new series, or changes the rule of its series. */
     fun setRule(task: TaskRow, rule: RecurrenceRule, today: LocalDate): List<CreatedOccurrence> =

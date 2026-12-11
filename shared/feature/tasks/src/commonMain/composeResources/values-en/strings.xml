@@ -797,7 +797,7 @@
     <string name="checklist_cancel">Cancel</string>
     <string name="checklist_name_field">Name</string>
     <string name="series_scope_title">Change to a repeating task</string>
-    <string name="series_scope_text">Only this one, or the following ones too?</string>
+    <string name="series_scope_text">Which ones should change?</string>
     <string name="series_scope_one">Only this one</string>
     <string name="series_scope_following">This and the following</string>
     <string name="template_repeat_end">Repeat until</string>
@@ -862,5 +862,6 @@
     <string name="places_country">Country</string>
     <string name="history_show">View history</string>
     <string name="history_none">No changes yet.</string>
+    <string name="series_scope_all">All of them</string>
 </resources>
 

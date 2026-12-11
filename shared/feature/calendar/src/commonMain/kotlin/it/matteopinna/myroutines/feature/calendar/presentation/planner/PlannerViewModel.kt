@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.goals.GoalSignals
 import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.core.task.TaskSeries
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.PlaceRepository
@@ -23,6 +24,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.WaitingTask
 import it.matteopinna.myroutines.feature.calendar.presentation.EventMover
 import it.matteopinna.myroutines.feature.calendar.presentation.EventResizer
+import it.matteopinna.myroutines.feature.calendar.presentation.SeriesChanges
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_refreshed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -59,11 +61,14 @@ class PlannerViewModel(
     private val routines: RoutineSignals,
     quickTasks: QuickTasks? = null,
     places: PlaceRepository? = null,
+    taskSeries: TaskSeries? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val mover = EventMover(events, google, feed, source, zones, queue, viewModelScope)
-    private val resizer = EventResizer(events, google, quickTasks, queue, viewModelScope)
+    internal val series = SeriesChanges(events, google, quickTasks, taskSeries, queue, viewModelScope)
+    private val mover =
+        EventMover(events, google, feed, source, zones, queue, viewModelScope, series, quickTasks)
+    private val resizer = EventResizer(events, google, quickTasks, queue, viewModelScope, series)
     private val day = MutableStateFlow(clock.today(zones.current()))
     private val excluded = MutableStateFlow<Set<String>>(emptySet())
     private val replanDismissed = MutableStateFlow(false)
