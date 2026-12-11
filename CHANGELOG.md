@@ -6,6 +6,11 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.12.0-alpha.5] - 2026-12-11
+
+### Corretto
+- Planner: confermando un'attività in un altro luogo il tragitto non sparisce più. Entra da solo nel calendario; se lo elimini non viene riproposto.
+
 ## [0.12.0-alpha.4] - 2026-12-11
 
 ### Aggiunto

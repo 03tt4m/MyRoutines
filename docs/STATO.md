@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-11 11:55 (Europe/Rome), Claude: tragitto inserito alla conferma dell'attività, in PR.
+Aggiornato: 2026-12-11 12:00 (Europe/Rome), Claude: PR 336 unita; pre-release 0.12.0-alpha.5 in pubblicazione.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,10 +13,10 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #334 (notifica di partenza, avvisi sugli spostamenti in Calendario e Settimana).
+- **`main`:** PR fino alla #336 (tragitto inserito alla conferma di un'attività).
 - **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
-- **Ultima pre-release:** `0.12.0-alpha.4` (`v0.12.0-alpha.4`, 2026-12-11). Vedi [release.md](release.md).
-- **Fase:** prove manuali di Matteo sulla 0.12.0-alpha.4.
+- **Ultima pre-release:** `0.12.0-alpha.5` (`v0.12.0-alpha.5`, 2026-12-11). Vedi [release.md](release.md).
+- **Fase:** prove manuali di Matteo sulla 0.12.0-alpha.5.
 
 ## In corso
 
@@ -27,9 +27,8 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
-- Prima di aggiornare alla 0.12.0-alpha.4, un backup (database 62). Provare anche QA §108-§111.
-- Provare la 0.12.0-alpha.4: QA §112-§116.
-- Unire la PR sul tragitto che spariva alla conferma, poi provare QA §117.
+- Prima di aggiornare alla 0.12.0-alpha.5, un backup (database 62). Provare anche QA §108-§111.
+- Provare la 0.12.0-alpha.5: QA §112-§117.
 - Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).
