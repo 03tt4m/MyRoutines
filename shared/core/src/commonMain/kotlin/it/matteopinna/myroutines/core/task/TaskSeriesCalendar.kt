@@ -2,7 +2,7 @@ package it.matteopinna.myroutines.core.task
 
 import kotlinx.datetime.LocalDate
 
-/** What a repeating task with a time of day shows on a calendar. */
+/** What a repeating task with a day, with or without a time of day, shows on a calendar. */
 data class SeriesContent(
     val title: String,
     val notes: String,
@@ -12,6 +12,8 @@ data class SeriesContent(
     val placeId: String?,
     val projectId: String?,
     val categoryId: String?,
+    /** A repeating task of a day only: a whole-day event, and [minute] means nothing. */
+    val allDay: Boolean = false,
 )
 
 /**

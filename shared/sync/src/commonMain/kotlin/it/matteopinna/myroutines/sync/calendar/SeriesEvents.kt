@@ -22,6 +22,9 @@ internal const val SERIES_COPY_PREFIX = "series:"
 /** Starts the hash of a task whose copy is an occurrence of a recurring event, with no event of its own. */
 internal const val SERIES_MARK = "s|"
 
+/** The start minute of a whole-day series, which has none. */
+internal const val ALL_DAY_MINUTE = -1
+
 private const val SHORT_UP_TO_MINUTES = 15
 private const val QUICK_MINUTES = 5
 private const val MINUTES_PER_DAY = 24 * 60
@@ -40,12 +43,16 @@ internal class SeriesLook(
     fun body(uuid: String, day: LocalDate, recurrence: JsonArray? = null): JsonObject {
         val end = minute + length
         val dated =
-            source.copy(
-                id = uuid,
-                startDate = day.toString(),
-                endDate = day.plus(end / MINUTES_PER_DAY, DateTimeUnit.DAY).toString(),
-                endMinute = (end % MINUTES_PER_DAY).toLong(),
-            )
+            if (minute == ALL_DAY_MINUTE) {
+                source.copy(id = uuid, startDate = day.toString(), endDate = day.toString(), endMinute = null)
+            } else {
+                source.copy(
+                    id = uuid,
+                    startDate = day.toString(),
+                    endDate = day.plus(end / MINUTES_PER_DAY, DateTimeUnit.DAY).toString(),
+                    endMinute = (end % MINUTES_PER_DAY).toLong(),
+                )
+            }
         val body = EventCopies.copyOf(dated, calendar, includeBlocks = false, colorId = color)!!.body
         return if (recurrence == null) body else JsonObject(body + ("recurrence" to recurrence))
     }
@@ -59,14 +66,17 @@ internal object SeriesEvents {
 
     /** How Google names one occurrence: the series id and the original start in UTC. */
     fun instanceId(key: String, date: LocalDate, minute: Int, zone: TimeZone): String {
+        if (minute == ALL_DAY_MINUTE) return "${googleId(key)}_${date.toString().replace("-", "")}"
         val time = LocalTime(minute / MINUTES_PER_HOUR, minute % MINUTES_PER_HOUR)
         return "${googleId(key)}_${stamp(LocalDateTime(date, time), zone)}"
     }
 
-    fun recurrence(rule: String, until: String, zone: TimeZone): JsonArray {
+    fun recurrence(rule: String, until: String, zone: TimeZone, allDay: Boolean = false): JsonArray {
         val end =
             if (until.isEmpty()) {
                 ""
+            } else if (allDay) {
+                ";UNTIL=" + until.replace("-", "")
             } else {
                 ";UNTIL=" + stamp(LocalDateTime(LocalDate.parse(until), LocalTime(23, 59, 59)), zone)
             }
@@ -90,6 +100,7 @@ internal class SeriesLooks(
     /** Null when nothing of it belongs on Calendar; [SeriesLook.calendar] is blank while its copy is off. */
     suspend fun of(taskId: String, content: SeriesContent, done: Boolean = false): SeriesLook? {
         val short = isShort(content)
+        val minute = if (content.allDay) ALL_DAY_MINUTE else content.minute
         val length =
             content.durationMinutes?.takeIf { it > 0 } ?: if (content.quick) QUICK_MINUTES else SHORT_UP_TO_MINUTES
         val source = source(taskId, content.markedIf(done), short)
@@ -99,12 +110,12 @@ internal class SeriesLooks(
             choices.projects.copyColor(calendar, source.projectIds)
                 ?: if (short) choices.events.color else colors.colorOf(source.categoryIds)
         val signature =
-            listOf(calendar, source.title, source.notes, source.location, content.minute, length, color)
+            listOf(calendar, source.title, source.notes, source.location, minute, length, color)
                 .joinToString("\u0000")
                 .hashCode()
                 .toUInt()
                 .toString(radix = 16)
-        return SeriesLook(calendar, signature, content.minute, length, source, color)
+        return SeriesLook(calendar, signature, minute, length, source, color)
     }
 
     private fun SeriesContent.markedIf(done: Boolean) = if (done) copy(title = DONE_PREFIX + title) else this
@@ -112,7 +123,9 @@ internal class SeriesLooks(
     /** True when [content] is short and the events of the short tasks are off. */
     fun isOff(content: SeriesContent): Boolean = isShort(content) && choices.events.calendar.isBlank()
 
-    private fun isShort(content: SeriesContent) = (content.durationMinutes ?: 0) <= SHORT_UP_TO_MINUTES
+    // A whole-day series is not a short task: it has no length, and it goes where the longer ones go.
+    private fun isShort(content: SeriesContent) =
+        !content.allDay && (content.durationMinutes ?: 0) <= SHORT_UP_TO_MINUTES
 
     private fun calendarOf(taskId: String, categories: Set<String>, short: Boolean): String =
         when {
@@ -145,7 +158,7 @@ internal class SeriesLooks(
             location = choices.addresses.resolve(place?.takeIf { it.deleted_at == null }?.title.orEmpty()),
             kind = "EVENT",
             startDate = "",
-            startMinute = content.minute.toLong(),
+            startMinute = content.minute.toLong().takeIf { !content.allDay },
             endDate = "",
             endMinute = null,
             timeZone = zones.current().id,

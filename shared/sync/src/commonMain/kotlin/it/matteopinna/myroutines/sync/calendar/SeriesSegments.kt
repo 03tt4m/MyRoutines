@@ -121,7 +121,7 @@ internal class SeriesSegmentWriter(
 
     private suspend fun send(segment: Segment, look: SeriesLook, exists: Boolean) {
         if (segment.calendar !in writable) return
-        val recurrence = SeriesEvents.recurrence(segment.rule, segment.until, zone)
+        val recurrence = SeriesEvents.recurrence(segment.rule, segment.until, zone, segment.minute == ALL_DAY_MINUTE)
         call {
             val body = look.body(SeriesEvents.uuid(segment.key), segment.start, recurrence)
             val id = SeriesEvents.googleId(segment.key)
@@ -148,7 +148,10 @@ internal class SeriesSegmentWriter(
     private suspend fun end(segment: Segment, until: String) {
         if (segment.calendar !in writable) return
         val ended = segment.copy(until = until)
-        val body = JsonObject(mapOf("recurrence" to SeriesEvents.recurrence(ended.rule, until, zone)))
+        val body =
+            JsonObject(
+                mapOf("recurrence" to SeriesEvents.recurrence(ended.rule, until, zone, ended.minute == ALL_DAY_MINUTE)),
+            )
         call {
             api.patch(segment.calendar, SeriesEvents.googleId(segment.key), null, body, notifyGuests = false)
             links.save(ended.key, ended.calendar, ended.hash)

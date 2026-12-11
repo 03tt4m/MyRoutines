@@ -100,11 +100,14 @@ internal class SqlTaskSeriesCalendar(
     private fun TaskRow.passedOn(): SeriesContent? = (SeriesFields.decode(series_base)?.onto(this) ?: this).content()
 
     private fun TaskRow.content(): SeriesContent? {
-        val minute = planned_minute ?: return null
+        // A day without a time is a whole-day event; a task not planned on any day shows nothing.
+        val minute = planned_minute
+        if (minute == null && planned_date == null) return null
         return SeriesContent(
             title = title,
             notes = notes,
-            minute = minute.toInt(),
+            minute = minute?.toInt() ?: 0,
+            allDay = minute == null,
             durationMinutes = (estimate_minutes ?: estimate_min_minutes)?.toInt(),
             quick = size == QUICK,
             placeId = place_id,

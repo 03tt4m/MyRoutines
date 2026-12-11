@@ -311,9 +311,6 @@
     <string name="repeat_end_count">After</string>
     <string name="repeat_end_count_suffix">times</string>
     <string name="repeat_more">More options</string>
-    <string name="repeat_horizon">Create ahead</string>
-    <string name="repeat_horizon_hint">Upcoming occurrences already show in your tasks, also for series based on completion.</string>
-    <string name="repeat_horizon_none">Only the next one</string>
     <string name="repeat_horizon_days">%1$d days</string>
     <string name="repeat_missed">If it falls behind</string>
     <string name="repeat_missed_keep">Stays overdue</string>

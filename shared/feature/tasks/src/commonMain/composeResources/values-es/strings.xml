@@ -311,9 +311,6 @@
     <string name="repeat_end_count">Después de</string>
     <string name="repeat_end_count_suffix">veces</string>
     <string name="repeat_more">Más opciones</string>
-    <string name="repeat_horizon">Crear con antelación</string>
-    <string name="repeat_horizon_hint">Las próximas veces ya aparecen entre las tareas, también en las series contadas desde la finalización.</string>
-    <string name="repeat_horizon_none">Solo la próxima</string>
     <string name="repeat_horizon_days">%1$d días</string>
     <string name="repeat_missed">Si se queda atrás</string>
     <string name="repeat_missed_keep">Sigue atrasada</string>
