@@ -82,8 +82,9 @@ class HomeSettingsTest {
     }
 
     @Test
-    fun homeKeysAreSharedAndAppearanceKeysStayOnDevice() {
+    fun homeAndAppearanceKeysAreShared() {
         assertTrue(SettingKeys.all.filter { it.key.startsWith("home.") }.all { it.scope == SettingScope.SHARED })
-        assertTrue(SettingKeys.all.filter { it.key.startsWith("appearance.") }.all { it.scope == SettingScope.DEVICE })
+        val appearance = SettingKeys.all.filter { it.key.startsWith("appearance.") && it != SettingKeys.language }
+        assertTrue(appearance.all { it.scope == SettingScope.SHARED })
     }
 }

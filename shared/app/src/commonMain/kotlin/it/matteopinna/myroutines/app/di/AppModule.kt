@@ -45,7 +45,10 @@ private val appModule =
             val keys = SettingKeys.all.filterNot { it == SettingKeys.lockEnabled || it == SettingKeys.lockDelay }
             ConfigExchange(get(), keys.mapTo(mutableSetOf()) { it.key })
         }
-        single { SharedSettings(SettingKeys.shared.map { it.key }.toSet()) }
+        single {
+            val keys = SettingKeys.shared.map { it.key }.toSet()
+            SharedSettings(keys, SettingKeys.sharedPrefixes, SettingKeys.deviceOnly)
+        }
         single { AppearanceSettingsRepository(get()) }
         single { HomeSettingsRepository(get()) }
         single { MenuLayoutRepository(get()) }

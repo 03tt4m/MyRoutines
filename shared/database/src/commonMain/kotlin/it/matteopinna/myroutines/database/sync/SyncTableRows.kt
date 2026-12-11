@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.database.sync
 
+import it.matteopinna.myroutines.core.storage.SharedSettings
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -25,7 +26,7 @@ internal class SyncTableRows(
     val tables: SqliteTables,
     private val outbox: SyncOutbox,
     private val clock: Clock,
-    private val sharedSettings: () -> Set<String>,
+    private val sharedSettings: () -> SharedSettings,
 ) {
     val schemaVersion: Long get() = MyRoutinesDatabase.Schema.version
 

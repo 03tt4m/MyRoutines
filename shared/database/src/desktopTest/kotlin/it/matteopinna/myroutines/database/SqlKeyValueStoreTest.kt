@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import app.cash.turbine.test
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.storage.SharedSettings
 import it.matteopinna.myroutines.database.di.createDesktopDriver
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -57,7 +58,7 @@ class SqlKeyValueStoreTest {
                     Clock.System,
                     AppDispatchers(dispatcher, dispatcher, dispatcher),
                     outbox,
-                ) { setOf("home.start_page") }
+                ) { SharedSettings(setOf("home.start_page")) }
 
             store.put("home.start_page", "PLANNER")
             store.put("appearance.theme_mode", "DARK")

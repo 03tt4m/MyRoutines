@@ -4,6 +4,7 @@ import app.cash.sqldelight.db.SqlDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
+import it.matteopinna.myroutines.core.storage.SharedSettings
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
 import it.matteopinna.myroutines.database.sync.SyncTableRows
@@ -23,7 +24,7 @@ class SelectiveRestore internal constructor(
     clock: Clock,
     private val dispatchers: AppDispatchers,
     private val backups: BackupService,
-    sharedSettings: () -> Set<String>,
+    sharedSettings: () -> SharedSettings,
 ) {
     private val rows = SyncTableRows(SqliteTables(driver), outbox, clock, sharedSettings)
 

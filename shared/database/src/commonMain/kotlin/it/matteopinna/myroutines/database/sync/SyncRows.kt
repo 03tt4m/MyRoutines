@@ -5,6 +5,7 @@ import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.db.SqlDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.storage.SharedSettings
 import it.matteopinna.myroutines.database.DeviceIdentity
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -26,7 +27,7 @@ class SyncRows internal constructor(
     ids: IdGenerator,
     clock: Clock,
     private val dispatchers: AppDispatchers,
-    sharedSettings: () -> Set<String>,
+    sharedSettings: () -> SharedSettings,
     reconcilers: () -> List<SyncReconciler> = { emptyList() },
 ) {
     private val tables = SqliteTables(driver)

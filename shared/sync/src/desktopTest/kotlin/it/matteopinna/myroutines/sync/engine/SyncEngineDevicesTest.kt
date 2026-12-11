@@ -78,6 +78,27 @@ class SyncEngineDevicesTest : SyncEngineFixture() {
         }
 
     @Test
+    fun aSettingSharedByAnUpdateReachesTheOtherDevice() =
+        runTest {
+            phone.engine.run()
+            pc.engine.run()
+            // Written while the old version kept it to itself: nothing in the queue.
+            phone.database.appSettingQueries.upsert("home.start_page", "PLANNER", clock.millis)
+            phone.database.appSettingQueries.upsert("sync.shared_settings_set", "1", clock.millis)
+
+            phone.engine.run()
+            pc.engine.run()
+
+            assertEquals(
+                "PLANNER",
+                pc.database.appSettingQueries
+                    .selectValue("home.start_page")
+                    .executeAsOneOrNull(),
+            )
+            assertEquals(0, phone.rows.pendingCount())
+        }
+
+    @Test
     fun theDeviceIsRegistered() =
         runTest {
             phone.engine.run()
