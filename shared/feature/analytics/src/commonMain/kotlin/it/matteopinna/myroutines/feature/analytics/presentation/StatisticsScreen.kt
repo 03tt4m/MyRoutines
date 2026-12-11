@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.layout.SectionLayout
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.FilterChip
 import it.matteopinna.myroutines.designsystem.component.LayoutPreset
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SectionLayoutDialog

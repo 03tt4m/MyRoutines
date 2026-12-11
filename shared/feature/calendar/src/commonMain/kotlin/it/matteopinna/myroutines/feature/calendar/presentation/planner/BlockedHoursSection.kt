@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import it.matteopinna.myroutines.designsystem.component.FilterChip
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme

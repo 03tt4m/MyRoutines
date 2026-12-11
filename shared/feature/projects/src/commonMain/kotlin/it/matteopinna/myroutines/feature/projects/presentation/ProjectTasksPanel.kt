@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.EmptyState
+import it.matteopinna.myroutines.designsystem.component.FilterChip
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.theme.AppTheme

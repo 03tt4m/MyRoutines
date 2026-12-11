@@ -16,6 +16,7 @@ data class ForecastTask(
     val quick: Boolean,
     val hardDeadline: Boolean,
     val color: Int,
+    val hasPlace: Boolean = false,
 )
 
 /** The coming repetitions of repeating tasks, worked out from their rules without writing anything. */

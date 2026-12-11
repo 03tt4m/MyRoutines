@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.core.calendar.GoogleEventColors
 import it.matteopinna.myroutines.database.Google_calendar
+import it.matteopinna.myroutines.designsystem.component.FilterChip
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.SectionCard

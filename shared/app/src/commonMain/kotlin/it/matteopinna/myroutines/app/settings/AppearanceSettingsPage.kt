@@ -71,7 +71,7 @@ internal class AppearanceSettingsPage(
 
     @Composable
     override fun Content(visibleIds: Set<String>) {
-        SectionTitle(Res.string.settings_appearance, SettingScope.DEVICE)
+        SectionTitle(Res.string.settings_appearance, SettingScope.SHARED)
         SectionCard {
             if ("theme" in
                 visibleIds

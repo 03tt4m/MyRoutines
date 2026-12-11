@@ -123,6 +123,8 @@ data class CalendarItem(
     val proposed: Boolean = false,
     /** The task a block is time for. */
     val taskId: String? = null,
+    /** A quick task without a place: the user can put it over an event, which stays as it is. */
+    val overlapsFreely: Boolean = false,
 ) {
     /** Whether a plan has to go around it: not all day, a commitment, and the user takes part. */
     val takesPlanTime: Boolean get() = !allDay && type in PLAN_BUSY_TYPES && presence != Presence.ABSENT

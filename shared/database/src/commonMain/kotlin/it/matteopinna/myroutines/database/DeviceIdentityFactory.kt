@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.database
 import app.cash.sqldelight.db.SqlDriver
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.storage.SharedSettings
 import it.matteopinna.myroutines.database.sync.SyncReconciler
 import it.matteopinna.myroutines.database.sync.SyncRows
 import it.matteopinna.myroutines.database.trash.Trash
@@ -32,7 +33,7 @@ object DeviceIdentityFactory {
             ids,
             clock,
             dispatchers,
-            { sharedSettings },
+            { SharedSettings(sharedSettings) },
             { reconcilers },
         )
     }

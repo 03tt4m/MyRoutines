@@ -18,27 +18,28 @@ import it.matteopinna.myroutines.sync.presentation.SyncKeys
 import it.matteopinna.myroutines.sync.tasks.TasksSettings
 
 /**
- * Every key the app writes to the settings store, with its scope. Sync will push only [shared];
- * the rest never leaves the device (appearance follows the screen, so it is per device).
+ * The keys of the settings store the app names one by one, with their scope. Together with [sharedPrefixes]
+ * they say what follows the account to the other devices (ADR 0053): every preference does, while what belongs
+ * to the machine (lock, Windows behaviour, sounds, language) or only records its state stays here.
  */
 internal object SettingKeys {
-    val themeMode = SettingDefinition("appearance.theme_mode", SettingScope.DEVICE)
-    val amoled = SettingDefinition("appearance.amoled", SettingScope.DEVICE)
-    val accent = SettingDefinition("appearance.accent", SettingScope.DEVICE)
-    val density = SettingDefinition("appearance.density", SettingScope.DEVICE)
-    val reducedMotion = SettingDefinition("appearance.reduced_motion", SettingScope.DEVICE)
-    val textSize = SettingDefinition("appearance.text_size", SettingScope.DEVICE)
+    val themeMode = SettingDefinition("appearance.theme_mode", SettingScope.SHARED)
+    val amoled = SettingDefinition("appearance.amoled", SettingScope.SHARED)
+    val accent = SettingDefinition("appearance.accent", SettingScope.SHARED)
+    val density = SettingDefinition("appearance.density", SettingScope.SHARED)
+    val reducedMotion = SettingDefinition("appearance.reduced_motion", SettingScope.SHARED)
+    val textSize = SettingDefinition("appearance.text_size", SettingScope.SHARED)
 
-    // "Programmato" theme: minutes from midnight when it is light (device-local).
-    val lightFrom = SettingDefinition("appearance.light_from", SettingScope.DEVICE)
-    val lightTo = SettingDefinition("appearance.light_to", SettingScope.DEVICE)
+    // "Programmato" theme: minutes from midnight when it is light.
+    val lightFrom = SettingDefinition("appearance.light_from", SettingScope.SHARED)
+    val lightTo = SettingDefinition("appearance.light_to", SettingScope.SHARED)
 
-    // B3 part 1: learned task duration estimates (device-local).
-    val plannerDurationLearning = SettingDefinition("planner.duration_learning_enabled", SettingScope.DEVICE)
+    // B3 part 1: learned task duration estimates.
+    val plannerDurationLearning = SettingDefinition("planner.duration_learning_enabled", SettingScope.SHARED)
 
-    // B3 part 1: "proponi ogni mattina" planner proposal (device-local).
-    val plannerProposeEveryMorning = SettingDefinition("planner.propose_every_morning", SettingScope.DEVICE)
-    val plannerAutomation = SettingDefinition("planner.automation", SettingScope.DEVICE)
+    // B3 part 1: "proponi ogni mattina" planner proposal; the date of the last one stays on the device.
+    val plannerProposeEveryMorning = SettingDefinition("planner.propose_every_morning", SettingScope.SHARED)
+    val plannerAutomation = SettingDefinition("planner.automation", SettingScope.SHARED)
     val plannerLastProposeDate = SettingDefinition("planner.last_propose_date", SettingScope.DEVICE)
 
     val menuLayout = SettingDefinition("home.menu_layout", SettingScope.SHARED)
@@ -98,6 +99,7 @@ internal object SettingKeys {
         listOf(
             themeMode,
             amoled,
+            accent,
             density,
             reducedMotion,
             textSize,
@@ -145,4 +147,36 @@ internal object SettingKeys {
             projectLabels,
         ) + googleCopy + googleTasks
     val shared = all.filter { it.scope == SettingScope.SHARED }
+
+    /** Families of keys written by the features, many of them one per day or per colour. */
+    val sharedPrefixes =
+        setOf(
+            "analytics.",
+            "appearance.",
+            "calendar.",
+            "features.",
+            "goals.",
+            "google_calendar.",
+            "home.",
+            "planner.",
+            "reminders.",
+            "suggestions.",
+            "tasks.",
+            "timer.show_summary",
+        )
+
+    /** Under a shared prefix, but about this device: its screen, its notifications, what it already did. */
+    val deviceOnly =
+        setOf(
+            language.key,
+            plannerLastProposeDate.key,
+            "calendar.view",
+            "calendar.hidden",
+            "calendar.hidden_google_events",
+            "google_calendar.account",
+            "reminders.enabled",
+            "reminders.last_check",
+            "planner.leave_reminder",
+            "tasks.list.layout",
+        )
 }

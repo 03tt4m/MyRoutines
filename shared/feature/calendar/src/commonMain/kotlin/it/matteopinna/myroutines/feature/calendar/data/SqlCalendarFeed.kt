@@ -132,8 +132,10 @@ internal class SqlCalendarFeed(
             val shown = minute != null || planned != due
             if (planned != null && planned in from..to && shown) {
                 val item = taskItem("planned", planned, ItemType.PLANNED_TASK, done, hardDeadline = false)
-                val length = taskLength(duration_minutes?.toInt(), this@toItems.size == "QUICK")
-                add(if (minute == null) item else item.fixedAt(planned, minute, length))
+                val quick = this@toItems.size == "QUICK"
+                val length = taskLength(duration_minutes?.toInt(), quick)
+                val timed = item.copy(overlapsFreely = quick && place_id == null)
+                add(if (minute == null) item else timed.fixedAt(planned, minute, length))
             }
         }
     }

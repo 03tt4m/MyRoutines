@@ -30,6 +30,8 @@ data class MoveSuggestion(
 data class PlacedTask(
     val task: ScheduledTask,
     val minutes: IntRange,
+    /** A quick task the user put over an event: it stays there unless a hard deadline asks. */
+    val onEvent: Boolean = false,
 )
 
 /** What the day offers around the placed tasks. */
@@ -67,8 +69,11 @@ private fun DayRoom.betterFor(placed: PlacedTask): MoveSuggestion? {
     val limit = placed.task.deadline?.limitOn(day) ?: Int.MAX_VALUE
     val found =
         inTime(placed, free, length, limit)
-            ?: nextToPlace(placed, free, length, limit)
-            ?: makingRoom(placed, free, length, limit)
+            ?: if (placed.onEvent) {
+                null
+            } else {
+                nextToPlace(placed, free, length, limit) ?: makingRoom(placed, free, length, limit)
+            }
     val place = taskPlaces[placed.task.id]
     val reachable = found?.takeIf { (start, _) -> route.fits(start, start + length, place, others, fromMinute) }
     return reachable?.let { (start, reason) ->

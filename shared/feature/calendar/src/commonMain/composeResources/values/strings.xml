@@ -173,6 +173,8 @@
     <string name="planner_past">Questo giorno è passato: il piano resta com'era.</string>
     <string name="planner_tab_plan">Piano</string>
     <string name="planner_tab_priorities">Priorità</string>
+    <string name="planner_priorities_today">Priorità di oggi</string>
+    <string name="planner_priorities_day">Priorità del giorno</string>
     <string name="planner_in_plan">Alle %1$s</string>
     <string name="planner_left_out">Fuori dal piano</string>
     <string name="planner_exclude">Non oggi</string>

@@ -4,6 +4,13 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import kotlin.time.Clock
 
 private const val KEY_FULL_RESYNC = "sync.full_resync_required"
+private const val KEY_SETTINGS_SET = "sync.shared_settings_set"
+
+/**
+ * Raised when more settings become shared (ADR 0053): the next pass reads everything again, because the
+ * download skips what this version did not share, and offers the local values it never sent.
+ */
+private const val SETTINGS_SET = "2"
 
 /** How far this device has synced, and whether a restore asks for everything to be uploaded again. */
 internal class SyncProgressStore(
@@ -31,13 +38,16 @@ internal class SyncProgressStore(
         database.syncStateQueries.clear()
     }
 
-    /** Set by a restore from backup: the restored rows must all be uploaded again. */
+    /** Set by a restore from backup, or by an update that shares more settings: everything is compared again. */
     fun fullResyncRequested(): Boolean =
-        database.appSettingQueries.selectValue(KEY_FULL_RESYNC).executeAsOneOrNull() == "true"
+        value(KEY_FULL_RESYNC) == "true" || value(KEY_SETTINGS_SET) != SETTINGS_SET
 
     fun clearFullResync() {
         database.appSettingQueries.upsert(KEY_FULL_RESYNC, "false", now())
+        database.appSettingQueries.upsert(KEY_SETTINGS_SET, SETTINGS_SET, now())
     }
+
+    private fun value(key: String): String? = database.appSettingQueries.selectValue(key).executeAsOneOrNull()
 
     private fun now(): Long = clock.now().toEpochMilliseconds()
 }

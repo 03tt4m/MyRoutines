@@ -43,9 +43,9 @@ val databaseModule =
     }
 
 /** Shared setting keys, from the app module when present (tests of single modules run without it). */
-private fun Scope.sharedSettings(): () -> Set<String> {
+private fun Scope.sharedSettings(): () -> SharedSettings {
     val scope = this
-    return { scope.getOrNull<SharedSettings>()?.keys.orEmpty() }
+    return { scope.getOrNull<SharedSettings>() ?: SharedSettings(emptySet()) }
 }
 
 /** Feature modules that fix derived rows after a download (ADR 0009), read when a sync applies. */

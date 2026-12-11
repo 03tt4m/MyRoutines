@@ -76,6 +76,34 @@ class TimeConflictsTest {
     }
 
     @Test
+    fun aQuickTaskWithoutAPlaceSitsOverAnEventWithoutClashing() {
+        val quick = item("Chiama", ItemType.PLANNED_TASK, at(day, 10), at(day, 10, 5)).copy(overlapsFreely = true)
+        assertEquals(ConflictCheck.NONE, TimeConflicts.check(at(day, 10), at(day, 11), listOf(quick), window))
+    }
+
+    @Test
+    fun anyOtherTimedTaskStillClashes() {
+        val task = item("Chiama", ItemType.PLANNED_TASK, at(day, 10), at(day, 10, 30))
+        val check = TimeConflicts.check(at(day, 10), at(day, 11), listOf(task), window)
+        assertEquals(listOf("Chiama"), check.conflicts.map { it.title })
+    }
+
+    @Test
+    fun onlyQuickTasksOverAnAppointmentAreDrawnOnTop() {
+        fun quick(title: String, hour: Int) =
+            item(title, ItemType.PLANNED_TASK, at(day, hour), at(day, hour, 5)).copy(overlapsFreely = true)
+        val items =
+            listOf(
+                item("Dentista", ItemType.GOOGLE, at(day, 10), at(day, 11)),
+                item("Studio", ItemType.BLOCK, at(day, 14), at(day, 15)),
+                quick("sopra", 10),
+                quick("dopo", 11),
+                quick("sul blocco", 14),
+            )
+        assertEquals(setOf("sopra-${at(day, 10)}"), overEvents(items, day))
+    }
+
+    @Test
     fun proposesLaterEarlierAndTheSameTimeTomorrow() {
         val items =
             listOf(

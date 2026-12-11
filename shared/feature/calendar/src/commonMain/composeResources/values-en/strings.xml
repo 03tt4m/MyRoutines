@@ -173,6 +173,8 @@
     <string name="planner_past">This day is over: the plan stays as it was.</string>
     <string name="planner_tab_plan">Plan</string>
     <string name="planner_tab_priorities">Priorities</string>
+    <string name="planner_priorities_today">Today's priorities</string>
+    <string name="planner_priorities_day">Priorities of the day</string>
     <string name="planner_in_plan">At %1$s</string>
     <string name="planner_left_out">Out of the plan</string>
     <string name="planner_exclude">Not today</string>

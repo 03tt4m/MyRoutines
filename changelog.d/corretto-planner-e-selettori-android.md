@@ -1,0 +1,1 @@
+- Sul telefono il Planner è più ordinato e nessun selettore è tagliato o sembra disattivato; in Calendario è tornato visibile il pulsante Filtri.

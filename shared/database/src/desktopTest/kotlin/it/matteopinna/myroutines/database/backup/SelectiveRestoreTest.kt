@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.database.backup
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.id.UuidV7Generator
+import it.matteopinna.myroutines.core.storage.SharedSettings
 import it.matteopinna.myroutines.database.DeviceIdentity
 import it.matteopinna.myroutines.database.SyncOutbox
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,7 +25,7 @@ class SelectiveRestoreTest : BackupServiceFixture() {
             clock,
             AppDispatchers(dispatcher, dispatcher, dispatcher),
             backups,
-        ) { emptySet() }
+        ) { SharedSettings(emptySet()) }
     }
 
     private suspend fun BackupService.preview(): BackupPreview =

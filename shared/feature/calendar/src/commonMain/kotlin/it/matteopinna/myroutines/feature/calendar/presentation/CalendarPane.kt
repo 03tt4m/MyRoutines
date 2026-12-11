@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.designsystem.component.Button
+import it.matteopinna.myroutines.designsystem.component.FilterChip
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.SegmentedPills
@@ -151,14 +151,16 @@ private fun Toolbar(
             modifier = Modifier.weight(1f).padding(start = 8.dp),
         )
     }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // Wraps on a phone: in a plain row the views took the whole width and the filters had none.
+    FlowRow(Modifier.fillMaxWidth()) {
         val views = CalendarView.entries
         SegmentedPills(
             options = views.map { stringResource(it.label()) },
             selected = views.indexOf(state.view),
             onSelected = { viewModel.selectView(views[it]) },
+            modifier = Modifier.align(Alignment.CenterVertically),
         )
-        TextButton(onClick = onToggleFilters) {
+        TextButton(onClick = onToggleFilters, modifier = Modifier.align(Alignment.CenterVertically)) {
             Text(stringResource(if (showFilters) Res.string.filters_hide else Res.string.filters))
         }
     }
