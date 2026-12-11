@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-12 00:38 (Europe/Rome), Codex:** implementate le regole ADR 0057 in `shared/sync` e `shared/feature/tasks`: gli eventi Calendar includono le attività con il solo giorno e quelle brevi, Tasks riceve solo la scadenza esplicita, la cancellazione di una singola occorrenza la rende non programmata, l'accorciamento Google chiude la serie e stacca le occorrenze future aperte, le occorrenze saltate restano non barrate e fuori da Tasks. Aggiornati ADR, manuale, mappa di implementazione, QA §130 e frammento changelog. `:shared:feature:tasks:desktopTest` e `:shared:sync:desktopTest` verdi; `spotlessApply`, `spotlessCheck` e `detekt` verdi. PR #354 draft; prove reali Calendar/Tasks ancora da fare (QA §130).
 - **2026-12-11 21:55 (Europe/Rome), Claude:** su richiesta di Matteo, preparata la pre-release 0.13.2-alpha.1: versione e CHANGELOG (frammenti uniti), stato.
 - **2026-12-11 21:50 (Europe/Rome), Claude:** tolta la scelta «Crea in anticipo» dalle ripetizioni; tutte le volte restano visibili da previsione, Google riceve un evento ricorrente (ADR 0056).
 - **2026-12-11 21:30 (Europe/Rome), Claude:** serie con giorno e ora pianificate su ogni giorno (Calendar, non Tasks), manutenzione che sistema le vecchie, nessuna domanda alla creazione di una serie (ADR 0056).

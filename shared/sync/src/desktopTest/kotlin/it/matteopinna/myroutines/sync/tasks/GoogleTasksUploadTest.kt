@@ -75,7 +75,7 @@ class GoogleTasksUploadTest : GoogleTasksFixture() {
         }
 
     @Test
-    fun thePlannedDayIsTheDateShownOnGoogle() =
+    fun anExplicitDeadlineIsSentInsteadOfThePlannedDay() =
         runTest {
             ready()
             task("a", due = "2026-12-20")
@@ -83,7 +83,19 @@ class GoogleTasksUploadTest : GoogleTasksFixture() {
 
             pass()
 
-            assertEquals("2026-12-12T00:00:00.000Z", google.field(google.live("inbox").single(), "due"))
+            assertEquals("2026-12-20T00:00:00.000Z", google.field(google.live("inbox").single(), "due"))
+        }
+
+    @Test
+    fun aPlannedTaskWithoutADeadlineReturnsToTasksWithoutADate() =
+        runTest {
+            ready()
+            task("a")
+            database.taskQueries.setPlannedDate("2026-11-20", clock.millis, "a")
+
+            pass()
+
+            assertNull(google.field(google.live("inbox").single(), "due"))
         }
 
     @Test

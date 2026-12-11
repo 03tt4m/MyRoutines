@@ -99,16 +99,15 @@ internal class SeriesLooks(
 ) {
     /** Null when nothing of it belongs on Calendar; [SeriesLook.calendar] is blank while its copy is off. */
     suspend fun of(taskId: String, content: SeriesContent, done: Boolean = false): SeriesLook? {
-        val short = isShort(content)
         val minute = if (content.allDay) ALL_DAY_MINUTE else content.minute
         val length =
             content.durationMinutes?.takeIf { it > 0 } ?: if (content.quick) QUICK_MINUTES else SHORT_UP_TO_MINUTES
-        val source = source(taskId, content.markedIf(done), short)
+        val source = source(taskId, content.markedIf(done))
         if (!choices.rules.shouldCopy(source)) return null
-        val calendar = calendarOf(taskId, source.categoryIds, short)
+        val calendar = calendarOf(taskId, source.categoryIds)
         val color =
             choices.projects.copyColor(calendar, source.projectIds)
-                ?: if (short) choices.events.color else colors.colorOf(source.categoryIds)
+                ?: colors.colorOf(source.categoryIds)
         val signature =
             listOf(calendar, source.title, source.notes, source.location, minute, length, color)
                 .joinToString("\u0000")
@@ -120,40 +119,22 @@ internal class SeriesLooks(
 
     private fun SeriesContent.markedIf(done: Boolean) = if (done) copy(title = DONE_PREFIX + title) else this
 
-    /** True when [content] is short and the events of the short tasks are off. */
-    fun isOff(content: SeriesContent): Boolean = isShort(content) && choices.events.calendar.isBlank()
-
     // A whole-day series is not a short task: it has no length, and it goes where the longer ones go.
-    private fun isShort(content: SeriesContent) =
-        !content.allDay && (content.durationMinutes ?: 0) <= SHORT_UP_TO_MINUTES
+    private fun calendarOf(taskId: String, categories: Set<String>): String =
+        CategoryCalendars.destination(
+            choices.categoryCalendars,
+            categories,
+            choices.target,
+            choices.writable,
+            choices.itemCalendars[taskId],
+        )
 
-    private fun calendarOf(taskId: String, categories: Set<String>, short: Boolean): String =
-        when {
-            short -> {
-                choices.events.calendar
-            }
-
-            choices.target.isBlank() -> {
-                ""
-            }
-
-            else -> {
-                CategoryCalendars.destination(
-                    choices.categoryCalendars,
-                    categories,
-                    choices.target,
-                    choices.writable,
-                    choices.itemCalendars[taskId],
-                )
-            }
-        }
-
-    private fun source(taskId: String, content: SeriesContent, short: Boolean): CopySource {
+    private fun source(taskId: String, content: SeriesContent): CopySource {
         val project = content.projectId?.let { database.projectQueries.selectById(it).executeAsOneOrNull() }
         val place = content.placeId?.let { database.placeQueries.selectById(it).executeAsOneOrNull() }
         return CopySource(
             id = taskId,
-            title = if (short) choices.events.prefix + content.title else content.title,
+            title = content.title,
             notes = content.notes,
             location = choices.addresses.resolve(place?.takeIf { it.deleted_at == null }?.title.orEmpty()),
             kind = "EVENT",

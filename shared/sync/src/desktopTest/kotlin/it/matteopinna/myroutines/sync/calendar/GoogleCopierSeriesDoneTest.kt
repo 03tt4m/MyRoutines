@@ -59,7 +59,7 @@ class GoogleCopierSeriesDoneTest : GoogleCopierFixture() {
         }
 
     @Test
-    fun aQuickTimedSeriesIsARecurringEventInTheChosenCalendarOrElseInTheCopyCalendar() =
+    fun aQuickTimedSeriesUsesTheSelectedCalendarRegardlessOfTaskEventSettings() =
         runTest {
             calendar(CALENDAR)
             calendar(TASKS)
@@ -80,9 +80,9 @@ class GoogleCopierSeriesDoneTest : GoogleCopierFixture() {
 
             val master =
                 google.events.entries
-                    .single { it.key.first == TASKS }
+                    .single()
                     .value
-            assertEquals("Attività: Antibiotico", master.getValue("summary").jsonPrimitive.content)
+            assertEquals("Antibiotico", master.getValue("summary").jsonPrimitive.content)
             assertTrue(master.getValue("recurrence").toString().contains("FREQ=DAILY"))
         }
 }

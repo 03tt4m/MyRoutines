@@ -7,7 +7,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /**
- * Where a task lives on Google: a task with a day and time is an event and leaves Google Tasks; one that was
+ * Where a task lives on Google: a task with a planned day is an event and leaves Google Tasks; one that was
  * not done on its day goes back to Tasks (its event stays on Calendar as history) until it is scheduled again.
  */
 internal class TaskPlacement(
@@ -27,22 +27,6 @@ internal class TaskPlacement(
         return task.isClosed() || day >= today
     }
 
-    /**
-     * The fields for Google Tasks. An open task past its deadline and not planned for a later day shows on that
-     * deadline, so Google marks it overdue from the day it was due.
-     */
-    fun snapshot(task: Task): TaskSnapshot {
-        val fields = task.snapshot()
-        val due = task.due_date ?: return fields
-        val today = today()
-        val plannedAhead = task.planned_date?.let { it >= today } == true
-        return if (task.isClosed() || due >= today || plannedAhead) fields else fields.copy(due = due)
-    }
-
-    private fun today(): String =
-        clock
-            .now()
-            .toLocalDateTime(zones.current())
-            .date
-            .toString()
+    /** Google Tasks receives an explicit deadline, never a day used only for planning. */
+    fun snapshot(task: Task): TaskSnapshot = task.snapshot()
 }

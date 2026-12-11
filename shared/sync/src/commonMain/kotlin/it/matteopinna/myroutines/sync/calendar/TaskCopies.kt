@@ -17,20 +17,14 @@ private const val TASKS_UP_TO_MINUTES = 15L
 private const val QUICK_MINUTES = 5L
 private val droppedStates = setOf("CANCELLED", "ARCHIVED")
 
-/**
- * Quick and normal tasks (up to a quarter of an hour) are Google Tasks, which have no time: on Calendar they
- * only go to the calendar of the task events (ADR 0048). Longer ones are copied like events (ADR 0046).
- */
-internal fun SelectTaskCopyCandidates.isShort(): Boolean = (duration_minutes ?: 0) <= TASKS_UP_TO_MINUTES
-
-/** Null when the task has no place on Calendar: its copy, if any, is removed. */
+/** Null when the task has no planned day or should not be copied to Calendar. */
 internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider): CopySource? {
     val day = planned_date?.let(LocalDate::parse)
     val minute = planned_minute
     if (deleted_at != null || state in droppedStates) return null
-    if (day == null || minute == null) return null
+    if (day == null) return null
     val minutes = duration_minutes?.takeIf { it > 0 } ?: if (size == "QUICK") QUICK_MINUTES else TASKS_UP_TO_MINUTES
-    val end = minute + minutes
+    val end = minute?.plus(minutes)
     return CopySource(
         id = id,
         title = if (state == "COMPLETED") DONE_PREFIX + title else title,
@@ -39,8 +33,8 @@ internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider): CopySource? {
         kind = "EVENT",
         startDate = day.toString(),
         startMinute = minute,
-        endDate = day.plus((end / MINUTES_PER_DAY).toInt(), DateTimeUnit.DAY).toString(),
-        endMinute = end % MINUTES_PER_DAY,
+        endDate = end?.let { day.plus((it / MINUTES_PER_DAY).toInt(), DateTimeUnit.DAY).toString() } ?: day.toString(),
+        endMinute = end?.rem(MINUTES_PER_DAY),
         timeZone = zones.current().id,
         recurrence = "NONE",
         interval = 1,

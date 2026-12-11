@@ -73,7 +73,7 @@ LEFT JOIN google_copy c ON c.id = 'routine:' || r.id AND c.deleted_at IS NULL
 WHERE r.deleted_at IS NULL OR c.id IS NOT NULL
 GROUP BY r.id;
 
--- Tasks with a fixed day and time (ADR 0046), and any task whose live copy is left to remove.
+-- Tasks with a planned day (ADR 0057), and any task whose live copy is left to remove.
 selectTaskCopyCandidates:
 SELECT t.id, t.title, t.notes, t.state, t.size, t.planned_date, t.planned_minute, t.deleted_at,
     coalesce(t.estimate_minutes, t.estimate_min_minutes) AS duration_minutes,
@@ -85,7 +85,7 @@ LEFT JOIN place pl ON pl.id = t.place_id AND pl.deleted_at IS NULL
 LEFT JOIN google_copy c ON c.id = 'task:' || t.id AND c.deleted_at IS NULL
 -- A task born from a commitment has no copy of its own: it moves that event.
 WHERE t.origin_event IS NULL
-    AND ((t.deleted_at IS NULL AND t.planned_date IS NOT NULL AND t.planned_minute IS NOT NULL) OR c.id IS NOT NULL);
+    AND ((t.deleted_at IS NULL AND t.planned_date IS NOT NULL) OR c.id IS NOT NULL);
 
 selectCopy:
 SELECT * FROM google_copy WHERE id = ?;

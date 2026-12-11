@@ -29,7 +29,9 @@ internal class SqlTaskSeriesCalendar(
         val stored = row.toRule()
         if (stored.anchor != RepeatAnchor.SCHEDULE || stored.condition != null) return null
         val all = database.taskQueries.selectOccurrences(row.id).executeAsList()
-        val current = all.lastOrNull { it.occurrence_date.orEmpty() <= today.toString() } ?: all.firstOrNull()
+        val current =
+            all.lastOrNull { it.occurrence_date.orEmpty() <= today.toString() && it.keepsPlannedDay() }
+                ?: all.firstOrNull { it.keepsPlannedDay() }
         if (current == null || !current.keepsPlannedDay() || current.origin_event != null) return null
         val start = LocalDate.parse(row.start_date)
         val rule = stored.copy(until = lastDate(row, stored, all, start))
@@ -82,12 +84,24 @@ internal class SqlTaskSeriesCalendar(
     private fun TaskRow.seriesDate(rule: RecurrenceRule, start: LocalDate): SeriesDate? {
         val date = occurrence_date?.let(LocalDate::parse) ?: return null
         val state = TaskState.fromStorage(state)
+        val reason =
+            database.taskStateChangeQueries
+                .selectForTask(id)
+                .executeAsList()
+                .lastOrNull()
+                ?.reason
         return SeriesDate(
             taskId = id,
             date = date,
             day = planned_date?.let(LocalDate::parse),
             content = content(),
-            removed = state == TaskState.CANCELLED || state == TaskState.ARCHIVED,
+            // A skipped occurrence is historical: keep its unticked event so it can be corrected later.
+            removed =
+                (
+                    state == TaskState.CANCELLED &&
+                        reason !in setOf(TaskRecurrences.REASON_MISSED, TaskRecurrences.REASON_SKIPPED)
+                ) ||
+                    state == TaskState.ARCHIVED,
             onRule = rule.has(date, start),
             done = state == TaskState.COMPLETED,
         )

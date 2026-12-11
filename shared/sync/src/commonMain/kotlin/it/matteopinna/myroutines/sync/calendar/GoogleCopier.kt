@@ -35,7 +35,7 @@ internal class GoogleCopier(
     private val seriesPass = SeriesCopyPass(database, series, api, links, reconciler)
     private val taskPass = TaskCopyPass(database, settings, zones, reconciler, seriesPass, clock)
 
-    val deletions = TaskCopyDeletions(database, outbox, presence, clock)
+    val deletions = TaskCopyDeletions(database, outbox, presence, clock, zones, api)
 
     suspend fun run(): CopyReport {
         val target = settings.observe(CopySettings.CALENDAR).first().orEmpty()

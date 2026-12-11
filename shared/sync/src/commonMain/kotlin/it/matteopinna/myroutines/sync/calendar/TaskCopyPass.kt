@@ -9,7 +9,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /**
- * The tasks with a day and a time: the longer ones are copied like events to [target] (empty: general copy off,
+ * The tasks with a planned day: the longer ones are copied like events to [target] (empty: general copy off,
  * they are left as they are), the short ones go to the calendar of the task events.
  */
 internal class TaskCopyPass(
@@ -31,7 +31,7 @@ internal class TaskCopyPass(
             .executeAsList()
             .filterNot { it.id in series.claimed || it.isPastOfSeries(today.toString()) }
             .forEach { row ->
-                report = if (row.isShort()) short(report, row, choices) else long(report, row, choices)
+                report = long(report, row, choices)
             }
         return report
     }
@@ -39,20 +39,6 @@ internal class TaskCopyPass(
     /** A past occurrence drawn by a recurring event stays as it is, even once its series has ended. */
     private fun SelectTaskCopyCandidates.isPastOfSeries(today: String): Boolean =
         deleted_at == null && copy_hash?.startsWith(SERIES_MARK) == true && planned_date.orEmpty() < today
-
-    private suspend fun short(report: CopyReport, row: SelectTaskCopyCandidates, choices: TaskCopyChoices): CopyReport {
-        val events = choices.events
-        // A calendar that cannot be written now: wait rather than remove.
-        if (events.calendar.isNotBlank() && events.calendar !in choices.writable) return report
-        val source = row.copySource(choices).takeIf { events.calendar.isNotBlank() }
-        val copy =
-            source?.let {
-                val named = it.copy(title = events.prefix + it.title)
-                val color = choices.projects.copyColor(events.calendar, named.projectIds) ?: events.color
-                EventCopies.copyOf(named, events.calendar, includeBlocks = false, colorId = color)
-            }
-        return reconcile(report, row, copy, events.calendar, choices)
-    }
 
     private suspend fun long(report: CopyReport, row: SelectTaskCopyCandidates, choices: TaskCopyChoices): CopyReport {
         if (choices.target.isBlank()) return report

@@ -1262,3 +1262,16 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Una serie con fine mostra tutte le volte in Calendario e nel Planner; senza fine, almeno sei mesi.
 - [ ] Una serie con ora è un solo evento ricorrente su Google Calendar.
 - [ ] Una ripetizione con il solo giorno: su Google Calendar è un solo evento ricorrente di giornata intera e le sue task spariscono da Google Tasks; completandone una compare «✓ » su quel giorno.
+
+## 130. Programmazione tra Google Calendar e Tasks (2026-12-12)
+
+- [ ] Attività senza giorno: compare in Google Tasks nella lista del progetto, se collegata; conserva solo l'eventuale scadenza esplicita.
+- [ ] Attività con solo giorno: diventa un evento di giornata intera e sparisce da Google Tasks; togliere il giorno la riporta tra i task.
+- [ ] Attività con giorno e ora, breve o lunga: diventa un evento con orario. Togliere l'ora la trasforma in giornata intera.
+- [ ] Attività non completata: il giorno seguente torna in Google Tasks, senza data se non ha una scadenza esplicita; l'evento resta in Calendar senza spunta.
+- [ ] Scadenza esplicita passata: il task tornato in Google Tasks mostra la scadenza originale e risulta scaduto; pianificarlo nel futuro non lo mostra come scaduto prima di quella data.
+- [ ] Eliminare un evento singolo in Google Calendar rende l'attività non programmata senza mandarla nel Cestino.
+- [ ] Eliminare un'occorrenza di una serie lascia le altre attive; una volta saltata resta in Calendar senza spunta e non compare in Tasks. Completandola retroattivamente compare la spunta.
+- [ ] Eliminare «questa e le successive» da Google Calendar interrompe la serie locale e porta tra le attività future già create, senza programmazione e senza cancellarle.
+- [ ] Importare un task Google con data: l'attività entra in Da sistemare, conserva la data come scadenza e non come programmazione; senza data resta priva di scadenza.
+- [ ] Eliminare l'attività da Tasks o dall'app la sposta nel Cestino; eliminare solo la sua copia Calendar la lascia attiva e non programmata.
