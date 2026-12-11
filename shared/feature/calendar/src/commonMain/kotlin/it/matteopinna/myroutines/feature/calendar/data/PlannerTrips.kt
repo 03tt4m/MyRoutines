@@ -141,7 +141,7 @@ internal data class PlannerTrips(
         return task?.let(taskPlaces::get)
     }
 
-    private fun startOf(chosen: String?): String? {
+    fun startOf(chosen: String?): String? {
         val start =
             places.firstOrNull { it.id == chosen }
                 ?: places.firstOrNull { it.title.equals(HOME, ignoreCase = true) }
@@ -153,6 +153,14 @@ internal data class PlannerTrips(
         val times = movements.groupBy { it.from_place_id to it.to_place_id }
         return { from, to -> times[from to to]?.first()?.duration_minutes?.toInt() }
     }
+
+    /** The items with the place of their task written on them, so its trip is still seen once it has a time. */
+    fun located(items: List<CalendarItem>, taskPlaces: Map<String, String>): List<CalendarItem> =
+        items.map { item ->
+            val place = item.ownTask?.takeIf { item.location.isBlank() }?.let(taskPlaces::get)
+            val title = places.firstOrNull { it.id == place }?.title
+            if (title == null) item else item.copy(location = title)
+        }
 
     fun placesOf(tasks: List<ScheduledTask>): Map<String, String> =
         tasks

@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-11 11:17 (Europe/Rome), Claude: PR 334 unita; pre-release 0.12.0-alpha.4 in pubblicazione.
+Aggiornato: 2026-12-11 11:55 (Europe/Rome), Claude: tragitto inserito alla conferma dell'attività, in PR.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -29,6 +29,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 - Prima di aggiornare alla 0.12.0-alpha.4, un backup (database 62). Provare anche QA §108-§111.
 - Provare la 0.12.0-alpha.4: QA §112-§116.
+- Unire la PR sul tragitto che spariva alla conferma, poi provare QA §117.
 - Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).

@@ -6,7 +6,7 @@ Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il p
 
 ## Sequenza
 
-**Richiesta di Matteo del 2026-12-11** (Planner e tragitti, modifica rapida, ripetizioni, luoghi, storico, Settimana, checklist, routine, menu): **Stato:** [x] (2026-12-11, Claude, #332 unita). Seguiti (avvisi sugli spostamenti, Annulla sulle serie, calendario rapido): [x] (#333 unita). Partenza, soluzioni agli avvisi, Calendario e Settimana: [x], in attesa del merge.
+**Richiesta di Matteo del 2026-12-11** (Planner e tragitti, modifica rapida, ripetizioni, luoghi, storico, Settimana, checklist, routine, menu): **Stato:** [x] (2026-12-11, Claude, #332 unita). Seguiti (avvisi sugli spostamenti, Annulla sulle serie, calendario rapido): [x] (#333 unita). Partenza, soluzioni agli avvisi, Calendario e Settimana: [x] (#334 unita). Tragitto che spariva alla conferma: [x] (2026-12-11, Claude), in attesa del merge.
 
 **Richiesta di Matteo del 2026-12-08:** correzioni dalle sue prove sulla 0.9.0-alpha.2 (`docs/20261208_Problematiche_MyRoutines.md`, non ancora nel repository). Prima i bug bloccanti.
 

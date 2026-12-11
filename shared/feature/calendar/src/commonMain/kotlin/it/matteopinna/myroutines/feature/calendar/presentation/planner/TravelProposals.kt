@@ -31,6 +31,8 @@ import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.data.HOME
+import it.matteopinna.myroutines.feature.calendar.data.InsertedTrips
+import it.matteopinna.myroutines.feature.calendar.data.covers
 import it.matteopinna.myroutines.feature.calendar.data.named
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
@@ -103,6 +105,9 @@ internal class TravelProposals(
 internal fun rememberTravelProposals(current: PlannerUiState): TravelProposals {
     val repository = koinInject<PlaceRepository>()
     val book = koinInject<TravelBook>()
+    val inserted = koinInject<InsertedTrips>()
+    // A trip written for a task and then deleted is not proposed again.
+    val written by remember { inserted.observe() }.collectAsStateWithLifecycle(emptyList())
     val places by remember { repository.observeAllPlaces() }.collectAsStateWithLifecycle(emptyList())
     val situation = current.situation
     val start =
@@ -124,7 +129,7 @@ internal fun rememberTravelProposals(current: PlannerUiState): TravelProposals {
     var nearby by remember { mutableStateOf(emptyList<Pair<String, List<NearbyTask>>>()) }
     var again by remember { mutableStateOf(0) }
     val ranked = current.ranked.map { it.first.candidate }
-    LaunchedEffect(start?.id, stops, arrivals, places, again, ranked, current.revision) {
+    LaunchedEffect(start?.id, stops, arrivals, places, again, ranked, current.revision, written) {
         val pairs = (listOfNotNull(start?.id) + stops.sortedBy { it.startMinute }.map { it.placeId }).zipWithNext()
         val byId = places.associateBy { it.id }
         val known =
@@ -141,6 +146,7 @@ internal fun rememberTravelProposals(current: PlannerUiState): TravelProposals {
         legs =
             travelLegs(start?.id, stops, arrivals) { from, to -> known[from to to] }
                 .filter { it.arriveMinute > nowMinute }
+                .filterNot { written.covers(current.day, it) }
     }
     val scope = rememberCoroutineScope()
     val byId = places.associateBy { it.id }

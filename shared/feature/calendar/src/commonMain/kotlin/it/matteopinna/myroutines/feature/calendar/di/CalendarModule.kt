@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.project.ProjectCalendarEventSource
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.work.LateTaskSource
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
+import it.matteopinna.myroutines.feature.calendar.data.AutoTrips
 import it.matteopinna.myroutines.feature.calendar.data.CalendarRuleContextProvider
 import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
@@ -14,6 +15,7 @@ import it.matteopinna.myroutines.feature.calendar.data.DefaultCalendarSettings
 import it.matteopinna.myroutines.feature.calendar.data.EventReminderSource
 import it.matteopinna.myroutines.feature.calendar.data.GoogleAttendance
 import it.matteopinna.myroutines.feature.calendar.data.GoogleLabels
+import it.matteopinna.myroutines.feature.calendar.data.InsertedTrips
 import it.matteopinna.myroutines.feature.calendar.data.LeaveReminder
 import it.matteopinna.myroutines.feature.calendar.data.ProfileAutomationHandler
 import it.matteopinna.myroutines.feature.calendar.data.SqlCalendarFeed
@@ -85,6 +87,8 @@ val calendarModule =
         viewModelOf(::CalendarViewModel)
         viewModelOf(::QuickViewModel)
         viewModelOf(::NewProjectViewModel)
+        single { InsertedTrips(get()) }
+        single { AutoTrips(get(), get(), get(), get(), get()) }
         viewModelOf(::PlannerViewModel)
         single<LateTaskSource> { DeadlineWatch(get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModelOf(::DayReviewViewModel)

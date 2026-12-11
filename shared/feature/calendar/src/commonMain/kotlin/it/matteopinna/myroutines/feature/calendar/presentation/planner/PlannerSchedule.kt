@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.data.AutoTrips
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
@@ -23,6 +24,7 @@ internal class PlannerSchedule(
     private val state: StateFlow<PlannerUiState?>,
     private val queue: MessageQueue,
     private val scope: CoroutineScope,
+    private val trips: AutoTrips? = null,
 ) {
     /** Puts a task on the day shown, at [minute]; a time already gone is fine, it is how what was done gets written. */
     fun placeAt(taskId: String, minute: Int) {
@@ -33,7 +35,11 @@ internal class PlannerSchedule(
     /** Brings a task to the day shown without a time. */
     fun moveHere(taskId: String) {
         val day = state.value?.day ?: return
-        scope.launch { queue.reportFailure(source.planAt(taskId, day, null)) }
+        scope.launch {
+            val outcome = source.planAt(taskId, day, null)
+            if (outcome is Outcome.Success) trips?.remove(setOf(taskId))
+            queue.reportFailure(outcome)
+        }
     }
 
     /** Confirms every proposed time of the day; blocks made for a goal stay proposals. */
@@ -64,6 +70,7 @@ internal class PlannerSchedule(
         scope.launch {
             val outcome = source.reschedule(moves)
             if (outcome is Outcome.Success) {
+                trips?.remove(moves.keys)
                 queue.send(UserMessage(Res.string.planner_replan_done))
             } else {
                 queue.reportFailure(outcome)
@@ -76,6 +83,7 @@ internal class PlannerSchedule(
         scope.launch {
             val outcome = source.planAt(taskId, null, null)
             if (outcome is Outcome.Success) {
+                trips?.remove(setOf(taskId))
                 queue.send(UserMessage(Res.string.planner_unplaced))
             } else {
                 queue.reportFailure(outcome)
@@ -85,6 +93,7 @@ internal class PlannerSchedule(
 
     private fun place(tasks: List<Pair<String, Int>>, day: LocalDate) {
         if (tasks.isEmpty()) return
+        val shown = state.value
         scope.launch {
             val ids = tasks.mapTo(mutableSetOf()) { it.first }
             val failed =
@@ -101,6 +110,10 @@ internal class PlannerSchedule(
                 .first()
                 .filter { it.taskId in ids && it.startDate == day && it.origin == EventOrigin.PLANNER }
                 .forEach { queue.reportFailure(events.delete(it.id)) }
+            if (trips != null && shown != null) {
+                val removed = trips.remove(ids)
+                queue.reportFailure(trips.insert(shown.confirmation(tasks, removed)))
+            }
             queue.send(UserMessage(Res.string.planner_placed))
         }
     }

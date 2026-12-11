@@ -12,6 +12,7 @@ import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.data.AutoTrips
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
@@ -63,6 +64,7 @@ class PlannerViewModel(
     quickTasks: QuickTasks? = null,
     places: PlaceRepository? = null,
     taskSeries: TaskSeries? = null,
+    autoTrips: AutoTrips? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -128,7 +130,7 @@ class PlannerViewModel(
     private val writer = PlanWriter(events, zones, state, queue, viewModelScope)
     private val morning = MorningPlan(events, source, zones, state, writer, queue, viewModelScope)
 
-    internal val schedule = PlannerSchedule(source, events, state, queue, viewModelScope)
+    internal val schedule = PlannerSchedule(source, events, state, queue, viewModelScope, autoTrips)
 
     val waiting: StateFlow<List<WaitingTask>> =
         source.observeWaiting().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
