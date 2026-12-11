@@ -12,10 +12,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.travel.PlaceSearch
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.database.TravelBook
 import it.matteopinna.myroutines.designsystem.component.Hint
+import it.matteopinna.myroutines.designsystem.component.PlaceField
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
@@ -49,10 +51,25 @@ private fun PlaceChips(
     }
 }
 
+/** The names of the saved places, with the way to add one: its address is looked up first. */
+@Composable
+internal fun SavedPlaceField(selected: String, onPick: (String) -> Unit) {
+    val repository = koinInject<PlaceRepository>()
+    val search = koinInject<PlaceSearch>()
+    val scope = rememberCoroutineScope()
+    PlaceField(places().map { it.title }, selected, search, onPick) { title, address ->
+        onPick(title)
+        scope.launch { repository.savePlace(newPlace(title, address)) }
+    }
+}
+
+private fun newPlace(title: String, address: String) =
+    Place(id = "", title = title, address = address, created_at = 0, updated_at = 0, deleted_at = null, version = 0)
+
 /** The saved places under the location field: choosing one writes it there. */
 @Composable
 internal fun PlaceSuggestions(event: CalendarEvent, onChange: ((CalendarEvent) -> CalendarEvent) -> Unit) {
-    PlaceChips(places(), event.location) { place -> onChange { it.copy(location = place.title) } }
+    SavedPlaceField(event.location) { name -> onChange { it.copy(location = name) } }
 }
 
 /** A trip: from where to where; the end follows from the time it takes, with its margin. */

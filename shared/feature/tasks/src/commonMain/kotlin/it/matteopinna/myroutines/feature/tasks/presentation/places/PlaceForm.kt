@@ -57,7 +57,7 @@ internal fun PlaceForm(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item, Alignment.End),
         ) {
-            Button(onClick = onSave, enabled = title.isNotBlank()) {
+            Button(onClick = onSave, enabled = title.isNotBlank() && address.joined().isNotEmpty()) {
                 Text(stringResource(if (editing) Res.string.places_save else Res.string.places_add))
             }
             if (editing) TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }

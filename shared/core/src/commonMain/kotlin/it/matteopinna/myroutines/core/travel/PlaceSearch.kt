@@ -11,6 +11,25 @@ data class PlaceHit(
     val country: String = "",
 )
 
+/** The one line a place keeps as its address, as "Via Romagna, 24, 60037 Monte San Vito (AN), Italia". */
+fun joinAddress(
+    street: String,
+    number: String,
+    postcode: String,
+    town: String,
+    province: String,
+    country: String,
+): String {
+    val area = province.trim().let { if (it.isEmpty()) "" else "($it)" }
+    val locality = listOf(postcode, town, area).filled(" ")
+    return listOf(street, number, locality, country).filled(", ")
+}
+
+private fun List<String>.filled(separator: String): String =
+    map { it.trim() }.filter { it.isNotEmpty() }.joinToString(separator)
+
+fun PlaceHit.addressLine(): String = joinAddress(street, number, postcode, town, province, country)
+
 /** Who answered: each one asks to be named next to its results. */
 enum class PlaceSource { GOOGLE, OPENSTREETMAP }
 

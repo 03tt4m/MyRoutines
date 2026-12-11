@@ -3,21 +3,15 @@ package it.matteopinna.myroutines.feature.tasks.presentation.places
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,10 +24,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.core.travel.PlaceSearch
 import it.matteopinna.myroutines.database.Movement
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.designsystem.component.CardTitle
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
+import it.matteopinna.myroutines.designsystem.component.NewPlaceDialog
 import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.component.TextButton
@@ -45,10 +41,9 @@ import it.matteopinna.myroutines.feature.tasks.resources.places_back
 import it.matteopinna.myroutines.feature.tasks.resources.places_delete
 import it.matteopinna.myroutines.feature.tasks.resources.places_delete_text
 import it.matteopinna.myroutines.feature.tasks.resources.places_delete_title
-import it.matteopinna.myroutines.feature.tasks.resources.places_edit
-import it.matteopinna.myroutines.feature.tasks.resources.places_no_address
 import it.matteopinna.myroutines.feature.tasks.resources.places_title
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /** The user's places and the usual movements between them (spec §3). */
@@ -65,6 +60,9 @@ fun PlacesScreen(
     var title by rememberSaveable { mutableStateOf("") }
     var address by rememberSaveable(stateSaver = AddressSaver) { mutableStateOf(PostalAddress()) }
     var deleting by remember { mutableStateOf<Place?>(null) }
+    // A place saved before addresses were required: its address is looked up from here.
+    var completing by remember { mutableStateOf<Place?>(null) }
+    val search = koinInject<PlaceSearch>()
     val clearForm = {
         editingId = ""
         title = ""
@@ -94,6 +92,7 @@ fun PlacesScreen(
                                 address = PostalAddress.parse(place.address)
                             },
                             onDelete = { deleting = place },
+                            onFindAddress = { completing = place },
                         )
                     }
                 }
@@ -115,6 +114,13 @@ fun PlacesScreen(
             item { CardTitle(stringResource(Res.string.movements_section)) }
             item { Movements(movements, names, viewModel::deleteMovement) }
             item { MovementForm(places, onAdd = viewModel::saveMovement) }
+        }
+    }
+
+    completing?.let { place ->
+        NewPlaceDialog(place.title, search, onDismiss = { completing = null }) { name, found ->
+            completing = null
+            viewModel.savePlace(place.id, name, found)
         }
     }
 
@@ -149,27 +155,5 @@ private fun PlacesHeader(onBack: () -> Unit) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.places_back))
             }
         },
-    )
-}
-
-@Composable
-private fun PlaceItem(place: Place, onEdit: () -> Unit, onDelete: () -> Unit) {
-    ListItem(
-        leadingContent = {
-            Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        },
-        headlineContent = { Text(place.title) },
-        supportingContent = { Text(place.address.ifEmpty { stringResource(Res.string.places_no_address) }) },
-        trailingContent = {
-            Row {
-                IconButton(onClick = onEdit) {
-                    Icon(Icons.Rounded.Edit, contentDescription = stringResource(Res.string.places_edit))
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Rounded.Delete, contentDescription = stringResource(Res.string.places_delete))
-                }
-            }
-        },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     )
 }
