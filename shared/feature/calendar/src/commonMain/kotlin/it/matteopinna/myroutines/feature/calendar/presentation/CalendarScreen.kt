@@ -175,7 +175,7 @@ private fun gridClicks(
     openFull: (CalendarItem) -> Unit,
     newEvent: () -> Unit,
 ) = GridClicks(
-    onItem = { item -> quick.open(item) { openFull(item) } },
+    onItem = { item -> quick.withTask(item) { real -> quick.open(real) { openFull(real) } } },
     onNew = { start -> if (start == null) newEvent() else quick.create(start, null) },
     onRange = quick::create,
 )

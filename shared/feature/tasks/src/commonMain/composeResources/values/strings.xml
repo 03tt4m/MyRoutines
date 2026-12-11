@@ -798,6 +798,8 @@
     <string name="checklist_name_field">Nome</string>
     <string name="series_scope_title">Modifica a un’attività ripetuta</string>
     <string name="series_scope_text">A quali va la modifica?</string>
+    <string name="series_delete_title">Eliminare un’attività ripetuta</string>
+    <string name="series_delete_text">Quali elimino?</string>
     <string name="series_scope_one">Solo questa</string>
     <string name="series_scope_following">Questa e le successive</string>
     <string name="template_repeat_end">Fine delle ripetizioni</string>

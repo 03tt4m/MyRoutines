@@ -14,7 +14,6 @@ internal fun ItemRef.editorTarget(): String? =
 internal fun ItemRef.openOutside(onTask: (String) -> Unit, onRoutines: () -> Unit, onActivity: () -> Unit) {
     when (this) {
         is ItemRef.Task -> onTask(id)
-        is ItemRef.TaskForecast -> onTask(taskId)
         is ItemRef.Routine -> onRoutines()
         is ItemRef.Activity -> onActivity()
         else -> Unit

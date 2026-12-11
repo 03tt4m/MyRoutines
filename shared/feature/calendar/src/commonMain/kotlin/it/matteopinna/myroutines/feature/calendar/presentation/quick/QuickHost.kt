@@ -71,6 +71,8 @@ internal class QuickCards(
     val preview: GridPreview?
         get() = draft?.takeIf { card?.target is QuickTarget.New }?.let { it.toEvent(viewModel.zone).toPreview() }
 
+    fun withTask(item: CalendarItem, then: (CalendarItem) -> Unit) = viewModel.series.withTask(item, then)
+
     /** Shows the card for [item]; [openFull] is for what the card cannot edit. */
     fun open(item: CalendarItem, openFull: () -> Unit) {
         val target = item.quickTarget() ?: return open(null, openFull)

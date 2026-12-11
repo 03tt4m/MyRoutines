@@ -1169,6 +1169,9 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 
 - [ ] Attività ogni settimana con giorno e ora: nel Calendario (Mese, Settimana, Giorno) compare ogni settimana anche tra 6 mesi, su PC e telefono.
 - [ ] Planner di un giorno futuro: la volta prevista c'è, una sola volta, e il piano non ci mette sopra altro.
-- [ ] Toccarne una: si apre l'ultima volta creata; cambiare il titolo con Questa e le successive aggiorna le future.
+- [ ] Toccare una volta futura, cambiare il titolo con Solo questa: le altre restano com'erano. Ripetere con Questa e le successive e con Tutte.
+- [ ] Trascinare una volta futura su un altro giorno: scegliere Solo questa, poi (su un'altra) Questa e le successive; provare Annulla.
+- [ ] Eliminare dalla pagina una volta futura con ciascuna delle tre scelte: quelle eliminate non ricompaiono, neppure il giorno dopo.
+- [ ] Ripetizione contata dal completamento: le future ci sono e si aprono.
 - [ ] Ripetizione con data di fine o numero di volte: dopo l'ultima non compare più nulla.
 - [ ] Evento ripetuto di MyRoutines e di Google Calendar: le volte ci sono per almeno 6 mesi (Google dopo la sincronizzazione).

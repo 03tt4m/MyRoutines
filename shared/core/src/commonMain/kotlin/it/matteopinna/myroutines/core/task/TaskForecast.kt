@@ -6,8 +6,6 @@ import kotlinx.datetime.LocalDate
 
 /** A repetition of a repeating task that is still to be created: shown in time, not yet a task. */
 data class ForecastTask(
-    /** The latest occurrence of the series, which is what opens. */
-    val taskId: String,
     val recurrenceId: String,
     val day: LocalDate,
     val title: String,

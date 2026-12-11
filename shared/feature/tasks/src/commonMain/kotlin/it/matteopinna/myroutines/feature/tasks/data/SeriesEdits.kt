@@ -5,8 +5,7 @@ import it.matteopinna.myroutines.core.task.SeriesReach
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.ListSerializer
+import it.matteopinna.myroutines.database.Task_recurrence
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -17,6 +16,7 @@ internal class SeriesEdits(
     private val outbox: SyncOutbox,
     private val ids: IdGenerator,
     private val store: SeriesStore,
+    private val moves: SeriesMoves,
 ) {
     private val tasks = store.tasks
     private val labels = database.labelQueries
@@ -52,18 +52,36 @@ internal class SeriesEdits(
     /** The open occurrences of the series of [taskId], as they are now. */
     fun capture(taskId: String): String? {
         val series = tasks.selectById(taskId).executeAsOneOrNull()?.recurrence_id ?: return null
+        val schedule = store.series.selectById(series).executeAsOneOrNull() ?: return null
         val kept =
             store.openOccurrences(series).map {
-                KeptOccurrence(it.id, SeriesFields.encode(SeriesFields.of(it, tagIds(it.id))), it.series_base)
+                KeptOccurrence(
+                    id = it.id,
+                    fields = SeriesFields.encode(SeriesFields.of(it, tagIds(it.id))),
+                    base = it.series_base,
+                    due = it.due_date,
+                    planned = it.planned_date,
+                    occurrence = it.occurrence_date,
+                )
             }
-        return Json.encodeToString(ListSerializer(KeptOccurrence.serializer()), kept)
+        return Json.encodeToString(KeptSeries.serializer(), KeptSeries.of(schedule, kept))
     }
 
     fun restore(captured: String) {
-        Json.decodeFromString(ListSerializer(KeptOccurrence.serializer()), captured).forEach { kept ->
+        val before = Json.decodeFromString(KeptSeries.serializer(), captured)
+        before.occurrences.forEach { kept ->
             val fields = SeriesFields.decode(kept.fields) ?: return@forEach
             write(kept.id, fields)
             setBase(kept.id, kept.base)
+            val row = tasks.selectById(kept.id).executeAsOne()
+            val days = Triple(row.due_date, row.planned_date, row.occurrence_date)
+            if (days != Triple(kept.due, kept.planned, kept.occurrence)) {
+                moves.setDays(row, kept.due, kept.planned, kept.occurrence)
+            }
+        }
+        val schedule = store.series.selectById(before.id).executeAsOneOrNull() ?: return
+        if (KeptSeries.of(schedule, before.occurrences) != before) {
+            moves.save(schedule, before.start, before.days, before.next, before.until)
         }
     }
 
@@ -143,13 +161,6 @@ internal class SeriesEdits(
         )
     }
 }
-
-@Serializable
-private data class KeptOccurrence(
-    val id: String,
-    val fields: String,
-    val base: String,
-)
 
 /** This, with every field that differs between [old] and [new] taken from [new]. */
 private fun SeriesFields.patched(old: SeriesFields, new: SeriesFields): SeriesFields {

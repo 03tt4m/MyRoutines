@@ -48,6 +48,7 @@ internal class EventMover(
 
     fun move(item: CalendarItem, days: Int, minutes: Int) {
         if (!item.isMovable || (days == 0 && minutes == 0)) return
+        if (item.ref is ItemRef.TaskForecast) return series.withTask(item) { move(it, days, minutes) }
         when (val ref = item.ref) {
             is ItemRef.Event -> moveEvent(ref, days, minutes)
             is ItemRef.Google -> moveGoogle(ref, days, minutes)

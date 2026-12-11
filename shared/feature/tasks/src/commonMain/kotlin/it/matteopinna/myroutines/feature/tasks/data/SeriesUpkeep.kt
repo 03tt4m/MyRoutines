@@ -46,6 +46,8 @@ internal class SeriesUpkeep(
                 .selectOccurrences(row.id)
                 .executeAsList()
                 .filter { !TaskState.fromStorage(it.state).isOpen && (it.completed_at ?: it.updated_at) < limit }
+                // A skipped day still to be reached stays, or the series would make it again.
+                .filter { it.occurrence_date.orEmpty() < (row.next_date ?: END) }
         store.delete(old, now)
     }
 

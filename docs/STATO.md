@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-11 13:40 (Europe/Rome), Claude: ripetizioni future delle attività in Calendario e Planner, PR in attesa di ok.
+Aggiornato: 2026-12-11 14:25 (Europe/Rome), Claude: PR 338 unita; volte future modificabili una per una in una nuova PR, in attesa di ok.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,7 +13,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #336 (tragitto inserito alla conferma di un'attività).
+- **`main`:** PR fino alla #338 (ripetizioni future in Calendario e Planner).
 - **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
 - **Ultima pre-release:** `0.12.0-alpha.5` (`v0.12.0-alpha.5`, 2026-12-11). Vedi [release.md](release.md).
 - **Fase:** prove manuali di Matteo sulla 0.12.0-alpha.5.
@@ -28,7 +28,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 ## In attesa di Matteo
 
 - Prima di aggiornare alla 0.12.0-alpha.5, un backup (database 62). Provare anche QA §108-§111.
-- PR delle ripetizioni future (branch `claude/project-thread-a4qhj9`): ok al merge, poi QA §118.
+- PR delle volte future modificabili (branch `claude/project-thread-a4qhj9`): ok al merge, poi QA §118.
 - Provare la 0.12.0-alpha.5: QA §112-§117.
 - Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.

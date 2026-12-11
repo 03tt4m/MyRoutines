@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.domain
 import it.matteopinna.myroutines.core.checklist.ChecklistPlace
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.ConversionType
+import it.matteopinna.myroutines.core.task.SeriesReach
 import it.matteopinna.myroutines.core.task.TaskSeries
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
@@ -166,6 +167,9 @@ interface RecurrenceRepository : TaskSeries {
 
     /** Stops creating occurrences. Existing ones stay, with their history. */
     suspend fun stop(taskId: String): Outcome<Unit>
+
+    /** Takes this occurrence away: only it, it and the ones after, or every open one. */
+    suspend fun delete(taskId: String, reach: SeriesReach): Outcome<Unit>
 
     /** Closes this occurrence as skipped, and the series moves on. */
     suspend fun skip(taskId: String): Outcome<Unit>

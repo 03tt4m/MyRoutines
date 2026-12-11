@@ -798,6 +798,8 @@
     <string name="checklist_name_field">Name</string>
     <string name="series_scope_title">Change to a repeating task</string>
     <string name="series_scope_text">Which ones should change?</string>
+    <string name="series_delete_title">Delete a repeating task</string>
+    <string name="series_delete_text">Which ones should go?</string>
     <string name="series_scope_one">Only this one</string>
     <string name="series_scope_following">This and the following</string>
     <string name="template_repeat_end">Repeat until</string>

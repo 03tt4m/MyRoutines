@@ -14,14 +14,20 @@ import it.matteopinna.myroutines.feature.tasks.resources.series_scope_following
 import it.matteopinna.myroutines.feature.tasks.resources.series_scope_one
 import it.matteopinna.myroutines.feature.tasks.resources.series_scope_text
 import it.matteopinna.myroutines.feature.tasks.resources.series_scope_title
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SeriesScopeDialog(onChoose: (SeriesReach) -> Unit, onDismiss: () -> Unit) {
+internal fun SeriesScopeDialog(
+    onChoose: (SeriesReach) -> Unit,
+    onDismiss: () -> Unit,
+    title: StringResource = Res.string.series_scope_title,
+    text: StringResource = Res.string.series_scope_text,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.series_scope_title)) },
-        text = { Text(stringResource(Res.string.series_scope_text)) },
+        title = { Text(stringResource(title)) },
+        text = { Text(stringResource(text)) },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
                 TextButton(onClick = { onChoose(SeriesReach.THIS) }) {

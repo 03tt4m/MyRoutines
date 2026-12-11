@@ -25,7 +25,10 @@ internal class SeriesClosing(
 
     private fun rebase(row: Task_recurrence, closedOn: LocalDate) {
         val rebaseHorizon = row.horizon_days > 0
-        if (!rebaseHorizon && store.openOccurrences(row.id).isNotEmpty()) return
+        // A repetition made ahead of time is not the copy still to be done.
+        val day = closedOn.toString()
+        val waiting = store.openOccurrences(row.id).any { it.occurrence_date.orEmpty() <= day }
+        if (!rebaseHorizon && waiting) return
         val untouched = if (rebaseHorizon) untouchedAfter(row.id, closedOn.toString()) else emptyList()
         val timestamp = store.now()
         store.delete(untouched, timestamp)
@@ -54,7 +57,7 @@ internal class SeriesClosing(
         val now = store.now()
         store.delete(untouched, now)
         val earliest = untouched.minOf { it.occurrence_date.orEmpty() }
-        val next = if (schedule) earliest else null
+        val next = if (schedule) listOfNotNull(row.next_date, earliest).min() else null
         series.advance(nextDate = next, generated = row.generated - untouched.size, updatedAt = now, id = row.id)
         store.recordSeries(row.id)
     }
