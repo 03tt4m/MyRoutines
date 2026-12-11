@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -27,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.app.features.menuGroups
 import it.matteopinna.myroutines.app.navigation.Destination
+import it.matteopinna.myroutines.app.navigation.DestinationGroup
 import it.matteopinna.myroutines.app.resources.Res
 import it.matteopinna.myroutines.app.resources.app_name
 import it.matteopinna.myroutines.app.resources.capture
@@ -75,8 +74,7 @@ internal fun Sidebar(
                 .background(colors.surfaceContainer)
                 .drawBehind {
                     drawLine(edge, Offset(size.width, 0f), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
-                }.verticalScroll(rememberScrollState())
-                .padding(vertical = 24.dp),
+                }.padding(vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         if (!compact) {
@@ -89,56 +87,50 @@ internal fun Sidebar(
             Spacer(Modifier.height(20.dp))
         }
         SidebarActions(compact, onCapture, onSearch, inset)
-        menuGroups().forEach { (group, destinations) ->
-            if (!compact) {
-                Text(
-                    text = stringResource(group.label),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
-                )
-            } else {
-                Spacer(Modifier.height(12.dp))
-            }
-            destinations.forEach { destination ->
-                SidebarItem(
-                    destination,
-                    selected = destination == current,
-                    compact = compact,
-                    onClick = { onSelect(destination) },
-                )
-            }
+        // The main section stays put; only what comes after it scrolls.
+        val groups = menuGroups()
+        val (main, others) = groups.partition { it.group == DestinationGroup.MAIN }
+        main.forEach { (group, destinations) ->
+            SidebarGroup(group, destinations, current, compact, onSelect)
         }
-        // Quick sync (Windows only): one tap, and the label says how it ended.
-        sync?.let { action -> SyncQuickRow(action, compact) }
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            others.forEach { (group, destinations) ->
+                SidebarGroup(group, destinations, current, compact, onSelect)
+            }
+            // Quick sync (Windows only): one tap, and the label says how it ended.
+            sync?.let { action -> SyncQuickRow(action, compact) }
+        }
     }
 }
 
-/** Toolbar "sync now": the icon spins while a pass runs, then the outcome stays visible for a few seconds. */
 @Composable
-private fun SyncQuickRow(action: SyncQuickAction, compact: Boolean) {
-    val status by action.status.collectAsState()
-    val colors = MaterialTheme.colorScheme
-    val (icon, label, tint) = syncPresentation(status)
-    val description = stringResource(label)
-    val iconTint = tint ?: colors.onSurface
-    if (compact) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            IconButton(onClick = action::request) {
-                Icon(icon, contentDescription = description, tint = iconTint)
-            }
-        }
+private fun SidebarGroup(
+    group: DestinationGroup,
+    destinations: List<Destination>,
+    current: Destination,
+    compact: Boolean,
+    onSelect: (Destination) -> Unit,
+) {
+    if (!compact) {
+        Text(
+            text = stringResource(group.label),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+        )
     } else {
-        OutlinedButton(onClick = action::request, modifier = Modifier.fillMaxWidth()) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = iconTint)
-            Spacer(Modifier.width(8.dp))
-            Text(
-                description,
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                color = iconTint,
-            )
-        }
+        Spacer(Modifier.height(12.dp))
+    }
+    destinations.forEach { destination ->
+        SidebarItem(
+            destination,
+            selected = destination == current,
+            compact = compact,
+            onClick = { onSelect(destination) },
+        )
     }
 }
 
