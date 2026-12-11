@@ -76,13 +76,15 @@ internal class SeriesGenerator(
     }
 
     private fun isDue(run: SeriesRun, day: LocalDate): Boolean {
-        if (store.openOccurrences(run.recurrenceId).isEmpty()) return true
+        // One made ahead of time does not hold back the days before it.
+        val waiting = store.openOccurrences(run.recurrenceId).any { it.occurrence_date.orEmpty() <= day.toString() }
+        if (!waiting) return true
         val ahead = run.rule.anchor == RepeatAnchor.SCHEDULE || run.completionHorizon
         return ahead && day <= run.horizon
     }
 
     private fun create(run: SeriesRun, day: LocalDate): Boolean {
-        val template = tasks.selectLatestOccurrence(run.recurrenceId).executeAsOneOrNull() ?: return false
+        val template = store.template(run.recurrenceId, day.toString()) ?: return false
         run.created += CreatedOccurrence(factory.create(template, run.recurrenceId, day), template.id)
         run.existingDates += day.toString()
         run.generated++

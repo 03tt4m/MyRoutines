@@ -55,7 +55,7 @@ internal fun TaskEditorHeader(
         val history by viewModel.stateHistory.collectAsStateWithLifecycle()
         StateHistoryDialog(history) { showingHistory = false }
     }
-    if (deleting) ConfirmTaskDelete(task.title, { deleting = false }) { viewModel.delete(onDeleted = onClose) }
+    if (deleting) TaskDeleteDialog(viewModel, task, { deleting = false }, onClose)
     val parentCandidates by viewModel.parentCandidates.collectAsStateWithLifecycle()
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) {

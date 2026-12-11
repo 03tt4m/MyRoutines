@@ -54,5 +54,10 @@ UPDATE task_recurrence SET next_date = :nextDate, generated = :generated, update
     version = version + 1
 WHERE id = :id;
 
+moveSchedule:
+UPDATE task_recurrence SET start_date = :startDate, days = :days, next_date = :nextDate, until_date = :untilDate,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
 setEnded:
 UPDATE task_recurrence SET ended_at = :endedAt, updated_at = :updatedAt, version = version + 1 WHERE id = :id;

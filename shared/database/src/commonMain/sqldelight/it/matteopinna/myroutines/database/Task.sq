@@ -382,6 +382,12 @@ SELECT * FROM task WHERE recurrence_id = ? AND deleted_at IS NULL ORDER BY occur
 selectOccurrences:
 SELECT * FROM task WHERE recurrence_id = ? AND deleted_at IS NULL ORDER BY occurrence_date, created_at;
 
+-- Moves an occurrence with its series.
+setDays:
+UPDATE task SET due_date = :dueDate, planned_date = :plannedDate, occurrence_date = :occurrenceDate,
+    updated_at = :updatedAt, version = version + 1
+WHERE id = :id;
+
 -- Open top-level tasks whose deadline has passed.
 selectOverdue:
 SELECT * FROM task

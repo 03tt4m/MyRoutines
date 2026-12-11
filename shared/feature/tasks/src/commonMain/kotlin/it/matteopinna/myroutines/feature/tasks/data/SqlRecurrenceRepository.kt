@@ -76,6 +76,52 @@ class SqlRecurrenceRepository(
     override suspend fun applyEdit(taskId: String, before: String, reach: SeriesReach): Outcome<Unit> =
         database.write(dispatchers) { recurrences.applyEdit(taskId, before, reach) }
 
+    override suspend fun createOccurrence(recurrenceId: String, day: LocalDate): Outcome<String> {
+        val outcome =
+            database.write(dispatchers) {
+                recurrences.createOccurrence(recurrenceId, day)
+                    ?: throw ValidationException(
+                        AppError.Validation("series", "The series is over", AppError.Validation.Reason.INVALID),
+                    )
+            }
+        return outcome.unwrapValidation().map { created ->
+            if (created.templateId != created.id) reminders.copy(created.templateId, created.id)
+            created.id
+        }
+    }
+
+    override suspend fun carriesPlannedDay(taskId: String): Boolean =
+        withContext(dispatchers.io) { recurrences.carriesPlannedDay(taskId) }
+
+    override suspend fun moveDays(
+        taskId: String,
+        plannedFrom: LocalDate?,
+        dueFrom: LocalDate?,
+        reach: SeriesReach,
+    ): Outcome<Unit> = database.write(dispatchers) { recurrences.moveDays(taskId, plannedFrom, dueFrom, reach) }
+
+    override suspend fun delete(taskId: String, reach: SeriesReach): Outcome<Unit> =
+        when (reach) {
+            SeriesReach.THIS -> {
+                skip(taskId)
+            }
+
+            SeriesReach.FOLLOWING -> {
+                database.write(dispatchers) { recurrences.removeFollowing(taskId) }
+            }
+
+            SeriesReach.ALL -> {
+                database.write(dispatchers) {
+                    database.taskQueries
+                        .selectById(taskId)
+                        .executeAsOneOrNull()
+                        ?.recurrence_id
+                        ?.let(recurrences::removeAll)
+                    Unit
+                }
+            }
+        }
+
     override suspend fun capture(taskId: String): String? =
         withContext(dispatchers.io) { recurrences.capture(taskId) }
 

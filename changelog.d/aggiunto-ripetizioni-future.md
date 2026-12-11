@@ -1,1 +1,2 @@
-- Le attività che si ripetono compaiono in Calendario e Planner anche nelle volte future, in qualunque periodo guardi, e il loro orario conta come occupato.
+- Le attività che si ripetono compaiono in Calendario e Planner anche nelle volte future; ognuna si può aprire, spostare e cambiare da sola.
+- Cambiando giorno o eliminando dalla pagina un’attività ripetuta scegli solo questa, questa e le successive o tutte.

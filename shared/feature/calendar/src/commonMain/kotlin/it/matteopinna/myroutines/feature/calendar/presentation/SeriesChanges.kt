@@ -9,10 +9,12 @@ import it.matteopinna.myroutines.core.task.TaskSeries
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EditScope
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEvent
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.QuickTasks
 import it.matteopinna.myroutines.feature.calendar.domain.TaskShape
 import it.matteopinna.myroutines.feature.calendar.domain.asSeriesEdit
@@ -62,6 +64,18 @@ internal class SeriesChanges(
         pending.value = null
     }
 
+    /** Runs [then] on [item]; a repetition still to come is first made into a task of its own. */
+    fun withTask(item: CalendarItem, then: (CalendarItem) -> Unit) {
+        val ref = item.ref as? ItemRef.TaskForecast ?: return then(item)
+        val series = series ?: return
+        scope.launch {
+            when (val created = series.createOccurrence(ref.recurrenceId, ref.day)) {
+                is Outcome.Success -> then(item.copy(ref = ItemRef.Task(created.value)))
+                is Outcome.Failure -> queue.reportFailure(created)
+            }
+        }
+    }
+
     /** [change] of the occurrence on [day] of a series of the app. */
     fun event(master: CalendarEvent, day: LocalDate, change: (CalendarEvent) -> CalendarEvent) {
         val original = master.onOccurrence(day)
@@ -103,23 +117,30 @@ internal class SeriesChanges(
 
     /**
      * Asks and writes when the task [id] repeats and [shape] changes what its series carries; false when the
-     * caller has only to save it. A change of day alone stays with its occurrence.
+     * caller has only to save it. A change of day alone is asked only when the series repeats on that day.
      */
     suspend fun task(id: String, shape: TaskShape): Boolean {
         val tasks = tasks ?: return false
         val series = series ?: return false
         val before = tasks.load(id) ?: return false
-        if (before.copy(day = shape.day) == shape || series.snapshot(id) == null) return false
+        if (before == shape || series.snapshot(id) == null) return false
+        if (before.copy(day = shape.day) == shape && !series.carriesPlannedDay(id)) return false
         ask(task = true, EditScope.entries) { reach ->
             val snapshot = series.snapshot(id)
             val was = tasks.load(id) ?: before
             val captured = series.capture(id)
             val saved = tasks.save(id, shape)
-            val outcome =
+            val applied =
                 if (saved is Outcome.Success && snapshot != null) {
                     series.applyEdit(id, snapshot, reach.toReach())
                 } else {
                     saved
+                }
+            val outcome =
+                if (applied is Outcome.Success) {
+                    series.moveDays(id, was.day, null, reach.toReach())
+                } else {
+                    applied
                 }
             Written(outcome) {
                 val back = tasks.save(id, was)

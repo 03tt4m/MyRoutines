@@ -29,12 +29,23 @@ internal class SeriesStore(
     fun openOccurrences(recurrenceId: String): List<TaskRow> =
         tasks.selectOccurrences(recurrenceId).executeAsList().filter { TaskState.fromStorage(it.state).isOpen }
 
-    fun latestDate(recurrenceId: String): LocalDate? =
+    /** The latest day of the series, not counting what was made ahead of time past [upTo]. */
+    fun latestDate(recurrenceId: String, upTo: LocalDate): LocalDate? =
         tasks
-            .selectLatestOccurrence(recurrenceId)
-            .executeAsOneOrNull()
-            ?.occurrence_date
-            ?.let(LocalDate::parse)
+            .selectOccurrences(recurrenceId)
+            .executeAsList()
+            .mapNotNull { it.occurrence_date?.let(LocalDate::parse) }
+            .filter { it <= upTo }
+            .maxOrNull()
+
+    /**
+     * The occurrence the next ones are copied from: the latest one before [day], so that a repetition made ahead
+     * of time and then changed does not pass its changes on.
+     */
+    fun template(recurrenceId: String, day: String?): TaskRow? {
+        val all = tasks.selectOccurrences(recurrenceId).executeAsList()
+        return all.lastOrNull { day != null && it.occurrence_date.orEmpty() < day } ?: all.lastOrNull()
+    }
 
     /** Soft deletes occurrences and queues them for sync. */
     fun delete(occurrences: List<TaskRow>, at: Long) {

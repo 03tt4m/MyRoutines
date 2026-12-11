@@ -20,8 +20,8 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /**
- * The repetitions from today on that [SeriesGenerator] has not created yet. A series counted from completion
- * has none: its next day is known only once the open one is closed.
+ * The repetitions from today on that [SeriesGenerator] has not created yet. For a series counted from completion
+ * they assume each one is done on its day.
  */
 internal class SeriesForecast(
     private val database: MyRoutinesDatabase,
@@ -29,6 +29,7 @@ internal class SeriesForecast(
     private val zones: ZoneProvider,
     private val signals: RuleContextProvider,
     private val dispatchers: AppDispatchers,
+    private val store: SeriesStore,
 ) : TaskForecast {
     private val tasks = database.taskQueries
 
@@ -45,16 +46,14 @@ internal class SeriesForecast(
 
     private fun forecast(row: Task_recurrence, from: LocalDate, to: LocalDate): List<ForecastTask> {
         val rule = row.toRule()
-        if (rule.anchor != RepeatAnchor.SCHEDULE) return emptyList()
         val days = days(row, rule, from, to)
         if (days.isEmpty()) return emptyList()
-        val latest = tasks.selectLatestOccurrence(row.id).executeAsOneOrNull() ?: return emptyList()
+        val latest = store.template(row.id, row.next_date) ?: return emptyList()
         val template = SeriesFields.decode(latest.series_base)?.onto(latest) ?: latest
         val planned = template.keepsPlannedDay()
         val color = categoryColor(template.category_id)
         return days.map { day ->
             ForecastTask(
-                taskId = latest.id,
                 recurrenceId = row.id,
                 day = day,
                 title = template.title,
@@ -83,12 +82,12 @@ internal class SeriesForecast(
                 .selectOccurrences(row.id)
                 .executeAsList()
                 .mapNotNullTo(mutableSetOf()) { it.occurrence_date }
-        var day = row.next_date?.let(LocalDate::parse)
+        var day = firstDay(row, rule, today)
         var count = row.generated
         val found = mutableListOf<LocalDate>()
         val times = rule.maxCount ?: Int.MAX_VALUE
         while (day != null && day <= to && count < times) {
-            val following = rule.nextAfter(day, start)
+            val following = rule.following(day, start)
             // A series that skips missed ones creates only the latest of the days already gone.
             val skipped = rule.missed == MissedOccurrences.SKIP && following != null && following <= today
             val wanted = !skipped && day.toString() !in existing
@@ -100,6 +99,17 @@ internal class SeriesForecast(
         }
         return found
     }
+
+    private fun firstDay(row: Task_recurrence, rule: RecurrenceRule, today: LocalDate): LocalDate? {
+        val next = row.next_date?.let(LocalDate::parse)
+        if (next != null || rule.anchor == RepeatAnchor.SCHEDULE) return next
+        // Counted from completion: from the open one still to be done, as if done on its day or today.
+        val open = store.openOccurrences(row.id).firstNotNullOfOrNull { it.occurrence_date } ?: return null
+        return rule.nextFromCompletion(maxOf(LocalDate.parse(open), today))
+    }
+
+    private fun RecurrenceRule.following(day: LocalDate, start: LocalDate): LocalDate? =
+        if (anchor == RepeatAnchor.SCHEDULE) nextAfter(day, start) else nextFromCompletion(day)
 
     private companion object {
         const val QUICK = "QUICK"

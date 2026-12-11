@@ -16,6 +16,7 @@ import it.matteopinna.myroutines.feature.tasks.data.ReminderCopier
 import it.matteopinna.myroutines.feature.tasks.data.RepositoryReminderCopier
 import it.matteopinna.myroutines.feature.tasks.data.SavedViewStore
 import it.matteopinna.myroutines.feature.tasks.data.SeriesForecast
+import it.matteopinna.myroutines.feature.tasks.data.SeriesStore
 import it.matteopinna.myroutines.feature.tasks.data.SqlCustomFieldRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyBlocker
 import it.matteopinna.myroutines.feature.tasks.data.SqlDependencyRepository
@@ -75,7 +76,7 @@ val tasksModule =
         single<NoteRepository> { SqlNoteRepository(get(), get(), get(), get(), get()) }
         single<InboxRepository> { SqlInboxRepository(get(), get(), get(), get(), get()) }
         single { TaskRecurrences(get(), get(), get(), get(), get(), get()) }
-        single<TaskForecast> { SeriesForecast(get(), get(), get(), get(), get()) }
+        single<TaskForecast> { SeriesForecast(get(), get(), get(), get(), get(), SeriesStore(get(), get(), get())) }
         single<ReminderCopier> { RepositoryReminderCopier(get()) }
         single { TaskAutomationHandler(get(), get(), get()) } bind AutomationActionHandler::class
         single { TaskFieldValuesProvider(get(), get()) }

@@ -28,10 +28,10 @@ class TaskRecurrences(
     private val rules = SeriesRules(ids, store)
     private val closing = SeriesClosing(store)
     private val upkeep = SeriesUpkeep(database, outbox, store)
-    private val generator =
-        SeriesGenerator(clock, zones, signals, store, OccurrenceFactory(database, outbox, ids, store), upkeep)
-
-    private val edits = SeriesEdits(database, outbox, ids, store)
+    private val factory = OccurrenceFactory(database, outbox, ids, store)
+    private val generator = SeriesGenerator(clock, zones, signals, store, factory, upkeep)
+    private val moves = SeriesMoves(store)
+    private val edits = SeriesEdits(database, outbox, ids, store, moves)
 
     fun snapshot(taskId: String): String? = edits.snapshot(taskId)
 
@@ -40,6 +40,44 @@ class TaskRecurrences(
     fun capture(taskId: String): String? = edits.capture(taskId)
 
     fun restore(captured: String) = edits.restore(captured)
+
+    fun moveDays(taskId: String, plannedFrom: LocalDate?, dueFrom: LocalDate?, reach: SeriesReach) =
+        moves.move(taskId, plannedFrom, dueFrom, reach)
+
+    fun carriesPlannedDay(taskId: String): Boolean =
+        database.taskQueries
+            .selectById(taskId)
+            .executeAsOneOrNull()
+            ?.takeIf { store.activeSeries(it) != null }
+            ?.keepsPlannedDay() == true
+
+    fun removeFollowing(taskId: String) = moves.removeFollowing(taskId)
+
+    /** Removes every open occurrence of the series and stops it. */
+    fun removeAll(recurrenceId: String) {
+        moves.removeOpen(recurrenceId)
+        stop(recurrenceId)
+    }
+
+    /**
+     * The task of the repetition on [day], created now if it was only foreseen; null when the series is over.
+     * It counts among the times of the series, whose next day does not change.
+     */
+    fun createOccurrence(recurrenceId: String, day: LocalDate): CreatedOccurrence? {
+        val row = store.series.selectById(recurrenceId).executeAsOneOrNull()
+        if (row == null || row.deleted_at != null || row.ended_at != null) return null
+        val existing =
+            database.taskQueries
+                .selectOccurrences(recurrenceId)
+                .executeAsList()
+                .firstOrNull { it.occurrence_date == day.toString() }
+        if (existing != null) return CreatedOccurrence(existing.id, existing.id)
+        val template = store.template(recurrenceId, row.next_date) ?: return null
+        val id = factory.create(template, recurrenceId, day)
+        store.series.advance(row.next_date, row.generated + 1, store.now(), recurrenceId)
+        store.recordSeries(recurrenceId)
+        return CreatedOccurrence(id, template.id)
+    }
 
     /** Makes [task] the first occurrence of a new series, or changes the rule of its series. */
     fun setRule(task: TaskRow, rule: RecurrenceRule, today: LocalDate): List<CreatedOccurrence> =

@@ -32,6 +32,7 @@ internal class EventResizer(
 ) {
     fun resize(item: CalendarItem, minutes: Int) {
         if (!item.isResizable || minutes == 0) return
+        if (item.ref is ItemRef.TaskForecast) return series.withTask(item) { resize(it, minutes) }
         scope.launch {
             when (val ref = item.ref) {
                 is ItemRef.Event -> resizeEvent(ref, minutes)

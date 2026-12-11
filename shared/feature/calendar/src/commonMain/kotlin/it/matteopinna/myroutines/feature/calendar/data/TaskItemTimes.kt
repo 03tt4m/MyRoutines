@@ -29,12 +29,12 @@ internal fun CalendarItem.fixedAt(day: LocalDate, minute: Int, length: Int): Cal
     )
 }
 
-/** A coming repetition, drawn like the task it will be; it cannot be dragged or ticked. */
+/** A coming repetition, drawn like the task it will be. */
 internal fun ForecastTask.toItem(): CalendarItem {
     val item =
         CalendarItem(
             key = "forecast-$recurrenceId-$day",
-            ref = ItemRef.TaskForecast(taskId, day),
+            ref = ItemRef.TaskForecast(recurrenceId, day),
             type = if (planned) ItemType.PLANNED_TASK else ItemType.DEADLINE,
             title = title,
             start = day.atTime(0, 0),

@@ -4,7 +4,6 @@ import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.task.ForecastTask
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
-import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.coroutines.flow.first
@@ -18,7 +17,14 @@ import kotlin.test.assertTrue
 
 class SeriesForecastTest : RecurrenceAndDependencyFixture() {
     private val forecast =
-        SeriesForecast(database, clock, SystemZoneProvider, object : RuleContextProvider {}, dispatchers)
+        SeriesForecast(
+            database,
+            clock,
+            SystemZoneProvider,
+            object : RuleContextProvider {},
+            dispatchers,
+            SeriesStore(database, outbox, clock),
+        )
 
     private val halfYear = MONDAY.plus(6, DateTimeUnit.MONTH)
 
@@ -36,14 +42,14 @@ class SeriesForecastTest : RecurrenceAndDependencyFixture() {
     @Test
     fun sixMonthsOfAWeeklyTaskAreShownWithoutWritingAnything() =
         runTest {
-            val id = repeating(RecurrenceRule(RepeatFrequency.WEEKLY))
+            repeating(RecurrenceRule(RepeatFrequency.WEEKLY))
             val rowsBefore = rows().size
             val queuedBefore = database.syncOutboxQueries.selectSendable(10_000L).executeAsList()
 
             val found = coming()
 
             assertEquals((1..25).map { MONDAY.plus(it * 7, DateTimeUnit.DAY) }, found.map { it.day })
-            assertTrue(found.all { it.taskId == id && it.title == "Annaffiare" && !it.planned })
+            assertTrue(found.all { it.title == "Annaffiare" && !it.planned })
             assertEquals(rowsBefore, rows().size)
             assertEquals(queuedBefore, database.syncOutboxQueries.selectSendable(10_000L).executeAsList())
         }
@@ -101,9 +107,8 @@ class SeriesForecastTest : RecurrenceAndDependencyFixture() {
         }
 
     @Test
-    fun aSeriesCountedFromCompletionOrStoppedHasNone() =
+    fun aStoppedSeriesHasNone() =
         runTest {
-            repeating(RecurrenceRule(RepeatFrequency.DAILY, anchor = RepeatAnchor.COMPLETION))
             val stopped = repeating(RecurrenceRule(RepeatFrequency.DAILY))
             series.stop(stopped)
 

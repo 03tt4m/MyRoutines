@@ -70,7 +70,7 @@ internal class SeriesRules(
         val moved = !rule.hasSameDates(row.toRule())
         if (moved) dropAfter(row, maxOf(edited, today), now)
         // The rule is re-aligned to the latest occurrence left, so a new schedule never goes back in time.
-        val latest = store.latestDate(row.id) ?: edited
+        val latest = store.latestDate(row.id, upTo = maxOf(edited, today)) ?: edited
         val nextDate = if (moved) firstNext(rule, latest, maxOf(latest, today))?.toString() else row.next_date
         series.updateRule(
             frequency = rule.frequency.name,

@@ -35,14 +35,15 @@ internal fun plannerActions(
     val openTask = { id: String -> quick.open(QuickTarget.Task(id)) { openPage(id) } }
     return PlannerActions(
         openTask = openTask,
-        openItem = { item ->
-            when (val ref = item.ref) {
-                is ItemRef.Task -> openTask(ref.id)
-                is ItemRef.TaskForecast -> openPage(ref.taskId)
-                is ItemRef.Event -> quick.open(QuickTarget.Event(ref.id, ref.occurrence), onOpenCalendar)
-                is ItemRef.Google -> quick.open(QuickTarget.Google(ref.id), onOpenCalendar)
-                is ItemRef.Routine -> onOpenRoutines()
-                else -> onOpenCalendar()
+        openItem = { touched ->
+            quick.withTask(touched) { item ->
+                when (val ref = item.ref) {
+                    is ItemRef.Task -> openTask(ref.id)
+                    is ItemRef.Event -> quick.open(QuickTarget.Event(ref.id, ref.occurrence), onOpenCalendar)
+                    is ItemRef.Google -> quick.open(QuickTarget.Google(ref.id), onOpenCalendar)
+                    is ItemRef.Routine -> onOpenRoutines()
+                    else -> onOpenCalendar()
+                }
             }
         },
         tapSlot = tapSlot,

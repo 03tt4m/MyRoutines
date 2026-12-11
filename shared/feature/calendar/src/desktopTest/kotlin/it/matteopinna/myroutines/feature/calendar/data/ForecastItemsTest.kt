@@ -19,7 +19,6 @@ import kotlin.test.assertTrue
 class ForecastItemsTest : SqlCalendarRepositoriesFixture() {
     private val coming =
         ForecastTask(
-            taskId = "task",
             recurrenceId = "series",
             day = LocalDate(2027, 3, 28),
             title = "Palestra",
@@ -37,16 +36,17 @@ class ForecastItemsTest : SqlCalendarRepositoriesFixture() {
             .first()
 
     @Test
-    fun aTimedRepetitionTakesPlanTimeButCannotBeMoved() =
+    fun aTimedRepetitionTakesPlanTimeAndCanBeMoved() =
         runTest {
             val item = itemsOf(coming).single()
 
-            assertEquals(ItemRef.TaskForecast("task", coming.day), item.ref)
+            assertEquals(ItemRef.TaskForecast("series", coming.day), item.ref)
             assertEquals(ItemType.PLANNED_TASK, item.type)
             assertEquals(LocalDateTime(2027, 3, 28, 23, 50), item.start)
             assertEquals(LocalDateTime(2027, 3, 29, 0, 20), item.end)
             assertTrue(item.recurring && item.takesPlanTime)
-            assertFalse(item.isMovable || item.isResizable || item.done)
+            assertTrue(item.isMovable && item.isResizable)
+            assertFalse(item.done)
         }
 
     @Test
@@ -56,6 +56,6 @@ class ForecastItemsTest : SqlCalendarRepositoriesFixture() {
 
             assertEquals(ItemType.DEADLINE, item.type)
             assertTrue(item.allDay && item.hardDeadline)
-            assertFalse(item.takesPlanTime)
+            assertFalse(item.takesPlanTime || item.isMovable)
         }
 }
