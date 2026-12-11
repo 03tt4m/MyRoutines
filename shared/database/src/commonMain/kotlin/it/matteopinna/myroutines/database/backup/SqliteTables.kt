@@ -139,6 +139,7 @@ internal class SqliteTables(
                 "google_event_import",
                 "google_task_list",
                 "google_task_pending",
+                "place_alias",
             )
 
         fun quote(identifier: String): String = "\"" + identifier.replace("\"", "\"\"") + "\""

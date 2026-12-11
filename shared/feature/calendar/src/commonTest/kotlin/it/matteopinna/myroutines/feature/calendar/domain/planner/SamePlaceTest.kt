@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.calendar.domain.planner
 
+import it.matteopinna.myroutines.core.travel.isSamePlace
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -325,3 +325,4 @@ Le istruzioni dei punti chiusi sono nella storia di Git; esiti e controlli in [R
 | T7 Debito tecnico | assorbito in R1 (test) e R3 (divisioni); nessuna parte è su `main` |
 | B2 Google Tasks bidirezionale e attività senza durata (ADR 0016) | [x] (2026-12-05, Claude, #207) |
 | B7 Registro attività più ricco (ADR 0020) | [x] (2026-12-05, Claude, #208) |
+| Luoghi dagli eventi di Google Calendar (ADR 0051) | [x] (2026-12-11, Claude, in PR) |

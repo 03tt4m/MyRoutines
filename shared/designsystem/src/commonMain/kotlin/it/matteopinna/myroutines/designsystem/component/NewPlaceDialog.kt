@@ -48,6 +48,8 @@ fun NewPlaceDialog(
     name: String,
     search: PlaceSearch,
     onDismiss: () -> Unit,
+    // False when a lone result must still be chosen by the user.
+    takeSingleResult: Boolean = true,
     onSave: (title: String, address: String) -> Unit,
 ) {
     var title by remember { mutableStateOf(name) }
@@ -63,7 +65,7 @@ fun NewPlaceDialog(
         busy = true
         val result = search.find(title.trim()) as? PlaceSearchResult.Found
         busy = false
-        val single = result?.hits?.singleOrNull()
+        val single = result?.hits?.singleOrNull()?.takeIf { takeSingleResult }
         if (single != null) {
             onSave(title.trim(), single.addressLine())
             return

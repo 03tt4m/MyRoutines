@@ -17,6 +17,7 @@ import it.matteopinna.myroutines.sync.calendar.GoogleCopier
 import it.matteopinna.myroutines.sync.calendar.GoogleCopyOverview
 import it.matteopinna.myroutines.sync.calendar.GoogleEventImportSync
 import it.matteopinna.myroutines.sync.calendar.GoogleLabelWriter
+import it.matteopinna.myroutines.sync.calendar.GooglePlaceImport
 import it.matteopinna.myroutines.sync.calendar.ProjectLabelPass
 import it.matteopinna.myroutines.sync.calendar.RestoredCommitments
 import it.matteopinna.myroutines.sync.calendar.SettingsItemCalendarChoice
@@ -110,6 +111,7 @@ val syncModule =
                 get(),
                 { identity.deviceId() },
                 get(),
+                GooglePlaceImport(get(), get(), get(), get(), get()),
             )
         }
         single { GoogleCalendarSettingsStore(get(), get(), get()) }

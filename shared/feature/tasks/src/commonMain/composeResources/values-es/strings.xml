@@ -865,4 +865,8 @@
     <string name="history_show">Ver historial</string>
     <string name="history_none">Aún no hay cambios.</string>
     <string name="series_scope_all">Todas</string>
+    <string name="places_google_title">De Google Calendar, sin dirección</string>
+    <string name="places_google_hint">Estos lugares escritos en los eventos no se han encontrado: añade la dirección o ignora los que no son lugares.</string>
+    <string name="places_google_add">Añadir</string>
+    <string name="places_google_ignore">Ignorar</string>
 </resources>
