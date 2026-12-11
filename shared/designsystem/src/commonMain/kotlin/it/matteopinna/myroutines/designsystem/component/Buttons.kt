@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.FilledTonalButton as M3FilledTonalButton
 import androidx.compose.material3.OutlinedButton as M3OutlinedButton
@@ -64,9 +65,10 @@ fun OutlinedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = MaterialTheme.shapes.small,
-    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
+    // Material's grey text and faint border read as a disabled button, above all on a phone.
+    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
     elevation: ButtonElevation? = null,
-    border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
+    border: BorderStroke? = outlinedBorder(enabled),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
@@ -107,3 +109,11 @@ fun TextButton(
     interactionSource,
     content,
 )
+
+@Composable
+private fun outlinedBorder(enabled: Boolean): BorderStroke =
+    if (enabled) {
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    } else {
+        ButtonDefaults.outlinedButtonBorder(false)
+    }

@@ -3,7 +3,6 @@ package it.matteopinna.myroutines.automation.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import it.matteopinna.myroutines.core.routine.RoutineTrigger
 import it.matteopinna.myroutines.core.routine.TriggerMode
 import it.matteopinna.myroutines.core.rule.RuleCondition
 import it.matteopinna.myroutines.core.work.Energy
+import it.matteopinna.myroutines.designsystem.component.FilterChip
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog

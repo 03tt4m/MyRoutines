@@ -3,6 +3,8 @@ package it.matteopinna.myroutines.feature.calendar.presentation.review
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -132,29 +133,32 @@ fun WeekPlanScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WeekBar(state: WeekPlanUiState, viewModel: WeekPlanViewModel) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(onClick = viewModel::goThisWeek) { Text(stringResource(Res.string.week_this)) }
-        IconButton(onClick = { viewModel.shiftWeek(-1) }) {
-            Icon(
-                Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                contentDescription = stringResource(Res.string.week_previous),
-            )
-        }
-        IconButton(onClick = { viewModel.shiftWeek(1) }) {
-            Icon(
-                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = stringResource(Res.string.week_next),
-            )
+    // The dates go under the buttons when there is no room beside them, rather than being cut.
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = viewModel::goThisWeek) { Text(stringResource(Res.string.week_this)) }
+            IconButton(onClick = { viewModel.shiftWeek(-1) }) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                    contentDescription = stringResource(Res.string.week_previous),
+                )
+            }
+            IconButton(onClick = { viewModel.shiftWeek(1) }) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = stringResource(Res.string.week_next),
+                )
+            }
         }
         Text(
             periodLabel(CalendarView.WEEK, state.weekStart, state.weekEnd, state.weekStart),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.End,
-            modifier = Modifier.weight(1f).padding(start = 8.dp),
+            modifier = Modifier.align(Alignment.CenterVertically).padding(start = 8.dp),
         )
     }
 }

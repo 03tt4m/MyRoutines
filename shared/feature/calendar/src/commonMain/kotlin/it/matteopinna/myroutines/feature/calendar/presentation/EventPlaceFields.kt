@@ -3,7 +3,6 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,6 +15,7 @@ import it.matteopinna.myroutines.core.travel.PlaceSearch
 import it.matteopinna.myroutines.database.Place
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.database.TravelBook
+import it.matteopinna.myroutines.designsystem.component.FilterChip
 import it.matteopinna.myroutines.designsystem.component.Hint
 import it.matteopinna.myroutines.designsystem.component.PlaceField
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
