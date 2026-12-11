@@ -6,6 +6,18 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.13.1-alpha.1] - 2026-12-11
+
+### Modificato
+- Un'attività con giorno e ora, anche rapida o breve, diventa sempre un evento su Google Calendar e lascia Google Tasks (senza un calendario dedicato va in quello delle copie).
+- Un'attività non completata nella sua giornata torna su Google Tasks con il suo giorno; l'evento resta nel calendario.
+- Ogni progetto con attività aperte ha su Google Tasks una lista con il suo nome, creata dall'app se manca.
+- Un'attività scaduta e non programmata per un giorno successivo compare su Google Tasks con la sua scadenza, segnata come scaduta.
+- Dal Calendario, la scheda rapida di un'attività ha Togli dal calendario: giorno e ora si tolgono e l'attività torna tra le non programmate.
+
+### Corretto
+- Un'attività appena resa ripetuta e poi spostata a un altro giorno con "Solo questa" sposta anche l'inizio della serie: il giorno scelto non compare più due volte.
+
 ## [0.13.0-alpha.1] - 2026-12-11
 
 ### Aggiunto

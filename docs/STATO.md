@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-11 20:40 (Europe/Rome), Claude: liste dei progetti su Tasks, scadute su Tasks, Togli dal calendario (ADR 0056, PR in attesa di ok).
+Aggiornato: 2026-12-11 20:20 (Europe/Rome), Claude: preparata la pre-release 0.13.1-alpha.1 (versione e CHANGELOG).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -15,8 +15,8 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 - **`main`:** PR fino alla #345 (serie su Google, Annulla, Vicino a).
 - **Database:** versione 63 (`62.sqm`).
-- **Ultima pre-release:** `0.13.0-alpha.1` (`v0.13.0-alpha.1`, 2026-12-11). Vedi [release.md](release.md).
-- **Fase:** prove manuali di Matteo sulla 0.13.0-alpha.1.
+- **Ultima pre-release:** `0.13.1-alpha.1` (`v0.13.1-alpha.1`, 2026-12-11). Vedi [release.md](release.md).
+- **Fase:** prove manuali di Matteo sulla 0.13.1-alpha.1.
 
 ## In corso
 

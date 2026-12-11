@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-11 20:20 (Europe/Rome), Claude:** su richiesta di Matteo, preparata la pre-release 0.13.1-alpha.1: versione e CHANGELOG (frammenti uniti), stato.
 - **2026-12-11 20:40 (Europe/Rome), Claude:** regole 1-9 di Matteo sulle attività: liste dei progetti create su Google Tasks, scadute con la scadenza impostata, Togli dal calendario dalla scheda rapida (ADR 0056).
 - **2026-12-11 20:05 (Europe/Rome), Claude:** mappati i flussi di Google Tasks/Calendar e corretta la logica su richiesta di Matteo: giorno e ora = evento e fuori da Tasks anche per le brevi; non completata in giornata = torna su Tasks (ADR 0056, `TaskPlacement`).
 - **2026-12-11 19:45 (Europe/Rome), Claude:** segnalazione di Matteo (Antibiotico visto due volte domani): una serie con una sola volta spostata con "Solo questa" teneva l'inizio al giorno vecchio e la regola riproponeva il giorno nuovo. Ora, se è l'unica volta, si sposta anche l'inizio. Test aggiunti; la scelta del calendario delle attività brevi su Google non era un guasto.
