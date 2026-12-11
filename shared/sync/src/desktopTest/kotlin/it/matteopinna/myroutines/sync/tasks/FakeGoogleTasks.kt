@@ -14,6 +14,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlin.time.Instant
@@ -73,8 +74,7 @@ internal class FakeGoogleTasks(
         failure?.let { return respond(it.second, it.first) }
         if (request.method != HttpMethod.Get) writeFailure?.let { return respond(it.second, it.first) }
         val parts = path.split('/')
-        if (path == "users/@me/lists/@default") return respond(listJson("inbox", "Le mie attività").toString())
-        if (parts[0] == "users") return page(lists.map { listJson(it.key, it.value) }, request)
+        if (parts[0] == "users") return users(path, request)
         val listId = parts[1]
         val taskId = parts.getOrNull(3)
         return when {
@@ -112,6 +112,23 @@ internal class FakeGoogleTasks(
         tasks[id] = list to JsonObject(task + ("deleted" to JsonPrimitive(true)))
         return respond(tasks.getValue(moved).second.toString())
     }
+
+    private suspend fun MockRequestHandleScope.users(path: String, request: HttpRequestData): HttpResponseData =
+        when {
+            path == "users/@me/lists/@default" -> {
+                respond(listJson("inbox", "Le mie attività").toString())
+            }
+
+            request.method == HttpMethod.Post -> {
+                val id = "list${++next}"
+                lists[id] = body(request)["title"]?.jsonPrimitive?.content.orEmpty()
+                respond(listJson(id, lists.getValue(id)).toString())
+            }
+
+            else -> {
+                page(lists.map { listJson(it.key, it.value) }, request)
+            }
+        }
 
     private fun listJson(id: String, title: String) =
         buildJsonObject {

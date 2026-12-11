@@ -11,3 +11,10 @@ Un'attività di qualunque durata, rapide e brevi incluse, sta su Google Tasks fi
 - Le brevi non dipendono più da una scelta in Impostazioni: senza un calendario dedicato vanno nel calendario delle copie, con il testo davanti al titolo. Senza copie accese resta tutto su Tasks, come prima.
 - `TaskPlacement` decide dove vive l'attività: la copia su Calendar la toglie da Tasks solo finché è del giorno o futura, o chiusa.
 - Vale anche per le serie: l'evento ricorrente segue la stessa scelta del calendario.
+
+## Aggiunte (2026-12-11, seconda richiesta di Matteo)
+
+- Ogni progetto con attività aperte ha una lista su Google Tasks con il suo nome: se ne esiste una con lo stesso nome e senza altro uso viene legata, altrimenti si crea (`ProjectLists`). Vale per tutte le attività del progetto, con o senza giorno.
+- Un'attività aperta, scaduta e non programmata per un giorno successivo compare su Tasks con la scadenza impostata (`TaskPlacement.snapshot`), così Google la segna scaduta da quel giorno.
+- Dal Calendario, la scheda rapida di un'attività ha «Togli dal calendario»: giorno e ora si tolgono e l'attività torna tra le non programmate (con Annulla).
+- Non cambiano: cancellare l'evento su Google toglie giorno e ora; ripetizioni solo giorno = una task per giorno, giorno e ora = evento ricorrente; eliminare dalle attività = Cestino; Google Tasks non porta l'ora, quindi un'importazione ha al massimo il giorno.

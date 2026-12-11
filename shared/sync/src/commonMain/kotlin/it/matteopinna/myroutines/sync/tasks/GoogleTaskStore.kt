@@ -47,6 +47,11 @@ internal class GoogleTaskStore(
         }
     }
 
+    /** Remembers a list just created on Google. */
+    fun addList(list: RemoteTaskList) {
+        if (queries.selectList(list.id).executeAsOneOrNull() == null) queries.insertList(list.id, list.title)
+    }
+
     /** Keeps the cache of the account's lists in step with Google. */
     fun replaceLists(lists: List<RemoteTaskList>) {
         database.transaction {

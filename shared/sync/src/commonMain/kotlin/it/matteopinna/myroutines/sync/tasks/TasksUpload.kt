@@ -30,7 +30,7 @@ internal class TasksUpload(
                 placeOf(task, bindings, present)
                     ?: fallback()?.takeIf { unlisted }?.let { Place(it, null) }
                     ?: return@forEach
-            val fields = task.snapshot()
+            val fields = placement.snapshot(task)
             val created = api.insert(place.listId, fields, place.parentGoogleId)
             store.saveLink(task.id, place.listId, created.id, fields)
             tally.sent++

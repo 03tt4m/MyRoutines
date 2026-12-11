@@ -1243,3 +1243,9 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Un'attività ripetuta con ora: un solo evento ricorrente, niente task per le singole volte.
 - [ ] Togliere l'ora o il giorno: l'evento sparisce e l'attività torna su Tasks con il solo giorno.
 - [ ] Un'attività programmata e non completata: il giorno dopo è su Tasks come scaduta e l'evento resta nel passato; riprogrammarla la riporta evento.
+
+## 127. Liste dei progetti, scadute, Togli dal calendario (2026-12-11)
+
+- [ ] Un'attività con un progetto senza lista su Google Tasks: compare in una lista con il nome del progetto (creata dall'app).
+- [ ] Un'attività scaduta: su Google Tasks è segnata scaduta con la scadenza impostata.
+- [ ] Dalla scheda rapida di un'attività nel Calendario, Togli dal calendario: sparisce dal calendario e da Google Calendar, torna tra le attività; Annulla la rimette.

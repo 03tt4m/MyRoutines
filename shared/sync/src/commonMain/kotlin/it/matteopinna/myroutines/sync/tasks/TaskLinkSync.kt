@@ -31,7 +31,7 @@ internal class TaskLinkSync(
     }
 
     private suspend fun merge(link: Google_task_link, task: Task, remote: RemoteTask?, report: TasksTally) {
-        val app = task.snapshot()
+        val app = placement.snapshot(task)
         val base = decodeSnapshot(link.base) ?: remote?.fields ?: app
         val google = remote?.fields ?: base
         val appNewer = task.updated_at >= (remote?.updatedAt ?: 0)
