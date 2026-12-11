@@ -38,6 +38,7 @@ internal fun plannerActions(
         openItem = { item ->
             when (val ref = item.ref) {
                 is ItemRef.Task -> openTask(ref.id)
+                is ItemRef.TaskForecast -> openPage(ref.taskId)
                 is ItemRef.Event -> quick.open(QuickTarget.Event(ref.id, ref.occurrence), onOpenCalendar)
                 is ItemRef.Google -> quick.open(QuickTarget.Google(ref.id), onOpenCalendar)
                 is ItemRef.Routine -> onOpenRoutines()

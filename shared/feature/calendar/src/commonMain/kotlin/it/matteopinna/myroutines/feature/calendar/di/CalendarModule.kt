@@ -76,7 +76,8 @@ val calendarModule =
         single { GoogleLabels(get(), get()) }
         viewModelOf(::CalendarLabelsViewModel)
         single { CommitmentConversion(get(), get(), get(), get()) }
-        single { SqlCalendarFeed(get(), get(), get(), get()) } binds arrayOf(CalendarFeed::class, TaskTargets::class)
+        single { SqlCalendarFeed(get(), get(), get(), get(), get()) } binds
+            arrayOf(CalendarFeed::class, TaskTargets::class)
         single { EventReminderSource(get(), get()) } bind ReminderSource::class
         single { LeaveReminder(get(), get(), get(), get(), get(), get(), get()) } bind PassParticipant::class
         single<QuickTasks> { SqlQuickTasks(get(), get(), get(), get(), get()) }

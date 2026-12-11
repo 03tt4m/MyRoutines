@@ -1,0 +1,1 @@
+- Le attività che si ripetono compaiono in Calendario e Planner anche nelle volte future, in qualunque periodo guardi, e il loro orario conta come occupato.

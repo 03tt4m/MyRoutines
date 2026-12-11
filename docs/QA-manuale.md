@@ -1164,3 +1164,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Con Conferma piano da ora e più attività in luoghi diversi: un tragitto per ogni cambio di luogo.
 - [ ] Togliere l'orario all'attività dal Planner: il tragitto sparisce. Cambiare l'ora: il tragitto si sposta.
 - [ ] Orario scelto a mano subito dopo il riposo o un blocco: il tragitto non ci finisce sopra.
+
+## 118. Ripetizioni future in Calendario e Planner (2026-12-11)
+
+- [ ] Attività ogni settimana con giorno e ora: nel Calendario (Mese, Settimana, Giorno) compare ogni settimana anche tra 6 mesi, su PC e telefono.
+- [ ] Planner di un giorno futuro: la volta prevista c'è, una sola volta, e il piano non ci mette sopra altro.
+- [ ] Toccarne una: si apre l'ultima volta creata; cambiare il titolo con Questa e le successive aggiorna le future.
+- [ ] Ripetizione con data di fine o numero di volte: dopo l'ultima non compare più nulla.
+- [ ] Evento ripetuto di MyRoutines e di Google Calendar: le volte ci sono per almeno 6 mesi (Google dopo la sincronizzazione).

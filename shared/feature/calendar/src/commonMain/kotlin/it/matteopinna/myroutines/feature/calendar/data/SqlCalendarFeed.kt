@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.data
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import it.matteopinna.myroutines.core.coroutines.AppDispatchers
+import it.matteopinna.myroutines.core.task.TaskForecast
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectBetween
 import it.matteopinna.myroutines.database.SelectDated
@@ -26,10 +27,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-private const val QUICK_MINUTES = 5
-private const val NORMAL_MINUTES = 15
-private const val MINUTES_PER_HOUR = 60
-
 /**
  * Reads tasks, routines and the Activity Ledger straight from the shared schema, so the calendar
  * does not depend on other feature modules (ADR 0002).
@@ -39,6 +36,7 @@ internal class SqlCalendarFeed(
     private val dispatchers: AppDispatchers,
     private val google: GoogleEventRepository,
     private val clock: Clock,
+    private val forecast: TaskForecast = TaskForecast.NONE,
 ) : CalendarFeed,
     TaskTargets {
     override fun observe(from: LocalDate, to: LocalDate, zone: TimeZone): Flow<List<CalendarItem>> {
@@ -107,9 +105,10 @@ internal class SqlCalendarFeed(
                 .selectShownOrigins()
                 .asFlow()
                 .mapToList(dispatchers.io)
-        return combine(local, google.observeItems(from, to, zone), replaced) { mine, external, origins ->
+        val coming = forecast.observe(from, to)
+        return combine(local, google.observeItems(from, to, zone), replaced, coming) { mine, external, origins, next ->
             val hidden = origins.toSet()
-            mine + external.filterNot { it.projectReference?.encode() in hidden }
+            mine + next.map { it.toItem() } + external.filterNot { it.projectReference?.encode() in hidden }
         }
     }
 
@@ -133,25 +132,10 @@ internal class SqlCalendarFeed(
             val shown = minute != null || planned != due
             if (planned != null && planned in from..to && shown) {
                 val item = taskItem("planned", planned, ItemType.PLANNED_TASK, done, hardDeadline = false)
-                add(if (minute == null) item else item.fixedAt(planned, minute, fixedLength()))
+                val length = taskLength(duration_minutes?.toInt(), this@toItems.size == "QUICK")
+                add(if (minute == null) item else item.fixedAt(planned, minute, length))
             }
         }
-    }
-
-    /** The time a fixed task takes: its duration, or the usual one of its size (ADR 0046). */
-    private fun SelectDated.fixedLength(): Int =
-        duration_minutes?.toInt()?.takeIf { it > 0 } ?: if (size == "QUICK") QUICK_MINUTES else NORMAL_MINUTES
-
-    private fun CalendarItem.fixedAt(day: LocalDate, minute: Int, length: Int): CalendarItem {
-        val end = minute + length
-        return copy(
-            start = day.atTime(minute / MINUTES_PER_HOUR, minute % MINUTES_PER_HOUR),
-            end =
-                day
-                    .plus(end / CalendarItem.MINUTES_PER_DAY, DateTimeUnit.DAY)
-                    .atTime(end % CalendarItem.MINUTES_PER_DAY / MINUTES_PER_HOUR, end % MINUTES_PER_HOUR),
-            allDay = false,
-        )
     }
 
     private fun SelectDated.taskItem(

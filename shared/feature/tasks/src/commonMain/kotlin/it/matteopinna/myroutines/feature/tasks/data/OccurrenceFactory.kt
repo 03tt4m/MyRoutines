@@ -26,8 +26,7 @@ internal class OccurrenceFactory(
         val template = base?.onto(latest) ?: latest
         val id = ids.newId()
         val now = store.now()
-        // The occurrence day goes where the series keeps it: the deadline, or the planned day.
-        val usesPlanned = (template.original_due_date ?: template.due_date) == null && template.planned_date != null
+        val usesPlanned = template.keepsPlannedDay()
         tasks.insertOccurrence(
             id = id,
             parent_id = null,
