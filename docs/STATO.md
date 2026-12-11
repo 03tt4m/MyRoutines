@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-12 00:32 (Europe/Rome), Codex: implementazione ADR 0057 su `codex/activity-calendar-tasks`; controlli desktop e detekt verdi, prove Google reali da fare (QA §130).
+Aggiornato: 2026-12-12 00:38 (Europe/Rome), Codex: PR #354 aperta per ADR 0057; controlli desktop e detekt verdi, prove Google reali da fare (QA §130).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -23,7 +23,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
 - **Chi e dove:** Claude, correzioni Windows C1-C6 in [PIANO.md](PIANO.md) (grafica fedele ai mockup, Impostazioni nuove, Planner) sul branch `claude/project-thread-sb3ihv`; C1-C3 in PR. Blocco 9 chiuso (#278, #279). G1 in PR. Posticipato: audio ambientale con campioni CC0.
-- **Codex:** richiesta di Matteo su programmazione attività, progetti, Google Calendar e Google Tasks ([ADR 0057](adr/0057-programmazione-attivita-calendar-tasks.md)), branch `codex/activity-calendar-tasks`; PR da aprire, poi Matteo può provare QA §130.
+- **Codex:** richiesta di Matteo su programmazione attività, progetti, Google Calendar e Google Tasks ([ADR 0057](adr/0057-programmazione-attivita-calendar-tasks.md)), PR #354 draft; dopo il merge Matteo può provare QA §130.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
@@ -32,7 +32,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 - PR serie con ora e domanda alla creazione: ok al merge, poi QA §128.
 - PR liste dei progetti, scadute e Togli dal calendario: ok al merge, poi QA §127.
 - PR delle attività programmate come evento (ADR 0056): ok al merge, poi QA §125 e §126.
-- Programmazione attività e cancellazioni da Calendar (ADR 0057): PR in preparazione; poi QA §130 con account Google reale.
+- PR #354, attività e cancellazioni da Calendar (ADR 0057): ok al merge; poi QA §130 con account Google reale.
 - PR della correzione del doppione sulla prima volta di una serie: ok al merge, poi QA §125.
 - Provare la 0.13.0-alpha.1 (include #345, ADR 0055): QA §122, §123 e §124.
 - Dopo la #342: un backup, aggiornare PC e telefono insieme e QA §121.
