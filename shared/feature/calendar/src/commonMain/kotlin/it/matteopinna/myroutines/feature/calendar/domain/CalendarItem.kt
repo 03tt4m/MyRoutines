@@ -67,6 +67,12 @@ sealed interface ItemRef {
         val id: String,
     ) : ItemRef
 
+    /** A repetition not created yet: it opens [taskId], the latest one of its series. */
+    data class TaskForecast(
+        val taskId: String,
+        val day: LocalDate,
+    ) : ItemRef
+
     data class Routine(
         val id: String,
     ) : ItemRef

@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-11 13:40 (Europe/Rome), Claude:** richiesta di Matteo, ripetizioni visibili per almeno 6 mesi. Gli eventi dell'app erano già calcolati al volo e quelli di Google sono scaricati per circa 400 giorni; mancavano le attività ripetute, che esistono una volta alla volta. Ora `SeriesForecast` (attività) calcola le volte future dalla regola, senza scrivere righe, e le passa al calendario con `TaskForecast` (core). Test `SeriesForecastTest` e `ForecastItemsTest`. Prove manuali QA §118. Le serie contate dal completamento restano senza previsione.
 - **2026-12-11 12:00 (Europe/Rome), Claude:** su richiesta di Matteo, preparata la pre-release 0.12.0-alpha.5 (PR 336): versione e CHANGELOG.
 - **2026-12-11 11:55 (Europe/Rome), Claude:** bug segnalato da Matteo sulla 0.12.0-alpha.4: confermando un'attività del Planner il suo tragitto spariva. Causa: l'attività con orario non portava più il luogo. Ora il luogo resta e alla conferma il tragitto entra da solo (`AutoTrips`, `ConfirmedTrips`, `InsertedTrips`, `PlannerSchedule`). Nessuna migrazione. `ConfirmedTripsTest` e `PlannerConfirmTripTest`; controlli nella PR. Resta: merge e prove §117.
 - **2026-12-11 11:17 (Europe/Rome), Claude:** su richiesta di Matteo, preparata la pre-release 0.12.0-alpha.4 (PR 332-334): versione e CHANGELOG.

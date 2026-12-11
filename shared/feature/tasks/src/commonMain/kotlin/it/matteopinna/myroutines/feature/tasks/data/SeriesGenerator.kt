@@ -1,8 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
-import it.matteopinna.myroutines.core.rule.RuleContext
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
-import it.matteopinna.myroutines.core.rule.RuleEvaluator
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.Task_recurrence
 import it.matteopinna.myroutines.feature.tasks.domain.MissedOccurrences
@@ -11,7 +9,6 @@ import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /** Creates the occurrences of a series that are due. */
@@ -71,7 +68,7 @@ internal class SeriesGenerator(
             return true
         }
         if (!isDue(run, day)) return false
-        if (!conditionHolds(rule, day)) {
+        if (!rule.conditionHolds(day, clock, zones, signals)) {
             run.next = following(rule, day, run.start)
             return true
         }
@@ -141,18 +138,6 @@ internal class SeriesGenerator(
             rule.horizonDays > 0 -> rule.nextFromCompletion(day)
             else -> null
         }
-
-    private fun conditionHolds(rule: RecurrenceRule, day: LocalDate): Boolean {
-        val condition = rule.condition ?: return true
-        val context =
-            RuleContext(
-                now = clock.now().toLocalDateTime(zones.current()).time,
-                today = day,
-                places = signals.places(),
-                calendarDays = signals.calendarDays(),
-            )
-        return RuleEvaluator.isSatisfied(condition, context)
-    }
 
     private companion object {
         /** A safety cap: a daily series left alone for months must not flood the list in one go. */

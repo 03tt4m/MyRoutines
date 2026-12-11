@@ -307,6 +307,7 @@ Ripetizione. Ogni giorno, settimana (anche in giorni scelti), mese o anno, ogni 
 - Nell'editor: Salta questa volta e Non ripetere più.
 - Cambiando giorni o frequenza da una volta qualsiasi, le volte aperte dopo di quella e non ancora arrivate vengono tolte e ricreate con la nuova regola; quelle passate restano. Uno stesso giorno non riceve mai due volte della stessa ripetizione.
 - Modificando con Salva un'attività che si ripete, scegli Solo questa (le prossime restano come prima) oppure Questa e le successive (vale anche per quelle già create dopo). I giorni di ciascuna non cambiano; la checklist e le sotto-attività si salvano subito e non chiedono.
+- In Calendario, Planner e Settimana vedi anche le volte future non ancora create, in qualunque periodo: hanno il giorno, l'ora e la durata della serie e occupano tempo nel piano. Non si trascinano né si spuntano; toccandone una si apre l'ultima volta creata, da cui cambi la serie. Le ripetizioni contate dal completamento non le mostrano, perché il giorno si sa solo quando chiudi quella aperta.
 - Ogni volta è un'attività a sé. Le sotto-attività non si ripetono: imposta la ripetizione sull'attività principale.
 
 Campi personalizzati. Sono informazioni tue da aggiungere a ogni attività o a ogni progetto, per esempio Ore previste, Cliente o Voto. Si creano in Impostazioni > Modelli e campi e compaiono nell'editor sotto Campi personalizzati; i valori si salvano con Salva, insieme al resto. I tipi:
