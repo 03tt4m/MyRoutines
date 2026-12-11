@@ -1,2 +1,0 @@
-- Un'attività con giorno e ora, anche rapida o breve, diventa sempre un evento su Google Calendar e lascia Google Tasks (senza un calendario dedicato va in quello delle copie).
-- Un'attività non completata nella sua giornata torna su Google Tasks con il suo giorno; l'evento resta nel calendario.

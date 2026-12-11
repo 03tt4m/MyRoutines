@@ -1,1 +1,0 @@
-- Un'attività appena resa ripetuta e poi spostata a un altro giorno con "Solo questa" sposta anche l'inizio della serie: il giorno scelto non compare più due volte.

@@ -1,3 +1,0 @@
-- Ogni progetto con attività aperte ha su Google Tasks una lista con il suo nome, creata dall'app se manca.
-- Un'attività scaduta e non programmata per un giorno successivo compare su Google Tasks con la sua scadenza, segnata come scaduta.
-- Dal Calendario, la scheda rapida di un'attività ha Togli dal calendario: giorno e ora si tolgono e l'attività torna tra le non programmate.
