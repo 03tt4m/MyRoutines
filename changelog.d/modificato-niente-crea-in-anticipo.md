@@ -1,1 +1,0 @@
-- Le ripetizioni non chiedono più quanti giorni creare in anticipo: tutte le volte si vedono in Calendario e Planner, e su Google una serie con ora è un solo evento ricorrente.

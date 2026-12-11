@@ -6,6 +6,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.13.2-alpha.1] - 2026-12-11
+
+### Modificato
+- Le ripetizioni non chiedono più quanti giorni creare in anticipo: tutte le volte si vedono in Calendario e Planner, e su Google una serie con ora è un solo evento ricorrente.
+- Le attività che si ripetono con il solo giorno diventano un unico evento ricorrente di giornata intera su Google Calendar, con la spunta sulle volte completate, e non una task su Google Tasks per ogni volta.
+
+### Corretto
+- Una serie con giorno e ora sta su Google Calendar e non più su Tasks giorno per giorno; le occorrenze già create vengono sistemate dalla manutenzione giornaliera.
+- Creando una serie e scegliendo il giorno nello stesso salvataggio non compare più la domanda Solo questa, successive, tutte: la serie parte dal giorno scelto.
+
 ## [0.13.1-alpha.1] - 2026-12-11
 
 ### Modificato

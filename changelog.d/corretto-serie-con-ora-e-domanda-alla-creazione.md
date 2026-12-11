@@ -1,2 +1,0 @@
-- Una serie con giorno e ora sta su Google Calendar e non più su Tasks giorno per giorno; le occorrenze già create vengono sistemate dalla manutenzione giornaliera.
-- Creando una serie e scegliendo il giorno nello stesso salvataggio non compare più la domanda Solo questa, successive, tutte: la serie parte dal giorno scelto.
