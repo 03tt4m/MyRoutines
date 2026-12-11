@@ -78,14 +78,20 @@ fun PlannerScreen(
             val proposeNow by viewModel.shouldProposeMorningPlan.collectAsStateWithLifecycle()
             PlannerBar(current, viewModel, actions, proposeNow) { editingHours = true }
             HoursQuestion(current, viewModel.settings::setHours)
-            PlanAlerts(current, viewModel.schedule::applyReplanning, viewModel::dismissReplanning)
-            MoveSuggestions(current.moves, viewModel.schedule::move)
             val travel = rememberTravelProposals(current)
             var trip by remember { mutableStateOf<TravelLeg?>(null) }
             // The trips not approved yet are on the day at once; touching one asks to approve it.
             val withTrips = current.copy(timeline = (current.timeline + travel.items(current.day)).sortedByStart())
             val dayActions = actions.openingTrips(travel) { trip = it }
             trip?.let { ApproveTripDialog(current, travel, it) { trip = null } }
+            PlanAlerts(
+                withTrips,
+                viewModel.schedule::applyReplanning,
+                viewModel::dismissReplanning,
+                onMove = { item, minutes -> viewModel.moveItem(item, 0, minutes) },
+                onOpen = dayActions.openItem,
+            )
+            MoveSuggestions(current.moves, viewModel.schedule::move)
             // The viewed day has its own list of what ends too late.
             CompositionLocalProvider(LocalLateTasks provides current.late.map { it.id }.toSet()) {
                 val beside =

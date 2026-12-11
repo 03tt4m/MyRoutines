@@ -487,4 +487,13 @@
     <string name="planner_trip_no_time">Tra %1$s e %2$s non c\'è tempo per spostarsi: servono %3$s, ne hai %4$s.</string>
     <string name="planner_trip_over">%1$s copre il tragitto %2$s.</string>
     <string name="planner_trip_over_way">%1$s occupa il tempo per andare a %2$s.</string>
+    <string name="planner_trip_move">Sposta %1$s alle %2$s</string>
+    <string name="planner_trip_insert">Inserisci il tragitto</string>
+    <string name="trip_notices_show">Avvisi sugli spostamenti: %1$d</string>
+    <string name="trip_notices_hide">Nascondi gli avvisi (%1$d)</string>
+    <string name="leave_title">È ora di partire: %1$s</string>
+    <string name="leave_body">Devi essere a %1$s alle %2$s.</string>
+    <string name="leave_setting">Avvisami quando è ora di partire</string>
+    <string name="leave_setting_hint">Una notifica quando serve mettersi in viaggio per il prossimo impegno in un altro luogo. Vale su questo dispositivo.</string>
+    <string name="week_rest">Riposo %1$s</string>
 </resources>

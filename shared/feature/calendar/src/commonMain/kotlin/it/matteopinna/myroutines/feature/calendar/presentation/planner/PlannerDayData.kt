@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
 import it.matteopinna.myroutines.core.routine.RoutinePlanCandidate
 import it.matteopinna.myroutines.core.routine.RoutineVariant
+import it.matteopinna.myroutines.feature.calendar.data.PlannerTrips
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask

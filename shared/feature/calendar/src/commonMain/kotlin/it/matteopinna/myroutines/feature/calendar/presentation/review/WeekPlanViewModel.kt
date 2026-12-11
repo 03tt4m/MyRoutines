@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
@@ -54,6 +55,7 @@ class WeekPlanViewModel(
     private val reviews: ReviewRepository,
     private val clock: Clock,
     private val zones: ZoneProvider,
+    places: PlaceRepository? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -61,7 +63,7 @@ class WeekPlanViewModel(
     private val proposal = MutableStateFlow<Map<String, LocalDate>>(emptyMap())
 
     private val builder = WeekPlanBuilder(clock, zones)
-    private val weekSource = WeekDataSource(events, feed, source, reviews, zones)
+    private val weekSource = WeekDataSource(events, feed, source, reviews, zones, places)
     private val weekData: Flow<WeekData> = week.flatMapLatest(weekSource::observe)
 
     private val weights: Flow<ScoreWeights> = source.observeWeights()

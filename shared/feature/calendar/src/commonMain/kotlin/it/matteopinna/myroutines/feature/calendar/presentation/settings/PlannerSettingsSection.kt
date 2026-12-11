@@ -2,28 +2,38 @@ package it.matteopinna.myroutines.feature.calendar.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.designsystem.component.LayoutWidths
 import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.data.LeaveReminder
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerAutomation
 import it.matteopinna.myroutines.feature.calendar.domain.planner.PlannerStyle
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.leave_setting
+import it.matteopinna.myroutines.feature.calendar.resources.leave_setting_hint
 import it.matteopinna.myroutines.feature.calendar.resources.planner_style_advanced_hide
 import it.matteopinna.myroutines.feature.calendar.resources.planner_style_advanced_show
 import it.matteopinna.myroutines.feature.calendar.resources.planner_style_hint
@@ -34,6 +44,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.planner_weight_goals
 import it.matteopinna.myroutines.feature.calendar.resources.planner_weight_priority
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -49,7 +60,18 @@ enum class WeightGroup {
 
 class PlannerSettingsViewModel(
     private val source: PlannerSource,
+    private val settings: KeyValueStore,
 ) : ViewModel() {
+    val leaveReminder: StateFlow<Boolean> =
+        settings
+            .observe(LeaveReminder.KEY)
+            .map(LeaveReminder::isEnabled)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), true)
+
+    fun setLeaveReminder(enabled: Boolean) {
+        viewModelScope.launch { settings.put(LeaveReminder.KEY, enabled.toString()) }
+    }
+
     val weights: StateFlow<ScoreWeights> =
         source.observeWeights().stateIn(
             viewModelScope,
@@ -109,6 +131,8 @@ fun PlannerSettingsSection(modifier: Modifier = Modifier) {
     ) {
         val automation by viewModel.automation.collectAsStateWithLifecycle()
         AutomationLevelRow(selected = automation, onSelected = viewModel::setAutomation)
+        val leave by viewModel.leaveReminder.collectAsStateWithLifecycle()
+        LeaveReminderRow(leave, viewModel::setLeaveReminder)
         SettingsHeading(stringResource(Res.string.planner_style_title))
         Text(
             stringResource(Res.string.planner_style_hint),
@@ -149,5 +173,24 @@ fun PlannerSettingsSection(modifier: Modifier = Modifier) {
                 onValueChange = { viewModel.setWeight(WeightGroup.FIT, it) },
             )
         }
+    }
+}
+
+@Composable
+private fun LeaveReminderRow(enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(value = enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(Res.string.leave_setting), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(Res.string.leave_setting_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = enabled, onCheckedChange = null)
     }
 }

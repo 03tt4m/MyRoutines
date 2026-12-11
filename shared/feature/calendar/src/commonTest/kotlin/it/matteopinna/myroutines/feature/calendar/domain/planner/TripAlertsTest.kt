@@ -60,4 +60,37 @@ class TripAlertsTest {
 
         assertEquals(emptyList(), TripAlerts.of(entries, null, fromMinute = 800, minutes = twenty))
     }
+
+    private fun movable(title: String, start: Int, end: Int, place: String? = null) =
+        DayEntry(title, start, end, place, key = title, movable = true)
+
+    @Test
+    fun theArrivalIsWhatMovesOrElseWhatComesBefore() {
+        val before = movable("Corso", 600, 660, "a")
+        val fixed = listOf(before, at("Turno", 670, 730, "b"))
+        val both = listOf(before, movable("Turno", 670, 730, "b"))
+
+        assertEquals("Corso", TripAlerts.issuesOf(fixed, null, 0, twenty).single().moveKey)
+        assertEquals("Turno", TripAlerts.issuesOf(both, null, 0, twenty).single().moveKey)
+    }
+
+    @Test
+    fun theFirstTimeThatWorksLeavesRoomForTheTrip() {
+        val moved = movable("Turno", 670, 730, "b")
+        val entries = listOf(at("Corso", 600, 660, "a"), moved)
+
+        val start = TripAlerts.firstFit(entries, moved, null, 0, twenty)
+
+        assertEquals(660 + needed, start)
+    }
+
+    @Test
+    fun withNoRoomLaterItGoesEarlierAndOtherwiseNowhere() {
+        val moved = movable("Chiamata", 1380, 1440)
+        val late = listOf(at("Cena", 1320, 1440), moved)
+        val full = listOf(at("Tutto", 0, 1440), moved)
+
+        assertEquals(1260, TripAlerts.firstFit(late, moved, null, 0, twenty))
+        assertEquals(null, TripAlerts.firstFit(full, moved, null, 0, twenty))
+    }
 }

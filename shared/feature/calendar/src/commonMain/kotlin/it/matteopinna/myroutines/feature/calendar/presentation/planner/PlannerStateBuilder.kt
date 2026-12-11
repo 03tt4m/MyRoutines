@@ -119,7 +119,8 @@ internal fun buildPlannerState(
         blockedNames = data.blockedNames,
         moves = if (day < now.date) emptyList() else suggestMoves(room, placed),
         late = if (day < now.date) emptyList() else lateTasks(day, plan, kept, candidates, data.scheduled),
-        tripAlerts = trips.alertsOf(day, fixed, start, taskPlaces, fromMinute),
+        tripAlerts =
+            trips.alertsOf(day, fixed, start, taskPlaces, fromMinute, data.blocked + data.rest?.ranges().orEmpty()),
     )
 }
 

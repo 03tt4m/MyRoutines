@@ -34,6 +34,7 @@ import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarLayer
+import it.matteopinna.myroutines.feature.calendar.presentation.planner.TripNoticeBar
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.commitments_title
 import it.matteopinna.myroutines.feature.calendar.resources.filters
@@ -79,6 +80,8 @@ internal fun CalendarPane(
             val content = Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)
             when (state.view) {
                 CalendarView.DAY, CalendarView.THREE_DAYS, CalendarView.WEEK -> {
+                    val notices by viewModel.tripNotices.collectAsStateWithLifecycle()
+                    TripNoticeBar(notices, state.today) { item, minutes -> viewModel.moveItem(item, 0, minutes) }
                     TimeGrid(
                         days = state.days,
                         items = state.items,

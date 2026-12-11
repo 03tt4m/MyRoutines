@@ -1150,3 +1150,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Lo stesso su una serie di Google Calendar (Solo questo e Tutti), controllando su Google; con Questo e i successivi Annulla non c'è.
 - [ ] Modifica rapida: scegliere il calendario di un evento nuovo e di un evento Google.
 
+## 116. Partenza, soluzioni agli avvisi, Calendario e Settimana (2026-12-11)
+
+- [ ] Evento in un altro luogo tra poco: su PC e telefono arriva "È ora di partire" una sola volta; con l'app chiusa su Android arriva comunque; spento l'interruttore non arriva.
+- [ ] Planner: provare "Sposta ... alle ..." e Annulla, poi "Inserisci il tragitto".
+- [ ] Calendario (Giorno, 3 giorni, Settimana): la riga degli avvisi si apre, sposta e non copre la griglia sul telefono.
+- [ ] Settimana: riposo, blocchi con nome e avvisi sotto ogni giorno.
+

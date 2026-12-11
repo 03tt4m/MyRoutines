@@ -487,4 +487,13 @@
     <string name="planner_trip_no_time">No time to get from %1$s to %2$s: it takes %3$s, you have %4$s.</string>
     <string name="planner_trip_over">%1$s overlaps the trip %2$s.</string>
     <string name="planner_trip_over_way">%1$s takes the time needed to get to %2$s.</string>
+    <string name="planner_trip_move">Move %1$s to %2$s</string>
+    <string name="planner_trip_insert">Add the trip</string>
+    <string name="trip_notices_show">Travel alerts: %1$d</string>
+    <string name="trip_notices_hide">Hide alerts (%1$d)</string>
+    <string name="leave_title">Time to leave: %1$s</string>
+    <string name="leave_body">You need to be at %1$s by %2$s.</string>
+    <string name="leave_setting">Tell me when it is time to leave</string>
+    <string name="leave_setting_hint">A notification when it is time to set off for the next thing somewhere else. For this device.</string>
+    <string name="week_rest">Rest %1$s</string>
 </resources>
