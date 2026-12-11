@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-11 11:17 (Europe/Rome), Claude:** su richiesta di Matteo, preparata la pre-release 0.12.0-alpha.4 (PR 332-334): versione e CHANGELOG.
 - **2026-12-11 11:12 (Europe/Rome), Claude:** su richiesta di Matteo, le quattro idee dopo la PR 333: notifica di partenza, soluzioni agli avvisi sugli spostamenti, avvisi in Calendario e Settimana, riposo e blocchi visibili in Settimana. Nessuna migrazione. Resta: merge e prove §116.
 - **2026-12-11 10:23 (Europe/Rome), Claude:** su richiesta di Matteo, i tre seguiti della PR 332: avvisi del Planner sugli spostamenti senza tempo o coperti, Annulla sulle modifiche alle serie, scelta del calendario nella modifica rapida. Nessuna migrazione. Resta: merge e prove §115.
 - **2026-12-11 01:42 (Europe/Rome), Claude:** richiesta di Matteo in una sola PR (branch `claude/project-thread-7b01j6`): Planner che rispetta i tragitti; modifica rapida completa anche nel Planner e calendario predefinito; domanda sulle occorrenze di ciò che si ripete; luoghi sempre con indirizzo; storico in un popup dal menu a tre punti; panoramica della routine e avvii a vuoto ignorati; menu laterale con testa fissa; checklist che sfarfallava; riposo, blocchi e apertura del giorno da Settimana. Nessuna migrazione. Resta: merge e prove §112-§114.

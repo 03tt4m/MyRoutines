@@ -6,6 +6,33 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.12.0-alpha.4] - 2026-12-11
+
+### Aggiunto
+- Il Planner avvisa se tra due impegni non c'è il tempo di spostarsi o se un orario copre un tragitto.
+- "Annulla" anche dopo aver modificato qualcosa che si ripete (non per "questo e i successivi" di una serie Google).
+- La modifica rapida di un evento permette di nuovo di scegliere il calendario.
+- Notifica "È ora di partire" per il prossimo impegno in un altro luogo (si spegne in Impostazioni > Planner).
+- Sotto gli avvisi sugli spostamenti puoi spostare ciò che è di troppo o inserire il tragitto.
+- Gli avvisi sugli spostamenti compaiono anche in Calendario e in Settimana.
+- Settimana mostra su ogni giorno il riposo e gli orari senza proposte.
+- Da Settimana imposti riposo e orari bloccati di ogni giorno e apri il Planner su quel giorno.
+- Il riposo può valere per tutti i giorni, per un giorno della settimana o per una sola data.
+- Modificando qualcosa che si ripete, ovunque lo fai, scegli se vale per una volta, per le successive o per tutte.
+- Scegli nelle Impostazioni il calendario predefinito per gli eventi nuovi.
+
+### Modificato
+- La modifica rapida ha titolo, giorno, orari, luogo e tipologia o colore, e c'è anche nel Planner; spariti i pulsanti -15 e +15.
+- Lo storico di attività, progetti, obiettivi e routine si apre da "Visualizza storico" nel menu a tre punti.
+- Toccando una routine vedi la sua panoramica; si modifica con il suo pulsante.
+- Un luogo nuovo cerca subito l'indirizzo e non si salva senza.
+- Nel menu laterale restano fissi titolo, Annota, Cerca e il gruppo Principale.
+
+### Corretto
+- Il Planner non propone più nulla sopra il tempo dei tragitti.
+- La schermata Checklist non sfarfalla più.
+- Una routine avviata senza nulla di segnato non conta come avviata.
+
 ## [0.12.0-alpha.3] - 2026-12-11
 
 ### Modificato
