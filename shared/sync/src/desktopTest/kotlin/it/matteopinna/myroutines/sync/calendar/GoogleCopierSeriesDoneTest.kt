@@ -59,7 +59,7 @@ class GoogleCopierSeriesDoneTest : GoogleCopierFixture() {
         }
 
     @Test
-    fun aQuickTimedSeriesIsARecurringEventOnlyWhileTheCalendarOfShortTasksIsChosen() =
+    fun aQuickTimedSeriesIsARecurringEventInTheChosenCalendarOrElseInTheCopyCalendar() =
         runTest {
             calendar(CALENDAR)
             calendar(TASKS)
@@ -69,7 +69,11 @@ class GoogleCopierSeriesDoneTest : GoogleCopierFixture() {
             series = listOf(CalendarSeries("r1", "FREQ=DAILY", nov(24), stretches, emptyList()))
 
             copier.run()
-            assertEquals(emptyList(), google.log)
+            assertTrue(
+                google.events.keys
+                    .single()
+                    .first == CALENDAR,
+            )
 
             settings.put(CopySettings.TASK_CALENDAR, TASKS)
             copier.run()

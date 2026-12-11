@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.sync.tasks.GoogleTaskStore
 import it.matteopinna.myroutines.sync.tasks.GoogleTasksApi
 import it.matteopinna.myroutines.sync.tasks.GoogleTasksSync
 import it.matteopinna.myroutines.sync.tasks.TaskLinkSync
+import it.matteopinna.myroutines.sync.tasks.TaskPlacement
 import it.matteopinna.myroutines.sync.tasks.TasksCoordinator
 import it.matteopinna.myroutines.sync.tasks.TasksImport
 import it.matteopinna.myroutines.sync.tasks.TasksListMove
@@ -28,9 +29,10 @@ internal val tasksSyncModule =
         single { GoogleTasksApi(get(), get<TasksTokens>()) }
         single { GoogleTaskStore(get(), get(), get()) }
         single { TasksSettings(get(), get(), get()) }
-        single { TaskLinkSync(get(), get(), get(), get()) }
+        single { TaskPlacement(get(), get(), get()) }
+        single { TaskLinkSync(get(), get(), get(), get(), get()) }
         single { TasksImport(get(), get(), get(), get()) }
-        single { TasksUpload(get(), get(), get()) }
+        single { TasksUpload(get(), get(), get(), get()) }
         single { TasksListMove(get(), get(), get()) }
         single { GoogleTasksSync(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         single {

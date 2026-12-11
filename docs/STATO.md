@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-11 19:45 (Europe/Rome), Claude: correzione del doppione sulla prima volta di una serie spostata (PR in attesa di ok).
+Aggiornato: 2026-12-11 20:05 (Europe/Rome), Claude: attività programmate = evento su Calendar, ritorno su Tasks se non fatte in giornata (ADR 0056, PR in attesa di ok).
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -27,6 +27,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
+- PR delle attività programmate come evento (ADR 0056): ok al merge, poi QA §125 e §126.
 - PR della correzione del doppione sulla prima volta di una serie: ok al merge, poi QA §125.
 - Provare la 0.13.0-alpha.1 (include #345, ADR 0055): QA §122, §123 e §124.
 - Dopo la #342: un backup, aggiornare PC e telefono insieme e QA §121.

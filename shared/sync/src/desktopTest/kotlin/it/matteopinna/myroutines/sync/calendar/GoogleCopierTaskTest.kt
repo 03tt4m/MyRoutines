@@ -44,7 +44,9 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
             calendar(TASKS)
             task(minutes = 10, minute = 540)
             enable(CALENDAR)
-            assertEquals(0, copier.run().copied)
+            // Without a calendar of their own the short ones go where the other copies go.
+            assertEquals(1, copier.run().copied)
+            assertTrue(google.events.containsKey(CALENDAR to googleId))
 
             settings.put(CopySettings.CALENDAR, "")
             settings.put(CopySettings.TASK_CALENDAR, TASKS)
@@ -165,13 +167,20 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
         }
 
     @Test
-    fun aTaskOfAQuarterOfAnHourStaysInGoogleTasks() =
+    fun aTaskOfAQuarterOfAnHourWithATimeIsAnEventLikeTheOthers() =
         runTest {
             calendar(CALENDAR)
             task(minutes = 15, minute = 540)
             enable(CALENDAR)
 
-            assertEquals(0, copier.run().copied)
+            assertEquals(1, copier.run().copied)
+            assertTrue(
+                google.events
+                    .getValue(CALENDAR to googleId)
+                    .getValue("summary")
+                    .jsonPrimitive.content
+                    .startsWith("Attività: "),
+            )
         }
 
     private fun task(minutes: Long, minute: Long, category: String? = null) {

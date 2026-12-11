@@ -12,6 +12,7 @@ internal class TaskLinkSync(
     private val api: GoogleTasksApi,
     private val store: GoogleTaskStore,
     private val writer: ExternalTaskWriter,
+    private val placement: TaskPlacement,
 ) {
     /** [remote] is what the download brought for this link; null when Google reports no change. */
     suspend fun run(link: Google_task_link, remote: RemoteTask?, report: TasksTally) {
@@ -22,7 +23,7 @@ internal class TaskLinkSync(
             return
         }
         when {
-            task.deleted_at != null || task.isOnCalendar(database) -> deleteOnGoogle(link, remote, report)
+            task.deleted_at != null || placement.isOnCalendar(task) -> deleteOnGoogle(link, remote, report)
             !followsParent(task) -> if (parentIsKnown(task)) deleteOnGoogle(link, remote, report)
             remote?.deleted == true -> trashHere(link, report)
             else -> merge(link, task, remote, report)
@@ -74,7 +75,7 @@ internal class TaskLinkSync(
     private fun followsParent(task: Task): Boolean {
         val parentId = task.parent_id ?: return true
         val parent = database.taskQueries.selectById(parentId).executeAsOneOrNull() ?: return false
-        return parent.parent_id == null && parent.deleted_at == null && !parent.isOnCalendar(database) &&
+        return parent.parent_id == null && parent.deleted_at == null && !placement.isOnCalendar(parent) &&
             store.link(parentId) != null
     }
 

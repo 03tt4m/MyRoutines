@@ -207,7 +207,7 @@
     <string name="copy_travel_color">Color de los desplazamientos</string>
     <string name="copy_travel_color_calendar">Color del calendario</string>
     <string name="task_events_title">Tareas con hora</string>
-    <string name="task_events_hint">Google Tasks no guarda la hora: las tareas breves con día y hora son también un evento en el calendario que elijas. Se marcan en la tarea.</string>
+    <string name="task_events_hint">Google Tasks no guarda la hora: en cuanto una tarea tiene día y hora se convierte en evento y sale de Tasks, en el calendario que elijas o, si no eliges, en el de las copias. Si no se hace ese día vuelve a Tasks. La marca se queda en la tarea.</string>
     <string name="task_events_create">Crear el calendario «%1$s»</string>
     <string name="task_events_new_calendar">Tareas MyRoutines</string>
     <string name="task_events_failed">Calendario no creado. Revisa la red; si conectaste Google Calendar antes de esta versión, desconéctalo y vuelve a conectarlo.</string>
