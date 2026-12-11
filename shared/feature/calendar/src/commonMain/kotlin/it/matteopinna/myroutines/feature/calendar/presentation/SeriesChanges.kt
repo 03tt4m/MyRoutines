@@ -84,7 +84,7 @@ internal class SeriesChanges(
         ask(task = false, EditScope.entries) { reach ->
             val wanted = if (reach == EditScope.THIS) edited else edited.asSeriesEdit(original)
             val saved = events.saveOccurrence(master.id, day, wanted, reach)
-            Written(saved) { takeBack(master, (saved as? Outcome.Success)?.value) }
+            Written(saved) { events.takeBackSeries(master, (saved as? Outcome.Success)?.value) }
         }
     }
 
@@ -102,16 +102,6 @@ internal class SeriesChanges(
                     { google.saveChange(id, before.event, edited, reach, calendarId = null) }
                 }
             Written(saved, undo)
-        }
-    }
-
-    /** The series as [master] was, without what the change added beside it. */
-    private suspend fun takeBack(master: CalendarEvent, added: String?): Outcome<*> {
-        val restored = events.save(master)
-        return if (restored is Outcome.Success && added != null && added != master.id) {
-            events.delete(added)
-        } else {
-            restored
         }
     }
 

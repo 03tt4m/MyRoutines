@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-11 19:30 (Europe/Rome), Claude: PR 343 unita; spunta sulle attività completate, anche su Google Calendar, in una nuova PR (branch `claude/project-thread-r3mfpp`), in attesa di ok.
+Aggiornato: 2026-12-11 18:50 (Europe/Rome), Claude: PR 344 unita; spunta sulle serie su Google, Annulla sulle serie e Vicino a su richiesta in una nuova PR (branch `claude/project-thread-r3mfpp`), in attesa di ok.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,7 +13,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #343 (completare e riordinare dal Planner e dal Calendario).
+- **`main`:** PR fino alla #344 (spunta sulle attività completate).
 - **Database:** versione 63 (`62.sqm`).
 - **Ultima pre-release:** `0.12.0-alpha.5` (`v0.12.0-alpha.5`, 2026-12-11). Vedi [release.md](release.md).
 - **Fase:** prove manuali di Matteo sulla 0.12.0-alpha.5.
@@ -27,7 +27,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
-- PR della spunta sulle attività completate: ok al merge, poi QA §122 e §123.
+- PR di serie su Google, Annulla e Vicino a (ADR 0055): ok al merge, poi QA §122, §123 e §124. La 0.13.0-alpha.1 la chiede Matteo.
 - Dopo la #342: un backup, aggiornare PC e telefono insieme e QA §121.
 - Serie in Google Calendar (#341, unita): QA §120.
 - Prima di aggiornare alla 0.12.0-alpha.5, un backup (database 62). Provare anche QA §108-§111.

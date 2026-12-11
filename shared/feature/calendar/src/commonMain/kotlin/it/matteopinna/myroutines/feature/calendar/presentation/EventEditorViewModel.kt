@@ -164,6 +164,7 @@ class EventEditorViewModel(
                     val referenceId = if (isNew) outcome.value else eventId
                     val project = mutableProjectId.value
                     if (writes.attach(referenceId, outcome.value, project, reminders.value, !current.allDay)) {
+                        series?.takeIf { isRecurring }?.let { writes.announceSaved(it, outcome.value, viewModelScope) }
                         load(newStartText, prefillProject)
                         onSaved(outcome.value)
                     }

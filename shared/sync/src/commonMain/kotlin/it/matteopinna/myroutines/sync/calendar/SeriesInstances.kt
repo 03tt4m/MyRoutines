@@ -3,12 +3,15 @@ package it.matteopinna.myroutines.sync.calendar
 import it.matteopinna.myroutines.core.task.SeriesDate
 import it.matteopinna.myroutines.database.Google_copy
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
 import kotlinx.serialization.json.JsonObject
 
 private const val PLAIN = "P"
 private const val CHANGED = "X"
+private const val DONE_DAYS = 7
 
 /** One occurrence as it should be drawn by its recurring event. */
 private class Wanted(
@@ -52,14 +55,20 @@ internal class SeriesInstances(
             return
         }
         claimed += date.taskId
-        val look = date.content?.let { looks.of(date.taskId, it) }?.takeIf { !date.removed && date.day != null }
+        val look =
+            date.content?.let { looks.of(date.taskId, it, date.done) }?.takeIf {
+                !date.removed &&
+                    date.day != null
+            }
         val wanted = Wanted(segment, date, look)
         if (stored?.content_hash != wanted.hash) send(wanted, stored, marked)
     }
 
     /** Past occurrences with an event of their own keep it: only new times are drawn by the series. */
     private fun segmentOf(date: SeriesDate, segments: List<Segment>, stored: Google_copy?, marked: Boolean): Segment? {
-        val ahead = (stored == null || date.date >= today) && date.onRule
+        // A completed one in the last days gets its tick even if it was never drawn on its own.
+        val recentlyDone = date.done && date.date >= today.minus(DONE_DAYS, DateTimeUnit.DAY)
+        val ahead = (stored == null || date.date >= today || recentlyDone) && date.onRule
         return segments.lastOrNull { it.covers(date.date) }?.takeIf { marked || ahead }
     }
 

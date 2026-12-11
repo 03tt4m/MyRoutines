@@ -17,6 +17,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.error_title
 import it.matteopinna.myroutines.feature.calendar.resources.error_until
 import it.matteopinna.myroutines.feature.calendar.resources.event_deleted
 import it.matteopinna.myroutines.feature.calendar.resources.event_goal_logged
+import it.matteopinna.myroutines.feature.calendar.resources.quick_saved
 import it.matteopinna.myroutines.notifications.domain.ReminderRepository
 import it.matteopinna.myroutines.notifications.domain.ReminderSpec
 import it.matteopinna.myroutines.notifications.domain.ReminderTarget
@@ -79,6 +80,15 @@ internal class EventEditorWrites(
         )
     }
 
+    /** Offers to undo a change to a series of the app: the series back as it was, without what the change added. */
+    fun announceSaved(master: CalendarEvent, added: String, scope: CoroutineScope) {
+        queue.send(
+            UserMessage(Res.string.quick_saved) {
+                scope.launch { queue.reportFailure(events.takeBackSeries(master, added)) }
+            },
+        )
+    }
+
     fun report(outcome: Outcome.Failure) {
         val error = outcome.error as? AppError.Validation ?: return queue.reportFailure(outcome)
         val text =
@@ -97,4 +107,10 @@ internal class EventEditorWrites(
         if (outcome is Outcome.Failure) return queue.reportFailure(outcome)
         queue.send(UserMessage(Res.string.event_goal_logged))
     }
+}
+
+/** The series as [master] was, without the occurrence or the split [added] that a change made beside it. */
+internal suspend fun EventRepository.takeBackSeries(master: CalendarEvent, added: String?): Outcome<*> {
+    val restored = save(master)
+    return if (restored is Outcome.Success && added != null && added != master.id) delete(added) else restored
 }

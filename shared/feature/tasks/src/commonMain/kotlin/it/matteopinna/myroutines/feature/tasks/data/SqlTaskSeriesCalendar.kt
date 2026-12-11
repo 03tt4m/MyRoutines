@@ -89,6 +89,7 @@ internal class SqlTaskSeriesCalendar(
             content = content(),
             removed = state == TaskState.CANCELLED || state == TaskState.ARCHIVED,
             onRule = rule.has(date, start),
+            done = state == TaskState.COMPLETED,
         )
     }
 

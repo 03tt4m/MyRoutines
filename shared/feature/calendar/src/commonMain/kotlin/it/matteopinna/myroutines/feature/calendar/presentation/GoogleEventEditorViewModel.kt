@@ -9,6 +9,7 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.EditTracker
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
+import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.data.CommitmentConversion
 import it.matteopinna.myroutines.feature.calendar.data.ConflictConfirmationSettings
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
@@ -25,6 +26,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.Recurrence
 import it.matteopinna.myroutines.feature.calendar.domain.TimeSlot
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.quick_saved
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -171,6 +173,10 @@ class GoogleEventEditorViewModel(
                 }
             when (outcome) {
                 is Outcome.Success -> {
+                    // A change to an occurrence of a series can be taken back, but a split cannot.
+                    if (original != null && !isNew && scope != EditScope.FOLLOWING) {
+                        queue.announceSaved(viewModelScope, repository, eventId, original, current, scope)
+                    }
                     load()
                     onSaved()
                 }

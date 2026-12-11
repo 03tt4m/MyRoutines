@@ -93,4 +93,10 @@ internal class TaskForm(
             saving = false
         }
     }
+
+    /** Puts the fields and tags of [draft] back, to undo a save. */
+    suspend fun restore(draft: TaskDraft): Outcome<*> {
+        val details = repository.updateDetails(taskId, draft.details)
+        return if (details is Outcome.Success) labels.setTaskTags(taskId, draft.tagIds) else details
+    }
 }
