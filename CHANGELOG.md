@@ -6,6 +6,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Le novità in corso stanno in `changelog.d/`, un file per PR (vedi `changelog.d/README.md`). Si uniscono qui al rilascio.
 
+## [0.13.3-alpha.1] - 2026-12-12
+
+### Modificato
+- Le attività programmate, di qualsiasi durata, passano a Google Calendar; quelle senza giorno restano in Google Tasks con la sola scadenza esplicita.
+- Le serie con giorno e ora o con il solo giorno usano eventi ricorrenti Google Calendar; le occorrenze saltate restano nello storico senza essere barrate o riportate tra i task.
+
 ## [0.13.2-alpha.1] - 2026-12-11
 
 ### Modificato

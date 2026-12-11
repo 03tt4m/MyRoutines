@@ -1,12 +1,12 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-12 00:32 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-12 00:51 (Europe/Rome), Codex. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
 ## Sequenza
 
-**Richiesta di Matteo del 2026-12-11** (regole complete per attività, progetti e Google Calendar/Tasks; [ADR 0057](adr/0057-programmazione-attivita-calendar-tasks.md)): instradamento per giorno/ora, scadenze esplicite, rientro a Tasks, importazione da programmare, serie ricorrenti, cancellazioni singole e «questa e le successive», occorrenze saltate non recuperabili automaticamente. **Stato:** [x] (2026-12-12, Codex, #354); prove con account Google reale ancora da fare (QA §130).
+**Richiesta di Matteo del 2026-12-11** (regole complete per attività, progetti e Google Calendar/Tasks; [ADR 0057](adr/0057-programmazione-attivita-calendar-tasks.md)): instradamento per giorno/ora, scadenze esplicite, rientro a Tasks, importazione da programmare, serie ricorrenti, cancellazioni singole e «questa e le successive», occorrenze saltate non recuperabili automaticamente. **Stato:** [x] (2026-12-12, Codex, #354 unita); prove con account Google reale ancora da fare (QA §130).
 
 **Richiesta di Matteo del 2026-12-11** (attività ripetute come in Google Calendar, con meno chiamate possibili): **Stato:** [x] (2026-12-11, Claude, PR del branch `claude/project-thread-a4qhj9`, ADR 0052).
 
