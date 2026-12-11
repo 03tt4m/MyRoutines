@@ -1,0 +1,3 @@
+- Il Planner non propone più nulla sopra il tempo dei tragitti.
+- La schermata Checklist non sfarfalla più.
+- Una routine avviata senza nulla di segnato non conta come avviata.

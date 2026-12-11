@@ -80,6 +80,10 @@ Migrazione `48.sqm` (database 49), una sola:
 - Il Cestino degli impegni è la tabella locale `google_trash` (migrazione `49.sqm`): vale solo sul dispositivo che ha eliminato, come la cache degli eventi.
 - La scelta del calendario per singolo elemento è l'impostazione sincronizzata `google_calendar.item_map`, senza nuove colonne.
 
+## Modifica dal Planner (2026-12-11)
+
+Per richiesta di Matteo la modifica rapida del Planner è la stessa del Calendario, anche per gli eventi: un impegno modificabile si può quindi cambiare dal riquadro rapido del Planner. Resta valido che lo si trascina solo dal Calendario. Questa frase prevale sul "solo dal Calendario" scritto sopra.
+
 ## Scelte del blocco Planner (2026-12-08)
 
 - Conferma, trascinamento e scelta dell'ora scrivono `planned_*`; "Metti nel calendario" continua a salvare proposte.
