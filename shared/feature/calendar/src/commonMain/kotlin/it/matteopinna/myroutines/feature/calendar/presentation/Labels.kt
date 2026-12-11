@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import it.matteopinna.myroutines.designsystem.component.DONE_MARK
 import it.matteopinna.myroutines.designsystem.component.LATE_MARK
 import it.matteopinna.myroutines.designsystem.component.LocalLateTasks
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
@@ -169,7 +170,11 @@ internal fun Frequency.label(): StringResource =
 internal fun CalendarItem.displayTitle(): String {
     val shown = title.ifBlank { stringResource(typeLabel()) }
     val task = (ref as? ItemRef.Task)?.id ?: taskId
-    return if (task != null && !done && task in LocalLateTasks.current) "$LATE_MARK $shown" else shown
+    return when {
+        isStruck() -> "$DONE_MARK $shown"
+        task != null && !done && task in LocalLateTasks.current -> "$LATE_MARK $shown"
+        else -> shown
+    }
 }
 
 internal fun CalendarItem.typeLabel(): StringResource =
