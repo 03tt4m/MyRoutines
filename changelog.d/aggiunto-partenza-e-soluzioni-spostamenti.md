@@ -1,4 +1,0 @@
-- Notifica "È ora di partire" per il prossimo impegno in un altro luogo (si spegne in Impostazioni > Planner).
-- Sotto gli avvisi sugli spostamenti puoi spostare ciò che è di troppo o inserire il tragitto.
-- Gli avvisi sugli spostamenti compaiono anche in Calendario e in Settimana.
-- Settimana mostra su ogni giorno il riposo e gli orari senza proposte.

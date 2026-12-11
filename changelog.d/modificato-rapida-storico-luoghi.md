@@ -1,5 +1,0 @@
-- La modifica rapida ha titolo, giorno, orari, luogo e tipologia o colore, e c'è anche nel Planner; spariti i pulsanti -15 e +15.
-- Lo storico di attività, progetti, obiettivi e routine si apre da "Visualizza storico" nel menu a tre punti.
-- Toccando una routine vedi la sua panoramica; si modifica con il suo pulsante.
-- Un luogo nuovo cerca subito l'indirizzo e non si salva senza.
-- Nel menu laterale restano fissi titolo, Annota, Cerca e il gruppo Principale.

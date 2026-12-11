@@ -1,4 +1,0 @@
-- Da Settimana imposti riposo e orari bloccati di ogni giorno e apri il Planner su quel giorno.
-- Il riposo può valere per tutti i giorni, per un giorno della settimana o per una sola data.
-- Modificando qualcosa che si ripete, ovunque lo fai, scegli se vale per una volta, per le successive o per tutte.
-- Scegli nelle Impostazioni il calendario predefinito per gli eventi nuovi.
