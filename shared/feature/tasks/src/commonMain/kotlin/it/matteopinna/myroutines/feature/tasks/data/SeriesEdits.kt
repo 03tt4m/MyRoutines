@@ -5,6 +5,8 @@ import it.matteopinna.myroutines.core.task.SeriesReach
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOperation
 import it.matteopinna.myroutines.database.SyncOutbox
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -45,6 +47,24 @@ internal class SeriesEdits(
                 write(other.id, SeriesFields.of(other, tagIds(other.id)).patched(old, new))
                 patchBase(other.id, other.series_base, old, new)
             }
+    }
+
+    /** The open occurrences of the series of [taskId], as they are now. */
+    fun capture(taskId: String): String? {
+        val series = tasks.selectById(taskId).executeAsOneOrNull()?.recurrence_id ?: return null
+        val kept =
+            store.openOccurrences(series).map {
+                KeptOccurrence(it.id, SeriesFields.encode(SeriesFields.of(it, tagIds(it.id))), it.series_base)
+            }
+        return Json.encodeToString(ListSerializer(KeptOccurrence.serializer()), kept)
+    }
+
+    fun restore(captured: String) {
+        Json.decodeFromString(ListSerializer(KeptOccurrence.serializer()), captured).forEach { kept ->
+            val fields = SeriesFields.decode(kept.fields) ?: return@forEach
+            write(kept.id, fields)
+            setBase(kept.id, kept.base)
+        }
     }
 
     private fun patchBase(taskId: String, base: String, old: SeriesFields, new: SeriesFields) {
@@ -123,6 +143,13 @@ internal class SeriesEdits(
         )
     }
 }
+
+@Serializable
+private data class KeptOccurrence(
+    val id: String,
+    val fields: String,
+    val base: String,
+)
 
 /** This, with every field that differs between [old] and [new] taken from [new]. */
 private fun SeriesFields.patched(old: SeriesFields, new: SeriesFields): SeriesFields {

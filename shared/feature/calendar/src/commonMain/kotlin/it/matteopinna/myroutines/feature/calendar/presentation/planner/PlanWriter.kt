@@ -2,10 +2,13 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
+import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlan
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_saved
 import kotlinx.coroutines.CoroutineScope
@@ -36,4 +39,17 @@ internal class PlanWriter(
             }
         }
     }
+}
+
+/** Whether the blocks already in the calendar are the ones of this plan. */
+internal fun DayPlan.isStoredAs(replaceable: List<CalendarEvent>): Boolean {
+    val stored = replaceable.mapNotNullTo(mutableSetOf()) { it.blockKey() }
+    return stored == blocks.mapTo(mutableSetOf()) { Triple(it.scored.candidate.id, it.startMinute, it.endMinute) }
+}
+
+private fun CalendarEvent.blockKey(): Triple<String, Int, Int>? {
+    val task = blockOwner() ?: return null
+    val start = startTime ?: return null
+    val end = endTime ?: return null
+    return Triple(task, start.minuteOfDay(), end.minuteOfDay())
 }

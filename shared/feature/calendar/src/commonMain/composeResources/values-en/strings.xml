@@ -484,4 +484,7 @@
     <string name="scope_task_title">Changing a repeating task</string>
     <string name="week_day_keep">Rest and blocked times</string>
     <string name="week_day_planner">Open in the Planner</string>
+    <string name="planner_trip_no_time">No time to get from %1$s to %2$s: it takes %3$s, you have %4$s.</string>
+    <string name="planner_trip_over">%1$s overlaps the trip %2$s.</string>
+    <string name="planner_trip_over_way">%1$s takes the time needed to get to %2$s.</string>
 </resources>

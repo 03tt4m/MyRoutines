@@ -52,6 +52,8 @@ internal data class QuickDraft(
     val labelId: String? = null,
     /** The name of the place; blank for none. */
     val place: String = "",
+    /** False for one occurrence of a Google series, which cannot change calendar alone. */
+    val movable: Boolean = true,
 )
 
 /**

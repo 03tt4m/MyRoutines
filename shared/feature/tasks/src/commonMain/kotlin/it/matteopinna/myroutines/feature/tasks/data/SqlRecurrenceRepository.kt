@@ -76,6 +76,12 @@ class SqlRecurrenceRepository(
     override suspend fun applyEdit(taskId: String, before: String, reach: SeriesReach): Outcome<Unit> =
         database.write(dispatchers) { recurrences.applyEdit(taskId, before, reach) }
 
+    override suspend fun capture(taskId: String): String? =
+        withContext(dispatchers.io) { recurrences.capture(taskId) }
+
+    override suspend fun restore(captured: String): Outcome<Unit> =
+        database.write(dispatchers) { recurrences.restore(captured) }
+
     override suspend fun stop(taskId: String): Outcome<Unit> =
         database.write(dispatchers) {
             database.taskQueries

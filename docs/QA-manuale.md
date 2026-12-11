@@ -1142,3 +1142,11 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Toccare una routine, poi Modifica; avviarla e uscire senza segnare nulla.
 - [ ] Windows: scorrere il menu laterale con la finestra bassa.
 - [ ] Aprire ed eseguire una checklist: non sfarfalla.
+
+## 115. Avvisi sugli spostamenti, Annulla sulle serie, calendario rapido (2026-12-11)
+
+- [ ] Planner: due impegni in luoghi diversi troppo vicini, e un orario fissato sopra un tragitto: compaiono gli avvisi.
+- [ ] Modificare un evento e un'attività che si ripetono, poi Annulla, con ognuna delle tre scelte.
+- [ ] Lo stesso su una serie di Google Calendar (Solo questo e Tutti), controllando su Google; con Questo e i successivi Annulla non c'è.
+- [ ] Modifica rapida: scegliere il calendario di un evento nuovo e di un evento Google.
+

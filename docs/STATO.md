@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-11 01:42 (Europe/Rome), Claude: PR con Planner, modifica rapida, ripetizioni, luoghi, storico e Settimana, in attesa del merge.
+Aggiornato: 2026-12-11 10:23 (Europe/Rome), Claude: PR 332 unita; avvisi sugli spostamenti, Annulla sulle serie e calendario rapido in attesa del merge.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,10 +13,10 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #330 (modifica rapida del Calendario).
+- **`main`:** PR fino alla #332 (Planner e tragitti, modifica rapida, ripetizioni, Settimana).
 - **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
 - **Ultima pre-release:** `0.12.0-alpha.3` (`v0.12.0-alpha.3`, 2026-12-11). Vedi [release.md](release.md).
-- **Fase:** correzioni dall'uso della 0.12.0-alpha.3 in attesa del merge (branch `claude/project-thread-7b01j6`), poi prove manuali di Matteo.
+- **Fase:** prove manuali di Matteo; in attesa del merge i seguiti della #332.
 
 ## In corso
 
@@ -28,7 +28,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 ## In attesa di Matteo
 
 - Prima di aggiornare alla 0.12.0-alpha.3, un backup (database 62). Provare QA §108-§111.
-- Unire la PR del 2026-12-11 e provare QA §112-§114.
+- Unire la PR dei seguiti del 2026-12-11 e provare QA §112-§115.
 - Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).

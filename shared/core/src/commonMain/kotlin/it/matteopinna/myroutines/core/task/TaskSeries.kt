@@ -19,4 +19,10 @@ interface TaskSeries {
      * next ones. Days are never carried.
      */
     suspend fun applyEdit(taskId: String, before: String, reach: SeriesReach): Outcome<Unit>
+
+    /** Everything a change to the series of [taskId] can touch, to take it back; null without a series. */
+    suspend fun capture(taskId: String): String?
+
+    /** Puts the open occurrences back as [captured]. */
+    suspend fun restore(captured: String): Outcome<Unit>
 }

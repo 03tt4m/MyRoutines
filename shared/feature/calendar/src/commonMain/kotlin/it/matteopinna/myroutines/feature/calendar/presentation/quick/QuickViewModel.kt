@@ -72,7 +72,7 @@ internal class QuickViewModel(
             .first()
             ?.takeIf { it.editable && !it.masked && it.guests == 0 }
             ?.takeIf { it.event.timeZone == zones.current() }
-            ?.let { it.event.toDraft(it.calendar.id) }
+            ?.let { it.event.toDraft(it.calendar.id).copy(movable = !it.occurrence) }
 
     private suspend fun loadTask(id: String): QuickDraft? {
         val shape = tasks.load(id) ?: return null
@@ -122,7 +122,7 @@ internal class QuickViewModel(
 
     private suspend fun saveGoogle(id: String, draft: QuickDraft) {
         val before = google.observe(id).first() ?: return
-        // Google cannot move one occurrence to another calendar, and the card does not offer it.
+        // Google cannot move one occurrence to another calendar: the card does not offer it.
         if (before.occurrence) return series.google(id, before, before.event.changedTo(draft))
         val moved = draft.calendarId?.takeIf { it != before.calendar.id }
         // Moving back is not offered: the undo restores the values in the calendar the event is now in.

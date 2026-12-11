@@ -484,4 +484,7 @@
     <string name="scope_task_title">Modifichi un\'attività che si ripete</string>
     <string name="week_day_keep">Riposo e blocchi</string>
     <string name="week_day_planner">Apri nel Planner</string>
+    <string name="planner_trip_no_time">Tra %1$s e %2$s non c\'è tempo per spostarsi: servono %3$s, ne hai %4$s.</string>
+    <string name="planner_trip_over">%1$s copre il tragitto %2$s.</string>
+    <string name="planner_trip_over_way">%1$s occupa il tempo per andare a %2$s.</string>
 </resources>
