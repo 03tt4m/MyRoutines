@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
+import it.matteopinna.myroutines.feature.calendar.domain.overEvents
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlan
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlanner
@@ -90,10 +91,17 @@ internal fun buildPlannerState(
             plan.deficitMinutes
         }
     val routineItems = routineItemsFor(data, plan, overloadForAdvice)
+    val onEvents = overEvents(fixed.filter { it.touches(day) }, day)
     val placed =
         fixed.mapNotNull { item ->
             val id = (item.ref as? ItemRef.Task)?.id?.takeIf { !item.allDay && item.touches(day) }
-            data.scheduled.firstOrNull { it.id == id }?.let { PlacedTask(it, item.minutesOn(day)) }
+            data.scheduled.firstOrNull { it.id == id }?.let {
+                PlacedTask(
+                    it,
+                    item.minutesOn(day),
+                    item.key in onEvents,
+                )
+            }
         }
     val room = DayRoom(day, data.availability, fromMinute, busy, anchors, plan, before, taskPlaces)
     val byTask = plan.blocks.associateBy { it.scored.candidate.id }

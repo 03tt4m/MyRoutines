@@ -59,4 +59,15 @@ class MoveSuggestionTest {
         assertEquals(MoveReason.MakesRoom("lunga"), move.reason)
         assertEquals(12 * 60, move.toMinute)
     }
+
+    @Test
+    fun aQuickTaskPutOverAnEventStaysThereUnlessItsDeadlineAsks() {
+        val spots = listOf(PlaceSpot("Palestra"))
+        val anchors = listOf(PlaceAnchor(14 * 60, "Palestra", 15 * 60))
+        val over = placed(9 * 60, spots = spots).copy(onEvent = true)
+        val late = placed(15 * 60, deadline = 12 * 60).copy(onEvent = true)
+
+        assertEquals(emptyList(), suggest(over, listOf(over.minutes, 14 * 60..15 * 60), anchors))
+        assertEquals(MoveReason.BeforeDeadline, suggest(late).single().reason)
+    }
 }

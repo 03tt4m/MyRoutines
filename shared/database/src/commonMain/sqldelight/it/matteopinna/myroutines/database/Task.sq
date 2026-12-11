@@ -240,7 +240,7 @@ SELECT id FROM task WHERE category_id = ?;
 
 -- Open or done tasks with a deadline or a planned day in the range, for the calendar.
 selectDated:
-SELECT id, title, state, due_date, hard_deadline, planned_date, planned_minute, size,
+SELECT id, title, state, due_date, hard_deadline, planned_date, planned_minute, size, place_id,
     coalesce(estimate_minutes, estimate_min_minutes) AS duration_minutes,
     coalesce((SELECT c.color FROM category c WHERE c.id = task.category_id AND c.deleted_at IS NULL), 0) AS category_color
 FROM task

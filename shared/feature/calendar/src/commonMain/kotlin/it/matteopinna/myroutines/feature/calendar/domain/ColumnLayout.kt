@@ -41,3 +41,19 @@ fun layoutColumns(items: List<CalendarItem>, day: LocalDate): Map<String, Pair<I
 }
 
 const val MIN_VISIBLE_MINUTES = 20
+
+private val APPOINTMENTS = setOf(ItemType.EVENT, ItemType.GOOGLE)
+
+/**
+ * The quick tasks without a place that sit over an event on [day]: they are drawn on top of it, so the
+ * event keeps its width.
+ */
+fun overEvents(items: List<CalendarItem>, day: LocalDate): Set<String> {
+    val events = items.filter { !it.allDay && it.type in APPOINTMENTS }.map { it.minutesOn(day) }
+    return items
+        .filter { it.overlapsFreely && !it.allDay }
+        .filter { task ->
+            val own = task.minutesOn(day)
+            events.any { own.first < it.last && own.last > it.first }
+        }.mapTo(mutableSetOf()) { it.key }
+}

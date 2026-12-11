@@ -64,6 +64,7 @@ internal class SeriesForecast(
                 quick = template.size == QUICK,
                 hardDeadline = !planned && template.hard_deadline != 0L,
                 color = categoryColor(template.category_id),
+                hasPlace = template.place_id != null,
             )
         }
     }

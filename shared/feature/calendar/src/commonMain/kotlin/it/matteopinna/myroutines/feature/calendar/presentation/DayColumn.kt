@@ -27,17 +27,20 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.MIN_VISIBLE_MINUTES
 import it.matteopinna.myroutines.feature.calendar.domain.isMovable
 import it.matteopinna.myroutines.feature.calendar.domain.isResizable
 import it.matteopinna.myroutines.feature.calendar.domain.layoutColumns
+import it.matteopinna.myroutines.feature.calendar.domain.overEvents
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 
 private const val SLOT_MINUTES = 30
+private const val OVERLAY_INSET = 0.4f
 
 @Composable
 internal fun DayColumn(
@@ -60,7 +63,12 @@ internal fun DayColumn(
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     val density = LocalDensity.current
     val hourPx = with(density) { HOUR_HEIGHT.toPx() }
-    val columns = remember(items, day) { layoutColumns(items, day) }
+    val onTop = remember(items, day) { overEvents(items, day) }
+    val columns =
+        remember(items, day) {
+            val (above, below) = items.partition { it.key in onTop }
+            layoutColumns(below, day) + layoutColumns(above, day)
+        }
     val currentOnSlotClick by rememberUpdatedState(onSlotClick)
     val currentOnCreate = rememberUpdatedState(onRangeCreate)
     val rangeDrag = remember { RangeDrag() }
@@ -90,7 +98,10 @@ internal fun DayColumn(
             val (column, count) = columns[item.key] ?: (0 to 1)
             val range = item.minutesOn(day)
             val length = maxOf(range.last - range.first, MIN_VISIBLE_MINUTES)
-            val width = columnWidth / count
+            val above = item.key in onTop
+            // Over an event: the right part only, so the event's title stays readable.
+            val inset = if (above) columnWidth * OVERLAY_INSET else 0.dp
+            val width = (columnWidth - inset) / count
             TimedItem(
                 item = item,
                 onClick = onItemClick,
@@ -108,7 +119,8 @@ internal fun DayColumn(
                 columns = dayCount,
                 modifier =
                     Modifier
-                        .offset(x = width * column, y = minutesToDp(range.first))
+                        .zIndex(if (above) 1f else 0f)
+                        .offset(x = inset + width * column, y = minutesToDp(range.first))
                         .width(width)
                         .height(minutesToDp(length))
                         .padding(horizontal = 1.dp, vertical = 1.dp),

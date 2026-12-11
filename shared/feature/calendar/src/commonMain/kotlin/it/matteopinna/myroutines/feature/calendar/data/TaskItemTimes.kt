@@ -43,6 +43,7 @@ internal fun ForecastTask.toItem(): CalendarItem {
             recurring = true,
             hardDeadline = hardDeadline,
             color = color,
+            overlapsFreely = planned && quick && !hasPlace,
         )
     return minute?.let { item.fixedAt(day, it, taskLength(durationMinutes, quick)) } ?: item
 }

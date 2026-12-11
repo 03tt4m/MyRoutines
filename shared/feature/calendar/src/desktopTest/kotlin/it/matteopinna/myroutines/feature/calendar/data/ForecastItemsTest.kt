@@ -50,6 +50,14 @@ class ForecastItemsTest : SqlCalendarRepositoriesFixture() {
         }
 
     @Test
+    fun onlyAQuickRepetitionWithoutAPlaceCanSitOverEvents() =
+        runTest {
+            assertFalse(itemsOf(coming).single().overlapsFreely)
+            assertTrue(itemsOf(coming.copy(quick = true)).single().overlapsFreely)
+            assertFalse(itemsOf(coming.copy(quick = true, hasPlace = true)).single().overlapsFreely)
+        }
+
+    @Test
     fun aRepetitionOfADeadlineIsAnAllDayMark() =
         runTest {
             val item = itemsOf(coming.copy(planned = false, minute = null, hardDeadline = true)).single()
