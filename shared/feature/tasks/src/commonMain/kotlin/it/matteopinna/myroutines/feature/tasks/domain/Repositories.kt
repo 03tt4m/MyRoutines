@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.domain
 import it.matteopinna.myroutines.core.checklist.ChecklistPlace
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.inbox.ConversionType
+import it.matteopinna.myroutines.core.task.TaskSeries
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
@@ -156,21 +157,12 @@ interface LabelRepository {
     suspend fun setProjectTags(projectId: String, tagIds: Set<String>): Outcome<Unit>
 }
 
-interface RecurrenceRepository {
+interface RecurrenceRepository : TaskSeries {
     /** The rule of the series [taskId] belongs to, null when it does not repeat or the series was stopped. */
     fun observeRule(taskId: String): Flow<RecurrenceRule?>
 
     /** Makes the task repeat, or changes its rule. Only top-level tasks repeat. */
     suspend fun setRule(taskId: String, rule: RecurrenceRule): Outcome<Unit>
-
-    /** What the occurrence passes on to the next ones, taken before editing it; null without a series. */
-    suspend fun snapshot(taskId: String): String?
-
-    /**
-     * After editing the occurrence: carries the change to the open ones after it ([following]), or keeps it
-     * out of the next ones. Days are never carried.
-     */
-    suspend fun applyEdit(taskId: String, before: String, following: Boolean): Outcome<Unit>
 
     /** Stops creating occurrences. Existing ones stay, with their history. */
     suspend fun stop(taskId: String): Outcome<Unit>

@@ -17,6 +17,8 @@ internal sealed interface QuickTarget {
 
     data class Event(
         val id: String,
+        /** The day of the occurrence touched, for a series. */
+        val occurrence: LocalDate,
     ) : QuickTarget
 
     data class Google(
@@ -38,7 +40,8 @@ internal enum class QuickType {
 internal data class QuickDraft(
     val type: QuickType,
     val title: String,
-    val day: LocalDate,
+    /** Null only for a task not planned for any day. */
+    val day: LocalDate?,
     /** Null for all day. */
     val minute: Int?,
     val minutes: Int,
@@ -47,6 +50,8 @@ internal data class QuickDraft(
     val calendarId: String? = null,
     val color: Int = 0,
     val labelId: String? = null,
+    /** The name of the place; blank for none. */
+    val place: String = "",
 )
 
 /**
@@ -59,8 +64,8 @@ internal fun QuickDraft.timedLike(read: QuickDraft, withKind: Boolean): QuickDra
 /** The items the card handles; everything else opens its own page as before. */
 internal fun CalendarItem.quickTarget(): QuickTarget? =
     when (val ref = ref) {
-        is ItemRef.Event -> QuickTarget.Event(ref.id).takeUnless { recurring }
-        is ItemRef.Google -> QuickTarget.Google(ref.id).takeIf { editable && !recurring }
+        is ItemRef.Event -> QuickTarget.Event(ref.id, ref.occurrence)
+        is ItemRef.Google -> QuickTarget.Google(ref.id).takeIf { editable }
         is ItemRef.Task -> QuickTarget.Task(ref.id).takeIf { type == ItemType.PLANNED_TASK && !done }
         else -> null
     }

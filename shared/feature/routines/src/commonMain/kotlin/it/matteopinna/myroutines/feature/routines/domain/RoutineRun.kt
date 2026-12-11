@@ -90,6 +90,9 @@ data class RoutineRun(
 
     val doneCount: Int get() = actualSteps.count { it.state == StepState.DONE }
 
+    /** Something was marked, done or skipped: a run in progress without it counts as never started. */
+    val isStarted: Boolean get() = actualSteps.any { !it.isUntouched }
+
     val stepCount: Int get() = actualSteps.size
 
     /** Time spent on the routine, pauses excluded. */

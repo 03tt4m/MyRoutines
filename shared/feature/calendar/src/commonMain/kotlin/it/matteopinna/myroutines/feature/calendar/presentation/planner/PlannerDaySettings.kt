@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayHours
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayProfile
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DaySituation
@@ -22,8 +23,9 @@ internal class PlannerDaySettings(
         scope.launch { source.setDayHours(current, hours) }
     }
 
-    fun setRest(rest: Rest) {
-        scope.launch { source.setRest(rest) }
+    fun setRest(rest: Rest, days: BlockedScope) {
+        val current = day()
+        scope.launch { source.setRest(current, rest, days) }
     }
 
     fun setSituation(situation: DaySituation) {

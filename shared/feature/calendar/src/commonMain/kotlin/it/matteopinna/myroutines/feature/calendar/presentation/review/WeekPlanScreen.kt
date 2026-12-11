@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,6 +52,7 @@ import it.matteopinna.myroutines.feature.calendar.resources.week_propose
 import it.matteopinna.myroutines.feature.calendar.resources.week_tab_days
 import it.matteopinna.myroutines.feature.calendar.resources.week_tab_unplanned
 import it.matteopinna.myroutines.feature.calendar.resources.week_this
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -63,12 +65,16 @@ private val SIDE_PANE_WIDTH = 400.dp
 fun WeekPlanScreen(
     title: String,
     onOpenTask: (String) -> Unit,
+    onOpenPlanner: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel = koinViewModel<WeekPlanViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
     var showUnplanned by rememberSaveable { mutableStateOf(false) }
+    var keeping by remember { mutableStateOf<LocalDate?>(null) }
+    val actions = DayActions(openPlanner = onOpenPlanner, keepFree = { keeping = it })
+    keeping?.let { day -> DayKeptDialog(day, viewModel) { keeping = null } }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val twoPanes = maxWidth >= TWO_PANES_FROM
@@ -99,7 +105,7 @@ fun WeekPlanScreen(
                 if (twoPanes) {
                     Row(Modifier.fillMaxWidth().weight(1f)) {
                         LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = contentPadding) {
-                            days(current, viewModel, onOpenTask)
+                            days(current, viewModel, onOpenTask, actions)
                         }
                         LazyColumn(
                             Modifier.width(SIDE_PANE_WIDTH).fillMaxHeight().padding(start = AppTheme.spacing.cardGap),
@@ -117,7 +123,7 @@ fun WeekPlanScreen(
                                 onOpenTask,
                             )
                         } else {
-                            days(current, viewModel, onOpenTask)
+                            days(current, viewModel, onOpenTask, actions)
                         }
                     }
                 }
@@ -153,9 +159,14 @@ private fun WeekBar(state: WeekPlanUiState, viewModel: WeekPlanViewModel) {
     }
 }
 
-internal fun LazyListScope.days(state: WeekPlanUiState, viewModel: WeekPlanViewModel, onOpenTask: (String) -> Unit) {
+internal fun LazyListScope.days(
+    state: WeekPlanUiState,
+    viewModel: WeekPlanViewModel,
+    onOpenTask: (String) -> Unit,
+    actions: DayActions,
+) {
     items(state.days, key = { it.day.toString() }) { day ->
-        DayCard(state, day, viewModel, onOpenTask)
+        DayCard(state, day, viewModel, onOpenTask, actions)
     }
     item(key = "week-note-${state.weekStart}") { WeekNote(state.saved, viewModel::close) }
 }

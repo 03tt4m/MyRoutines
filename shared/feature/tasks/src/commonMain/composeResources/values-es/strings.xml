@@ -797,7 +797,7 @@
     <string name="checklist_cancel">Cancelar</string>
     <string name="checklist_name_field">Nombre</string>
     <string name="series_scope_title">Cambio en una tarea repetida</string>
-    <string name="series_scope_text">¿Solo esta o también las siguientes?</string>
+    <string name="series_scope_text">¿A cuáles se aplica el cambio?</string>
     <string name="series_scope_one">Solo esta</string>
     <string name="series_scope_following">Esta y las siguientes</string>
     <string name="template_repeat_end">Fin de las repeticiones</string>
@@ -860,4 +860,7 @@
     <string name="places_postcode">C. postal</string>
     <string name="places_province">Provincia</string>
     <string name="places_country">País</string>
+    <string name="history_show">Ver historial</string>
+    <string name="history_none">Aún no hay cambios.</string>
+    <string name="series_scope_all">Todas</string>
 </resources>

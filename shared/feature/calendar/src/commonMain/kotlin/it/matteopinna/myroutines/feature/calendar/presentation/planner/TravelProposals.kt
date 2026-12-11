@@ -60,7 +60,6 @@ import kotlinx.datetime.atTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-private const val HOME = "casa"
 private const val TRIP_KEY = "trip-"
 
 /** The trips the day would need, not yet approved, with what the dialog shows about them. */

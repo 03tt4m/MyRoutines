@@ -1,10 +1,12 @@
 # Piano: prossime cose da fare
 
-Ultimo aggiornamento: 2026-12-07 20:45 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
+Ultimo aggiornamento: 2026-12-11 01:42 (Europe/Rome), Claude. È l'unico elenco di ciò che resta da fare.
 
 Come si usa: leggi [REGOLE.md](REGOLE.md) (procedura in ordine), poi prendi il primo punto non spuntato della sequenza. Un punto fatto si spunta così: `**Stato:** [x] (AAAA-MM-GG, <chi>, #PR)`. Una task alla volta; finita una, aspetta l'ok di Matteo.
 
 ## Sequenza
+
+**Richiesta di Matteo del 2026-12-11** (Planner e tragitti, modifica rapida, ripetizioni, luoghi, storico, Settimana, checklist, routine, menu): **Stato:** [x] (2026-12-11, Claude, branch `claude/project-thread-7b01j6`), in attesa del merge.
 
 **Richiesta di Matteo del 2026-12-08:** correzioni dalle sue prove sulla 0.9.0-alpha.2 (`docs/20261208_Problematiche_MyRoutines.md`, non ancora nel repository). Prima i bug bloccanti.
 

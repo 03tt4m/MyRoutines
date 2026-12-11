@@ -102,7 +102,8 @@ internal class WeekPlanBuilder(
                 day > today -> 0
                 else -> (now.hour * 60 + now.minute + ROUND_MINUTES - 1) / ROUND_MINUTES * ROUND_MINUTES
             }
-        val capacity = DayPlanner.plan(availability, fromMinute, busy, emptyList()).capacityMinutes
+        val taken = busy + data.kept.getOrNull(offset).orEmpty()
+        val capacity = DayPlanner.plan(availability, fromMinute, taken, emptyList()).capacityMinutes
         val tasks =
             candidates
                 .filter { (proposed[it.id] ?: it.plannedDate) == day }

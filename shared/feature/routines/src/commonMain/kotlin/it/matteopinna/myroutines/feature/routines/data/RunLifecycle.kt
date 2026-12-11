@@ -42,7 +42,7 @@ internal class RunLifecycle(
             val routine =
                 rows.loadRoutine(routineId)
                     ?: return@writingOutcome Outcome.Failure(AppError.NotFound("routine", routineId))
-            if (runs.selectActive().executeAsList().any { it.routine_id == routineId }) {
+            if (rows.inProgress(routineId)) {
                 return@writingOutcome Outcome.Failure(AppError.Conflict("Routine already in progress"))
             }
             val now = rows.now()
@@ -112,10 +112,10 @@ internal class RunLifecycle(
     suspend fun skipToday(routineId: String): Outcome<Unit> =
         rows.writingOutcome {
             val day = clock.today(zones.current()).toString()
-            val today = runs.selectSince(day).executeAsList().filter { it.routine_id == routineId && it.day == day }
-            if (today.any { RunState.fromStorage(it.state).isActive }) {
+            if (rows.inProgress(routineId)) {
                 return@writingOutcome Outcome.Failure(AppError.Conflict("Routine in progress"))
             }
+            val today = runs.selectSince(day).executeAsList().filter { it.routine_id == routineId && it.day == day }
             if (today.isNotEmpty()) return@writingOutcome Outcome.Success(Unit)
             val routine =
                 database.routineQueries.selectById(routineId).executeAsOneOrNull()

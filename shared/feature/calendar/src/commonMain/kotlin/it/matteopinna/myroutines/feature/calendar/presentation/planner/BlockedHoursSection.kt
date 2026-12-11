@@ -44,7 +44,6 @@ private val LUNCH = LocalTime(13, 0)
 private val LUNCH_END = LocalTime(14, 0)
 
 /** Times with no proposals: add, remove, and say which days a change is for. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun BlockedHoursSection(blocked: List<IntRange>, onSave: (List<IntRange>, BlockedScope) -> Unit) {
     var scope by remember { mutableStateOf(BlockedScope.EVERY_DAY) }
@@ -57,15 +56,7 @@ internal fun BlockedHoursSection(blocked: List<IntRange>, onSave: (List<IntRange
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
-            listOf(
-                BlockedScope.EVERY_DAY to Res.string.planner_blocked_every,
-                BlockedScope.THIS_WEEKDAY to Res.string.planner_blocked_weekday,
-                BlockedScope.THIS_DAY to Res.string.planner_blocked_day,
-            ).forEach { (option, label) ->
-                FilterChip(scope == option, { scope = option }, { Text(stringResource(label)) })
-            }
-        }
+        DayScopeChips(scope) { scope = it }
         blocked.forEach { range ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val end = if (range.last >= END_OF_DAY) "24:00" else timeText(range.last.toTime())
@@ -106,5 +97,20 @@ internal fun BlockedHoursSection(blocked: List<IntRange>, onSave: (List<IntRange
                 }
             },
         )
+    }
+}
+
+/** Which days a rest or a kept-free time is for. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DayScopeChips(selected: BlockedScope, onSelect: (BlockedScope) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight)) {
+        listOf(
+            BlockedScope.EVERY_DAY to Res.string.planner_blocked_every,
+            BlockedScope.THIS_WEEKDAY to Res.string.planner_blocked_weekday,
+            BlockedScope.THIS_DAY to Res.string.planner_blocked_day,
+        ).forEach { (option, label) ->
+            FilterChip(selected == option, { onSelect(option) }, { Text(stringResource(label)) })
+        }
     }
 }

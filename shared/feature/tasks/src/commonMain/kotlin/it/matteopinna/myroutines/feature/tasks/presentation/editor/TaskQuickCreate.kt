@@ -26,7 +26,8 @@ internal class TaskQuickCreate(
     fun category(name: String) =
         create(name, { labels.saveCategory(Label("", it, 0)) }) { id -> copy(categoryId = id) }
 
-    fun place(name: String) = create(name, { places.savePlace(newPlace(it)) }) { id -> copy(placeId = id) }
+    fun place(name: String, address: String) =
+        create(name, { places.savePlace(newPlace(it, address)) }) { id -> copy(placeId = id) }
 
     private fun create(
         name: String,
@@ -43,6 +44,6 @@ internal class TaskQuickCreate(
         }
     }
 
-    private fun newPlace(title: String) =
-        Place(id = "", title = title, address = "", created_at = 0, updated_at = 0, deleted_at = null, version = 0)
+    private fun newPlace(title: String, address: String) =
+        Place(id = "", title = title, address = address, created_at = 0, updated_at = 0, deleted_at = null, version = 0)
 }

@@ -5,25 +5,28 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.matteopinna.myroutines.feature.calendar.domain.TaskKindChoice
+import it.matteopinna.myroutines.feature.calendar.presentation.SavedPlaceField
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.quick_end
+import it.matteopinna.myroutines.feature.calendar.resources.quick_start
 import it.matteopinna.myroutines.feature.calendar.resources.quick_title
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+
+private const val DAY_MINUTES = 24 * 60
+private const val USUAL_MINUTES = 30
 
 /** True when what is on the card has a length to set. */
 private val QuickDraft.timed: Boolean
     get() = if (type == QuickType.TASK) kind == TaskKindChoice.TIMED else minute != null
 
-/** A new item needs a name; anything with a length needs one above zero. */
-internal fun QuickDraft.canSave(creating: Boolean): Boolean =
-    (!creating || title.isNotBlank()) && (!timed || minutes > 0)
+/** Everything needs a name, and anything with a length needs one above zero. */
+internal fun QuickDraft.canSave(): Boolean = title.isNotBlank() && (!timed || minutes > 0)
 
 /** A new task has no page until it exists, so it needs a name first. */
 internal fun QuickDraft.canOpenPage(creating: Boolean): Boolean =
@@ -35,32 +38,50 @@ internal fun QuickFields(
     draft: QuickDraft,
     creating: Boolean,
     today: LocalDate,
-    viewModel: QuickViewModel,
     onDraft: (QuickDraft) -> Unit,
 ) {
-    val calendars by viewModel.writableCalendars.collectAsStateWithLifecycle(emptyList())
     val focus = remember { FocusRequester() }
-    if (creating) {
-        TypeLine(draft.type) { onDraft(draft.copy(type = it, color = 0, labelId = null)) }
-        OutlinedTextField(
-            value = draft.title,
-            onValueChange = { onDraft(draft.copy(title = it)) },
-            label = { Text(stringResource(Res.string.quick_title)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().focusRequester(focus),
-        )
-        LaunchedEffect(Unit) { focus.requestFocus() }
-    }
+    if (creating) TypeLine(draft.type) { onDraft(draft.copy(type = it, color = 0, labelId = null)) }
+    OutlinedTextField(
+        value = draft.title,
+        onValueChange = { onDraft(draft.copy(title = it)) },
+        label = { Text(stringResource(Res.string.quick_title)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+    )
+    if (creating) LaunchedEffect(Unit) { focus.requestFocus() }
     DayLine(draft.day, today) { onDraft(draft.copy(day = it)) }
-    val task = draft.type == QuickType.TASK
-    // An all-day event has no time to move.
-    if (task || draft.minute != null) StartLine(draft.minute) { onDraft(draft.copy(minute = it)) }
-    if (task) {
-        KindLine(draft.kind) { kind ->
-            // A task that gets a length starts from a usable one.
-            onDraft(draft.copy(kind = kind, minutes = draft.minutes.takeIf { it > 0 } ?: STEP_MINUTES))
-        }
+    if (draft.type == QuickType.TASK) TaskLines(draft, onDraft) else EventLines(draft, onDraft)
+    SavedPlaceField(draft.place) { onDraft(draft.copy(place = it)) }
+}
+
+@Composable
+private fun TaskLines(draft: QuickDraft, onDraft: (QuickDraft) -> Unit) {
+    // A task with no day has no time either.
+    if (draft.day != null) {
+        TimeLine(stringResource(Res.string.quick_start), draft.minute) { onDraft(draft.copy(minute = it)) }
+    }
+    KindLine(draft.kind) { kind ->
+        // A task that gets a length starts from a usable one.
+        onDraft(draft.copy(kind = kind, minutes = draft.minutes.takeIf { it > 0 } ?: USUAL_MINUTES))
     }
     if (draft.timed) DurationLine(draft.minutes) { onDraft(draft.copy(minutes = it)) }
-    if (!task) CalendarLines(draft, calendars, withLocal = creating, onDraft)
 }
+
+/** Start, end, the length they give and the colour. An all-day event has no times. */
+@Composable
+private fun EventLines(draft: QuickDraft, onDraft: (QuickDraft) -> Unit) {
+    val start = draft.minute
+    if (start != null) {
+        TimeLine(stringResource(Res.string.quick_start), start) { onDraft(draft.copy(minute = it)) }
+        TimeLine(stringResource(Res.string.quick_end), (start + draft.minutes) % DAY_MINUTES) {
+            onDraft(draft.copy(minutes = lengthTo(start, it, draft.minutes)))
+        }
+        DurationBox(draft.minutes)
+    }
+    ColorLine(draft, onDraft)
+}
+
+/** The length that ends at [end]: an earlier hour is the day after, and whole days already there stay. */
+internal fun lengthTo(start: Int, end: Int, before: Int): Int =
+    before / DAY_MINUTES * DAY_MINUTES + (end - start).mod(DAY_MINUTES)

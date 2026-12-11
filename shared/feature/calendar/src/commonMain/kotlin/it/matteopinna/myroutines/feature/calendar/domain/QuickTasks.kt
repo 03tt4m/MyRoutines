@@ -19,6 +19,8 @@ data class TaskShape(
     val kind: TaskKindChoice,
     /** How long it takes, used when [kind] is [TaskKindChoice.TIMED]. */
     val minutes: Int,
+    /** The name of its place; blank for none. */
+    val place: String = "",
 )
 
 /** Tasks created or retimed from the calendar, without opening their page. */
@@ -28,6 +30,6 @@ interface QuickTasks {
     /** Returns the id of the new task. */
     suspend fun create(shape: TaskShape): Outcome<String>
 
-    /** Day, time and kind; the title stays. */
+    /** Title, day, time, kind and place; only what changed is written. */
     suspend fun save(id: String, shape: TaskShape): Outcome<Unit>
 }

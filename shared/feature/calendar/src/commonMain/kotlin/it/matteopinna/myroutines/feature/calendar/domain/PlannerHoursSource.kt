@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.calendar.domain
 
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Availability
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayHours
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,9 +21,10 @@ interface PlannerHoursSource {
 
     suspend fun setDayHours(day: LocalDate, hours: DayHours) = Unit
 
-    fun observeRest(): Flow<Rest?> = flowOf(null)
+    /** The rest of [day]: its own, else the one of its weekday, else the usual one. */
+    fun observeRest(day: LocalDate): Flow<Rest?> = flowOf(null)
 
-    suspend fun setRest(rest: Rest) = Unit
+    suspend fun setRest(day: LocalDate, rest: Rest, scope: BlockedScope) = Unit
 }
 
 /** The availability of [day]: its own hours, else the ones chosen last, else the stored ones. */

@@ -9,7 +9,7 @@ class GoalDashboardTest {
     fun defaultLayoutKeepsTheBlocksEachKindHadBefore() {
         val default = GoalDashboard()
         assertEquals(
-            listOf(GoalWidget.SUBGOALS, GoalWidget.MILESTONES, GoalWidget.EVENTS, GoalWidget.NOTES),
+            listOf(GoalWidget.SUBGOALS, GoalWidget.MILESTONES, GoalWidget.NOTES),
             default.visibleFor(GoalKind.COMPOUND),
         )
         assertEquals(
@@ -19,7 +19,6 @@ class GoalDashboardTest {
                 GoalWidget.MILESTONES,
                 GoalWidget.LINKS,
                 GoalWidget.ENTRIES,
-                GoalWidget.EVENTS,
                 GoalWidget.NOTES,
                 GoalWidget.LEVELS,
             ),
@@ -32,7 +31,6 @@ class GoalDashboardTest {
                 GoalWidget.PERIODS,
                 GoalWidget.MILESTONES,
                 GoalWidget.ENTRIES,
-                GoalWidget.EVENTS,
                 GoalWidget.NOTES,
                 GoalWidget.PACE,
             ),
@@ -47,9 +45,9 @@ class GoalDashboardTest {
             GoalDashboard()
                 .toggled(GoalWidget.TREND)
                 .moved(GoalWidget.MILESTONES, -5)
-                .moved(GoalWidget.EVENTS, 3)
+                .moved(GoalWidget.NOTES, 5)
         assertEquals(GoalWidget.MILESTONES, layout.order.first())
-        assertEquals(GoalWidget.EVENTS, layout.order.last())
+        assertEquals(GoalWidget.NOTES, layout.order.last())
         assertEquals(
             listOf(GoalWidget.MILESTONES, GoalWidget.FORECAST, GoalWidget.PERIODS),
             layout.visibleFor(GoalKind.TIME).take(3),
@@ -67,7 +65,8 @@ class GoalDashboardTest {
         assertEquals(GoalDashboard(), GoalDashboard.decode(null, null))
 
         val old = GoalDashboard.decode("EVENTS,GONE,FORECAST", "GONE,TREND")
-        assertEquals(listOf(GoalWidget.EVENTS, GoalWidget.FORECAST, GoalWidget.TREND), old.order.take(3))
+        // A block that no longer exists is skipped, as any unknown name.
+        assertEquals(listOf(GoalWidget.FORECAST, GoalWidget.TREND), old.order.take(2))
         assertEquals(GoalWidget.entries.size, old.order.size)
         assertEquals(setOf(GoalWidget.TREND), old.hidden)
     }
@@ -81,7 +80,7 @@ class GoalDashboardTest {
             listOf(GoalWidget.FORECAST, GoalWidget.MILESTONES),
             essential.visibleFor(GoalKind.TIME),
         )
-        assertNull(essential.moved(GoalWidget.EVENTS, -1).preset)
-        assertNull(GoalDashboard().toggled(GoalWidget.EVENTS).preset)
+        assertNull(essential.moved(GoalWidget.NOTES, -1).preset)
+        assertNull(GoalDashboard().toggled(GoalWidget.NOTES).preset)
     }
 }

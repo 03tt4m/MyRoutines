@@ -107,6 +107,15 @@ class PlannerRoutineSignalsTest : PlannerRoutineSignalsFixture() {
             assertTrue(signals.observePlannedOn(today, context).first().isEmpty())
 
             val runId = assertIs<Outcome.Success<String>>(signals.start(routineId, RoutineVariant.SHORT)).value
+            // Nothing marked yet: it counts as never started.
+            assertTrue(signals.observePlannedOn(today, context).first().isEmpty())
+            val step =
+                runs
+                    .observe(runId)
+                    .first()!!
+                    .steps
+                    .single()
+            runs.setStep(runId, step.id, StepState.DONE)
             val active = signals.observePlannedOn(today, context).first().single()
             assertEquals(runId, active.activeRunId)
             assertEquals(RoutineVariant.SHORT, active.activeVariant)

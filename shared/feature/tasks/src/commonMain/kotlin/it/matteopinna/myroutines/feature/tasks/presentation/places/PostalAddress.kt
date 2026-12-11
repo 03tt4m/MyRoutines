@@ -1,6 +1,7 @@
 package it.matteopinna.myroutines.feature.tasks.presentation.places
 
 import androidx.compose.runtime.saveable.listSaver
+import it.matteopinna.myroutines.core.travel.joinAddress
 
 /**
  * The boxes of the place form. They are kept in the one address text of the place, as
@@ -14,14 +15,7 @@ internal data class PostalAddress(
     val province: String = "",
     val country: String = "",
 ) {
-    fun joined(): String {
-        val area = province.trim().let { if (it.isEmpty()) "" else "($it)" }
-        val locality = listOf(postcode, town, area).filled(" ")
-        return listOf(street, number, locality, country).filled(", ")
-    }
-
-    private fun List<String>.filled(separator: String): String =
-        map { it.trim() }.filter { it.isNotEmpty() }.joinToString(separator)
+    fun joined(): String = joinAddress(street, number, postcode, town, province, country)
 
     companion object {
         // A house number: up to four digits with an optional letter or bar, or "snc". A postcode has five.

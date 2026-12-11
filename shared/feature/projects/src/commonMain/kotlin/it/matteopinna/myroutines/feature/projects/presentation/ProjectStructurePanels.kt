@@ -1,19 +1,15 @@
 package it.matteopinna.myroutines.feature.projects.presentation
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.core.time.ZoneProvider
+import it.matteopinna.myroutines.core.time.historyStamp
 import it.matteopinna.myroutines.core.time.shortDateLabel
-import it.matteopinna.myroutines.designsystem.component.EmptyState
-import it.matteopinna.myroutines.designsystem.component.SectionHeader
+import it.matteopinna.myroutines.designsystem.component.HistoryDialog
+import it.matteopinna.myroutines.designsystem.component.HistoryLine
 import it.matteopinna.myroutines.feature.projects.domain.ProjectEventKind
 import it.matteopinna.myroutines.feature.projects.domain.ProjectHistoryItem
 import it.matteopinna.myroutines.feature.projects.resources.Res
+import it.matteopinna.myroutines.feature.projects.resources.close
 import it.matteopinna.myroutines.feature.projects.resources.history_created
 import it.matteopinna.myroutines.feature.projects.resources.history_created_from
 import it.matteopinna.myroutines.feature.projects.resources.history_due
@@ -34,39 +30,25 @@ import it.matteopinna.myroutines.feature.projects.resources.priority_high
 import it.matteopinna.myroutines.feature.projects.resources.priority_low
 import it.matteopinna.myroutines.feature.projects.resources.priority_medium
 import it.matteopinna.myroutines.feature.projects.resources.priority_none
+import it.matteopinna.myroutines.feature.projects.resources.project_section_history
 import it.matteopinna.myroutines.feature.tasks.domain.Priority
 import it.matteopinna.myroutines.feature.tasks.domain.ProjectState
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-/** What happened to the project, newest first, grouped by day (spec §3 Projects "template/history"). */
+/** What happened to the project, newest first (spec §3 Projects "template/history"). */
 @Composable
-internal fun ProjectHistoryPanel(items: List<ProjectHistoryItem>, today: LocalDate) {
-    if (items.isEmpty()) {
-        EmptyState(stringResource(Res.string.history_empty))
-        return
-    }
+internal fun ProjectHistoryDialog(items: List<ProjectHistoryItem>, today: LocalDate, onDismiss: () -> Unit) {
     val zone = koinInject<ZoneProvider>().current()
-    items.groupBy { it.at.toLocalDateTime(zone).date }.forEach { (day, list) ->
-        SectionHeader(shortDateLabel(day, today).replaceFirstChar { it.uppercase() })
-        list.forEach { item ->
-            val time = item.at.toLocalDateTime(zone).time
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    historyText(item, today),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
+    val lines = items.map { HistoryLine(historyStamp(it.at, zone, today), historyText(it, today)) }
+    HistoryDialog(
+        title = stringResource(Res.string.project_section_history),
+        lines = lines,
+        emptyText = stringResource(Res.string.history_empty),
+        closeLabel = stringResource(Res.string.close),
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable

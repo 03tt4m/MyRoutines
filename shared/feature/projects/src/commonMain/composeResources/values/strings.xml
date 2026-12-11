@@ -630,5 +630,6 @@
     <string name="project_card_organise">Organizzazione</string>
     <string name="project_card_dates">Date</string>
     <string name="project_edit">Modifica progetto</string>
+    <string name="history_show">Visualizza storico</string>
 </resources>
 

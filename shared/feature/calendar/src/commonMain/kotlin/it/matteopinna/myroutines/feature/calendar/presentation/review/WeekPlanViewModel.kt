@@ -11,6 +11,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ReviewRepository
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
+import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.review.PlanReview
@@ -68,6 +70,25 @@ class WeekPlanViewModel(
         combine(weekData, source.observeCandidates(), weights, proposal) { data, candidates, weights, proposed ->
             builder.build(data, candidates, weights, proposed)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** The rest and the kept-free times of [day], to change them from the week. */
+    internal fun observeDayKept(day: LocalDate): Flow<DayKept> =
+        combine(
+            source.observeRest(day),
+            source.observeBlockedHours(day),
+            source.observeBlockedNames(day),
+            ::DayKept,
+        )
+
+    fun setRest(day: LocalDate, rest: Rest, days: BlockedScope) {
+        viewModelScope.launch { source.setRest(day, rest, days) }
+    }
+
+    internal fun setBlocked(day: LocalDate, ranges: List<IntRange>, days: BlockedScope, kept: DayKept) {
+        viewModelScope.launch {
+            source.setBlockedHours(day, ranges, days, kept.names.filterKeys { it in ranges })
+        }
+    }
 
     fun shiftWeek(weeks: Int) {
         week.value = week.value.plus(weeks * DAYS_IN_WEEK, DateTimeUnit.DAY)

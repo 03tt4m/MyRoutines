@@ -305,5 +305,6 @@
     <string name="link_tag_add">Create and link</string>
     <string name="goals_edit">Edit goal</string>
     <string name="editor_details">Dates and color</string>
+    <string name="history_show">View history</string>
 </resources>
 

@@ -1,5 +1,6 @@
 package it.matteopinna.myroutines.feature.tasks.data
 
+import it.matteopinna.myroutines.core.task.SeriesReach
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
@@ -48,7 +49,7 @@ class SeriesChangeTest : RecurrenceAndDependencyFixture() {
             series.setRule(first, RecurrenceRule(RepeatFrequency.WEEKLY))
             val before = series.snapshot(first)!!
             tasks.updateDetails(first, TaskDetails(title = "Solo oggi anche il balcone", dueDate = MONDAY))
-            series.applyEdit(first, before, following = false)
+            series.applyEdit(first, before, SeriesReach.THIS)
 
             tasks.setState(first, TaskState.COMPLETED)
 
@@ -63,7 +64,21 @@ class SeriesChangeTest : RecurrenceAndDependencyFixture() {
             val before = series.snapshot(first)!!
             tasks.updateDetails(first, TaskDetails(title = "Lavapavimenti", dueDate = november(24)))
 
-            series.applyEdit(first, before, following = true)
+            series.applyEdit(first, before, SeriesReach.FOLLOWING)
+
+            assertEquals(setOf("Lavapavimenti"), open().map { it.title }.toSet())
+        }
+
+    @Test
+    fun aChangeForAllReachesTheEarlierOpenOnesToo() =
+        runTest {
+            val first = create("Aspirapolvere", due = november(24))
+            series.setRule(first, weekly(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY))
+            val thursday = open().single { it.dueDate == november(26) }
+            val before = series.snapshot(thursday.id)!!
+            tasks.updateDetails(thursday.id, TaskDetails(title = "Lavapavimenti", dueDate = november(26)))
+
+            series.applyEdit(thursday.id, before, SeriesReach.ALL)
 
             assertEquals(setOf("Lavapavimenti"), open().map { it.title }.toSet())
         }

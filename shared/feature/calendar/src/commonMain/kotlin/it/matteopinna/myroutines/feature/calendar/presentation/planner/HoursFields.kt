@@ -23,6 +23,7 @@ import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayHours
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
 import it.matteopinna.myroutines.feature.calendar.presentation.timeText
@@ -70,24 +71,36 @@ internal fun HoursQuestion(current: PlannerUiState, onConfirm: (DayHours) -> Uni
     }
 }
 
-/** The hours of the day shown and the usual rest, in the day's settings. */
+/** The hours of the day shown and its rest, in the day's settings. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun HoursAndRest(current: PlannerUiState, onHours: (DayHours) -> Unit, onRest: (Rest) -> Unit) {
+internal fun HoursAndRest(
+    current: PlannerUiState,
+    onHours: (DayHours) -> Unit,
+    onRest: (Rest, BlockedScope) -> Unit,
+) {
     val hours = DayHours(current.availability.start, current.availability.end)
     Text(stringResource(Res.string.planner_hours_title), style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         TimeButton(Res.string.availability_from, hours.start) { onHours(hours.copy(start = it)) }
         TimeButton(Res.string.availability_to, hours.end) { onHours(hours.copy(end = it)) }
     }
+    RestFields(current.rest, onRest)
+}
+
+/** When to go to bed and get up, and for which days the change is. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RestFields(rest: Rest?, onRest: (Rest, BlockedScope) -> Unit) {
+    var days by remember { mutableStateOf(BlockedScope.EVERY_DAY) }
     Text(stringResource(Res.string.planner_rest_title), style = MaterialTheme.typography.titleSmall)
-    val rest = current.rest
+    DayScopeChips(days) { days = it }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
         TimeButton(Res.string.planner_rest_bed, rest?.bed, USUAL_BED) {
-            onRest(Rest(it, rest?.wake ?: USUAL_WAKE))
+            onRest(Rest(it, rest?.wake ?: USUAL_WAKE), days)
         }
         TimeButton(Res.string.planner_rest_wake, rest?.wake, USUAL_WAKE) {
-            onRest(Rest(rest?.bed ?: USUAL_BED, it))
+            onRest(Rest(rest?.bed ?: USUAL_BED, it), days)
         }
     }
 }
@@ -97,7 +110,7 @@ internal fun HoursAndRest(current: PlannerUiState, onHours: (DayHours) -> Unit, 
 internal fun HoursDialog(
     current: PlannerUiState,
     onHours: (DayHours) -> Unit,
-    onRest: (Rest) -> Unit,
+    onRest: (Rest, BlockedScope) -> Unit,
     onClose: () -> Unit,
 ) {
     AlertDialog(

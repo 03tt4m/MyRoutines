@@ -14,14 +14,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.core.time.ZoneProvider
-import it.matteopinna.myroutines.core.time.localDate
+import it.matteopinna.myroutines.core.time.historyStamp
 import it.matteopinna.myroutines.designsystem.component.FilledTonalButton
-import it.matteopinna.myroutines.designsystem.component.Hint
+import it.matteopinna.myroutines.designsystem.component.HistoryDialog
+import it.matteopinna.myroutines.designsystem.component.HistoryLine
 import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.feature.goals.domain.Goal
 import it.matteopinna.myroutines.feature.goals.domain.GoalEvent
 import it.matteopinna.myroutines.feature.goals.domain.GoalEventKind
 import it.matteopinna.myroutines.feature.goals.resources.Res
+import it.matteopinna.myroutines.feature.goals.resources.close
 import it.matteopinna.myroutines.feature.goals.resources.event_abandoned
 import it.matteopinna.myroutines.feature.goals.resources.event_archived
 import it.matteopinna.myroutines.feature.goals.resources.event_completed
@@ -39,26 +41,25 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
+/** What changed in the goal, newest first. */
 @Composable
-internal fun EventsSection(goal: Goal, events: List<GoalEvent>, today: LocalDate) {
+internal fun GoalHistoryDialog(goal: Goal, events: List<GoalEvent>, today: LocalDate, onDismiss: () -> Unit) {
     val zone = koinInject<ZoneProvider>().current()
-    SectionHeader(stringResource(Res.string.section_events))
-    if (events.isEmpty()) {
-        Hint(stringResource(Res.string.events_empty))
-        return
-    }
-    events.forEach { event ->
-        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            val text = eventText(goal, event, today)
-            Text(text, style = MaterialTheme.typography.bodyMedium)
-            Hint(
-                listOfNotNull(
-                    dateLabel(event.at.localDate(zone), today),
-                    event.reason.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.event_reason, it) },
-                ).joinToString(" · "),
+    val lines =
+        events.sortedByDescending { it.at }.map { event ->
+            HistoryLine(
+                at = historyStamp(event.at, zone, today),
+                change = eventText(goal, event, today),
+                note = event.reason.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.event_reason, it) },
             )
         }
-    }
+    HistoryDialog(
+        title = stringResource(Res.string.section_events),
+        lines = lines,
+        emptyText = stringResource(Res.string.events_empty),
+        closeLabel = stringResource(Res.string.close),
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable

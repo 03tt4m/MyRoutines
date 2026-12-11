@@ -48,6 +48,5 @@ internal fun TaskPage(
         TaskSummary(viewModel, task)
         DoneAtRow(viewModel, task)
         TaskReadSections(viewModel, onOpenSubtask)
-        StateHistorySection(history = viewModel.stateHistory.collectAsStateWithLifecycle().value)
     }
 }

@@ -15,7 +15,6 @@ enum class GoalWidget {
     MILESTONES,
     LINKS,
     ENTRIES,
-    EVENTS,
     NOTES,
     PACE,
     LEVELS,
@@ -29,7 +28,7 @@ enum class GoalWidget {
             TREND, PERIODS, ENTRIES -> kind != GoalKind.COMPOUND
             SUBGOALS -> kind == GoalKind.COMPOUND
             LINKS -> kind.usesLinks
-            MILESTONES, EVENTS, NOTES -> true
+            MILESTONES, NOTES -> true
         }
 }
 
@@ -44,7 +43,6 @@ enum class GoalDashboardPreset(
             GoalWidget.PERIODS,
             GoalWidget.LINKS,
             GoalWidget.ENTRIES,
-            GoalWidget.EVENTS,
             GoalWidget.NOTES,
             GoalWidget.PACE,
             GoalWidget.LEVELS,

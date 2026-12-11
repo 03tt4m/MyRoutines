@@ -39,9 +39,8 @@ internal fun ColumnScope.PlannerPanes(
     viewModel: PlannerViewModel,
     actions: PlannerActions,
     wide: Boolean,
-    openTask: String?,
-    taskPage: TaskPageSlot,
-    onCloseTask: () -> Unit,
+    // What takes the place of the ranked tasks beside the day: the quick card or the page of a task.
+    beside: (@Composable (Modifier) -> Unit)?,
 ) {
     var showPriorities by rememberSaveable { mutableStateOf(false) }
     if (!wide) PaneChips(showPriorities) { showPriorities = it }
@@ -85,14 +84,7 @@ internal fun ColumnScope.PlannerPanes(
         Row(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
             timeline(Modifier.weight(1f).fillMaxHeight())
             val side = Modifier.width(SIDE_PANE_WIDTH).fillMaxHeight().padding(start = AppTheme.spacing.cardGap)
-            if (openTask == null) {
-                priorities(side)
-            } else {
-                Column(side) {
-                    TaskTimeButtons(openTask, viewModel, actions)
-                    taskPage(openTask, onCloseTask, Modifier.fillMaxWidth().weight(1f))
-                }
-            }
+            (beside ?: priorities)(side)
         }
     } else if (showPriorities) {
         priorities(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp))

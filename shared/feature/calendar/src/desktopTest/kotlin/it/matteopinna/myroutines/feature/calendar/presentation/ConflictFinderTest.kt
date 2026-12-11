@@ -69,8 +69,7 @@ class ConflictFinderTest {
         )
     private val google =
         SqlGoogleEventRepository(database, ids, clock, SystemZoneProvider, dispatchers) {
-            "Occupato" to
-                "(senza titolo)"
+            "Occupato" to "(senza titolo)"
         }
     private val feed = SqlCalendarFeed(database, dispatchers, google, clock)
     private val planner = FixedPlanner()
@@ -89,8 +88,11 @@ class ConflictFinderTest {
 
     private suspend fun save(event: CalendarEvent): String = assertIs<Outcome.Success<String>>(events.save(event)).value
 
-    private fun mover(queue: MessageQueue) =
-        EventMover(events, google, feed, planner, SystemZoneProvider, queue, CoroutineScope(Dispatchers.Unconfined))
+    private fun mover(queue: MessageQueue): EventMover {
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        val series = SeriesChanges(events, google, null, null, queue, scope)
+        return EventMover(events, google, feed, planner, SystemZoneProvider, queue, scope, series, null)
+    }
 
     @Test
     fun aDraftOverAnAppointmentIsSeriousAndGetsFreeTimes() =

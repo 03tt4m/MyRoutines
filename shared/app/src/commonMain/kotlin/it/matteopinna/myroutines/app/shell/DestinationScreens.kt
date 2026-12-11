@@ -1,10 +1,6 @@
 package it.matteopinna.myroutines.app.shell
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import it.matteopinna.myroutines.app.navigation.Destination
 import it.matteopinna.myroutines.app.platform.LocalFileTransfer
@@ -16,8 +12,6 @@ import it.matteopinna.myroutines.core.inbox.ConversionType
 import it.matteopinna.myroutines.designsystem.component.InboxConversion
 import it.matteopinna.myroutines.feature.calendar.presentation.CalendarScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEvents
-import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerScreen
-import it.matteopinna.myroutines.feature.calendar.presentation.review.DayReviewScreen
 import it.matteopinna.myroutines.feature.calendar.presentation.todayEventSlots
 import it.matteopinna.myroutines.feature.goals.presentation.TodayGoals
 import it.matteopinna.myroutines.feature.projects.presentation.ProjectsScreen
@@ -26,7 +20,6 @@ import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutineNow
 import it.matteopinna.myroutines.feature.routines.presentation.TodayRoutines
 import it.matteopinna.myroutines.feature.routines.presentation.todayRoutineSlots
 import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskChecklist
-import it.matteopinna.myroutines.feature.tasks.presentation.editor.TaskEditor
 import it.matteopinna.myroutines.feature.tasks.presentation.inbox.InboxScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.tasks.TasksScreen
 import it.matteopinna.myroutines.feature.tasks.presentation.today.TodayScreen
@@ -126,45 +119,6 @@ internal fun ProjectsDestination(
         onOpenChecklist = shell::openChecklist,
         onOpenGoals = { shell.navigate(Destination.GOALS) },
         conversion = conversion.only(ConversionType.PROJECT),
-    )
-}
-
-@Composable
-internal fun PlannerDestination(
-    title: String,
-    shell: ShellState,
-    modifier: Modifier,
-) {
-    PlannerScreen(
-        title = title,
-        taskPage = { taskId, onClose, pageModifier ->
-            var shown by remember(taskId) { mutableStateOf(taskId) }
-            TaskEditor(
-                taskId = shown,
-                onClose = onClose,
-                onOpenSubtask = { shown = it },
-                modifier = pageModifier,
-                onStartTimer = shell::startTimer,
-            )
-        },
-        onOpenCalendar = { shell.navigate(Destination.CALENDAR) },
-        onOpenRun = shell::openRun,
-        onOpenRoutines = { shell.navigate(Destination.ROUTINES) },
-        modifier = modifier,
-    )
-}
-
-@Composable
-internal fun ReviewDestination(
-    title: String,
-    shell: ShellState,
-    modifier: Modifier,
-) {
-    DayReviewScreen(
-        title = title,
-        onOpenTask = shell::openTask,
-        onOpenPlanner = { shell.navigate(Destination.PLANNER) },
-        modifier = modifier,
     )
 }
 

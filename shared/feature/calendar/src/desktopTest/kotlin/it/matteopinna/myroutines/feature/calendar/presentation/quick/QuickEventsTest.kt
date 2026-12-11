@@ -1,7 +1,9 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.quick
 
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.DefaultCalendar
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
+import it.matteopinna.myroutines.feature.calendar.domain.GoogleCalendarRef
 import it.matteopinna.myroutines.feature.calendar.domain.TaskKindChoice
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -26,7 +28,7 @@ class QuickEventsTest {
         )
 
     @Test
-    fun theCardChangesDayTimeLengthAndColourOnly() {
+    fun theCardChangesWhatItShowsAndNothingElse() {
         val draft = event.toDraft(null).copy(day = LocalDate(2026, 12, 12), minute = 23 * 60, minutes = 90, color = 3)
 
         val changed = event.changedTo(draft)
@@ -37,6 +39,24 @@ class QuickEventsTest {
         assertEquals(LocalTime(0, 30), changed.endTime)
         assertEquals(3, changed.color)
         assertEquals("Biblioteca", changed.location)
+        assertEquals("Studio", changed.title)
+    }
+
+    @Test
+    fun theNameAndThePlaceCanBeRewritten() {
+        val changed = event.changedTo(event.toDraft(null).copy(title = " Ripasso ", place = "Casa"))
+
+        assertEquals("Ripasso", changed.title)
+        assertEquals("Casa", changed.location)
+        assertEquals("", event.changedTo(event.toDraft(null).copy(place = "")).location)
+    }
+
+    @Test
+    fun anEndBeforeTheStartIsTheDayAfterAndWholeDaysStay() {
+        assertEquals(90, lengthTo(start = 9 * 60, end = 10 * 60 + 30, before = 60))
+        assertEquals(120, lengthTo(start = 23 * 60, end = 60, before = 60))
+        assertEquals(0, lengthTo(start = 600, end = 600, before = 60))
+        assertEquals(24 * 60 + 60, lengthTo(start = 600, end = 660, before = 25 * 60))
     }
 
     @Test
@@ -69,13 +89,13 @@ class QuickEventsTest {
     }
 
     @Test
-    fun theCardNeedsANameForSomethingNewAndALengthWhenItHasOne() {
+    fun theCardNeedsANameAndALengthWhenItHasOne() {
         val draft = event.toDraft(null)
 
-        assertTrue(draft.canSave(creating = false))
-        assertFalse(draft.copy(minutes = 0).canSave(creating = false))
-        assertFalse(draft.copy(title = " ").canSave(creating = true))
-        assertTrue(draft.copy(type = QuickType.TASK, minutes = 0).canSave(creating = false))
+        assertTrue(draft.canSave())
+        assertFalse(draft.copy(minutes = 0).canSave())
+        assertFalse(draft.copy(title = " ").canSave())
+        assertTrue(draft.copy(type = QuickType.TASK, minutes = 0).canSave())
     }
 
     @Test
@@ -88,6 +108,19 @@ class QuickEventsTest {
         assertEquals(listOf(600, 30, 7), listOf(followed.minute, followed.minutes, followed.color))
         assertEquals(TaskKindChoice.TIMED, followed.kind)
         assertEquals(TaskKindChoice.QUICK, held.timedLike(read, withKind = false).kind)
+    }
+
+    @Test
+    fun newEventsGoWhereTheSettingsSayWhileTheAppMayWriteThere() {
+        val main = GoogleCalendarRef("main", "Io", 0, primary = true)
+        val work = GoogleCalendarRef("work", "Lavoro", 0)
+        val calendars = listOf(main, work)
+
+        assertEquals("main", DefaultCalendar.fromStorage(null).calendarId(calendars))
+        assertEquals("work", DefaultCalendar.fromStorage("work").calendarId(calendars))
+        assertEquals("main", DefaultCalendar.fromStorage("gone").calendarId(calendars))
+        assertEquals(null, DefaultCalendar.fromStorage(DefaultCalendar.Local.toStorage()).calendarId(calendars))
+        assertEquals(null, DefaultCalendar.Primary.calendarId(emptyList()))
     }
 
     @Test

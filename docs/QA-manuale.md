@@ -1119,3 +1119,26 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Un clic senza muovere il mouse apre il riquadro e non sposta niente.
 - [ ] Altre opzioni apre la pagina completa; Nuovo apre l'editor a destra come prima.
 - [ ] Telefono: resta la finestra piccola; tenendo premuto si sposta e scorrendo non si sposta niente.
+
+## 112. Planner e tragitti, Settimana (2026-12-11)
+
+- [ ] Due impegni in luoghi diversi: nessuna proposta copre il tragitto.
+- [ ] Settimana > Riposo e blocchi: cambiare il riposo per solo un giorno, per quel giorno della settimana e per tutti; controllare il Planner e la capienza.
+- [ ] Settimana > Apri nel Planner: si apre il giorno scelto; tornando al Planner dal menu non salta di nuovo lì.
+
+## 113. Modifica rapida e ripetizioni (2026-12-11)
+
+- [ ] Calendario e Planner: modificare un'attività e un evento dal riquadro (titolo, giorno, orari, durata, luogo, colore).
+- [ ] Impostazioni: calendario predefinito; un evento nuovo ci finisce.
+- [ ] Evento e attività che si ripetono: provare Solo questo, Questo e i successivi, Tutti, e chiudere la domanda.
+- [ ] La stessa prova con una serie vera di Google Calendar, dopo il passaggio con Google.
+- [ ] Telefono: il riquadro si usa per intero.
+
+## 114. Luoghi, storico, routine, menu e checklist (2026-12-11)
+
+- [ ] Nuovo luogo da un'attività: nome noto, nome con più risultati, nome inesistente.
+- [ ] Un luogo vecchio senza indirizzo ha l'avviso e "Cerca indirizzo".
+- [ ] Visualizza storico in attività, progetto, obiettivo e routine.
+- [ ] Toccare una routine, poi Modifica; avviarla e uscire senza segnare nulla.
+- [ ] Windows: scorrere il menu laterale con la finestra bassa.
+- [ ] Aprire ed eseguire una checklist: non sfarfalla.

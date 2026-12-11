@@ -2,10 +2,13 @@ package it.matteopinna.myroutines.feature.calendar.data
 
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerHoursSource
+import it.matteopinna.myroutines.feature.calendar.domain.planner.BlockedScope
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayHours
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
@@ -28,9 +31,26 @@ internal class SettingsPlannerHours(
         settings.put(LAST_HOURS_KEY, hours.encode())
     }
 
-    override fun observeRest(): Flow<Rest?> = settings.observe(REST_KEY).map { Rest.decode(it) ?: USUAL_REST }
+    override fun observeRest(day: LocalDate): Flow<Rest?> =
+        combine(
+            settings.observe(restKey(day.toString())),
+            settings.observe(restKey(day.dayOfWeek.name)),
+            settings.observe(REST_KEY),
+        ) { own, weekday, every -> Rest.decode(own ?: weekday ?: every) ?: USUAL_REST }
 
-    override suspend fun setRest(rest: Rest) = settings.put(REST_KEY, rest.encode())
+    override suspend fun setRest(day: LocalDate, rest: Rest, scope: BlockedScope) {
+        val keys =
+            when (scope) {
+                BlockedScope.THIS_DAY -> listOf(restKey(day.toString()))
+                BlockedScope.THIS_WEEKDAY -> listOf(restKey(day.dayOfWeek.name))
+                BlockedScope.EVERY_DAY -> DayOfWeek.entries.map { restKey(it.name) } + REST_KEY
+            }
+        keys.forEach { settings.put(it, rest.encode()) }
+        // A wider choice also replaces what this day had of its own.
+        if (scope != BlockedScope.THIS_DAY) settings.put(restKey(day.toString()), rest.encode())
+    }
+
+    private fun restKey(of: String) = "$REST_KEY.$of"
 
     private fun dayHoursKey(day: LocalDate) = "planner.hours.$day"
 }

@@ -281,6 +281,12 @@ WHERE t.deleted_at IS NULL AND t.state IN ('TODO', 'PLANNED', 'IN_PROGRESS')
     );
 
 -- Day and time chosen by the user; the day it was meant for stays as the preferred one when it moves earlier.
+rename:
+UPDATE task SET title = :title, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
+setPlace:
+UPDATE task SET place_id = :placeId, updated_at = :updatedAt, version = version + 1 WHERE id = :id;
+
 planAt:
 UPDATE task SET preferred_date = CASE WHEN planned_date > :plannedDate THEN coalesce(preferred_date, planned_date)
         ELSE preferred_date END,

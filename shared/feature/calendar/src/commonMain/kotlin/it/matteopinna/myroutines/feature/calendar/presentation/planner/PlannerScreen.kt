@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,8 +20,10 @@ import it.matteopinna.myroutines.designsystem.component.PageHeader
 import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
-import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.planner.TravelLeg
+import it.matteopinna.myroutines.feature.calendar.presentation.SeriesQuestion
+import it.matteopinna.myroutines.feature.calendar.presentation.quick.rememberQuickCards
+import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 
 private val TWO_PANES_FROM = 900.dp
@@ -37,25 +40,30 @@ fun PlannerScreen(
     modifier: Modifier = Modifier,
     onOpenRun: (String) -> Unit = {},
     onOpenRoutines: () -> Unit = {},
+    /** A day asked for from another page. */
+    openDay: LocalDate? = null,
+    onDayOpened: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<PlannerViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShowMessages(viewModel.messages)
+    SeriesQuestion(viewModel.series)
+    LaunchedEffect(openDay) {
+        viewModel.showDay(openDay ?: return@LaunchedEffect)
+        onDayOpened()
+    }
     var daySettings by remember { mutableStateOf(false) }
     var editingHours by remember { mutableStateOf(false) }
     var openTask by rememberSaveable { mutableStateOf<String?>(null) }
     var slot by remember { mutableStateOf<Int?>(null) }
     var timing by remember { mutableStateOf<String?>(null) }
+    val quick = rememberQuickCards(onOpenTask = { openTask = it }, onNewEvent = { _, _ -> onOpenCalendar() })
     val actions =
-        PlannerActions(
-            openTask = { openTask = it },
-            openItem = { item: CalendarItem ->
-                when (val ref = item.ref) {
-                    is ItemRef.Task -> openTask = ref.id
-                    is ItemRef.Routine -> onOpenRoutines()
-                    else -> onOpenCalendar()
-                }
-            },
+        plannerActions(
+            quick = quick,
+            openPage = { openTask = it },
+            onOpenCalendar = onOpenCalendar,
+            onOpenRoutines = onOpenRoutines,
             tapSlot = { slot = it },
             chooseTime = { timing = it },
             openDaySettings = { daySettings = true },
@@ -80,10 +88,11 @@ fun PlannerScreen(
             trip?.let { ApproveTripDialog(current, travel, it) { trip = null } }
             // The viewed day has its own list of what ends too late.
             CompositionLocalProvider(LocalLateTasks provides current.late.map { it.id }.toSet()) {
-                PlannerPanes(withTrips, viewModel, dayActions, wide, openTask.takeIf { wide }, taskPage) {
-                    openTask = null
-                }
+                val beside =
+                    besidePane(quick, current, viewModel, dayActions, openTask, taskPage) { openTask = null }
+                PlannerPanes(withTrips, viewModel, dayActions, wide, beside.takeIf { wide })
             }
+            quick.Follow(current.timeline)
         }
         val current = state ?: return@BoxWithConstraints
         if (editingHours) {
@@ -93,6 +102,7 @@ fun PlannerScreen(
             }
         }
         val shown = openTask
+        if (!wide) quick.Dialog(current.today)
         if (!wide && shown != null) TaskOverlay(shown, taskPage, viewModel, actions) { openTask = null }
         if (daySettings) {
             val travel = rememberTravelProposals(current)
@@ -103,26 +113,4 @@ fun PlannerScreen(
             timing = null
         }
     }
-}
-
-/** What the parts of the screen ask the screen to do. */
-internal class PlannerActions(
-    val openTask: (String) -> Unit,
-    val openItem: (CalendarItem) -> Unit,
-    val tapSlot: (minute: Int) -> Unit,
-    val chooseTime: (taskId: String) -> Unit,
-    val openDaySettings: () -> Unit,
-)
-
-private fun List<CalendarItem>.sortedByStart() = sortedWith(compareBy({ !it.allDay }, { it.start }))
-
-private fun PlannerActions.openingTrips(travel: TravelProposals, onTrip: (TravelLeg) -> Unit): PlannerActions {
-    val open = openItem
-    return PlannerActions(
-        openTask,
-        { item -> travel.legOf(item)?.let(onTrip) ?: open(item) },
-        tapSlot,
-        chooseTime,
-        openDaySettings,
-    )
 }

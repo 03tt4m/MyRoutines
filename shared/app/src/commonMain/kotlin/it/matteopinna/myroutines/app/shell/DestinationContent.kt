@@ -36,7 +36,7 @@ internal fun DestinationContent(
         Destination.GOALS -> GoalsScreen(title, modifier = modifier, conversion = conversion.only(ConversionType.GOAL))
         Destination.STATISTICS -> StatisticsScreen(title = title, modifier = modifier)
         Destination.PLANNER -> PlannerDestination(title, shell, modifier)
-        Destination.WEEK -> WeekPlanScreen(title = title, onOpenTask = shell::openTask, modifier = modifier)
+        Destination.WEEK -> WeekPlanScreen(title, shell::openTask, shell::openPlanner, modifier)
         Destination.REVIEW -> ReviewDestination(title, shell, modifier)
         Destination.CALENDAR -> CalendarDestination(title, shell, conversion, modifier)
         Destination.TIMER -> TimerDestination(title, shell, modifier)

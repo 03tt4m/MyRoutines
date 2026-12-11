@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-11 00:09 (Europe/Rome), Claude: release 0.12.0-alpha.3 (tragitti solo quando servono, modifica rapida del Calendario).
+Aggiornato: 2026-12-11 01:42 (Europe/Rome), Claude: PR con Planner, modifica rapida, ripetizioni, luoghi, storico e Settimana, in attesa del merge.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -16,7 +16,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 - **`main`:** PR fino alla #330 (modifica rapida del Calendario).
 - **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
 - **Ultima pre-release:** `0.12.0-alpha.3` (`v0.12.0-alpha.3`, 2026-12-11). Vedi [release.md](release.md).
-- **Fase:** redesign concluso; prove manuali di Matteo, poi "Dettaglia giorno" in Settimana.
+- **Fase:** correzioni dall'uso della 0.12.0-alpha.3 in attesa del merge (branch `claude/project-thread-7b01j6`), poi prove manuali di Matteo.
 
 ## In corso
 
@@ -28,6 +28,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 ## In attesa di Matteo
 
 - Prima di aggiornare alla 0.12.0-alpha.3, un backup (database 62). Provare QA §108-§111.
+- Unire la PR del 2026-12-11 e provare QA §112-§114.
 - Prove di [QA-manuale.md](QA-manuale.md) §55-§65.
 - Scorciatoie dall'icona: se dopo la correzione non vanno, dire cosa succede toccandole.
 - Provare la 0.9.0-alpha.2 ([QA-manuale.md](QA-manuale.md)), dopo un backup; per il segnale immediato servono le regole di `firebase/database.rules.json` pubblicate (§9 e §35).

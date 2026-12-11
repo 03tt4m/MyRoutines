@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.coroutines.AppDispatchers
 import it.matteopinna.myroutines.core.error.AppError
 import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.error.map
+import it.matteopinna.myroutines.core.task.SeriesReach
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -72,8 +73,8 @@ class SqlRecurrenceRepository(
     override suspend fun snapshot(taskId: String): String? =
         withContext(dispatchers.io) { recurrences.snapshot(taskId) }
 
-    override suspend fun applyEdit(taskId: String, before: String, following: Boolean): Outcome<Unit> =
-        database.write(dispatchers) { recurrences.applyEdit(taskId, before, following) }
+    override suspend fun applyEdit(taskId: String, before: String, reach: SeriesReach): Outcome<Unit> =
+        database.write(dispatchers) { recurrences.applyEdit(taskId, before, reach) }
 
     override suspend fun stop(taskId: String): Outcome<Unit> =
         database.write(dispatchers) {

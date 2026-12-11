@@ -1,7 +1,6 @@
 package it.matteopinna.myroutines.feature.goals.presentation
 
 import androidx.compose.runtime.Composable
-import it.matteopinna.myroutines.feature.goals.domain.GoalEvent
 import it.matteopinna.myroutines.feature.goals.domain.GoalLink
 import it.matteopinna.myroutines.feature.goals.domain.GoalStatus
 import it.matteopinna.myroutines.feature.goals.domain.GoalWidget
@@ -12,7 +11,6 @@ internal fun GoalWidgetSection(
     widget: GoalWidget,
     status: GoalStatus,
     links: List<GoalLink>,
-    history: List<GoalEvent>,
     viewModel: GoalDetailViewModel,
     onOpenGoal: (String) -> Unit,
     onDialog: (DetailDialog) -> Unit,
@@ -57,10 +55,6 @@ internal fun GoalWidgetSection(
                 onAdd = { onDialog(DetailDialog.AddEntry) },
                 onDelete = viewModel::deleteEntry,
             )
-        }
-
-        GoalWidget.EVENTS -> {
-            EventsSection(goal, history, today)
         }
 
         GoalWidget.NOTES -> {

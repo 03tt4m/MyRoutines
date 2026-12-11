@@ -41,4 +41,13 @@
     <string name="unsaved_keep">Seguir editando</string>
     <string name="action_edit">Editar</string>
     <string name="danger_zone">Zona peligrosa</string>
+    <string name="place_label">Lugar</string>
+    <string name="place_none">Sin lugar</string>
+    <string name="place_new">Nuevo lugar</string>
+    <string name="place_name">Nombre del lugar</string>
+    <string name="place_address">Dirección (calle, número, código postal, localidad)</string>
+    <string name="place_search">Buscar dirección</string>
+    <string name="place_choose">Elige el resultado correcto o escribe la dirección a mano.</string>
+    <string name="place_not_found">No he encontrado la dirección: escríbela a mano.</string>
+    <string name="place_save">Guardar</string>
 </resources>

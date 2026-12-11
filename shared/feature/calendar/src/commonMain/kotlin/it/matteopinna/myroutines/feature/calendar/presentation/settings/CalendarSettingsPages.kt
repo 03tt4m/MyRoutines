@@ -9,6 +9,8 @@ import it.matteopinna.myroutines.designsystem.settings.SettingsSection
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.calendar_labels_keywords
 import it.matteopinna.myroutines.feature.calendar.resources.calendar_labels_title
+import it.matteopinna.myroutines.feature.calendar.resources.default_calendar_keywords
+import it.matteopinna.myroutines.feature.calendar.resources.default_calendar_title
 import it.matteopinna.myroutines.feature.calendar.resources.google_colors_keywords
 import it.matteopinna.myroutines.feature.calendar.resources.google_colors_title
 import it.matteopinna.myroutines.feature.calendar.resources.settings_group_planner
@@ -59,7 +61,7 @@ internal class ConflictConfirmationSettingsPage : SettingsPage {
     }
 }
 
-/** The colours of the Google calendars: the labels of each one, then the classic event colours. */
+/** Where new events go, then the colours of the Google calendars: their labels and the classic ones. */
 internal class CalendarLabelsSettingsPage : SettingsPage {
     override val section = SettingsSection.CALENDAR
     override val position = 2
@@ -70,6 +72,11 @@ internal class CalendarLabelsSettingsPage : SettingsPage {
     @Composable
     override fun items() =
         listOf(
+            SettingsItem(
+                "default-calendar",
+                stringResource(Res.string.default_calendar_title),
+                stringResource(Res.string.default_calendar_keywords),
+            ),
             SettingsItem(
                 "google-labels",
                 stringResource(Res.string.calendar_labels_title),
@@ -84,6 +91,7 @@ internal class CalendarLabelsSettingsPage : SettingsPage {
 
     @Composable
     override fun Content(visibleIds: Set<String>) {
+        if ("default-calendar" in visibleIds) DefaultCalendarSection()
         SettingsHeading(stringResource(Res.string.calendar_labels_title))
         if ("google-labels" in visibleIds) CalendarColorsSection()
         if ("google-colors" in visibleIds) ClassicColors()

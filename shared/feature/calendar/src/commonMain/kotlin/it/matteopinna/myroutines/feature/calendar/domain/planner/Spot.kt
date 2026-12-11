@@ -14,6 +14,20 @@ internal fun MutableList<IntRange>.take(spot: Spot, length: Int, buffer: Int) {
     addAll(spot.index, listOf(left, right).filter { it.last > it.first })
 }
 
+private const val STEP_MINUTES = 5
+
+/** The earliest spot of [length] minutes that ends by [until] and can be [reachable]. */
+internal fun List<IntRange>.firstReachable(length: Int, until: Int, reachable: (Int) -> Boolean): Spot? =
+    indices.firstNotNullOfOrNull { index ->
+        val slot = this[index]
+        val last = minOf(slot.last, until) - length
+        val rounded = (slot.first / STEP_MINUTES + 1) * STEP_MINUTES
+        (sequenceOf(slot.first) + generateSequence(rounded) { it + STEP_MINUTES })
+            .takeWhile { it <= last }
+            .firstOrNull(reachable)
+            ?.let { Spot(index, it) }
+    }
+
 /**
  * A spot next to a commitment where the task can be done: ending right before it, else starting right after
  * it, leaving the time of the trip when the places differ. The same place comes before a close one.

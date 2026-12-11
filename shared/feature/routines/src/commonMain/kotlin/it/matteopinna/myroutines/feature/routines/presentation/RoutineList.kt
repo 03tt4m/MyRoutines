@@ -44,7 +44,6 @@ import it.matteopinna.myroutines.feature.routines.resources.Res
 import it.matteopinna.myroutines.feature.routines.resources.empty_routines
 import it.matteopinna.myroutines.feature.routines.resources.link_changed
 import it.matteopinna.myroutines.feature.routines.resources.new_routine
-import it.matteopinna.myroutines.feature.routines.resources.open_history
 import it.matteopinna.myroutines.feature.routines.resources.quick_done
 import it.matteopinna.myroutines.feature.routines.resources.resume_run
 import it.matteopinna.myroutines.feature.routines.resources.skip_today
@@ -63,7 +62,6 @@ internal fun RoutineList(
     onResume: (RoutineRun) -> Unit,
     onSkip: (Routine) -> Unit,
     onTick: (Routine, Boolean) -> Unit,
-    onHistory: (Routine) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = AppTheme.spacing
@@ -96,7 +94,6 @@ internal fun RoutineList(
                 onResume = onResume,
                 onSkip = { onSkip(item.routine) },
                 onTick = { onTick(item.routine, it) },
-                onHistory = { onHistory(item.routine) },
             )
         }
         item { Spacer(Modifier.height(96.dp)) }
@@ -113,7 +110,6 @@ internal fun RoutineCard(
     onResume: (RoutineRun) -> Unit,
     onSkip: () -> Unit,
     onTick: (Boolean) -> Unit,
-    onHistory: (() -> Unit)? = null,
     showStreak: Boolean = true,
 ) {
     val routine = item.routine
@@ -173,9 +169,6 @@ internal fun RoutineCard(
                 if (item.plannedToday && item.todayState == null) {
                     TextButton(onClick = onSkip) { Text(stringResource(Res.string.skip_today)) }
                 }
-            }
-            if (onHistory != null) {
-                TextButton(onClick = onHistory) { Text(stringResource(Res.string.open_history)) }
             }
         }
     }

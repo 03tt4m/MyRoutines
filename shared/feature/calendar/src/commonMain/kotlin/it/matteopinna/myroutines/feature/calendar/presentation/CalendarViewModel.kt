@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.task.TaskSeries
 import it.matteopinna.myroutines.core.time.DAYS_PER_WEEK
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
@@ -41,13 +42,9 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 private const val THREE_DAY_STEP = 3
-
 private const val STOP_TIMEOUT_MS = 5_000L
-
 private const val VIEW_KEY = "calendar.view"
-
 private const val HIDDEN_KEY = "calendar.hidden"
-
 private const val TICK_MS = 30_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -60,12 +57,15 @@ class CalendarViewModel(
     quickTasks: QuickTasks,
     private val clock: Clock,
     private val zones: ZoneProvider,
+    taskSeries: TaskSeries? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
-    private val mover = EventMover(events, google, feed, planner, zones, queue, viewModelScope)
+    internal val series = SeriesChanges(events, google, quickTasks, taskSeries, queue, viewModelScope)
+    private val mover =
+        EventMover(events, google, feed, planner, zones, queue, viewModelScope, series, quickTasks)
     private val reserved = ReservedTimes(planner, viewModelScope)
-    private val resizer = EventResizer(events, google, quickTasks, queue, viewModelScope)
+    private val resizer = EventResizer(events, google, quickTasks, queue, viewModelScope, series)
     private val view = MutableStateFlow<CalendarView?>(null)
     private val anchor = MutableStateFlow(clock.today(zones.current()))
     private val hidden = MutableStateFlow<Set<CalendarLayer>>(emptySet())

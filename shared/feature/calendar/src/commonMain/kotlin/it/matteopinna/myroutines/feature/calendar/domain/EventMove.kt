@@ -2,22 +2,23 @@ package it.matteopinna.myroutines.feature.calendar.domain
 
 import it.matteopinna.myroutines.core.time.MINUTES_PER_DAY
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * What dragging (or an accessibility action) can move: single events and blocks, not series or other layers.
- * A Google event moves only when [CalendarItem.editable]; an occurrence of a Google series moves alone, as in
- * its editor (ADR 0008).
+ * What dragging (or an accessibility action) can move: events and blocks, not other layers. A Google event
+ * moves only when [CalendarItem.editable]. For something that repeats the app then asks which occurrences move.
  */
 val CalendarItem.isMovable: Boolean
     get() =
         when (ref) {
-            is ItemRef.Event -> !recurring && type in MOVABLE_TYPES
+            is ItemRef.Event -> type in MOVABLE_TYPES
 
             is ItemRef.Google -> editable
 
@@ -27,11 +28,11 @@ val CalendarItem.isMovable: Boolean
             else -> false
         }
 
-/** What the bottom edge can stretch: a single event or block of the app, or a Google event the user may change. */
+/** What the bottom edge can stretch: an event or block of the app, or a Google event the user may change. */
 val CalendarItem.isResizable: Boolean
     get() =
         when (ref) {
-            is ItemRef.Event -> !recurring && !allDay && type in MOVABLE_TYPES
+            is ItemRef.Event -> !allDay && type in MOVABLE_TYPES
             is ItemRef.Google -> editable && !allDay
             is ItemRef.Task -> !allDay && !done && type == ItemType.PLANNED_TASK
             else -> false
@@ -65,6 +66,9 @@ fun CalendarEvent.movedBy(days: Int, minutes: Int): CalendarEvent {
         origin = owned,
     )
 }
+
+/** The occurrence of this series that starts on [day], as the editor and the quick card show it. */
+fun CalendarEvent.onOccurrence(day: LocalDate): CalendarEvent = movedBy(startDate.daysUntil(day), 0)
 
 /** The event with its end moved by [minutes], never earlier than [MIN_RESIZE_MINUTES] after the start. */
 fun CalendarEvent.resizedBy(minutes: Int, atLeast: Int = MIN_RESIZE_MINUTES): CalendarEvent {

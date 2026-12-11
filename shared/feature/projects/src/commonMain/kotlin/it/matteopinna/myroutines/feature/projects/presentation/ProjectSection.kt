@@ -5,7 +5,6 @@ import it.matteopinna.myroutines.feature.projects.resources.project_section_anal
 import it.matteopinna.myroutines.feature.projects.resources.project_section_calendar
 import it.matteopinna.myroutines.feature.projects.resources.project_section_docs
 import it.matteopinna.myroutines.feature.projects.resources.project_section_goals
-import it.matteopinna.myroutines.feature.projects.resources.project_section_history
 import it.matteopinna.myroutines.feature.projects.resources.project_section_log
 import it.matteopinna.myroutines.feature.projects.resources.project_section_milestones
 import it.matteopinna.myroutines.feature.projects.resources.project_section_overview
@@ -27,5 +26,4 @@ internal enum class ProjectSection(
     DOCS(Res.string.project_section_docs),
     GOALS(Res.string.project_section_goals),
     ANALYSIS(Res.string.project_section_analysis),
-    HISTORY(Res.string.project_section_history),
 }

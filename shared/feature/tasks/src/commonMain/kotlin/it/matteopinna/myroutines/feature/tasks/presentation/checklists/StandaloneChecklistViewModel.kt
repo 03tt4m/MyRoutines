@@ -39,10 +39,7 @@ class StandaloneChecklistViewModel(
     val checklists: Flow<List<StandaloneChecklist>> =
         repository.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
-    fun observeItems(checklistId: String): Flow<List<StandaloneChecklistItem>> =
-        repository
-            .observeItems(checklistId)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    fun observeItems(checklistId: String): Flow<List<StandaloneChecklistItem>> = repository.observeItems(checklistId)
 
     /** Saves a new list with the items typed in the form; [onSaved] gets its id. */
     fun create(draft: StandaloneChecklist, itemTitles: List<String>, onSaved: (String) -> Unit) {

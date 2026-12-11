@@ -62,9 +62,8 @@ fun CalendarScreen(
     ShowMessages(viewModel.messages)
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var inboxDraft by rememberInboxDraft(conversion) { editing = EditorTarget("", "", "").encode() }
-
     var reserved by remember { mutableStateOf<CalendarItem?>(null) }
-    val primary = primaryGoogleCalendar()
+    val usual = defaultGoogleCalendar()
     // Opening the editor from anywhere closes the quick card.
     var quickClose by remember { mutableStateOf({}) }
     val carried = remember { CarriedDraft() }
@@ -118,10 +117,10 @@ fun CalendarScreen(
             )
         }
 
-        val clicks = gridClicks(quick, openers::full) { openers.newEvent(primary) }
+        val clicks = gridClicks(quick, openers::full) { openers.newEvent(usual) }
 
         val shownEditor: (@Composable (Modifier) -> Unit)? = target?.let { shown -> { editor(shown, it) } }
-        reserved?.let { ReservedHost(it, viewModel) { reserved = null } }
+        CalendarDialogs(reserved, viewModel) { reserved = null }
         // Over an open editor the card stays a dialog, so what is being written there is not lost.
         if (!sideEditor || target != null) quick.Dialog(state?.today)
         if (shownEditor != null && !sideEditor) {

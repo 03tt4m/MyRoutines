@@ -8,6 +8,13 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 
+/** The questions the calendar may have open: about a kept-free time tapped, or about a series changed. */
+@Composable
+internal fun CalendarDialogs(reserved: CalendarItem?, viewModel: CalendarViewModel, onCloseReserved: () -> Unit) {
+    reserved?.let { ReservedHost(it, viewModel, onCloseReserved) }
+    SeriesQuestion(viewModel.series)
+}
+
 /** The dialog of a kept-free time the user tapped. */
 @Composable
 internal fun ReservedHost(item: CalendarItem, viewModel: CalendarViewModel, onClose: () -> Unit) {
