@@ -484,4 +484,7 @@
     <string name="scope_task_title">Cambias una tarea repetida</string>
     <string name="week_day_keep">Descanso y bloqueos</string>
     <string name="week_day_planner">Abrir en el Planificador</string>
+    <string name="planner_trip_no_time">No hay tiempo para ir de %1$s a %2$s: se tarda %3$s y tienes %4$s.</string>
+    <string name="planner_trip_over">%1$s se solapa con el trayecto %2$s.</string>
+    <string name="planner_trip_over_way">%1$s ocupa el tiempo para llegar a %2$s.</string>
 </resources>

@@ -14,6 +14,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedMove
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Rest
 import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantAdvice
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
+import it.matteopinna.myroutines.feature.calendar.domain.planner.TripAlert
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
@@ -58,6 +59,8 @@ data class PlannerUiState(
     val moves: List<MoveSuggestion> = emptyList(),
     /** Goes up each time the user asks to work the plan out again. */
     val revision: Int = 0,
+    /** What the user fixed that leaves no time to get around. */
+    val tripAlerts: List<TripAlert> = emptyList(),
 ) {
     val canPlan: Boolean get() = day >= today
 }

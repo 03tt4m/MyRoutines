@@ -58,16 +58,19 @@ internal fun buildPlannerState(
             .filter { it.kind == EventKind.BLOCK }
             .mapNotNullTo(mutableSetOf()) { it.blockOwner() }
     val adjustedOthers = adjustRoutineItems(data.others, data.routines, data.routineVariants, zone)
-    val busy = busyOn(day, eventItems + adjustedOthers) + data.blocked + data.rest?.ranges().orEmpty()
+    val fixed = eventItems + adjustedOthers
+    val busy = busyOn(day, fixed) + data.blocked + data.rest?.ranges().orEmpty()
     val taken = scheduledTasks + data.placedElsewhere + excludedIds
     val scored =
         candidates
             // A day the user chose is never changed: the task is proposed a time on that day only (ADR 0046).
             .filter { (it.plannedDate == null || it.plannedDate == day) && it.hasStartedBy(day) && it.id !in taken }
             .map { PlannerScoring.score(it, day, data.situation, weights) }
-    val anchors = (eventItems + adjustedOthers).placeAnchors(day)
+    val anchors = fixed.placeAnchors(day)
     val trips = data.trips
-    val route = trips.routeOf(day, eventItems + adjustedOthers, data.situation.startPlaceId)
+    val start = data.situation.startPlaceId
+    val taskPlaces = trips.placesOf(data.scheduled)
+    val route = trips.routeOf(day, fixed, start, taskPlaces)
     // A moved task is no longer where it was: the suggestions look at the route without the blocks proposed now.
     val before = route.copy()
     val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored, anchors, day, route)
@@ -79,7 +82,7 @@ internal fun buildPlannerState(
     val overloadForAdvice =
         if (hasOverride) {
             val defaultBusy = busyOn(day, eventItems + data.others) + data.blocked + data.rest?.ranges().orEmpty()
-            val defaultRoute = trips.routeOf(day, eventItems + data.others, data.situation.startPlaceId)
+            val defaultRoute = trips.routeOf(day, eventItems + data.others, start, taskPlaces)
             val defaultPlan =
                 DayPlanner.plan(data.availability, fromMinute, defaultBusy, scored, anchors, day, defaultRoute)
             maxOf(plan.deficitMinutes, defaultPlan.deficitMinutes)
@@ -88,19 +91,13 @@ internal fun buildPlannerState(
         }
     val routineItems = routineItemsFor(data, plan, overloadForAdvice)
     val placed =
-        (eventItems + adjustedOthers).mapNotNull { item ->
+        fixed.mapNotNull { item ->
             val id = (item.ref as? ItemRef.Task)?.id?.takeIf { !item.allDay && item.touches(day) }
             data.scheduled.firstOrNull { it.id == id }?.let { PlacedTask(it, item.minutesOn(day)) }
         }
-    val taskPlaces = trips.placesOf(data.scheduled)
     val room = DayRoom(day, data.availability, fromMinute, busy, anchors, plan, before, taskPlaces)
     val byTask = plan.blocks.associateBy { it.scored.candidate.id }
     val proposal = plan.blocks.map { it.toItem(day) }
-    val stored = replaceable.mapNotNullTo(mutableSetOf()) { event -> event.blockKey() }
-    val proposed =
-        plan.blocks.mapTo(
-            mutableSetOf(),
-        ) { Triple(it.scored.candidate.id, it.startMinute, it.endMinute) }
     return PlannerUiState(
         day = day,
         today = now.date,
@@ -111,8 +108,8 @@ internal fun buildPlannerState(
         plan = plan,
         ranked = scored.sortedByDescending { it.score }.map { it to byTask[it.candidate.id] },
         excluded = candidates.filter { it.id in excludedIds },
-        timeline = (eventItems + adjustedOthers + proposal).sortedWith(compareBy({ !it.allDay }, { it.start })),
-        saved = stored == proposed,
+        timeline = (fixed + proposal).sortedWith(compareBy({ !it.allDay }, { it.start })),
+        saved = plan.isStoredAs(replaceable),
         replanning = replanning(day, now.date, plan.left, candidates, data, weights),
         routines = routineItems,
         early = earlyFor(day, candidates),
@@ -122,6 +119,7 @@ internal fun buildPlannerState(
         blockedNames = data.blockedNames,
         moves = if (day < now.date) emptyList() else suggestMoves(room, placed),
         late = if (day < now.date) emptyList() else lateTasks(day, plan, kept, candidates, data.scheduled),
+        tripAlerts = trips.alertsOf(day, fixed, start, taskPlaces, fromMinute),
     )
 }
 
@@ -182,11 +180,4 @@ internal fun plannerStartMinute(day: LocalDate, now: LocalDateTime): Int =
     }
 
 /** The candidate a block was made for: its task, or its goal (step 9d). */
-private fun CalendarEvent.blockOwner(): String? = taskId ?: goalId?.let(Candidate::goalCandidateId)
-
-private fun CalendarEvent.blockKey(): Triple<String, Int, Int>? {
-    val task = blockOwner() ?: return null
-    val start = startTime ?: return null
-    val end = endTime ?: return null
-    return Triple(task, start.minuteOfDay(), end.minuteOfDay())
-}
+internal fun CalendarEvent.blockOwner(): String? = taskId ?: goalId?.let(Candidate::goalCandidateId)
