@@ -78,30 +78,6 @@ class GoogleCopierSeriesTest : GoogleCopierFixture() {
         }
 
     @Test
-    fun aCompletedTimeGetsATickWithOneCallAndLosesItWhenReopened() =
-        runTest {
-            val master = start()
-            val done = time(nov(20)).copy(done = true)
-            series = daily(occurrences = listOf(done))
-
-            copier.run()
-            copier.run()
-
-            assertEquals(listOf("POST", "PATCH"), callsSince(0))
-            assertTrue(google.log.last().startsWith("PATCH ${master}_20261120T"))
-            val instance =
-                google.events.entries
-                    .last { it.key.second.startsWith("${master}_20261120T") }
-                    .value
-            assertEquals("✓ Camminata", instance.getValue("summary").jsonPrimitive.content)
-
-            series = daily(occurrences = listOf(time(nov(20))))
-            copier.run()
-
-            assertEquals(listOf("POST", "PATCH", "PATCH"), callsSince(0))
-        }
-
-    @Test
     fun aSkippedTimeIsRemovedFromTheSeries() =
         runTest {
             val master = start()

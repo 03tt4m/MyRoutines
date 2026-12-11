@@ -174,10 +174,8 @@ class GoogleEventEditorViewModel(
             when (outcome) {
                 is Outcome.Success -> {
                     // A change to an occurrence of a series can be taken back, but a split cannot.
-                    if (original != null && !isNew &&
-                        scope != EditScope.FOLLOWING
-                    ) {
-                        announceSaved(original, current, scope)
+                    if (original != null && !isNew && scope != EditScope.FOLLOWING) {
+                        queue.announceSaved(viewModelScope, repository, eventId, original, current, scope)
                     }
                     load()
                     onSaved()
@@ -188,17 +186,6 @@ class GoogleEventEditorViewModel(
                 }
             }
         }
-    }
-
-    private fun announceSaved(before: CalendarEvent, edited: CalendarEvent, scope: EditScope) {
-        queue.send(
-            UserMessage(Res.string.quick_saved) {
-                viewModelScope.launch {
-                    val back = repository.saveChange(eventId, before, edited, scope, calendarId = null)
-                    if (back is Outcome.Failure) queue.reportGoogleFailure(back)
-                }
-            },
-        )
     }
 
     /** Takes the event out of the app and leaves it on Google. */

@@ -131,14 +131,8 @@ class TaskEditorViewModel(
 
     private val form = TaskForm(taskId, repository, labels, customValues, streams.task, queue, viewModelScope)
 
-    internal val seriesSave =
-        TaskSeriesSave(taskId, recurrence, form, queue, viewModelScope) { draft ->
-            val details = repository.updateDetails(taskId, draft.details)
-            if (details is Outcome.Success) labels.setTaskTags(taskId, draft.tagIds) else details
-        }
-
-    internal val quickCreate =
-        TaskQuickCreate(projectRepository, labels, placeRepository, form, queue, viewModelScope)
+    internal val seriesSave = TaskSeriesSave(taskId, recurrence, form, queue, viewModelScope, form::restore)
+    internal val quickCreate = TaskQuickCreate(projectRepository, labels, placeRepository, form, queue, viewModelScope)
 
     /** The form being edited, or null while the task is only shown. */
     val draft: StateFlow<TaskDraft?> = form.draft

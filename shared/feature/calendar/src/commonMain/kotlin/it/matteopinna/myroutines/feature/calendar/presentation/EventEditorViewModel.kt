@@ -163,9 +163,8 @@ class EventEditorViewModel(
                     // The id now holding the edit: a detached occurrence or a split series gets the reminders.
                     val referenceId = if (isNew) outcome.value else eventId
                     val project = mutableProjectId.value
-                    val master = series.takeIf { isRecurring && occurrenceDay != null }
                     if (writes.attach(referenceId, outcome.value, project, reminders.value, !current.allDay)) {
-                        master?.let { writes.announceSaved(it, outcome.value, viewModelScope) }
+                        series?.takeIf { isRecurring }?.let { writes.announceSaved(it, outcome.value, viewModelScope) }
                         load(newStartText, prefillProject)
                         onSaved(outcome.value)
                     }
