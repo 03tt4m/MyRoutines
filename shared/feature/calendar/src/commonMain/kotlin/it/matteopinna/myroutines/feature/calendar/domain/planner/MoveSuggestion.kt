@@ -39,6 +39,9 @@ data class DayRoom(
     val busy: List<IntRange>,
     val anchors: List<PlaceAnchor>,
     val plan: DayPlan,
+    val route: DayRoute = DayRoute(),
+    /** The place of each placed task that has one. */
+    val taskPlaces: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -65,7 +68,9 @@ private fun DayRoom.betterFor(placed: PlacedTask): MoveSuggestion? {
         inTime(placed, free, length, limit)
             ?: nextToPlace(placed, free, length, limit)
             ?: makingRoom(placed, free, length, limit)
-    return found?.let { (start, reason) ->
+    val place = taskPlaces[placed.task.id]
+    val reachable = found?.takeIf { (start, _) -> route.fits(start, start + length, place, others, fromMinute) }
+    return reachable?.let { (start, reason) ->
         MoveSuggestion(placed.task.id, placed.task.title, placed.minutes.first, start, reason)
     }
 }

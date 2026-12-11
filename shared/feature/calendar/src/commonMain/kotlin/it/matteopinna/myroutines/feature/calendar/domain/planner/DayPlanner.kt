@@ -24,6 +24,7 @@ object DayPlanner {
         candidates: List<Scored>,
         anchors: List<PlaceAnchor> = emptyList(),
         day: LocalDate? = null,
+        route: DayRoute = DayRoute(),
     ): DayPlan {
         val buffer = availability.bufferMinutes
         val start = maxOf(availability.start.minuteOfDay(), fromMinute)
@@ -33,6 +34,7 @@ object DayPlanner {
         val capacity = free * availability.capacityPercent / 100
         val limits = hardLimits(candidates, day)
         val ordered = inOrder(candidates, limits)
+        val taken = busy.toMutableList()
         val blocks = mutableListOf<ProposedBlock>()
         val left = mutableListOf<Scored>()
         var used = 0
@@ -40,10 +42,12 @@ object DayPlanner {
             val length = scored.candidate.plannedLength ?: availability.defaultTaskMinutes
             val essential = scored.candidate.tier == PlanTier.ESSENTIAL
             val limit = limits[scored.candidate.id]
+            val placeId = scored.candidate.placeId
+            val reachable = { at: Int -> route.fits(at, at + length, placeId, taken, fromMinute) }
             val near =
                 spotNear(slots, scored.candidate.spots, anchors, length, buffer)
-                    ?.takeIf { limit == null || it.start + length <= limit }
-            val spot = near ?: firstSpot(slots, length, limit)
+                    ?.takeIf { (limit == null || it.start + length <= limit) && reachable(it.start) }
+            val spot = near ?: firstSpot(slots, length, limit, reachable)
             // Essential tasks and hard deadlines may use the reserve.
             val overCapacity = !essential && limit == null && used + length > capacity
             if (spot == null || overCapacity) {
@@ -53,6 +57,8 @@ object DayPlanner {
             val late = limit != null && spot.start + length > limit
             blocks += ProposedBlock(scored, spot.start, spot.start + length, late)
             slots.take(spot, length, buffer)
+            taken.add(spot.start..(spot.start + length))
+            placeId?.let { route.add(RouteStop(spot.start, spot.start + length, it)) }
             used += length
         }
         return DayPlan(
@@ -89,12 +95,10 @@ object DayPlanner {
         return urgent.sortedWith(compareBy({ limits[it.candidate.id] }, { -it.score })) + ranked.groupedByPlace()
     }
 
-    /** The first slot that ends in time for [limit], else the first where the task fits at all. */
-    private fun firstSpot(slots: List<IntRange>, length: Int, limit: Int?): Spot? {
-        val inTime = limit?.let { by -> slots.indexOfFirst { minOf(it.last, by) - it.first >= length } } ?: -1
-        val index = if (inTime >= 0) inTime else slots.indexOfFirst { it.last - it.first >= length }
-        return if (index < 0) null else Spot(index, slots[index].first)
-    }
+    /** The first spot that ends in time for [limit], else the first where the task fits at all. */
+    private fun firstSpot(slots: List<IntRange>, length: Int, limit: Int?, reachable: (Int) -> Boolean): Spot? =
+        limit?.let { slots.firstReachable(length, it, reachable) }
+            ?: slots.firstReachable(length, Int.MAX_VALUE, reachable)
 
     /**
      * Tasks of the same place stay together, where the best of them is; those without a place keep their

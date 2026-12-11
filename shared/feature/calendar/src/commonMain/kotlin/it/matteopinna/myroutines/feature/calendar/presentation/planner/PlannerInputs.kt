@@ -6,6 +6,7 @@ import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
@@ -61,6 +62,7 @@ internal data class PlannerDayData(
     val placedElsewhere: Set<String> = emptySet(),
     /** Open tasks with a day, for the times the user fixed past a hard deadline. */
     val scheduled: List<ScheduledTask> = emptyList(),
+    val trips: PlannerTrips = PlannerTrips(),
 )
 
 private data class SetupData(
@@ -82,6 +84,7 @@ internal class PlannerInputs(
     private val zones: ZoneProvider,
     goals: GoalSignals,
     private val routines: RoutineSignals,
+    private val places: PlaceRepository? = null,
 ) {
     private val zone: TimeZone get() = zones.current()
 
@@ -171,8 +174,15 @@ internal class PlannerInputs(
                 combine(base, limits, source.observeScheduled()) { data, (blocked, names, placed), scheduled ->
                     data.copy(blocked = blocked, blockedNames = names, placedElsewhere = placed, scheduled = scheduled)
                 }
-            full.withHours(selected)
+            full.withHours(selected).withTrips()
         }
+
+    private fun Flow<PlannerDayData>.withTrips(): Flow<PlannerDayData> {
+        val repository = places ?: return this
+        return combine(this, repository.observeAllPlaces(), repository.observeMovements()) { data, all, movements ->
+            data.copy(trips = PlannerTrips(all, movements))
+        }
+    }
 
     private fun Flow<PlannerDayData>.withHours(day: LocalDate): Flow<PlannerDayData> =
         combine(this, source.observeDayHours(day), source.observeRest()) { data, own, rest ->

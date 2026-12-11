@@ -8,6 +8,7 @@ import it.matteopinna.myroutines.core.routine.RoutineSignals
 import it.matteopinna.myroutines.core.routine.RoutineVariant
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.today
+import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarFeed
@@ -57,6 +58,7 @@ class PlannerViewModel(
     goals: GoalSignals,
     private val routines: RoutineSignals,
     quickTasks: QuickTasks? = null,
+    places: PlaceRepository? = null,
 ) : ViewModel() {
     private val queue = MessageQueue()
     val messages = queue.messages
@@ -67,7 +69,7 @@ class PlannerViewModel(
     private val replanDismissed = MutableStateFlow(false)
     private val revision = MutableStateFlow(0)
     private val zone: TimeZone get() = zones.current()
-    private val inputs = PlannerInputs(events, feed, google, source, clock, zones, goals, routines)
+    private val inputs = PlannerInputs(events, feed, google, source, clock, zones, goals, routines, places)
     private val weights: Flow<ScoreWeights> = source.observeWeights()
 
     // Asking again reads everything anew, the clock included.

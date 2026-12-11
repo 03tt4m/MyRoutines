@@ -66,7 +66,11 @@ internal fun buildPlannerState(
             .filter { (it.plannedDate == null || it.plannedDate == day) && it.hasStartedBy(day) && it.id !in taken }
             .map { PlannerScoring.score(it, day, data.situation, weights) }
     val anchors = (eventItems + adjustedOthers).placeAnchors(day)
-    val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored, anchors, day)
+    val trips = data.trips
+    val route = trips.routeOf(day, eventItems + adjustedOthers, data.situation.startPlaceId)
+    // A moved task is no longer where it was: the suggestions look at the route without the blocks proposed now.
+    val before = route.copy()
+    val plan = DayPlanner.plan(data.availability, fromMinute, busy, scored, anchors, day, route)
     val hasOverride =
         data.routines.any { candidate ->
             val chosen = data.routineVariants[candidate.routineId]
@@ -75,7 +79,9 @@ internal fun buildPlannerState(
     val overloadForAdvice =
         if (hasOverride) {
             val defaultBusy = busyOn(day, eventItems + data.others) + data.blocked + data.rest?.ranges().orEmpty()
-            val defaultPlan = DayPlanner.plan(data.availability, fromMinute, defaultBusy, scored, anchors, day)
+            val defaultRoute = trips.routeOf(day, eventItems + data.others, data.situation.startPlaceId)
+            val defaultPlan =
+                DayPlanner.plan(data.availability, fromMinute, defaultBusy, scored, anchors, day, defaultRoute)
             maxOf(plan.deficitMinutes, defaultPlan.deficitMinutes)
         } else {
             plan.deficitMinutes
@@ -86,7 +92,8 @@ internal fun buildPlannerState(
             val id = (item.ref as? ItemRef.Task)?.id?.takeIf { !item.allDay && item.touches(day) }
             data.scheduled.firstOrNull { it.id == id }?.let { PlacedTask(it, item.minutesOn(day)) }
         }
-    val room = DayRoom(day, data.availability, fromMinute, busy, anchors, plan)
+    val taskPlaces = trips.placesOf(data.scheduled)
+    val room = DayRoom(day, data.availability, fromMinute, busy, anchors, plan, before, taskPlaces)
     val byTask = plan.blocks.associateBy { it.scored.candidate.id }
     val proposal = plan.blocks.map { it.toItem(day) }
     val stored = replaceable.mapNotNullTo(mutableSetOf()) { event -> event.blockKey() }
