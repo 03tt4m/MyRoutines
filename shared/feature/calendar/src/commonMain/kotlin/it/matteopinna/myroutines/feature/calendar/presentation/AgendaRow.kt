@@ -60,13 +60,14 @@ internal fun AgendaRow(item: CalendarItem, onClick: (CalendarItem) -> Unit, modi
         item.calendarColor?.takeIf { it != 0 }?.let {
             Box(Modifier.width(3.dp).height(24.dp).background(Color(it)))
         }
+        TaskCheckBox(item.checkTaskId, item.done, touch = 32.dp)
         Column(Modifier.weight(1f)) {
             Text(
                 item.displayTitle(),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                textDecoration = if (item.struckThrough) TextDecoration.LineThrough else null,
+                textDecoration = if (item.isStruck()) TextDecoration.LineThrough else null,
             )
             val detail = listOfNotNull(stringResource(item.typeLabel()), item.location.takeIf { it.isNotBlank() })
             Text(

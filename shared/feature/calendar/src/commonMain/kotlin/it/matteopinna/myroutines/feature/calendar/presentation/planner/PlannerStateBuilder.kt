@@ -24,6 +24,8 @@ import it.matteopinna.myroutines.feature.calendar.domain.planner.RoutineVariantA
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ScoreWeights
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.UpcomingDay
+import it.matteopinna.myroutines.feature.calendar.domain.planner.arranged
+import it.matteopinna.myroutines.feature.calendar.domain.planner.inShownOrder
 import it.matteopinna.myroutines.feature.calendar.domain.planner.placeAnchors
 import it.matteopinna.myroutines.feature.calendar.domain.planner.suggestMoves
 import it.matteopinna.myroutines.feature.calendar.domain.toItems
@@ -68,6 +70,7 @@ internal fun buildPlannerState(
             // A day the user chose is never changed: the task is proposed a time on that day only (ADR 0046).
             .filter { (it.plannedDate == null || it.plannedDate == day) && it.hasStartedBy(day) && it.id !in taken }
             .map { PlannerScoring.score(it, day, data.situation, weights) }
+            .arranged(data.order)
     val anchors = fixed.placeAnchors(day)
     val trips = data.trips
     val start = data.situation.startPlaceId
@@ -104,7 +107,8 @@ internal fun buildPlannerState(
         availability = data.availability,
         situation = data.situation,
         plan = plan,
-        ranked = scored.sortedByDescending { it.score }.map { it to byTask[it.candidate.id] },
+        ranked = scored.inShownOrder().map { it to byTask[it.candidate.id] },
+        reordered = scored.any { it.rank != null },
         excluded = candidates.filter { it.id in excludedIds },
         timeline = (trips.located(fixed, taskPlaces) + proposal).sortedWith(compareBy({ !it.allDay }, { it.start })),
         saved = plan.isStoredAs(replaceable),

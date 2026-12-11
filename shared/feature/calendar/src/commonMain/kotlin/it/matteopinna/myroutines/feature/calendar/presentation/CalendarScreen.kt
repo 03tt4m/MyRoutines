@@ -127,7 +127,7 @@ fun CalendarScreen(
             BackHandler(onBack = close)
             shownEditor(Modifier)
         } else {
-            Beside(shownEditor, quick.takeIf { sideEditor }, state?.today) { paneModifier ->
+            Beside(shownEditor, quick.takeIf { sideEditor }, state?.today, onOpenTask) { paneModifier ->
                 CalendarPane(
                     title = title,
                     state = state,
@@ -157,10 +157,11 @@ private fun Beside(
     editor: (@Composable (Modifier) -> Unit)?,
     quick: QuickCards?,
     today: LocalDate?,
+    onOpenTask: (String) -> Unit,
     pane: @Composable (Modifier) -> Unit,
 ) {
     Row(Modifier.fillMaxSize()) {
-        pane(Modifier.weight(1f).fillMaxHeight())
+        ProvideTaskChecks(onOpenTask) { pane(Modifier.weight(1f).fillMaxHeight()) }
         if (editor != null) {
             Box(Modifier.width(SIDE_EDITOR_WIDTH).fillMaxHeight()) { editor(Modifier) }
         } else if (quick?.isOpen == true) {

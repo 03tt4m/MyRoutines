@@ -1,15 +1,16 @@
 package it.matteopinna.myroutines.feature.calendar.presentation.planner
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -18,10 +19,9 @@ import it.matteopinna.myroutines.designsystem.component.SectionHeader
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
-import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
-import it.matteopinna.myroutines.feature.calendar.domain.planner.Scored
 import it.matteopinna.myroutines.feature.calendar.domain.planner.WaitingTask
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.planner_auto_order
 import it.matteopinna.myroutines.feature.calendar.resources.planner_blocked_by
 import it.matteopinna.myroutines.feature.calendar.resources.planner_early
 import it.matteopinna.myroutines.feature.calendar.resources.planner_early_row
@@ -45,13 +45,13 @@ internal fun PriorityList(
     actions: PlannerActions,
     modifier: Modifier,
 ) {
+    val drag = remember { PriorityDrag() }
     LazyColumn(
         modifier,
         contentPadding = PaddingValues(bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.item),
     ) {
         if (toReschedule.isNotEmpty()) {
-            item(key = "late-header") { SectionHeader(stringResource(Res.string.planner_to_reschedule)) }
+            item(key = "late-header") { SectionHeader(stringResource(Res.string.planner_to_reschedule), headerSpace()) }
             items(toReschedule, key = { "late-${it.id}" }) { task ->
                 SideRow("${task.title} · ${task.day}", { actions.openTask(task.id) }) {
                     TextButton(onClick = { actions.chooseTime(task.id) }) {
@@ -69,11 +69,13 @@ internal fun PriorityList(
                 )
             }
         }
-        rankedSection(state, viewModel, actions)
+        rankedSection(state, drag, viewModel, actions)
         earlySection(state, viewModel, actions)
         waitingSection(waiting, actions)
         if (state.excluded.isNotEmpty()) {
-            item(key = "excluded-header") { SectionHeader(stringResource(Res.string.planner_excluded_title)) }
+            item(
+                key = "excluded-header",
+            ) { SectionHeader(stringResource(Res.string.planner_excluded_title), headerSpace()) }
             items(state.excluded, key = { "excluded-${it.id}" }) { candidate ->
                 SideRow(candidate.title, { actions.openTask(candidate.id) }) {
                     TextButton(onClick = { viewModel.toggleExcluded(candidate.id) }) {
@@ -86,47 +88,52 @@ internal fun PriorityList(
 }
 
 /** The tasks of the plan first, with the time they take; then those still to place. */
-private fun LazyListScope.rankedSection(state: PlannerUiState, viewModel: PlannerViewModel, actions: PlannerActions) {
+private fun LazyListScope.rankedSection(
+    state: PlannerUiState,
+    drag: PriorityDrag,
+    viewModel: PlannerViewModel,
+    actions: PlannerActions,
+) {
     val (inPlan, left) = state.ranked.partition { it.second != null }
+    val shown = RankedList(inPlan + left, drag, state, viewModel, actions)
     if (inPlan.isNotEmpty()) {
         item(key = "plan-header") {
             val today = state.day == state.today
             val title = if (today) Res.string.planner_priorities_today else Res.string.planner_priorities_day
             val minutes = inPlan.sumOf { (_, block) -> block?.let { it.endMinute - it.startMinute } ?: 0 }
-            SectionHeader("${stringResource(title)} · ${durationText(minutes)}")
+            GroupHeader("${stringResource(title)} · ${durationText(minutes)}", state.reordered, viewModel)
         }
-        rankedItems(inPlan, state, viewModel, actions)
+        rankedItems(inPlan, shown)
     }
     if (left.isNotEmpty()) {
-        item(key = "left-header") { SectionHeader(stringResource(Res.string.week_tab_unplanned)) }
-        rankedItems(left, state, viewModel, actions)
+        item(key = "left-header") {
+            val automatic = state.reordered && inPlan.isEmpty()
+            GroupHeader(stringResource(Res.string.week_tab_unplanned), automatic, viewModel)
+        }
+        rankedItems(left, shown)
     }
 }
 
-private fun LazyListScope.rankedItems(
-    ranked: List<Pair<Scored, ProposedBlock?>>,
-    state: PlannerUiState,
-    viewModel: PlannerViewModel,
-    actions: PlannerActions,
-) {
-    items(ranked, key = { it.first.candidate.id }) { (scored, block) ->
-        val id = scored.candidate.id
-        RankedRow(
-            scored = scored,
-            block = block,
-            late = state.late.any { it.id == id },
-            // A goal block has no task behind it: nothing to open or to fix at a time.
-            onOpen = { if (!scored.candidate.forGoal) actions.openTask(id) },
-            onConfirm = { if (block != null) viewModel.schedule.placeAt(id, block.startMinute) },
-            onChooseTime = { actions.chooseTime(id) },
-            onExclude = { viewModel.toggleExcluded(id) },
-        )
+/** The name of a group; once the priorities were moved by hand, the way back to the order by score. */
+@Composable
+private fun GroupHeader(text: String, automatic: Boolean, viewModel: PlannerViewModel) {
+    Row(headerSpace(), verticalAlignment = Alignment.CenterVertically) {
+        SectionHeader(text, Modifier.weight(1f))
+        if (automatic) {
+            TextButton(onClick = { viewModel.schedule.arrange(emptyList()) }) {
+                Text(stringResource(Res.string.planner_auto_order))
+            }
+        }
     }
 }
+
+/** The space a header keeps from what is above and below it: the list itself leaves none. */
+@Composable
+private fun headerSpace(): Modifier = Modifier.fillMaxWidth().padding(vertical = AppTheme.spacing.item)
 
 private fun LazyListScope.earlySection(state: PlannerUiState, viewModel: PlannerViewModel, actions: PlannerActions) {
     if (state.early.isEmpty() || !state.canPlan) return
-    item(key = "early-header") { SectionHeader(stringResource(Res.string.planner_early)) }
+    item(key = "early-header") { SectionHeader(stringResource(Res.string.planner_early), headerSpace()) }
     items(state.early, key = { "early-${it.id}" }) { task ->
         SideRow(
             stringResource(Res.string.planner_early_row, task.title, task.plannedDate.toString()),
@@ -141,7 +148,7 @@ private fun LazyListScope.earlySection(state: PlannerUiState, viewModel: Planner
 
 private fun LazyListScope.waitingSection(waiting: List<WaitingTask>, actions: PlannerActions) {
     if (waiting.isEmpty()) return
-    item(key = "waiting-header") { SectionHeader(stringResource(Res.string.planner_waiting)) }
+    item(key = "waiting-header") { SectionHeader(stringResource(Res.string.planner_waiting), headerSpace()) }
     items(waiting, key = { "waiting-${it.id}" }) { task ->
         val reason = stringResource(Res.string.planner_blocked_by, task.blockers.joinToString(", "))
         SideRow("${task.title} · $reason", { actions.openTask(task.id) }) {}
@@ -150,7 +157,10 @@ private fun LazyListScope.waitingSection(waiting: List<WaitingTask>, actions: Pl
 
 @Composable
 private fun SideRow(text: String, onOpen: () -> Unit, action: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = AppTheme.spacing.item),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         TextButton(onClick = onOpen, modifier = Modifier.weight(1f)) {
             Text(text, Modifier.fillMaxWidth(), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }

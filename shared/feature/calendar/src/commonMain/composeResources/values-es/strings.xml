@@ -498,4 +498,10 @@
     <string name="leave_setting">Avísame cuando sea hora de salir</string>
     <string name="leave_setting_hint">Una notificación cuando toca salir hacia el siguiente compromiso en otro lugar. En este dispositivo.</string>
     <string name="week_rest">Descanso %1$s</string>
+    <string name="task_check">Completada</string>
+    <string name="task_checked">Tarea completada</string>
+    <string name="planner_drag">Arrastra para reordenar</string>
+    <string name="planner_move_up">Subir</string>
+    <string name="planner_move_down">Bajar</string>
+    <string name="planner_auto_order">Orden automático</string>
 </resources>

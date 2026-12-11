@@ -57,6 +57,8 @@ data class PlannerUiState(
     val late: List<LateTask> = emptyList(),
     /** Better times for tasks the user already placed. */
     val moves: List<MoveSuggestion> = emptyList(),
+    /** The user arranged the priorities of this day by hand. */
+    val reordered: Boolean = false,
     /** Goes up each time the user asks to work the plan out again. */
     val revision: Int = 0,
     /** What the user fixed that leaves no time to get around. */

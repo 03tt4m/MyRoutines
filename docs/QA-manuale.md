@@ -1211,3 +1211,11 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Planner sul telefono: titolo con aggiorna e ingranaggio, Piano/Priorità ed Elenco/Griglia su una riga, Priorità in schede nei due gruppi.
 - [ ] Telefono: in Calendario, Statistiche e Timer le opzioni in alto si leggono tutte; in Calendario c'è Filtri.
 - [ ] Windows: le chip scelte e i pulsanti con bordo si distinguono bene.
+
+## 122. Completare e riordinare dal Planner e dal Calendario (2026-12-11)
+
+- [ ] Planner, Priorità: trascinare la maniglia con il dito e con il mouse, anche da Da pianificare in alto; il piano cambia e Ordine automatico lo riporta com'era.
+- [ ] L'ordine fatto sul PC si ritrova sul telefono dopo la sincronizzazione.
+- [ ] Casella in Priorità, Piano e Calendario (griglia, tutto il giorno, Mese, Agenda): l'attività risulta fatta, Annulla la riapre.
+- [ ] Attività con sottoattività aperte o dipendenze: la casella apre l'attività invece di completarla.
+- [ ] Attività che si ripete completata dalla casella: nasce la successiva.

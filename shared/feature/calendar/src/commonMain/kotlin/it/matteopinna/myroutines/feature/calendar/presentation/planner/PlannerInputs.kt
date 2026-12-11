@@ -161,8 +161,14 @@ internal class PlannerInputs(
     }
 
     private fun Flow<PlannerDayData>.withHours(day: LocalDate): Flow<PlannerDayData> =
-        combine(this, source.observeDayHours(day), source.observeRest(day)) { data, own, rest ->
+        combine(this, source.observeDayHours(day), source.observeRest(day), source.observeOrder(day)) {
+            data,
+            own,
+            rest,
+            order,
+            ->
             data.copy(
+                order = order,
                 hoursChosen = own != null,
                 rest = rest,
                 // Nothing is proposed for the next days while resting either.

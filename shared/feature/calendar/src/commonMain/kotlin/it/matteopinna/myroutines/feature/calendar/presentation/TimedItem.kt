@@ -3,7 +3,9 @@ package it.matteopinna.myroutines.feature.calendar.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -86,7 +88,18 @@ internal fun TimedItem(
 
 @Composable
 private fun ItemText(item: CalendarItem, colors: ItemColors) {
-    Column(Modifier.padding(start = 4.dp + item.barPadding, end = 4.dp, top = 2.dp, bottom = 2.dp)) {
+    BoxWithConstraints {
+        val room = maxWidth >= CHECK_FROM
+        Row(Modifier.padding(start = 4.dp + item.barPadding, end = 4.dp, top = 2.dp, bottom = 2.dp)) {
+            if (room) TaskCheckBox(item.checkTaskId, item.done, color = colors.content, touch = 18.dp)
+            ItemLines(item, colors)
+        }
+    }
+}
+
+@Composable
+private fun ItemLines(item: CalendarItem, colors: ItemColors) {
+    Column {
         Text(
             item.displayTitle(),
             style = MaterialTheme.typography.labelMedium,
@@ -94,7 +107,7 @@ private fun ItemText(item: CalendarItem, colors: ItemColors) {
             color = colors.content,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            textDecoration = if (item.struckThrough) TextDecoration.LineThrough else null,
+            textDecoration = if (item.isStruck()) TextDecoration.LineThrough else null,
         )
         if (item.presence == Presence.ABSENT) {
             Text(
