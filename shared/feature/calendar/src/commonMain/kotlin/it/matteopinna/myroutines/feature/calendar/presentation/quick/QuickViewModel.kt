@@ -7,6 +7,7 @@ import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.core.time.minuteOfDay
 import it.matteopinna.myroutines.designsystem.component.MessageQueue
 import it.matteopinna.myroutines.designsystem.component.UserMessage
+import it.matteopinna.myroutines.feature.calendar.data.DefaultCalendarSettings
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.EventRepository
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
@@ -22,6 +23,7 @@ internal class QuickViewModel(
     private val google: GoogleEventRepository,
     private val tasks: QuickTasks,
     private val zones: ZoneProvider,
+    private val defaults: DefaultCalendarSettings,
 ) : ViewModel() {
     val zone get() = zones.current()
     private val queue = MessageQueue()
@@ -47,7 +49,7 @@ internal class QuickViewModel(
             day = target.start.date,
             minute = target.start.time.minuteOfDay(),
             minutes = target.minutes,
-            calendarId = writableCalendars.first().firstOrNull { it.primary }?.id,
+            calendarId = defaults.observe().first().calendarId(writableCalendars.first()),
         )
 
     private suspend fun loadEvent(id: String): QuickDraft? =
@@ -68,8 +70,15 @@ internal class QuickViewModel(
 
     private suspend fun loadTask(id: String): QuickDraft? {
         val shape = tasks.load(id) ?: return null
-        val day = shape.day ?: return null
-        return QuickDraft(QuickType.TASK, shape.title, day, shape.minute, shape.minutes, shape.kind)
+        return QuickDraft(
+            type = QuickType.TASK,
+            title = shape.title,
+            day = shape.day,
+            minute = shape.minute,
+            minutes = shape.minutes,
+            kind = shape.kind,
+            place = shape.place,
+        )
     }
 
     /** Writes the card; [onCreated] receives the id of a new task. */
@@ -123,5 +132,6 @@ internal class QuickViewModel(
         )
     }
 
-    private fun QuickDraft.toShape(): TaskShape = TaskShape(title.trim(), day, minute, kind, minutes)
+    private fun QuickDraft.toShape(): TaskShape =
+        TaskShape(title.trim(), day, minute.takeIf { day != null }, kind, minutes, place)
 }

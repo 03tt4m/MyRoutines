@@ -31,11 +31,12 @@ internal fun CalendarEvent.toDraft(calendarId: String?): QuickDraft =
         calendarId = calendarId,
         color = color,
         labelId = labelId,
+        place = location,
     )
 
-/** This event with the day, time, length and colour of [draft]; everything else stays. */
+/** This event with the title, day, time, length, colour and place of [draft]; everything else stays. */
 internal fun CalendarEvent.changedTo(draft: QuickDraft): CalendarEvent {
-    val days = startDate.daysUntil(draft.day)
+    val days = draft.day?.let { startDate.daysUntil(it) } ?: 0
     val start = startTime?.minuteOfDay()
     val minute = draft.minute
     val minutes = if (start == null || minute == null) 0 else minute - start
@@ -49,23 +50,31 @@ internal fun CalendarEvent.changedTo(draft: QuickDraft): CalendarEvent {
         } else {
             moved.resizedBy(draft.minutes - length, atLeast = 1)
         }
-    return sized.copy(color = draft.color, labelId = draft.labelId)
+    return sized.copy(
+        title = draft.title.trim().ifEmpty { title },
+        color = draft.color,
+        labelId = draft.labelId,
+        location = draft.place,
+    )
 }
 
 /** The event a new card describes. */
 internal fun QuickDraft.toEvent(zone: TimeZone): CalendarEvent {
     val start = minute ?: 0
     val end = start + minutes
+    // Only a task may have no day, and a task is never turned into an event with one missing.
+    val first = requireNotNull(day) { "an event needs a day" }
     return CalendarEvent(
         id = "",
         title = title.trim(),
-        startDate = day,
+        startDate = first,
         startTime = LocalTime.fromSecondOfDay(start * SECONDS),
-        endDate = day.plus(end / DAY_MINUTES, DateTimeUnit.DAY),
+        endDate = first.plus(end / DAY_MINUTES, DateTimeUnit.DAY),
         endTime = LocalTime.fromSecondOfDay(end % DAY_MINUTES * SECONDS),
         kind = if (type == QuickType.BLOCK) EventKind.BLOCK else EventKind.EVENT,
         timeZone = zone,
         color = color,
         labelId = labelId,
+        location = place,
     )
 }

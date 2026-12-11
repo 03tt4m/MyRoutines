@@ -66,5 +66,18 @@ class SqlQuickTasksTest : SqlCalendarRepositoriesFixture() {
             val short = database.taskQueries.selectById("a").executeAsOne()
             assertEquals("QUICK", short.size)
             assertEquals(null, short.estimate_minutes)
+
+            database.placeQueries.insert("casa", "Casa", "Via Roma, 1", 0, 0)
+            quick.save("a", checkNotNull(quick.load("a")).copy(title = "Spesa grande", place = "Casa"))
+
+            val placed = database.taskQueries.selectById("a").executeAsOne()
+            assertEquals("Spesa grande", placed.title)
+            assertEquals("casa", placed.place_id)
+
+            quick.save("a", checkNotNull(quick.load("a")).copy(place = "", day = null, minute = null))
+
+            val unplanned = database.taskQueries.selectById("a").executeAsOne()
+            assertEquals(null, unplanned.place_id)
+            assertEquals(null, unplanned.planned_date)
         }
 }

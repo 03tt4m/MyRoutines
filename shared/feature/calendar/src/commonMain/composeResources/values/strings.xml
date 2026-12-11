@@ -475,4 +475,10 @@
     <string name="quick_new">Nuovo elemento</string>
     <string name="quick_hours">h</string>
     <string name="quick_minutes">min</string>
+    <string name="quick_end">Fine</string>
+    <string name="quick_no_day">Nessun giorno</string>
+    <string name="default_calendar_title">Calendario predefinito</string>
+    <string name="default_calendar_hint">I nuovi eventi vanno qui. Nella pagina completa puoi sceglierne un altro.</string>
+    <string name="default_calendar_keywords">calendario predefinito nuovi eventi google</string>
+    <string name="default_calendar_primary">Quello principale dell\'account</string>
 </resources>

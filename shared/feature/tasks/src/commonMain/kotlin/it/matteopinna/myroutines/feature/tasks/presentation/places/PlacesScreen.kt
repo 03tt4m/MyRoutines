@@ -125,20 +125,23 @@ fun PlacesScreen(
     }
 
     deleting?.let { place ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text(stringResource(Res.string.places_delete_title, place.title)) },
-            text = { Text(stringResource(Res.string.places_delete_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deletePlace(place.id)
-                    if (editingId == place.id) clearForm()
-                    deleting = null
-                }) { Text(stringResource(Res.string.places_delete)) }
-            },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(Res.string.cancel)) } },
-        )
+        ConfirmPlaceDelete(place, onDismiss = { deleting = null }) {
+            viewModel.deletePlace(place.id)
+            if (editingId == place.id) clearForm()
+            deleting = null
+        }
     }
+}
+
+@Composable
+private fun ConfirmPlaceDelete(place: Place, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.places_delete_title, place.title)) },
+        text = { Text(stringResource(Res.string.places_delete_text)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(Res.string.places_delete)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
 }
 
 @Composable

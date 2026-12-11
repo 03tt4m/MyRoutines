@@ -49,11 +49,10 @@ internal fun QuickPanel(card: QuickCardState, modifier: Modifier, fields: @Compo
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.weight(1f),
                 )
-                Button(onClick = card.onSave, enabled = card.draft.canSave(card.creating)) {
+                Button(onClick = card.onSave, enabled = card.draft.canSave()) {
                     Text(stringResource(Res.string.save))
                 }
             }
-            if (!card.creating) Text(card.draft.title, style = MaterialTheme.typography.titleMedium)
             fields()
             OutlinedButton(
                 onClick = card.onMore,

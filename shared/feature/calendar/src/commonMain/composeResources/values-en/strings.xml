@@ -475,4 +475,10 @@
     <string name="quick_new">New item</string>
     <string name="quick_hours">h</string>
     <string name="quick_minutes">min</string>
+    <string name="quick_end">End</string>
+    <string name="quick_no_day">No day</string>
+    <string name="default_calendar_title">Default calendar</string>
+    <string name="default_calendar_hint">New events go here. You can choose another one on the full page.</string>
+    <string name="default_calendar_keywords">default calendar new events google</string>
+    <string name="default_calendar_primary">The account\'s main one</string>
 </resources>

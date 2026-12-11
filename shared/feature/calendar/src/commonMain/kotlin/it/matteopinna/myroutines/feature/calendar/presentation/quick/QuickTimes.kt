@@ -2,10 +2,13 @@ package it.matteopinna.myroutines.feature.calendar.presentation.quick
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,52 +25,52 @@ import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.component.TimePickDialog
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.presentation.longLabel
+import it.matteopinna.myroutines.feature.calendar.presentation.planner.durationText
 import it.matteopinna.myroutines.feature.calendar.presentation.timeText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
+import it.matteopinna.myroutines.feature.calendar.resources.cancel
 import it.matteopinna.myroutines.feature.calendar.resources.quick_day
 import it.matteopinna.myroutines.feature.calendar.resources.quick_duration
 import it.matteopinna.myroutines.feature.calendar.resources.quick_hours
 import it.matteopinna.myroutines.feature.calendar.resources.quick_minutes
+import it.matteopinna.myroutines.feature.calendar.resources.quick_no_day
 import it.matteopinna.myroutines.feature.calendar.resources.quick_no_time
-import it.matteopinna.myroutines.feature.calendar.resources.quick_start
+import it.matteopinna.myroutines.feature.calendar.resources.save
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 
-internal const val STEP_MINUTES = 15
 private const val HOUR = 60
-private const val LAST_START = 24 * HOUR - STEP_MINUTES
 private const val USUAL_HOUR = 9
 private val LABEL_WIDTH = 72.dp
 private const val MAX_HOURS = 999
 private val PART_WIDTH = 88.dp
 
 @Composable
-internal fun DayLine(day: LocalDate, today: LocalDate, onDay: (LocalDate) -> Unit) {
+internal fun DayLine(day: LocalDate?, today: LocalDate, onDay: (LocalDate) -> Unit) {
     var picking by remember { mutableStateOf(false) }
     Line(stringResource(Res.string.quick_day)) {
-        OutlinedButton(onClick = { picking = true }) { Text(day.longLabel(today)) }
+        OutlinedButton(onClick = { picking = true }) {
+            Text(day?.longLabel(today) ?: stringResource(Res.string.quick_no_day))
+        }
     }
     if (picking) {
-        DatePickDialog(day, onDismiss = { picking = false }) {
+        DatePickDialog(day ?: today, onDismiss = { picking = false }) {
             picking = false
             onDay(it)
         }
     }
 }
 
-/** The start: a quarter earlier or later with one tap, or any time from the clock. */
+/** A time of the day, chosen from the clock. */
 @Composable
-internal fun StartLine(minute: Int?, onMinute: (Int) -> Unit) {
+internal fun TimeLine(label: String, minute: Int?, onMinute: (Int) -> Unit) {
     var picking by remember { mutableStateOf(false) }
-    val label = stringResource(Res.string.quick_start)
     val time = minute?.let { LocalTime(it / HOUR, it % HOUR) }
     Line(label) {
-        Step("−$STEP_MINUTES", minute != null) { onMinute(((minute ?: 0) - STEP_MINUTES).coerceAtLeast(0)) }
         OutlinedButton(onClick = { picking = true }) {
             Text(time?.let { timeText(it) } ?: stringResource(Res.string.quick_no_time))
         }
-        Step("+$STEP_MINUTES", minute != null) { onMinute(((minute ?: 0) + STEP_MINUTES).coerceAtMost(LAST_START)) }
     }
     if (picking) {
         TimePickDialog(label, time ?: LocalTime(USUAL_HOUR, 0), onDismiss = { picking = false }) {
@@ -77,20 +80,61 @@ internal fun StartLine(minute: Int?, onMinute: (Int) -> Unit) {
     }
 }
 
-/** How long, as hours and minutes, with a quarter more or less in one tap under them. */
+/** How long a task takes: shown like the start, written as hours and minutes. */
 @Composable
 internal fun DurationLine(minutes: Int, onMinutes: (Int) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    val label = stringResource(Res.string.quick_duration)
+    Line(label) {
+        OutlinedButton(onClick = { picking = true }) { Text(durationText(minutes)) }
+    }
+    if (picking) {
+        DurationDialog(label, minutes, onDismiss = { picking = false }) {
+            picking = false
+            onMinutes(it)
+        }
+    }
+}
+
+/** The length of an event, worked out from its start and end. */
+@Composable
+internal fun DurationBox(minutes: Int) {
+    Line(stringResource(Res.string.quick_duration)) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.small) {
+            Text(
+                durationText(minutes),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(horizontal = AppTheme.spacing.item, vertical = AppTheme.spacing.tight),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DurationDialog(title: String, initial: Int, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
+    var minutes by remember { mutableStateOf(initial) }
     val hours = minutes / HOUR
     val rest = minutes % HOUR
-    Line(stringResource(Res.string.quick_duration)) {
-        DurationPart(hours, MAX_HOURS, stringResource(Res.string.quick_hours)) { onMinutes(it * HOUR + rest) }
-        Text(":")
-        DurationPart(rest, HOUR - 1, stringResource(Res.string.quick_minutes)) { onMinutes(hours * HOUR + it) }
-    }
-    Line("") {
-        Step("−$STEP_MINUTES", minutes > STEP_MINUTES) { onMinutes(minutes - STEP_MINUTES) }
-        Step("+$STEP_MINUTES", true) { onMinutes(minutes + STEP_MINUTES) }
-    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.tight),
+            ) {
+                DurationPart(hours, MAX_HOURS, stringResource(Res.string.quick_hours)) { minutes = it * HOUR + rest }
+                Text(":")
+                DurationPart(rest, HOUR - 1, stringResource(Res.string.quick_minutes)) { minutes = hours * HOUR + it }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(minutes) }, enabled = minutes > 0) {
+                Text(stringResource(Res.string.save))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
 }
 
 @Composable
@@ -107,11 +151,6 @@ private fun DurationPart(value: Int, max: Int, unit: String, onValue: (Int) -> U
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = Modifier.width(PART_WIDTH),
     )
-}
-
-@Composable
-private fun Step(text: String, enabled: Boolean, onClick: () -> Unit) {
-    TextButton(onClick = onClick, enabled = enabled) { Text(text) }
 }
 
 @Composable

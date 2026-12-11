@@ -32,6 +32,11 @@ internal class SqlQuickTasks(
                     minute = row.planned_minute?.toInt(),
                     kind = TaskKindChoice.entries.firstOrNull { it.name == row.size } ?: TaskKindChoice.NORMAL,
                     minutes = row.estimate_minutes?.toInt() ?: USUAL_MINUTES,
+                    place =
+                        row.place_id
+                            ?.let { database.placeQueries.selectById(it).executeAsOneOrNull() }
+                            ?.title
+                            .orEmpty(),
                 )
             }
         }
@@ -51,16 +56,44 @@ internal class SqlQuickTasks(
                 size = shape.kind.name,
             )
         return when (val created = writer.create(task)) {
-            is Outcome.Success -> Outcome.Success(id)
+            is Outcome.Success -> if (shape.place.isBlank()) Outcome.Success(id) else putPlace(id, shape.place)
             is Outcome.Failure -> created
         }
     }
 
+    private suspend fun putPlace(id: String, place: String): Outcome<String> =
+        database.write(dispatchers) {
+            tasks.setPlace(id, placeId(place))
+            id
+        }
+
+    private fun placeId(name: String): String? =
+        database.placeQueries
+            .selectAll()
+            .executeAsList()
+            .firstOrNull { it.title == name }
+            ?.id
+
     override suspend fun save(id: String, shape: TaskShape): Outcome<Unit> =
         database.write(dispatchers) {
-            val day = shape.day
-            if (day == null) tasks.setPlannedDate(id, null) else tasks.planAt(id, day.toString(), shape.minute)
+            val row = database.taskQueries.selectById(id).executeAsOne()
+            if (shape.title.isNotBlank() && shape.title != row.title) tasks.rename(id, shape.title)
+            val day = shape.day?.toString()
+            if (day != row.planned_date || shape.minute != row.planned_minute?.toInt()) {
+                if (day == null) tasks.setPlannedDate(id, null) else tasks.planAt(id, day, shape.minute)
+            }
             tasks.setShape(id, shape.kind.name, shape.timedMinutes)
+            val before =
+                row.place_id
+                    ?.let {
+                        database.placeQueries
+                            .selectById(
+                                it,
+                            ).executeAsOneOrNull()
+                    }?.title
+                    .orEmpty()
+            // Places may share a name: the link is touched only when the name on the card changed.
+            if (shape.place != before) tasks.setPlace(id, placeId(shape.place))
         }
 
     private val TaskShape.timedMinutes: Int? get() = minutes.takeIf { kind == TaskKindChoice.TIMED }

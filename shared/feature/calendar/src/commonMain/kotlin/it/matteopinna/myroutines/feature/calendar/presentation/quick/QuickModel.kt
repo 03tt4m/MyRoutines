@@ -38,7 +38,8 @@ internal enum class QuickType {
 internal data class QuickDraft(
     val type: QuickType,
     val title: String,
-    val day: LocalDate,
+    /** Null only for a task not planned for any day. */
+    val day: LocalDate?,
     /** Null for all day. */
     val minute: Int?,
     val minutes: Int,
@@ -47,6 +48,8 @@ internal data class QuickDraft(
     val calendarId: String? = null,
     val color: Int = 0,
     val labelId: String? = null,
+    /** The name of the place; blank for none. */
+    val place: String = "",
 )
 
 /**

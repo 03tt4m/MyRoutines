@@ -6,7 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.matteopinna.myroutines.feature.calendar.data.DefaultCalendarSettings
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarEvent
+import it.matteopinna.myroutines.feature.calendar.domain.DefaultCalendar
 import it.matteopinna.myroutines.feature.calendar.domain.GoogleEventRepository
 import org.koin.compose.koinInject
 
@@ -42,12 +44,14 @@ internal fun AdoptCarriedDraft(ready: Boolean, update: ((CalendarEvent) -> Calen
     }
 }
 
-/** The account's main calendar when the app may write to it: where new events go by default. */
+/** Where new events go: the calendar chosen in the settings, if the app may write to it. */
 @Composable
-internal fun primaryGoogleCalendar(): String? {
+internal fun defaultGoogleCalendar(): String? {
     val google = koinInject<GoogleEventRepository>()
+    val settings = koinInject<DefaultCalendarSettings>()
     val calendars by remember(google) { google.observeWritableCalendars() }.collectAsStateWithLifecycle(emptyList())
-    return calendars.firstOrNull { it.primary }?.id
+    val chosen by remember(settings) { settings.observe() }.collectAsStateWithLifecycle(DefaultCalendar.Primary)
+    return chosen.calendarId(calendars)
 }
 
 internal fun newEventTarget(calendarId: String?, start: String): String =

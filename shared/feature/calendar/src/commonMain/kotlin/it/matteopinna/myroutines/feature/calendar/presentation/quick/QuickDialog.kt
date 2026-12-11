@@ -22,7 +22,6 @@ import org.jetbrains.compose.resources.stringResource
 internal fun QuickDialog(card: QuickCardState, fields: @Composable () -> Unit) {
     AlertDialog(
         onDismissRequest = card.onClose,
-        title = if (card.creating) null else ({ Text(card.draft.title) }),
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -30,7 +29,7 @@ internal fun QuickDialog(card: QuickCardState, fields: @Composable () -> Unit) {
             ) { fields() }
         },
         confirmButton = {
-            Button(onClick = card.onSave, enabled = card.draft.canSave(card.creating)) {
+            Button(onClick = card.onSave, enabled = card.draft.canSave()) {
                 Text(stringResource(Res.string.save))
             }
         },

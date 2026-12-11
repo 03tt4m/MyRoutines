@@ -81,11 +81,7 @@ internal fun TaskEditorHeader(
             extraItems =
                 buildList {
                     add(stringResource(Res.string.history_show) to { showingHistory = true })
-                    add(
-                        stringResource(Res.string.duplicate_title) to {
-                            duplicating = true
-                        },
-                    )
+                    add(stringResource(Res.string.duplicate_title) to { duplicating = true })
                     if (task.parentId != null) {
                         add(stringResource(Res.string.task_make_independent) to { viewModel.makeIndependent() })
                     }

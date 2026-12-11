@@ -62,17 +62,26 @@ internal class QuickCards(
 
     val isOpen: Boolean get() = card != null
 
+    /** The task on the card, when it holds one that exists. */
+    val taskId: String? get() = (card?.target as? QuickTarget.Task)?.id
+
     /** Where something new would sit, drawn on the grid. */
     val preview: GridPreview?
         get() = draft?.takeIf { card?.target is QuickTarget.New }?.let { it.toEvent(viewModel.zone).toPreview() }
 
     /** Shows the card for [item]; [openFull] is for what the card cannot edit. */
     fun open(item: CalendarItem, openFull: () -> Unit) {
-        val target = item.quickTarget()
+        val target = item.quickTarget() ?: return open(null, openFull)
+        if (target == card?.target) return
+        open(target, openFull)
+        seen = item.start to item.end
+    }
+
+    /** Shows the card for [target]; with none, or with something it cannot edit, the full page opens. */
+    fun open(target: QuickTarget?, openFull: () -> Unit) {
         if (target != null && target == card?.target) return
         close()
         if (target == null) return openFull()
-        seen = item.start to item.end
         card = QuickCard(target, openFull)
     }
 
@@ -130,7 +139,7 @@ internal class QuickCards(
 
     @Composable
     private fun Fields(state: QuickCardState, today: LocalDate) {
-        QuickFields(state.draft, state.creating, today, viewModel) { draft = it }
+        QuickFields(state.draft, state.creating, today) { draft = it }
     }
 
     private fun state(): QuickCardState? {
@@ -155,7 +164,7 @@ internal class QuickCards(
     private fun moreOfNew(draft: QuickDraft) {
         if (draft.type == QuickType.TASK) {
             val at = draft.minute ?: 0
-            val start = LocalDateTime(draft.day, LocalTime(at / HOUR, at % HOUR))
+            val start = LocalDateTime(draft.day ?: return, LocalTime(at / HOUR, at % HOUR))
             viewModel.save(QuickTarget.New(start, draft.minutes), draft, onOpenTask())
         } else {
             val calendar = draft.calendarId.takeIf { draft.type == QuickType.EVENT }

@@ -52,6 +52,16 @@ class TaskSync(
         record(id)
     }
 
+    fun rename(id: String, title: String) {
+        database.taskQueries.rename(title = title, updatedAt = clock.now().toEpochMilliseconds(), id = id)
+        record(id)
+    }
+
+    fun setPlace(id: String, placeId: String?) {
+        database.taskQueries.setPlace(placeId = placeId, updatedAt = clock.now().toEpochMilliseconds(), id = id)
+        record(id)
+    }
+
     fun planAt(id: String, day: String, minute: Int?) {
         database.taskQueries.planAt(
             plannedDate = day,
