@@ -5,6 +5,7 @@ import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.core.task.ExternalTaskWriter
 import it.matteopinna.myroutines.core.task.TaskForecast
 import it.matteopinna.myroutines.core.task.TaskSeries
+import it.matteopinna.myroutines.core.task.TaskSeriesCalendar
 import it.matteopinna.myroutines.database.PlaceAliases
 import it.matteopinna.myroutines.database.PlaceRepository
 import it.matteopinna.myroutines.database.TravelBook
@@ -28,6 +29,7 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlNoteRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlOverdueRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlTaskSeriesCalendar
 import it.matteopinna.myroutines.feature.tasks.data.SqlTemplateRepository
 import it.matteopinna.myroutines.feature.tasks.data.TaskAutomationHandler
 import it.matteopinna.myroutines.feature.tasks.data.TaskFieldValuesProvider
@@ -77,6 +79,7 @@ val tasksModule =
         single<NoteRepository> { SqlNoteRepository(get(), get(), get(), get(), get()) }
         single<InboxRepository> { SqlInboxRepository(get(), get(), get(), get(), get()) }
         single { TaskRecurrences(get(), get(), get(), get(), get(), get()) }
+        single<TaskSeriesCalendar> { SqlTaskSeriesCalendar(get()) }
         single<TaskForecast> { SeriesForecast(get(), get(), get(), get(), get(), SeriesStore(get(), get(), get())) }
         single<ReminderCopier> { RepositoryReminderCopier(get()) }
         single { TaskAutomationHandler(get(), get(), get()) } bind AutomationActionHandler::class

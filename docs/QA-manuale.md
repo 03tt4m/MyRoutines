@@ -1187,3 +1187,15 @@ Serve la chiave di Google Maps nella build. Prima, un backup (database 63).
 - [ ] Planner di un giorno con quell'evento: il tragitto verso il luogo viene proposto.
 - [ ] Su Google Calendar il testo del luogo è rimasto com'era.
 - [ ] Con PC e telefono collegati: i luoghi arrivano su entrambi, senza doppioni.
+
+## 120. Attività ripetute in Google Calendar (2026-12-11)
+
+Aggiornare tutti i dispositivi prima di provare; copia su Google accesa.
+
+- [ ] Attività ogni giorno con ora e 30 minuti: dopo il passaggio, in Google Calendar c'è anche nei mesi futuri, una sola volta per giorno.
+- [ ] Cambiare l'ora di una volta futura con Solo questa: cambia solo quella.
+- [ ] Cambiare il titolo con Questa e le successive da una volta futura: prima il vecchio, da lì il nuovo.
+- [ ] Cambiare con Tutte: i giorni da oggi hanno il nuovo, il passato resta.
+- [ ] Eliminare una volta (Solo questa), poi le successive: spariscono anche in Google.
+- [ ] Attività breve (fino a 15 minuti) con «Attività con orario» acceso: stessa cosa nel suo calendario, senza doppioni in Google Tasks.
+- [ ] Dopo l'aggiornamento nessun doppione per le attività ripetute già copiate, e nessuna perde giorno e ora.

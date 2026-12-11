@@ -1,0 +1,1 @@
+- In Google Calendar le attività ripetute con giorno e ora sono un evento ricorrente: si vedono anche nelle volte future e seguono Solo questa, Questa e le successive e Tutte. Aggiorna tutti i dispositivi insieme.

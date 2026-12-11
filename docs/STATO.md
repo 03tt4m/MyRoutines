@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-11 14:55 (Europe/Rome), Claude: PR 339 unita; luoghi dagli eventi Google in una nuova PR (branch `claude/project-thread-bcdkay`), in attesa di ok.
+Aggiornato: 2026-12-11 15:12 (Europe/Rome), Claude: PR 340 unita; attività ripetute come evento ricorrente in Google Calendar in una nuova PR (branch `claude/project-thread-a4qhj9`), in attesa di ok.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -13,7 +13,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## Situazione
 
-- **`main`:** PR fino alla #339 (volte future modificabili una per una).
+- **`main`:** PR fino alla #340 (luoghi dagli eventi di Google Calendar).
 - **Database:** versione 62 (`61.sqm`, etichette di Google Calendar).
 - **Ultima pre-release:** `0.12.0-alpha.5` (`v0.12.0-alpha.5`, 2026-12-11). Vedi [release.md](release.md).
 - **Fase:** prove manuali di Matteo sulla 0.12.0-alpha.5.
@@ -27,6 +27,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 ## In attesa di Matteo
 
+- PR delle serie in Google Calendar (ADR 0052): ok al merge, poi QA §120.
 - Prima di aggiornare alla 0.12.0-alpha.5, un backup (database 62). Provare anche QA §108-§111.
 - PR dei luoghi da Google Calendar (branch `claude/project-thread-bcdkay`, database 63, ADR 0051): ok al merge, poi un backup e QA §119. Provare anche QA §118.
 - Provare la 0.12.0-alpha.5: QA §112-§117.

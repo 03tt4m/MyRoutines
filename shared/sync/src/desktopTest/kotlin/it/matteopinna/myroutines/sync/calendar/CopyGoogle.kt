@@ -32,6 +32,9 @@ internal class CopyGoogle {
     val events = mutableMapOf<Pair<String, String>, JsonObject>()
     var calls = 0
 
+    /** "METHOD id" of each call, in order. */
+    val log = mutableListOf<String>()
+
     val client =
         HttpClient(
             MockEngine { request ->
@@ -39,6 +42,11 @@ internal class CopyGoogle {
                 val parts = request.url.encodedPath.split('/')
                 val calendar = parts[parts.indexOf("calendars") + 1]
                 val body = request.body.toByteArray().decodeToString()
+                val sent = if (body.isEmpty()) null else Json.parseToJsonElement(body).jsonObject
+                val id = if (request.method == HttpMethod.Post) sent!!["id"]!!.jsonPrimitive.content else parts.last()
+                log += "${request.method.value} $id"
+                // An occurrence of a recurring event is named after it.
+                val instance = '_' in id && (calendar to id.substringBefore('_')) in events
                 val status =
                     when (request.method) {
                         HttpMethod.Post -> {
@@ -58,7 +66,17 @@ internal class CopyGoogle {
                         }
 
                         HttpMethod.Delete -> {
-                            if (events.remove(calendar to parts.last()) == null) 404 else 204
+                            if (events.remove(calendar to parts.last()) == null && !instance) 404 else 204
+                        }
+
+                        HttpMethod.Patch -> {
+                            val before = events[calendar to id]
+                            if (before == null && !instance) {
+                                404
+                            } else {
+                                events[calendar to id] = JsonObject(before.orEmpty() + sent!!)
+                                200
+                            }
                         }
 
                         else -> {

@@ -16,7 +16,14 @@ internal class CopyLinks(
 
     /** A copy in a calendar this device cannot reach is forgotten: the user can remove it from Google. */
     suspend fun remove(eventId: String, calendar: String, writable: Set<String>) {
-        if (calendar in writable) api.delete(calendar, googleIdForCopy(eventId), notifyGuests = false)
+        // An occurrence of a recurring event has no event of its own to delete.
+        val own =
+            queries
+                .selectCopy(eventId)
+                .executeAsOneOrNull()
+                ?.content_hash
+                ?.startsWith(SERIES_MARK) != true
+        if (own && calendar in writable) api.delete(calendar, googleIdForCopy(eventId), notifyGuests = false)
         database.transaction {
             queries.markCopyDeleted(clock.now().toEpochMilliseconds(), eventId)
             recordCopy(eventId)
@@ -33,5 +40,9 @@ internal class CopyLinks(
     private fun recordCopy(id: String) = outbox.recordGoogleCopy(queries.selectCopy(id).executeAsOne())
 
     private fun googleIdForCopy(id: String): String =
-        EventCopies.googleId(id.removePrefix(ROUTINE_COPY_PREFIX).removePrefix(TASK_COPY_PREFIX))
+        if (id.startsWith(SERIES_COPY_PREFIX)) {
+            SeriesEvents.googleId(id)
+        } else {
+            EventCopies.googleId(id.removePrefix(ROUTINE_COPY_PREFIX).removePrefix(TASK_COPY_PREFIX))
+        }
 }

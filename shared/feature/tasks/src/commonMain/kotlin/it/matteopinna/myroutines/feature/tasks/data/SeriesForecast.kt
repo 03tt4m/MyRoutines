@@ -48,11 +48,12 @@ internal class SeriesForecast(
         val rule = row.toRule()
         val days = days(row, rule, from, to)
         if (days.isEmpty()) return emptyList()
-        val latest = store.template(row.id, row.next_date) ?: return emptyList()
-        val template = SeriesFields.decode(latest.series_base)?.onto(latest) ?: latest
-        val planned = template.keepsPlannedDay()
-        val color = categoryColor(template.category_id)
-        return days.map { day ->
+        val occurrences = tasks.selectOccurrences(row.id).executeAsList()
+        return days.mapNotNull { day ->
+            val before = occurrences.lastOrNull { it.occurrence_date.orEmpty() < day.toString() }
+            val latest = before ?: occurrences.lastOrNull() ?: return@mapNotNull null
+            val template = SeriesFields.decode(latest.series_base)?.onto(latest) ?: latest
+            val planned = template.keepsPlannedDay()
             ForecastTask(
                 recurrenceId = row.id,
                 day = day,
@@ -62,7 +63,7 @@ internal class SeriesForecast(
                 durationMinutes = (template.estimate_minutes ?: template.estimate_min_minutes)?.toInt(),
                 quick = template.size == QUICK,
                 hardDeadline = !planned && template.hard_deadline != 0L,
-                color = color,
+                color = categoryColor(template.category_id),
             )
         }
     }

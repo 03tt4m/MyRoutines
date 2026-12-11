@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.sync.calendar
 import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
 import it.matteopinna.myroutines.core.calendar.ProjectLabels
 import it.matteopinna.myroutines.core.storage.KeyValueStore
+import it.matteopinna.myroutines.core.task.TaskSeriesCalendar
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SyncOutbox
@@ -25,12 +26,14 @@ internal class GoogleCopier(
     device: DeviceDescription,
     private val clock: Clock,
     private val zones: ZoneProvider,
+    series: TaskSeriesCalendar = TaskSeriesCalendar.NONE,
 ) {
     private val queries get() = database.googleCopyQueries
     private val presence = CopyPresence(database, outbox, settings, device)
     private val links = CopyLinks(database, api, outbox, clock)
     private val reconciler = CopyReconciler(api, links)
-    private val taskPass = TaskCopyPass(database, settings, zones, reconciler)
+    private val seriesPass = SeriesCopyPass(database, series, api, links, reconciler)
+    private val taskPass = TaskCopyPass(database, settings, zones, reconciler, seriesPass, clock)
 
     val deletions = TaskCopyDeletions(database, outbox, presence, clock)
 
@@ -64,7 +67,10 @@ internal class GoogleCopier(
         queries
             .selectLiveCopies()
             .executeAsList()
-            .any { it.id.startsWith(TASK_COPY_PREFIX) && !database.isConvertedCommitment(it.id) }
+            .any {
+                val ofTask = it.id.startsWith(TASK_COPY_PREFIX) || it.id.startsWith(SERIES_COPY_PREFIX)
+                ofTask && !database.isConvertedCommitment(it.id)
+            }
 
     private suspend fun copyTo(target: String, writable: Set<String>): CopyReport {
         val blocks = settings.observe(CopySettings.BLOCKS).first() == "1"

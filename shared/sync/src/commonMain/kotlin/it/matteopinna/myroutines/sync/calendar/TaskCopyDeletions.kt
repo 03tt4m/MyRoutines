@@ -30,6 +30,8 @@ internal class TaskCopyDeletions(
                 .selectLiveCopies()
                 .executeAsList()
                 .filter { it.id.startsWith(TASK_COPY_PREFIX) && it.calendar_id == calendarId }
+                // Its own event was removed by the app, when the series took its place.
+                .filterNot { it.content_hash.startsWith(SERIES_MARK) }
                 .forEach { copy ->
                     val taskId = copy.id.removePrefix(TASK_COPY_PREFIX)
                     val task = database.taskQueries.selectById(taskId).executeAsOneOrNull()

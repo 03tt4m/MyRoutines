@@ -90,7 +90,7 @@ val syncModule =
 
         single { GoogleCalendarApi(get(), get()) }
         single<CalendarLabelWriter> { GoogleLabelWriter(get(), get(), get()) }
-        single { GoogleCopier(get(), get(), get(), get(), get(), get(), get()) }
+        single { GoogleCopier(get(), get(), get(), get(), get(), get(), get(), get()) }
         single { GoogleEventImportSync(get(), get(), get(), get()) }
         single { ConvertedCommitments(get(), get(), get(), get()) }
         single { RestoredCommitments(get(), get(), get()) }
