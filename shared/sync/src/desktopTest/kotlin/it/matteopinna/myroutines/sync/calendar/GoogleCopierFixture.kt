@@ -2,6 +2,7 @@ package it.matteopinna.myroutines.sync.calendar
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import it.matteopinna.myroutines.core.id.IdGenerator
+import it.matteopinna.myroutines.core.task.CalendarSeries
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
 import it.matteopinna.myroutines.database.DeviceIdentityFactory
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
@@ -41,6 +42,9 @@ abstract class GoogleCopierFixture {
             override suspend fun revoke() = Unit
         }
 
+    /** The repeating tasks the copier sees, set by the tests. */
+    internal var series = emptyList<CalendarSeries>()
+
     internal val copier =
         GoogleCopier(
             database,
@@ -50,7 +54,7 @@ abstract class GoogleCopierFixture {
             DeviceDescription("Pixel", "Android 16"),
             clock,
             SystemZoneProvider,
-        )
+        ) { series }
 
     internal val eventId = "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
 

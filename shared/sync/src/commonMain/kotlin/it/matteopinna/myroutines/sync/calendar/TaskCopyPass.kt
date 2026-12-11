@@ -1,12 +1,12 @@
 package it.matteopinna.myroutines.sync.calendar
 
 import it.matteopinna.myroutines.core.calendar.GoogleColorLabels
-import it.matteopinna.myroutines.core.calendar.ProjectLabels
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.core.time.ZoneProvider
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.SelectTaskCopyCandidates
-import kotlinx.coroutines.flow.first
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 /**
  * The tasks with a day and a time: the longer ones are copied like events to [target] (empty: general copy off,
@@ -17,38 +17,30 @@ internal class TaskCopyPass(
     private val settings: KeyValueStore,
     private val zones: ZoneProvider,
     private val reconciler: CopyReconciler,
+    private val seriesPass: SeriesCopyPass,
+    private val clock: Clock,
 ) {
-    private class Choices(
-        val target: String,
-        val writable: Set<String>,
-        val rules: CopyRulePreferences,
-        val categoryCalendars: Map<String, String>,
-        val itemCalendars: Map<String, String>,
-        val events: TaskEvents,
-        val addresses: PlaceAddresses,
-        val projects: ProjectColors,
-    )
-
     suspend fun run(target: String, writable: Set<String>): CopyReport {
-        val choices =
-            Choices(
-                target,
-                writable,
-                CopyRulePreferences.decode(settings.observe(CopySettings.RULES).first()),
-                CategoryCalendars.decode(settings.observe(CopySettings.CATEGORY_CALENDARS).first()),
-                CategoryCalendars.decode(settings.observe(CopySettings.ITEM_CALENDARS).first()),
-                TaskEvents.load(settings),
-                PlaceAddresses.load(database),
-                ProjectColors.load(database, ProjectLabels(settings)),
-            )
-        var report = CopyReport()
-        database.googleCopyQueries.selectTaskCopyCandidates().executeAsList().forEach { row ->
-            report = if (row.isShort()) short(report, row, choices) else long(report, row, choices)
-        }
+        val choices = TaskCopyChoices.load(database, settings, target, writable)
+        val today = clock.now().toLocalDateTime(zones.current()).date
+        val looks = SeriesLooks(database, zones, choices, GoogleColorLabels(settings))
+        val series = seriesPass.run(looks, writable, today, zones.current())
+        var report = series.report
+        database.googleCopyQueries
+            .selectTaskCopyCandidates()
+            .executeAsList()
+            .filterNot { it.id in series.claimed || it.isPastOfSeries(today.toString()) }
+            .forEach { row ->
+                report = if (row.isShort()) short(report, row, choices) else long(report, row, choices)
+            }
         return report
     }
 
-    private suspend fun short(report: CopyReport, row: SelectTaskCopyCandidates, choices: Choices): CopyReport {
+    /** A past occurrence drawn by a recurring event stays as it is, even once its series has ended. */
+    private fun SelectTaskCopyCandidates.isPastOfSeries(today: String): Boolean =
+        deleted_at == null && copy_hash?.startsWith(SERIES_MARK) == true && planned_date.orEmpty() < today
+
+    private suspend fun short(report: CopyReport, row: SelectTaskCopyCandidates, choices: TaskCopyChoices): CopyReport {
         val events = choices.events
         // A calendar that cannot be written now: wait rather than remove.
         if (events.calendar.isNotBlank() && events.calendar !in choices.writable) return report
@@ -62,7 +54,7 @@ internal class TaskCopyPass(
         return reconcile(report, row, copy, events.calendar, choices)
     }
 
-    private suspend fun long(report: CopyReport, row: SelectTaskCopyCandidates, choices: Choices): CopyReport {
+    private suspend fun long(report: CopyReport, row: SelectTaskCopyCandidates, choices: TaskCopyChoices): CopyReport {
         if (choices.target.isBlank()) return report
         val source = row.copySource(choices)
         val categories = source?.categoryIds.orEmpty()
@@ -81,7 +73,7 @@ internal class TaskCopyPass(
         return reconcile(report, row, copy, destination, choices)
     }
 
-    private fun SelectTaskCopyCandidates.copySource(choices: Choices): CopySource? =
+    private fun SelectTaskCopyCandidates.copySource(choices: TaskCopyChoices): CopySource? =
         source(zones)
             ?.let { it.copy(location = choices.addresses.resolve(it.location)) }
             ?.takeIf(choices.rules::shouldCopy)
@@ -91,7 +83,7 @@ internal class TaskCopyPass(
         row: SelectTaskCopyCandidates,
         copy: EventCopy?,
         destination: String,
-        choices: Choices,
+        choices: TaskCopyChoices,
     ): CopyReport =
         reconciler.reconcile(
             report,
