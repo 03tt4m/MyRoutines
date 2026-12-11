@@ -173,4 +173,10 @@ interface RecurrenceRepository : TaskSeries {
 
     /** Closes this occurrence as skipped, and the series moves on. */
     suspend fun skip(taskId: String): Outcome<Unit>
+
+    /** True while the series was set up a moment ago: its first day is still being chosen. */
+    suspend fun isNewSeries(taskId: String): Boolean
+
+    /** Starts a new series again from the day the task has now; true when it did. */
+    suspend fun restartIfNew(taskId: String): Outcome<Boolean>
 }

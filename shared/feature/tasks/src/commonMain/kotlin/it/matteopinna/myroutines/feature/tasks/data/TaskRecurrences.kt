@@ -31,6 +31,7 @@ class TaskRecurrences(
     private val factory = OccurrenceFactory(database, outbox, ids, store)
     private val generator = SeriesGenerator(clock, zones, signals, store, factory, upkeep)
     private val moves = SeriesMoves(store)
+    private val restart = SeriesRestart(store)
     private val edits = SeriesEdits(database, outbox, ids, store, moves)
 
     fun snapshot(taskId: String): String? = edits.snapshot(taskId)
@@ -50,6 +51,21 @@ class TaskRecurrences(
             .executeAsOneOrNull()
             ?.takeIf { store.activeSeries(it) != null }
             ?.keepsPlannedDay() == true
+
+    fun isNewSeries(taskId: String): Boolean =
+        database.taskQueries
+            .selectById(taskId)
+            .executeAsOneOrNull()
+            ?.let(restart::isNew) == true
+
+    /** The series was set up a moment ago and its task has a day now: it starts again from that day. */
+    fun restartIfNew(taskId: String, today: LocalDate): Boolean {
+        val task = database.taskQueries.selectById(taskId).executeAsOneOrNull() ?: return false
+        val rule = restart.detach(task) ?: return false
+        val detached = database.taskQueries.selectById(taskId).executeAsOne()
+        ensure(rules.write(detached, rule, today), today)
+        return true
+    }
 
     fun removeFollowing(taskId: String) = moves.removeFollowing(taskId)
 
@@ -102,6 +118,7 @@ class TaskRecurrences(
     /** Daily upkeep of every active series: new occurrences, missed ones skipped, old ones removed. */
     fun maintainAll(today: LocalDate): List<CreatedOccurrence> =
         store.series.selectActive().executeAsList().flatMap { row ->
+            upkeep.plantTimedDays(row.id)
             ensure(row.id, today).also { upkeep.purge(row) }
         }
 

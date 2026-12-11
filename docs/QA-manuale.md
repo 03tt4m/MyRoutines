@@ -1249,3 +1249,9 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Un'attività con un progetto senza lista su Google Tasks: compare in una lista con il nome del progetto (creata dall'app).
 - [ ] Un'attività scaduta: su Google Tasks è segnata scaduta con la scadenza impostata.
 - [ ] Dalla scheda rapida di un'attività nel Calendario, Togli dal calendario: sparisce dal calendario e da Google Calendar, torna tra le attività; Annulla la rimette.
+
+## 128. Serie con ora e creazione di una serie (2026-12-11)
+
+- [ ] Creo un'attività con giorno e ora che si ripete ogni giorno per qualche giorno: salvando non compare la domanda Solo questa, successive, tutte, e la serie parte dal giorno scelto.
+- [ ] La serie sta su Google Calendar (evento ricorrente o un evento al giorno) e non su Tasks.
+- [ ] Una serie già creata con la scadenza e l'ora (come Antibiotico): dopo la manutenzione le occorrenze non sono più su Tasks.

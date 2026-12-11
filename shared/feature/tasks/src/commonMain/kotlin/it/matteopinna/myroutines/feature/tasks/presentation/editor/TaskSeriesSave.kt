@@ -30,9 +30,21 @@ internal class TaskSeriesSave(
 
     fun save(task: Task?, repeats: Boolean, onSaved: () -> Unit) {
         if (!repeats || task?.state?.isOpen != true || !form.dirty.value) return form.save(onSaved)
-        pending = onSaved
-        current = task
-        mutableAsking.value = true
+        scope.launch {
+            if (recurrence.isNewSeries(taskId)) {
+                // A series just made has no past to protect: the day chosen is where it starts, nothing is asked.
+                form.save {
+                    scope.launch {
+                        queue.reportFailure(recurrence.restartIfNew(taskId))
+                        onSaved()
+                    }
+                }
+            } else {
+                pending = onSaved
+                current = task
+                mutableAsking.value = true
+            }
+        }
     }
 
     fun cancel() {
