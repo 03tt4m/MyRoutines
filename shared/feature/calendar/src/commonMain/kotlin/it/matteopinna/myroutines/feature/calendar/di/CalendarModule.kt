@@ -37,6 +37,7 @@ import it.matteopinna.myroutines.feature.calendar.presentation.CalendarViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.EventEditorViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.GoogleEventEditorViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.NewProjectViewModel
+import it.matteopinna.myroutines.feature.calendar.presentation.TaskCheckViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.TodayEventsViewModel
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.DeadlineWatch
 import it.matteopinna.myroutines.feature.calendar.presentation.planner.PlannerViewModel
@@ -91,6 +92,7 @@ val calendarModule =
         single { InsertedTrips(get()) }
         single { AutoTrips(get(), get(), get(), get(), get()) }
         viewModelOf(::PlannerViewModel)
+        viewModelOf(::TaskCheckViewModel)
         single<LateTaskSource> { DeadlineWatch(get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModelOf(::DayReviewViewModel)
         viewModelOf(::WeekPlanViewModel)

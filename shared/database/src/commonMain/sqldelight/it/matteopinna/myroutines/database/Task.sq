@@ -77,6 +77,9 @@ SELECT * FROM task WHERE deleted_at IS NULL AND parent_id IS NULL ORDER BY posit
 selectById:
 SELECT * FROM task WHERE id = ?;
 
+selectCompletedIds:
+SELECT id FROM task WHERE deleted_at IS NULL AND state = 'COMPLETED';
+
 -- Ledger time counted for each task (ADR 0020 shares), the actual duration of ADR 0022.
 selectTrackedTime:
 SELECT task_id, coalesce(sum(duration_ms), 0) AS tracked_ms FROM activity_share

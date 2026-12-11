@@ -32,6 +32,8 @@ data class Factor(
 data class Scored(
     val candidate: Candidate,
     val factors: List<Factor>,
+    /** Where the user put it among the priorities of the day; null leaves it to the score. */
+    val rank: Int? = null,
 ) {
     val score: Int get() = factors.sumOf { it.points }
 

@@ -21,6 +21,7 @@ import it.matteopinna.myroutines.designsystem.component.ShowMessages
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.planner.TravelLeg
+import it.matteopinna.myroutines.feature.calendar.presentation.ProvideTaskChecks
 import it.matteopinna.myroutines.feature.calendar.presentation.SeriesQuestion
 import it.matteopinna.myroutines.feature.calendar.presentation.quick.rememberQuickCards
 import kotlinx.datetime.LocalDate
@@ -96,7 +97,9 @@ fun PlannerScreen(
             CompositionLocalProvider(LocalLateTasks provides current.late.map { it.id }.toSet()) {
                 val beside =
                     besidePane(quick, current, viewModel, dayActions, openTask, taskPage) { openTask = null }
-                PlannerPanes(withTrips, viewModel, dayActions, wide, beside.takeIf { wide })
+                ProvideTaskChecks({ openTask = it }) {
+                    PlannerPanes(withTrips, viewModel, dayActions, wide, beside.takeIf { wide })
+                }
             }
             quick.Follow(current.timeline)
         }

@@ -34,4 +34,6 @@ internal data class PlannerDayData(
     /** Open tasks with a day, for the times the user fixed past a hard deadline. */
     val scheduled: List<ScheduledTask> = emptyList(),
     val trips: PlannerTrips = PlannerTrips(),
+    /** The priorities as the user arranged them. */
+    val order: List<String> = emptyList(),
 )

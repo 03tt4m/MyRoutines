@@ -108,5 +108,7 @@ internal object PlannerKeys {
 
     fun wake(day: LocalDate): String = "planner.wake.$day"
 
+    fun order(day: LocalDate): String = "planner.order.$day"
+
     fun startPlace(day: LocalDate): String = "planner.startPlace.$day"
 }

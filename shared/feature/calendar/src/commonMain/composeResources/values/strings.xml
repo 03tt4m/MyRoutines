@@ -498,4 +498,10 @@
     <string name="leave_setting">Avvisami quando è ora di partire</string>
     <string name="leave_setting_hint">Una notifica quando serve mettersi in viaggio per il prossimo impegno in un altro luogo. Vale su questo dispositivo.</string>
     <string name="week_rest">Riposo %1$s</string>
+    <string name="task_check">Completata</string>
+    <string name="task_checked">Attività completata</string>
+    <string name="planner_drag">Trascina per riordinare</string>
+    <string name="planner_move_up">Sposta su</string>
+    <string name="planner_move_down">Sposta giù</string>
+    <string name="planner_auto_order">Ordine automatico</string>
 </resources>

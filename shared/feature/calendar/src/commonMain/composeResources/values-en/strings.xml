@@ -498,4 +498,10 @@
     <string name="leave_setting">Tell me when it is time to leave</string>
     <string name="leave_setting_hint">A notification when it is time to set off for the next thing somewhere else. For this device.</string>
     <string name="week_rest">Rest %1$s</string>
+    <string name="task_check">Done</string>
+    <string name="task_checked">Task completed</string>
+    <string name="planner_drag">Drag to reorder</string>
+    <string name="planner_move_up">Move up</string>
+    <string name="planner_move_down">Move down</string>
+    <string name="planner_auto_order">Automatic order</string>
 </resources>

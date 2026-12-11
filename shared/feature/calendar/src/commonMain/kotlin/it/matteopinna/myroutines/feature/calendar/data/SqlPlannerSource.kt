@@ -13,6 +13,7 @@ import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.database.task.TaskSync
 import it.matteopinna.myroutines.database.write
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerHoursSource
+import it.matteopinna.myroutines.feature.calendar.domain.PlannerOrder
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerPlacements
 import it.matteopinna.myroutines.feature.calendar.domain.PlannerSource
 import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
@@ -41,7 +42,8 @@ internal class SqlPlannerSource(
     private val blocker: DependencyBlocker,
 ) : PlannerSource,
     PlannerPlacements by SqlPlannerPlacements(database, settings, dispatchers, tasks),
-    PlannerHoursSource by SettingsPlannerHours(settings) {
+    PlannerHoursSource by SettingsPlannerHours(settings),
+    PlannerOrder by SettingsPlannerOrder(settings) {
     override fun observeCandidates(): Flow<List<Candidate>> =
         combine(
             database.taskQueries

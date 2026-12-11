@@ -3,6 +3,7 @@ package it.matteopinna.myroutines.feature.tasks.di
 import it.matteopinna.myroutines.core.automation.AutomationActionHandler
 import it.matteopinna.myroutines.core.task.DependencyBlocker
 import it.matteopinna.myroutines.core.task.ExternalTaskWriter
+import it.matteopinna.myroutines.core.task.TaskCheck
 import it.matteopinna.myroutines.core.task.TaskForecast
 import it.matteopinna.myroutines.core.task.TaskSeries
 import it.matteopinna.myroutines.core.task.TaskSeriesCalendar
@@ -28,6 +29,7 @@ import it.matteopinna.myroutines.feature.tasks.data.SqlLabelRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlNoteRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlOverdueRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlRecurrenceRepository
+import it.matteopinna.myroutines.feature.tasks.data.SqlTaskCheck
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskRepository
 import it.matteopinna.myroutines.feature.tasks.data.SqlTaskSeriesCalendar
 import it.matteopinna.myroutines.feature.tasks.data.SqlTemplateRepository
@@ -97,6 +99,7 @@ val tasksModule =
         single { SavedViewStore(get()) }
         single { TaskMaintenance(get(), get(), get(), get(), get(), get(), get(), get()) }
         single<TaskRepository> { get<SqlTaskRepository>() }
+        single<TaskCheck> { SqlTaskCheck(get(), get(), get(), get(), get(), get()) }
         single { TaskReminderSource(get(), get(), get(), get()) } bind ReminderSource::class
         single<OverdueSource> { TaskOverdueSource(get(), get()) }
         single { SqlLabelRepository(get(), get(), get(), get(), get(), get()) }

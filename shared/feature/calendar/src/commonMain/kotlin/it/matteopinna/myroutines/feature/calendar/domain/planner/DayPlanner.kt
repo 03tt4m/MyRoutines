@@ -12,6 +12,8 @@ import kotlinx.datetime.LocalTime
  * reserve, optional ones go last and are the first to stay out, and opportunistic ones only take what is
  * left after those. Each task goes in the earliest slot where it fits whole, with a buffer after it.
  *
+ * The order the user gave to some tasks ([Scored.rank]) wins over tiers and score.
+ *
  * A hard deadline that falls on [day][plan] or has passed comes before all of that: those tasks are placed
  * first, nearest deadline first, in a slot that ends in time and beyond the capacity if needed. When no slot
  * ends in time the block is marked [ProposedBlock.late].
@@ -83,8 +85,10 @@ object DayPlanner {
     /** Hard deadlines first, nearest first; then tiers and score, with tasks of one place together. */
     private fun inOrder(candidates: List<Scored>, limits: Map<String, Int>): List<Scored> {
         val (urgent, others) = candidates.partition { it.candidate.id in limits }
+        // What the user arranged comes next, in their order.
+        val (chosen, free) = others.partition { it.rank != null }
         val ranked =
-            others.sortedWith(
+            free.sortedWith(
                 compareBy<Scored>(
                     { it.candidate.fillsLeftoverOnly },
                     { it.candidate.tier.ordinal },
@@ -92,7 +96,8 @@ object DayPlanner {
                     { it.candidate.title },
                 ),
             )
-        return urgent.sortedWith(compareBy({ limits[it.candidate.id] }, { -it.score })) + ranked.groupedByPlace()
+        return urgent.sortedWith(compareBy({ limits[it.candidate.id] }, { -it.score })) +
+            chosen.sortedBy { it.rank } + ranked.groupedByPlace()
     }
 
     /** The first spot that ends in time for [limit], else the first where the task fits at all. */

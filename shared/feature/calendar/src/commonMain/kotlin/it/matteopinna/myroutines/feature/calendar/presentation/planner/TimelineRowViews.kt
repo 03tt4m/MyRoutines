@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import it.matteopinna.myroutines.designsystem.component.OutlinedButton
 import it.matteopinna.myroutines.designsystem.component.TextButton
@@ -26,6 +27,9 @@ import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
+import it.matteopinna.myroutines.feature.calendar.presentation.TaskCheckBox
+import it.matteopinna.myroutines.feature.calendar.presentation.checkTaskId
+import it.matteopinna.myroutines.feature.calendar.presentation.isStruck
 import it.matteopinna.myroutines.feature.calendar.presentation.timeText
 import it.matteopinna.myroutines.feature.calendar.resources.Res
 import it.matteopinna.myroutines.feature.calendar.resources.planner_all_day
@@ -57,8 +61,13 @@ private fun RowCard(modifier: Modifier = Modifier, content: @Composable RowScope
 @Composable
 internal fun AllDayRow(item: CalendarItem, actions: PlannerActions) {
     RowCard(Modifier.clickable(role = Role.Button) { actions.openItem(item) }) {
+        TaskCheckBox(item.checkTaskId, item.done, Modifier.padding(end = AppTheme.spacing.item), touch = 32.dp)
         Column(Modifier.weight(1f)) {
-            Text(item.title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                item.title,
+                style = MaterialTheme.typography.titleMedium,
+                textDecoration = if (item.isStruck()) TextDecoration.LineThrough else null,
+            )
             Text(
                 stringResource(Res.string.planner_all_day),
                 style = MaterialTheme.typography.bodySmall,
@@ -85,9 +94,11 @@ internal fun EntryRow(row: TimelineRow.Entry, current: PlannerUiState, actions: 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(56.dp),
         )
+        TaskCheckBox(item.checkTaskId, item.done, Modifier.padding(end = AppTheme.spacing.item), touch = 32.dp)
         Column(Modifier.weight(1f)) {
             Text(
                 item.title,
+                textDecoration = if (item.isStruck()) TextDecoration.LineThrough else null,
                 style = MaterialTheme.typography.titleMedium,
                 color = if (past) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )

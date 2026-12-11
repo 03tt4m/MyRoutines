@@ -52,6 +52,12 @@ internal class PlannerSchedule(
         place(chosen, current.day)
     }
 
+    /** Keeps the priorities of the day as the user arranged them; an empty list goes back to the score. */
+    fun arrange(ids: List<String>) {
+        val day = state.value?.day ?: return
+        scope.launch { source.setOrder(day, ids) }
+    }
+
     /** Accepts the better time proposed for a placed task. */
     fun move(taskId: String, minute: Int) {
         val day = state.value?.day ?: return
