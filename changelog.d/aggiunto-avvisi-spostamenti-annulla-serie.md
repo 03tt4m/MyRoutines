@@ -1,0 +1,3 @@
+- Il Planner avvisa se tra due impegni non c'è il tempo di spostarsi o se un orario copre un tragitto.
+- "Annulla" anche dopo aver modificato qualcosa che si ripete (non per "questo e i successivi" di una serie Google).
+- La modifica rapida di un evento permette di nuovo di scegliere il calendario.

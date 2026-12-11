@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-11 10:23 (Europe/Rome), Claude:** su richiesta di Matteo, i tre seguiti della PR 332: avvisi del Planner sugli spostamenti senza tempo o coperti, Annulla sulle modifiche alle serie, scelta del calendario nella modifica rapida. Nessuna migrazione. Resta: merge e prove §115.
 - **2026-12-11 01:42 (Europe/Rome), Claude:** richiesta di Matteo in una sola PR (branch `claude/project-thread-7b01j6`): Planner che rispetta i tragitti; modifica rapida completa anche nel Planner e calendario predefinito; domanda sulle occorrenze di ciò che si ripete; luoghi sempre con indirizzo; storico in un popup dal menu a tre punti; panoramica della routine e avvii a vuoto ignorati; menu laterale con testa fissa; checklist che sfarfallava; riposo, blocchi e apertura del giorno da Settimana. Nessuna migrazione. Resta: merge e prove §112-§114.
 - **2026-12-11 00:09 (Europe/Rome), Claude:** preparata la release 0.12.0-alpha.3 su richiesta di Matteo (PR 329 e 330). Resta: merge e workflow `Release`.
 - **2026-12-10 20:24 (Europe/Rome), Claude:** modifica rapida del Calendario nella barra a destra della griglia (`QuickPanel`, finestra stretta invariata), durata ore:minuti, trascinamento immediato col mouse e puntatore di ridimensionamento. Nessuna migrazione. `QuickEventsTest` esteso; spostamento, cambio di giorno e ridimensionamento controllati senza finestra su una copia dei dati; prove manuali §111 da fare.
