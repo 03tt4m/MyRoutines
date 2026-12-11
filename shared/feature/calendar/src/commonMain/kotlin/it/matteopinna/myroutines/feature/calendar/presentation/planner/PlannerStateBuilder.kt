@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.EventKind
 import it.matteopinna.myroutines.feature.calendar.domain.EventOrigin
 import it.matteopinna.myroutines.feature.calendar.domain.ItemRef
+import it.matteopinna.myroutines.feature.calendar.domain.ScheduledTask
 import it.matteopinna.myroutines.feature.calendar.domain.overEvents
 import it.matteopinna.myroutines.feature.calendar.domain.planner.Candidate
 import it.matteopinna.myroutines.feature.calendar.domain.planner.DayPlan
@@ -91,18 +92,7 @@ internal fun buildPlannerState(
             plan.deficitMinutes
         }
     val routineItems = routineItemsFor(data, plan, overloadForAdvice)
-    val onEvents = overEvents(fixed.filter { it.touches(day) }, day)
-    val placed =
-        fixed.mapNotNull { item ->
-            val id = (item.ref as? ItemRef.Task)?.id?.takeIf { !item.allDay && item.touches(day) }
-            data.scheduled.firstOrNull { it.id == id }?.let {
-                PlacedTask(
-                    it,
-                    item.minutesOn(day),
-                    item.key in onEvents,
-                )
-            }
-        }
+    val placed = placedTasks(day, fixed, data.scheduled)
     val room = DayRoom(day, data.availability, fromMinute, busy, anchors, plan, before, taskPlaces)
     val byTask = plan.blocks.associateBy { it.scored.candidate.id }
     val proposal = plan.blocks.map { it.toItem(day) }
@@ -130,6 +120,15 @@ internal fun buildPlannerState(
         tripAlerts =
             trips.alertsOf(day, fixed, start, taskPlaces, fromMinute, data.blocked + data.rest?.ranges().orEmpty()),
     )
+}
+
+/** The tasks with a time on [day], each told whether the user put it over an event. */
+private fun placedTasks(day: LocalDate, fixed: List<CalendarItem>, scheduled: List<ScheduledTask>): List<PlacedTask> {
+    val onEvents = overEvents(fixed.filter { it.touches(day) }, day)
+    return fixed.mapNotNull { item ->
+        val id = (item.ref as? ItemRef.Task)?.id?.takeIf { !item.allDay && item.touches(day) }
+        scheduled.firstOrNull { it.id == id }?.let { PlacedTask(it, item.minutesOn(day), item.key in onEvents) }
+    }
 }
 
 private fun routineItemsFor(data: PlannerDayData, plan: DayPlan, overloadForAdvice: Int): List<PlannerRoutineItem> =

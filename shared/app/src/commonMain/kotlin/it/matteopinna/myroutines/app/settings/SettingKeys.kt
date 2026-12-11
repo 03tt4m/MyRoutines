@@ -171,9 +171,12 @@ internal object SettingKeys {
             language.key,
             plannerLastProposeDate.key,
             "calendar.view",
+            "calendar.hidden",
+            "calendar.hidden_google_events",
             "google_calendar.account",
             "reminders.enabled",
             "reminders.last_check",
+            "planner.leave_reminder",
             "tasks.list.layout",
         )
 }

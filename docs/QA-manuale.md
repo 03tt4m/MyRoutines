@@ -1199,3 +1199,15 @@ Aggiornare tutti i dispositivi prima di provare; copia su Google accesa.
 - [ ] Eliminare una volta (Solo questa), poi le successive: spariscono anche in Google.
 - [ ] Attività breve (fino a 15 minuti) con «Attività con orario» acceso: stessa cosa nel suo calendario, senza doppioni in Google Tasks.
 - [ ] Dopo l'aggiornamento nessun doppione per le attività ripetute già copiate, e nessuna perde giorno e ora.
+
+## 121. Impostazioni uguali sui dispositivi, rapide sopra gli eventi, telefono (2026-12-11)
+
+Aggiornare PC e telefono, prima un backup.
+
+- [ ] Cambiare colore principale, orari del Planner e riposo sul PC: dopo la sincronizzazione sono uguali sul telefono, e viceversa.
+- [ ] Lingua, blocco dell'app, volume del timer e promemoria attivi restano diversi tra i due.
+- [ ] Attività rapida senza luogo trascinata sopra un evento: si vede sopra l'evento, che resta largo, e l'evento si salva senza avviso.
+- [ ] La stessa attività con un luogo, o di tipo Normale: l'avviso di sovrapposizione c'è ancora.
+- [ ] Planner sul telefono: titolo con aggiorna e ingranaggio, Piano/Priorità ed Elenco/Griglia su una riga, Priorità in schede nei due gruppi.
+- [ ] Telefono: in Calendario, Statistiche e Timer le opzioni in alto si leggono tutte; in Calendario c'è Filtri.
+- [ ] Windows: le chip scelte e i pulsanti con bordo si distinguono bene.

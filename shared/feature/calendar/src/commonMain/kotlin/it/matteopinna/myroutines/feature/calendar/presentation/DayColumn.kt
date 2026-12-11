@@ -31,10 +31,9 @@ import androidx.compose.ui.zIndex
 import it.matteopinna.myroutines.core.time.MINUTES_PER_HOUR
 import it.matteopinna.myroutines.feature.calendar.domain.CalendarItem
 import it.matteopinna.myroutines.feature.calendar.domain.MIN_VISIBLE_MINUTES
+import it.matteopinna.myroutines.feature.calendar.domain.arrangeDay
 import it.matteopinna.myroutines.feature.calendar.domain.isMovable
 import it.matteopinna.myroutines.feature.calendar.domain.isResizable
-import it.matteopinna.myroutines.feature.calendar.domain.layoutColumns
-import it.matteopinna.myroutines.feature.calendar.domain.overEvents
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -63,12 +62,7 @@ internal fun DayColumn(
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     val density = LocalDensity.current
     val hourPx = with(density) { HOUR_HEIGHT.toPx() }
-    val onTop = remember(items, day) { overEvents(items, day) }
-    val columns =
-        remember(items, day) {
-            val (above, below) = items.partition { it.key in onTop }
-            layoutColumns(below, day) + layoutColumns(above, day)
-        }
+    val (onTop, columns) = remember(items, day) { arrangeDay(items, day) }
     val currentOnSlotClick by rememberUpdatedState(onSlotClick)
     val currentOnCreate = rememberUpdatedState(onRangeCreate)
     val rangeDrag = remember { RangeDrag() }

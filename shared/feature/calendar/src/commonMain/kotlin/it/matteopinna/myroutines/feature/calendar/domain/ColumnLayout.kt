@@ -57,3 +57,10 @@ fun overEvents(items: List<CalendarItem>, day: LocalDate): Set<String> {
             events.any { own.first < it.last && own.last > it.first }
         }.mapTo(mutableSetOf()) { it.key }
 }
+
+/** The keys drawn on top of an event, and the column of every item, the two groups laid out apart. */
+fun arrangeDay(items: List<CalendarItem>, day: LocalDate): Pair<Set<String>, Map<String, Pair<Int, Int>>> {
+    val onTop = overEvents(items, day)
+    val (above, below) = items.partition { it.key in onTop }
+    return onTop to layoutColumns(below, day) + layoutColumns(above, day)
+}

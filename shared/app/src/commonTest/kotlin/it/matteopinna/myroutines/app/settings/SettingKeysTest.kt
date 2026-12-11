@@ -49,6 +49,8 @@ class SettingKeysTest {
             "timer.sound_volume",
             "appearance.language",
             "calendar.view",
+            "calendar.hidden",
+            "planner.leave_reminder",
             "google_calendar.account",
             "google_tasks.connected",
             "drive.backup.connected",
