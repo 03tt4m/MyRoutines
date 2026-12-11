@@ -1157,3 +1157,10 @@ Con un account Google vero e un calendario di prova. **Non ancora provato.**
 - [ ] Calendario (Giorno, 3 giorni, Settimana): la riga degli avvisi si apre, sposta e non copre la griglia sul telefono.
 - [ ] Settimana: riposo, blocchi con nome e avvisi sotto ogni giorno.
 
+## 117. Tragitto alla conferma dell'attività (2026-12-11)
+
+- [ ] Planner: confermare un'attività proposta in un altro luogo: nel giorno compaiono l'attività e il suo tragitto.
+- [ ] Eliminare quel tragitto: non ritorna, neppure riaprendo il Planner.
+- [ ] Con Conferma piano da ora e più attività in luoghi diversi: un tragitto per ogni cambio di luogo.
+- [ ] Togliere l'orario all'attività dal Planner: il tragitto sparisce. Cambiare l'ora: il tragitto si sposta.
+- [ ] Orario scelto a mano subito dopo il riposo o un blocco: il tragitto non ci finisce sopra.

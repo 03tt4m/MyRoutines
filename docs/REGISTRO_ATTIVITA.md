@@ -4,6 +4,7 @@ Cronologia del lavoro concluso. Ogni voce ha data e ora del fuso di Roma, autore
 
 ## Concluse
 
+- **2026-12-11 11:55 (Europe/Rome), Claude:** bug segnalato da Matteo sulla 0.12.0-alpha.4: confermando un'attività del Planner il suo tragitto spariva. Causa: l'attività con orario non portava più il luogo. Ora il luogo resta e alla conferma il tragitto entra da solo (`AutoTrips`, `ConfirmedTrips`, `InsertedTrips`, `PlannerSchedule`). Nessuna migrazione. `ConfirmedTripsTest` e `PlannerConfirmTripTest`; controlli nella PR. Resta: merge e prove §117.
 - **2026-12-11 11:17 (Europe/Rome), Claude:** su richiesta di Matteo, preparata la pre-release 0.12.0-alpha.4 (PR 332-334): versione e CHANGELOG.
 - **2026-12-11 11:12 (Europe/Rome), Claude:** su richiesta di Matteo, le quattro idee dopo la PR 333: notifica di partenza, soluzioni agli avvisi sugli spostamenti, avvisi in Calendario e Settimana, riposo e blocchi visibili in Settimana. Nessuna migrazione. Resta: merge e prove §116.
 - **2026-12-11 10:23 (Europe/Rome), Claude:** su richiesta di Matteo, i tre seguiti della PR 332: avvisi del Planner sugli spostamenti senza tempo o coperti, Annulla sulle modifiche alle serie, scelta del calendario nella modifica rapida. Nessuna migrazione. Resta: merge e prove §115.

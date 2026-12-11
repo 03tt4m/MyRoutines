@@ -108,7 +108,7 @@ internal fun buildPlannerState(
         plan = plan,
         ranked = scored.sortedByDescending { it.score }.map { it to byTask[it.candidate.id] },
         excluded = candidates.filter { it.id in excludedIds },
-        timeline = (fixed + proposal).sortedWith(compareBy({ !it.allDay }, { it.start })),
+        timeline = (trips.located(fixed, taskPlaces) + proposal).sortedWith(compareBy({ !it.allDay }, { it.start })),
         saved = plan.isStoredAs(replaceable),
         replanning = replanning(day, now.date, plan.left, candidates, data, weights),
         routines = routineItems,

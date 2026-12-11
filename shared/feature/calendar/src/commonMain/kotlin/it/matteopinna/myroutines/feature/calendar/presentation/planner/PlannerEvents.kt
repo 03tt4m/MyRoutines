@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.feature.calendar.domain.ItemType
 import it.matteopinna.myroutines.feature.calendar.domain.planner.ProposedBlock
 import it.matteopinna.myroutines.feature.calendar.domain.planner.TravelLeg
 import it.matteopinna.myroutines.feature.calendar.domain.planner.toTime
+import it.matteopinna.myroutines.feature.calendar.domain.planner.tripEvent
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
@@ -51,27 +52,13 @@ internal fun PlannerUiState.toPlannerEvents(zone: TimeZone): List<CalendarEvent>
         )
     }
 
-/** The trips the user confirmed, as calendar events: they keep their times even if the places change. */
+/** The trips the user confirmed, written to the calendar. */
 internal suspend fun EventRepository.saveTrips(
     legs: List<TravelLeg>,
     titles: Map<String, String>,
     day: LocalDate,
     zone: TimeZone,
-) = legs.forEach { leg ->
-    val depart = leg.departMinute ?: return@forEach
-    save(
-        CalendarEvent(
-            id = "",
-            title = "${titles[leg.fromId]} → ${titles[leg.toId]}",
-            startDate = day,
-            startTime = depart.toTime(),
-            endTime = leg.arriveMinute.toTime(),
-            kind = EventKind.TRAVEL,
-            timeZone = zone,
-            location = titles[leg.toId].orEmpty(),
-        ),
-    )
-}
+) = legs.forEach { leg -> tripEvent(leg, titles, day, zone)?.let { save(it) } }
 
 private const val MINUTES_PER_HOUR = 60
 
