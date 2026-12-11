@@ -1,0 +1,2 @@
+- Le attività programmate, di qualsiasi durata, passano a Google Calendar; quelle senza giorno restano in Google Tasks con la sola scadenza esplicita.
+- Le serie con giorno e ora o con il solo giorno usano eventi ricorrenti Google Calendar; le occorrenze saltate restano nello storico senza essere barrate o riportate tra i task.

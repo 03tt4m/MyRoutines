@@ -38,13 +38,41 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
         }
 
     @Test
-    fun aShortTaskGetsAnEventWithThePrefixOnlyWhileTaskEventsAreOn() =
+    fun aTaskWithOnlyAPlannedDayIsCopiedAsAWholeDayEvent() =
+        runTest {
+            calendar(CALENDAR)
+            task(minutes = 30, minute = null)
+            enable(CALENDAR)
+
+            copier.run()
+
+            val copy = google.events.getValue(CALENDAR to googleId)
+            assertEquals(
+                "2026-11-30",
+                copy
+                    .getValue("start")
+                    .jsonObject
+                    .getValue("date")
+                    .jsonPrimitive.content,
+            )
+            assertEquals(
+                "2026-12-01",
+                copy
+                    .getValue("end")
+                    .jsonObject
+                    .getValue("date")
+                    .jsonPrimitive.content,
+            )
+            assertTrue("dateTime" !in copy.getValue("start").jsonObject)
+        }
+
+    @Test
+    fun aShortPlannedTaskUsesTheSelectedCalendarRegardlessOfTaskEventSettings() =
         runTest {
             calendar(CALENDAR)
             calendar(TASKS)
             task(minutes = 10, minute = 540)
             enable(CALENDAR)
-            // Without a calendar of their own the short ones go where the other copies go.
             assertEquals(1, copier.run().copied)
             assertTrue(google.events.containsKey(CALENDAR to googleId))
 
@@ -53,18 +81,12 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
             settings.put(CopySettings.TASK_COLOR, "label:abc")
             copier.run()
 
-            val copy = google.events.getValue(TASKS to googleId)
-            assertTrue(
-                copy
-                    .getValue("summary")
-                    .jsonPrimitive.content
-                    .startsWith("Attività: "),
-            )
-            assertEquals("abc", copy.getValue("eventLabelId").jsonPrimitive.content)
+            val copy = google.events.getValue(CALENDAR to googleId)
+            assertEquals("Studio", copy.getValue("summary").jsonPrimitive.content)
             assertTrue(copy.time("end").startsWith("2026-11-30T09:10"))
 
             settings.put(CopySettings.TASK_CALENDAR, "")
-            assertEquals(1, copier.run().removed)
+            assertEquals(0, copier.run().removed)
         }
 
     @Test
@@ -174,16 +196,16 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
             enable(CALENDAR)
 
             assertEquals(1, copier.run().copied)
-            assertTrue(
+            assertEquals(
+                "Studio",
                 google.events
                     .getValue(CALENDAR to googleId)
                     .getValue("summary")
-                    .jsonPrimitive.content
-                    .startsWith("Attività: "),
+                    .jsonPrimitive.content,
             )
         }
 
-    private fun task(minutes: Long, minute: Long, category: String? = null) {
+    private fun task(minutes: Long, minute: Long?, category: String? = null) {
         database.taskQueries.insert(
             eventId,
             null,

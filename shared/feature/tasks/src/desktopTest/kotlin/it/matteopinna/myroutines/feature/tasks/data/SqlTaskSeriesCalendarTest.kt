@@ -4,11 +4,13 @@ import it.matteopinna.myroutines.core.error.Outcome
 import it.matteopinna.myroutines.core.rule.RuleContextProvider
 import it.matteopinna.myroutines.core.task.SeriesReach
 import it.matteopinna.myroutines.core.time.SystemZoneProvider
+import it.matteopinna.myroutines.feature.tasks.domain.MissedOccurrences
 import it.matteopinna.myroutines.feature.tasks.domain.MonthlyBy
 import it.matteopinna.myroutines.feature.tasks.domain.RecurrenceRule
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatAnchor
 import it.matteopinna.myroutines.feature.tasks.domain.RepeatFrequency
 import it.matteopinna.myroutines.feature.tasks.domain.TaskDetails
+import it.matteopinna.myroutines.feature.tasks.domain.TaskState
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
@@ -76,6 +78,63 @@ class SqlTaskSeriesCalendarTest : RecurrenceAndDependencyFixture() {
             series.setRule(due, RecurrenceRule(RepeatFrequency.MONTHLY))
 
             assertEquals(emptyList(), read())
+        }
+
+    @Test
+    fun aMissedOccurrenceStaysOnCalendarUntickedAndCanBeCompletedLater() =
+        runTest {
+            val id = timed(RecurrenceRule(RepeatFrequency.DAILY, missed = MissedOccurrences.SKIP))
+            val recurrenceId =
+                database.taskQueries
+                    .selectById(id)
+                    .executeAsOne()
+                    .recurrence_id!!
+            now = noonOf(dec(26))
+            recurrences.maintainAll(dec(26))
+
+            val missed =
+                calendar
+                    .series(dec(26))
+                    .single()
+                    .occurrences
+                    .single { it.date == MONDAY }
+            assertEquals(false, missed.removed)
+            assertEquals(false, missed.done)
+
+            tasks.setState(id, TaskState.COMPLETED)
+
+            val completed =
+                calendar
+                    .series(dec(26))
+                    .single()
+                    .occurrences
+                    .single { it.date == MONDAY }
+            assertEquals(true, completed.done)
+            assertEquals(false, completed.removed)
+            assertEquals(
+                recurrenceId,
+                database.taskQueries
+                    .selectById(id)
+                    .executeAsOne()
+                    .recurrence_id,
+            )
+        }
+
+    @Test
+    fun anExplicitlySkippedOccurrenceStaysOnCalendarWithoutATick() =
+        runTest {
+            val id = timed(RecurrenceRule(RepeatFrequency.DAILY))
+            series.skip(id)
+
+            val skipped =
+                calendar
+                    .series(MONDAY)
+                    .single()
+                    .occurrences
+                    .single { it.taskId == id }
+
+            assertEquals(false, skipped.removed)
+            assertEquals(false, skipped.done)
         }
 
     @Test

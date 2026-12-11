@@ -62,7 +62,6 @@ internal class SeriesCopyPass(
         val found = mutableListOf<WantedSegment>()
         series.stretches.forEachIndexed { index, stretch ->
             val content = stretch.content ?: return@forEachIndexed
-            if (looks.isOff(content)) return@forEachIndexed
             val look = looks.of(stretch.taskId, content) ?: return@forEachIndexed
             if (look.calendar !in writable) return null
             val next = series.stretches.getOrNull(index + 1)?.start
