@@ -66,6 +66,34 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
         }
 
     @Test
+    fun aCompletedTaskShowsATickInGoogleAndLosesItWhenReopened() =
+        runTest {
+            calendar(CALENDAR)
+            task(minutes = 60, minute = 540)
+            enable(CALENDAR)
+            copier.run()
+
+            fun summary() =
+                google.events
+                    .getValue(CALENDAR to googleId)
+                    .getValue("summary")
+                    .jsonPrimitive.content
+
+            assertEquals("Studio", summary())
+
+            database.taskQueries.updateState("COMPLETED", clock.millis, clock.millis, eventId)
+            copier.run()
+            assertEquals("✓ Studio", summary())
+            // Running again does not stack the tick.
+            copier.run()
+            assertEquals("✓ Studio", summary())
+
+            database.taskQueries.updateState("TODO", null, clock.millis, eventId)
+            copier.run()
+            assertEquals("Studio", summary())
+        }
+
+    @Test
     fun aDeletedTaskLosesItsCopy() =
         runTest {
             calendar(CALENDAR)

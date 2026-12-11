@@ -1219,3 +1219,9 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Casella in Priorità, Piano e Calendario (griglia, tutto il giorno, Mese, Agenda): l'attività risulta fatta, Annulla la riapre.
 - [ ] Attività con sottoattività aperte o dipendenze: la casella apre l'attività invece di completarla.
 - [ ] Attività che si ripete completata dalla casella: nasce la successiva.
+
+## 123. Spunta sulle attività completate (2026-12-11)
+
+- [ ] Completare un'attività con ora nel Calendario: titolo barrato con "✓" davanti, anche nelle celle strette.
+- [ ] Dopo la sincronizzazione, su Google Calendar la copia ha "✓ " davanti al titolo; riaprendo l'attività sparisce.
+- [ ] Il titolo dell'attività nell'app non contiene mai "✓" salvato (aprire la scheda e controllare).

@@ -9,6 +9,9 @@ import kotlinx.datetime.plus
 
 internal const val TASK_COPY_PREFIX = "task:"
 
+/** Google cannot strike a title through: a completed task shows this before its title, and loses it if reopened. */
+internal const val DONE_PREFIX = "✓ "
+
 private const val MINUTES_PER_DAY = 24L * 60
 private const val TASKS_UP_TO_MINUTES = 15L
 private const val QUICK_MINUTES = 5L
@@ -30,7 +33,7 @@ internal fun SelectTaskCopyCandidates.source(zones: ZoneProvider): CopySource? {
     val end = minute + minutes
     return CopySource(
         id = id,
-        title = title,
+        title = if (state == "COMPLETED") DONE_PREFIX + title else title,
         notes = notes,
         location = place_title.orEmpty(),
         kind = "EVENT",
