@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-12 09:14 (Europe/Rome), Codex: #357 è su main (`903cc25a`); candidata 0.13.3-alpha.2 preparata. Distributable desktop e controlli statici passati, confezionamento MSI locale fallito (`light.exe`, codice 217); workflow Release non avviato. QA §130/§131 e verifica visiva del Calendario restano pendenti.
+Aggiornato: 2026-12-12 09:16 (Europe/Rome), Codex: #357 è su main (`903cc25a`); PR draft #358 prepara 0.13.3-alpha.2. Distributable desktop e controlli statici passati, confezionamento MSI locale fallito (`light.exe`, codice 217); workflow Release non avviato. QA §130/§131 e verifica visiva del Calendario restano pendenti.
 
 Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspetta Matteo (REGOLE.md §7). Il resto sta in un posto solo:
 
@@ -22,7 +22,7 @@ Questo file dice solo a che punto è il progetto, chi sta lavorando e cosa aspet
 
 - **Blocchi 1-7 (editor in pagine, Luoghi, Planner, Oggi, Calendari e conferme, Sync e Tasks, esecuzione):** uniti in `main` (#293-#303).
 
-- **Codex:** preparazione `0.13.3-alpha.2` dal branch `codex/release-0.13.3-alpha.2`; versione e changelog aggiornati dopo il merge #357. In attesa della PR di versione e poi del workflow Release avviato da Matteo.
+- **Codex:** PR draft #358 dal branch `codex/release-0.13.3-alpha.2`; versione e changelog aggiornati dopo il merge #357. In attesa della revisione e poi del workflow Release avviato da Matteo.
 - **Passaggio di consegne:** le bozze non committate di Cline sono nei branch locali `wip/cline-p2-20261205` (P2.1-P2.3) e `wip/cline-p3-20261205` (P3.2), non pubblicati. La bozza `TimerViewModelTest.kt.bozza` resta nel clone, fuori dal repository.
 
 ## In attesa di Matteo
