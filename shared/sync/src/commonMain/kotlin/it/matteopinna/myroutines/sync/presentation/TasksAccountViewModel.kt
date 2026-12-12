@@ -28,14 +28,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Which device talks to Google, as the settings show it. */
+/** Settings, "Google Tasks": connection, lists, tasks waiting to be accepted and values set aside. */
 data class TasksDevice(
     val thisOne: Boolean = false,
-    /** Name of the other device; null when this one syncs or nobody does. */
     val otherName: String? = null,
 )
 
-/** Settings, "Google Tasks": connection, lists, tasks waiting to be accepted and values set aside. */
 class TasksAccountViewModel(
     private val coordinator: TasksCoordinator,
     private val overview: TasksOverview,
@@ -48,7 +46,7 @@ class TasksAccountViewModel(
     val waiting: StateFlow<List<WaitingTask>> = overview.waiting().shown(emptyList())
     val clashes: StateFlow<List<TaskClash>> = overview.clashes().shown(emptyList())
     val confirmImports: StateFlow<Boolean> = settings.confirmImports.shown(false)
-
+    val automaticWriters: Boolean = coordinator.automaticWriters
     val device: StateFlow<TasksDevice> =
         settings.deviceChanges
             .map { id ->
@@ -106,6 +104,8 @@ class TasksAccountViewModel(
     fun accept(googleId: String, priority: Int) = act { overview.accept(googleId, priority) }
 
     fun dismiss(googleId: String) = act { overview.dismiss(googleId) }
+
+    fun deleteDuplicate(googleId: String) = act { overview.deleteDuplicate(googleId) }
 
     fun applyLost(taskId: String) = act { overview.applyLost(taskId) }
 

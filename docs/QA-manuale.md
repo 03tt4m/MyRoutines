@@ -1282,3 +1282,16 @@ Aggiornare PC e telefono, prima un backup.
 - [ ] Per l'attività, imposta una destinazione per categoria e poi per elemento: prevale l'elemento, poi la categoria; togliendo ciascuna scelta torna al livello successivo.
 - [ ] Con due dispositivi entrambi pronti, solo uno copia e l'altro compare come riserva; spegni il dispositivo attivo e verifica il subentro dopo il timeout.
 - [ ] Aggiorna il primo dispositivo e poi l'altro prima di verificare: non devono esserci due dispositivi che applicano elezioni di versioni diverse.
+
+## 132. Coda cloud, failover ed esclusione dei writer Google (2026-12-12)
+
+- [ ] Fai un backup, aggiorna da database 63 a 65 e ripristina il backup: attività, collegamenti Google e dispositivi esclusi restano leggibili.
+- [ ] Con Calendar e Tasks collegati su due dispositivi, crea, modifica e cancella attività/eventi dal primo: la modifica appare subito in locale, poi nel cloud e infine una sola volta sul servizio Google.
+- [ ] Togli la rete al dispositivo che modifica: la modifica resta locale e non viene scritta su Google; ripristina la rete e verifica l'invio dopo la sync cloud.
+- [ ] Lascia che l'altro dispositivo riceva lo stato prima del passaggio Google; verifica che entrambi non creino due copie e che l'ID/collegamento risultante arrivi poi al cloud.
+- [ ] Spegni o scollega il writer mentre possiede una presa: l'altro dispositivo riprova e subentra dopo la scadenza, senza doppioni Calendar/Tasks.
+- [ ] Escludi un dispositivo da Dispositivi per la copia (Impostazioni > Google Calendar oppure Google Tasks): continua a sincronizzare i dati app nel cloud ma non scrive più in Google; Riattiva lo rende eleggibile. Verifica che Revoca continui a bloccare la sync cloud.
+- [ ] Verifica che un dispositivo assente da oltre 30 giorni sparisca dall'elenco e che uno escluso resti elencato.
+- [ ] Importa task con stesso titolo e stessa scadenza ma note diverse: riusa il collegamento o mostra il doppione; senza scadenza non deduplicare solo per titolo.
+- [ ] Lascia due task Google storici, con ID diversi e collegati a due attività: vengono segnalati; rimuovine uno con l'azione esplicita e verifica che non venga ricreato.
+- [ ] Controlla retry con token scaduto, errore di rete, sincronizzazione cloud in quota e due dispositivi che tentano la presa contemporaneamente.

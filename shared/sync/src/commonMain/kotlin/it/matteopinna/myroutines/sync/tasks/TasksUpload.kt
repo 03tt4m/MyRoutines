@@ -10,7 +10,9 @@ internal class TasksUpload(
     private val store: GoogleTaskStore,
     private val placement: TaskPlacement,
 ) {
-    suspend fun run(present: Set<String>, tally: TasksTally) {
+    suspend fun run(present: Set<String>, tally: TasksTally) = run(present, emptyList(), tally)
+
+    suspend fun run(present: Set<String>, remoteTasks: List<RemoteTask>, tally: TasksTally) {
         val bindings = store.bindings()
         var ownList: String? = null
         var asked = false
@@ -25,6 +27,7 @@ internal class TasksUpload(
         }
         database.taskQueries.selectForGoogleTasks().executeAsList().forEach { task ->
             if (store.link(task.id) != null || placement.isOnCalendar(task)) return@forEach
+            if (alreadyExistsRemotely(task, remoteTasks)) return@forEach
             val unlisted = task.parent_id == null && task.project_id == null && task.category_id == null
             val place =
                 placeOf(task, bindings, present)
@@ -41,6 +44,14 @@ internal class TasksUpload(
         val listId: String,
         val parentGoogleId: String?,
     )
+
+    private fun alreadyExistsRemotely(task: Task, remoteTasks: List<RemoteTask>): Boolean {
+        val key = taskIdentityKey(task.title, task.due_date) ?: return false
+        return remoteTasks.any { remote ->
+            !remote.deleted && !remote.fields.completed &&
+                taskIdentityKey(remote.fields.title, remote.fields.due) == key
+        }
+    }
 
     private fun placeOf(task: Task, bindings: List<ListBinding>, present: Set<String>): Place? {
         val parentId =

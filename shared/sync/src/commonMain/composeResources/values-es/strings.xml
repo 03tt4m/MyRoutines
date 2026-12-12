@@ -120,6 +120,9 @@
     <string name="copy_device_copying">Copia ahora</string>
     <string name="copy_device_spare">Listo como reserva</string>
     <string name="copy_device_not_ready">No puede acceder a los calendarios seleccionados</string>
+    <string name="copy_device_tasks_ready">Puede sincronizar Google Tasks</string>
+    <string name="copy_device_tasks_not_ready">Google Tasks no está conectado</string>
+    <string name="copy_device_excluded">Excluido de las sincronizaciones de Google</string>
     <string name="copy_device_late">No da señales desde hace más de %1$d horas (última vez: %2$s)</string>
     <string name="copy_timeout">Cambiar a otro dispositivo después de</string>
     <string name="copy_hours">%1$d horas</string>

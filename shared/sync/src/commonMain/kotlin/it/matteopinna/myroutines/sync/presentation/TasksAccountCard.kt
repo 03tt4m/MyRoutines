@@ -33,6 +33,7 @@ import it.matteopinna.myroutines.sync.resources.tasks_other_device
 import it.matteopinna.myroutines.sync.resources.tasks_report
 import it.matteopinna.myroutines.sync.resources.tasks_take_over
 import it.matteopinna.myroutines.sync.resources.tasks_this_device
+import it.matteopinna.myroutines.sync.resources.tasks_writer_hint
 import it.matteopinna.myroutines.sync.tasks.TasksStatus
 import org.jetbrains.compose.resources.stringResource
 
@@ -41,6 +42,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun TasksAccountCard(
     status: TasksStatus,
     device: TasksDevice,
+    automaticWriters: Boolean,
     connecting: Boolean,
     viewModel: TasksAccountViewModel,
     onConnect: () -> Unit,
@@ -54,27 +56,21 @@ internal fun TasksAccountCard(
 
             !status.connected -> {
                 Hint(stringResource(Res.string.tasks_hint))
-                device.otherName?.let { Hint(stringResource(Res.string.tasks_other_device, it)) }
                 ConnectButton(connecting, onConnect)
             }
 
             else -> {
                 Text(stringResource(Res.string.tasks_connected), style = MaterialTheme.typography.bodyLarge)
                 TasksStatusLines(status)
-                DeviceChoice(device, viewModel::takeOver)
+                if (automaticWriters) {
+                    Hint(stringResource(Res.string.tasks_writer_hint))
+                } else {
+                    DeviceChoice(device, viewModel::takeOver)
+                }
                 if (status.problem == SyncProblem.SIGNED_OUT) ConnectButton(connecting, onConnect)
                 Actions(running = status.running, onRefresh = viewModel::refresh, onDisconnect = onDisconnect)
             }
         }
-    }
-}
-
-@Composable
-private fun ConnectButton(connecting: Boolean, onConnect: () -> Unit) {
-    Button(onClick = onConnect, enabled = !connecting) {
-        Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(Res.string.tasks_connect))
     }
 }
 
@@ -86,13 +82,24 @@ private fun DeviceChoice(device: TasksDevice, onTakeOver: () -> Unit) {
     }
     val other = device.otherName
     Hint(
-        if (other == null) {
+        if (other ==
+            null
+        ) {
             stringResource(Res.string.tasks_no_device)
         } else {
             stringResource(Res.string.tasks_other_device, other)
         },
     )
     OutlinedButton(onClick = onTakeOver) { Text(stringResource(Res.string.tasks_take_over)) }
+}
+
+@Composable
+private fun ConnectButton(connecting: Boolean, onConnect: () -> Unit) {
+    Button(onClick = onConnect, enabled = !connecting) {
+        Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(Res.string.tasks_connect))
+    }
 }
 
 @Composable

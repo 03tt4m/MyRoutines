@@ -3,15 +3,15 @@ package it.matteopinna.myroutines.sync.tasks
 import it.matteopinna.myroutines.core.logging.Logger
 import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
+import it.matteopinna.myroutines.sync.calendar.CopyPresence
 import it.matteopinna.myroutines.sync.engine.SyncProblem
-import it.matteopinna.myroutines.sync.engine.retryDelayMs
-import it.matteopinna.myroutines.sync.engine.syncProblemOf
 import it.matteopinna.myroutines.sync.remote.CloudException
+import it.matteopinna.myroutines.sync.remote.GoogleWriterExecution
+import it.matteopinna.myroutines.sync.remote.GoogleWriterGate
+import it.matteopinna.myroutines.sync.remote.WriterLeaseLostFailure
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,15 +35,20 @@ class TasksCoordinator internal constructor(
     private val scope: CoroutineScope,
     private val clock: Clock,
     private val logger: Logger,
+    private val writerGate: GoogleWriterGate? = null,
+    private val presence: CopyPresence? = null,
+    private val deviceId: () -> String = { "" },
+    private val publishAfterGoogle: suspend () -> Unit = {},
 ) {
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val mutex = Mutex()
-    private var failures = 0
-    private var retryJob: Job? = null
     private var started = false
     private val _status = MutableStateFlow(TasksStatus(available = tokens.available))
+    private val writerExecution = GoogleWriterExecution(writerGate, logger, publishAfterGoogle)
+    private val recovery = TasksSyncRecovery(scope, _status, ::request)
 
     val status: StateFlow<TasksStatus> = _status.asStateFlow()
+    val automaticWriters: Boolean get() = writerGate?.shared == true
 
     fun start() {
         if (started || !tokens.available) return
@@ -66,12 +71,19 @@ class TasksCoordinator internal constructor(
         return runOnce(skipIfFresh = true)
     }
 
+    /** Runs immediately after the app's cloud sync has published local edits. */
+    suspend fun syncImmediately(): SyncProblem? {
+        if (!tokens.available) return null
+        readConnection()
+        return runOnce()
+    }
+
     /** Runs the platform's consent screen; the first device to connect becomes the one that syncs. */
     suspend fun connect(consent: TasksConsent) {
         consent.grant()
         settings.put(KEY_CONNECTED, CONNECTED)
-        tasksSettings.claimIfFree()
-        failures = 0
+        if (writerGate?.shared != true) tasksSettings.claimIfFree()
+        recovery.succeeded()
         _status.update { it.copy(connected = true, problem = null) }
         if (!started) start()
         request()
@@ -93,7 +105,7 @@ class TasksCoordinator internal constructor(
             }
             tasksSettings.release()
             settings.put(KEY_CONNECTED, "")
-            retryJob?.cancel()
+            recovery.cancel()
             _status.update { TasksStatus(available = tokens.available) }
         }
     }
@@ -113,40 +125,63 @@ class TasksCoordinator internal constructor(
             if (skipIfFresh && last != null && clock.now().toEpochMilliseconds() - last < FRESH_MS) {
                 return@withLock null
             }
-            _status.update { it.copy(running = true) }
-            try {
-                val report = sync.run()
-                failures = 0
-                retryJob?.cancel()
-                val now = clock.now().toEpochMilliseconds()
-                _status.update { it.copy(running = false, problem = null, lastSuccessAt = now, lastReport = report) }
-                null
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: CloudException) {
-                logger.warn(TAG, "Google Tasks sync failed: ${error.message}")
-                fail(error)
-            } catch (
-                @Suppress("TooGenericExceptionCaught") error: Exception,
-            ) {
-                logger.error(TAG, "Google Tasks sync failed", error)
-                fail(error)
-            }
+            runPass()
         }
 
-    private fun fail(error: Exception): SyncProblem {
-        val problem = syncProblemOf(error)
-        _status.update { it.copy(running = false, problem = problem) }
-        if (problem == SyncProblem.SIGNED_OUT) return problem
-        failures++
-        val wait = retryDelayMs(failures)
-        retryJob?.cancel()
-        retryJob =
-            scope.launch {
-                delay(wait)
-                request()
+    private suspend fun runPass(): SyncProblem? {
+        _status.update { it.copy(running = true) }
+        val claim = claimWriter() ?: return null
+        var releaseClaim = true
+        return try {
+            val report =
+                writerExecution.run(claim, { releaseClaim = false }) { distributed ->
+                    sync.run(distributedWriter = distributed)
+                }
+            recovery.succeeded()
+            val now = clock.now().toEpochMilliseconds()
+            _status.update { it.copy(running = false, problem = null, lastSuccessAt = now, lastReport = report) }
+            null
+        } catch (error: WriterLeaseLostFailure) {
+            logger.warn(TAG, "Google Tasks writer lease was lost; will retry: ${error.message}")
+            _status.update { it.copy(running = false) }
+            recovery.writerLost()
+            null
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: CloudException) {
+            logger.warn(TAG, "Google Tasks sync failed: ${error.message}")
+            recovery.fail(error)
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
+            logger.error(TAG, "Google Tasks sync failed", error)
+            recovery.fail(error)
+        } finally {
+            writerGate?.finish(claim, releaseClaim, logger)
+        }
+    }
+
+    private suspend fun claimWriter(): GoogleWriterGate.Claim? {
+        presence?.announceTasks(ready = tokens.available, now = clock.now().toEpochMilliseconds())
+        val attempt =
+            writerGate?.attempt(GoogleWriterGate.TASKS, presence?.isExcluded(deviceId()) == true)
+                ?: GoogleWriterGate.Attempt.Ready(GoogleWriterGate.Claim.LocalOnly)
+        return when (attempt) {
+            is GoogleWriterGate.Attempt.Ready -> {
+                attempt.claim
             }
-        return problem
+
+            GoogleWriterGate.Attempt.Excluded -> {
+                _status.update { it.copy(running = false) }
+                null
+            }
+
+            GoogleWriterGate.Attempt.Waiting -> {
+                _status.update { it.copy(running = false) }
+                recovery.writerLost()
+                null
+            }
+        }
     }
 
     private companion object {

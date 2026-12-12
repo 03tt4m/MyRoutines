@@ -1,6 +1,9 @@
 package it.matteopinna.myroutines.sync.di
 
+import it.matteopinna.myroutines.database.DeviceIdentity
 import it.matteopinna.myroutines.designsystem.settings.SettingsPage
+import it.matteopinna.myroutines.sync.calendar.CopyPresence
+import it.matteopinna.myroutines.sync.engine.SyncEngine
 import it.matteopinna.myroutines.sync.presentation.TasksAccountViewModel
 import it.matteopinna.myroutines.sync.presentation.TasksSettingsPage
 import it.matteopinna.myroutines.sync.tasks.GoogleTaskStore
@@ -38,6 +41,8 @@ internal val tasksSyncModule =
         single { ProjectLists(get(), get(), get()) }
         single { GoogleTasksSync(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         single {
+            val identity = get<DeviceIdentity>()
+            val engine = get<SyncEngine>()
             TasksCoordinator(
                 get(),
                 get(),
@@ -47,6 +52,12 @@ internal val tasksSyncModule =
                 CoroutineScope(SupervisorJob() + Dispatchers.Default),
                 get(),
                 get(),
+                get(),
+                get(),
+                { identity.deviceId() },
+                {
+                    engine.run()
+                },
             )
         }
         single { TasksOverview(get(), get(), get(), get(), get(), get()) }
