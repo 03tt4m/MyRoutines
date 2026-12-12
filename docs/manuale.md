@@ -338,7 +338,9 @@ Scorrimento rapido (Android): trascina una riga per completarla o riaprirla, nel
 
 In Oggi, **Da riprogrammare** raccoglie le attività con un giorno passato, o con l'ora fissata di oggi già trascorsa, ancora aperte: non si spostano da sole. Aprile per scegliere un nuovo giorno, completarle o eliminarle; la Revisione di fine giornata le elenca tra quelle non fatte.
 
-Con Google Tasks collegato, le attività aperte senza giorno programmato si trovano anche su Google; quelle con un giorno programmato passano a Google Calendar come eventi (di giornata intera se non hanno un'ora). La scadenza resta separata dalla programmazione.
+Con Google Tasks collegato, le attività aperte senza giorno programmato si trovano anche su Google; quelle con un giorno programmato passano a Google Calendar come eventi (di giornata intera se non hanno un'ora). La scadenza resta separata dalla programmazione. L'app sincronizza prima le modifiche tra i dispositivi e poi con Google; il dispositivo che ha fatto la modifica prova per primo e un altro collegato subentra se il writer non è disponibile. Per Tasks non viene creato o importato un altro task con lo stesso titolo (ignorando maiuscole e spazi ripetuti) e la stessa scadenza esplicita; le note non cambiano il confronto e senza scadenza non basta il titolo. I doppioni Google già collegati a due attività si vedono in Impostazioni > Google Tasks: puoi lasciare la copia su Google oppure rimuoverla esplicitamente.
+
+In Impostazioni > Google Calendar > Dispositivi per la copia, oppure in Impostazioni > Google Tasks quando Tasks è collegato, puoi escludere un dispositivo dalle scritture Google senza interrompere la sincronizzazione cloud. **Riattiva** lo rende di nuovo eleggibile; **Revoca** in Account e sincronizzazione resta l'azione che blocca l'accesso cloud del dispositivo.
 
 ### Criteri di completamento delle attività e regole per modello
 

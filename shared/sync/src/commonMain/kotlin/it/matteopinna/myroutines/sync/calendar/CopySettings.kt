@@ -6,6 +6,7 @@ internal data class CopyDevice(
     val ready: Boolean,
     val seenAt: Long,
     val createdAt: Long,
+    val excluded: Boolean = false,
 )
 
 /** Who copies (ADR 0008, step 22e): one ready device at a time, selected automatically. */
@@ -16,7 +17,7 @@ internal object CopyElection {
      */
     fun copier(devices: List<CopyDevice>, now: Long, timeoutMs: Long): String? =
         devices
-            .filter { it.ready && now - it.seenAt <= timeoutMs }
+            .filter { it.ready && !it.excluded && now - it.seenAt <= timeoutMs }
             .minWithOrNull(compareBy<CopyDevice>({ it.createdAt }, { it.id }))
             ?.id
 }

@@ -19,6 +19,8 @@ import it.matteopinna.myroutines.designsystem.component.SettingsHeading
 import it.matteopinna.myroutines.designsystem.component.TextButton
 import it.matteopinna.myroutines.designsystem.theme.AppTheme
 import it.matteopinna.myroutines.sync.resources.Res
+import it.matteopinna.myroutines.sync.resources.copy_device_exclude
+import it.matteopinna.myroutines.sync.resources.copy_device_include
 import it.matteopinna.myroutines.sync.resources.copy_devices
 import it.matteopinna.myroutines.sync.resources.copy_devices_hint
 import it.matteopinna.myroutines.sync.resources.copy_hours
@@ -80,6 +82,9 @@ internal fun CopySwitchRow(
 internal fun CopyDevicesCard(
     state: CopyState,
     onTimeout: (Int) -> Unit,
+    onDeviceExcluded: (String, Boolean) -> Unit,
+    showTimeout: Boolean = true,
+    tasksOnly: Boolean = false,
 ) {
     SettingsHeading(stringResource(Res.string.copy_devices))
     SectionCard {
@@ -88,17 +93,21 @@ internal fun CopyDevicesCard(
             DeviceRow(
                 device = device,
                 timeoutHours = state.timeoutHours,
+                onExcluded = { onDeviceExcluded(device.id, it) },
+                tasksOnly = tasksOnly,
             )
         }
-        Text(stringResource(Res.string.copy_timeout), style = MaterialTheme.typography.bodyLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
-            TIMEOUTS.forEach { hours ->
-                FilterChip(
-                    shape = MaterialTheme.shapes.small,
-                    selected = state.timeoutHours == hours,
-                    onClick = { onTimeout(hours) },
-                    label = { Text(stringResource(Res.string.copy_hours, hours)) },
-                )
+        if (showTimeout) {
+            Text(stringResource(Res.string.copy_timeout), style = MaterialTheme.typography.bodyLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.item)) {
+                TIMEOUTS.forEach { hours ->
+                    FilterChip(
+                        shape = MaterialTheme.shapes.small,
+                        selected = state.timeoutHours == hours,
+                        onClick = { onTimeout(hours) },
+                        label = { Text(stringResource(Res.string.copy_hours, hours)) },
+                    )
+                }
             }
         }
     }

@@ -1,6 +1,6 @@
 # ADR 0059: coda condivisa e subentro nelle sincronizzazioni Google
 
-Stato: accettato (2026-12-12, Matteo; approvato nel thread, implementazione dopo il merge della PR #360).
+Stato: accettato (2026-12-12, Matteo; approvato nel thread, implementazione iniziata dopo il merge della PR #360).
 
 ## Contesto
 
@@ -72,4 +72,14 @@ La reattività percepita è immediata sul dispositivo che salva; la latenza Goog
 - Definire nel dettaglio la durata della presa in carico, i tempi di retry/backoff, il periodo di conservazione dei dispositivi offline e cosa mostrare per un risultato Google ambiguo.
 - Definire nel codice e nell'interfaccia come presentare e risolvere i doppioni Tasks già collegati a ID Google distinti, senza cancellazione automatica.
 
-Le scelte di prodotto sopra sono approvate. L'implementazione resta in attesa del merge della PR #360, come richiesto da Matteo.
+Le scelte di prodotto sopra sono approvate. Implementazione nella PR draft #361 sul branch `codex/google-sync-queue-failover`; le verifiche manuali sono ancora da fare (§132).
+
+## Implementazione
+
+- Ogni pass Google con Firebase collegato aspetta che `sync_outbox` sia vuota e acquisisce una presa esclusiva condivisa per servizio con scrittura Firestore condizionale su `updateTime`/`exists`.
+- La presa scade dopo 2 minuti, viene rinnovata ogni 30 secondi e un writer in attesa ritenta ogni 10 secondi. Dopo il passaggio Google il writer pubblica i collegamenti e gli esiti app nel cloud prima di rilasciare la presa. L'origine ha una prima opportunità perché completa il pass Google prima di inviare il segnale realtime ai peer; il coordinamento non garantisce exactly-once con versioni precedenti dell'app.
+- `google_copy_device.tasks_ready` e `excluded` sono campi condivisi. L'esclusione ferma Calendar e Tasks, non la sync cloud; i dispositivi non visti da oltre 30 giorni spariscono dall'elenco, quelli esclusi restano visibili. Il comando «Revoca» conserva la semantica attuale di revoca completa.
+- Le migrazioni 63 e 64 portano il database dalla versione 63 alla 65: readiness/esclusione dei dispositivi e indicatore locale `duplicate_of` per i task in attesa.
+- Tasks confronta titolo normalizzato e data esplicita, senza usare le note; senza scadenza non deduplica il solo titolo. I doppioni Google con ID distinti sono mostrati in Impostazioni > Google Tasks, con scelta esplicita per lasciare la copia o rimuoverla. L'upload salta task locali con una chiave già presente su Google.
+
+Compatibilità: aggiornare tutti i dispositivi prima delle prove: le versioni precedenti non acquisiscono la presa condivisa e non rispettano l'esclusione. Se un inserimento Tasks riesce su Google ma il processo si chiude prima di salvare il collegamento, il passaggio successivo prova a riabbinarlo; senza scadenza non esiste una chiave sicura per farlo. Le prove con rete, token e due account/dispositivi sono in [QA-manuale.md §132](../QA-manuale.md).

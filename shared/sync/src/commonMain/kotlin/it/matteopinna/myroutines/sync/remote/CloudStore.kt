@@ -45,4 +45,17 @@ interface CloudStore {
      * every request signed in with it (ADR 0026). [at] is the time of the revocation, for the record.
      */
     suspend fun revokeDevice(uid: String, token: String, device: CloudDevice, session: Long, at: Long)
+
+    /** Claims the Google writer slot for one service with an expiry, across all connected devices. */
+    suspend fun acquireGoogleWriter(
+        uid: String,
+        token: String,
+        service: String,
+        deviceId: String,
+        now: Long,
+        expiresAt: Long,
+    ): Boolean = false
+
+    /** Releases a slot only when it is still owned by [deviceId]. */
+    suspend fun releaseGoogleWriter(uid: String, token: String, service: String, deviceId: String) = Unit
 }

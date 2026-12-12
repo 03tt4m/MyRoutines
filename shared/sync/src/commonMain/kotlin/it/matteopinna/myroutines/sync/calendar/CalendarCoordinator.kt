@@ -5,16 +5,15 @@ import it.matteopinna.myroutines.core.storage.KeyValueStore
 import it.matteopinna.myroutines.database.MyRoutinesDatabase
 import it.matteopinna.myroutines.sync.auth.SessionTokens
 import it.matteopinna.myroutines.sync.engine.SyncProblem
-import it.matteopinna.myroutines.sync.engine.retryDelayMs
-import it.matteopinna.myroutines.sync.engine.syncProblemOf
 import it.matteopinna.myroutines.sync.remote.CloudException
 import it.matteopinna.myroutines.sync.remote.DisabledRealtimeSyncSignal
+import it.matteopinna.myroutines.sync.remote.GoogleWriterExecution
+import it.matteopinna.myroutines.sync.remote.GoogleWriterGate
 import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
+import it.matteopinna.myroutines.sync.remote.WriterLeaseLostFailure
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,13 +40,17 @@ class CalendarCoordinator internal constructor(
     private val deviceId: () -> String,
     private val realtime: RealtimeSyncSignal = DisabledRealtimeSyncSignal,
     private val placeImport: GooglePlaceImport? = null,
+    private val writerGate: GoogleWriterGate? = null,
+    private val presence: CopyPresence? = null,
+    private val publishAfterGoogle: suspend () -> Unit = {},
 ) {
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val mutex = Mutex()
-    private var failures = 0
-    private var retryJob: Job? = null
     private var started = false
     private val _status = MutableStateFlow(CalendarStatus(available = tokens.available))
+    private val recovery =
+        CalendarSyncRecovery(scope, logger, auth, deviceId, realtime, placeImport, _status, ::request)
+    private val writerExecution = GoogleWriterExecution(writerGate, logger, publishAfterGoogle)
 
     val status: StateFlow<CalendarStatus> = _status.asStateFlow()
 
@@ -80,12 +83,21 @@ class CalendarCoordinator internal constructor(
         return runOnce(skipIfFresh = true)
     }
 
+    /** Runs immediately after the app's cloud sync has published local edits. */
+    suspend fun syncImmediately(): SyncProblem? {
+        if (!tokens.available) return null
+        if (_status.value.email == null) {
+            val email = settings.observe(KEY_ACCOUNT).first()?.takeIf { it.isNotBlank() } ?: return null
+            _status.update { if (it.email == null) it.copy(email = email) else it }
+        }
+        return runOnce()
+    }
+
     /** Runs the platform's consent screen, then the first download. */
     suspend fun connect(consent: CalendarConsent) {
         consent.grant()
         val email = sync.accountEmail().orEmpty()
         settings.put(KEY_ACCOUNT, email)
-        failures = 0
         _status.update { it.copy(email = email, problem = null) }
         if (!started) start()
         request()
@@ -112,76 +124,71 @@ class CalendarCoordinator internal constructor(
             if (skipIfFresh && last != null && clock.now().toEpochMilliseconds() - last < FRESH_MS) {
                 return@withLock null
             }
-            _status.update { it.copy(running = true) }
-            try {
-                val report = sync.run()
-                failures = 0
-                retryJob?.cancel()
-                _status.update {
-                    it.copy(
-                        running = false,
-                        problem = null,
-                        lastSuccessAt = clock.now().toEpochMilliseconds(),
-                        lastReport = report,
-                    )
+            runPass()
+        }
+    }
+
+    private suspend fun runPass(): SyncProblem? {
+        _status.update { it.copy(running = true) }
+        val claim = claimWriter() ?: return null
+        var releaseClaim = true
+        return try {
+            val report =
+                writerExecution.run(claim, { releaseClaim = false }) { distributed ->
+                    sync.run(distributedWriter = distributed)
                 }
-                if ((report.uploaded + report.downloaded) > 0) signalOtherDevices()
-                importPlaces()
+            recovery.succeeded()
+            _status.update {
+                it.copy(
+                    running = false,
+                    problem = null,
+                    lastSuccessAt = clock.now().toEpochMilliseconds(),
+                    lastReport = report,
+                )
+            }
+            if ((report.uploaded + report.downloaded) > 0) recovery.signalOtherDevices()
+            recovery.importPlaces()
+            null
+        } catch (error: WriterLeaseLostFailure) {
+            logger.warn(TAG, "Calendar writer lease was lost; will retry: ${error.message}")
+            _status.update { it.copy(running = false) }
+            recovery.scheduleWriterRetry()
+            null
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: CloudException) {
+            logger.warn(TAG, "Calendar sync failed: ${error.message}")
+            recovery.fail(error)
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
+            logger.error(TAG, "Calendar sync failed", error)
+            recovery.fail(error)
+        } finally {
+            writerGate?.finish(claim, releaseClaim, logger)
+        }
+    }
+
+    private suspend fun claimWriter(): GoogleWriterGate.Claim? {
+        val attempt =
+            writerGate?.attempt(GoogleWriterGate.CALENDAR, presence?.isExcluded(deviceId()) == true)
+                ?: GoogleWriterGate.Attempt.Ready(GoogleWriterGate.Claim.LocalOnly)
+        return when (attempt) {
+            is GoogleWriterGate.Attempt.Ready -> {
+                attempt.claim
+            }
+
+            GoogleWriterGate.Attempt.Excluded -> {
+                _status.update { it.copy(running = false) }
                 null
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: CloudException) {
-                logger.warn(TAG, "Calendar sync failed: ${error.message}")
-                fail(error)
-            } catch (
-                @Suppress("TooGenericExceptionCaught") error: Exception,
-            ) {
-                logger.error(TAG, "Calendar sync failed", error)
-                fail(error)
+            }
+
+            GoogleWriterGate.Attempt.Waiting -> {
+                _status.update { it.copy(running = false) }
+                recovery.scheduleWriterRetry()
+                null
             }
         }
-    }
-
-    /** A failure here must not make the calendar look out of date. */
-    private suspend fun importPlaces() {
-        try {
-            placeImport?.run()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (
-            @Suppress("TooGenericExceptionCaught") error: Exception,
-        ) {
-            logger.warn(TAG, "Places from Google failed: ${error.message}")
-        }
-    }
-
-    /** Tells the other devices there are changes, so they catch up sooner. */
-    private suspend fun signalOtherDevices() {
-        val uid = auth.account.value?.uid ?: return
-        try {
-            realtime.publish(uid, deviceId())
-        } catch (error: CancellationException) {
-            throw error
-        } catch (
-            @Suppress("TooGenericExceptionCaught") error: Exception,
-        ) {
-            logger.warn(TAG, "Realtime calendar signal failed: ${error.message}")
-        }
-    }
-
-    private fun fail(error: Exception): SyncProblem {
-        val problem = syncProblemOf(error)
-        _status.update { it.copy(running = false, problem = problem) }
-        if (problem == SyncProblem.SIGNED_OUT) return problem
-        failures++
-        val wait = retryDelayMs(failures)
-        retryJob?.cancel()
-        retryJob =
-            scope.launch {
-                delay(wait)
-                request()
-            }
-        return problem
     }
 
     private companion object {

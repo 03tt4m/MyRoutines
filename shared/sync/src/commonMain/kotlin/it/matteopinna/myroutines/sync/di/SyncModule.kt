@@ -10,6 +10,7 @@ import it.matteopinna.myroutines.sync.auth.FirebaseAuth
 import it.matteopinna.myroutines.sync.auth.SessionTokens
 import it.matteopinna.myroutines.sync.calendar.CalendarCoordinator
 import it.matteopinna.myroutines.sync.calendar.ConvertedCommitments
+import it.matteopinna.myroutines.sync.calendar.CopyPresence
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarApi
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSettingsStore
 import it.matteopinna.myroutines.sync.calendar.GoogleCalendarSync
@@ -37,6 +38,7 @@ import it.matteopinna.myroutines.sync.presentation.TaskEventsViewModel
 import it.matteopinna.myroutines.sync.remote.CloudStore
 import it.matteopinna.myroutines.sync.remote.FirebaseRealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.FirestoreCloudStore
+import it.matteopinna.myroutines.sync.remote.GoogleWriterGate
 import it.matteopinna.myroutines.sync.remote.RealtimeSyncSignal
 import it.matteopinna.myroutines.sync.remote.createHttpClient
 import it.matteopinna.myroutines.sync.remote.createRealtimeHttpClient
@@ -65,6 +67,7 @@ val syncModule =
         single(named(REALTIME_HTTP)) { createRealtimeHttpClient() }
         single { FirebaseAuth(get(), get(), get(), get()) } bind SessionTokens::class
         single<CloudStore> { FirestoreCloudStore(get(), get()) }
+        single { GoogleWriterGate(get(), get(), get(), get(), { get<DeviceIdentity>().deviceId() }, get()) }
         single<RealtimeSyncSignal> { FirebaseRealtimeSyncSignal(get(named(REALTIME_HTTP)), get(), get(), get()) }
         single { SyncEngine(get(), get(), get(), get(), get(), get(), get()) }
         single { DataReset(get(), get(), get(), get(), get(), get()) }
@@ -81,8 +84,8 @@ val syncModule =
                 get(),
             ).also { coordinator ->
                 coordinator.refreshGoogle = {
-                    koin.get<CalendarCoordinator>().request()
-                    koin.get<TasksCoordinator>().request()
+                    koin.get<CalendarCoordinator>().syncImmediately()
+                    koin.get<TasksCoordinator>().syncImmediately()
                 }
             }
         }
@@ -90,7 +93,8 @@ val syncModule =
 
         single { GoogleCalendarApi(get(), get()) }
         single<CalendarLabelWriter> { GoogleLabelWriter(get(), get(), get()) }
-        single { GoogleCopier(get(), get(), get(), get(), get(), get(), get(), get()) }
+        single { CopyPresence(get(), get(), get(), get()) }
+        single { GoogleCopier(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         single { GoogleEventImportSync(get(), get(), get(), get()) }
         single { ConvertedCommitments(get(), get(), get(), get()) }
         single { RestoredCommitments(get(), get(), get()) }
@@ -100,6 +104,7 @@ val syncModule =
         single { GoogleCalendarSync(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         single {
             val identity = get<DeviceIdentity>()
+            val engine = get<SyncEngine>()
             CalendarCoordinator(
                 get(),
                 get(),
@@ -112,11 +117,16 @@ val syncModule =
                 { identity.deviceId() },
                 get(),
                 GooglePlaceImport(get(), get(), get(), get(), get()),
+                get(),
+                get(),
+                {
+                    engine.run()
+                },
             )
         }
         single { GoogleCalendarSettingsStore(get(), get(), get()) }
         viewModelOf(::CalendarAccountViewModel)
-        single { GoogleCopyOverview(get(), get()) }
+        single { GoogleCopyOverview(get(), get(), get(), get()) }
         viewModelOf(::GoogleCopyViewModel)
         viewModelOf(::TaskEventsViewModel)
 

@@ -36,6 +36,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun TasksSection(modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<TasksAccountViewModel>()
+    val copyViewModel = koinViewModel<GoogleCopyViewModel>()
+    val copyState by copyViewModel.state.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val device by viewModel.device.collectAsStateWithLifecycle()
     val lists by viewModel.lists.collectAsStateWithLifecycle()
@@ -53,7 +55,14 @@ internal fun TasksSection(modifier: Modifier = Modifier) {
         modifier.widthIn(max = LayoutWidths.contentMax).padding(top = spacing.sectionGap),
         verticalArrangement = Arrangement.spacedBy(spacing.cardGap),
     ) {
-        TasksAccountCard(status, device, connecting, viewModel, { viewModel.connect(consent) }) {
+        TasksAccountCard(
+            status,
+            device,
+            viewModel.automaticWriters,
+            connecting,
+            viewModel,
+            { viewModel.connect(consent) },
+        ) {
             confirmDisconnect = true
         }
         // The lists are shown wherever this account is connected: the choices are shared.
@@ -64,6 +73,7 @@ internal fun TasksSection(modifier: Modifier = Modifier) {
                 lists.forEach { list -> TasksListRow(list, targets, viewModel::save) }
                 TasksImportChoice(confirm, viewModel::setConfirmImports)
             }
+            CopyDevicesSection(copyState, copyViewModel, showTimeout = false, tasksOnly = true)
         }
         if (waiting.isNotEmpty()) {
             Title(stringResource(Res.string.tasks_waiting))
