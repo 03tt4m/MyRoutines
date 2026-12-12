@@ -114,13 +114,12 @@ class CopyElectionTest {
         CopyDevice(id, ready, seenAt, createdAt)
 
     @Test
-    fun primaryFirstThenTheSparesInOrder() {
+    fun allReadyDevicesAreEligibleWithDeterministicSelection() {
         val devices = listOf(device("a"), device("b"), device("c", createdAt = 5), device("d", createdAt = 1))
-        assertEquals("b", CopyElection.copier(listOf("b", "a"), devices, 1_000, 100))
+        assertEquals("a", CopyElection.copier(devices, 1_000, 100))
         assertEquals(
             "a",
             CopyElection.copier(
-                listOf("b", "a"),
                 devices.map {
                     if (it.id ==
                         "b"
@@ -134,7 +133,7 @@ class CopyElectionTest {
                 100,
             ),
         )
-        assertEquals("d", CopyElection.copier(emptyList(), devices.filter { it.id in setOf("c", "d") }, 1_000, 100))
-        assertNull(CopyElection.copier(listOf("a"), listOf(device("a", ready = false)), 1_000, 100))
+        assertEquals("d", CopyElection.copier(devices.filter { it.id in setOf("c", "d") }, 1_000, 100))
+        assertNull(CopyElection.copier(listOf(device("a", ready = false)), 1_000, 100))
     }
 }

@@ -1,7 +1,5 @@
 package it.matteopinna.myroutines.sync.presentation
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,8 +25,7 @@ import it.matteopinna.myroutines.sync.resources.copy_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** "Copia su Google": where the internal events are copied and which device does it (ADR 0008, step 22e). */
-@OptIn(ExperimentalLayoutApi::class)
+/** "Calendario generale": where internal events go and which devices copy them (ADR 0008, step 22e). */
 @Composable
 internal fun GoogleCopySection(calendars: List<Google_calendar>) {
     val viewModel = koinViewModel<GoogleCopyViewModel>()
@@ -38,6 +35,44 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
     var editCalendars by rememberSaveable { mutableStateOf(false) }
     val destinations = calendars.filter { it.access_role == "owner" || it.access_role == "writer" }
 
+    CopyGeneralCard(
+        state,
+        destinations,
+        viewModel,
+        onEditRules = { editRules = true },
+        onEditCalendars = { editCalendars = true },
+        onRemoveCopies = { confirmRemove = true },
+    )
+    TaskEventsSection(destinations)
+    CopyDevicesSection(state, viewModel)
+    CopyDialogs(
+        state,
+        destinations,
+        viewModel,
+        editRules,
+        editCalendars,
+        confirmRemove,
+        onDismiss = {
+            editRules = false
+            editCalendars = false
+            confirmRemove = false
+        },
+        onConfirmRemove = {
+            confirmRemove = false
+            viewModel.removeCopies()
+        },
+    )
+}
+
+@Composable
+private fun CopyGeneralCard(
+    state: CopyState,
+    destinations: List<Google_calendar>,
+    viewModel: GoogleCopyViewModel,
+    onEditRules: () -> Unit,
+    onEditCalendars: () -> Unit,
+    onRemoveCopies: () -> Unit,
+) {
     SettingsHeading(stringResource(Res.string.copy_title))
     SectionCard {
         Hint(stringResource(Res.string.copy_hint))
@@ -46,43 +81,57 @@ internal fun GoogleCopySection(calendars: List<Google_calendar>) {
             CopySwitchRow(stringResource(Res.string.copy_blocks), state.blocks, viewModel::setBlocks)
             CopySwitchRow(stringResource(Res.string.copy_routines), state.routines, viewModel::setRoutines)
             TripCopyChoices(destinations, state, viewModel::setTravelCalendar, viewModel::setTravelColor)
-            TextButton(onClick = { editRules = true }) {
-                Text(stringResource(Res.string.copy_rule_rules))
-            }
-            TextButton(onClick = { editCalendars = true }) {
-                Text(stringResource(Res.string.copy_category_calendars))
-            }
         }
-        if (state.copies > 0) Hint(stringResource(Res.string.copy_count, state.copies.toInt()))
-        if (state.cleaning) Hint(stringResource(Res.string.copy_cleaning))
-        if (state.copies > 0 && !state.cleaning) {
-            TextButton(onClick = { confirmRemove = true }) { Text(stringResource(Res.string.copy_remove)) }
-        }
+        CopyRoutingActions(state, onEditRules, onEditCalendars)
+        CopyStatus(state, onRemoveCopies)
     }
+}
 
-    TaskEventsSection(destinations)
+@Composable
+private fun CopyRoutingActions(state: CopyState, onEditRules: () -> Unit, onEditCalendars: () -> Unit) {
+    if (state.calendarId.isBlank() && state.taskCalendarId.isBlank()) return
+    TextButton(onClick = onEditRules) { Text(stringResource(Res.string.copy_rule_rules)) }
+    TextButton(onClick = onEditCalendars) { Text(stringResource(Res.string.copy_category_calendars)) }
+}
 
-    if (state.calendarId.isNotBlank() && state.devices.isNotEmpty()) {
-        CopyDevicesCard(state, onMove = viewModel::move, onTimeout = viewModel::setTimeout)
+@Composable
+private fun CopyStatus(state: CopyState, onRemoveCopies: () -> Unit) {
+    if (state.copies > 0) Hint(stringResource(Res.string.copy_count, state.copies.toInt()))
+    if (state.cleaning) Hint(stringResource(Res.string.copy_cleaning))
+    if (state.copies > 0 && !state.cleaning) {
+        TextButton(onClick = onRemoveCopies) { Text(stringResource(Res.string.copy_remove)) }
     }
+}
 
-    if (editRules && state.calendarId.isNotBlank()) {
+@Composable
+private fun CopyDevicesSection(state: CopyState, viewModel: GoogleCopyViewModel) {
+    if ((state.calendarId.isBlank() && state.taskCalendarId.isBlank()) || state.devices.isEmpty()) return
+    CopyDevicesCard(state, onTimeout = viewModel::setTimeout)
+}
+
+@Composable
+private fun CopyDialogs(
+    state: CopyState,
+    destinations: List<Google_calendar>,
+    viewModel: GoogleCopyViewModel,
+    editRules: Boolean,
+    editCalendars: Boolean,
+    confirmRemove: Boolean,
+    onDismiss: () -> Unit,
+    onConfirmRemove: () -> Unit,
+) {
+    if (editRules) {
         CopyRulesDialog(
             state = state,
             onCategoryRule = viewModel::setCategoryRule,
             onProjectRule = viewModel::setProjectRule,
-            onDismiss = { editRules = false },
+            onDismiss = onDismiss,
         )
     }
-
-    if (editCalendars && state.calendarId.isNotBlank()) {
-        CategoryCalendarsDialog(state, destinations, viewModel::setCategoryCalendar) { editCalendars = false }
+    if (editCalendars) {
+        CategoryCalendarsDialog(state, destinations, viewModel::setCategoryCalendar, onDismiss)
     }
-
     if (confirmRemove) {
-        RemoveCopiesDialog(state.copies.toInt(), onDismiss = { confirmRemove = false }) {
-            confirmRemove = false
-            viewModel.removeCopies()
-        }
+        RemoveCopiesDialog(state.copies.toInt(), onDismiss = onDismiss, onConfirm = onConfirmRemove)
     }
 }

@@ -67,7 +67,7 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
         }
 
     @Test
-    fun aShortPlannedTaskUsesTheSelectedCalendarRegardlessOfTaskEventSettings() =
+    fun aScheduledTaskUsesItsDedicatedCalendarAndMovesThereFromTheGeneralOne() =
         runTest {
             calendar(CALENDAR)
             calendar(TASKS)
@@ -78,15 +78,16 @@ class GoogleCopierTaskTest : GoogleCopierFixture() {
 
             settings.put(CopySettings.CALENDAR, "")
             settings.put(CopySettings.TASK_CALENDAR, TASKS)
-            settings.put(CopySettings.TASK_COLOR, "label:abc")
-            copier.run()
+            assertEquals(1, copier.run().copied)
 
-            val copy = google.events.getValue(CALENDAR to googleId)
+            val copy = google.events.getValue(TASKS to googleId)
             assertEquals("Studio", copy.getValue("summary").jsonPrimitive.content)
             assertTrue(copy.time("end").startsWith("2026-11-30T09:10"))
 
+            settings.put(CopySettings.CALENDAR, CALENDAR)
             settings.put(CopySettings.TASK_CALENDAR, "")
-            assertEquals(0, copier.run().removed)
+            assertEquals(1, copier.run().copied)
+            assertTrue(google.events.containsKey(CALENDAR to googleId))
         }
 
     @Test

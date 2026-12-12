@@ -39,7 +39,7 @@ internal class GoogleCopier(
 
     suspend fun run(): CopyReport {
         val target = settings.observe(CopySettings.CALENDAR).first().orEmpty()
-        val events = TaskEvents.load(settings).calendar
+        val events = TaskEvents.load(settings, fallback = target).calendar
         val cleanup = settings.observe(CopySettings.CLEANUP).first() == "1"
         // Task events just turned off still have to be removed.
         val off = target.isBlank() && events.isBlank()
@@ -52,8 +52,8 @@ internal class GoogleCopier(
                 .filter { it.access_role in WRITER_ROLES }
                 .map { it.google_id }
                 .toSet()
-        val needed = target.ifBlank { events }
-        val ready = if (needed.isBlank()) writable.isNotEmpty() else needed in writable
+        val requiredCalendars = setOf(target, events).filter(String::isNotBlank)
+        val ready = if (requiredCalendars.isEmpty()) writable.isNotEmpty() else requiredCalendars.all { it in writable }
         presence.announce(ready, now)
         if (!ready || !presence.isCopier(now)) return CopyReport()
         return when {

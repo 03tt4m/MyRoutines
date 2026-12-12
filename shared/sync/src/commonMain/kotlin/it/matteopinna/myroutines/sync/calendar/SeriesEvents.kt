@@ -119,12 +119,12 @@ internal class SeriesLooks(
 
     private fun SeriesContent.markedIf(done: Boolean) = if (done) copy(title = DONE_PREFIX + title) else this
 
-    // A whole-day series is not a short task: it has no length, and it goes where the longer ones go.
+    // All scheduled task series use the scheduled-activity destination, with item/category overrides.
     private fun calendarOf(taskId: String, categories: Set<String>): String =
         CategoryCalendars.destination(
             choices.categoryCalendars,
             categories,
-            choices.target,
+            choices.events.calendar,
             choices.writable,
             choices.itemCalendars[taskId],
         )

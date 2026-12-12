@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.first
 private const val HOUR_MS = 60 * 60 * 1000L
 private const val HEARTBEAT_MS = 6 * HOUR_MS
 
-/** Which devices could copy to Google and which one is elected to do it. */
+/** Which devices can copy to Google and which one is elected automatically. */
 internal class CopyPresence(
     private val database: MyRoutinesDatabase,
     private val outbox: SyncOutbox,
@@ -34,13 +34,6 @@ internal class CopyPresence(
     }
 
     suspend fun isCopier(now: Long): Boolean {
-        val order =
-            settings
-                .observe(CopySettings.ORDER)
-                .first()
-                .orEmpty()
-                .split(',')
-                .filter { it.isNotBlank() }
         val hours =
             settings.observe(CopySettings.TIMEOUT_HOURS).first()?.toIntOrNull()
                 ?: CopySettings.DEFAULT_TIMEOUT_HOURS
@@ -48,7 +41,7 @@ internal class CopyPresence(
             queries.selectDevices().executeAsList().map {
                 CopyDevice(it.id, it.ready == 1L, it.seen_at, it.created_at)
             }
-        return CopyElection.copier(order, devices, now, hours * HOUR_MS) == outbox.deviceId()
+        return CopyElection.copier(devices, now, hours * HOUR_MS) == outbox.deviceId()
     }
 
     private fun recordDevice(id: String) = outbox.recordGoogleCopyDevice(queries.selectDevice(id).executeAsOne())

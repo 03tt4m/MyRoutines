@@ -8,10 +8,7 @@ import it.matteopinna.myroutines.database.SelectTaskCopyCandidates
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-/**
- * The tasks with a planned day: the longer ones are copied like events to [target] (empty: general copy off,
- * they are left as they are), the short ones go to the calendar of the task events.
- */
+/** Copies scheduled tasks to their selected calendar, with item and category destinations taking precedence. */
 internal class TaskCopyPass(
     private val database: MyRoutinesDatabase,
     private val settings: KeyValueStore,
@@ -31,7 +28,7 @@ internal class TaskCopyPass(
             .executeAsList()
             .filterNot { it.id in series.claimed || it.isPastOfSeries(today.toString()) }
             .forEach { row ->
-                report = long(report, row, choices)
+                report = planned(report, row, choices)
             }
         return report
     }
@@ -40,22 +37,28 @@ internal class TaskCopyPass(
     private fun SelectTaskCopyCandidates.isPastOfSeries(today: String): Boolean =
         deleted_at == null && copy_hash?.startsWith(SERIES_MARK) == true && planned_date.orEmpty() < today
 
-    private suspend fun long(report: CopyReport, row: SelectTaskCopyCandidates, choices: TaskCopyChoices): CopyReport {
-        if (choices.target.isBlank()) return report
+    private suspend fun planned(
+        report: CopyReport,
+        row: SelectTaskCopyCandidates,
+        choices: TaskCopyChoices,
+    ): CopyReport {
         val source = row.copySource(choices)
         val categories = source?.categoryIds.orEmpty()
         val destination =
             CategoryCalendars.destination(
                 choices.categoryCalendars,
                 categories,
-                choices.target,
+                choices.events.calendar,
                 choices.writable,
                 choices.itemCalendars[row.id],
             )
         val color =
             choices.projects.copyColor(destination, source?.projectIds.orEmpty())
                 ?: GoogleColorLabels(settings).colorOf(categories)
-        val copy = source?.let { EventCopies.copyOf(it, destination, includeBlocks = false, colorId = color) }
+        val copy =
+            source?.takeIf { destination.isNotBlank() }?.let {
+                EventCopies.copyOf(it, destination, includeBlocks = false, colorId = color)
+            }
         return reconcile(report, row, copy, destination, choices)
     }
 

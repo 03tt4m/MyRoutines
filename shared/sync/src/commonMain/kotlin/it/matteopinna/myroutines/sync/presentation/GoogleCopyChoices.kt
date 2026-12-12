@@ -16,22 +16,19 @@ internal fun KeyValueStore.observeCopyChoices(): Flow<Choices> =
         ) { calendar, blocks, routines -> CopyChoices(calendar, blocks, routines) },
         combine(
             observe(CopySettings.RULES),
-            observe(CopySettings.ORDER),
             observe(CopySettings.TIMEOUT_HOURS),
             observe(CopySettings.CLEANUP),
-        ) { rules, order, hours, cleanup -> DeviceChoices(rules, order, hours, cleanup) },
+            observe(CopySettings.TASK_CALENDAR),
+        ) { rules, hours, cleanup, taskCalendar -> DeviceChoices(rules, hours, cleanup, taskCalendar) },
     ) { copy, device ->
         Choices(
             copy.calendar.orEmpty(),
             copy.blocks == "1",
             copy.routines == "1",
             CopyRulePreferences.decode(device.rules),
-            device.order
-                .orEmpty()
-                .split(',')
-                .filter { it.isNotBlank() },
             device.hours?.toIntOrNull() ?: CopySettings.DEFAULT_TIMEOUT_HOURS,
             device.cleanup == "1",
+            device.taskCalendar.orEmpty(),
         )
     }
 
@@ -40,9 +37,9 @@ internal data class Choices(
     val blocks: Boolean,
     val routines: Boolean,
     val rules: CopyRulePreferences,
-    val order: List<String>,
     val timeoutHours: Int,
     val cleanup: Boolean,
+    val taskCalendar: String,
     val categories: List<CopyRuleCategory> = emptyList(),
     val projects: List<CopyRuleProject> = emptyList(),
     val categoryCalendars: Map<String, String> = emptyMap(),
@@ -58,9 +55,9 @@ internal data class CopyChoices(
 
 internal data class DeviceChoices(
     val rules: String?,
-    val order: String?,
     val hours: String?,
     val cleanup: String?,
+    val taskCalendar: String?,
 )
 
 internal data class RuleOptions(
